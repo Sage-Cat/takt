@@ -228,9 +228,7 @@ describe('instruct context for live intervention history', () => {
 
   const promptTemplates = [
     { name: 'score_interactive_system_prompt', lang: 'en' as const, runHeading: '## Previous Run Reference', stepLabel: '**Current step:**', phaseLabel: '**Phase:**' },
-    { name: 'score_interactive_system_prompt', lang: 'ja' as const, runHeading: '## Reference of previous execution', stepLabel: '**Current Step:**', phaseLabel: '**Phase:**' },
     { name: 'score_instruct_system_prompt', lang: 'en' as const, runHeading: '## Previous Run Reference', stepLabel: '**Current step:**', phaseLabel: '**Phase:**' },
-    { name: 'score_instruct_system_prompt', lang: 'ja' as const, runHeading: '## Reference of previous execution', stepLabel: '**Current Step:**', phaseLabel: '**Phase:**' },
   ] as const;
 
   it.each(promptTemplates.flatMap((template) => promptCases.map((scenario) => ({

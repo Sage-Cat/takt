@@ -227,8 +227,8 @@ it.each([
   { source: 'tui' as const, body: 'Which goal should handle this event?', text: 'Use the export goal' },
   { source: 'tui' as const, body: 'Q'.repeat(128 * 1024), text: 'Use the export goal' },
   { source: 'tui' as const, body: 'Q'.repeat(128 * 1024), text: 'A'.repeat(128 * 1024) },
-  { source: 'slack' as const, body: 'Q'.repeat(128 * 1024), text: 'Use the export goal' },
-  { source: 'slack' as const, body: 'Q'.repeat(128 * 1024), text: 'ANSWERS'.repeat(128 * 1024) },
+  { source: 'slack' as const, body: '\u20AC'.repeat(128 * 1024), text: 'Use the export goal' },
+  { source: 'slack' as const, body: '\u20AC'.repeat(128 * 1024), text: '\u20B9'.repeat(128 * 1024) },
 ])('delivers a saved standalone $source answer through the inbox, event store and IPC to the manager executor ($body.length/$text.length characters)', async ({ source, body, text }) => {
   const f = await fixture();
   vi.spyOn(autoRun, 'ensureManagerRun').mockResolvedValue(undefined);
@@ -1631,7 +1631,7 @@ it.each([
 });
 
 it.each([false, true])('reads the complete saved result before its event turn (interrupt the event turn: %s)', async (interrupt) => {
-  const f = await fixture(async (directory) => { await writeFile(join(directory, 'config.yaml'), 'provider: mock\nlanguage: ja\n'); });
+  const f = await fixture(async (directory) => { await writeFile(join(directory, 'config.yaml'), 'provider: mock\nlanguage: en\n'); });
   const assignment = { kind: 'daemon' as const };
   const director = conversationId(assignment);
   const followUp = 'What results did you receive?';
@@ -2578,7 +2578,7 @@ it('delivers one patrol result to the connected TUI without displaying inspectio
     return { message, summary: null, sessionId: 'patrol-session', assignment: undefined };
   });
   const service = createConversationTurnService(f.directory, { async resolve() {
-    return { provider: 'mock', model: null, language: 'ja', contextKey: 'patrol', executor: { execute } };
+    return { provider: 'mock', model: null, language: 'en', contextKey: 'patrol', executor: { execute } };
   }, async close() {} });
   await f.dispatcher.accept({ ...input('patrol-result', f.id, 'other'), event: {
     kind: 'patrol', repositoryDirectory: f.repository, goalIds: [goal.id] } });

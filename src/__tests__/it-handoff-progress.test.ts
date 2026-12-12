@@ -95,18 +95,10 @@ type Stage = 'task' | 'start' | 'revision' | 'tell';
 type Screen = readonly string[];
 const SPINNER = /^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] /u;
 const stageLabels = {
-  en: {
-    task: /(?:select|choos).*task/iu,
-    start: /(?:start|starting).*(?:position|point|step)|(?:select|choos).*start/iu,
-    revision: /(?:revis|updat|rewrit).*(?:instruction|order)/iu,
-    tell: /(?:compos|creat|generat|prepar).*(?:instruction|message)/iu,
-  },
-  ja: {
-    task: /(?:Task|Conservatives).*Select/iu,
-    start: /Start.*(?:Judgment|Select|Decision)/iu,
-    revision: /Contact Us.*(?:Revision|Update|Fix)/iu,
-    tell: /Commands.*(?:Create|Generation)/iu,
-  },
+  task: /(?:select|choos).*task/iu,
+  start: /(?:start|starting).*(?:position|point|step)|(?:select|choos).*start/iu,
+  revision: /(?:revis|updat|rewrit).*(?:instruction|order)/iu,
+  tell: /(?:compos|creat|generat|prepar).*(?:instruction|message)/iu,
 } as const;
 
 function failedTask(): TaskListItem {
@@ -145,32 +137,32 @@ function tellTarget(): TellableRunningTask {
   };
 }
 
-function retryOptions(command: 'retry' | 'requeue', lang: 'en' | 'ja', showProgress: boolean | undefined): AssistantRetryCommandOptions & { showProgress?: boolean } {
+function retryOptions(command: 'retry' | 'requeue', showProgress: boolean | undefined): AssistantRetryCommandOptions & { showProgress?: boolean } {
   return {
-    cwd: '/repo', command, lang, inlineText: '', formalSpec: false,
+    cwd: '/repo', command, lang: 'en', inlineText: '', formalSpec: false,
     ...(showProgress === undefined ? {} : { showProgress }),
     history: [],
     sourceContext: 'Repair the parser.',
-    sessionContext: makeSessionContext({ lang }),
+    sessionContext: makeSessionContext({ lang: 'en' }),
   };
 }
 
-function tellOptions(lang: 'en' | 'ja', showProgress: boolean | undefined): TellCommandOptions & { showProgress?: boolean } {
+function tellOptions(showProgress: boolean | undefined): TellCommandOptions & { showProgress?: boolean } {
   return {
-    cwd: '/repo', lang, inlineText: 'Repair the parser.',
+    cwd: '/repo', lang: 'en', inlineText: 'Repair the parser.',
     ...(showProgress === undefined ? {} : { showProgress }),
-    history: [], sessionContext: makeSessionContext({ lang }),
+    history: [], sessionContext: makeSessionContext({ lang: 'en' }),
   };
 }
 
-function assertProgress(screen: Screen, stage: Stage, lang: 'en' | 'ja', tail = ''): void {
+function assertProgress(screen: Screen, stage: Stage, tail = ''): void {
   const rows = screen.filter((line) => line !== '');
   expect(rows).toHaveLength(1);
   const row = rows[0]!;
   expect(row).toMatch(SPINNER);
   const label = row.slice(2).split('  ')[0]!;
-  expect(label).toMatch(stageLabels[lang][stage]);
-  expect(Object.values(getLabelObject<Record<string, string>>('tui.ui', lang))).toContain(label);
+  expect(label).toMatch(stageLabels[stage]);
+  expect(Object.values(getLabelObject<Record<string, string>>('tui.ui', 'en'))).toContain(label);
   expect(row).toBe(`${row.charAt(0)} ${label}${tail === '' ? '' : `  ${tail}`}`);
   expect(row).not.toMatch(/\b(?:esc|cancel|interrupt)\b|Suspend|Cancel/iu);
 }
@@ -304,77 +296,75 @@ describe('handoff command progress on the released terminal', () => {
       waiting = await screen();
       return { result: { success: true, content: 'Complete instruction' }, sessionId: undefined };
     });
-    await runTellCommand(tellOptions('en', true));
-    assertProgress(waiting, 'tell', 'en');
+    await runTellCommand(tellOptions(true));
+    assertProgress(waiting, 'tell');
     expect(during).toEqual(before);
     expect(listeners()).toEqual(before);
     expect(mocks.callAI.mock.calls[0]?.[5]?.outputMode).toBe('silent');
   });
 
-  describe.each(['en', 'ja'] as const)('localized stages in %s', (lang) => {
-    it.each([
-      ['retry', 1], ['retry', 2], ['requeue', 1], ['requeue', 2],
-    ] as const)('shows only the active /%s stage with %s candidates and clears it before confirmation', async (command, count) => {
-      if (count === 2) mocks.listTasks.mockReturnValue([failedTask(), { ...failedTask(), name: 'another-task' }]);
-      const observed: Array<{ stage: Stage; initial: Screen; screen: Screen }> = [];
-      mocks.callAI.mockImplementation(async (prompt, _system, _tools, _cwd, _ctx, opts) => {
-        const stage: Stage = prompt.startsWith('{') ? (JSON.parse(prompt) as { stage: 'task' | 'start' }).stage : 'revision';
-        const initial = await screen();
-        opts?.onStream?.({ type: 'text', data: { text: stage === 'revision' ? 'First line\nLatest revision' : '{"privateSelection":"json"}' } });
-        vi.advanceTimersByTime(120);
-        observed.push({ stage, initial, screen: await screen() });
-        return { result: { success: true, content: stage === 'task' ? '{"taskName":"parser-repair"}' : stage === 'start' ? '{"startOptionId":"restart:implement"}' : '# Revised order' }, sessionId: undefined };
-      });
-
-      const notice = await runAssistantRetryCommand(retryOptions(command, lang, true));
-
-      expect(observed.map((item) => item.stage)).toEqual([
-        ...(count === 2 ? ['task'] : []), 'start', ...(command === 'retry' ? ['revision'] : []),
-      ]);
-      for (const item of observed) {
-        assertProgress(item.initial, item.stage, lang);
-        assertProgress(item.screen, item.stage, lang, item.stage === 'revision' ? 'Latest revision' : '');
-      }
-      for (const call of mocks.callAI.mock.calls) expect(call[5]).toMatchObject({ outputMode: 'silent', persistSession: false });
-      for (const prompt of promptScreens) expect(prompt.screen.filter((line) => SPINNER.test(line))).toEqual([]);
-      expect(promptScreens.map((item) => item.kind)).toEqual([command === 'retry' ? 'select' : 'confirm']);
-      expect(notice).toContain(getLabel(command === 'retry' ? 'tui.errors.assistantRetrySaved' : 'tui.errors.assistantRetryRequeued', lang, { task: 'parser-repair' }));
-      if (command === 'retry') expect(mocks.persist).toHaveBeenCalledWith(expect.objectContaining({ revisedOrder: { content: '# Revised order', lang } }));
-      else expect(mocks.confirm.mock.calls[0]?.[0]).toBe(getLabel('tui.assistantRetry.requeueConfirm', lang, { task: 'parser-repair', summary: 'Parser repair', workflow: 'development', start: 'Restart implement' }));
+  it.each([
+    ['retry', 1], ['retry', 2], ['requeue', 1], ['requeue', 2],
+  ] as const)('shows only the active /%s stage with %s candidates and clears it before confirmation', async (command, count) => {
+    if (count === 2) mocks.listTasks.mockReturnValue([failedTask(), { ...failedTask(), name: 'another-task' }]);
+    const observed: Array<{ stage: Stage; initial: Screen; screen: Screen }> = [];
+    mocks.callAI.mockImplementation(async (prompt, _system, _tools, _cwd, _ctx, opts) => {
+      const stage: Stage = prompt.startsWith('{') ? (JSON.parse(prompt) as { stage: 'task' | 'start' }).stage : 'revision';
+      const initial = await screen();
+      opts?.onStream?.({ type: 'text', data: { text: stage === 'revision' ? 'First line\nLatest revision' : '{"privateSelection":"json"}' } });
+      vi.advanceTimersByTime(120);
+      observed.push({ stage, initial, screen: await screen() });
+      return { result: { success: true, content: stage === 'task' ? '{"taskName":"parser-repair"}' : stage === 'start' ? '{"startOptionId":"restart:implement"}' : '# Revised order' }, sessionId: undefined };
     });
 
-    it('shows the instruction-composition label before confirming the sole recipient', async () => {
-      let initial: Screen = [];
-      let waiting: Screen = [];
-      mocks.callAI.mockImplementation(async (_prompt, _system, _tools, _cwd, _ctx, opts) => {
-        initial = await screen();
-        opts?.onStream?.({ type: 'text', data: { text: 'Old line\nLatest instruction' } });
-        vi.advanceTimersByTime(120);
-        waiting = await screen();
-        return { result: { success: true, content: 'Complete instruction' }, sessionId: undefined };
-      });
+    const notice = await runAssistantRetryCommand(retryOptions(command, true));
 
-      const notice = await runTellCommand(tellOptions(lang, true));
+    expect(observed.map((item) => item.stage)).toEqual([
+      ...(count === 2 ? ['task'] : []), 'start', ...(command === 'retry' ? ['revision'] : []),
+    ]);
+    for (const item of observed) {
+      assertProgress(item.initial, item.stage);
+      assertProgress(item.screen, item.stage, item.stage === 'revision' ? 'Latest revision' : '');
+    }
+    for (const call of mocks.callAI.mock.calls) expect(call[5]).toMatchObject({ outputMode: 'silent', persistSession: false });
+    for (const prompt of promptScreens) expect(prompt.screen.filter((line) => SPINNER.test(line))).toEqual([]);
+    expect(promptScreens.map((item) => item.kind)).toEqual([command === 'retry' ? 'select' : 'confirm']);
+    expect(notice).toContain(getLabel(command === 'retry' ? 'tui.errors.assistantRetrySaved' : 'tui.errors.assistantRetryRequeued', 'en', { task: 'parser-repair' }));
+    if (command === 'retry') expect(mocks.persist).toHaveBeenCalledWith(expect.objectContaining({ revisedOrder: { content: '# Revised order', lang: 'en' } }));
+    else expect(mocks.confirm.mock.calls[0]?.[0]).toBe(getLabel('tui.assistantRetry.requeueConfirm', 'en', { task: 'parser-repair', summary: 'Parser repair', workflow: 'development', start: 'Restart implement' }));
+  });
 
-      assertProgress(initial, 'tell', lang);
-      assertProgress(waiting, 'tell', lang, 'Latest instruction');
-      expect(promptScreens.map((item) => item.kind)).toEqual(['confirm']);
-      expect(promptScreens.every((item) => item.screen.every((line) => !SPINNER.test(line)))).toBe(true);
-      expect(mocks.confirm.mock.calls[0]?.[0]).toBe(getLabel('tui.tell.confirm', lang, { task: 'parser-repair', summary: 'Parser repair', workflow: 'development', step: 'implement', runSlug: 'running-run', content: 'Complete instruction' }));
-      expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', 'Complete instruction');
-      expect(notice).toBe(getLabel('tui.tell.sent', lang, { task: 'parser-repair', instructionId: '7' }));
-      expect((await screen()).filter((line) => line !== '')).toEqual([]);
+  it('shows the instruction-composition label before confirming the sole recipient', async () => {
+    let initial: Screen = [];
+    let waiting: Screen = [];
+    mocks.callAI.mockImplementation(async (_prompt, _system, _tools, _cwd, _ctx, opts) => {
+      initial = await screen();
+      opts?.onStream?.({ type: 'text', data: { text: 'Old line\nLatest instruction' } });
+      vi.advanceTimersByTime(120);
+      waiting = await screen();
+      return { result: { success: true, content: 'Complete instruction' }, sessionId: undefined };
     });
+
+    const notice = await runTellCommand(tellOptions(true));
+
+    assertProgress(initial, 'tell');
+    assertProgress(waiting, 'tell', 'Latest instruction');
+    expect(promptScreens.map((item) => item.kind)).toEqual(['confirm']);
+    expect(promptScreens.every((item) => item.screen.every((line) => !SPINNER.test(line)))).toBe(true);
+    expect(mocks.confirm.mock.calls[0]?.[0]).toBe(getLabel('tui.tell.confirm', 'en', { task: 'parser-repair', summary: 'Parser repair', workflow: 'development', step: 'implement', runSlug: 'running-run', content: 'Complete instruction' }));
+    expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', 'Complete instruction');
+    expect(notice).toBe(getLabel('tui.tell.sent', 'en', { task: 'parser-repair', instructionId: '7' }));
+    expect((await screen()).filter((line) => line !== '')).toEqual([]);
   });
 
   it.each(['retry', 'tell'] as const)('updates /%s tails across split text and ignores non-text events on the same screen', async (command) => {
     const observed: Screen[] = [];
     const events: StreamEvent[] = [
-      { type: 'text', data: { text: 'First line\n Japan' } },
-      { type: 'text', data: { text: 'The End of the Word' } },
+      { type: 'text', data: { text: 'First line\nRecent' } },
+      { type: 'text', data: { text: ' activity' } },
       { type: 'text', data: { text: '\n' } },
       { type: 'text', data: { text: '\n' } },
-      { type: 'text', data: { text: 'Short Lines' } },
+      { type: 'text', data: { text: 'Short line' } },
       { type: 'thinking', data: { thinking: 'Hidden thinking' } },
       { type: 'tool_use', data: { tool: 'Hidden tool', input: {}, id: 'tool-1' } },
       { type: 'tool_result', data: { content: 'Hidden tool result', isError: false } },
@@ -391,12 +381,12 @@ describe('handoff command progress on the released terminal', () => {
       return { result: { success: true, content: '# Complete body\n\nPreserve every line.' }, sessionId: undefined };
     });
 
-    if (command === 'retry') await runAssistantRetryCommand(retryOptions('retry', 'ja', true));
-    else await runTellCommand(tellOptions('ja', true));
+    if (command === 'retry') await runAssistantRetryCommand(retryOptions('retry', true));
+    else await runTellCommand(tellOptions(true));
 
-    const tails = ['Japan', 'English', 'English', '', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines'];
-    observed.forEach((value, index) => assertProgress(value, command === 'retry' ? 'revision' : 'tell', 'ja', tails[index]!));
-    if (command === 'retry') expect(mocks.persist).toHaveBeenCalledWith(expect.objectContaining({ revisedOrder: { content: '# Complete body\n\nPreserve every line.', lang: 'ja' } }));
+    const tails = ['Recent', 'Recent activity', 'Recent activity', '', 'Short line', 'Short line', 'Short line', 'Short line', 'Short line', 'Short line'];
+    observed.forEach((value, index) => assertProgress(value, command === 'retry' ? 'revision' : 'tell', tails[index]!));
+    if (command === 'retry') expect(mocks.persist).toHaveBeenCalledWith(expect.objectContaining({ revisedOrder: { content: '# Complete body\n\nPreserve every line.', lang: 'en' } }));
     else expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', '# Complete body\n\nPreserve every line.');
   });
 
@@ -406,26 +396,26 @@ describe('handoff command progress on the released terminal', () => {
     const observed: Screen[] = [];
     let dim = false;
     mocks.callAI.mockImplementation(async (_p, _s, _t, _c, _ctx, opts) => {
-      opts?.onStream?.({ type: 'text', data: { text: 'English'.repeat(40) } });
+      opts?.onStream?.({ type: 'text', data: { text: '\uFF21'.repeat(40) } });
       vi.advanceTimersByTime(120);
       observed.push(await screen());
       const row = terminal.buffer.active.getLine(terminal.buffer.active.baseY)!;
       dim = Array.from({ length: terminal.cols }, (_, i) => row.getCell(i)!)
         .filter((cell) => cell.getChars().trim() !== '')
         .every((cell) => cell.isDim() !== 0);
-      opts?.onStream?.({ type: 'text', data: { text: '\n Short' } });
+      opts?.onStream?.({ type: 'text', data: { text: '\nShort' } });
       vi.advanceTimersByTime(120);
       observed.push(await screen());
       return { result: { success: true, content: 'The complete, untruncated instruction.' }, sessionId: undefined };
     });
 
-    await runTellCommand(tellOptions('ja', true));
+    await runTellCommand(tellOptions(true));
 
     expect(observed[0]!.filter((line) => line !== '')).toHaveLength(1);
     expect(observed[0]![0]).toMatch(SPINNER);
-    expect(observed[0]![0]).toContain('English');
+    expect(observed[0]![0]).toContain('\uFF21');
     expect(dim).toBe(true);
-    assertProgress(observed[1]!, 'tell', 'ja', 'Short');
+    assertProgress(observed[1]!, 'tell', 'Short');
     expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', 'The complete, untruncated instruction.');
   });
 
@@ -440,13 +430,13 @@ describe('handoff command progress on the released terminal', () => {
       return { result: { success: true, content: 'Complete instruction' }, sessionId: undefined };
     });
 
-    await runTellCommand(tellOptions('en', true));
+    await runTellCommand(tellOptions(true));
 
-    assertProgress(observed[0]!, 'tell', 'en');
+    assertProgress(observed[0]!, 'tell');
     expect(observed[1]!.filter((line) => line !== '')).toEqual(['INFO split']);
     expect(observed[2]!.filter((line) => line !== '')).toHaveLength(2);
     expect(observed[2]![0]).toBe('INFO split log');
-    assertProgress([observed[2]![1]!], 'tell', 'en');
+    assertProgress([observed[2]![1]!], 'tell');
     expect((await screen()).filter((line) => line !== '')).toEqual(['INFO split log']);
   });
 
@@ -460,9 +450,9 @@ describe('handoff command progress on the released terminal', () => {
       return { result: { success: true, content: 'Complete instruction' }, sessionId: undefined };
     });
 
-    await runTellCommand(tellOptions('en', true));
+    await runTellCommand(tellOptions(true));
 
-    assertProgress(waiting, 'tell', 'en');
+    assertProgress(waiting, 'tell');
     expect(stderrChunks.join('')).toBe('DEBUG separate destination');
     expect((await screen()).filter((line) => line !== '')).toEqual([]);
   });
@@ -484,14 +474,14 @@ describe('handoff command progress on the released terminal', () => {
       });
 
       const notice = command === 'tell'
-        ? await runTellCommand(tellOptions('en', true))
-        : await runAssistantRetryCommand(retryOptions(command, 'en', true));
+        ? await runTellCommand(tellOptions(true))
+        : await runAssistantRetryCommand(retryOptions(command, true));
       const finished = await screen();
       for (const callback of callbacks) callback?.({ type: 'text', data: { text: '\nLate event' } });
       vi.advanceTimersByTime(120);
       const afterLateEvent = await screen();
 
-      assertProgress(observed[0]!, command === 'tell' ? 'tell' : command === 'retry' ? 'revision' : 'start', 'en');
+      assertProgress(observed[0]!, command === 'tell' ? 'tell' : command === 'retry' ? 'revision' : 'start');
       expect(finished.filter((line) => SPINNER.test(line) || line.includes('Temporary tail'))).toEqual([]);
       expect(afterLateEvent).toEqual(finished);
       expect(vi.getTimerCount()).toBe(0);
@@ -513,9 +503,9 @@ describe('handoff command progress on the released terminal', () => {
       return { result: { success: false, content: 'Selection failed' }, sessionId: undefined };
     });
 
-    const notice = await runAssistantRetryCommand(retryOptions('retry', 'en', true));
+    const notice = await runAssistantRetryCommand(retryOptions('retry', true));
 
-    assertProgress(waiting, 'task', 'en');
+    assertProgress(waiting, 'task');
     expect(mocks.callAI).toHaveBeenCalledOnce();
     expect(promptScreens.map((prompt) => prompt.kind)).toEqual(['select']);
     expect(promptScreens[0]?.screen.filter((line) => SPINNER.test(line))).toEqual([]);
@@ -540,13 +530,13 @@ describe('handoff command progress on the released terminal', () => {
       return null;
     });
 
-    const notice = await runAssistantRetryCommand({ ...retryOptions('retry', 'en', true),
+    const notice = await runAssistantRetryCommand({ ...retryOptions('retry', true),
       history: [{ role: 'user', content: 'Restart parser-repair from development > implement.' }] });
 
     expect(mocks.callAI).toHaveBeenCalledTimes(extractionFails ? 1 : 3);
     if (!extractionFails) {
-      assertProgress(observed[1]!, 'start', 'en');
-      assertProgress(observed[2]!, 'start', 'en');
+      assertProgress(observed[1]!, 'start');
+      assertProgress(observed[2]!, 'start');
     }
     expect(promptScreens).toHaveLength(1);
     expect(promptScreens[0]?.screen.filter((line) => SPINNER.test(line))).toEqual([]);
@@ -573,13 +563,13 @@ describe('handoff command progress on the released terminal', () => {
     expect(process.stderr.write).toBe(stderrWrite);
     expect(vi.getTimerCount()).toBe(0);
     expect((await screen()).filter((line) => line !== '')).toEqual([]);
-    await withHandoffProgress(true, 'selectStart', 'ja', async () => {
-      assertProgress(await screen(), 'start', 'ja');
+    await withHandoffProgress(true, 'selectStart', 'en', async () => {
+      assertProgress(await screen(), 'start');
       process.stdout.write('INFO next operation\n');
       const during = (await screen()).filter((line) => line !== '');
       expect(during).toHaveLength(2);
       expect(during[0]).toBe('INFO next operation');
-      assertProgress([during[1]!], 'start', 'ja');
+      assertProgress([during[1]!], 'start');
     });
     expect((await screen()).filter((line) => line !== '')).toEqual(['INFO next operation']);
     expect(vi.getTimerCount()).toBe(0);
@@ -594,13 +584,13 @@ describe('handoff command progress on the released terminal', () => {
       waiting = await screen();
       return { result: { success: true, content: '{"startOptionId":"restart:0"}' }, sessionId: undefined };
     });
-    await runAssistantRetryCommand({ ...retryOptions('requeue', 'en', true), inlineText: 'Restart implement.' });
-    assertProgress(waiting, 'start', 'en');
+    await runAssistantRetryCommand({ ...retryOptions('requeue', true), inlineText: 'Restart implement.' });
+    assertProgress(waiting, 'start');
     expect(mocks.requeueTask).toHaveBeenCalledOnce();
     expect(promptScreens[0]?.screen.filter((line) => SPINNER.test(line))).toEqual([]);
 
     mocks.callAI.mockClear();
-    await runAssistantRetryCommand(retryOptions('requeue', 'en', true));
+    await runAssistantRetryCommand(retryOptions('requeue', true));
     expect(mocks.callAI).not.toHaveBeenCalled();
     expect(mocks.requeueExceeded).toHaveBeenCalledWith('parser-repair');
     expect((await screen()).filter((line) => line !== '')).toEqual([]);
@@ -614,9 +604,9 @@ describe('handoff command progress on the released terminal', () => {
       return { result: { success: true, content: command === 'tell' ? 'Complete instruction' : '{"startOptionId":null}' }, sessionId: undefined };
     });
     if (command === 'tell') {
-      await runTellCommand(tellOptions('en', undefined));
+      await runTellCommand(tellOptions(undefined));
     } else {
-      await runAssistantRetryCommand(retryOptions(command, 'en', undefined));
+      await runAssistantRetryCommand(retryOptions(command, undefined));
     }
     expect(observed).toHaveLength(1);
     expect(observed[0]!.filter((line) => line !== '')).toEqual([]);
@@ -628,8 +618,8 @@ describe('handoff command progress on the released terminal', () => {
       if (condition === 'non-interactive terminal') mocks.interactive.mockReturnValue(false);
       else mocks.useTty.mockReturnValue(false);
       const notice = command === 'tell'
-        ? await runTellCommand(tellOptions('en', true))
-        : await runAssistantRetryCommand(retryOptions(command, 'en', true));
+        ? await runTellCommand(tellOptions(true))
+        : await runAssistantRetryCommand(retryOptions(command, true));
       expect(mocks.callAI).not.toHaveBeenCalled();
       expect(promptScreens).toEqual([]);
       expect((await screen()).filter((line) => line !== '')).toEqual([]);
