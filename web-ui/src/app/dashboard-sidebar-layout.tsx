@@ -107,7 +107,7 @@ export function SidebarResizeHandle({ side, dimensions, controls }: { side: Side
   }
 
   return <div className={`sidebar-resize sidebar-resize-${side}`} role="separator" tabIndex={0}
-    aria-controls={controls} aria-orientation="vertical" aria-label={side === 'left' ? 'サイドメニューの幅' : 'Goals の幅'}
+    aria-controls={controls} aria-orientation="vertical" aria-label={side === 'left' ? 'Sidebar width' : 'Goals panel width'}
     aria-valuemin={min} aria-valuemax={max} aria-valuenow={width} aria-valuetext={`${width} px`}
     onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} onKeyDown={keyDown} />;
 }

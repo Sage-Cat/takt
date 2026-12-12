@@ -44,13 +44,7 @@ import {
   snapshotExecutionSettings,
   shouldCloseExecutionContext,
 } from './ui-state.js';
-import {
-  applyTranslations,
-  getLocale,
-  setLocale,
-  subscribeLocaleChange,
-  t,
-} from './i18n.js';
+import { applyTranslations, t } from './i18n.js';
 
 const EMPTY_CHAT_MESSAGE_KEY = 'app.emptyMessage';
 
@@ -92,7 +86,6 @@ const elements = {
   executionContext: document.querySelector('#execution-context'),
   executionContextToggle: document.querySelector('#execution-context > summary'),
   executionContextSummary: document.querySelector('#execution-context-summary'),
-  languageToggle: document.querySelector('#language-toggle'),
   newTaskButton: document.querySelector('#new-task-button'),
   viewerNav: document.querySelector('#viewer-nav'),
   viewerScreen: document.querySelector('#viewer-screen'),
@@ -145,7 +138,6 @@ let screenTransitionTimer = null;
 let executionEnabled = false;
 let chatOperationInProgress = false;
 let chatMessageRevision = 0;
-let chatStatusDescriptor = null;
 const taskActionsInFlight = new Set();
 let taskActionDialogSequence = 0;
 let executionSettings = {
@@ -536,12 +528,10 @@ function setChatOperationInProgress(inProgress) {
 }
 
 function setChatStatusRaw(message) {
-  chatStatusDescriptor = null;
   elements.chatStatus.textContent = message;
 }
 
 function setChatStatusMessage(key, variables = {}) {
-  chatStatusDescriptor = { key, variables };
   elements.chatStatus.textContent = t(key, variables);
 }
 
@@ -821,7 +811,6 @@ function clearChatThinking() {
   elements.chatThinking.open = false;
   elements.chatThinking.dataset.active = 'false';
   elements.chatThinkingContent.textContent = '';
-  elements.chatThinking.dataset.stateKey = 'app.waitingResponse';
   elements.chatThinkingLabel.textContent = t('app.thinking');
   elements.chatThinkingState.textContent = t('app.waitingResponse');
 }
@@ -831,7 +820,6 @@ function beginChatThinking() {
   elements.chatThinking.open = false;
   elements.chatThinking.dataset.active = 'true';
   elements.chatThinkingContent.textContent = '';
-  elements.chatThinking.dataset.stateKey = 'app.waitingResponse';
   elements.chatThinkingLabel.textContent = t('app.thinking');
   elements.chatThinkingState.textContent = t('app.waitingResponse');
 }
@@ -839,7 +827,6 @@ function beginChatThinking() {
 function appendChatThinking(content) {
   elements.chatThinking.open = true;
   elements.chatThinkingContent.textContent += content;
-  elements.chatThinking.dataset.stateKey = 'app.receiving';
   elements.chatThinkingState.textContent = t('app.receiving');
   elements.chatThinkingContent.scrollTop = elements.chatThinkingContent.scrollHeight;
 }
@@ -851,7 +838,6 @@ function finishChatThinking(completed) {
     return;
   }
   elements.chatThinking.open = false;
-  elements.chatThinking.dataset.stateKey = completed ? 'app.completed' : 'app.interrupted';
   elements.chatThinkingLabel.textContent = t('app.thinkingLabel');
   elements.chatThinkingState.textContent = completed ? t('app.completed') : t('app.interrupted');
 }
@@ -959,10 +945,7 @@ function executionSettingsSummary(settings = executionSettings) {
 }
 
 function settingsSummaryElement(settings) {
-  const summary = createElement('p', 'chat-settings-summary', executionSettingsSummary(settings));
-  summary.dataset.settingsSummary = 'true';
-  summary.dataset.settingsSnapshot = JSON.stringify(settings);
-  return summary;
+  return createElement('p', 'chat-settings-summary', executionSettingsSummary(settings));
 }
 
 function appendExecutionSettings() {
@@ -1102,9 +1085,6 @@ async function launchTaskInstruction(task, settings, button) {
       pid: result.pid,
     });
     button.textContent = `${result.disposition === 'reused' ? t('app.queued') : t('app.started')} · ${modeLabel} · PID ${result.pid}`;
-    button.dataset.launchDisposition = result.disposition;
-    button.dataset.launchMode = modeLabel;
-    button.dataset.launchPid = String(result.pid);
     await refreshRuns();
   } catch (error) {
     setChatStatusRaw(error instanceof Error ? error.message : String(error));
@@ -2059,60 +2039,5 @@ window.addEventListener('beforeunload', () => {
   stopLiveRunStream();
 });
 
-function updateLanguageToggle() {
-  const english = getLocale() === 'en';
-  elements.languageToggle.textContent = english ? t('app.languageJapanese') : t('app.languageEnglish');
-  const label = english ? t('app.languageSwitchToJa') : t('app.languageSwitch');
-  elements.languageToggle.setAttribute('aria-label', label);
-  elements.languageToggle.title = label;
-  elements.languageToggle.setAttribute('aria-pressed', String(english));
-}
-
-function refreshChatLocale() {
-  if (chatSession !== null) updateChatSessionDescription(chatSession);
-  for (const summary of elements.chatTranscript.querySelectorAll('[data-settings-summary="true"]')) {
-    let settings = executionSettings;
-    try {
-      const snapshot = JSON.parse(summary.dataset.settingsSnapshot ?? '');
-      if (snapshot !== null && typeof snapshot === 'object') settings = snapshot;
-    } catch {
-      // A stale transcript entry falls back to the current settings safely.
-    }
-    summary.textContent = executionSettingsSummary(settings);
-  }
-  for (const button of elements.chatTranscript.querySelectorAll('[data-launch-disposition]')) {
-    const label = button.dataset.launchDisposition === 'reused' ? t('app.queued') : t('app.started');
-    button.textContent = `${label} · ${button.dataset.launchMode} · PID ${button.dataset.launchPid}`;
-  }
-  if (chatStatusDescriptor !== null) {
-    elements.chatStatus.textContent = t(
-      chatStatusDescriptor.key,
-      chatStatusDescriptor.variables,
-    );
-  }
-  elements.chatThinkingLabel.textContent = t(
-    elements.chatThinking.dataset.active === 'true' ? 'app.thinking' : 'app.thinkingLabel',
-  );
-  elements.chatThinkingState.textContent = t(
-    elements.chatThinking.dataset.stateKey ?? 'app.waitingResponse',
-  );
-}
-
-elements.languageToggle.addEventListener('click', () => {
-  setLocale(getLocale() === 'ja' ? 'en' : 'ja');
-});
-subscribeLocaleChange(() => {
-  applyTranslations();
-  updateLanguageToggle();
-  updateExecutionContextSummary();
-  updateChatSurfaceHeader();
-  setTaskSidebarCollapsed(taskSidebarCollapsed);
-  elements.inspectorResizer.setAttribute('aria-label', t('viewer.resizeInspector'));
-  elements.inspectorResizer.title = t('viewer.resizeInspectorHint');
-  renderTaskActionContext();
-  refreshChatLocale();
-  executionView.refreshLocale();
-});
 applyTranslations();
-updateLanguageToggle();
 void initialize();

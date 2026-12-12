@@ -1,4 +1,4 @@
-import { getLocale, t } from './i18n.js';
+import { t } from './i18n.js';
 import { workflowDisplayName } from './execution-model.js';
 import { markdownTitle } from './markdown-view.js';
 import { taskActionButtonModel } from './task-action-ui.js';
@@ -16,7 +16,7 @@ function statusBadge(status) {
 
 function formatDate(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(getLocale() === 'en' ? 'en-US' : 'ja-JP');
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-US');
 }
 
 function availableActions(task) {
@@ -65,7 +65,7 @@ function renderTask(task, selection, onSelectRun, onAction, onRequeue) {
     statusLine,
     element('strong', 'task-card-title', markdownTitle(task.task)),
     (() => {
-      const workflow = workflowDisplayName(task.workflow, getLocale());
+      const workflow = workflowDisplayName(task.workflow);
       const context = element('span', 'task-card-context', t('task.context', {
         project: task.projectName,
         workflow,
@@ -96,7 +96,7 @@ function renderTask(task, selection, onSelectRun, onAction, onRequeue) {
         'span',
         'task-attempt-progress',
         run.currentStep === undefined
-          ? workflowDisplayName(task.workflow, getLocale())
+          ? workflowDisplayName(task.workflow)
           : t('task.current', { step: run.currentStep }),
       ),
       statusBadge(run.status),

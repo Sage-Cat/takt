@@ -15,7 +15,7 @@ type Request = { kind: 'send'; command: OperationCommand; retry?: true }
   | { kind: 'check-result'; receipt: OperationReceipt };
 
 const CONFIRMATION_TIMEOUT_MS = 60_000;
-const CHECKING = '処理結果を確認しています。';
+const CHECKING = 'Checking the result.';
 
 function waitForNextCheck(signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
@@ -54,20 +54,20 @@ async function confirm(receipt: OperationReceipt, immediately: boolean, lifetime
         if (signal.aborted) break;
         switch (result.status) {
           case 'pending': report(CHECKING); break;
-          case 'unconfirmed': return { phase: 'unconfirmed', message: result.message ?? '処理結果を確認できませんでした。', receipt };
-          case 'failed': return { phase: 'failed', message: result.message || '処理に失敗しました。' };
+          case 'unconfirmed': return { phase: 'unconfirmed', message: result.message ?? 'Could not confirm the result.', receipt };
+          case 'failed': return { phase: 'failed', message: result.message || 'The operation failed.' };
           case 'saved':
-          case 'completed': return { phase: 'completed', message: result.message || '完了しました。' };
+          case 'completed': return { phase: 'completed', message: result.message || 'Completed.' };
         }
       } catch (error) {
         if (signal.aborted) break;
         if (isTerminalLookupError(error)) {
-          return { phase: 'unconfirmed', message: `処理結果を確認できませんでした。 ${errorMessage(error)}`, receipt };
+          return { phase: 'unconfirmed', message: `Could not confirm the result. ${errorMessage(error)}`, receipt };
         }
-        report('処理結果を取得できません。確認を続けています。');
+        report('Could not retrieve the result. Checking again.');
       }
     }
-    return { phase: 'unconfirmed', message: '制限時間内に処理結果を確認できませんでした。', receipt };
+    return { phase: 'unconfirmed', message: 'Timed out while checking the result.', receipt };
   } finally {
     window.clearTimeout(timeout);
   }
@@ -94,12 +94,12 @@ export function useDirectorOperations(refresh: () => void, operationIds: boolean
     let receipt = request.kind === 'check-result' ? request.receipt : undefined;
     try {
       if (request.kind === 'send') {
-        record(key, { phase: 'sending', message: '送信中' });
+        record(key, { phase: 'sending', message: 'Sending' });
         const received = await sendSavedCommand(request.command);
-        if (received.status !== 'pending') throw new Error('処理の受付を確認できません。');
+        if (received.status !== 'pending') throw new Error('Could not confirm that the operation was accepted.');
         receipt = received;
       } else if (request.kind === 'check-acceptance') {
-        record(key, { phase: 'checking-acceptance', message: '送信の受付を確認しています。' });
+        record(key, { phase: 'checking-acceptance', message: 'Checking whether the submission was accepted.' });
         const verified = await checkAcceptance(request.reference, signal);
         if (verified?.status !== 'pending') throw new Error(UNCONFIRMED_ACCEPTANCE);
         receipt = verified;

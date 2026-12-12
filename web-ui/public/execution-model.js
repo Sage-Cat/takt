@@ -32,14 +32,12 @@ function stackWorkflowName(stack, fallback, value) {
   return matching?.workflow ?? fallback;
 }
 
-export function workflowDisplayName(value, locale = 'ja', stack) {
+export function workflowDisplayName(value, stack) {
   if (!isBuiltinWorkflowRef(value)) return value ?? '';
   const humanName = stackWorkflowName(stack, undefined, value);
   if (humanName !== undefined && !isBuiltinWorkflowRef(humanName)) return humanName;
   const digest = shortBuiltinDigest(value);
-  return locale === 'en'
-    ? `Builtin workflow · ${digest}`
-    : `組み込み workflow · ${digest}`;
+  return `Builtin workflow · ${digest}`;
 }
 
 function eventWorkflow(event, fallback) {
@@ -1236,7 +1234,7 @@ function buildLoops(transitions, nodes) {
     }));
 }
 
-function buildLanes(nodes, calls, locale) {
+function buildLanes(nodes, calls) {
   const laneMap = new Map();
   for (const node of nodes) {
     const lane = laneMap.get(node.workflow);
@@ -1244,7 +1242,7 @@ function buildLanes(nodes, calls, locale) {
       laneMap.set(node.workflow, {
         id: `lane:${encodeIdPart(node.workflow)}`,
         workflow: node.workflow,
-        displayWorkflow: workflowDisplayName(node.workflow, locale, node.occurrences[0]?.stack),
+        displayWorkflow: workflowDisplayName(node.workflow, node.occurrences[0]?.stack),
         steps: [node],
       });
     } else {
@@ -1331,7 +1329,7 @@ function mergeGraphEvents(summaryEvents, history, liveEvents, meta) {
   return summaryEvents;
 }
 
-export function buildExecutionTrace(meta, newestFirstEvents, newestFirstHistory, graphSummary, locale = 'ja') {
+export function buildExecutionTrace(meta, newestFirstEvents, newestFirstHistory, graphSummary) {
   const events = [...newestFirstEvents].reverse();
   const history = newestFirstHistory === undefined ? [] : [...newestFirstHistory].reverse();
   const summaryEvents = graphSummary?.occurrences === undefined
@@ -1362,26 +1360,23 @@ export function buildExecutionTrace(meta, newestFirstEvents, newestFirstHistory,
       startObserved: call.startObserved === true || observation?.startObserved === true,
     };
   }), nodes);
-  locale = locale === 'en' ? 'en' : 'ja';
   nodes = nodes.map((node) => ({
     ...node,
     displayWorkflow: workflowDisplayName(
       node.workflow,
-      locale,
       node.occurrences.at(-1)?.stack ?? node.occurrences[0]?.stack,
     ),
     displayLabel: workflowDisplayName(
       node.label,
-      locale,
       node.occurrences.at(-1)?.stack ?? node.occurrences[0]?.stack,
     ),
   }));
-  const localizedCalls = calls.map((call) => ({
+  const displayCalls = calls.map((call) => ({
     ...call,
-    displayWorkflow: workflowDisplayName(call.workflow, locale, call.stack),
-    displayChildWorkflow: workflowDisplayName(call.childWorkflow, locale, call.stack),
+    displayWorkflow: workflowDisplayName(call.workflow, call.stack),
+    displayChildWorkflow: workflowDisplayName(call.childWorkflow, call.stack),
   }));
-  const lanes = buildLanes(nodes, localizedCalls, locale)
+  const lanes = buildLanes(nodes, displayCalls)
     .sort((left, right) => left.depth - right.depth || left.steps[0].firstEventIndex - right.steps[0].firstEventIndex);
   const transitions = buildTransitions(graphEvents, graph.occurrenceByEventIndex);
   const loops = buildLoops(transitions, nodes);
@@ -1392,7 +1387,7 @@ export function buildExecutionTrace(meta, newestFirstEvents, newestFirstHistory,
     transitions,
     loops,
     parallelGroups: parallelGroupResult.groups,
-    calls: localizedCalls,
+    calls: displayCalls,
     totalOccurrences: nodes.reduce((total, node) => total + node.occurrences.length, 0),
     graphOccurrenceCount: graphSummary?.totalOccurrences ?? nodes.reduce(
       (total, node) => total + node.occurrences.length,

@@ -234,24 +234,6 @@ a:focus-visible {
   justify-self: end;
 }
 
-.language-toggle {
-  min-width: 42px;
-  min-height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.language-toggle:hover,
-.language-toggle[aria-pressed="true"] {
-  border-color: var(--border-strong);
-  color: var(--text);
-  background: var(--surface-raised);
-}
 
 .connection {
   display: flex;

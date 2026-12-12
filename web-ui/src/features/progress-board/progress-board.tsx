@@ -188,9 +188,9 @@ function GoalCard({ goal, selected, showRepository, readStatus, onSelect, onFocu
           && <GoalTaskActivity activity={activity} loading={readStatus === 'loading'} />}
       </button>
       {awaitingAnswer && (onAnswer === undefined
-        ? <span className="goal-answer-label">回答待ち</span>
+        ? <span className="goal-answer-label">Awaiting answers</span>
         : <button className="goal-answer-label" type="button" aria-controls="inbox"
-          onClick={(event) => onAnswer(goal.id, event.currentTarget)}>回答待ち</button>)}
+          onClick={(event) => onAnswer(goal.id, event.currentTarget)}>Awaiting answers</button>)}
     </div>
   );
 }
