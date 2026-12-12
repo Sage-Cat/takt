@@ -1,7 +1,5 @@
 # External Integrations
 
-[English](./external-integrations.md) | [日本語](./external-integrations.ja.md) | [简体中文](./external-integrations.zh-CN.md)
-
 This page introduces community TAKT integrations. For GitHub and GitLab setup, see the [configuration guide](./configuration.md) and [CI/CD guide](./ci-cd.md).
 
 The community maintains these integrations. Check each project's license, dependencies, and security before using it.

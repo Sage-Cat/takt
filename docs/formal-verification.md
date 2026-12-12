@@ -1,7 +1,5 @@
 # Formal Specification Verification (/verify)
 
-[日本語](./formal-verification.ja.md) | [简体中文](./formal-verification.zh-CN.md)
-
 While refining requirements in interactive mode, run `/verify` to write the current agreement out as formal specifications and check them with model checkers. TAKT asks the assistant to express the agreement in [Quint](https://quint-lang.org/) and [Alloy](https://alloytools.org/), extracts the `quint` and `alloy` code blocks from the response, and runs the verifiers. The results are sent back to the same session, where the assistant interprets and explains them.
 
 ## Requirements

@@ -1,7 +1,5 @@
 # Observability
 
-[日本語](./observability.ja.md)
-
 Observability is disabled by default. Enable it with the settings below when needed.
 
 ## Visualize Locally with OTLP

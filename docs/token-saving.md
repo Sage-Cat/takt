@@ -1,7 +1,5 @@
 # Token Saving Guide
 
-[日本語](./token-saving.ja.md)
-
 Measure current usage first. Compare retries, loop count, elapsed time, and cost alongside token counts.
 
 ## Measure First

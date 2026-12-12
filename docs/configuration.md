@@ -1,7 +1,5 @@
 # Configuration
 
-[English](./configuration.md) | [日本語](./configuration.ja.md) | [简体中文](./configuration.zh-CN.md)
-
 This document is a reference for all TAKT configuration options. For a quick start, see the main [README](../README.md).
 For phase-level usage events and analysis, see the [Observability Guide](./observability.md).
 
@@ -15,7 +13,6 @@ If the global configuration directory and the current project's `.takt/` point t
 
 ```yaml
 # ~/.takt/config.yaml
-language: en                  # UI language: 'en' or 'ja'
 director:
   slack:
     channel_id: C0DIR
@@ -195,7 +192,7 @@ Dynamic parallel and `dynamic_facets` selectors use read-only mode with only `Re
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `language` | `"en"` \| `"ja"` | `"en"` | UI language |
+| `language` | `"en"` | `"en"` | Accepted for compatibility with existing configuration. The interface and bundled resources use English. |
 | `director.slack.channel_id` | string | - | Director Slack channel. Global-only; see [Slack conversations with director](#slack-conversations-with-director). |
 | `director.slack.allowed_user_ids` | string[] | - | Users allowed to send messages to director and use its registration and inquiry buttons on Slack. Required when `director.slack` is configured; an empty list accepts no users' messages or actions. |
 | `manager.slack.allowed_user_ids` | string[] | - | Global Slack allowlist shared by all managers. Omitted or empty lists reject all messages and button actions. Keep `channel_id` in repository configuration. |
@@ -483,7 +480,7 @@ Use positive integers for limits in `guards.*` and `TAKT_PROVIDER_OPTIONS_*`. An
 
 ### Project Config Field Reference
 
-The project's `.takt/config.yaml` can override many global settings, including `language`, `provider_routing`, and `runtime`. See the [global config field reference](#global-config-field-reference) for shared fields. Global-only fields such as `logging`, notification settings, API keys, and CLI paths cannot go in project config. The table below lists project-only fields and common overrides.
+The project's `.takt/config.yaml` can override many global settings, including `provider_routing` and `runtime`. See the [global config field reference](#global-config-field-reference) for shared fields. Global-only fields such as `logging`, notification settings, API keys, and CLI paths cannot go in project config. The table below lists project-only fields and common overrides.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
@@ -653,7 +650,7 @@ manager:
     - takt-default
 ```
 
-When `manager.workflows` is omitted at both project and global scopes, the candidates are `default` and `simple`. Manager receives the usage descriptions above in English or their Japanese equivalents according to `language` and selects a workflow suited to the task. Explicit name-only entries have no usage description. Set `workflows: all` to allow all workflows, as before. Missing workflow names produce a warning when the manager conversation plan is created and are ignored; malformed entries, including blank names or objects with multiple keys, are rejected when configuration is loaded.
+When `manager.workflows` is omitted at both project and global scopes, the candidates are `default` and `simple`. Manager receives the usage descriptions above and selects a workflow suited to the task. Explicit name-only entries have no usage description. Set `workflows: all` to allow all workflows, as before. Missing workflow names produce a warning when the manager conversation plan is created and are ignored; malformed entries, including blank names or objects with multiple keys, are rejected when configuration is loaded.
 
 Manager's `takt_list_workflows` returns only allowed candidates, with the workflow's own `description` and an optional configured `usageDescription`. New submissions through `takt_enqueue_goal_task` are rejected by the tool if the workflow is outside this selection; the error lists allowed candidates and configuration paths. Existing tasks can still resume, requeue or retry with their saved workflow. PR finishing through `takt_merge_goal_pr` (`merge.prepare_workflow` or `merge.workflow`) is outside this restriction, as are child `workflow_call` targets, non-manager MCP servers and manual CLI use. Workspace managers apply each assigned repository's selection when listing or submitting its tasks.
 
@@ -1410,7 +1407,7 @@ provider:
   defaults: { profile: reviewer }
 ```
 
-For `auto`, TAKT estimates the assembled system and user instructions, native structured-output schema, and full policy/knowledge sources that the instruction explicitly requires the agent to read. Reports already included in the instruction are counted there; TAKT does not add them again. The initial requirement is `ceil((fixed_tokens * 2 + 150000) * 1.2)`. This is a heuristic, not a tokenizer or a prediction of later tool use. It estimates ASCII at four characters per token, CJK at 0.75 tokens per character, and other non-ASCII at 0.5 tokens per character. The coefficients are rough, based on a Japanese-heavy Phase 1 observation; actual tokenization varies by model and content. Selection compares each stage's effective capacity, keeps the model default if it fits, then considers 500000 and the confirmed maximum. Equal or smaller stages are skipped. A compaction event advances to the next larger stage for the next call or recovery in the same session, without restarting a completed response. Numeric settings are passed as fixed native overrides and are not auto-promoted.
+For `auto`, TAKT estimates the assembled system and user instructions, native structured-output schema, and full policy/knowledge sources that the instruction explicitly requires the agent to read. Reports already included in the instruction are counted there; TAKT does not add them again. The initial requirement is `ceil((fixed_tokens * 2 + 150000) * 1.2)`. This is a heuristic, not a tokenizer or a prediction of later tool use. It estimates ASCII at four characters per token and uses script-dependent coefficients for non-ASCII text. Actual tokenization varies by model and content. Selection compares each stage's effective capacity, keeps the model default if it fits, then considers 500000 and the confirmed maximum. Equal or smaller stages are skipped. A compaction event advances to the next larger stage for the next call or recovery in the same session, without restarting a completed response. Numeric settings are passed as fixed native overrides and are not auto-promoted.
 
 Codex reads `context_window`, `max_context_window`, and `effective_context_window_percent` for the selected model from `models_cache.json` under the effective `CODEX_HOME`. It uses `model_context_window` from the base config and selected `config_profile` according to their precedence as the native default. If a project config contains that key, TAKT cannot determine whether Codex trusts the project, so `auto` does not override the native default. An object with an explicit `initial` still passes that value unchanged and can promote after compaction when the cache maximum is confirmed after checking every config layer. Unreadable or invalid configs, a custom model catalog, or missing model metadata prevent use of that maximum. OpenCode v2 exposes a configured `limit.context` in their model catalogs, but that value does not establish an expandable maximum. No confirmed maximum is currently registered, so `auto` keeps the native default without starting another server to inspect model metadata. Numeric settings and the object's `initial` are passed unchanged to both providers' native config. With `auto_expand: true`, the initial setting is unaffected by prompt estimates, then a compaction in the same session promotes it to the next confirmed stage. An unknown maximum or an initial value at or above the confirmed maximum prevents promotion. `auto_expand: false` or omission keeps it fixed like a numeric setting. The selected value and estimation reason are logged without logging prompt text.
 
@@ -1863,7 +1860,7 @@ persona_providers:
         reasoning_effort: high
 ```
 
-Capability references can load shared provider-options presets by name. Names are resolved first-match from `.takt/provider-options`, then `~/.takt/provider-options`, then `builtins/{lang}/provider-options`. For workflows installed from a repertoire package, the package-local `provider-options/` directory is checked before those locations. A scoped ref such as `@owner/repo/name` resolves `name` from another repertoire package's `provider-options/` directory. Workflow YAML may reference only capability presets; provider/model/options definitions belong in runtime profiles (or the retained legacy config layers).
+Capability references can load shared provider-options presets by name. Names are resolved first-match from `.takt/provider-options`, then `~/.takt/provider-options`, then `builtins/en/provider-options`. For workflows installed from a repertoire package, the package-local `provider-options/` directory is checked before those locations. A scoped ref such as `@owner/repo/name` resolves `name` from another repertoire package's `provider-options/` directory. Workflow YAML may reference only capability presets; provider/model/options definitions belong in runtime profiles (or the retained legacy config layers).
 
 Capability preset resolution fails fast as a configuration error when a preset or path cannot be resolved, a scoped ref points to an unavailable repertoire package, the target YAML is invalid or is not a provider-options object, the extends chain is circular, or the removed `$ref` key is used.
 
@@ -2230,7 +2227,7 @@ In a category file, put category names under top-level `workflow_categories`. Li
 ### Configuration
 
 Categories can be configured in:
-- `builtins/{lang}/workflow-categories.yaml` — default builtin categories (bundled with TAKT)
+- `builtins/en/workflow-categories.yaml` — default builtin categories (bundled with TAKT)
 - `~/.takt/preferences/workflow-categories.yaml` — user overlay file, or a custom path set with `workflow_categories_file` in `~/.takt/config.yaml`
 
 Write categories in a separate file. If needed, set its path with `workflow_categories_file` in `~/.takt/config.yaml`:

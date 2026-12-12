@@ -1,7 +1,5 @@
 # CLI Reference
 
-[English](./cli-reference.md) | [日本語](./cli-reference.ja.md) | [简体中文](./cli-reference.zh-CN.md)
-
 This document provides a complete reference for all TAKT CLI commands and options.
 
 ## Global Options
@@ -162,7 +160,7 @@ Director connects to the daemon running under the same `TAKT_CONFIG_DIR`. Its fi
 
 The Web UI stores execution records under `TAKT_CONFIG_DIR`. Using the CLI and Web UI to operate on the same project simultaneously is unsupported. Use one interface at a time while a task runs.
 
-Viewer shows execution status, live logs, and reports. Use “Create task” to start a conversation, then `/setup` to configure the worktree, task branch, base branch, automatic pull-request creation, and draft status. An instruction produced by `/go` keeps those settings. The header switches the display language. When automatic PR creation is enabled, a successful workflow is committed, pushed, and published as a PR. Tasks in `failed` or `exceeded` status can be submitted again with the same settings using `Requeue` in the run detail.
+Viewer shows execution status, live logs, and reports. Use “Create task” to start a conversation, then `/setup` to configure the worktree, task branch, base branch, automatic pull-request creation, and draft status. An instruction produced by `/go` keeps those settings. When automatic PR creation is enabled, a successful workflow is committed, pushed, and published as a PR. Tasks in `failed` or `exceeded` status can be submitted again with the same settings using `Requeue` in the run detail.
 
 Chat shows your conversation history.
 
@@ -493,7 +491,7 @@ takt add --pr 123
 
 `-w, --workflow <name or path>` sets the workflow saved with the task, and `--pr <number>` creates a task from the PR's review comments.
 
-Markdown images and HTML `<img src>` references in GitHub PR and Issue bodies and comments become task attachments automatically. A PR whose description contains a GitHub attachment image can be registered even without review comments. Successful references keep their original syntax and receive `[Image #N]` immediately afterward, with paths listed in the `## 添付画像` section of `order.md`.
+Markdown images and HTML `<img src>` references in GitHub PR and Issue bodies and comments become task attachments automatically. A PR whose description contains a GitHub attachment image can be registered even without review comments. Successful references keep their original syntax and receive `[Image #N]` immediately afterward, with paths listed in the `## Attached Images` section of `order.md`.
 
 ```bash
 takt add --pr 123 -w default

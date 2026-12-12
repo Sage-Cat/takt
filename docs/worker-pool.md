@@ -1,7 +1,5 @@
 # Worker pools and cloud deployment
 
-[English](./worker-pool.md) | [日本語](./worker-pool.ja.md) | [简体中文](./worker-pool.zh-CN.md)
-
 A worker pool distributes manager goal tasks automatically executed by the daemon between its builtin worker and remote workers on other machines. Manager conversations and assignment decisions stay on the daemon. Workers request work when they have capacity. Repositories share the pool, and both the worker limit and each project's `concurrency` limit apply.
 
 Single-machine usage is unchanged. Without registered remote workers, the builtin worker executes tasks. `takt run`, `takt watch`, and interactive mode keep their existing local execution path; this configuration does not send them to remote workers.

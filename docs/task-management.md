@@ -1,7 +1,5 @@
 # Task Management
 
-[English](./task-management.md) | [日本語](./task-management.ja.md) | [简体中文](./task-management.zh-CN.md)
-
 ## Overview
 
 TAKT provides a task management workflow for accumulating multiple tasks and executing them in batch. The basic flow is:
@@ -45,7 +43,7 @@ When you pass an issue reference (e.g., `#28`), TAKT fetches the issue title, bo
 
 `takt add --pr N` and `takt add --issue N` (also `takt add '#N'`) download GitHub attachment images referenced by Markdown image syntax or HTML `<img src>` in PR descriptions, conversation comments, review summaries, review thread comments, and Issue bodies and comments. Pipeline supports both `--pr N` and `--issue N`.
 
-Successful images are saved under `.takt/tasks/<slug>/attachments/` as `image-N.png` or the corresponding format extension. Duplicate URLs share one file. Numbers follow the first appearance of successfully downloaded and saved images without gaps. The original image syntax remains intact, with `[Image #N]` added immediately after it. An existing-format `## 添付画像` list is appended to `order.md`.
+Successful images are saved under `.takt/tasks/<slug>/attachments/` as `image-N.png` or the corresponding format extension. Duplicate URLs share one file. Numbers follow the first appearance of successfully downloaded and saved images without gaps. The original image syntax remains intact, with `[Image #N]` added immediately after it. The attachment list is appended to `order.md` under `## Attached Images`.
 
 During execution, images are copied to the execution directory's `.takt/runs/<run-slug>/context/task/attachments/`, and the accompanying `order.md` references those paths. Pipeline removes its temporary task spec after execution while retaining the run's images and instruction file.
 

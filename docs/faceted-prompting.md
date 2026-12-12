@@ -1,7 +1,5 @@
 # Faceted Prompting: Separation of Concerns for AI Prompts
 
-[日本語](./faceted-prompting.ja.md)
-
 ## The Problem
 
 As multi-agent systems grow complex, prompts become monolithic. A single prompt file contains the agent's role, behavioral rules, task-specific instructions, domain knowledge, and output format — all tangled together. This creates three problems:
@@ -31,7 +29,7 @@ Faceted Prompting decomposes prompts into five orthogonal concerns:
 Each concern is a standalone file (Markdown or template) stored in its own directory:
 
 ```
-builtins/{lang}/
+builtins/en/
   workflows/           # Workflow definitions
   facets/
     personas/          # WHO — role definitions
@@ -340,10 +338,10 @@ initial_step: implement
 
 steps:
   - name: implement
-    persona: coder            # WHO — builtins/{lang}/facets/personas/coder.md
-    policy: coding            # RULES — builtins/{lang}/facets/policies/coding.md
-    instruction: implement    # WHAT — builtins/{lang}/facets/instructions/implement.md
-    knowledge: architecture   # CONTEXT — builtins/{lang}/facets/knowledge/architecture.md
+    persona: coder            # WHO — builtins/en/facets/personas/coder.md
+    policy: coding            # RULES — builtins/en/facets/policies/coding.md
+    instruction: implement    # WHAT — builtins/en/facets/instructions/implement.md
+    knowledge: architecture   # CONTEXT — builtins/en/facets/knowledge/architecture.md
     edit: true
     rules:
       - condition: Implementation complete
@@ -357,7 +355,7 @@ steps:
     output_contracts:
       report:
         - name: review.md
-          format: architecture-review # OUTPUT — builtins/{lang}/facets/output-contracts/architecture-review.md
+          format: architecture-review # OUTPUT — builtins/en/facets/output-contracts/architecture-review.md
     edit: false
     rules:
       - condition: Approved

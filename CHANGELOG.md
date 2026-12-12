@@ -1,7 +1,5 @@
 # Changelog
 
-[日本語](./docs/CHANGELOG.ja.md)
-
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -397,7 +395,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `takt caccia` no longer waits until the deadline when CodeRabbit explicitly skips a review, and matches review completion and rate-limit notices to the reviewed commit.
 - Status judgment now uses the builtin `conductor` persona instead of the bare name as its system prompt.
 - Resizing the terminal no longer leaves a duplicated input box or thinking indicator in the TUI (#1721).
-- Japanese IME composition text is shown at the cursor instead of the bottom of the screen (#1773).
+- IME composition text is shown at the cursor instead of the bottom of the screen (#1773).
 - Long TUI sessions no longer print `MaxListenersExceededWarning` for `beforeExit`.
 - Generated branch names avoid names that already exist locally, on the remote, or in a saved clone, and names that conflict as Git ref parents or children.
 - Remote checks work when the `GIT_SSH` path contains spaces or quotes.
@@ -488,7 +486,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Verification and independent review are no longer repeated under unchanged conditions.
   - Fixes and final checks are limited to the contracts the change directly affects.
   - Implementation reports keep the requirements, completion contract, and evidence from the implementation phase.
-  - Japanese prompt wording and task-scope conditions are clarified.
+  - Prompt wording and task-scope conditions are clarified.
 
 ### Fixed
 
@@ -711,7 +709,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **BREAKING:** The `quiet` and `passthrough` interactive modes and the workflow-level `interactive_mode` field were removed (#1471). Interactive mode offers `assistant`, `grill-me`, and `persona`; a workflow YAML that still contains `interactive_mode` fails to load, so remove the field. Pass the task as a command-line argument when you previously relied on `passthrough`.
-- Gherkin guidance is limited to development and implementation tasks, and Gherkin keywords stay in English (#1471, #1497). The assistant first decides whether a task creates or changes code, configuration, infrastructure, or tests; research, analysis, review, planning, documentation, and other non-implementation tasks are written entirely in Markdown. `Feature`, `Scenario`, `Given`, `When`, `Then`, and the other structural keywords are always written in English even in Japanese instructions, with no `# language` directive; descriptions after the keywords may use the instruction language.
+- Gherkin guidance is limited to development and implementation tasks, and Gherkin keywords stay in English (#1471, #1497). The assistant first decides whether a task creates or changes code, configuration, infrastructure, or tests. Research, analysis, review, planning, documentation, and other non-implementation tasks are written entirely in Markdown. `Feature`, `Scenario`, `Given`, `When`, `Then`, and the other structural keywords are always written in English, without a `# language` directive. Descriptions after the keywords may use the instruction language.
 - Submitted user messages are highlighted in the conversation TUI (#1490). Each submitted message is drawn on a full-width background band with one blank row above and below and a `❯ ` marker; the colors adapt to the terminal background when the terminal reports it, falling back to dark gray and white. The unsubmitted draft keeps the normal input styling.
 - The `requeue` start-position picker shows the full resume path (#1494). The default resume candidate lists the root workflow, each `workflow_call` step, the called workflow, and the final step as quoted segments joined by ` > `, and the `Selected start position` log prints the same path.
 - Loop analysis (experimental) keeps a private copy of the complete report (#1495). Before sanitizing, the worker saves the full report and a `source.json` describing the source run under `loop-analysis/<source-run-slug>-<hash>/` in the global config directory, and the sanitized report and PR comment end with a `source run: <slug>` line.
@@ -767,7 +765,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Windows flakes in the prompt-eval probe lifecycle were fixed by separating probe reporting from cleanup (#1438), the ACP prompt tests follow the user-comment framing contract (#1461), and release verification flakes were stabilized (#1420).
 - Unused LocalLLM-era review facets and leftover facets were removed, the implement/fix quality gates run the light integration suite (#1467), gate settings naming nonexistent steps were dropped (#1468), and the dogfooding test scope for TAKT development was lightened (#1472).
 - The prompt evaluation suites were centralized in a suite registry and the vestigial recurrence-ledger cases were removed (#1415).
-- The README was reorganized as a landing page with internal specifications moved into docs, and AI-sounding phrasing and excess punctuation were cleaned up across the Japanese docs (#1450).
+- The README was reorganized as a landing page with internal specifications moved into docs, and AI-sounding phrasing and excess punctuation were cleaned up across the docs (#1450).
 
 ## [0.60.0] - 2026-08-18
 
@@ -778,7 +776,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Instruct and pull-request actions for failed tasks in `takt list` (#1391, #1339). A failed task can now be sent to the same conversational instruct flow that completed tasks already had — the failed entry point targets the run's uncommitted worktree and seeds the conversation with a summary of the final adjudication report and the working-tree diff. A new Create PR action is available on both completed and failed tasks: it commits with the existing auto-commit naming, pushes through the project repository when the shared clone has no remote of its own, and fills the pull-request body from the run's final report, after showing the file list and body preview for confirmation.
 - Codex permission control (`provider_options.codex.permission_control`) (#1397). The default `takt` keeps mapping TAKT permission modes onto the Codex SDK's `sandboxMode` and `networkAccessEnabled`. Setting `permission_control: codex` omits both from every Codex call — including strict isolated structured calls — so Codex's own `config.toml`, `default_permissions`, and permission profile decide the effective permissions; `approvalPolicy: never` is still set for non-interactive execution. It cannot be combined with `network_access`, and the resolved configuration fails fast when both are set. `TAKT_PROVIDER_OPTIONS_CODEX_PERMISSION_CONTROL` is the matching environment override.
 - `instruction` accepts an ordered array (#1395). A step or parallel sub-step can compose several instruction facets or inline texts; items are resolved in place and joined with an explicit `---` boundary. In a callable workflow an array item may also be an `instruction` `facet_ref` / `facet_ref[]` parameter, and a `facet_ref[]` value is spliced at its position without disturbing the surrounding order. The scalar form is unchanged.
-- Simplified Chinese documentation (#1385, #1408). The onboarding path (README, tutorial, configuration, CLI reference), workflow authoring, provider and external integrations, and task management are available with the `.zh-CN.md` suffix, starting from `docs/README.zh-CN.md`. The remaining pages are intentionally not duplicated and stay in English or Japanese.
 
 ### Changed
 
@@ -1094,7 +1091,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `takt_providers.assistant` now applies to instruct and retry dialogue, not only interactive planning (#1011).
 - OpenCode silent-timeout diagnostics classify provider 429s as `rate_limited` (#985, #1010). The OpenCode server retries provider 429s internally without emitting `session.error`, so a rate-limited session looked like a zero-progress stall and the idle watchdog aborted it without engaging the engine's rate-limit backoff. On an idle-timeout abort, TAKT now inspects the session's last assistant message (with a 5-second budget) and returns 429-class errors as `rate_limited`.
-- The Finding Contract dispute route now works with `language: ja`, and index-state findings are prevented (#1012, #1014). The FC instructions were English-only, which made the ja dispute entry point less effective; prose is now localized while machine-matched tokens (`## Disputed Findings`, field names) stay English. The coder persona's "reviewer findings are absolute — never argue" stance, which suppressed legitimate disputes, was rewritten into an evidence discipline. Git rules now forbid treating index/staging state as evidence, preventing unsatisfiable "commit this file" findings in TAKT-managed runs.
+- Clarify the Finding Contract dispute route and prevent findings based on index state (#1012, #1014). Keep machine-matched tokens such as `## Disputed Findings` and field names stable. The coder persona's "reviewer findings are absolute — never argue" stance, which suppressed legitimate disputes, was rewritten into an evidence discipline. Git rules now forbid treating index/staging state as evidence, preventing unsatisfiable "commit this file" findings in TAKT-managed runs.
 - Stale findings are covered end to end in the dispute route (#993). Dispute guidance now covers findings that contradict the current code (verify against reality, dispute with fresh file:line evidence), and the review-fix loop judge treats fixes-landed-but-findings-persist as a findings-side deadlock that re-planning plus dispute can break, instead of aborting.
 - Overnight hardening from live bench operations (#999). Partial `provider_profiles` in user config now overlay the per-provider defaults instead of replacing the whole map; `edit: true` supplies the `edit` permission floor so an editing step can never run with a read-only tool map; a per-call tool error budget (25, no resets) stops degenerate loops that rotate tool names; and a per-call cap on assistant message cycles stops pure text-fragment spin loops.
 
@@ -1301,7 +1298,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Review facets hardened against scope creep across the fix ↔ review loop (en + ja). The review baseline is now anchored to the task's base — every reviewer evaluates the entire cumulative diff from the merge-base, not just the increment from the most recent iteration. This stops unrequested changes that slipped in during earlier iterations (unrelated comment deletions, renames, reformatting, weakened tests) from being missed once the diff narrows to the latest fix. The `ai-antipattern` scope-creep check was made cumulative-diff based, and review and React facet guidance was refined alongside.
+- Review facets hardened against scope creep across the fix ↔ review loop. The review baseline is now anchored to the task's base — every reviewer evaluates the entire cumulative diff from the merge-base, not just the increment from the most recent iteration. This stops unrequested changes that slipped in during earlier iterations (unrelated comment deletions, renames, reformatting, weakened tests) from being missed once the diff narrows to the latest fix. The `ai-antipattern` scope-creep check was made cumulative-diff based, and review and React facet guidance was refined alongside.
 
 ### Fixed
 
@@ -1328,7 +1325,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Builtin review facets refined (en + ja). CQRS-ES knowledge gained guidance on event evolution and abstraction boundaries; the AI-antipattern, coding, QA, review, and testing policies tightened their REJECT / APPROVE criteria; and frontend knowledge plus the frontend-review output contract gained canonical-state guidance. These sharpen what the builtin reviewers enforce without changing workflow structure
+- Builtin review facets refined. CQRS-ES knowledge gained guidance on event evolution and abstraction boundaries. The AI-antipattern, coding, QA, review, and testing policies tightened their REJECT / APPROVE criteria. Frontend knowledge and the frontend-review output contract gained canonical-state guidance. These sharpen what the builtin reviewers enforce without changing workflow structure
 
 ### Fixed
 
@@ -1340,7 +1337,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Configuration docs and validation error messages aligned to snake_case (#747). The config reference and error text used camelCase names (`workflowArpeggio`, `syncConflictResolver`, `taktProviders`, …) that never matched the actual snake_case YAML keys (`workflow_arpeggio`, `sync_conflict_resolver`, `takt_providers`, …) the parser expects. Documentation and messages now show the keys TAKT actually reads. No behavior or schema change
 - CodeRabbit integration added for repository reviews — `.coderabbit.yaml` configuration, TAKT facets referenced as `code_guidelines`, probe-based config tuning, and a sponsor mention (#737, #738, #742, #744)
 - CI consolidated and retriggered on `/review`. The four `issue_comment`-driven workflows were merged into a single `pr-comment-commands.yml`, and the takt-review comment trigger moved from `/takt-review` to `/review` (#726, #728, #736)
-- Documentation reorganized: added a Design Philosophy page and an External Integrations page, refreshed the workflows guide (including `workflows.ja.md`), and removed stale internal docs (data-flow, provider-sandbox, report-phase-permissions, agents) (#723, #729, #739)
+- Documentation reorganized: added a Design Philosophy page and an External Integrations page, refreshed the workflows guide, and removed stale internal docs (data-flow, provider-sandbox, report-phase-permissions, agents) (#723, #729, #739)
 - Removed brittle non-executable asset tests (README terminology / instruction-template checks) and added testing-policy guidance discouraging such tests (#730)
 
 ## [0.41.0] - 2026-05-14
@@ -1349,16 +1346,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Step-level `promotion` field added (#349). Per-step execution-count or AI-judgment escalation for `provider` / `model` / `provider_options`. Each entry can specify `at: <execution-count>` (matches from that execution onward) and/or `condition: ai("...")`, plus the override target (`provider`, `model`, or `provider_options.*` leaf). Multiple entries are evaluated in declaration order with last-match wins. Useful for cases like "use the faster cheap model up to attempt 2, then escalate to Opus when the reviewer keeps rejecting". Promotion is the highest-priority source in model/provider resolution (see CLAUDE.md Model resolution priority order). Promotion is not supported on parallel sub-steps
 - Rate-limit fallback chain added (#716). New `rate_limit_fallback.switch_chain` config (workflow `workflow_config`, project `.takt/config.yaml`, and global `~/.takt/config.yaml`) lets a workflow continue across a Claude / Codex / OpenCode rate-limit hit by re-running the interrupted step on the next provider in the chain. The new session receives a fallback notice instruction (`facets/instructions/_system/fallback-notice.md`) describing why the previous session was interrupted, which step is being retried, and how to rebuild context from `report_dir` / commit diff. Attempts within a single fallback chain are tracked on workflow state and reset on successful step completion
-- AI-generated GitHub Issue titles for `auto-improvement-loop` (#333). The follow-up-task / pr-followup-task structured output schema was extended with `title`, `type`, `scope`, `summary`, `goals`, `acceptance_criteria`, and `labels`. The planning instruction now requires the AI to emit a short, Issue-appropriate title (rejecting generic headings like `# タスク指示書` / `# Task Order`) plus structured task metadata that TAKT renders into the Issue body using `## Summary / ## Goals / ## Acceptance Criteria`. Title validation has fallback handling for missing / too-short / prohibited titles with a `fallback_reason` metric so degradations are observable
+- AI-generated GitHub Issue titles for `auto-improvement-loop` (#333). The follow-up-task / pr-followup-task structured output schema was extended with `title`, `type`, `scope`, `summary`, `goals`, `acceptance_criteria`, and `labels`. The planning instruction now requires the AI to emit a short, Issue-appropriate title (rejecting generic headings such as `# Task Order`) plus structured task metadata that TAKT renders into the Issue body using `## Summary / ## Goals / ## Acceptance Criteria`. Title validation has fallback handling for missing / too-short / prohibited titles with a `fallback_reason` metric so degradations are observable
 - OpenCode `provider_options.opencode.variant` added (#694). Pass-through string forwarded to the OpenCode `prompt` call as the model variant (e.g. `high` / `low`). Resolvable from step `provider_options`, workflow / persona / project / global config, and `TAKT_PROVIDER_OPTIONS_OPENCODE_VARIANT` env var
 - `PromptBasedStructuredCaller` retry on malformed JSON output (#695). `decomposeTask` / `requestMoreParts` now wrap each call in `withRetry` (3 attempts, 1000 ms delay) so a transient `\`\`\`json ... \`\`\`` extraction failure, schema validation failure, or `status: 'error'` response from the provider no longer aborts the whole team-leader run. Retry attempts are logged via `log.info` with `attempt` / `maxAttempts` / `error` so retry frequency is observable. The final attempt's error still propagates if all attempts fail, and `phase:start` is deduped across retries so the `phase:start` / `phase:complete` event pair stays balanced
 
 ### Changed
 
 - Review-instruction observation lists removed; reviewers now read policy / knowledge facets directly (#718). The nine review instructions (`review-arch` / `review-cqrs-es` / `review-frontend` / `review-qa` / `review-requirements` / `review-security` / `review-terraform` / `review-test` / `ai-antipattern-review`) plus `supervise` and `implement` / `implement-after-tests` no longer carry per-instruction "review observation" enumerations. Instead, every review now runs a three-step procedure: Read the bound Knowledge and Policy Source Paths, enumerate every `##` section in them, then check each section's criteria against the diff. Common review boilerplate (design-judgment lookup, prior-comment tracking, final-decision steps) is consolidated into `policies/review.md` as "Review basic procedure". This fixes the drift observed in #713 where ai-antipattern policy gained a dead-code detection chapter but the review instruction's observation list did not include it. `INSTRUCTION_STYLE_GUIDE.md` was updated to forbid observation enumeration in review-type instructions
-- Phase 1 prompt template gains a "Judgment rules" section (en + ja). Two universal instructions are now injected into every step's main phase: do not infer or guess values that have not been confirmed, and do not trust "already-fixed" / "already-confirmed" memories from earlier iterations of the same session — re-verify against the current file/working tree immediately before judging. Targets context-rot on long-running sessions
+- Phase 1 prompt template gains a "Judgment rules" section. Two universal instructions are now injected into every step's main phase: do not infer or guess values that have not been confirmed, and do not trust "already-fixed" / "already-confirmed" memories from earlier iterations of the same session — re-verify against the current file/working tree immediately before judging. Targets context-rot on long-running sessions
 - `cqrs-es` knowledge clarifies Aggregate decision boundaries. Adds a decision table that explicitly separates state recoverable by event replay (Aggregate responsibility) from format interpretation / ownership lookup of external identifiers (API / UseCase layer responsibility), with the principle that external-identifier interpretation does not belong inside the Aggregate
-- Frontend / React knowledge reinforced (knowledge `frontend.md` / `react.md`, en + ja). Targeted additions to existing chapters to tighten review criteria
+- Frontend / React knowledge reinforced (knowledge `frontend.md` / `react.md`). Targeted additions to existing chapters to tighten review criteria
 
 ### Fixed
 
@@ -1380,7 +1377,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **BREAKING:** AI antipattern review/fix facet names unified under `ai-antipattern-*` and split into 1st/2nd. `ai_review` (standalone) -> `ai-antipattern-review-1st`, `ai_review` (parallel sub-step) -> `ai-antipattern-review-2nd`, `ai_fix` / `ai_no_fix` -> `ai-antipattern-fix` / `ai-antipattern-no-fix`, `ai_fix_parallel` -> `ai-antipattern-fix-parallel`. `review-ai.md` is consolidated into `ai-antipattern-review.md` and removed. `loop-monitor-ai-fix.md` is renamed to `loop-monitor-ai-antipattern-fix.md`. Custom workflows that referenced any of these step names, instruction files, or report formats need to be updated
 - Review policy treats CHANGELOG / RELEASE_NOTES / MIGRATION as point-in-time history (#710). Reviewers no longer REJECT past entries solely because their config keys, API names, or behaviors no longer match current code. Reviewers can still REJECT factual errors in newly added entries (relative to the target release) and Markdown / formatting issues. Targets are identified by file name (`CHANGELOG.md`, etc.) or conventional headings (`### Changed` / `### Added` / dated release headings)
 - `default` / `default-mini` / `default-high` / `takt-default` workflows refactored to share two internal subworkflows: `default-draft` / `default-peer-review` (default series) and `draft` / `peer-review` (takt-default series). The four parent workflows are now `workflow_call`-based shells, and the subworkflows expose `params` (e.g. `impl_knowledge`, `fix_knowledge`, `arch_knowledge`) so each parent injects its own knowledge facets without duplicating step definitions. The subworkflows are `visibility: internal` and not selectable from the workflow UI. Observable behavior is unchanged
-- Quiet / Passthrough mode show mode-specific intros (#593). Previously both modes printed the assistant-mode intro listing slash commands like `/go` / `/cancel` that those modes do not actually parse. Quiet mode now prints `interactive.ui.introQuiet` and Passthrough mode prints `interactive.ui.introPassthrough`, both English and Japanese, so the displayed instructions match what the mode actually does
+- Quiet / Passthrough mode show mode-specific intros (#593). Previously both modes printed the assistant-mode intro listing slash commands like `/go` / `/cancel` that those modes do not actually parse. Quiet mode now prints `interactive.ui.introQuiet` and Passthrough mode prints `interactive.ui.introPassthrough` so the displayed instructions match what the mode actually does
 - `auto-improvement-loop` structured-output schemas tightened for Codex compatibility. `task_markdown` and `issue` are now required on `followup-task`, and `task_markdown` is required on `pr-followup-task`. The planning instruction prompts now explicitly state how to populate these fields for each action (e.g. empty string for `wait_before_next_scan` / `prepare_merge` / `reject_pr`). Previously a Codex provider could produce a partial `agent_message` without these fields and the parent workflow had no schema enforcement
 
 ### Fixed
@@ -1466,612 +1463,612 @@ The following features are still being tuned. Behavior, schema, and naming may c
 
 ### Added
 
-- callable subworkflow に `params` / `returns` / `visibility: internal` を追加 (#635)。親 `workflow_call.args` から子 workflow に引数を渡し、子は `return` で論理結果を親に返せるようになった。param の対応型は `facet_ref` / `facet_ref[]`、`facet_kind` は `knowledge` / `policy` / `instruction` / `report_format`。子 workflow 内では `$param:` で facet field を差し替え可能。`visibility: internal` で内部用 subworkflow をワークフロー選択 UI から隠せる
-- provider / model の解決ソースを log に表示 (#370)。`cli` / `persona_providers` / `step` / `project` / `global` / `default` のどの層で確定したかを debug または verbose 時にコンソール表示し、NDJSON `step_start` イベントの `providerSource` / `modelSource` フィールドには常時記録。期待と異なる provider / model が選ばれたときの原因特定が容易になる
-- `provider_options.claude.effort` に `xhigh` を追加。Opus 4.7 のみサポートされる reasoning level（`high` と `max` の中間）。Claude Agent SDK を 0.2.114 へバンプ。モデル能力テーブルで早期検証し、`claude-opus-4-6` + `xhigh` のような非互換組み合わせは具体的なエラーメッセージで弾く。alias (`opus` / `sonnet` / `haiku`) と未知モデルは permissive に SDK 側へ委ねる
-- `takt run` に `--ignore-exceed` オプションを追加 (#629)。指定時は workflow の `max_steps` 超過を無視して最後まで実行継続する。未指定時は従来通り `exceeded` 扱いで requeue される
+- Add `params`, `returns`, and `visibility: internal` for callable subworkflows (#635). Parents pass arguments through `workflow_call.args` and children return logical results through `return`. Parameters accept `facet_ref` or `facet_ref[]` with a `facet_kind` of `knowledge`, `policy`, `instruction`, or `report_format`. Use `$param:` to substitute a child's facet field. Internal subworkflows stay out of the selection menu.
+- Log the provider and model resolution sources (#370). Debug or verbose console output shows the winning layer (`cli`, `persona_providers`, `step`, `project`, `global`, or `default`). NDJSON `step_start` events always include `providerSource` and `modelSource`.
+- Support `xhigh` in `provider_options.claude.effort` for Opus 4.7 and update the Claude Agent SDK to 0.2.114. Reject incompatible explicit models early with a clear error. Defer alias and unknown-model validation to the SDK.
+- Add `takt run --ignore-exceed` to continue past `max_steps` (#629). Without the flag, the task is requeued with status `exceeded`.
 
 ### Changed
 
-- **BREAKING:** 旧用語 `piece` / `movement` のレガシー環境変数サポートを完全に削除 (#637)。`TAKT_PIECE_*` / `TAKT_MOVEMENT_*` 形式の環境変数はマッピングされなくなる。`TAKT_WORKFLOW_*` / `TAKT_STEP_*` など新名称の環境変数への移行が必須
+- **BREAKING:** Remove legacy `TAKT_PIECE_*` and `TAKT_MOVEMENT_*` environment variables (#637). Replace them with `TAKT_WORKFLOW_*`, `TAKT_STEP_*`, and their corresponding current names.
 
 ### Fixed
 
-- Codex プロバイダーでタイムアウト（`abortCause === 'timeout'`）発生時に workflow が停止していた問題を修正 (#640)。タイムアウトをリトライ対象に追加し、最大 2 回までリトライする。外部からの明示的な中止（`abortCause === 'external'`）はリトライ不可のまま維持
+- Retry Codex timeouts (`abortCause === 'timeout'`) up to twice instead of stopping the workflow immediately (#640). External cancellation remains non-retryable.
 
 ## [0.36.0] - 2026-04-15
 
 ### Added
 
-- サブワークフロー呼び出し（`call:` ステップ）を追加: ステップに `call: <workflow-name>` を指定すると、別のワークフローをサブルーチンとして実行可能。呼び出し先ワークフローは `subworkflow: { callable: true }` 宣言が必要。`overrides:` でプロバイダ/モデルの上書きも可能。再帰呼び出し検知・最大ネスト深度 5 (#153, #624)
-- システムステップ（`kind: system`）を追加: AI エージェントを介さずに実行されるステップ。`system_inputs:` でランタイムコンテキスト（タスク、ブランチ、PR、Issue、タスクキュー）をワークフロー状態にバインドし、`effects:` で副作用（`enqueue_task`, `comment_pr`, `sync_with_root`, `resolve_conflicts_with_ai`, `merge_pr`）を実行 (#586, #622)
-- 決定論的 `when:` ルール条件を追加: ルールに `condition:` の代わりに `when:` を指定すると、比較演算子（`==`, `!=`, `>`, `<`, `>=`, `<=`）やブール論理（`&&`, `||`）、ワークフロー状態参照（`context.*`, `structured.*`, `effect.*`）で AI を介さずルーティング (#586, #622)
-- ステップの構造化出力（`structured_output:`）を追加: `structured_output: { schema_ref: "<name>" }` でワークフロー定義の `schemas:` マップ内の JSON スキーマを参照し、エージェント出力をバリデーション・保存。他ステップから `{structured:step.field}` で参照可能 (#586, #622)
-- インタラクティブモードにスラッシュコマンド補完メニューを追加: `/` 入力時にインライン補完ドロップダウンを表示。矢印キーで選択、Tab で適用、Enter で確定。コンテキストに応じて `/retry` `/replay` の表示を制御 (#580)
-- Copilot プロバイダに `effort`（推論の深さ）設定を追加: `provider_options.copilot.effort` で `low` / `medium` / `high` / `xhigh` を指定可能 (#625)
-- `takt workflow init <name>` コマンドを追加: ワークフローのスキャフォールドを生成。`--template minimal|faceted`、`--steps <count>`、`--description <text>`、`--global` オプション対応 (#597)
-- `takt workflow doctor [targets]` コマンドを追加: ワークフロー YAML の定義を検証。ターゲット未指定時は `.takt/workflows/` 内の全ワークフローを検証。ワークフロー名またはファイルパスを指定可能 (#597)
-- 画面専用 API ポリシー（`screen-api`）を追加: 画面単位の専用エンドポイント、サーバー主導のページネーション、サーバーサイド集約、スコープ付きタブ通信を強制。全 dual 系ワークフローに適用
-- AI アンチパターンポリシーに早期キャッシュ戦略の禁止ルールを追加: 明示的な要求や計測なしにキャッシュレイヤー・localStorage キャッシュ・過度な memoization を導入することを REJECT
+- Add `call: <workflow-name>` steps for invoking workflows marked `subworkflow: { callable: true }`. Use `overrides:` to replace the provider or model. Recursive calls are rejected and nesting is limited to five levels (#153, #624).
+- Add system steps (`kind: system`) that run without an agent. Bind task, branch, pull request, issue, and queue state with `system_inputs:` and execute configured `effects:` such as `enqueue_task`, `comment_pr`, `sync_with_root`, `resolve_conflicts_with_ai`, or `merge_pr` (#586, #622).
+- Add deterministic `when:` rule conditions with comparisons, Boolean operators, and references to `context.*`, `structured.*`, and `effect.*` (#586, #622).
+- Add structured step output with `structured_output: { schema_ref: "<name>" }` pointing to a JSON Schema in `schemas:`. The validated output is available as `{structured:step.field}` (#586, #622).
+- Add interactive slash-command completion. Press `/` to open the menu, use arrows to select, Tab to apply, and Enter to confirm. Show `/retry` and `/replay` when available (#580).
+- Add low, medium, high, and xhigh reasoning effort in `provider_options.copilot.effort` (#625).
+- Add `takt workflow init <name>` with template, step count, description, and global output options (#597).
+- Add `takt workflow doctor [targets]` to validate workflows by name or file path, or all project workflows when no target is supplied (#597).
+- Add the `screen-api` policy for dedicated endpoints, server-driven pagination and aggregation, and scoped tab communication. Apply it to all dual workflows.
+- Reject cache layers, local-storage caches, and excess memoization introduced without a requirement or measurement.
 
 ### Changed
 
-- **BREAKING:** 旧用語 `piece` / `movement` を完全に廃止し、`workflow` / `step` に統一 (#602, #609)。ワークフロー YAML の `piece_config:` → `workflow_config:`、`movements:` → `steps:`、`initial_movement:` → `initial_step:`、`max_movements:` → `max_steps:` への移行が必須。ディレクトリも `~/.takt/pieces/` → `~/.takt/workflows/`、`.takt/pieces/` → `.takt/workflows/` に変更。レガシー環境変数（`TAKT_PIECE_*`）は引き続きマッピングされる
-- 非対応プロバイダ向けのプロバイダ固有オプション（`claude.allowed_tools`、`mcp_servers`、`team_leader.part_allowed_tools`）を、通知せずに無視するよう変更。ワークフローをプロバイダに依存せず使えるように改善
-- 全レビュー系インストラクションのエビデンスガイダンスを統一: `reopened` ステータスの追加、検証ターゲット・確認内容・観測結果の記録を必須化、オープン指摘事項の脱落防止ルールを追加
+- **BREAKING:** Replace `piece` and `movement` with `workflow` and `step` (#602, #609). Migrate `piece_config`, `movements`, `initial_movement`, and `max_movements` to their current names and move global and project `pieces/` directories to `workflows/`. Legacy environment variables still map in this release.
+- Ignore provider-specific options such as `claude.allowed_tools`, `mcp_servers`, and `team_leader.part_allowed_tools` when the selected provider cannot use them.
+- Unify evidence guidance across review instructions. Add the `reopened` status, require verification targets and observed results, and carry open findings forward.
 
 ### Fixed
 
-- 全 audit 系ワークフロー（7 種）で supervise ↔ review 間のデッドロックを修正。review ステップに `output_contracts` を追加し、ループモニターの閾値を 4→3 に調整、ジャッジの選択肢を 3 択（十分/進捗あり/停滞）に変更
+- Fix the supervise/review deadlock in all seven audit workflows. Add review output contracts, lower the loop-monitor threshold from four to three, and classify judgments as sufficient, progressing, or stalled.
 
 ### Internal
 
-- `piece*` → `workflow*` のファイル名一括リネーム（84 ファイル、テスト・E2E フィクスチャ・ドキュメント含む）
-- `WorkflowEngine` をリファクタリング: `WorkflowEngineSetup`、`WorkflowEngineStepCoordinator`、`WorkflowRunLoop` に責務を分離
-- セッションロガーを `sessionLoggerPhaseTracker.ts`、`sessionLoggerRecordFactory.ts` に分割
-- `CapabilityAwareStructuredCaller` を追加し、プロバイダの構造化出力対応可否に応じたルーティングを実装
-- ルール評価を 10 段階フォールバックに拡張（`when:` 条件の評価ステージを追加）
-- `workflow-state-access.ts` でテンプレート参照（`{context:*}`、`{structured:*}`、`{effect:*}`）の統一解決を実装
+- Rename 84 source files, tests, fixtures, and documents from `piece*` to `workflow*`.
+- Separate `WorkflowEngineSetup`, `WorkflowEngineStepCoordinator`, and `WorkflowRunLoop` responsibilities.
+- Split session logging into `sessionLoggerPhaseTracker.ts` and `sessionLoggerRecordFactory.ts`.
+- Add `CapabilityAwareStructuredCaller` to route structured output according to provider capabilities.
+- Expand rule evaluation to ten fallback stages with a stage for `when:` conditions.
+- Resolve `{context:*}`, `{structured:*}`, and `{effect:*}` through `workflow-state-access.ts`.
 
 ## [0.35.4] - 2026-04-11
 
 ### Changed
 
-- レビューポリシーにツール出力の信頼性検証ルールを追加: ツール出力が正常に読めることを確認してから指摘すること、検索失敗だけでコード不在と断定しないことをルール化
+- Require reviewers to verify tool output before using it as evidence. A failed search alone does not establish that code is absent.
 
 ### Fixed
 
-- ターミナルの行数が少ない環境で選択メニューが正常に動作しない問題を修正。ビューポートベースのスクロールを追加 (#608)
-- Windows で `.cmd` shim の spawn が失敗する問題を修正（Claude Headless、Cursor、Copilot プロバイダ）
+- Fix menu navigation in short terminals with viewport-based scrolling (#608).
+- Fix Windows `.cmd` shim startup for Claude Headless, Cursor, and Copilot.
 
 ### Internal
 
-- 選択メニューを `select-menu.ts`、`select-viewport.ts` に分離し、純粋関数化とビューポートテストを追加
-- ワークフロードキュメントの例で古いフィールド名を使っていた問題を修正 (#619)
+- Separate menu behavior and viewport calculation into `select-menu.ts` and `select-viewport.ts` and test the viewport.
+- Update workflow examples that used obsolete fields (#619).
 
 ## [0.35.3] - 2026-04-10
 
 ### Added
 
-- `loop_monitors` の judge に `provider`/`model` フィールドを追加。ジャッジムーブメントのプロバイダーとモデルを明示的に指定可能に (#599)
-- `takt list --action sync` を非インタラクティブモードでサポート
+- Allow `loop_monitors` judges to select an explicit `provider` and `model` (#599).
+- Support `takt list --action sync` in noninteractive mode.
 
 ### Changed
 
-- Codex プロバイダーのリトライ戦略を強化: 最大リトライ回数を 3→9 に増加、ベース遅延を 250ms→1000ms に変更、"at capacity" エラーを自動リトライ対象に追加 (#614)
+- Raise Codex retries from three to nine and the initial delay from 250 ms to 1,000 ms. Retry capacity errors automatically (#614).
 
 ### Fixed
 
-- ループモニタージャッジが常にデフォルトプロバイダーで実行される問題を修正。トリガー元ムーブメントのプロバイダー/モデル設定を継承するよう変更 (#599)
-- 完了済みタスクのブランチ操作（merge/try-merge/diff）でルートブランチが欠落している場合にエラーとなる問題を修正。クローンから自動復元するよう改善 (#616)
-- Phase 2 エラーイベント（`phase:complete`）が `phase:start` より先に発火されることがある問題を修正
+- Make loop-monitor judges inherit the triggering step's provider and model by default (#599).
+- Restore missing root branches from the clone before completed-task diff, merge, or try-merge operations (#616).
+- Emit Phase 2 `phase:start` before its error completion event.
 
 ### Internal
 
-- テストを多数追加（codex-client-retry, engine-loop-monitors, it-completed-task-root-branch, it-piece-loader, provider-resolution, taskBranchLifecycleActions 等）
-- `providerModelCompatibility` をコアモジュール（`src/core/piece/`）に移動
-- タスク実行後のプッシュ処理を簡素化（clone 内フォールバック push を廃止し、ルートリポジトリ経由に一本化）
-- git コマンドのエラーメッセージに stderr 詳細を含めるよう改善
+- Expand coverage for Codex retries, loop monitoring, branch recovery, workflow loading, resolution, and task branch operations.
+- Move `providerModelCompatibility` to the workflow core.
+- Route task branch pushes through the root repository and remove the fallback push from the clone.
+- Include Git stderr details in command errors.
 
 ## [0.35.2] - 2026-04-09
 
 ### Added
 
-- `takt list` で進まなくなった実行中タスクを強制的に失敗扱いにできる「Mark as failed」アクションを追加 (#604)
-- タスクレコードに `run_slug` を追加し、実行中タスクの現在のステップ情報を `meta.json` から取得可能に
+- Add **Mark as failed** in `takt list` for a stalled running task (#604).
+- Store `run_slug` with tasks so the active step can be read from `meta.json`.
 
 ### Changed
 
-- `write_tests` ムーブメントの出力契約を `test-scope.md` + `test-decisions.md` の2ファイルから `test-report.md` の1ファイルに簡素化
+- Replace the two `write_tests` output files with one `test-report.md`.
 
 ### Internal
 
-- CI auto-tag ワークフローから冗長な build・test ステップを削除
-- `RunMeta` 型を `src/core/piece/run/run-meta.ts` に抽出し、`currentStep`/`currentIteration` トラッキングを追加
+- Remove duplicate build and test steps from the automatic tagging workflow.
+- Extract `RunMeta` into `src/core/piece/run/run-meta.ts` and track `currentStep` and `currentIteration`.
 
 ## [0.35.1] - 2026-04-09
 
 ### Added
 
-- タスク実行中に常時スピナーを表示: TTY 環境でタスク実行中にアニメーションスピナーを表示し、処理中であることを可視化
-- Claude Headless の thinking ストリーム表示: ヘッドレスモードで thinking トークンをリアルタイム表示。parallel モードでは色分け表示に対応
+- Show a terminal spinner throughout task execution.
+- Stream Claude Headless thinking tokens and color-code parallel output.
 
 ### Changed
 
-- SIGINT（Ctrl+C）でクローン作成中でも即座にプロセスを終了できるよう改善: `run`/`watch` コマンドで raw mode による即時検知を導入し、git サブプロセスを AbortSignal で中断可能に
+- Handle Ctrl+C during clone creation in `run` and `watch`. Detect it in raw mode and abort Git subprocesses through an `AbortSignal`.
 
 ### Fixed
 
-- Codex プロバイダが Git リポジトリ外での実行を拒否する問題を修正
+- Allow the Codex provider to run outside a Git repository.
 
 ### Internal
 
-- StatusLine の wrapWrite をアロー関数にリファクタリング
-- StreamDisplay のハンドラーをムーブメントごとにキャッシュするよう最適化
-- クローン作成関連のテスト追加・更新
+- Make the status line's `wrapWrite` an arrow function.
+- Cache `StreamDisplay` handlers per workflow step.
+- Extend clone creation tests.
 
 ## [0.35.0] - 2026-04-07
 
 ### Added
 
-- Claude Headless プロバイダを追加: Claude CLI のヘッドレスモード（`claude --print`）をサブプロセスとして実行する新プロバイダ。`claude` プロバイダ名で利用可能 (#584)
-- trace ログレベルを追加: `poll_tick`/`no_new_tasks` などの高頻度ログを抑制し、デバッグログの可読性を向上。`logging.trace: true` で有効化
-- レガシー設定キーの非推奨警告: `piece_*`/`movement*` 系の旧キー使用時に deprecation warning を表示し、新しい `workflow_*`/`step*` キーへの移行を促進 (#581, #594)
-- Mock プロバイダで `delayMs` と AbortSignal をサポート: SIGINT テスト等で利用可能に (#595)
+- Add a Claude Headless provider that runs `claude --print` in a subprocess under the `claude` provider name (#584).
+- Move frequent polling messages to the trace log level. Enable them with `logging.trace: true`.
+- Warn when legacy `piece_*` or `movement*` keys are used, with guidance on their replacements (#581, #594).
+- Add `delayMs` and `AbortSignal` support to the mock provider for interruption tests (#595).
 
 ### Changed
 
-- **BREAKING:** `claude` プロバイダがヘッドレス CLI モードをデフォルトに変更。従来の SDK ベースプロバイダは `claude-sdk` として引き続き利用可能 (#584)
-- クローン環境からのプッシュに relay push パターンを導入: 一時 ref 経由でプッシュすることで、チェックアウト中のブランチへの直接プッシュによるデータ損失を防止 (#592)
-- PR 由来タスクのメタデータ伝搬を改善: `shouldPublishBranchToOrigin` フラグにより、ローカルプッシュ失敗時にクローンから直接 origin へプッシュするフォールバックを追加 (#592)
-- dual/backend ワークフローの `max_steps` を 60 に増加
+- **BREAKING:** Make the headless CLI the default implementation of `claude`. The SDK remains available as `claude-sdk` (#584).
+- Push through a temporary relay ref instead of pushing directly to a branch checked out in the destination (#592).
+- Preserve pull request task metadata and use `shouldPublishBranchToOrigin` to allow a direct origin push when local publication fails (#592).
+- Raise the dual and backend workflows' `max_steps` to 60.
 
 ### Fixed
 
-- `pr_body_template` が `--task` オプション実行時に無視される問題を修正 (#538)
-- 既存 PR ブランチの更新時に、リモートの状態に合わせて worktree を作成するよう修正 (#557)
-- SIGINT（Ctrl+C）が AI レスポンス待機中に正しくアボートされない問題を修正 (#595)
-- mise 等のバージョン管理ツール環境下で Claude SDK サブプロセスの PATH が安定しない問題を修正 (#591)
-- ジャッジムーブメントのプロバイダフォールバック解決が正しく機能しない問題を修正 (#577)
-- exceeded 時のワークツリーパスが正しく解決されない問題を修正 (#575)
-- PR 作成時のエラー詳細が失われる問題を修正
-- non-fast-forward プッシュ拒否時にヒントメッセージを表示するよう改善
+- Honor `pr_body_template` for direct `--task` runs (#538).
+- Create a worktree based on remote state when updating an existing pull request branch (#557).
+- Handle Ctrl+C while waiting for a provider response (#595).
+- Preserve the Claude SDK subprocess PATH under version managers such as mise (#591).
+- Resolve judge-step provider fallbacks correctly (#577).
+- Resolve the worktree path when a run exceeds its step limit (#575).
+- Keep error details when pull request creation fails.
+- Show guidance when a non-fast-forward push is rejected.
 
 ### Internal
 
-- `.takt/config.yaml` の非推奨キーをリネーム
-- レガシーワークフローキー非推奨警告の重複排除 (#594)
-- `AgentSetup` から `claudeAgent`/`claudeSkill` フィールドを削除（Headless プロバイダ移行に伴い不要に）
-- 型定義ファイルから冗長な JSDoc コメントを整理
-- review-fix-takt-default ワークフローの max_steps を増加
+- Rename deprecated keys in `.takt/config.yaml`.
+- Deduplicate deprecated workflow-key warnings (#594).
+- Remove `claudeAgent` and `claudeSkill` from `AgentSetup` after the headless migration.
+- Trim redundant JSDoc in type definitions.
+- Raise the step limit for `review-fix-takt-default`.
 
 ## [0.34.0] - 2026-04-03
 
 ### Added
 
-- StructuredCaller インターフェースを導入: プロバイダーのネイティブ構造化出力（Structured Output）をサポートし、ステータス判定・条件評価・タスク分解でテキストパースに代わる JSON ベースの応答抽出が可能に (#570)
-- Traced Config を導入: `traced-config` パッケージによる設定値の出所追跡（環境変数・設定ファイル・デフォルト値）をサポート (#558)
-- 並列ステップに `concurrency` フィールドを追加: セマフォベースの同時実行数制御が可能に
-- 無効なワークフロー YAML のロード時に警告を表示するようになった（スキーマバリデーションエラーの詳細を表示） (#540)
-- 計画・レビュー用ファセットを強化: planner・requirements-reviewer・supervisor のペルソナ、plan・requirements-review・supervisor-validation の出力契約、coding ポリシーを新規追加
-- `takt add` コマンドで `--workflow` オプションによるワークフロー指定に対応
+- Introduce `StructuredCaller` for native structured output in status judgments, condition evaluation, and task decomposition (#570).
+- Add configuration source tracking for environment variables, files, and defaults using `traced-config` (#558).
+- Add a semaphore-backed `concurrency` field for parallel steps.
+- Warn on invalid workflow YAML and show validation details (#540).
+- Add planning, requirements-review, and supervision personas and output contracts, alongside a coding policy.
+- Allow `takt add --workflow` to choose a workflow.
 
 ### Changed
 
-- **BREAKING:** ワークフロー YAML のキーをリネーム: `movements` → `steps`、`initial_movement` → `initial_step`、`max_movements` → `max_steps`、`piece_config` → `workflow_config`。旧キーは互換エイリアスとして引き続き使用可能 (#576)
-- **BREAKING:** ビルトインワークフローのディレクトリを `builtins/{lang}/pieces/` から `builtins/{lang}/workflows/` に移動。設定キーも `piece_categories` → `workflow_categories`、`enable_builtin_pieces` → `enable_builtin_workflows` にリネーム。旧キーは互換エイリアスとして引き続き使用可能 (#571, #561)
-- **BREAKING:** CLI オプション `-w, --piece` を `-w, --workflow` にリネーム。`--piece` はレガシーエイリアスとして使用可能 (#576)
-- **BREAKING:** ワークフロー YAML の `instruction_template` フィールドを削除。`instruction` フィールドを使用すること (#539)
-- `takt-default` ワークフローの `max_steps` を 50 に増加（`default` は 30 のまま）
-- 設定キーのエイリアス解決時に旧キーと新キーの両方が異なる値で存在する場合はエラーを発生させるよう変更
+- **BREAKING:** Rename workflow YAML keys to `steps`, `initial_step`, `max_steps`, and `workflow_config`. This release still accepts the old spellings as aliases (#576).
+- **BREAKING:** Move builtin definitions from `pieces/` to `workflows/`. Rename the config keys to `workflow_categories` and `enable_builtin_workflows`, with compatibility aliases in this release (#571, #561).
+- **BREAKING:** Rename `-w, --piece` to `-w, --workflow`. This release still accepts `--piece` as an alias (#576).
+- **BREAKING:** Replace the removed `instruction_template` field with `instruction` (#539).
+- Raise the `takt-default` step limit to 50 and keep `default` at 30.
+- Reject conflicting values for an old configuration key and its replacement.
 
 ### Fixed
 
-- Claude SDK のエラーペイロードが正しく処理されない問題を修正
-- ワークフロー用語の統一: CLI ヘルプ、エラーメッセージ、ドキュメントを `workflow` / `step` 用語に更新
-- ワークツリーモードで PR の Issue 解決がプロジェクト cwd から正しく行われるよう修正
-- Cursor Agent のヘッドレスワークツリー実行で `--trust` フラグが渡されるよう修正
-- ワークツリー環境下で `runtime.prepare` が設定されている場合にセルフホスト GitLab の `glab` CLI 認証が失敗する問題を修正 (#563)
-- ピースプロバイダー解決の統一化
+- Handle Claude SDK error payloads correctly.
+- Use workflow and step terminology in help, errors, and documentation.
+- Resolve pull request Issues from the project working directory in worktree mode.
+- Pass `--trust` in Cursor headless worktree runs.
+- Fix self-hosted GitLab CLI authentication in worktrees that use `runtime.prepare` (#563).
+- Unify workflow provider resolution.
 
 ### Internal
 
-- Zod スキーマを `schemas.ts` から `schema-base.ts`・`workflow-schemas.ts`・`config-schemas.ts` に分割
-- 環境変数オーバーライドを spec ベースの宣言的定義にリファクタリング
-- レガシーの `step_provider`・`step_model` フィールドを削除
-- TeamLeader のパートタイムアウト処理を簡素化
-- `yaml` パッケージを v2.8.3 に更新
-- ドキュメント（README、CLI リファレンス、設定ガイド等）をワークフロー用語に全面更新
+- Split the Zod schemas from `schemas.ts` into `schema-base.ts`, `workflow-schemas.ts`, and `config-schemas.ts`.
+- Define environment variable overrides declaratively.
+- Remove the legacy `step_provider` and `step_model` fields.
+- Simplify timeout handling for team leader parts.
+- Update the `yaml` package to 2.8.3.
+- Use workflow terminology throughout the README, CLI reference, and configuration guide.
 
 ## [0.33.2] - 2026-03-26
 
 ### Added
 
-- 読み取り専用の監査ピースを追加: `audit-architecture`, `audit-architecture-frontend`, `audit-architecture-backend`, `audit-architecture-dual`, `audit-e2e`, `audit-unit`。コードを変更せずにモジュール境界やカバレッジギャップを列挙し、Issue 作成可能なレポートを出力
+- Add read-only audit workflows `audit-architecture`, `audit-architecture-frontend`, `audit-architecture-backend`, `audit-architecture-dual`, `audit-e2e`, and `audit-unit`. Identify module boundaries and coverage gaps without editing code and produce reports suitable for Issues.
 
 ### Changed
 
-- `security-audit` ピースを `audit-security` にリネーム（監査ピース群の命名規則を統一）
-- ビルトインピースカテゴリを再構成: 🧪 Testing カテゴリを廃止し、監査ピースを 🔍 Review カテゴリに統合
-- `fill-unit`, `fill-e2e` ピースを削除（`audit-unit`, `audit-e2e` に置き換え）
+- Rename `security-audit` to `audit-security` to match other audit workflows.
+- Merge audit workflows into the Review category and remove the Testing category.
+- Replace `fill-unit` and `fill-e2e` with `audit-unit` and `audit-e2e`.
 
 ### Fixed
 
-- GitLab セルフホスト環境で worktree（共有クローン）実行時に MR 作成が失敗するバグを修正。Git プロバイダーの `cwd` がクローンパスに正しく伝播するよう変更 (#552)
+- Fix merge request creation with worktrees on self-hosted GitLab by passing the clone's working directory to the Git provider (#552).
 
 ### Internal
 
-- Git プロバイダーの `cwd` 伝播に関するテストカバレッジを追加
-- 設定ドキュメントから `verbose` オプションの記載を削除し、`logging.level` による設定方法に統一 (#543)
+- Test the Git provider's working directory propagation.
+- Document `logging.level` in place of the `verbose` configuration option (#543).
 
 ## [0.33.1] - 2026-03-24
 
 ### Changed
 
-- ファイナルレビューとセキュリティレビューのガードレールを強化: supervisor のファセット、セキュリティナレッジ、レビューポリシー・インストラクションを拡充
+- Expand Supervisor guidance, security knowledge, review policies, and instructions for final and security reviews.
 
 ### Fixed
 
-- GitLab セルフホスト環境で `gitlab.com` の認証がない場合にタスク完了後の MR 作成が必ず失敗するバグを修正。`glab auth status` がリモートのホスト名を指定して認証チェックするよう変更 (#545)
+- Check CLI authentication against the remote hostname before creating merge requests on self-hosted GitLab (#545).
 
 ### Internal
 
-- GitLab プロバイダーのテストカバレッジを拡充（セルフホスト環境の認証チェック、ホスト名ベースの CLI ステータス検証）
+- Expand tests for self-hosted GitLab and hostname-specific CLI authentication.
 
 ## [0.33.0] - 2026-03-22
 
 ### Added
 
-- GitLab VCS プロバイダーを追加: `glab` CLI を使った Issue 取得・マージリクエスト作成・レビューコメント取得に対応。git リモート URL からの自動検出をサポートし、`vcs_provider: gitlab` による明示的な設定も可能 (#512)
-- インタラクティブモード用プロバイダー設定 (`takt_providers.assistant`) を追加: ピース実行とは独立したプロバイダー/モデルをインタラクティブモードに指定可能 (#483)
+- Add GitLab support for Issues, merge requests, and review comments through `glab`. Detect it from the Git remote or select it with `vcs_provider: gitlab` (#512).
+- Allow the interactive assistant to use its own provider and model through `takt_providers.assistant` (#483).
 
 ### Changed
 
-- BREAKING: ピース YAML の MCP サーバー設定をデフォルト拒否に変更。使用するには `piece_mcp_servers` でトランスポート別に明示的に許可が必要 (#524)
-- BREAKING: ピース YAML の Arpeggio カスタムコード（カスタムデータソース、インライン JS、外部マージファイル）をデフォルト拒否に変更。使用するには `piece_arpeggio` で明示的に許可が必要 (#521)
-- BREAKING: ピース YAML の runtime prepare カスタムスクリプトをデフォルト拒否に変更（ビルトインプリセットは常に許可）。使用するには `piece_runtime_prepare.custom_scripts: true` が必要 (#520)
-- BREAKING: sync conflict resolver の自動ツール承認をデフォルト拒否に変更。使用するには `sync_conflict_resolver.auto_approve_tools: true` が必要 (#522)
-- team leader のタスク分解における最大ターン数を 4 → 5 に引き上げ (#511)
-- supervisor ファセットを強化: 要件カバレッジのエビデンスベース検証を追加
-- ペルソナファセットからクロスエージェント参照を除去し、ピース横断での再利用性を向上
+- **BREAKING:** Deny workflow MCP servers by default. Use `piece_mcp_servers` to allow specific transports (#524).
+- **BREAKING:** Deny Arpeggio custom data sources, inline JavaScript, and external merge files by default. Opt in with `piece_arpeggio` (#521).
+- **BREAKING:** Deny custom runtime preparation scripts by default. Set `piece_runtime_prepare.custom_scripts: true` to opt in. Builtin presets remain available (#520).
+- **BREAKING:** Disable automatic tool approval for the sync conflict resolver by default. Opt in with `sync_conflict_resolver.auto_approve_tools: true` (#522).
+- Raise the team leader's task decomposition limit from four turns to five (#511).
+- Add evidence-based requirements coverage to Supervisor validation.
+- Remove cross-agent references from personas to make them reusable across workflows.
 
 ### Fixed
 
-- パイプラインモードで auto-commit の push 失敗時に PR 作成が無診断で失敗する問題を修正 (#532)
-- `.takt/.gitignore` のファセットパスが実際のディレクトリ構造と不一致だった問題を修正 (#535)
-- レビューピースの gather モードでブランチ検出が不正確だった問題を修正（完全一致を要求するよう変更） (#523)
-- レビューピースで reject findings のフォーマットが正しく処理されない問題を修正 (#528)
-- パイプラインモードでタスクブランチが PR 作成前に push されず、PR 作成が失敗する問題を修正
+- Report pipeline pull request creation errors when the automatic commit push fails (#532).
+- Align facet paths in `.takt/.gitignore` with the directory structure (#535).
+- Fix branch detection in the review workflow's collection mode (#523).
+- Handle rejected findings in the expected report format (#528).
+- Push the task branch before trying to create a pipeline pull request.
 
 ### Internal
 
-- GitLab プロバイダーのテストカバレッジを追加（issue, pr, provider, utils）
-- VCS プロバイダーの自動検出・ファクトリ・フォーマットのテストカバレッジを追加
-- MCP サーバー・Arpeggio・runtime prepare・conflict resolver のデフォルト拒否に関するテストカバレッジを追加
-- ピースローダーのテストカバレッジを大幅に拡充
-- プロジェクト設定・グローバル設定のテストカバレッジを追加
-- MCP サーバーヘルパー、ポリシー正規化、conflict resolver ヘルパーのリファクタリング
-- ドキュメント更新（レビューピース名の修正、ビルトインカタログ更新）
-- ビルド/lint/テスト品質ゲートの追加と E2E テスト環境の CLAUDECODE 環境変数分離
-- テスト契約チェックのビルトインファセット強化（review-test, write-tests-first, testing-review）
-- タスク auto-PR の E2E テストを追加
+- Expand GitLab Issue, merge request, provider, and utility tests.
+- Test VCS provider detection, factories, and URL formats.
+- Test the default denial of MCP servers, Arpeggio custom code, runtime preparation scripts, and conflict resolver auto-approval.
+- Expand workflow loader coverage.
+- Add test coverage for project and global configuration.
+- Refactor MCP helpers, policy normalization, and conflict resolver helpers.
+- Correct review workflow names and update the builtin catalog.
+- Isolate the `CLAUDECODE` environment variable in build, lint, test, and E2E execution.
+- Strengthen test contracts in `review-test`, `write-tests-first`, and `testing-review` facets.
+- Add an end-to-end test for automatic task pull requests.
 
 ## [0.32.2] - 2026-03-17
 
 ### Added
 
-- 到達経路（Reachability）ファセットを追加: 新しい画面・機能を追加する際に、ルーティング・メニュー・ボタン等のエントリーポイントを同時に整備することを計画・実装・レビューの各段階で検証
-- 再取得ループ防止ファセットを追加: `useEffect` の依存配列に不安定な Context/Provider 関数参照を含めることで起きる無限ループを検出・防止するナレッジとポリシー
-- UIライブラリ統合ファセットを追加: サードパーティ UI コンポーネント（データグリッド、日付ピッカー等）導入時のバージョン互換性・実マウント検証のナレッジとポリシー
-- React ナレッジファセット (`react.md`) を新規追加: Effects の再実行制御、Context/Provider の値安定性に関する判断基準テーブル付き
-- デザイン計画ポリシー (`design-planning.md`) を新規追加: デザインリファレンスが存在する場合の要素インベントリ・スコープ決定の基準
-- フロントエンド専用プランフォーマット (`plan-frontend.md`) を新規追加: デザイン要素の Keep/Change 判定テーブルを含むプラン出力契約
+- Add reachability guidance to plan, implement, and review routing, menus, buttons, and other entry points for new screens or features.
+- Add guidance for detecting and preventing request loops caused by unstable Context or provider references in `useEffect` dependencies.
+- Add UI library integration guidance for compatibility and mounting components such as data grids and date pickers.
+- Add React knowledge in `react.md` on effect reruns and the stability of Context and provider values.
+- Add `design-planning.md` to inventory referenced design elements and decide what to change.
+- Add a frontend plan output contract in `plan-frontend.md` with a keep-or-change table.
 
 ### Changed
 
-- フロントエンド系ピース（`frontend`, `frontend-mini`, `dual`, `dual-mini`, `dual-cqrs`, `dual-cqrs-mini`）の plan ムーブメントに `design-planning` ポリシーと `react` ナレッジを統合
-- フロントエンド系ピースのプランフォーマットを `plan` から `plan-frontend` に変更
-- `frontend` ピースの全ムーブメント（テスト、レビュー、修正等）に `react` ナレッジを追加
+- Use `design-planning` and React knowledge in the planning step of all frontend and dual variants.
+- Use `plan-frontend` as the frontend planning output format.
+- Give all frontend workflow steps access to the React knowledge facet.
 
 ### Internal
 
-- `@openai/codex-sdk` を 0.112.0 → 0.114.0 に更新
-- team leader worker pool の E2E テストを安定化
+- Update `@openai/codex-sdk` from 0.112.0 to 0.114.0.
+- Stabilize the team leader worker pool E2E test.
 
 ## [0.32.1] - 2026-03-14
 
 ### Fixed
 
-- `--pr` 経由のタスクで `autoPr` が無効になっていたため origin push がスキップされる問題を修正
-- PR レビューコメントの取得が `gh pr view` の `reviews.comments` に依存していたため、インラインコメントを取りこぼす問題を修正。GitHub REST API によるページネーション取得に変更 (#489)
-- config のパス指定で `~` チルダ展開が効かない問題を修正（`worktree_dir`、`*_cli_path`、`analytics.events_path` 等） (#496)
-- auto-commit 時に git hooks/filter がそのまま実行され、TAKT 管理下のコミットが意図しない hooks の影響を受ける問題を修正。デフォルトで無効化し、`allow_git_hooks` / `allow_git_filters` で opt-in に変更 (#503)
-- インタラクティブモードで初回入力時に不要な AI 呼び出しが発生していた問題を修正 (#504)
-- Cursor provider でプロンプト文字列が CLI オプションとして解釈される可能性がある問題を修正（`--` セパレータを追加） (#500)
-- snapshot ファイル名にムーブメント名がそのまま使われ、パストラバーサルが可能だった問題を修正 (#498)
-- `provider_options` の優先順位で、環境変数・プロジェクト設定がムーブメント定義より低くなっていた問題を修正（セキュリティ設定がムーブメントで上書きされないよう変更） (#497)
-- worktree パスの再利用時に、クローンベースディレクトリ外のパスが受け入れられる問題を修正 (#502)
-- terraform ピースから不要な強制 full パーミッションを削除 (#507)
+- Ensure `--pr` task branches are pushed when `autoPr` is disabled.
+- Fetch review comments from the paginated GitHub REST API instead of relying on `gh pr view` review data (#489).
+- Expand `~` in configuration paths such as `worktree_dir`, CLI paths, and `analytics.events_path` (#496).
+- Disable Git hooks and filters by default during automatic commits. Opt in through `allow_git_hooks` and `allow_git_filters` (#503).
+- Avoid an unnecessary provider call on the first interactive input (#504).
+- Separate Cursor CLI options from the prompt argument with `--` (#500).
+- Fix snapshot path validation for workflow step names (#498).
+- Give environment and project values priority over step-level `provider_options` so a step cannot override security settings (#497).
+- Reject reused worktree paths outside the clone root (#502).
+- Remove unnecessary forced full permissions from the Terraform workflow (#507).
 
 ### Internal
 
-- テスト系ピース・ファセットの全面整備（e2e-test → audit-e2e、unit-test → audit-unit にリネーム、ナレッジ・ポリシー追加）
-- デザイン忠実度ポリシーの追加とフロントエンド系ピースへの統合
-- audit-security ピースの追加
-- ファセットデプロイメントのリファクタリング（templates ディレクトリの廃止、facets ディレクトリへの統合） (#505)
-- `isPathInside` ユーティリティを追加し、クローン削除・worktree 再利用のパス検証を強化
-- ループモニターの閾値調整とレビューポリシーの改善
+- Rename `e2e-test` and `unit-test` to `audit-e2e` and `audit-unit` and add the relevant knowledge and policies.
+- Add design fidelity guidance to frontend workflows.
+- Add the `audit-security` workflow.
+- Consolidate facet deployment into the `facets` directory and remove the old templates directory (#505).
+- Use `isPathInside` to validate clone deletion and worktree reuse paths.
+- Tune loop monitor thresholds and review policies.
 
 ## [0.32.0] - 2026-03-09
 
 ### Added
 
-- `takt export-codex` コマンド: ピース/ファセットを Codex スキルとしてエクスポート (`~/.agents/skills/takt/`) (#475)
-- `frontend` / `backend` / `backend-cqrs` ピースにテストファースト（`write_tests`）ムーブメントを追加し、レビューを2段階化（Stage 1: 構造・実装品質 → Stage 2: 安全性・品質保証）
-- セキュリティナレッジにログ・マスキングセクションを追加（パスワード露出、`toString()` によるフィールド漏洩の検出基準）
-- CQRS+ES ナレッジにマスタデータと CRUD の使い分けセクションを追加（6つの判断基準テーブル付き）
-- `/ci` コメントで PR の CI を手動トリガーするワークフローを追加
-- devcontainer で worktree クローン先の親ディレクトリが書き込み不可の場合に `.takt/worktrees/` へフォールバック
-- インタラクティブモードのアシスタントが設計判断を勝手にしないようポリシーを追加
+- Add `takt export-codex` to export workflows and facets as a skill under `~/.agents/skills/takt/` (#475).
+- Add test-first development and two-stage review to `frontend`, `backend`, and `backend-cqrs`. The first review covers structure and implementation, and the second covers safety and quality assurance.
+- Add logging and redaction guidance, including credential exposure and sensitive fields in `toString()`.
+- Expand CQRS and event-sourcing guidance with criteria for master data and CRUD operations.
+- Add a pull request comment workflow to trigger CI with `/ci`.
+- Fall back to `.takt/worktrees/` when a dev container cannot write to the parent clone directory.
+- Add design decision guidance to the interactive assistant policy.
 
 ### Changed
 
-- BREAKING: ピース YAML の `instruction_template` フィールドを非推奨化。`instruction` に統一（後方互換あり、deprecated 警告を表示） (#476)
-- レビュー系ピースの命名規則を `review-{variant}` / `review-fix-{variant}` に統一
-- タスク分解の REJECT 基準をナレッジからポリシーに分離
-- faceted-prompting を npm パッケージ (`@anthropic-ai/faceted-prompting`) に移行し、内蔵コードを削除
+- **BREAKING:** Deprecate `instruction_template` in favor of `instruction`. This release still accepts the old key with a warning (#476).
+- Use `review-{variant}` and `review-fix-{variant}` consistently for review workflows.
+- Move the task decomposition rejection criteria from knowledge into policy.
+- Migrate faceted prompting to `@anthropic-ai/faceted-prompting` and remove the embedded implementation.
 
 ### Fixed
 
-- `takt run` の Slack 通知が当該 run で実行したタスクのみを送信するよう修正（従来は全タスクを通知していた）
-- `ProviderPermissionProfilesSchema` に `copilot` が欠落していた問題を修正 (#487)
-- PR fix フローで既存ブランチ存在時に `baseBranch` 検証をスキップするよう修正
-- `review-fix-takt-default` の fix 後フローを `takt-default` と統一
-- `write-tests-first` インストラクションからビルド検証手順を削除
-- `cc-resolve` ワークフローに `actions: write` パーミッションを追加
+- Include only tasks from the current `takt run` in its Slack notification.
+- Add the missing `copilot` entry to `ProviderPermissionProfilesSchema` (#487).
+- Skip `baseBranch` validation for an existing branch in the pull request fix flow.
+- Align the `review-fix-takt-default` follow-up flow with `takt-default`.
+- Remove duplicate build validation from the `write-tests-first` instruction.
+- Give the conflict resolution workflow `actions: write` for its CI trigger.
 
 ### Internal
 
-- SDK 依存パッケージを最新化
-- `deploySkill` のコア処理を `deploySkillInternal` に抽出し、`deploySkillCodex` と共有
-- clone ブランチ解決をリモートブランチ対応に拡張（`localBranchExists` / `remoteBranchExists` に分離）
-- README の起動フローを整理し「タスクにつむ」を通常フローとして記載
+- Update provider SDK dependencies.
+- Share skill deployment logic between `deploySkill` and `deploySkillCodex` through `deploySkillInternal`.
+- Resolve remote clone branches separately from local branches.
+- Present task queuing as the normal interactive flow in the README.
 
 ## [0.31.0] - 2026-03-06
 
 ### Changed
 
-- `dual` ピースを大幅強化: テストファースト（`write_tests`）ムーブメント追加、`implement` を team_leader 化（FE/BE 分割）、レビューを2段階化（`reviewers_1`: arch/frontend/testing → `reviewers_2`: security/qa/requirements）
-- `takt-default-team-leader` ピースを `takt-default` に統合し削除。`takt-default` の `implement` を team_leader 化
-- `quality_gates` のペルソナ単位オーバーライドをサポート: `piece_overrides.personas.<name>.qualityGates` で特定ペルソナのムーブメントに品質ゲートを追加可能に (#472)
-- Status 型を `done` / `blocked` / `error` の3値に整理し、ステータスハンドリングを厳格化。`blocked` / `error` 時は即座に ABORT するよう変更 (#477)
+- Add `write_tests` to the dual workflow, split implementation with `team_leader`, and use two review stages for architecture/frontend/testing and security/QA/requirements.
+- Move team-led implementation into `takt-default` and remove the separate `takt-default-team-leader` workflow.
+- Allow a persona-level quality gate override through `piece_overrides.personas.<name>.qualityGates` (#472).
+- Restrict status values to `done`, `blocked`, and `error`. Abort immediately on `blocked` or `error` (#477).
 
 ### Fixed
 
-- `git check-ref-format` コマンドから不要な `--` を削除し、ブランチ名の検証が正しく動作するよう修正 (#481)
-- `log_level` → `logging.level` の設定キー不整合を修正（E2E テスト全滅の原因）
-- Phase 3 ステータス判定が失敗した際に Phase 1 のルール評価にフォールバックするよう修正（従来はエラーで中断していた） (#474)
-- Parallel ムーブメントの Phase 3 判定失敗時も同様にフォールバック対応 (#474)
-- タスクリトライ・追加指示時のピース名取得元を `runInfo?.piece` から `task.data?.piece` に変更（worktree 内で `runInfo` が常に null になる問題を修正）
+- Fix branch validation by removing the extra `--` passed to `git check-ref-format` (#481).
+- Fix E2E configuration to use `logging.level` instead of `log_level`.
+- Fall back to Phase 1 rule evaluation when the Phase 3 judgment fails (#474).
+- Apply the Phase 3 judgment fallback to parallel steps (#474).
+- Resolve retry and follow-up workflows from task data when run metadata is unavailable inside the worktree.
 
 ### Internal
 
-- config 3層モデルの整理: `PersistedGlobalConfig` → `GlobalConfig` にリネーム、マイグレーション用フォールバック処理を削除、`persisted-global-config.ts` → `config-types.ts` にリネーム
-- supervisor ペルソナからインラインの知識・ポリシーをファセットファイルに分離
-- team leader の分解品質を改善するナレッジ（`task-decomposition.md`）とインストラクション（`dual-team-leader-implement.md`）を追加
-- `~/.takt/config.yaml` テンプレートに不足していた設定項目を追加
-- Provider Sandbox & Permission ガイドのドキュメントを拡充
+- Rename `PersistedGlobalConfig` to `GlobalConfig`, move its type to `config-types.ts`, and remove the previous migration fallback.
+- Move Supervisor inline knowledge and policy into facet files.
+- Add team leader decomposition guidance in `task-decomposition.md` and `dual-team-leader-implement.md`.
+- Add missing settings to the global configuration template.
+- Expand the provider sandbox and permissions documentation.
 
 ## [0.30.0] - 2026-03-05
 
 ### Added
 
-- トレースレポートの自動生成: piece 実行完了時に movement の遷移・フェーズ・ルール評価結果を Markdown レポートとして `.takt/runs/` に自動出力。`logging.trace: true` で全文モード、デフォルトは redacted モード (#467)
-- 使用量イベントログ: プロバイダー呼び出しごとのトークン使用量を NDJSON 形式で記録。`logging.usage_events: true` で有効化 (#470)
-- タスクリトライ時のピース再利用確認: `takt list` からリトライ・追加指示する際に、前回と同じピースを使うか選び直すかを選択可能に (#468)
+- Write a Markdown trace report under `.takt/runs/` at workflow completion with step and phase transitions. Trace output uses redaction by default (#467).
+- Record per-call token usage in NDJSON when `logging.usage_events: true` (#470).
+- Let users reuse or reselect the workflow for retries and follow-up instructions in `takt list` (#468).
 
 ### Changed
 
-- BREAKING: `takt switch` コマンドを削除。ピース選択はインタラクティブモード起動時（`takt`）に毎回行う方式に変更 (#465)
-- Claude プロバイダーの `allowed_tools` をビルトインピースの YAML 定義からエグゼキューター側に移動し、ピース YAML の簡素化と保守性を向上 (#469)
-- 設定構造をリファクタリング: `globalConfig.ts` を `globalConfigCore.ts`・`globalConfigAccessors.ts`・`globalConfigResolvers.ts`・`globalConfigSerializer.ts` に分割。プロジェクトローカル設定（`.takt/config.yaml`）のフォールバック優先度を明確化 (#460)
-- observability モジュールを `core/logging/` に再編成: `providerEventLogger` と `usageEventLogger` を統一的なログ基盤として整理 (#466)
-- レビュアー全体に `coder-decisions.md` の参照を追加し、コーダーの設計判断を考慮したレビューで誤検知を抑制
-- レビュー↔修正ループの収束を支援: レポート履歴の参照、ループモニター、修正方針のガイドラインを整備
+- **BREAKING:** Remove `takt switch`. Choose a workflow when starting interactive mode (#465).
+- Move `allowed_tools` for builtin workflows into the Claude executor to simplify workflow YAML (#469).
+- Split global configuration implementation into core, accessors, resolvers, and serialization. Define the fallback order for project configuration (#460).
+- Group observability helpers under `core/logging/` and unify provider-event and usage logging (#466).
+- Give reviewers access to `coder-decisions.md` so they can account for implementation decisions.
+- Use report history, loop monitors, and revision guidance to help review and fix cycles converge.
 
 ### Fixed
 
-- runtime 環境の `XDG_CONFIG_HOME` 上書きで `gh` CLI の認証が失敗する問題を修正。`GH_CONFIG_DIR` を元の設定から保持するよう変更
-- `.takt/config.yaml` に `runtime.prepare` を記述するとエラーになる問題を修正（プロジェクトレベルでの runtime 設定を許可） (#464)
-- インタラクティブモードで iteration limit 到達時にプロンプトが表示されず、exceeded 状態が保持されない問題を修正
-- PR 作成失敗時のタスクステータスを `failed` から `pr_failed` に分離し、実行成功だが PR 作成のみ失敗したケースを区別可能に
-- リトライ時にタスクにピース情報が引き継がれるよう修正
-- `.gitignore` の `.takt/` ディレクトリ ignore を削除し `.takt/.gitignore` に委譲（プロジェクト設定ファイルの追跡を可能に）
-- CI: push トリガーから `takt/**` を削除し二重実行を防止
-- `cc-resolve` ワークフローで push 後に CI を自動トリガーするよう修正
+- Preserve the original `GH_CONFIG_DIR` when runtime preparation overrides `XDG_CONFIG_HOME`, so `gh` can still authenticate.
+- Allow project-level `runtime.prepare` in `.takt/config.yaml` (#464).
+- Show the interactive prompt at the iteration limit and retain the `exceeded` status.
+- Record `pr_failed` for a successful task whose pull request could not be created.
+- Preserve the workflow selection on task retry.
+- Delegate ignores under `.takt/` to `.takt/.gitignore` so Git can track project configuration.
+- Remove the `takt/**` push trigger to avoid duplicate CI runs.
+- Trigger CI after the conflict resolution workflow pushes changes.
 
 ### Internal
 
-- deprecated config マイグレーション処理を削除
-- プロジェクトローカル設定の優先度に関する統合テストを追加
-- テストヘルパーとテストセットアップの改善
+- Remove the deprecated configuration migration.
+- Add integration coverage for project configuration precedence.
+- Improve test helpers and setup.
 
 ## [0.29.0] - 2026-03-04
 
 ### Added
 
-- レビュー＋修正ループピース群を追加: `review-fix`（多角レビュー）、`frontend-review-fix`、`backend-review-fix`、`dual-review-fix`、`dual-cqrs-review-fix`、`backend-cqrs-review-fix` および対応するレビュー専用ピース群を追加。コードレビューと自動修正を反復するワークフロー
-- `takt-default-review-fix` ピースを追加: TAKT 自己開発向けのレビュー＋修正ループワークフロー
-- `quality_gates` のグローバル/プロジェクトレベルオーバーライドをサポート: `~/.takt/config.yaml` および `.takt/config.yaml` の `piece_overrides.quality_gates` でビルトインピースの品質ゲートを上書き可能に (#384)
-- タスクの `base_branch` 設定: `takt add` 時に現在のブランチを base_branch として記録し、タスク実行時にそのブランチから分岐するよう設定可能に (#455)
-- プロバイダー設定の統一: `.takt/config.yaml` で `provider` ブロックに `type`/`model`/プロバイダー固有オプション（`network_access` 等）をまとめて記述可能に (#457)
-- ワーカープール超過時のリキュー: タスク実行がワーカー上限を超えた場合、タスクを自動的に再キューイングするよう対応 (#366)
-- `--pr` インタラクティブモードで `create_issue` アクションを除外し、`save_task` 時に PR のブランチ名を `base_branch` として自動設定
-- team_leader の `decomposeTask`/`requestMoreParts`/Phase 3 ステータス判定のプロバイダーイベントをロギング: `provider-events.jsonl` に記録されるようになり、デバッグ・分析が可能に
+- Add iterative review-and-fix workflows for general, frontend, backend, dual, dual CQRS, and backend CQRS code, along with review-only variants.
+- Add `takt-default-review-fix` for TAKT development.
+- Override builtin quality gates through `piece_overrides.quality_gates` in global or project configuration (#384).
+- Let `takt add` save the current branch as `base_branch` so task execution can branch from it (#455).
+- Group provider type, model, and options such as `network_access` in the project `provider` block (#457).
+- Requeue tasks automatically when the worker pool reaches capacity (#366).
+- Hide **Create Issue** in interactive `--pr` mode and use the pull request branch as the base for saved tasks.
+- Write team leader decomposition, refill, and Phase 3 judgment events to `provider-events.jsonl`.
 
 ### Fixed
 
-- `export-cc` で `facets/` のサブディレクトリ構造（`personas/`、`policies/` 等）が出力先に再現されなかった問題を修正 (#8dcb23b)
-- `cc-resolve` コマンドがコンフリクト解決後にマージコミットを生成するよう修正 (#1b1f758)
-- グローバル設定 (`~/.takt/config.yaml`) の `piece` フィールドがピース解決チェーンで無視されるバグを修正 (#458)
-- Codex プロバイダーでプロバイダー優先のパーミッションモード解決が機能しない問題と EPERM エラーの E2E テストを追加 (#d2b48fd)
-- レビューコメントがない PR で `--pr` を使用した際にエラーになる問題を修正
-- `--auto-pr`/`--draft` オプションをパイプラインモード専用に制限（インタラクティブモードでの誤用を防止）
-- team_leader のストリーミングでバウンダリの先行フラッシュによる断片化を修正 (#769bd87, #bddb66f)
-- team_leader のエラーメッセージが空文字列になるバグを修正 (#52968ac)
-- `decomposeTask`/`requestMoreParts` の `maxTurns` を 2 から 4 に増加（複雑なタスク分解でタイムアウトしていた問題を緩和）
-- Copilot プロバイダーのクライアント実装のバグを修正 (#434)
+- Preserve facet subdirectories in `export-cc` (#8dcb23b).
+- Have the conflict resolution command create a merge commit after resolving conflicts (#1b1f758).
+- Honor the global `piece` setting during workflow selection (#458).
+- Fix provider-first permission resolution for Codex and test the EPERM case end to end (#d2b48fd).
+- Handle `--pr` for pull requests without review comments.
+- Limit `--auto-pr` and `--draft` to pipeline mode.
+- Prevent team leader output from splitting when a stream flush occurs before a boundary (#769bd87, #bddb66f).
+- Keep team leader error messages from being empty (#52968ac).
+- Raise the `decomposeTask` and `requestMoreParts` turn limit from two to four to reduce timeouts on complex decompositions.
+- Fix the Copilot provider client (#434).
 
 ### Internal
 
-- E2E プロバイダー別テストをコンフィグレベル（`vitest.config.e2e.provider.ts`）で振り分けるよう変更。テストファイル内の `skip` ロジックを廃止し、JSON レポート出力を追加
-- 共有ノーマライザを `configNormalizers.ts` に抽出してプロバイダー設定解析を整理
-- `agent-usecases`/`schema-loader` を移動し `pieceExecution` の責務を分割
-- `check:release` で全プロバイダー（claude/codex/opencode）の E2E を実行するよう変更
-- CI: PR と push の重複実行を concurrency グループで抑制
-- CI: feature ブランチへの push と手動実行に対応
+- Select provider-specific E2E tests at the Vitest configuration level, remove per-test skip logic, and add JSON reports.
+- Share provider configuration normalization through `configNormalizers.ts`.
+- Move agent use cases and schema loading out of `pieceExecution`.
+- Run Claude, Codex, and OpenCode E2E in `check:release`.
+- Deduplicate pull request and push CI using concurrency groups.
+- Support CI on feature-branch pushes and manual dispatch.
 
 ## [0.28.1] - 2026-03-02
 
 ### Changed
 
-- BREAKING: `expert` / `expert-mini` / `expert-cqrs` / `expert-cqrs-mini` ピースを `dual` / `dual-mini` / `dual-cqrs` / `dual-cqrs-mini` にリネーム。カスタマイズしている場合はピース名の更新が必要
-- `default-mini` / `default-test-first-mini` ピースを `default` に統合。`default` ピースが「テスト優先モード」を内包するよう拡張
-- `coding-pitfalls` ナレッジの主要項目を `coding` ポリシーに移動し、ポリシーとして実際に適用されるよう強化
-- `implement` / `plan` インストラクションにセルフチェック・コーダー指針を追加
+- **BREAKING:** Rename `expert`, `expert-mini`, `expert-cqrs`, and `expert-cqrs-mini` to `dual`, `dual-mini`, `dual-cqrs`, and `dual-cqrs-mini`. Update any configuration referencing the old names.
+- Merge `default-mini` and `default-test-first-mini` into `default` with test-first behavior.
+- Move core `coding-pitfalls` guidance into the `coding` policy so it applies during reviews.
+- Add self-checks and coding guidance to the implementation and planning instructions.
 
 ### Removed
 
-- `passthrough` ピースを削除
-- `structural-reform` ピースを削除
+- Remove the `passthrough` workflow.
+- Remove the `structural-reform` workflow.
 
 ### Internal
 
-- `expert-supervisor` ペルソナを `dual-supervisor` にリネーム
-- ビルトインカタログに不足していた `terraform`、`takt-default` 系、`deep-research` を追加
-- カテゴリ設定に `deep-research` を追加
-- 全ドキュメントに `copilot` プロバイダーの説明を追加し、Claude Code 寄りの記述をプロバイダー中立に修正
+- Rename the `expert-supervisor` persona to `dual-supervisor`.
+- List `terraform`, the `takt-default` variants, and `deep-research` in the builtin catalog.
+- Add `deep-research` to the workflow categories.
+- Document the Copilot provider and use provider-neutral descriptions elsewhere.
 
 ## [0.28.0] - 2026-03-02
 
 ### Added
 
-- GitHub Copilot CLI プロバイダーを追加: `copilot` プロバイダーとして GitHub Copilot CLI を利用可能に。セッション継続、パーミッション制御（readonly/edit/full）に対応。`copilotCliPath` / `TAKT_COPILOT_CLI_PATH` で CLI パスを指定、`copilotGithubToken` / `TAKT_COPILOT_GITHUB_TOKEN` で認証トークンを設定 (#425)
-- `--pr` オプションを追加: PR のレビューコメントを取得してタスクとして実行。パイプラインモードとインタラクティブモードの両方で利用可能 (#421)
-- `takt add --pr N` で PR のレビューコメントをタスクとして追加可能に。PR のブランチ名で worktree を自動作成し、レビュー指摘の修正タスクとしてキューイング (#426)
-- `takt list` に「Pull from remote」アクションを追加: リモートの変更を worktree に取り込み、再プッシュ可能に (#395)
-- プロジェクト単位の CLI パス設定: `.takt/config.yaml` で `claudeCliPath` / `cursorCliPath` / `codexCliPath` / `copilotCliPath` をプロジェクトごとに設定可能に (#413)
-- インタラクティブモードのスラッシュコマンドを行末でも認識可能に（例: `タスクの内容 /go`）(#406)
-- takt-default / takt-default-team-leader ビルトインピースを追加（TAKT 自己開発用のワークフロー定義）
-- TAKT ナレッジファセット（`takt.md`）を追加: TAKT のアーキテクチャとコード規約を体系化
-- ai-antipattern ポリシーに冗長な条件分岐パターン検出を追加: 同一関数を if/else で呼び分けるコードを検出し、三項演算子やスプレッド構文での統一を促す
+- Add the Copilot CLI provider with persistent sessions and read-only, edit, and full permissions. Configure its path with `copilotCliPath` or `TAKT_COPILOT_CLI_PATH`, and authentication with `copilotGithubToken` or `TAKT_COPILOT_GITHUB_TOKEN` (#425).
+- Add `--pr` to turn pull request review comments into tasks in pipeline or interactive mode (#421).
+- Use `takt add --pr N` to queue review fixes and create a worktree from the pull request branch (#426).
+- Add **Pull from remote** to `takt list` to bring remote changes into the worktree before pushing (#395).
+- Allow project-specific Claude, Cursor, Codex, and Copilot CLI paths in `.takt/config.yaml` (#413).
+- Recognize interactive slash commands at the end of a line, such as `Describe the task /go` (#406).
+- Add `takt-default` and `takt-default-team-leader` for TAKT development.
+- Document TAKT architecture and coding conventions in the `takt.md` knowledge facet.
+- Flag redundant conditional branches that invoke the same function so the shared call can be simplified.
 
 ### Fixed
 
-- 不正な `tasks.yaml` を検出した場合、ファイルを削除せず保持してエラーメッセージで停止するよう修正 (#418)
-- shallow clone リポジトリで worktree 作成が失敗する問題を修正: `--reference` 付きクローンが失敗した場合に通常クローンへフォールバック (#376, #409)
-- グローバル/プロジェクト設定の `model` がモデルログに反映されない不具合を修正 (#417)
-- fork PR レビュー時に `GH_REPO` を設定して正しいリポジトリの issue を参照するよう修正
-- takt-review ワークフローの PR コメント投稿ステップにも `GH_REPO` を設定
+- Keep an invalid `tasks.yaml` on disk and report the error (#418).
+- Fall back to a normal clone when cloning with `--reference` fails for a shallow repository (#376, #409).
+- Show models from global and project configuration in the model log (#417).
+- Set `GH_REPO` so fork pull request reviews resolve Issues in the correct repository.
+- Pass `GH_REPO` to the workflow step that posts review results.
 
 ### Internal
 
-- `resolveConfigValue` の不要な `defaultValue` 引数を削除し、設定解決ロジックを簡素化 (#391)
-- PRコメント `/resolve` でコンフリクト解決・レビュー指摘修正を行う GitHub Actions ワークフロー（cc-resolve）を追加
-- takt-review ワークフローを `pull_request_target` に変更し、fork PR でもシークレットを利用可能に
-- CI に `ready_for_review` / `reopened` トリガーを追加
-- CONTRIBUTING にレビューモードの例を追加、日本語版（`CONTRIBUTING.ja.md`）を追加
+- Remove the unused `defaultValue` argument from `resolveConfigValue` (#391).
+- Add an owner-triggered `/resolve` workflow for merge conflicts and review fixes.
+- Switch the automated review workflow to the `pull_request_target` event.
+- Run CI when a pull request is reopened or marked ready for review.
+- Add a review-mode example to the contributing guide.
 
 ## [0.28.0-alpha.1] - 2026-02-28
 
 ### Added
 
-- GitHub Copilot CLI プロバイダーを追加: `copilot` プロバイダーとして GitHub Copilot CLI を利用可能に。セッション継続、パーミッション制御（readonly/edit/full）に対応。`copilotCliPath` / `TAKT_COPILOT_CLI_PATH` で CLI パスを指定、`copilotGithubToken` / `TAKT_COPILOT_GITHUB_TOKEN` で認証トークンを設定 (#425)
-- `--pr` オプションを追加: PR のレビューコメントを取得してタスクとして実行。パイプラインモードとインタラクティブモードの両方で利用可能 (#421)
-- `takt add --pr N` で PR のレビューコメントをタスクとして追加可能に。PR のブランチ名で worktree を自動作成し、レビュー指摘の修正タスクとしてキューイング (#426)
-- `takt list` に「Pull from remote」アクションを追加: リモートの変更を worktree に取り込み、再プッシュ可能に (#395)
-- プロジェクト単位の CLI パス設定: `.takt/config.yaml` で `claudeCliPath` / `cursorCliPath` / `codexCliPath` / `copilotCliPath` をプロジェクトごとに設定可能に (#413)
-- インタラクティブモードのスラッシュコマンドを行末でも認識可能に（例: `タスクの内容 /go`）(#406)
-- takt-default / takt-default-team-leader ビルトインピースを追加（TAKT 自己開発用のワークフロー定義）
-- TAKT ナレッジファセット（`takt.md`）を追加: TAKT のアーキテクチャとコード規約を体系化
-- ai-antipattern ポリシーに冗長な条件分岐パターン検出を追加: 同一関数を if/else で呼び分けるコードを検出し、三項演算子やスプレッド構文での統一を促す
+- Add the Copilot CLI provider with persistent sessions and read-only, edit, and full permissions. Configure its path with `copilotCliPath` or `TAKT_COPILOT_CLI_PATH`, and authentication with `copilotGithubToken` or `TAKT_COPILOT_GITHUB_TOKEN` (#425).
+- Add `--pr` to turn pull request review comments into tasks in pipeline or interactive mode (#421).
+- Use `takt add --pr N` to queue review fixes and create a worktree from the pull request branch (#426).
+- Add **Pull from remote** to `takt list` to bring remote changes into the worktree before pushing (#395).
+- Allow project-specific Claude, Cursor, Codex, and Copilot CLI paths in `.takt/config.yaml` (#413).
+- Recognize interactive slash commands at the end of a line, such as `Describe the task /go` (#406).
+- Add `takt-default` and `takt-default-team-leader` for TAKT development.
+- Document TAKT architecture and coding conventions in the `takt.md` knowledge facet.
+- Flag redundant conditional branches that invoke the same function so the shared call can be simplified.
 
 ### Fixed
 
-- 不正な `tasks.yaml` を検出した場合、ファイルを削除せず保持してエラーメッセージで停止するよう修正 (#418)
-- shallow clone リポジトリで worktree 作成が失敗する問題を修正: `--reference` 付きクローンが失敗した場合に通常クローンへフォールバック (#376, #409)
-- グローバル/プロジェクト設定の `model` がモデルログに反映されない不具合を修正 (#417)
-- fork PR レビュー時に `GH_REPO` を設定して正しいリポジトリの issue を参照するよう修正
-- takt-review ワークフローの PR コメント投稿ステップにも `GH_REPO` を設定
+- Keep an invalid `tasks.yaml` on disk and report the error (#418).
+- Fall back to a normal clone when cloning with `--reference` fails for a shallow repository (#376, #409).
+- Show models from global and project configuration in the model log (#417).
+- Set `GH_REPO` so fork pull request reviews resolve Issues in the correct repository.
+- Pass `GH_REPO` to the workflow step that posts review results.
 
 ### Internal
 
-- `resolveConfigValue` の不要な `defaultValue` 引数を削除し、設定解決ロジックを簡素化 (#391)
-- PRコメント `/resolve` でコンフリクト解決・レビュー指摘修正を行う GitHub Actions ワークフロー（cc-resolve）を追加
-- takt-review ワークフローを `pull_request_target` に変更し、fork PR でもシークレットを利用可能に
-- CI に `ready_for_review` / `reopened` トリガーを追加
-- CONTRIBUTING にレビューモードの例を追加、日本語版（`CONTRIBUTING.ja.md`）を追加
+- Remove the unused `defaultValue` argument from `resolveConfigValue` (#391).
+- Add an owner-triggered `/resolve` workflow for merge conflicts and review fixes.
+- Switch the automated review workflow to the `pull_request_target` event.
+- Run CI when a pull request is reopened or marked ready for review.
+- Add a review-mode example to the contributing guide.
 
 ## [0.27.0] - 2026-02-28
 
 ### Added
 
-- Cursor Agent CLI プロバイダーを追加: `cursor-agent` CLI を介して Cursor を AI プロバイダーとして利用可能に。API キー（`TAKT_CURSOR_API_KEY` / `cursor_api_key`）または `cursor-agent login` セッションで認証、JSON 出力解析、セッション継続（`--resume`）、モデル指定（`--model`）、パーミッション制御（`full` → `--force`）に対応 (#403)
-- Cursor プロバイダーの E2E テスト設定を追加（`vitest.config.e2e.cursor.ts`、`npm run test:e2e:cursor`）
+- Add the Cursor provider through `cursor-agent`. Support API key or login-session authentication, JSON output, session resume, model selection, and mapping full permissions to `--force` (#403).
+- Add the Cursor provider's E2E configuration and npm command.
 
 ### Fixed
 
-- Phase 1 が error または blocked を返した場合に Phase 2（レポート出力）をスキップするよう修正。Phase 1 失敗時に不要なレポート生成が実行される問題を解消
-- Codex 互換性のため、runtime prepare で Gradle デーモンを無効化するよう修正
+- Skip report generation when Phase 1 returns `error` or `blocked`.
+- Disable the Gradle daemon during runtime preparation for Codex compatibility.
 
 ### Internal
 
-- エージェント/カスタムペルソナのドキュメントを整合
+- Align the documentation for agents and custom personas.
 
 ## [0.26.0] - 2026-02-27
 
 ### Added
 
-- TeamLeader に refill threshold と動的パート追加を導入: 実行中のパートが `refill_threshold` 以下になると、リーダーが完了済みパートの結果を評価して追加パートを動的に生成。`max_parts` は同時並行数、`refill_threshold` で追加計画のタイミングを制御（最大合計 20 パートまで）
-- deep-research ピースの dig ムーブメントに `team_leader` 設定を追加し、リサーチの並列実行が可能に
-- TeamLeader が Phase 2（レポート出力）/ Phase 3（ステータス判定）を通常ムーブメントと同様にサポート（`applyPostExecutionPhases` の共通化）
-- ParallelLogger が動的なサブムーブメント追加に対応（`addSubMovement`）し、TeamLeader の動的パート追加時にもストリーミング出力を表示
-- `LineTimeSliceBuffer` を導入し、並列ストリーミング出力のバッファリングを時間スライスベースで最適化
-- プロジェクト設定（`.takt/config.yaml`）で `model` 指定をサポート
+- Let the team leader schedule new parts based on completed results once the running count falls to `refill_threshold`. Use `max_parts` for concurrency, with at most 20 parts total.
+- Run the research stage of `deep-research` in parallel through `team_leader`.
+- Run the report and status judgment phases for team leader steps through the shared `applyPostExecutionPhases` path.
+- Allow the parallel logger to stream dynamically added team leader parts with `addSubMovement`.
+- Buffer parallel streaming output in time slices with `LineTimeSliceBuffer`.
+- Allow `model` in project configuration.
 
 ### Changed
 
-- BREAKING: カスタムエージェント定義（`~/.takt/personas/*.md`）の `provider` / `model` を解釈しない方針とし、エージェントのプロバイダー・モデルはピース側の解決ロジック（CLI → persona_providers → ステップ → ローカル → グローバル）に統一 (#390)
-- エージェントの provider/model 解決ロジックを `resolveAgentProviderModel` に一元化し、ムーブメント解決と同じ優先順位チェーンを使用するよう変更 (#386)
-- `movement:start` イベントが `providerInfo` を含むよう変更し、表示側でのプロバイダー再解決を不要に (#390)
-- `takt list` の「Sync with root」を「Merge from root」にリネーム (#394)
-- インタラクティブモードの要約 AI がセッション非継承で実行されるよう修正し、会話コンテキストの汚染を防止 (#368)
-- interactive policy のガイドラインを改善: ユーザーが「自分で調べて」と指示した場合と、ピースへの指示作成を区別するルールを明確化
+- **BREAKING:** Resolve custom agent providers and models through the workflow precedence chain: CLI, persona providers, step, project, then global. Provider and model fields in custom persona files no longer apply (#390).
+- Use `resolveAgentProviderModel` to apply the same provider/model precedence to agents and steps (#386).
+- Include `providerInfo` in `movement:start` events so the display can use the resolved provider directly (#390).
+- Rename **Sync with root** to **Merge from root** in `takt list` (#394).
+- Run interactive summaries outside the active provider session to keep the conversation context separate (#368).
+- Clarify when the assistant should investigate a user request directly and when it should prepare workflow instructions.
 
 ### Fixed
 
-- default / default-test-first-mini ピースの `write_tests` ムーブメントで、テスト対象が未実装の場合にスキップして implement へ進むルールを追加（従来は ABORT になっていた）(#396)
-- `takt add` の GitHub Issue タイトル抽出を改善: Markdown 見出し（h1-h3）を優先的にタイトルとして使用するよう変更（従来は先頭行がそのまま使われていた）(#368)
-- quiet モードの要約 AI がセッションを引き継がない問題を修正 (#368)
-- `repertoire add` の `gh api` 呼び出しにバッファサイズ上限（100MB）を設定し、大きなリポジトリでのバッファオーバーフローを防止
-- E2E テストで `gh` ユーザー検索が無効な場合にローカルリポジトリへフォールバックするよう修正
+- Let `write_tests` continue to implementation when its target does not exist yet (#396).
+- Prefer Markdown level 1–3 headings when deriving GitHub Issue titles in `takt add` (#368).
+- Resume the provider session when summarizing in quiet mode (#368).
+- Allow up to 100 MB of `gh api` output in `repertoire add` for large repositories.
+- Fall back to local repositories in E2E when `gh` cannot find the authenticated user.
 
 ### Internal
 
-- TeamLeaderRunner をリファクタリング: 実行ロジック（`team-leader-execution.ts`）、集約（`team-leader-aggregation.ts`）、共通ユーティリティ（`team-leader-common.ts`）、ストリーミング（`team-leader-streaming.ts`）に分離
-- `more-parts.json` スキーマと `loadMorePartsSchema` ローダーを追加
-- AGENTS.md を更新（プロジェクト構成とガイドラインの改訂）
-- テスト拡充: provider/model 解決マトリクス、TeamLeader refill threshold / worker pool / aggregation / execution、OptionsBuilder、stream-buffer、conversationLoop resume、quietMode session、createIssueFromTask、schema-loader
+- Split team leader execution, aggregation, shared logic, and streaming into separate modules.
+- Add the `more-parts.json` schema and its `loadMorePartsSchema` loader.
+- Update project structure and guidelines in `AGENTS.md`.
+- Expand tests for provider and model resolution, team leader scheduling and aggregation, option building, stream buffering, session resumption, Issue creation, and schema loading.
 
 ## [0.25.0] - 2026-02-26
 
 ### Added
 
-- Terraform/AWS ピース: IaC 開発用の完全なピースとファセット一式を追加。plan → implement → 並列3レビュー（architect/QA/security）→ supervise → complete の15ムーブメント構成（EN/JA）
-- GitProvider 抽象化: Git/GitHub 操作を `GitProvider` インターフェースに統一し、将来の複数 Git プロバイダー対応の基盤を構築 (#375)
-- プロジェクト設定で submodule の自動取得をサポート: `submodules: all` または `submodules: [path1, path2]` で指定可能に (#387)
-- `takt add` で GitHub Issue 作成時にラベルをインタラクティブに選択可能に (#377, #111)
-- deep-research ピースにデータ保存・レポート出力機能を追加（dig/analyze ムーブメントに Write・Bash ツール許可、supervise に research-report 出力契約）
-- GitHub Discussions・Discord・X への一斉アナウンス GitHub Actions ワークフローを追加
+- Add a 15-step Terraform and AWS workflow covering planning, implementation, parallel architecture/QA/security reviews, and supervision.
+- Standardize Git and GitHub operations through the `GitProvider` interface to support multiple providers (#375).
+- Support fetching all or selected Git submodules through project configuration (#387).
+- Let `takt add` select GitHub Issue labels interactively (#377, #111).
+- Let `deep-research` save data during the dig and analysis steps and produce a research report during supervision.
+- Add a GitHub Actions workflow for announcements to Discussions, Discord, and X.
 
 ### Changed
 
-- default ピースをテスト先行開発構成に変更: plan の後に `write_tests` ムーブメントを追加し、テストを先に書いてから実装する流れに。並列レビューに testing-review を追加（3→4 レビュアー）。レポートファイル名をセマンティック命名に統一（`00-plan.md` → `plan.md` 等）
-- sync with root をピースエンジン経由からプロバイダー抽象化を利用した単発エージェント呼び出しに簡素化。コンフリクト解決プロンプトをテンプレートファイル化（EN/JA 分離）
+- Add `write_tests` after planning and before implementation in the default workflow. Expand parallel reviews from three to four with a testing reviewer and use descriptive report filenames such as `plan.md`.
+- Use a single provider call for root synchronization conflict resolution and move its instructions into a template.
 
 ### Fixed
 
-- lineEditor でサロゲートペア（絵文字等）のカーソル位置がずれる問題を修正。Ctrl+J による改行挿入を追加
-- `--task` オプションでの直接実行時に tasks.yaml へ不要な記録がされる問題を修正
-- `--task` でワークツリー作成時は tasks.yaml に記録するよう修正（`takt list` でのブランチ管理に必要）
+- Fix editor cursor positions around surrogate pairs and add Ctrl+J for newlines.
+- Keep direct `--task` runs out of the queue unless they create a worktree.
+- Record worktree-based `--task` runs in `tasks.yaml` so `takt list` can manage their branches.
 - Provider resolution: removed implicit fallback to `claude` and switched to fail-fast when provider cannot be resolved (#386)
 - Provider resolution: unified display and execution provider/model resolution via `movement:start` event providerInfo, ensuring displayed provider always matches execution provider (#390)
-- E2E テスト config-priority の不安定性を修正 (#388)
+- Stabilize the configuration precedence E2E test (#388).
 
 ### Internal
 
-- GitProvider 抽象化に伴うテスト追加（github-provider, taskGit）と既存テストのインポート更新
-- CLAUDE.md 更新
+- Add Git provider and task Git tests and update imports after the provider abstraction.
+- Update `CLAUDE.md`.
 
 ## [0.24.0] - 2026-02-24
 
@@ -2153,7 +2150,7 @@ The following features are still being tuned. Behavior, schema, and naming may c
 - **4-layer facet resolution**: Upgraded from 3-layer (project → user → builtin) to 4-layer (package-local → project → user → builtin) — repertoire package pieces automatically resolve their own facets first
 - **Repertoire category in piece selection**: Installed repertoire packages automatically appear as subcategories under a "repertoire" category in the piece selection UI
 - **Build gate in implement/fix instructions**: `implement` and `fix` builtin instructions now require build (type check) verification before test execution
-- **Repertoire package documentation**: Added comprehensive docs for the repertoire package system ([en](./docs/repertoire.md), [ja](./docs/repertoire.ja.md))
+- **Repertoire package documentation**: Added the [repertoire package guide](./docs/repertoire.md)
 
 ### Changed
 
@@ -2220,7 +2217,7 @@ The following features are still being tuned. Behavior, schema, and naming may c
 
 ### Changed
 
-- **README overhaul**: Compressed from ~950 lines to ~270 lines — details split into dedicated docs (`docs/configuration.md`, `docs/cli-reference.md`, `docs/task-management.md`, `docs/ci-cd.md`, `docs/builtin-catalog.md`) with Japanese equivalents. Redefined product concept around 4 value axes: batteries included, practical, reproducible, multi-agent
+- **README overhaul**: Compressed from ~950 lines to ~270 lines — details split into dedicated docs (`docs/configuration.md`, `docs/cli-reference.md`, `docs/task-management.md`, `docs/ci-cd.md`, `docs/builtin-catalog.md`). Redefined product concept around 4 value axes: batteries included, practical, reproducible, multi-agent
 - **Config system refactored**: Unified configuration resolution to `resolveConfigValue()` and `loadConfig()`, eliminating scattered config access patterns across the codebase
 - **`takt config` command removed**: Replaced by `takt reset config` for resetting to defaults
 - Builtin config templates refreshed with updated comments and structure
@@ -2440,7 +2437,7 @@ The following features are still being tuned. Behavior, schema, and naming may c
 - **Unified Ctrl+C shutdown**: Removed `sigintHandler.ts` and consolidated into `ShutdownManager` — graceful shutdown → timeout → force-kill in three stages, unified across all providers (#237)
 - **Scope-deletion guardrails**: Added rules to coder persona prohibiting deletions and structural changes outside the task instruction scope. Added scope discipline and reference material priority rules to planner persona
 - Added design token and theme scope guidance to frontend knowledge
-- Improved architecture knowledge (both en/ja)
+- Improved architecture knowledge
 
 ### Fixed
 
@@ -2519,7 +2516,7 @@ The following features are still being tuned. Behavior, schema, and naming may c
 ### Fixed
 
 - Fixed AI Judge to route through provider system — changed `callAiJudge` from a Claude-only implementation to provider-based (`runAgent`), enabling correct AI judgment with the Codex provider
-- Reduced instruction bloat — set `pass_previous_response: false` in implement/fix movements, prioritizing reports in the Report Directory as primary information source (en/ja)
+- Reduced instruction bloat — set `pass_previous_response: false` in implement/fix movements, prioritizing reports in the Report Directory as primary information source
 
 ### Internal
 
@@ -2594,7 +2591,6 @@ The following features are still being tuned. Behavior, schema, and naming may c
 - Extracted `modeSelection.ts`, `passthroughMode.ts`, `personaMode.ts`, `quietMode.ts` from interactive module
 - `InteractiveMode` type model added (`src/core/models/interactive-mode.ts`)
 - `PieceEngine` validates `taskPrefix`/`taskColorIndex` pair consistency at construction
-- Implementation notes document added (`docs/implements/retry-and-session.ja.md`)
 
 ## [0.9.0] - 2026-02-08
 
@@ -2652,7 +2648,7 @@ Formal release of 0.8.0-alpha.1 content. No functional changes.
 - **Knowledge system**: Separates domain knowledge from personas, managed and injected at piece level
   - `knowledge:` section map in piece YAML defines knowledge files
   - Movements reference by key via `knowledge:` field
-- **Faceted Prompting documentation**: Design philosophy and practical guide added to `docs/faceted-prompting.md` (en/ja)
+- **Faceted Prompting documentation**: Design philosophy and practical guide added to `docs/faceted-prompting.md`
 - **Hybrid Codex piece generation tool**: `tools/generate-hybrid-codex.mjs` auto-generates Codex variants from Claude pieces
 - Failed task re-queue: select failed task branches from `takt list` and re-execute (#110)
 - Branch name generation strategy is now configurable (`branch_name_strategy` config)
@@ -2688,7 +2684,7 @@ Formal release of 0.8.0-alpha.1 content. No functional changes.
 ### Internal
 
 - Large-scale builtin resource restructuring: removed old `agents/` directory structure (`default/`, `expert/`, `expert-cqrs/`, `magi/`, `research/`, `templates/`) and migrated to flat `personas/`, `policies/`, `knowledge/`, `instructions/`, `output-contracts/` structure
-- Added Faceted Prompting style guides and templates (`PERSONA_STYLE_GUIDE.md`, `POLICY_STYLE_GUIDE.md`, `INSTRUCTION_STYLE_GUIDE.md`, `OUTPUT_CONTRACT_STYLE_GUIDE.md`, etc. in `builtins/ja/`)
+- Added Faceted Prompting style guides and templates (`PERSONA_STYLE_GUIDE.md`, `POLICY_STYLE_GUIDE.md`, `INSTRUCTION_STYLE_GUIDE.md`, `OUTPUT_CONTRACT_STYLE_GUIDE.md`, and related builtin resources)
 - Added policy, knowledge, and instruction resolution logic to `pieceParser.ts`
 - Added/expanded tests: knowledge, policy-persona, deploySkill, StreamDisplay, globalConfig-defaults, sleep, task, taskExecution, taskRetryActions, addTask, saveTaskFile, parallel-logger, summarize
 - Added policy and knowledge content injection to `InstructionBuilder`
@@ -2716,7 +2712,6 @@ Formal release of 0.8.0-alpha.1 content. No functional changes.
 
 - Hybrid Codex pieces: Added Codex variants for all major pieces (default, minimal, expert, expert-cqrs, passthrough, review-fix-minimal, coding)
   - Hybrid configuration running the coder agent on the Codex provider
-  - en/ja support
 - `passthrough` piece: Minimal piece that passes the task directly to the coder
 - `takt export-cc` command: Deploy builtin pieces and agents as Claude Code Skills
 - Added delete action to `takt list`, separated non-interactive mode
@@ -2724,7 +2719,7 @@ Formal release of 0.8.0-alpha.1 content. No functional changes.
 - Cycle detection: Added `CycleDetector` to detect infinite loops between ai_review and ai_fix (#102)
   - Added arbitration step (`ai_no_fix`) to the default piece for when no fix is needed
 - CI: Added workflow to auto-delete skipped TAKT Action runs weekly
-- Added Hybrid Codex subcategory to piece categories (en/ja)
+- Added Hybrid Codex subcategory to piece categories
 
 ### Changed
 
@@ -2756,7 +2751,7 @@ Formal release of RC1/RC2 content. No functional changes.
 - Fixed infinite loop between ai_review and ai_fix: resolved issue where ai_fix judging "no fix needed" caused a return to plan and restarted the full pipeline
   - Added `ai_no_fix` arbitration step (architecture-reviewer judges the ai_review vs ai_fix conflict)
   - Changed ai_fix "no fix needed" route from `plan` to `ai_no_fix`
-  - Affected pieces: default, expert, expert-cqrs (en/ja)
+  - Affected pieces: default, expert, expert-cqrs
 
 ### Changed
 
@@ -2860,8 +2855,8 @@ Formal release of RC1/RC2 content. No functional changes.
 
 ### Added
 
-- Externalized prompt system: all internal prompts moved to versioned, translatable files (`src/shared/prompts/en/`, `src/shared/prompts/ja/`)
-- i18n label system: UI labels extracted to separate YAML files (`labels_en.yaml`, `labels_ja.yaml`) with `src/shared/i18n/` module
+- Externalized prompt system: all internal prompts moved to versioned files under `src/shared/prompts/`
+- Move UI labels into a YAML catalog loaded by `src/shared/i18n/`
 - Prompt preview functionality (`src/features/prompt/preview.ts`)
 - Phase system injection into agents for improved workflow phase awareness
 - Enhanced debug capabilities with new debug log viewer (`tools/debug-log-viewer.html`)
@@ -2918,9 +2913,9 @@ Formal release of RC1/RC2 content. No functional changes.
 - Workflow naming changes:
   - `simple` workflow replaced with `minimal` and `review-fix-minimal`
   - Added `review-only` workflow for read-only code review
-- Agent prompts updated with legacy対応禁止ルール (no backward compatibility hacks)
+- Agent prompts updated with a rule against compatibility workarounds
 - Documentation updates:
-  - README.md and docs/README.ja.md updated with v0.3.8+ features
+  - README updated with v0.3.8+ features
   - CLAUDE.md significantly expanded with architectural details and implementation notes
 
 ### Internal
@@ -3103,7 +3098,6 @@ Formal release of RC1/RC2 content. No functional changes.
 
 ### Added
 
-- Language setting (`ja`/`en`)
 - Multiline input support for `/add-task`
 - `/review-tasks` command
 - Cursor-based (arrow key) menu selection replacing numeric input

@@ -1,5 +1,3 @@
-[English](./tutorial.md) | [日本語](./tutorial.ja.md) | [简体中文](./tutorial.zh-CN.md)
-
 # Tutorial
 
 This tutorial walks through the basic TAKT flow by improving one small project over three phases.
@@ -32,7 +30,7 @@ git commit -m "initial commit"
 
 TAKT works with branches and task workspaces during execution, so starting from a repository with at least one commit is the safer path.
 
-If you have not installed TAKT yet, install it with `npm install -g takt` and make sure a provider CLI (such as Claude Code) or an API key is available.
+If you have not installed TAKT yet, [build and install the fork](../README.md#install) and make sure a provider CLI (such as Claude Code) or an API key is available.
 
 Start TAKT.
 
@@ -40,7 +38,7 @@ Start TAKT.
 takt
 ```
 
-On first launch, TAKT asks which language to use for default agents and workflows, then which provider to use, before the workflow selection appears.
+On first launch, TAKT asks which provider to use before the workflow selection appears.
 
 Choose `frontend-mini` as the workflow. The initial screen lists only categories; the exact order may vary by environment, but `frontend-mini` is under the `Legacy` category's `Frontend` subcategory.
 

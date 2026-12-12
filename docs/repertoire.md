@@ -1,7 +1,5 @@
 # Repertoire Packages
 
-[日本語](./repertoire.ja.md)
-
 Repertoire packages let you install and share TAKT workflows and facets from GitHub repositories.
 
 ## Quick Start
@@ -159,7 +157,7 @@ When a workflow from a repertoire package resolves facets by name (without @scop
 1. **Package-local**: `~/.takt/repertoire/@{owner}/{repo}/facets/{type}/`
 2. **Project**: `.takt/facets/{type}/`
 3. **User**: `~/.takt/facets/{type}/`
-4. **Builtin**: `builtins/{lang}/facets/{type}/`
+4. **Builtin**: `builtins/en/facets/{type}/`
 
 Package workflows find their own facets first. A same-named project or user facet does not override a package-local facet.
 

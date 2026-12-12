@@ -19,10 +19,10 @@
       }
 
       .cls-5 {
-        fill: url(#_名称未設定グラデーション_25);
+        fill: url(#gradient-25);
       }
     </style>
-    <linearGradient id="_名称未設定グラデーション_25" data-name="名称未設定グラデーション 25" x1="36.5" y1="269.33" x2="1770.5" y2="269.33" gradientUnits="userSpaceOnUse">
+    <linearGradient id="gradient-25" data-name="Gradient 25" x1="36.5" y1="269.33" x2="1770.5" y2="269.33" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#000"/>
       <stop offset=".06" stop-color="#333"/>
       <stop offset=".12" stop-color="#696969"/>
@@ -45,7 +45,7 @@
       <rect class="cls-5" x="36.5" y="95.33" width="1734" height="348"/>
     </mask>
   </defs>
-  <g id="_レイヤー_3" data-name="レイヤー 3">
+  <g id="layer-3" data-name="Layer 3">
     <g class="cls-2">
       <g>
         <rect class="cls-4" y="394.78" width="1807" height="4"/>
@@ -87,7 +87,7 @@
       </g>
     </g>
   </g>
-  <g id="_レイヤー_2" data-name="レイヤー 2">
+  <g id="layer-2" data-name="Layer 2">
     <g>
       <g id="_1" data-name="1">
         <rect x="205" y="166.78" width="307" height="32"/>

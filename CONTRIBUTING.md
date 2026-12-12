@@ -1,7 +1,5 @@
 # Contributing to TAKT
 
-🇯🇵 [日本語版](./docs/CONTRIBUTING.ja.md)
-
 Thank you for your interest in contributing to TAKT! This project uses TAKT's review workflow to verify PR quality before merging.
 
 ## Development Setup
@@ -91,7 +89,7 @@ Comment commands consume paid AI API credits, so access is limited. `/review` re
 
 ## Checking instruction / facet changes
 
-Changes to prompt assembly, including `InstructionBuilder` and `builtins/{lang}/facets/instructions`, can destabilize tool calling on weaker models in ways unit tests do not catch. We recommend trying one small `implement` task with the changed prompts against a real provider. Check that it completes and check the tool error count. This is not a required PR check because real-provider runs cost money.
+Changes to prompt assembly, including `InstructionBuilder` and `builtins/en/facets/instructions`, can destabilize tool calling on weaker models in ways unit tests do not catch. We recommend trying one small `implement` task with the changed prompts against a real provider. Check that it completes and check the tool error count. This is not a required PR check because real-provider runs cost money.
 
 ## License
 
