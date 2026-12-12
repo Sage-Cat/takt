@@ -13,8 +13,8 @@ ALWAYS start with a verb: add, fix, update, refactor, implement, remove, etc.
 Format: verb-noun (lowercase, hyphens, max 30 chars)
 
 Input → Output:
-認証機能を追加する → add-auth
+Add authentication → add-auth
 Fix the login bug → fix-login-bug
-ユーザー登録にメール認証を追加 → add-email-verification
-worktreeを作るときブランチ名をAIで生成 → generate-branch-name
-レビュー画面に元の指示を表示する → show-original-instruction
+Add email verification to registration → add-email-verification
+Generate the branch name when creating a worktree → generate-branch-name
+Show the original instruction on the review screen → show-original-instruction

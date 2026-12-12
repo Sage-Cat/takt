@@ -1,8 +1,7 @@
 /**
  * UI label loader utility
  *
- * Loads user-facing display strings from language-specific YAML files
- * (labels_en.yaml / labels_ja.yaml) and provides
+ * Loads the English UI labels and provides
  * key-based access with template variable substitution.
  *
  * This module handles UI labels only — AI prompts live in ../prompts/.
@@ -15,19 +14,8 @@ import { parse as parseYaml } from 'yaml';
 import type { Language } from '../../core/models/types.js';
 import { DEFAULT_LANGUAGE } from '../constants.js';
 
-/** Cached YAML data per language */
-const labelCache = new Map<Language, Record<string, unknown>>(await Promise.all(
-  (['ja', 'en'] as const).map(async (lang) => {
-    const path = join(dirname(fileURLToPath(import.meta.url)), `labels_${lang}.yaml`);
-    return [lang, parseYaml(await readFile(path, 'utf8')) as Record<string, unknown>] as const;
-  }),
-));
-
-function loadLabels(lang: Language): Record<string, unknown> {
-  const cached = labelCache.get(lang);
-  if (cached) return cached;
-  throw new Error(`Unsupported label language: ${lang}`);
-}
+const labelsPath = join(dirname(fileURLToPath(import.meta.url)), 'labels_en.yaml');
+const labels = parseYaml(await readFile(labelsPath, 'utf8')) as Record<string, unknown>;
 
 /**
  * Resolve a dot-separated key path to a value in a nested object.
@@ -60,10 +48,7 @@ function applyVars(template: string, vars: Record<string, string>): string {
 }
 
 /**
- * Get a UI label string from the language-specific YAML by dot-separated key.
- *
- * When `lang` is provided, loads the corresponding language file.
- * When `lang` is omitted, uses DEFAULT_LANGUAGE.
+ * Get a UI label string by dot-separated key.
  *
  * Template variables in `{name}` format are replaced when `vars` is given.
  */
@@ -72,12 +57,9 @@ export function getLabel(
   lang?: Language,
   vars?: Record<string, string>,
 ): string {
-  const effectiveLang = lang ?? DEFAULT_LANGUAGE;
-  const data = loadLabels(effectiveLang);
-
-  const value = resolveKey(data, key);
+  const value = resolveKey(labels, key);
   if (typeof value !== 'string') {
-    throw new Error(`Label key not found: ${key}${lang ? ` (lang: ${lang})` : ''}`);
+    throw new Error(`Label key not found: ${key}${lang ? ` (lang: ${DEFAULT_LANGUAGE})` : ''}`);
   }
 
   if (vars) {
@@ -87,20 +69,14 @@ export function getLabel(
 }
 
 /**
- * Get a nested object from the language-specific YAML by dot-separated key.
- *
- * When `lang` is provided, loads the corresponding language file.
- * When `lang` is omitted, uses DEFAULT_LANGUAGE.
+ * Get a nested object by dot-separated key.
  *
  * Useful for structured label groups (e.g. UI text objects).
  */
 export function getLabelObject<T>(key: string, lang?: Language): T {
-  const effectiveLang = lang ?? DEFAULT_LANGUAGE;
-  const data = loadLabels(effectiveLang);
-
-  const value = resolveKey(data, key);
+  const value = resolveKey(labels, key);
   if (value === undefined || value === null) {
-    throw new Error(`Label key not found: ${key}${lang ? ` (lang: ${lang})` : ''}`);
+    throw new Error(`Label key not found: ${key}${lang ? ` (lang: ${DEFAULT_LANGUAGE})` : ''}`);
   }
 
   return value as T;

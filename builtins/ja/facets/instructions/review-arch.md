@@ -1,5 +1,0 @@
-**アーキテクチャと設計**のレビューに集中してください。
-他のレビュアーや別ステップの有無を前提にせず、このレビューの観点で確認すべき問題を検出してください。
-
-{{include:instructions/review-investigation-discipline}}
-{{include:instructions/review-path-check}}

@@ -4,7 +4,7 @@
 # =====================================
 # General settings
 # =====================================
-language: en        # UI language: en | ja
+language: en        # UI language
 
 # Default provider and model
 # provider: claude-sdk                    # Default provider: claude-sdk | claude (alias) | claude-headless | claude-terminal | codex | opencode | deepseek-harness | pi | cursor | copilot | kiro | devin | mock

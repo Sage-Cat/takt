@@ -3,13 +3,13 @@
  *
  * Contains default workflow definitions and resource paths.
  * Resources are organized into:
- * - builtins/{lang}/workflows/ - Builtin workflow YAML (loaded via fallback)
- * - builtins/{lang}/facets/personas/ - Builtin personas (loaded via fallback)
- * - builtins/{lang}/facets/policies/ - Builtin policies
- * - builtins/{lang}/facets/instructions/ - Builtin instructions
- * - builtins/{lang}/facets/knowledge/ - Builtin knowledge files
- * - builtins/{lang}/facets/output-contracts/ - Builtin output contracts
- * - builtins/{lang}/facets/partials/ - Shared facet partials
+ * - builtins/en/workflows/ - Builtin workflow YAML (loaded via fallback)
+ * - builtins/en/facets/personas/ - Builtin personas (loaded via fallback)
+ * - builtins/en/facets/policies/ - Builtin policies
+ * - builtins/en/facets/instructions/ - Builtin instructions
+ * - builtins/en/facets/knowledge/ - Builtin knowledge files
+ * - builtins/en/facets/output-contracts/ - Builtin output contracts
+ * - builtins/en/facets/partials/ - Shared facet partials
  * - builtins/project/          - Project-level template files (.gitignore)
  * - builtins/skill/            - Claude Code skill files
  */
@@ -18,6 +18,7 @@ import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSy
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { Language } from '../../core/models/index.js';
+import { DEFAULT_LANGUAGE } from '../../shared/constants.js';
 
 let resourcesDirOverride: string | undefined;
 
@@ -53,10 +54,14 @@ export function getProjectResourcesDir(): string {
 }
 
 /**
- * Get the language-specific resources directory path (builtins/{lang}/)
+ * Get the resources directory for the embedded catalog (builtins/en/)
  */
 export function getLanguageResourcesDir(lang: Language): string {
-  return join(getResourcesDir(), lang);
+  if (resourcesDirOverride !== undefined) {
+    const historicalPath = join(resourcesDirOverride, lang);
+    if (existsSync(historicalPath)) return historicalPath;
+  }
+  return join(getResourcesDir(), DEFAULT_LANGUAGE);
 }
 
 /**

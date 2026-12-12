@@ -5,9 +5,6 @@
  * applies {{variable}} substitution and {{#if}}...{{else}}...{{/if}}
  * conditional blocks.
  *
- * Templates are organized in language subdirectories:
- *   {lang}/{name}.md  — localized templates
- *
  * Template engine functions (processConditionals, substituteVariables,
  * renderTemplate) are delegated to faceted-prompting.
  */
@@ -18,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import type { Language } from '../../core/models/types.js';
 import { renderTemplate } from '#faceted-prompting';
 import { expandFacetIncludes } from '#faceted-prompting/cli/facet-includes';
+import { DEFAULT_LANGUAGE } from '../constants.js';
 
 export { renderTemplate } from '#faceted-prompting';
 
@@ -27,19 +25,19 @@ const templateCache = new Map<string, string>();
 /**
  * Resolve template file path.
  *
- * Loads `{lang}/{name}.md`.
+ * Loads the English template by name.
  * Throws if the file does not exist.
  */
-function resolveTemplatePath(name: string, lang: Language): string {
+function resolveTemplatePath(name: string): string {
   const __dirname = dirname(fileURLToPath(import.meta.url));
 
-  const localizedPath = join(__dirname, lang, `${name}.md`);
-  if (existsSync(localizedPath)) {
-    return localizedPath;
+  const templatePath = join(__dirname, DEFAULT_LANGUAGE, `${name}.md`);
+  if (existsSync(templatePath)) {
+    return templatePath;
   }
 
   throw new Error(
-    `Template not found: ${name} (lang: ${lang})`,
+    `Template not found: ${name} (lang: ${DEFAULT_LANGUAGE})`,
   );
 }
 
@@ -69,17 +67,17 @@ function readTemplate(filePath: string): string {
  * Load a Markdown template, apply variable substitution and conditional blocks.
  *
  * @param name  Template name (without extension), e.g. 'score_interactive_system_prompt'
- * @param lang  Language ('en' | 'ja').
+ * @param _lang  Language argument retained for existing callers.
  * @param vars  Variable values to substitute
  * @returns Final prompt string
  */
 export function loadTemplate(
   name: string,
-  lang: Language,
+  _lang: Language,
   vars?: Record<string, string | boolean | null>,
 ): string {
-  const filePath = resolveTemplatePath(name, lang);
-  const facetsRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'builtins', lang, 'facets');
+  const filePath = resolveTemplatePath(name);
+  const facetsRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'builtins', DEFAULT_LANGUAGE, 'facets');
   const { body: raw } = expandFacetIncludes({
     body: readTemplate(filePath),
     facetsRoots: [facetsRoot], repertoireDirs: [], allowedRoots: [facetsRoot],
@@ -114,7 +112,7 @@ export function _resetCache(): void {
 export function buildStructuredJsonSchemaInstruction(
   instruction: string,
   schema: Record<string, unknown>,
-  lang: Language = 'en',
+  lang: Language = DEFAULT_LANGUAGE,
 ): string {
   return loadTemplate('parts/structured_json_schema_instruction', lang, {
     instruction,

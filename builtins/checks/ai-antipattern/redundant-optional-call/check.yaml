@@ -10,12 +10,6 @@ implementations:
       interpreter: python3
       script: scripts/python/check.py
 guidance:
-  ja:
-    common: guidance/ja/common.md
-    languages:
-      javascript: guidance/ja/js-ts.md
-      typescript: guidance/ja/js-ts.md
-      python: guidance/ja/python.md
   en:
     common: guidance/en/common.md
     languages:
