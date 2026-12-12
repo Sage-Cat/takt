@@ -48,7 +48,7 @@ it('prepares clipboard bytes and waits for preparation before sending the image 
   const c = mount();
   const preparing = deferred<ManagerImageAttachmentReference>();
   c.client.prepareImage.mockReturnValueOnce(preparing.promise);
-  await draft(c, 'Previous\n After');
+  await draft(c, 'Previous\nAfter');
   c.app.stdin.write('\x01');
   try {
     c.app.stdin.write('\x16');
@@ -67,18 +67,18 @@ it('prepares clipboard bytes and waits for preparation before sending the image 
 
 it.each(['\x07', '\x1b\\'])('sends a split OSC image ending in %j with its trailing text', async (terminator) => {
   const c = mount();
-  await draft(c, 'Previous\n After');
+  await draft(c, 'Previous\nAfter');
   c.app.stdin.write('\x01');
   const encoded = payload();
   c.app.stdin.write('\x1b]');
   c.app.stdin.write(encoded.slice(0, 20));
   c.app.stdin.write(encoded.slice(20));
   if (terminator.startsWith('\x1b')) c.app.stdin.write('\x1b');
-  c.app.stdin.write(terminator.slice(-1) + 'End');
-  await waitFor(() => expect(c.prompt()).toContain('[Image #1]After'));
+  c.app.stdin.write(terminator.slice(-1) + 'Inserted ');
+  await waitFor(() => expect(c.prompt()).toContain('[Image #1]Inserted After'));
   c.app.stdin.write(ENTER);
   await waitFor(() => expect(c.client.commands()).toEqual([
-    { kind: 'message', text: 'Previous\n[Image #1]After', imageAttachmentIds: [image.id] },
+    { kind: 'message', text: 'Previous\n[Image #1]Inserted After', imageAttachmentIds: [image.id] },
   ]));
   expect(readClipboardImage).not.toHaveBeenCalled();
 });

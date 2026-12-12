@@ -87,9 +87,9 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should log the command at start without waiting for completion', () => {
-    adapter.handler(start('shell', 'Bash', { command: 'printf English' }));
+    adapter.handler(start('shell', 'Bash', { command: 'printf \uff21\uff22\uff23' }));
 
-    expect(visible()).toContain('printf English');
+    expect(visible()).toContain('printf \uff21\uff22\uff23');
     expect(visible()).toMatch(/Bash|Ran/);
   });
 
@@ -147,7 +147,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should keep unknown tool names within the log budget', () => {
-    adapter.handler(start('custom', 'Custom' + 'Day'.repeat(10_000), { query: 'safe-query' }));
+    adapter.handler(start('custom', 'Custom' + '\uff21'.repeat(10_000), { query: 'safe-query' }));
     adapter.handler(finish('custom', 'safe-result'));
     adapter.flush();
     expect(visible()).toContain('safe-query');
@@ -157,10 +157,10 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should display the filePath emitted by the real OpenCode adapter', () => {
-    emitToolUse(adapter.handler, 'read', { filePath: 'English.ts' }, 'read-1', {});
+    emitToolUse(adapter.handler, 'read', { filePath: '\uff21\uff22\uff23.ts' }, 'read-1', {});
     adapter.handler(finish('read-1', 'file-result'));
     adapter.flush();
-    expect(visible()).toContain('English.ts');
+    expect(visible()).toContain('\uff21\uff22\uff23.ts');
     expect(visible()).toContain('Read');
     expect(visible()).toContain('file-result');
   });
@@ -176,7 +176,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
 
   it('should not emit spinner frames or terminal erase sequences on non-TTY output', () => {
     statusLine.start('Running...');
-    adapter.handler(start('shell', 'Bash', { command: 'printf English' }));
+    adapter.handler(start('shell', 'Bash', { command: 'printf \uff21\uff22\uff23' }));
     vi.advanceTimersByTime(240);
     adapter.handler(finish('shell', 'done'));
     adapter.handler({ type: 'thinking', data: { thinking: 'private-reasoning' } });
@@ -185,7 +185,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     adapter.flush();
     statusLine.stop();
 
-    expect(visible()).toContain('printf English');
+    expect(visible()).toContain('printf \uff21\uff22\uff23');
     expect(visible()).toContain('done');
     expect(visible()).toContain('Public Responses');
     for (const chunk of output) {
@@ -195,7 +195,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should retain a full command and expanded result beyond the compact preview', () => {
-    const command = `printf ${'English'.repeat(24)} command-end`;
+    const command = `printf ${'\uff21\uff22\uff23'.repeat(24)} command-end`;
     adapter.handler(start('shell', 'Bash', { command }));
     adapter.handler(finish('shell', 'first\nsecond\nthird\nfourth'));
     adapter.flush();
@@ -334,7 +334,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
 
   it.each([
     Array.from({ length: 10_000 }, (_, index) => `output-${index}`).join('\n'),
-    'English'.repeat(100_000),
+    '\uff21\uff22\uff23'.repeat(100_000),
   ])('should bound long results and explicitly record omission', (content) => {
     adapter.handler(start('shell', 'Bash', { command: 'produce-large-output' }));
     const beforeResult = visible();
@@ -513,7 +513,7 @@ describe('shared terminal status rendering', () => {
       if (withBase) statusLine.start('Running...');
       adapter.handler(start('open-line', 'write_stdin', { input: 'session 7' }));
       vi.advanceTimersByTime(80);
-      write('English');
+      write('Keep');
       const partialOffset = output.length;
 
       adapter.handler({ type: 'tool_output', data: { id: 'open-line', tool: 'write_stdin', output: '' } });
@@ -521,13 +521,13 @@ describe('shared terminal status rendering', () => {
       vi.advanceTimersByTime(240);
       expect(output.slice(partialOffset).join('')).toBe('');
       const partial = await screen();
-      expect(partial.filter((line) => line.includes('English'))).toEqual(['English']);
+      expect(partial.filter((line) => line.includes('Keep'))).toEqual(['Keep']);
 
-      write('Retaining the body\n');
+      write(' the body\n');
       const resumedOffset = output.length;
       vi.advanceTimersByTime(160);
       const completed = await screen();
-      expect(completed.filter((line) => line.includes('English'))).toEqual(['Holds the English text']);
+      expect(completed.filter((line) => line.includes('Keep'))).toEqual(['Keep the body']);
       const frames = framesSince(resumedOffset);
       expect(frames.length).toBeGreaterThan(0);
       for (const frame of frames) {
@@ -685,12 +685,12 @@ describe('shared terminal status rendering', () => {
     spinner.start();
     try {
       vi.advanceTimersByTime(160);
-      write('Contact Us');
+      write('Retain');
       const offset = output.length;
       spinner.update('Updated preparation...');
       vi.advanceTimersByTime(160);
       expect(output.slice(offset)).toEqual([]);
-      write('Text\n');
+      write('ed text\n');
       vi.advanceTimersByTime(160);
       const visible = await screen();
       expect(visible).toContain('Retained text');

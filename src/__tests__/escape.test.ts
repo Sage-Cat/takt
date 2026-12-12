@@ -18,11 +18,11 @@ import { makeStep, makeInstructionContext } from './test-helpers.js';
 
 describe('escapeTemplateChars', () => {
   it('should replace curly braces with full-width equivalents', () => {
-    expect(escapeTemplateChars('{hello}')).toBe('{hello}');
+    expect(escapeTemplateChars('{hello}')).toBe('\uff5bhello\uff5d');
   });
 
   it('should handle multiple braces', () => {
-    expect(escapeTemplateChars('{{nested}}')).toBe('{{nested}}');
+    expect(escapeTemplateChars('{{nested}}')).toBe('\uff5b\uff5bnested\uff5d\uff5d');
   });
 
   it('should return unchanged string when no braces', () => {
@@ -35,7 +35,7 @@ describe('escapeTemplateChars', () => {
 
   it('should handle braces in code snippets', () => {
     const input = 'function foo() { return { a: 1 }; }';
-    const expected = 'function foo() { return { a: 1 }; }';
+    const expected = 'function foo() \uff5b return \uff5b a: 1 \uff5d; \uff5d';
     expect(escapeTemplateChars(input)).toBe(expected);
   });
 });
@@ -56,7 +56,7 @@ describe('replaceTemplatePlaceholders', () => {
     const template = '{task}';
 
     const result = replaceTemplatePlaceholders(template, step, ctx);
-    expect(result).toBe('fix {bug} in code');
+    expect(result).toBe('fix \uff5bbug\uff5d in code');
   });
 
   it('should replace {iteration} and {max_steps}', () => {
@@ -238,7 +238,7 @@ describe('replaceTemplatePlaceholders', () => {
       const instruction = new InstructionBuilder(step, ctx).build();
 
       expect(instruction).toContain(report);
-      expect(instruction).not.toContain('{"finding"');
+      expect(instruction).not.toContain('\uff5b"finding"');
     });
 
     it('should reject report references escaping the report directory', () => {

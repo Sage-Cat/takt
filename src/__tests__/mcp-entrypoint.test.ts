@@ -293,7 +293,7 @@ function writeRunningCloneFixture(cwd: string) {
 it.each([
   { name: 'short', content: 'Saved additional instruction.', maxBytes: 4096 },
   { name: 'long', content: 'a'.repeat(65537), maxBytes: 4096 },
-  { name: 'UTF-8', content: 'Additional instructions', maxBytes: 4 },
+  { name: 'UTF-8', content: '\u20ac\u2122\u20b9\u20ac', maxBytes: 4 },
 ])('retrieves the complete $name instruction by the ID returned from tell', async ({ content, maxBytes }) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-instruction-'));
   const { runSlug, cloneCwd, interventionPath } = writeRunningCloneFixture(cwd);
@@ -416,7 +416,7 @@ it('lists saved instructions in order with empty and 50-item page boundaries and
 it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrievable artifacts for %s', async (toolSet) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-bounded-'));
   const slug = 'large-run';
-  const { runDir } = writeRunFixture(cwd, slug, 'implement', 'Precedent' + 'English'.repeat(100000) + 'End');
+  const { runDir } = writeRunFixture(cwd, slug, 'implement', 'Precedent' + '\u20ac\u2122\u20b9'.repeat(100000) + 'End');
   for (let index = 0; index < 60; index++) writeFileSync(join(runDir, 'reports', `report-${String(index).padStart(3, '0')}.md`), 'Large capacity'.repeat(30000));
   const metaPath = join(runDir, 'meta.json');
   const metadata = { ...JSON.parse(readFileSync(metaPath, 'utf8')), task: 'S'.repeat(16), currentIteration: 2, phase: 2 };
@@ -493,7 +493,7 @@ it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrie
     expect(summary).toMatchObject({ status: 'running', currentStep: 'implement', currentIteration: 2,
       currentStepStartedAt: timestamp, currentStepExecutionCount: 1, phase: 2,
       stepLogs: [{ index: 0, step: 'plan', persona: 'coder', status: 'done', iteration: 1, timestamp }, { index: 1, step: 'implement', persona: 'coder', status: 'done', iteration: 2, timestamp }] });
-    expect(summary.reports[0]).toEqual({ filename: '00-progress.md', sizeBytes: Buffer.byteLength('Precedent' + 'English'.repeat(100000) + 'End') });
+    expect(summary.reports[0]).toEqual({ filename: '00-progress.md', sizeBytes: Buffer.byteLength('Precedent' + '\u20ac\u2122\u20b9'.repeat(100000) + 'End') });
     for (const step of summary.stepLogs) expect(step).not.toHaveProperty('content');
     for (const report of summary.reports) expect(report).not.toHaveProperty('content');
     expect(summary.reportPage).toMatchObject({ totalCount: 61, returnedCount: 50, nextOffset: 50, truncated: true });
@@ -546,7 +546,9 @@ it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrie
   }
 });
 
-it.each(['Short task', 'English'])('reads task text with UTF-8 byte bounds and validates page sizes: %j', async (task) => {
+const multibyteTask = '\u20ac\u2122\u20b9';
+
+it.each(['Short task', multibyteTask])('reads task text with UTF-8 byte bounds and validates page sizes: %j', async (task) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-task-'));
   const runSlug = 'task-run';
   const { runDir } = writeRunFixture(cwd, runSlug, 'implement');
@@ -572,11 +574,11 @@ it.each(['Short task', 'English'])('reads task text with UTF-8 byte bounds and v
     expect(complete.task).toEqual({ content: task, totalBytes: Buffer.byteLength(task), offset: 0,
       returnedBytes: Buffer.byteLength(task), direction: 'forward', truncated: false, nextOffset: null });
     const first = await read({ view: 'task', maxBytes: 4 });
-    if (task === 'English') {
-      expect(first.task).toEqual({ content: 'Day', totalBytes: 9, offset: 0, returnedBytes: 3,
+    if (task === multibyteTask) {
+      expect(first.task).toEqual({ content: '\u20ac', totalBytes: 9, offset: 0, returnedBytes: 3,
         direction: 'forward', truncated: true, nextOffset: 3 });
       expect((await read({ view: 'task', maxBytes: 4, offset: first.task.nextOffset })).task)
-        .toMatchObject({ content: 'Books', offset: 3, returnedBytes: 3, nextOffset: 6 });
+        .toMatchObject({ content: '\u2122', offset: 3, returnedBytes: 3, nextOffset: 6 });
     }
     for (const maxBytes of [3, 4097]) {
       const rejected = await client.callTool({ name: 'takt_get_run', arguments: { cwd, runSlug, view: 'task', maxBytes } });
@@ -608,20 +610,20 @@ function expectFailureSources(description: unknown, requirement: string, pattern
 }
 
 function expectDraftPriorityAndInheritance(description: unknown, explicitSubject: string): void {
-  expectDescriptionMatches(description, 'So let’s see project·global Explanation prioritized than setting',
+  expectDescriptionMatches(description, 'An explicit draftPr takes priority over project and global settings',
     new RegExp(String.raw`(?:^|[.;]\s*)(?:an\s+)?explicit\s+${explicitSubject}\s+(?:is\s+saved(?:\s+as\s+draft_pr)?\s+and\s+)?(?:overrides|takes priority over)\s+project\s+and\s+global\s+(?:draft(?:_pr)?\s+)?settings\s*(?:[.;]|$)`, 'i'));
-  expectDescriptionMatches(description, 'An explanation to inherit the setting at the time of omitted',
+  expectDescriptionMatches(description, 'Omitting draftPr preserves configuration inheritance',
     /(?:^|[.;]\s*)(?:omission(?:\s+of\s+draftPr)?\s+(?:saves\s+no\s+draft_pr\s+value\s+and\s+)?preserves\s+(?:configuration\s+)?inheritance|when\s+(?:draftPr\s+is\s+)?omitted,?\s+(?:no\s+draft_pr\s+is\s+saved\s+and\s+)?configuration\s+settings\s+apply)\s*(?:[.;]|$)/i);
-  expect(description, 'Explanation without contradictions that deny the setting priority of the explicit value').not.toMatch(
+  expect(description, 'Explicit draftPr priority must not be contradicted').not.toMatch(
     new RegExp(String.raw`\bexplicit\s+(?:draftPr|${explicitSubject})\s+(?:is\s+saved(?:\s+as\s+draft_pr)?\s+and\s+)?(?:does\s+not\s+(?:override|take\s+priority\s+over)|never\s+(?:overrides|takes\s+priority\s+over))\s+project\s+and\s+global\s+(?:draft(?:_pr)?\s+)?settings\b`, 'i'));
-  expect(description, 'An explanation that does not contradictory to deny the setting inheritance of the omission').not.toMatch(
+  expect(description, 'Configuration inheritance on omission must not be contradicted').not.toMatch(
     /\b(?:when\s+(?:draftPr\s+is\s+)?omitted,?\s+(?:no\s+draft_pr\s+is\s+saved\s+and\s+)?configuration\s+settings\s+(?:do\s+not|never)\s+apply|omission(?:\s+of\s+draftPr)?\s+(?:saves\s+no\s+draft_pr\s+value\s+and\s+)?(?:does\s+not\s+preserve|never\s+preserves)\s+(?:configuration\s+)?inheritance)\b/i);
 }
 
 function expectOmittedDraftIsNull(description: unknown): void {
-  expectDescriptionMatches(description, 'Default draftPr null Returns',
+  expectDescriptionMatches(description, 'An omitted draftPr is returned as null',
     /\b(?:draftPr\s*\(\s*null\s+when\s+omitted\b|(?:the\s+success\s+result|a\s+successful\s+reply)\s+(?:echoes|returns)\s+the\s+saved\s+value,\s+or\s+null\s+when\s+omitted\b|(?:an\s+)?omitted\s+draftPr\s+is\s+null\b)/i);
-  expect(description, 'Default null No Contradictory Negative Description').not.toMatch(
+  expect(description, 'An omitted draftPr cannot be described as non-null').not.toMatch(
     /\b(?:draftPr\s+is\s+(?:not|never)\s+null\s+when\s+omitted|(?:an\s+)?omitted\s+draftPr\s+is\s+(?:not|never)\s+null)\b/i);
 }
 
@@ -652,9 +654,9 @@ function expectListDescription(description: unknown): void {
   expectFailureSources(description, 'worktree run The basic information of the task and the error The description for ”America”',
     new RegExp(String.raw`(?:^|[.;]\s*)(?:individual|a)\s+((?:worktree|run)(?:\s+or\s+(?:worktree|run))?)\s+(?:failures?|problem)\s+(?:returns?\s+that\s+task's\s+${basicInformation}\s+with\s+an\s+error|adds?\s+an\s+error\s+to\s+the\s+affected\s+task's\s+${basicInformation})\s*(?:while\s+preserving\s+the\s+other\s+tasks\s*)?(?:[.;]|$)`, 'i'),
     ['worktree', 'run']);
-  expectDescriptionMatches(description, 'Explanation to hold other tasks',
+  expectDescriptionMatches(description, 'The description must explain that failures preserve other tasks',
     /(?:\bwhile\s+preserving\s+the\s+other\s+tasks|(?:^|[.;]\s*)unaffected\s+tasks\s+are\s+returned\s+unchanged)\s*(?:[.;]|$)/i);
-  expect(description, 'Denying the condition to hold other tasks without conflict').not.toMatch(
+  expect(description, 'The requirement to preserve other tasks must not be contradicted').not.toMatch(
     /\b(?:preserving\s+the\s+other\s+tasks\s+is\s+(?:not|never)\s+guaranteed|unaffected\s+tasks\s+are\s+(?:not|never)\s+returned\s+unchanged)\b/i);
   expectDescriptionMatches(description, 'Unfair worktree Description not to read references',
     /\b(?:invalid|untrusted)\s+worktree\s+references\s+are\s+(?:not\s+read|never\s+accessed)\b/i);
@@ -691,7 +693,7 @@ describe('MCP public description assertions', () => {
     ['appended', enqueue + ' draftPr is not null when omitted.'],
   ])('rejects %s omitted-null denial in an enqueue description', (_name, description) => {
     expectEnqueueDescription(enqueue);
-    expect(() => expectEnqueueDescription(description)).toThrow(/Default/);
+    expect(() => expectEnqueueDescription(description)).toThrow(/omitted draftPr/);
   });
 
   it.each([
@@ -699,20 +701,20 @@ describe('MCP public description assertions', () => {
     ['appended', schema + ' draftPr is not null when omitted.'],
   ])('rejects %s omitted-null denial in a draftPr schema description', (_name, description) => {
     expectDraftSchemaDescription(schema);
-    expect(() => expectDraftSchemaDescription(description)).toThrow(/Default/);
+    expect(() => expectDraftSchemaDescription(description)).toThrow(/omitted draftPr/);
   });
 
   it.each([
-    ['priority', 'Explicit draftPr does not override project and global settings.', 'Priority setting of explicit value'],
-    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Setting inheritance at omitted time'],
+    ['priority', 'Explicit draftPr does not override project and global settings.', 'Explicit draftPr priority'],
+    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Configuration inheritance on omission'],
   ])('rejects appended %s denial in an enqueue description', (_name, contradiction, requirement) => {
     expectEnqueueDescription(enqueue);
     expect(() => expectEnqueueDescription(enqueue + ' ' + contradiction)).toThrow(requirement);
   });
 
   it.each([
-    ['priority', 'Explicit draftPr does not override project and global settings.', 'Priority setting of explicit value'],
-    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Setting inheritance at omitted time'],
+    ['priority', 'Explicit draftPr does not override project and global settings.', 'Explicit draftPr priority'],
+    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Configuration inheritance on omission'],
   ])('rejects appended %s denial in a draftPr schema description', (_name, contradiction, requirement) => {
     expectDraftSchemaDescription(schema);
     expect(() => expectDraftSchemaDescription(schema + ' ' + contradiction)).toThrow(requirement);
@@ -739,7 +741,7 @@ describe('MCP public description assertions', () => {
     ['unchanged unaffected tasks', 'Unaffected tasks are not returned unchanged.'],
   ])('rejects appended %s denial in a list description', (_name, contradiction) => {
     expectListDescription(list);
-    expect(() => expectListDescription(list + ' ' + contradiction)).toThrow(/Keep other tasks/);
+    expect(() => expectListDescription(list + ' ' + contradiction)).toThrow(/preserve other tasks/);
   });
 
   it.each([
@@ -1024,7 +1026,7 @@ describe('MCP package entrypoint', () => {
         'Unaffected tasks are not returned unchanged.',
       ]) {
         expect(() => expectListDescription(listTool?.description + ' ' + contradiction))
-          .toThrow(/Keep other tasks/);
+          .toThrow(/preserve other tasks/);
       }
       expect(tools.tools.find((tool) => tool.name === 'takt_get_run')).toEqual(expect.objectContaining({
         inputSchema: expect.objectContaining({
