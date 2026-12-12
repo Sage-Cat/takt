@@ -1,61 +1,61 @@
-# プロンプト改修の証拠
+# Evidence for prompt changes
 
-元の記録でプロンプトの問題と評価の仕組みの問題を区別し、測定で裏付けられた範囲だけを主張する。
+Use original records to distinguish prompt issues from evaluation issues. Limit conclusions to what the measurements support.
 
-## 原則
+## Principles
 
-| 原則 | 基準 |
-|------|------|
-| 一次情報 | イベント、モデル出力、採点理由、終了理由を照合する |
-| 再現性 | 同じ条件の独立した実行を比較する |
-| 範囲の維持 | 許された修正だけを行い、製品機能へ広げない |
-| 独立した承認 | 実装したセッションに承認を任せない |
-| 比較の誠実さ | 変更前の合格を改善の証拠にしない |
-| 記録の保持 | 不合格と未確認を成功した実行で置き換えない |
+| Principle | Criterion |
+|-----------|-----------|
+| Primary evidence | Compare events, model output, grading rationale, and termination reasons. |
+| Reproducibility | Compare independent runs under identical conditions. |
+| Scope | Make only authorized changes and leave product features outside this task. |
+| Independent approval | Have a different session review the implementation. |
+| Fair comparison | Exclude baseline passes from evidence of improvement. |
+| Record retention | Keep failures and unverified results alongside successful runs. |
 
-## 元の記録の確認
+## Original records
 
-| 基準 | 判定 |
-|------|------|
-| 抜粋、要約、合格率、報告の自己申告だけで原因を断定する | REJECT |
-| 元ファイルを開き、要求・出力全文・イベントの前後関係・終了理由を照合する | OK |
-| 元ファイルを入手できないまま、原因を推測で決める | REJECT。原因は不明として必要な証拠を示す |
-| 短い引用と元の記録の位置を添え、確認した範囲を明示する | OK |
+| Criterion | Decision |
+|-----------|----------|
+| The cause is assigned from excerpts, summaries, pass rates, or the report's own claims alone. | REJECT. |
+| The source files were opened to check requirements, complete output, event sequence, and termination reason. | OK. |
+| The cause is guessed when source files cannot be obtained. | REJECT. Mark the cause unknown and identify the evidence needed. |
+| Short quotes and record locations show what was verified. | OK. |
 
-## 単発の失敗と繰り返す失敗
+## One-off and recurring failures
 
-失敗を修正の根拠にするには、次の条件をすべて満たす必要がある。
+A failure justifies a change only when all of the following hold.
 
-- ケース、provider、モデルが同じである
-- 文面、fixture、採点基準、実行設定が同じである
-- 独立した2回の実行で、同じ流れの失敗が連続している
+- The case, provider, and model are the same.
+- Wording, fixtures, grading criteria, and execution settings are the same.
+- Two consecutive independent runs show the same failure sequence.
 
-| 基準 | 判定 |
-|------|------|
-| 初回の不合格だけを理由に文面や評価を直す | REJECT。条件を変えずに再測定する |
-| 同じ失敗が2回続き、モデルの行動が規則に反した元の記録がある | プロンプトの穴 |
-| 同じ失敗が2回続き、行動は正しいのに、採点・設定・制限時間・ハーネスが原因で不合格になった記録がある | eval の不備 |
-| 再測定が合格、または別の失敗の流れになった | 直ちに直さない。連続回数を分けて記録する |
-| キャッシュ応答の再採点だけを2回目に数える | REJECT |
+| Criterion | Decision |
+|-----------|----------|
+| The first failure alone triggers a change to the wording or eval. | REJECT. Rerun under unchanged conditions. |
+| The same failure occurs twice, and original records show that the model violated the rule. | Prompt gap. |
+| The same failure occurs twice, and the records show correct behavior rejected because of grading, settings, a timeout, or the harness. | Eval defect. |
+| The rerun passes or fails in a different way. | Record separate consecutive counts and defer changes. |
+| Regrading a cached response is counted as a second attempt. | REJECT. |
 
-時間切れでは、その時点までの行動、最後のイベント、設定された上限を確認し、何が処理を止めたかを調べる。正しい行動の途中で評価側が止めた記録を、プロンプト違反に読み替えない。
+For a timeout, compare the actions that occurred, the last event, and the configured limit to determine what stopped execution. A harness timeout while the model was following the rule is not a prompt violation.
 
-## 変更前の合格
+## Baseline passes
 
-| 基準 | 判定 |
-|------|------|
-| 変更前でも合格したケースを改善効果に数える | REJECT |
-| 実際の失敗を誘発した構造に fixture を近づけ、両条件を再測定する | OK |
-| 変更前後で結果が分かれないことを「回帰ガード」と明記する | OK。改善の根拠には数えない |
-| 変更前を不合格にするために答えを課題へ追記する、採点基準を変更前だけ厳しくする | REJECT |
+| Criterion | Decision |
+|-----------|----------|
+| A case that also passes on the baseline counts as evidence of improvement. | REJECT. |
+| The fixture is brought closer to the structure responsible for the observed failure, and both sides are rerun. | OK. |
+| A case that does not distinguish the baseline from the candidate is identified as a regression guard. | OK. Exclude it from evidence of improvement. |
+| The task is given the answer to force a baseline failure, or grading is stricter only for the baseline. | REJECT. |
 
-## 承認と範囲
+## Approval and scope
 
-| 基準 | 判定 |
-|------|------|
-| 根拠のない好みだけで修正を必須にする | REJECT |
-| 指摘に元の記録・正しく扱えなくなる要求や反例・修正条件がある | 修正が必要か判断できる |
-| 許可範囲外の製品変更が必要と分かっても実装を続ける | REJECT。必要性と未実施事項を報告して停止する |
-| 既存の評価基盤の修正を超え、新しい評価方式を作る | REJECT。別タスクに必要な理由を残す |
-| 部分再実行の合算を最終の全件測定とする | REJECT |
-| 最後の文面で、対象スイート・全 provider を一括して測定する | OK |
+| Criterion | Decision |
+|-----------|----------|
+| An unsupported preference makes a change mandatory. | REJECT. |
+| A finding gives the original evidence, an affected request or counterexample, and resolution criteria. | The need for a change can be assessed. |
+| Implementation continues despite an out-of-scope product change being required. | REJECT. Report why it is needed and what remains, then stop. |
+| The changes introduce a new evaluation method beyond the existing harness. | REJECT. Explain why a separate task is needed. |
+| Partial reruns are combined and reported as a full final measurement. | REJECT. |
+| One measurement covers all selected suites and providers with the final wording. | OK. |

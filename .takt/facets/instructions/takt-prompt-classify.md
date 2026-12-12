@@ -1,18 +1,18 @@
-直近の測定の失敗を1件ずつ元の記録で判定してください。
+Classify each failure in the latest measurement using the original records.
 
-1. 渡された通常測定と最終測定のうち直近の報告を選び、実行日時と保存先を確認してください。Report Directory にある前回の `takt-prompt-classification.md` とその履歴も開いてください。
-2. 不合格ごとに元のイベントファイル、出力全文、採点理由、終了理由を開いてください。報告の引用や要約だけで判定しないでください。
-3. 変更前に期待どおり起きた失敗と、変更後の失敗を分けてください。同じ条件の独立した実行で、同じ流れの失敗が2回連続したかを照合してください。初回だけの失敗は修正候補として確定せず、同じ条件での再測定を指定してください。
-   変更前で狙いどおり起きた規則違反は比較の証拠です。それだけを理由に候補を修正したり、候補の失敗として再測定を要求したりしないでください。
-4. 修正が必要か判断できる件は、次の3つに分けてください。それぞれについて、元の記録の位置と短い原文、判定理由、必要な修正を記録してください。制限時間で終了した場合は、何が処理を止めたかと、直前まで正しく行動していたかを確かめてください。
-   - プロンプトの穴
-   - eval の不備
-   - 変更前でも合格し、変更前後で結果が分かれないケース
-5. 変更前でも合格したケースは、実際の実行の構造へ fixture を近づける案があるかを示してください。案がない、または変更前後で結果を分けることが目的ではないものは、回帰ガードと記録してください。
-6. 複数の種類が混在するときは、次の順に扱い、未処理の件をすべて残してください。すべて解消するまで完了扱いにしないでください。
-   1. 単発の失敗を同じ条件で再測定するよう指定する
-   2. 確定したプロンプトの穴を扱う
-   3. eval の不備を扱う
-7. 元の記録がなく判定できない件や、範囲外の実装が必要な件は、理由と不足しているものを明記してください。ファイルに修正を残さないでください。
+1. Identify the most recent report among the regular and final measurements provided. Check when it ran and where it was saved. Open the previous `takt-prompt-classification.md` in the Report Directory and review its history.
+2. For every failing case, read the original event file, complete output, grading rationale, and reason for termination. Base the classification on these records.
+3. Separate expected baseline failures from failures in the candidate. Verify whether the same sequence of events led to failure in two consecutive independent runs under identical conditions. Request an unchanged rerun for a failure that has occurred only once.
+   An expected rule violation in the baseline is comparison evidence. It does not by itself justify editing the candidate or rerunning a candidate failure.
+4. Classify cases with enough evidence into one of the categories below. Record the source location, a brief quote, the rationale, and the required change. If a run timed out, confirm what stopped it and whether it had behaved correctly up to that point.
+   - Prompt gap
+   - Eval defect
+   - Case that passed on the baseline and does not distinguish the baseline from the candidate
+5. For cases that already passed on the baseline, describe how the fixture could better match the structure of the observed run. Record a case as a regression guard when no such change is available or when discrimination is outside its purpose.
+6. When multiple categories occur together, handle them in the following order. Track every outstanding item and mark the work complete only after all are resolved.
+   1. Request unchanged reruns for one-off failures.
+   2. Address confirmed prompt gaps.
+   3. Address eval defects.
+7. Explain missing evidence or implementation outside the authorized scope. Leave the files untouched for those cases.
 
-`takt-prompt-classification.md` に各件の連続回数、条件、分類、根拠、次に行う作業と未処理事項を残してください。
+In `takt-prompt-classification.md`, record the consecutive failure count, conditions, classification, evidence, next action, and remaining items for each case.

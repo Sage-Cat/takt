@@ -1,14 +1,14 @@
-作業が繰り返されています。直近の報告と過去2回の報告、必要な元の記録を読み、続行できるか判断してください。
+The workflow is repeating. Read the latest report, the previous two reports, and the relevant original records. Decide whether the work can continue.
 
-検出されたサイクルは {cycle_count} 回です。要求・ケース・provider・条件が同じまま、同じ流れの失敗が続いているのか、別の失敗が新しく現れたのかを区別してください。
-前回の修正、未解消の問題、今回増えた証拠、まだ試していない次の対応を、対応付けて説明してください。
+The workflow detected {cycle_count} cycles. Determine whether the same failure is recurring under the same requirements, case, provider, and conditions, or whether a different failure has surfaced.
+Connect the preceding change and outstanding issues to any new evidence and an action that has not yet been tried.
 
-次のいずれかに当てはまる場合は、停止が必要です。
+Stop if any of the following applies.
 
-- 同じ失敗に同じ修正を繰り返すだけである
-- 証拠が増えていない
-- 範囲外の変更が必要である
-- 次に何を確かめるか、具体的に示せない
+- The same fix would be repeated for the same failure.
+- There is no new evidence.
+- Changes outside the authorized scope are required.
+- There is no concrete next check.
 
-新しい証拠があり、許可された範囲で次の対応を具体的に示せる場合だけ続行できます。失敗1回だけを理由とする文面修正は認めません。同じ条件での再測定か、2回連続した失敗の元の記録に基づく修正かを明記してください。
-ファイルは編集せず、原因・進み具合・次の作業または停止理由を回答してください。繰り返した回数だけで、作業が進んだと扱わないでください。
+Continue only if there is new evidence and a specific next action within scope. A single failure does not justify changing the wording. State whether to rerun unchanged or make a change supported by the original records of two consecutive failures.
+Leave the files untouched and report the cause, progress, and next action or reason for stopping. Repeating a step does not establish progress.

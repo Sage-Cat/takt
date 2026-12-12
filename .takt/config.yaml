@@ -86,5 +86,5 @@ workflow_overrides:
 
 manager:
   workflows:
-    - takt-default: 複数の責務や利用経路にまたがり、TAKT 固有の観点を含むレビューや裁定が必要な開発。
-    - simple: 影響範囲が限られ、対象を絞ったテストと一人のレビュアーで確認できる機能追加や修正。
+    - takt-default: Development that spans several responsibilities or usage paths and needs review or judgment specific to TAKT.
+    - simple: A focused change that can be verified with targeted tests and one reviewer.

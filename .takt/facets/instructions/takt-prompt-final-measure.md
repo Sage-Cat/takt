@@ -1,8 +1,8 @@
-最終的な文面で、対象スイート・全 provider の比較を一括で取り直してください。
+Run a fresh comparison of the final wording across every selected suite and provider in a single execution.
 
-`takt-prompt-plan.md` に挙げた全対象を1回の比較実行に含め、新しい1つの保存先に記録してください。
-通常 runner なら `compare-facets.mjs` の `--mode both` を使い、全 suite と切替対象を渡してください。provider やケースを絞らず、部分実行の結果を合算しないでください。
-専用スイートでも、同じ比較元と最終候補の全件を同じ測定単位で実行してください。測定対象と実行済みの行を照合してください。
-直前の通常測定が成功していても省略しないでください。測定後に文面・fixture・rubric・設定を変えた場合は、この結果を最終結果として使えません。
-出力全文と採点理由を読み、ケースと provider の組み合わせごとに変更前後を比べる表を作ってください。変更前後で結果が分かれにくい行には、回帰ガードと明記してください。
-不合格・エラー・不足する元の記録があれば、再び切り分けるべき内容を報告してください。
+Include everything listed in `takt-prompt-plan.md` and record the run in one new output directory.
+For the standard runner, use `compare-facets.mjs` with `--mode both` and pass every suite and facet path to switch. Keep the full provider and case sets together.
+For a dedicated suite, include the same baseline and the complete final candidate in one measurement. Check the rows that ran against the planned coverage.
+Run this stage even if the last regular measurement passed. Repeat it if wording, fixtures, rubrics, or settings change afterward.
+Read the complete output and grading rationale. Build a comparison table for each case and provider. Label rows that do not reliably distinguish the baseline from the candidate as regression guards.
+Report any failures, errors, or missing original records that need another classification pass.

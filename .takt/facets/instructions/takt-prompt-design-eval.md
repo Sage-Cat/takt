@@ -1,5 +1,5 @@
-eval の設計が、狙った振る舞いについて変更前と変更後で結果が分かれるものになっているか、独立してレビューしてください。
+Independently review whether the eval design distinguishes the baseline from the candidate for the intended behavior.
 
-渡された `takt-prompt-plan.md` と対象スイート、fixture、採点処理の元ファイルを読んでください。
-変更前でも合格してしまう理由を具体的に示し、振る舞いを判定できる根拠と反例を報告してください。
-ファイルの修正や eval の実行はしないでください。
+Read `takt-prompt-plan.md` and the source files for the selected suites, fixtures, and grading logic.
+Identify why the baseline might pass. Report evidence that the eval can assess the behavior, along with counterexamples.
+Leave the source files unchanged and the evals unrun.

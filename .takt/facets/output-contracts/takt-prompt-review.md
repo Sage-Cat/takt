@@ -1,21 +1,21 @@
 ```markdown
-# プロンプト改修レビュー
+# Prompt change review
 
-## 結果: APPROVE / REJECT
-{結論と根拠の要約}
+## Result: APPROVE / REJECT
+{Decision and summary of supporting evidence}
 
-## 確認結果
-| 問い・基準 | 判定 | 根拠・反例 |
-|------------|------|------------|
-| {担当領域の問い} | {判定} | {元の記録や file:line、別ドメインの例、反例} |
+## Checks
+| Question or criterion | Finding | Evidence and counterexamples |
+|-----------------------|---------|------------------------------|
+| {question for this review} | {finding} | {original records, file:line references, examples from other domains, and counterexamples} |
 
-## 修正が必要な指摘
-| 問題 | 元の記録・場所 | 正しく扱えなくなる要求・反例 | 修正条件 | 前回からの変化 |
-|------|--------------|------------------|----------|----------------|
-| {問題または「なし」} | {根拠} | {影響} | {条件} | {新規・継続・解消・再発の説明} |
+## Findings requiring changes
+| Issue | Original record or location | Affected request or counterexample | Resolution criteria | Change since last review |
+|-------|-----------------------------|------------------------------------|---------------------|--------------------------|
+| {issue or “None”} | {evidence} | {impact} | {criteria} | {new, ongoing, resolved, or recurring} |
 
-## 記録のみの提案
-{修正を必須としない提案と理由。なければ「なし」}
+## Optional suggestions
+{Suggestions that do not require changes and their rationale. Write “None” when applicable.}
 ```
 
-確認結果は承認時も残す。指摘は表にまとめ、同じ内容の繰り返しを避ける。
+Keep the check results even when approving. Consolidate findings in the table and avoid repeating them.

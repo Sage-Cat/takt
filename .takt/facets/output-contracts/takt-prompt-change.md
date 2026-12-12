@@ -1,22 +1,22 @@
 ```markdown
-# プロンプト改修の作業報告
+# Prompt change report
 
-## 作業結果
-{実施内容、未処理事項、続行できない場合は理由と必要な別タスク}
+## Outcome
+{Work completed, outstanding items, and the reason and separate task needed if work cannot continue}
 
-## 変更内容
-| ファイル | 変更 | 根拠となる計画・指摘・元の記録 |
-|----------|------|----------------------------|
-| {パス} | {内容} | {根拠} |
+## Changes
+| File | Change | Supporting plan, finding, or original record |
+|------|--------|----------------------------------------------|
+| {path} | {change} | {evidence} |
 
-## 文案と読む担当
-{最終文面、規則の本体を置く場所と include・workflow 参照、ja/en の対応。eval だけの修正は変更なしと記載}
+## Wording and readers
+{Final wording, authoritative facet, include and workflow references, and who reads the rule. For eval-only fixes, indicate that the wording is unchanged.}
 
-## テスト
-| コマンド | 終了コード | 結果・ログ |
-|----------|------------|------------|
-| {コマンド} | {コード} | {結果} |
+## Tests
+| Command | Exit code | Result or log |
+|---------|-----------|---------------|
+| {command} | {code} | {result} |
 
-## 設計と比較条件への影響
-{判断規則の意味を変えたか、変更した評価条件、取り直しが必要な比較、未解消事項}
+## Impact on the design and comparison
+{Changes to the rule's meaning or eval conditions, comparisons that need to be rerun, and unresolved items}
 ```

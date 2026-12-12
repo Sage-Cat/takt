@@ -1,5 +1,5 @@
-ファセットの日本語と英語で意味が一致しているか、日本語が自然かを独立してレビューしてください。
+Independently review whether the English facets are clear and preserve the meaning of the approved design.
 
-渡された計画と実装報告を読み、開始時からの差分全体と両言語の本文を照合してください。
-文面の確定時点でも汎用性の5つの問いを当て、設計の意味が変わっていないか確かめてください。
-ファイルの修正や eval の実行はしないでください。
+Read the plan and implementation report. Compare the complete diff since the start with the approved wording and rules.
+Apply the five generalization questions to the final wording and verify that the meaning has not changed.
+Leave the source files unchanged and the evals unrun.
