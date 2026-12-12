@@ -1828,10 +1828,11 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(terminalMessage).toContain(errorMessage);
   });
 
-  it('UTF-8 bytebuget, remove a long line limit summary and show original error', () => {
+  it('omits a rate-limit summary over the UTF-8 byte budget and shows the original error', () => {
     const errorMessage = 'Original provider error remains visible';
-    const resetAtRaw = 'Time'.repeat(
-      Math.floor(MAX_TERMINAL_OUTPUT_BYTES / Buffer.byteLength('Time', 'utf8')),
+    const resetAtCharacter = '\u20ac';
+    const resetAtRaw = resetAtCharacter.repeat(
+      Math.floor(MAX_TERMINAL_OUTPUT_BYTES / Buffer.byteLength(resetAtCharacter, 'utf8')),
     );
     const rateLimitSummary = `codex usage limit reached — retry after ${resetAtRaw}`;
     const summarizedMessage = `${rateLimitSummary}: ${errorMessage}`;

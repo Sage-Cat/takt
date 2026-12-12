@@ -774,9 +774,9 @@ it('preserves a multibyte child stderr character split across chunk boundaries',
       send(message: { kind: string }) {
         queueMicrotask(() => {
           if (message.kind === 'start') {
-            const detail = 'fatal: Write a file\n';
+            const detail = 'fatal: Cost \u20ac at this path\n';
             const bytes = Buffer.from(detail, 'utf8');
-            const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
+            const index = Buffer.byteLength('fatal: Cost ', 'utf8');
             child.stderr.emit('data', bytes.subarray(0, index + 1));
             child.stderr.emit('data', bytes.subarray(index + 1));
             child.stderr.emit('end');
@@ -811,7 +811,7 @@ it('preserves a multibyte child stderr character split across chunk boundaries',
   } };
 
   await expect(createRemoteTaskExecutor({}).execute(assignment, new AbortController().signal, port))
-    .rejects.toThrow('Write a file');
+    .rejects.toThrow('fatal: Cost \u20ac at this path');
 });
 
 it('uses only stderr decoded before exit in the exit error without flushing a split character', async () => {
@@ -822,9 +822,9 @@ it('uses only stderr decoded before exit in the exit error without flushing a sp
       send(message: { kind: string }) {
         queueMicrotask(() => {
           if (message.kind === 'start') {
-            const detail = 'fatal: Write a file\n';
+            const detail = 'fatal: Cost \u20ac at this path\n';
             const bytes = Buffer.from(detail, 'utf8');
-            const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
+            const index = Buffer.byteLength('fatal: Cost ', 'utf8');
             child.stderr.emit('data', bytes.subarray(0, index + 1));
             child.emit('exit', 1, null);
             child.stderr.emit('data', bytes.subarray(index + 1));
@@ -862,7 +862,7 @@ it('uses only stderr decoded before exit in the exit error without flushing a sp
   const error = await execution.then(() => undefined, (reason: unknown) => reason);
 
   expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toContain('fatal: File');
+  expect((error as Error).message).toContain('fatal: Cost ');
   expect((error as Error).message).not.toContain('\uFFFD');
 });
 
