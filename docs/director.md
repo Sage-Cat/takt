@@ -14,6 +14,36 @@ The daemon starts if needed and owns the conversation. Closing and reopening the
 
 Human and event turns incur provider costs.
 
+## Choose a compatible provider
+
+Director restricts conversation tools to its own HTTP MCP tools. Use
+`claude-sdk` or `opencode` for the Director conversation. Install the managed
+SDK for your choice with `takt install claude-sdk` or `takt install opencode`.
+The Claude SDK can launch your existing Claude Code executable if
+`claude_cli_path` is set in the global configuration.
+
+To keep a different provider for your repositories, map the TAKT configuration
+directory to a separate assignment in `runtime.yaml`. Director resolves its
+provider from this directory. Add these entries within the existing `provider`
+section and use your actual configuration directory:
+
+```yaml
+provider:
+  profiles:
+    claude-director:
+      provider: claude-sdk
+  assignments:
+    director:
+      defaults:
+        profile: claude-director
+      targets:
+        internal_agents:
+          assistant:
+            profile: claude-director
+  directories:
+    ~/.takt: director
+```
+
 ## Discuss pasted images
 
 Clipboard image paste with `Ctrl+V` in the conversation input is supported on macOS only. You can also paste an image directly in a compatible terminal. The message contains a reference such as `[Image #1]`. Press `Enter` to send the text and image; if preparation is still running, submission waits for it to finish. Images also work when discussing a human inquiry with director.
