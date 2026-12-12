@@ -1,37 +1,37 @@
-# ファセット差分の判定
+# Facet change criteria
 
-意味と言語の自然さを保ち、判断規則を役割に合った種類のファセットに置く。
+Preserve the approved meaning, use clear English, and place decision rules in facets that match their role.
 
-## 原則
+## Principles
 
-| 原則 | 基準 |
-|------|------|
-| 意味の一致 | 日本語と英語で条件・禁止すること・必ず行うこと・例外が一致する |
-| 自然な日本語 | 直訳調、詰め込んだ言い回し、造語を避ける |
-| 規則を置く場所 | 判断規則の本体を置く場所を一つにする |
-| 読む担当への参照 | include と workflow の参照を通じて、必要な担当が規則を読めるようにする |
-| 範囲 | 承認された設計に必要な差分だけを作る |
+| Principle | Criterion |
+|-----------|-----------|
+| Faithful meaning | Preserve the conditions, prohibitions, required actions, and exceptions from the approved design. |
+| Clear English | Avoid literal phrasing, overloaded expressions, and invented terms. |
+| Authoritative rule | Keep the substantive rule in one place. |
+| Reader references | Use includes and workflow references so that the responsible roles can read the rule. |
+| Scope | Limit the diff to changes needed for the approved design. |
 
-## 文面と分類
+## Wording and classification
 
-| 基準 | 判定 |
-|------|------|
-| 翻訳で規則が当てはまる条件が広がる、禁止が弱まる、例外が抜ける | REJECT |
-| 普通の文章で言える内容に新たな分類名や略称を付ける | REJECT |
-| 主語が曖昧、抽象語を重ねる、不自然な直訳で対応が分からない | REJECT |
-| 役割・専門性・担当の範囲を persona に置く | OK |
-| 原則・禁止・判断基準を policy に置く | OK |
-| 記述的な知識と判断材料を knowledge に置く | OK |
-| その場の操作・順序・調査の始め方と止め方を instruction に置く | OK |
-| 記録形式を output contract に置く | OK |
-| 同じ判断規則を複数の種類へ転記する | REJECT |
-| 別の段階だけが読むファセットを、現在の担当も知っていると仮定する | REJECT |
+| Criterion | Decision |
+|-----------|----------|
+| Wording expands where a rule applies, weakens a prohibition, or drops an exception. | REJECT. |
+| Ordinary language is replaced by an invented category or abbreviation. | REJECT. |
+| The subject is unclear or abstract and awkward phrasing obscures the required action. | REJECT. |
+| A persona describes role, expertise, and responsibilities. | OK. |
+| A policy states principles, prohibitions, and decision criteria. | OK. |
+| A knowledge facet provides facts and material for decisions. | OK. |
+| An instruction describes operations, order, and when to start or stop an investigation. | OK. |
+| An output contract specifies the structure of a record. | OK. |
+| The same decision rule is copied into multiple facet types. | REJECT. |
+| The current role is expected to know a facet read only at another stage. | REJECT. |
 
-## 差分の範囲
+## Diff scope
 
-| 基準 | 判定 |
-|------|------|
-| 開始時からの差分に、承認された規則や評価と無関係な変更がある | REJECT |
-| 製品コードの変更や新しい評価の仕組みが必要になる変更を混ぜる | REJECT |
-| 文面を変えたのに、対応する言語の文面・読む担当への参照・受け渡す報告を合わせていない | REJECT |
-| 変更前の文面でも合格する評価の限界を明記する | OK |
+| Criterion | Decision |
+|-----------|----------|
+| The diff since the start contains unrelated changes. | REJECT. |
+| The diff includes changes that require product code or a new evaluation mechanism. | REJECT. |
+| Wording changes do not match the approved design, reader references, or reports handed to later stages. | REJECT. |
+| The report identifies limitations of evals that pass with the baseline wording. | OK. |

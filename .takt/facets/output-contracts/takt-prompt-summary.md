@@ -1,23 +1,23 @@
 ```markdown
-# プロンプト改修の最終確認
+# Final prompt change verification
 
-## 結果: APPROVE / REJECT
-{完了または未完了の理由}
+## Result: APPROVE / REJECT
+{Reason for completion or non-completion}
 
-## 変更とレビュー
-{作成・変更ファイル、中心となる規則、規則を置く場所と読む担当、設計・実装レビューと指摘の解消}
+## Changes and reviews
+{Created and changed files, central rules, rule locations and readers, design and implementation reviews, and how findings were resolved}
 
-## 最終の一括比較
-{最終測定の保存先、比較元 SHA、候補と評価条件、全スイート・全 provider と全行の照合、測定後の変更有無}
-| スイート・ケース | provider | 変更前 | 変更後 | 出力と採点の根拠 | 改善か回帰ガードか |
-|------------------|----------|--------|--------|------------------|--------------------|
-| {対象} | {設定} | {結果} | {結果} | {元の記録} | {位置付け} |
+## Final full comparison
+{Final measurement location, baseline SHA, candidate and conditions, verification of all suites, all providers, and all rows, and any changes made afterward}
+| Suite and case | Provider | Baseline | Candidate | Output and grading evidence | Improvement or regression guard |
+|----------------|----------|----------|-----------|-----------------------------|---------------------------------|
+| {case} | {settings} | {outcome} | {outcome} | {original record} | {classification} |
 
-## 確認コマンド
-| コマンド | 終了コード | 結果・ログ |
-|----------|------------|------------|
-| {コマンド} | {コード} | {結果} |
+## Verification commands
+| Command | Exit code | Result or log |
+|---------|-----------|---------------|
+| {command} | {code} | {result} |
 
-## 残る懸念
-{変更前後で結果を分けられない範囲、揺れ、元の記録の不足、未確認、未解消、別タスクが必要な作業。なければ「なし」}
+## Remaining concerns
+{Cases without a distinguishing result, variability, missing original records, unverified or unresolved items, and work needing a separate task. Write “None” when applicable.}
 ```

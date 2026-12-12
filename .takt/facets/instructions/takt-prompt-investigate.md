@@ -1,15 +1,15 @@
-実行記録から失敗に至った流れを確かめ、判断規則と eval の設計をまとめてください。
+Trace how the failure unfolded in the execution records. Design the decision rule and its eval.
 
-1. 指定された `.takt/runs/{slug}/` の trace、reports、`context/task/order.md`、イベントの元ファイルを開いてください。要求と仕様の原文を確認し、誰が何をどう読み替えたかを記録してください。要約だけで調査を終えないでください。
-2. 作業開始時の `git status --short` と差分を記録し、今回の変更と他の作業を区別してください。
-3. 文案を「規則が当てはまる条件 → 禁止すること → 必ず行うこと」の形で書いてください。当てはまらない要求も対にし、元の事例とは別の2つのドメインにも当てはめてください。
-4. 規則の本体を置くファセット、include のつながり、workflow の facet 参照を実際のファイルで追ってください。規則を実際に読む担当を記録してください。報告の受け渡しを変える場合は、書く側と読む側を特定してください。
-5. `eval/README.md`、`eval/suite-registry.mjs`、`eval/scripts/prepare.mjs`、対象スイートを読んでください。fixture・課題全文・rubric・assert と、規則が当てはまるケースと当てはまらないケースを設計してください。変更前でも合格しそうな理由を予測してください。
-6. 対象スイートを確定し、次の比較条件を決めてください。入力と採点は、変更前後で同じにしてください。
-   - 全 provider のラベル、モデル、推論設定
-   - 反復数、隔離方法、timeout、キャッシュ、必要な認証
-7. 比較元 `main` のコミット SHA を確定し、切り替えるファセットを partial も含めて列挙してください。必要な workflow の facet 参照も比較対象に含めてください。専用 prepare や環境変数による切り替えが必要な既存スイートでは、その既存の手順も具体的に示してください。
-8. 変更可能なのは `builtins/{ja,en}/facets/`、必要な `builtins/{ja,en}/workflows/` の facet 参照、`eval/` だけです。`src/` の変更や新しい評価の仕組みなど、それ以外の変更が必要なら、実装せず理由を報告してください。登録が必要でもルート `package.json` は変えず、既存 runner を実行する具体的なコマンドを記録してください。
-9. 渡された設計レビュー報告がある場合は、実際のファイルや記録と照合して設計を更新してください。実行記録や比較元を確認できなければ、何が不足しているか明記してください。
+1. Open the trace, reports, `context/task/order.md`, and original event files under the specified `.takt/runs/{slug}/`. Check the original requirements and specifications. Record who reinterpreted which part and how. Use the original records alongside summaries.
+2. Record `git status --short` and the diff at the start. Distinguish changes for this task from unrelated work.
+3. State when the rule applies, then what it prohibits and what it requires. Pair applicable requests with requests outside the rule's scope. Apply the rule to two domains unrelated to the source case.
+4. Trace the authoritative facet, include chain, and workflow references in the actual files. Record who reads the rule. Identify the writers and readers of any reports whose handoff changes.
+5. Read `eval/README.md`, `eval/suite-registry.mjs`, `eval/scripts/prepare.mjs`, and the selected suites. Design the fixture, complete task text, rubric, assertion, and both applicable and out-of-scope cases. Explain why the baseline might pass.
+6. Select the suites and specify the conditions below. Keep the inputs and grading the same for the baseline and candidate.
+   - Label, model, and reasoning settings for each provider
+   - Repetition count, isolation, timeout, cache, and authentication requirements
+7. Identify the baseline commit SHA on `main`. List all facets to switch, including partials and any necessary workflow facet references. If a suite needs its own prepare step or environment-variable switches, document the existing procedure.
+8. Limit changes to `builtins/en/facets/`, necessary facet references in `builtins/en/workflows/`, and `eval/`. If product code or a new evaluation mechanism is needed, report the reason and stop before implementation. Document the existing runner command for any new registrations and leave the root `package.json` unchanged.
+9. Check any design review against the actual files and records before adjusting the plan. If the run records or baseline cannot be verified, identify what is missing.
 
-`takt-prompt-plan.md` に元の記録、文案、規則を置く場所と読む担当、eval 設計、比較手順、変更範囲を残してください。
+Record the original evidence, proposed wording, rule location and readers, eval design, comparison procedure, and scope in `takt-prompt-plan.md`.

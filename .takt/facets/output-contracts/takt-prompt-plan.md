@@ -1,26 +1,26 @@
 ```markdown
-# プロンプト改修計画
+# Prompt change plan
 
-## 元の記録と失敗の流れ
-{run、元の記録の位置、要求と仕様の短い原文、誰が何をどう読み替えたか}
+## Original records and failure sequence
+{Run, record locations, short quotes from the requirement and specification, and who reinterpreted what and how}
 
-## 判断規則
-{日本語の文案: 規則が当てはまる条件 → 禁止すること → 必ず行うこと。当てはまらない要求との対、別のドメインの2例}
+## Decision rule
+{Proposed English wording covering applicability, prohibited actions, and required actions. Include a paired out-of-scope request and examples from two unrelated domains.}
 
-## 規則を置く場所と読む担当
-| 規則 | 規則の本体を置くファセット | include のつながり | workflow の参照と読む担当 | 報告の書く側と読む側 |
-|------|------------------|--------------|-------------------------------------|------------------------|
-| {規則} | {場所} | {経路} | {参照} | {対応} |
+## Rule location and readers
+| Rule | Authoritative facet | Include chain | Workflow reference and reader | Report writer and reader |
+|------|---------------------|---------------|-------------------------------|--------------------------|
+| {rule} | {location} | {path} | {reference} | {roles} |
 
-## eval 設計
-{fixture の構造、課題全文、rubric の合否条件、assert、規則が当てはまるケースと当てはまらないケース、別のドメインのケース、変更前でも合格する理由}
+## Eval design
+{Fixture structure, complete task text, pass and fail criteria, assertions, applicable and out-of-scope cases, cases in other domains, and why the baseline could pass}
 
-## 比較条件と手順
-{main の SHA、全スイート、全 provider・モデル・推論設定、反復・隔離・timeout・キャッシュ・認証、切替対象全件、実行コマンド、保存先、専用手順の有無}
+## Comparison conditions and procedure
+{Baseline SHA on main, suites, all providers and models with reasoning settings, repetition count, isolation, timeout, cache, authentication, files to switch, command, output location, and any dedicated procedure}
 
-## 変更範囲と開始時の差分
-{開始時の status と差分、今回の変更予定、他の作業との区別、eval の node --test 対象}
+## Change scope and starting diff
+{Initial status and diff, planned changes, differentiation from unrelated work, and evals to run with node --test}
 
-## 指摘への対応と未確認事項
-{対応と根拠、元の記録の不足、範囲外の必要作業、続行できない理由。なければ「なし」}
+## Review findings and unverified items
+{Action and rationale, missing original records, required work outside scope, and any reason to stop. Write “None” when applicable.}
 ```

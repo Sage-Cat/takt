@@ -1,16 +1,16 @@
-承認された設計に従い、ファセットと eval を実装・修正してください。
+Implement the facet and eval changes in the approved design.
 
-1. 渡された `takt-prompt-plan.md`、レビュー報告、`takt-prompt-classification.md` があれば全文を読んでください。修正対象と根拠を実際のファイルや記録で照合してください。
-2. 許可される変更は `builtins/{ja,en}/facets/`、必要な `builtins/{ja,en}/workflows/` の facet 参照、`eval/` だけです。`src/`、ルート `package.json`、今回の実行用 `.takt/` 定義を変更しないでください。
-3. `src/` の改修や新しい評価の仕組みが必要なら、手を付けずに理由と必要な別タスクを報告してください。
-4. リポジトリのスタイルガイドを読み、日本語のファセットを先に書き、英語へ意味をそろえて反映してください。規則の本体を置く場所、include、読む担当への参照に食い違いがないようにしてください。報告の書く側と読む側も合わせてください。
-5. 承認された fixture・ケース・rubric・assert を `eval/` に実装してください。既存 registry と prepare に登録し、課題と生成プロンプトと working_dir の参照先を照合してください。npm script の追加はせず、既存 runner での実行方法を記録してください。
-6. 追加・変更した eval の `node --test` を実行してください。fixture のテストと、採点の正例・誤例の対照を確かめてください。実 provider を使う測定はここでは行いません。
-7. 次のいずれかを変える場合は、再設計が必要な内容として報告してください。承認済みの意味を保ったまま直せる表現・翻訳・参照のつながりの修正と区別してください。
-   - 規則が当てはまる条件
-   - 禁止すること
-   - 必ず行うこと
-   - 規則が当てはまらない場合
-8. 開始時からの差分全体と未追跡ファイルを確認してください。他の作業の差分は触らず、今回の変更だけを一覧にしてください。
+1. Read `takt-prompt-plan.md`, the review reports, and `takt-prompt-classification.md` in full when provided. Check the scope and rationale against the actual files and records.
+2. Limit changes to `builtins/en/facets/`, the necessary facet references in `builtins/en/workflows/`, and `eval/`. Leave `src/`, the root `package.json`, and the `.takt/` definitions for this run untouched.
+3. If the change requires product code or a new evaluation mechanism, report the reason and the separate task needed. Stop before implementation.
+4. Read the repository style guide and write the facets in clear English. Keep the rule's authoritative location, include chain, and references to the responsible readers consistent. Make sure report writers and readers agree.
+5. Implement the approved fixtures, cases, rubrics, and assertions in `eval/`. Register them with the existing registry and prepare script. Check that the task, generated prompt, and `working_dir` point to the same case. Use the existing runner and document how to execute it.
+6. Run `node --test` for the added and changed evals. Verify the fixture tests and contrasting examples that should pass and fail. Leave measurement with live providers to the evaluation stage.
+7. Report any change to the following as requiring a redesign. Distinguish these changes from wording or reference fixes that preserve the approved meaning.
+   - Conditions under which a rule applies
+   - Prohibited actions
+   - Required actions
+   - Cases where the rule does not apply
+8. Review the complete diff since the start and inspect untracked files. Preserve unrelated changes and list the changes made for this task.
 
-`takt-prompt-implementation.md` に変更内容、テスト、文案、読む担当、設計変更の有無、停止理由を残してください。
+Record the changes, tests, final wording, intended readers, design changes, and any reason for stopping in `takt-prompt-implementation.md`.

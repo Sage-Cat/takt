@@ -1,4 +1,4 @@
-変更範囲とファセットの分類、規則を読む担当への参照のつながりを独立してレビューしてください。
+Independently review the scope, facet classification, and the references that carry each rule to its readers.
 
-渡された計画と実装報告を読み、開始時からの差分全体、規則の本体を置く場所、include、workflow の参照、eval の登録先を照合してください。
-ファイルの修正や eval の実行はしないでください。
+Read the plan and implementation report. Check the complete diff since the start, the authoritative rule location, the include chain, the workflow references, and the eval registry.
+Leave the source files unchanged and the evals unrun.

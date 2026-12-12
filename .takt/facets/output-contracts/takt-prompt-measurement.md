@@ -1,22 +1,22 @@
 ```markdown
-# ファセットの比較測定
+# Facet comparison measurement
 
-## 実行単位と条件
-{日時、保存先、manifest、比較元 SHA、候補の文面とハッシュ、対象スイート・provider・設定、コマンドと終了コード、全件か限定か}
+## Execution and conditions
+{Date, output directory, manifest, baseline SHA, candidate wording and hash, suites, provider settings, command, exit code, and full or limited coverage}
 
-## 変更前後の比較
-| スイート・ケース | provider・モデル | 変更前の行動・判定 | 変更後の行動・判定 | 採点理由 | 改善の根拠か回帰ガードか |
-|------------------|------------------|--------------------|--------------------|----------|--------------------------|
-| {対象} | {設定} | {実際の行動} | {実際の行動} | {理由} | {位置付け} |
+## Baseline and candidate comparison
+| Suite and case | Provider and model | Baseline behavior and outcome | Candidate behavior and outcome | Grading rationale | Evidence of improvement or regression guard |
+|----------------|--------------------|-------------------------------|--------------------------------|-------------------|---------------------------------------------|
+| {case} | {settings} | {observed behavior} | {observed behavior} | {rationale} | {category} |
 
-## 元の記録
-| 実行・ケース・provider | eval ID・結果 JSON | 出力全文 | 元のイベント・終了理由 | 確認した範囲と短い原文 |
-|------------------------|--------------------|----------|----------------------|------------------------|
-| {対象} | {場所} | {場所} | {場所} | {根拠} |
+## Original records
+| Run, case, and provider | Eval ID and result JSON | Complete output | Original events and termination reason | Coverage reviewed and short quote |
+|-------------------------|-------------------------|-----------------|----------------------------------------|-----------------------------------|
+| {run} | {location} | {location} | {location} | {evidence} |
 
-## 失敗・エラー・不足
-{各件の行動と採点の不一致、何が処理を止めたか、未実行、元の記録の不足。なければ「なし」}
+## Failures, errors, and missing evidence
+{Disagreements between behavior and grading, what stopped the run, missing runs, or missing original records. Write “None” when applicable.}
 
-## 測定後の状態
-{各実行の workspace と元の記録の保存先、測定後の文面と条件の変更有無、過去の比較の保存先、残る制約}
+## State after measurement
+{Workspace and original records for each run, any later changes to wording or conditions, earlier comparison locations, and remaining limitations}
 ```
