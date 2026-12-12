@@ -14,7 +14,7 @@ it.each(['ja', 'en'] as const)('shows the status line and assignment without sen
   expect(context.client.submit).not.toHaveBeenCalled();
 });
 
-it.each([40, 80])('keeps Japanese guidance and the status line within %i columns', async (width) => {
+it.each([40, 80])('keeps English guidance with legacy configuration and the status line within %i columns', async (width) => {
   const context = mount('ja');
   Object.defineProperty(context.app.stdout, 'columns', { configurable: true, value: width });
   context.app.stdout.emit('resize');
@@ -44,7 +44,7 @@ it.each(['ja', 'en'] as const)('shows key guidance followed by one status line a
     ]);
     expect(rows.slice(0, end + 1).join('\n')).not.toContain('manager-repository');
     expect(rows.join('\n')).not.toContain('/make-goal');
-    expect(rows.join('\n')).toContain(lang === 'ja' ? '^T Epic' : '^T Epics');
+    expect(rows.join('\n')).toContain('^T Epics');
     for (const row of rows) expect(row).not.toMatch(/\^[NP]|Ctrl\+[NP]/iu);
   });
 });
@@ -65,9 +65,7 @@ it.each(['ja', 'en'] as const)('wraps guidance only between whole key items at w
   const context = mount(lang);
   Object.defineProperty(context.app.stdout, 'columns', { configurable: true, value: 80 });
   context.app.stdout.emit('resize');
-  const items = lang === 'ja'
-    ? ['Enter Contact Us', 'Shift+Enter New Line', 'Esc Suspend', '^R Contact Us', '^G Goal', '^T Epic', '^C Exit']
-    : ['Enter Send', 'Shift+Enter Newline', 'Esc Interrupt', '^R Inquiries', '^G Goals', '^T Epics', '^C Exit'];
+  const items = ['Enter Send', 'Shift+Enter Newline', 'Esc Interrupt', '^R Inquiries', '^G Goals', '^T Epics', '^C Exit'];
   await waitFor(() => {
     const rows = context.app.lastFrame()!.split('\n');
     const end = rows.map((row) => row.startsWith('╰')).lastIndexOf(true);

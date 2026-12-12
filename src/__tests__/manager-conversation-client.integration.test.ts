@@ -1572,7 +1572,9 @@ it('keeps the selected slash completion and running turn while toggling and pagi
   } finally { finish.resolve(); await fixture.settled(); }
 });
 
-it('preserves a Japanese draft and insertion point while paging a long result to its end, resizing and reconnecting on the same screen', async () => {
+it('preserves a draft and insertion point while paging a long result to its end, resizing and reconnecting on the same screen', async () => {
+  const draft = 'Review later';
+  const edited = 'Review lat-then-er';
   const finish = deferred<void>();
   const lines = Array.from({ length: 180 }, (_, index) => `row-${String(index).padStart(3, '0')} ${'English'.repeat(20)}`);
   expect(Buffer.byteLength(lines.join('\n'))).toBeGreaterThan(16 * 1024);
@@ -1594,8 +1596,8 @@ it('preserves a Japanese draft and insertion point while paging a long result to
     const compactRows = toolRows().match(/row-\d{3}/gu) ?? [];
     expect(compactRows.length).toBeGreaterThanOrEqual(1);
     expect(compactRows.length).toBeLessThanOrEqual(3);
-    app.stdin.write('English');
-    await waitFor(() => expect(app.lastFrame()).toContain('English'));
+    app.stdin.write(draft);
+    await waitFor(() => expect(app.lastFrame()).toContain(draft));
     app.stdin.write('\x1b[D'); app.stdin.write('\x1b[D');
     const running = { ...client.getSnapshot().state!.running! };
     const pages = [await browseToolPage(app, '\x0f')];
@@ -1614,7 +1616,7 @@ it('preserves a Japanese draft and insertion point while paging a long result to
       const beforeResize = toolRows();
       columns.mockReturnValue(width); app.stdout.emit('resize');
       await waitFor(() => {
-        expect(app.lastFrame()).toContain('English');
+        expect(app.lastFrame()).toContain(draft);
         expect(toolRows()).not.toBe(beforeResize);
         for (const row of currentToolPage().page.rows) expect(measureWidth(row)).toBeLessThanOrEqual(width);
       });
@@ -1624,10 +1626,10 @@ it('preserves a Japanese draft and insertion point while paging a long result to
     await waitFor(() => expect(client.getSnapshot()).toMatchObject({ connection: 'connected', readStatus: 'complete' }));
     expect(client.getSnapshot().state?.running).toEqual(running);
     expect(signal?.aborted).toBe(false);
-    app.stdin.write('Postitation');
-    await waitFor(() => expect(app.lastFrame()).toContain('English'));
+    app.stdin.write('-then-');
+    await waitFor(() => expect(app.lastFrame()).toContain(edited));
     app.stdin.write('\r');
-    await waitFor(() => expect(submit).toHaveBeenCalledWith({ kind: 'message', text: 'English' }, expect.any(Function)));
+    await waitFor(() => expect(submit).toHaveBeenCalledWith({ kind: 'message', text: edited }, expect.any(Function)));
     app.stdin.write('\x1b[27u');
     await waitFor(() => expect(signal?.aborted).toBe(true));
   } finally { finish.resolve(); await fixture.settled(); }

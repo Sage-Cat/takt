@@ -58,7 +58,7 @@ describe('json-line-separator-stream', () => {
   });
 
   it('passes lines without separators through byte-for-byte unchanged', async () => {
-    const raw = Buffer.from('{"a":1,"s":"Japanese Text"}\n{"b":[true,null]}\n', 'utf8');
+    const raw = Buffer.from('{"a":1,"s":"Price \u20AC"}\n{"b":[true,null]}\n', 'utf8');
     const chunks = [raw.subarray(0, 7), raw.subarray(7, 40), raw.subarray(40)];
 
     const output = await collectBytes(chunks);

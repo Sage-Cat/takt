@@ -431,7 +431,7 @@ describe('DefaultSystemStepServices', () => {
     const services = new DefaultSystemStepServices({
       cwd: '/repo/worktree',
       projectCwd: '/repo',
-      task: 'Inspect Japanese issue overlap keywords',
+      task: 'Inspect issue overlap keywords',
     });
 
     const result = services.resolveSystemInput({

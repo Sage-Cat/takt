@@ -283,9 +283,9 @@ describe('manager workspace storage and repository boundaries', () => {
       }
     });
 
-    it.each([false, true])('accepts a supplied Git path containing spaces and Japanese text (quoted: %s)', async (quoted) => {
-      const directory = repository('Development Work'); const canonical = await asyncFiles.realpath(directory);
-      const f = await director({ kind: 'human_command', command: { kind: 'message', text: `${quoted ? JSON.stringify(directory) : directory} Contact Us` },
+    it.each([false, true])('accepts a supplied Git path containing spaces and multibyte text (quoted: %s)', async (quoted) => {
+      const directory = repository('Development work \u00E9'); const canonical = await asyncFiles.realpath(directory);
+      const f = await director({ kind: 'human_command', command: { kind: 'message', text: `${quoted ? JSON.stringify(directory) : directory} Prepare a manager` },
         speaker: { namespace: 'test', id: 'operator' } });
       expect((await f.add(directory)).managerId).toBe(managerId(canonical));
       expect(f.requests).toContainEqual({ kind: 'add_director_manager', repositoryDirectories: [directory] });

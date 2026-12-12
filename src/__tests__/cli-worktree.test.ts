@@ -134,8 +134,8 @@ describe('confirmAndCreateWorktree', () => {
     );
   });
 
-  it('should summarize Japanese task name to English slug', async () => {
-    // Given: Japanese task name, AI summarizes to English
+  it('should uses the generated task slug for the worktree', async () => {
+    // Given: a descriptive task name and its generated slug
     mockSummarizeTaskName.mockResolvedValue('add-auth');
     mockCreateSharedClone.mockReturnValue({
       path: '/project/../20260128T0504-add-auth',

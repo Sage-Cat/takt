@@ -933,7 +933,7 @@ it('reads human answered history through director tools with question paging and
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: repository });
   const goal = saveGoal(repository, 'created', 'active');
   const questionId = goal.questions[0]!.id;
-  const answerText = 'Japanese Answers'.repeat(20);
+  const answerText = '\u20AC\u20A3\u20B9\u20A4\u20A9\u20B1'.repeat(20);
   const file = join(repository, '.takt', 'goals', goal.id, 'goal.json');
   const saved = JSON.stringify({ ...goal, questions: [{ ...goal.questions[0], status: 'answered',
     answer: { answeredBy: 'human' as const, text: answerText, source: 'mcp', answeredAt: '2026-11-18T00:00:00.000Z' } }] });
@@ -950,14 +950,14 @@ it('reads human answered history through director tools with question paging and
   expect(decoded(detail)).toMatchObject({ value: { source: 'mcp', answeredBy: 'human', text: answerText } });
   const textArgs = { ...args, path: 'questions.answer.text', recordId: questionId, maxBytes: 9 };
   const first = decoded(await client.callTool({ name: 'takt_get_goal', arguments: textArgs }));
-  expect(first).toMatchObject({ content: 'English', nextOffset: 9, truncated: true });
+  expect(first).toMatchObject({ content: '\u20AC\u20A3\u20B9', nextOffset: 9, truncated: true });
   expect(decoded(await client.callTool({ name: 'takt_get_goal', arguments: { ...textArgs, textOffset: first.nextOffset } })))
-    .toMatchObject({ content: 'Contact Us', offset: 9 });
+    .toMatchObject({ content: '\u20A4\u20A9\u20B1', offset: 9 });
   expect((await client.callTool({ name: 'takt_get_goal', arguments: { ...args, cwd: join(directory, 'unassigned'), path: 'questions' } })).isError).toBe(true);
   expect(readFileSync(file, 'utf8')).toBe(saved);
 });
 
-it.each(['ja', 'en'] as const)('assembles the current %s director instructions and policy into the system prompt', (language) => {
+it.each(['ja', 'en'] as const)('assembles English director instructions and policy with configuration %s into the system prompt', (language) => {
   writeFileSync(join(directory, 'config.yaml'), `provider: mock\nlanguage: ${language}\n`);
   invalidateGlobalConfigCache(); invalidateAllResolvedConfigCache();
   const plan = createDirectorConversationPlan(directory, {});
@@ -970,7 +970,7 @@ it.each(['ja', 'en'] as const)('assembles the current %s director instructions a
   expect(policy).toBeDefined();
   expect(plan.systemPrompt).toContain(instructions!.trim());
   expect(plan.systemPrompt).toContain(policy!.trim());
-  expect(plan.ctx.lang).toBe(language);
+  expect(plan.ctx.lang).toBe('en');
 });
 
 it('uses global assistant settings and runtime profiles and rejects providers without strict tool support', () => {

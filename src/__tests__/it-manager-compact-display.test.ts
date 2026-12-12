@@ -979,11 +979,11 @@ describe('manager polling and answer cancellation', () => {
   });
 
   describe.each([80, 40])('input guidance at width %i', (columns) => {
-    it('shows the complete Japanese key guidance below the input and the status line last', async () => {
+    it('shows the complete English key guidance with legacy configuration below the input and the status line last', async () => {
       await mount('ja', undefined, []);
       vi.spyOn(app!.stdout, 'columns', 'get').mockReturnValue(columns);
       app!.stdout.emit('resize');
-      const expected = 'Enter Contact Us  Shift+Enter New Line  Esc Suspend  ^R Contact Us  ^G Goal  ^T Epic  ^C Exit';
+      const expected = 'Enter Send  Shift+Enter Newline  Esc Interrupt  ^R Inquiries  ^G Goals  ^T Epics  ^C Exit';
       await waitFor(() => {
         const frame = app!.lastFrame()!;
         const rows = frame.split('\n');

@@ -423,11 +423,9 @@ describe('non-interactive filtered deletion with real task resources', () => {
         expect(calls.length).toBeGreaterThan(0);
         const messages = Object.values(output).flatMap((mock) => mock.mock.calls.map(([message]) => String(message)));
         for (const [key, , vars] of calls) {
-          const japanese = i18n.getLabel(key, 'ja', vars);
           const english = i18n.getLabel(key, 'en', vars);
-          expect(japanese.length).toBeGreaterThan(0);
           expect(english.length).toBeGreaterThan(0);
-          expect(messages.some((message) => message.includes(language === 'ja' ? japanese : english))).toBe(true);
+          expect(messages.some((message) => message.includes(english))).toBe(true);
         }
       },
     );

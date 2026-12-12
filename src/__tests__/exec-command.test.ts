@@ -3197,7 +3197,7 @@ describe('exec command setup', () => {
     expect(readFileSync(join(projectDir, '.takt', 'facets', 'instructions', 'exec-worker.md'), 'utf-8')).toBe(editedContent);
   });
 
-  it('should save Japanese AI edits for existing instruction facets', async () => {
+  it('saves edits to existing instruction facets with a legacy configuration', async () => {
     const editedContent = 'localized worker instruction';
     setWorkflowConfigValues({
       enableBuiltinWorkflows: true,

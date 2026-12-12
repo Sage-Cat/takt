@@ -590,14 +590,14 @@ it('connects two TUI processes for the same canonical assignment to the same sav
   } finally { await fixture.cleanup(); }
 });
 
-it('finishes reading on the same Japanese screen after a /make-goal request with no prior conversation and a greeting reply', async () => {
+it('finishes reading on the same screen with legacy configuration after a /make-goal request with no prior conversation and a greeting reply', async () => {
   const insufficient = 'There is no material for the conversation to make a summary.';
   const greeting = 'Hello. I can talk about the goal.';
   const fixture = managerDaemonFixture('ja', [insufficient, greeting]);
   fixture.release();
   try {
     const tui = await fixture.start(fixture.repository, undefined);
-    await waitForManager(tui, 'Contact Us');
+    await waitForManager(tui, 'Discuss your goal');
     await tui.ready(null);
     expect(((await fixture.state())?.proposals[0] ?? null)).toBeNull();
     await submitManagerText(tui, '/make-goal');
@@ -616,7 +616,7 @@ it('finishes reading on the same Japanese screen after a /make-goal request with
   } finally { await fixture.cleanup(); }
 });
 
-it('keeps every sampled Japanese screen complete during periodic refresh and accepts one Up and Enter approval', async () => {
+it('keeps each sampled screen with legacy configuration complete during periodic refresh and accepts one Up and Enter approval', async () => {
   const fixture = managerDaemonFixture('ja');
   const saved = conversationRecord(fixture.repository);
   writeLegacyConversation(fixture.directory, saved);
@@ -689,7 +689,7 @@ it.each(['ja', 'en'] as const)('shows a short summary status without displaying 
   const fixture = managerDaemonFixture(language);
   try {
     const tui = await fixture.start(fixture.repository, undefined);
-    await waitForManager(tui, language === 'ja' ? 'Contact Us' : 'Discuss your goal');
+    await waitForManager(tui, 'Discuss your goal');
     await submitManagerText(tui, '/make-goal');
     await vi.waitFor(() => expect(fixture.readObservations()).toContainEqual(expect.objectContaining({
       event: 'provider_start', summaryRequest: true,

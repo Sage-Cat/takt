@@ -51,10 +51,8 @@ describe('formatDateForSelector', () => {
     expect(typeof result).toBe('string');
   });
 
-  it('should format date for Japanese locale', () => {
-    const result = formatDateForSelector('2026-02-01T10:30:00Z', 'ja');
-
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
+  it('uses the same date format with legacy configuration', () => {
+    const date = '2026-02-01T10:30:00Z';
+    expect(formatDateForSelector(date, 'ja')).toBe(formatDateForSelector(date, 'en'));
   });
 });

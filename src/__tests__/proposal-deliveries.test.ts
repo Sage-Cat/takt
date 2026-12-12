@@ -67,7 +67,7 @@ it('keeps an event delivery target and rendered fragments after a config change'
   vi.mocked(readEntirePrivateFile).mockImplementation(async (path) => files.get(path));
   vi.mocked(writePrivateFile).mockImplementation(async (path, raw) => { files.set(path, Buffer.from(raw)); });
   const store = new ProposalDeliveries('/isolated-config');
-  const first = await store.prepareEvent('proposal-event', 'C0DIR', [['Posting in Japanese'], ['button fragment']]);
+  const first = await store.prepareEvent('proposal-event', 'C0DIR', [['Posting a proposal'], ['button fragment']]);
   const restored = await new ProposalDeliveries('/isolated-config').prepareEvent('proposal-event', 'C1', [['Changed language']]);
   expect(restored).toEqual(first);
   expect(writePrivateFile).toHaveBeenCalledOnce();

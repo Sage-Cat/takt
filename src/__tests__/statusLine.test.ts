@@ -299,8 +299,8 @@ describe('StatusLine', () => {
 
   it.each([
     {
-      name: 'Japanese text',
-      chunks: ['English', 'Stream body', 'Keep'],
+      name: 'multibyte text',
+      chunks: ['\u00C9tude ', '\u20AC', ' done'],
     },
     {
       name: 'Markdown table',
@@ -311,8 +311,8 @@ describe('StatusLine', () => {
       chunks: ['{"name":', '"Tact",', '"active":true}'],
     },
     {
-      name: 'four-chunk Japanese text, Markdown table, and JSON',
-      chunks: ['English ', 'Text\n| Columns A | Columns B |\n', '{"Items": ', '"Value"}\n'],
+      name: 'four-chunk multibyte text, Markdown table, and JSON',
+      chunks: ['Price \u20AC', ' text\n| Columns A | Columns B |\n', '{"Items": ', '"Value"}\n'],
     },
   ])('preserves split $name text across spinner timer ticks in the rendered terminal', async ({ chunks }) => {
     vi.useFakeTimers();
@@ -499,7 +499,7 @@ describe('StatusLine', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     Object.defineProperty(process.stdout, 'columns', { value: columns, configurable: true });
     if (base !== undefined) statusLine.start(base);
-    const longDetail = 'World'.repeat(40);
+    const longDetail = '\u754C'.repeat(40);
     const activity = statusLine.registerActivity(`${label}${longDetail}`);
     vi.advanceTimersByTime(240);
 
@@ -557,10 +557,10 @@ describe('StatusLine', () => {
   });
 
   it.each([
-    { name: 'a path preview ending in a split surrogate', path: `${'a'.repeat(55)}World😀abc`, visible: `${'a'.repeat(55)}World�.…` },
-    { name: 'a joined emoji at the terminal edge', path: `${'World'.repeat(29)}👨‍👩‍👧‍👦`, visible: `${'World'.repeat(29)}…` },
-    { name: 'a joined emoji with enough space', path: `${'World'.repeat(26)}👨‍👩‍👧‍👦`, visible: `${'World'.repeat(26)}👨‍👩‍👧‍👦` },
-    { name: 'ASCII and full-width text that exactly fit', path: `${'World'.repeat(29)}ab`, visible: `${'World'.repeat(29)}ab` },
+    { name: 'a path preview ending in a split surrogate', path: `${'a'.repeat(55)}\u754C😀abc`, visible: `${'a'.repeat(55)}\u754C�.…` },
+    { name: 'a joined emoji at the terminal edge', path: `${'\u754C'.repeat(29)}👨‍👩‍👧‍👦`, visible: `${'\u754C'.repeat(29)}…` },
+    { name: 'a joined emoji with enough space', path: `${'\u754C'.repeat(26)}👨‍👩‍👧‍👦`, visible: `${'\u754C'.repeat(26)}👨‍👩‍👧‍👦` },
+    { name: 'ASCII and full-width text that exactly fit', path: `${'\u754C'.repeat(29)}ab`, visible: `${'\u754C'.repeat(29)}ab` },
   ])('renders $name on one UTF-8 terminal row', async ({ path, visible }) => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const columns = 80;

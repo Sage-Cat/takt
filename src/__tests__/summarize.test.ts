@@ -354,9 +354,9 @@ describe('summarizeTaskName', () => {
     expect(result.length).toBeLessThanOrEqual(30);
   });
 
-  it('should handle mixed Japanese/English with romanization', async () => {
+  it('transliterates accented Latin text in a slug', async () => {
     // When
-    const result = await summarizeTaskName('Add romanization', { cwd: '/project', useLLM: false });
+    const result = await summarizeTaskName('Add a caf\u00E9 menu', { cwd: '/project', useLLM: false });
 
     // Then
     expect(result).toMatch(/^[a-z0-9-]+$/);

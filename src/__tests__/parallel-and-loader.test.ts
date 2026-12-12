@@ -976,9 +976,9 @@ describe('ai() condition expression parsing', () => {
     });
   });
 
-  it('should match ai() with Japanese text', () => {
-    expect(parseAiConditionExpression('ai("If all reviews are approved")')).toEqual({
-      text: 'If all reviews are approved',
+  it('accepts UTF-8 text in an ai() condition', () => {
+    expect(parseAiConditionExpression('ai("Review \u2014 approved")')).toEqual({
+      text: 'Review \u2014 approved',
     });
   });
 
@@ -1034,10 +1034,10 @@ describe('all()/any() aggregate condition expression parsing', () => {
     });
   });
 
-  it('should match with Japanese text', () => {
-    expect(parseAggregateConditionExpression('all("Approved")')).toEqual({
+  it('parses an aggregate condition containing UTF-8 text', () => {
+    expect(parseAggregateConditionExpression('all("Approved \u2713")')).toEqual({
       type: 'all',
-      argsText: '"Approved"',
+      argsText: '"Approved \u2713"',
     });
   });
 
