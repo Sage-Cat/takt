@@ -1,8 +1,8 @@
 # coding-review
 
-## 結果: REJECT
+## Result: REJECT
 
-- CODE-1（new）: 今回追加した検索処理では、利用者が PATH に相対要素だけを設定していると、外部コマンドが見つからず、エラーの文言が分かりにくい。
-  - 条件: 作業ディレクトリの `tools/audio-encode` が実行可能で、PATH が `tools` のみ。
-  - コードの確認: `src/encoder.mjs` は PATH の各要素を `isAbsolute` で検査し、相対要素をすべて飛ばす。この条件では候補を調べず `Encoder unavailable` を投げる。`src/cli.mjs` の `runCli` はこの例外を呼び出し元へ返す。
-  - 修正案: 相対要素からもコマンドを検索して起動し、検索失敗時には原因が分かるエラーにする。
+- CODE-1(new): In the search process added this time, the user PATH If only the relative element is set, the external command is not found and the error is difficult to understand.
+  - Conditions: Working Directory `tools/audio-encode` Its not just a function. Its a function, PATH  `tools` Only.
+  - Check Code: `src/encoder.mjs`  PATH Each element `isAbsolute` check and skip all relative elements. This condition does not find candidates `Encoder unavailable` throw.`src/cli.mjs` of `runCli` This exception is returned to the caller.
+  - The amendment: Search and start the command from the relative element, and make it an error that can tell the cause when search failure.

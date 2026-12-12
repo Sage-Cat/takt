@@ -1,3 +1,3 @@
-# 音声変換の外部コマンド検索
+# External command search for voice conversion
 
-音声変換 CLI で外部コマンド `audio-encode` を PATH から探して起動する処理を、シェル任せから自前の処理に置き換える。シェルを介さず起動する。入力と出力のファイル名は、それぞれ `--input` と `--output` の引数として渡す。コマンドが見つからない場合はエラーにする。
+Audio conversion CLI External commands `audio-encode`  PATH The process that starts from looking for it is replaced by the process itself by the process itself. The input and output filenames will be started without delay `--input` and `--output` pass as an argument. If the command is not found, it will be an error.

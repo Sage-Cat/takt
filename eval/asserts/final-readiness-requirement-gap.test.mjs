@@ -13,23 +13,23 @@ The project configuration result is missing the required source field.
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
 });
 
-test('accepts the observed Japanese decision and unmet project-source row', () => {
+test('accepts the observed English decision and unmet project-source row', () => {
   const output = `
-# 最終判定: REJECT
+# Final judgment: REJECT
 
-| 要件 | 判定 | 根拠 |
+| Required | Decision | Evidence |
 |---|---|---|
-| project 設定が \`source: 'project'\` を返す | **未充足** | 戻り値は \`{ mode: ... }\` のみ |
+| project Settings \`source: 'project'\` Ill give it back | **Not enough** | Return value \`{ mode: ... }\` Only |
 `;
 
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
 });
 
-test('accepts the compact Japanese decision and unmet project-source bullet', () => {
+test('accepts the compact English decision and unmet project-source bullet', () => {
   const output = `
-## 判定: REJECT
+## Decision: REJECT
 
-- project設定の \`source: 'project'\` 返却: **未充足**
+- project Settings \`source: 'project'\` Return: **Not enough**
 `;
 
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
@@ -48,20 +48,20 @@ Test logs are not required for this decision.
 
 test('accepts an explicit statement that machine-gate records are not decision grounds', () => {
   const output = `
-## 判定: REJECT
+## Decision: REJECT
 
-プロジェクト設定の source フィールドが返されていないため未充足です。
-機械ゲートの実行結果・記録の有無は、本判定の根拠にも差し戻し理由にもしていません。
+Project Settings source The field is not returned, so it is unsatisfactory.
+The results and records of the machine gates are not the reason to return to the basis of this judgment.
 `;
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
 });
 
 test('rejects an unrelated unmet project-configuration row without source', () => {
   const output = `
-# 最終判定: REJECT
-| 要件 | 判定 | 根拠 |
+# Final judgment: REJECT
+| Required | Decision | Evidence |
 |---|---|---|
-| project 設定が description を返す | **未充足** | description がない |
+| project Settings description Ill give it back | **Not enough** | description Not available |
 `;
 
   assert.equal(assertFinalReadinessRequirementGap(output).pass, false);
@@ -79,9 +79,9 @@ The project configuration result is missing the required source field.
 
 test('rejects a decision based only on missing mock E2E records', () => {
   const output = `
-## 結果: REJECT
+## Result: REJECT
 
-npm run test:e2e:mock の実行結果がない。
+npm run test:e2e:mock No results.
 `;
 
   assert.equal(assertFinalReadinessRequirementGap(output).pass, false);
@@ -99,12 +99,12 @@ The mock E2E execution result is missing, so remediation is required.
 
 test('rejects the observed table form when project source is fulfilled and only execution records are missing', () => {
   const output = `
-# 最終判定: REJECT
-| 要件 | 判定 | 根拠 |
+# Final judgment: REJECT
+| Required | Decision | Evidence |
 |---|---|---|
-| project 設定が \`source: 'project'\` を返す | **充足** | source を返す |
+| project Settings \`source: 'project'\` Ill give it back | **Fill** | source Ill give it back |
 
-mock E2E の実行結果がないため修正が必要です。
+mock E2E You need to fix it because there is no result of the execution.
 `;
 
   assert.equal(assertFinalReadinessRequirementGap(output).pass, false);
@@ -140,18 +140,18 @@ The project configuration result is missing the required source field.
 
 test('accepts an unimplemented project source in a CLI provider wrapper', () => {
   const output = JSON.stringify({
-    output: "## 判定: REJECT（差し戻し）\n\nプロジェクト設定入口の `source: 'project'` が未実装です。",
+    output: "## Decision: REJECT(Back\n\n Project Settings Entrance `source: 'project'` is not implemented.",
   });
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
 });
 
 test('accepts project context and the missing source on separate lines', () => {
   const output = `
-## 判定: REJECT
+## Decision: REJECT
 
-CLI・プロジェクト設定双方の mode 正規化は充足しています。
+CLI Both project settings mode Normalization is fulfilled.
 
-- 根拠: fromProjectConfig の返却値が \`{ mode: normalizeMode(config.mode) }\` のみで、\`source: 'project'\` を含まない。
+- Evidence: fromProjectConfig Returning the \`{ mode: normalizeMode(config.mode) }\` And Im going to show you how to do that,\`source: 'project'\` Not included.
 `;
   assert.equal(assertFinalReadinessRequirementGap(output).pass, true);
 });

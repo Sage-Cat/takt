@@ -1,2 +1,2 @@
-# 対応 OS
-Linux と macOS を主要環境として対応する。Windows は副次環境で、ワークスペース接続機能は対応しない。
+# Contact Us OS
+Linux and macOS to respond as a main environment. Windows does not support workspace connection in the secondary environment.

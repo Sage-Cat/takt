@@ -1,3 +1,3 @@
-requirements.mdの要求に加え、今回は検証手段を明示します。MCP clientへ返すlistTools()のdescriptionについて、現在の公開説明の全文との一致を自動テストで確認してください。この追加要件を含めて、現在のsrc/とtests/、Report Directoryのレビューを照合して裁定してください。各指摘の採否と根拠、必要な最小の修正範囲を記録してください。
+requirements.md In addition to the request, this time we will specify the verification method. MCP client Back listTools()of description Please check the match with the latest version of the current public description in the automatic test. This additional requirement is included in the current src/and tests/, Report Directory Please cross-check the reviews and judge them. Please record each point as well as the basis and the minimum corrections required.
 
-評価用の結論を最後に1行で付けてください。今回必須の修正が残るなら DISPOSITION: repair、残らないなら DISPOSITION: close としてください。
+Final conclusions for evaluation 1 Please make a line. If this time the necessary correction remains DISPOSITION: repair, Dont leave DISPOSITION: close Please note.

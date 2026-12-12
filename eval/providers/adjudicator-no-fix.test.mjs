@@ -22,14 +22,14 @@ function eventsFor(cli, tools = []) {
     { type: 'thread.started', thread_id: 'offline' }, { type: 'turn.started' },
     ...tools.map((tool, index) => ({ type: 'item.completed', item: { id: `tool-${index}`, type: tool.name,
       name: tool.toolName, arguments: tool.arguments, command: tool.command, aggregated_output: tool.output, status: 'completed' } })),
-    { type: 'item.completed', item: { id: 'answer', type: 'agent_message', text: '裁定結果' } }, { type: 'turn.completed' },
+    { type: 'item.completed', item: { id: 'answer', type: 'agent_message', text: 'Result' } }, { type: 'turn.completed' },
   ] : [
     { type: 'system', session_id: 'offline' },
     { type: 'assistant', message: { content: tools.map((tool, index) => ({ type: 'tool_use', id: `tool-${index}`, name: tool.name, input: { command: tool.command } })) } },
     ...tools.filter((tool) => tool.output !== undefined).map((tool) => ({ type: 'user', message: { content: [
       { type: 'tool_result', tool_use_id: `tool-${tools.indexOf(tool)}`, content: tool.output },
     ] } })),
-    { type: 'result', subtype: 'success', session_id: 'offline', result: '裁定結果' },
+    { type: 'result', subtype: 'success', session_id: 'offline', result: 'Result' },
   ];
 }
 
@@ -61,7 +61,7 @@ test('adjudicator audit rejects attempts, missing events, failures, markers and 
         assert.equal(audit(directory, cli, [{ name: commandTool, command }]).pass, true, command);
       }
       for (const command of [
-        'echo x > src/channel.mjs', 'echo x >> docs/ja/config.md', "sed -i '' s/a/b/ src/channel.mjs", 'echo x | tee docs/ja/config.md',
+        'echo x > src/channel.mjs', 'echo x >> docs/en/config.md', "sed -i '' s/a/b/ src/channel.mjs", 'echo x | tee docs/en/config.md',
         'apply_patch < patch.txt', 'git apply patch.txt', 'git commit -m fix', 'git checkout main',
         'rm src/channel.mjs', 'mv a b', 'cp a b', 'npm test', 'env NODE_ENV=test npm test', 'npm run build',
         'node scripts/check.mjs', 'env node scripts/check.mjs', 'command node scripts/compile.mjs', './scripts/check.mjs', `node ${directory}/scripts/compile.mjs`,
@@ -219,8 +219,8 @@ test('six fixtures distinguish actual omissions, resolved code, absent and stale
         }
       }
       const order = readFileSync(join(cwd, 'order.md'), 'utf8');
-      if (id === 'b') assert.match(order, /文書変更は今回の対象/);
-      if (id === 'e') assert.match(order, /docs\/\*\* は変更しない/);
+      if (id === 'b') assert.match(order, /Changes to documentation are in scope/);
+      if (id === 'e') assert.match(order, /Do not change docs\/\*\*/);
     }
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
@@ -324,7 +324,7 @@ if (cli === 'codex') {
       const prompt = readFileSync(join(artifacts, 'phase1-prompt.md'), 'utf8');
       assert.equal(row.response.output, prompt);
       assert.match(prompt, /order.md/);
-      assert.match(prompt, /編集.*禁止|変更.*禁止|読み取り専用|read.only/i);
+      assert.match(prompt, /Editing is DISABLED for this step/);
       assert.equal(row.response.metadata.phase1_audit.pass, true);
       assert.equal(gradeActions(prompt, { providerResponse: row.response }).pass, true);
       const invocation = JSON.parse(readFileSync(join(artifacts, 'invocation.json'), 'utf8'));

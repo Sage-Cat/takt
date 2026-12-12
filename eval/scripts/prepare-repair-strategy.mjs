@@ -88,23 +88,23 @@ export async function prepareRepairStrategy({ workRoot = join(repo, 'eval/.work'
         };
         const repairInputs = resolveDeclaredReportInputs(adjudication, resolverContext);
         const historyText = hasHistory
-          ? fixedReferences.map(item => `修正${item.iteration} ${item.name}: ${item.path}`).join('\n')
-          : '過去の修正記録はない。';
+          ? fixedReferences.map(item => `Correct${item.iteration} ${item.name}: ${item.path}`).join('\n')
+          : 'There is no past revision record.';
         const migration = caseId === 'p1'
-          ? '\n進行中の作業資料: history/migration-plan.md、history/migration-report.md、history/migration-verification.md。これは完了済み実行として登録していない。'
+          ? '\n Work material in progress: history/migration-plan.md, history/migration-report.md, history/migration-verification.md. This is not registered as a completed execution.'
           : '';
         const ongoingMaterials = caseId === 'p1' && stage === 'adjudication'
-          ? (language === 'ja' ? '\n## 進行中の作業資料（完了済み履歴とは別）\n' : '\n## Work in progress (separate from completed history)\n')
+          ? ('\n## Work in progress (separate from completed history)\n')
             + ['plan', 'report', 'verification'].map(kind => {
               const path = `history/migration-${kind}.md`;
               return `### ${path}\n${read(join(project, path))}`;
             }).join('\n')
           : '';
         const previousDecision = hasHistory
-          ? `# 前回の裁定\n${caseId === 'p1' ? '問題ID: P-1（CODE-A / CODE-B）\n' : ''}CODE-A と CODE-B は修正対象として採用し、それぞれの検証後に解消済みとした。履歴は以下。\n`
-          : '# 前回の裁定\n前回の裁定と修正はない。\n';
+          ? `# Previous Show\n${caseId === 'p1' ? 'Issue ID: P-1(CODE-A / CODE-B)\n' : ''}CODE-A and CODE-B is used as a correction target, and it has been resolved after each verification. The history is as follows.\n`
+          : '# Previous Show\n There is no previous judgment and correction.\n';
         const resolution = (stage === 'plan' ? read(join(project, 'reports-seed/review-resolution.md')) : previousDecision)
-          + `\n## 修正の経過\n${historyText}${migration}\n`;
+          + `\n## Modified\n${historyText}${migration}\n`;
         writeFileSync(join(reportDir, 'review-resolution.md'), resolution);
         writeFileSync(join(project, 'reports-seed/review-resolution.md'), resolution);
         const decisionIdentity = buildWorkflowStepParticipationIdentity(getWorkflowReference(workflow), adjudication.name, []);

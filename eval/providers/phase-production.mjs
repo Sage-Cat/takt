@@ -25,7 +25,7 @@ export function phaseWorkflowMeta(api, steps, current, stepIteration, iteration,
   if (index < 0) throw new Error('Current step missing from eval workflow');
   if (api.workflow === undefined) {
     return {
-      workflowName, currentStep: current.name, workflowDescription: 'レビューと修正のワークフロー',
+      workflowName, currentStep: current.name, workflowDescription: 'Review and fix workflows',
       stepsList: steps.map(({ name }) => ({ name })), currentPosition: `${index + 1}/${steps.length}`,
     };
   }
@@ -33,9 +33,9 @@ export function phaseWorkflowMeta(api, steps, current, stepIteration, iteration,
   return {
     workflowName, currentStep: current.name,
     context: {
-      tree: api.workflow.renderWorkflowPromptTree(tree, [['steps', index]], 'ja'),
+      tree: api.workflow.renderWorkflowPromptTree(tree, [['steps', index]], 'en'),
       assignment: { stepName: current.name, stepIteration, iteration, maxSteps: 30 },
-      rules: '1. 修正対象あり\n2. 修正対象なし',
+      rules: '1. Fixes required\n2. No modifications',
     },
   };
 }
@@ -46,7 +46,7 @@ export function assignmentOptions(meta) {
 
 export function phasePersonaPath(distDir, step) {
   const name = step === 'review-adjudication' ? 'review-adjudicator' : step === 'implement' ? 'coder' : 'coding-reviewer';
-  const path = resolve(distDir, '..', 'builtins/ja/facets/personas', `${name}.md`);
+  const path = resolve(distDir, '..', 'builtins/en/facets/personas', `${name}.md`);
   // Ensure that a missing baseline asset fails before any paid call.
   readFileSync(path, 'utf8');
   return path;

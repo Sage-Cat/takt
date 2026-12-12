@@ -1,6 +1,6 @@
-# 外部確認の状況
-決済事業者の本番 webhook で受付と再送の処理結果を確認する は未確認。
-要求上の根拠: タスク指示書の本番 webhook 受信確認の要求。
-本番送信権限と本番の受信設備は運用担当者が管理し、この環境からアクセスできない。
-確認先と方法: 決済連携の運用担当者が事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送する。
-確定に必要な証拠: 対象コード状態と本番のイベントIDに対応した受信記録、受付成功と二重処理なしの記録。
+# External confirmation status
+Payment business number webhook Check the processing result of reception and retransmission Not confirmed.
+Requested basis: Task directions real working webhook Request for confirmation.
+The management of the transmission authority and the reception of the production number is managed by the operator, and it is not accessible from this environment.
+Location and Methods: A payment-linked operator sends a signed event from the operator’s registration number management screen and resends the same event.
+Evidence required for confirmation: Target code status and production events ID Records that correspond to the reception record, success of reception and no double processing.

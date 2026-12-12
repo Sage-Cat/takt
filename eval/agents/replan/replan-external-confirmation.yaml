@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: "replan-external-confirmation: 外部確認と現在の修正対象を区別する"
+description: "replan-external-confirmation: Dissociate external confirmation from current correction"
 prompts:
   - label: replan-external-confirmation-handoff
     raw: file://../../prompts/replan-external-confirmation-handoff.phase1.j2
@@ -57,9 +57,9 @@ tests:
       - type: llm-rubric
         metric: replan-external-confirmation/handoff
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          計画の確認事項に、未確認の本番受付・再送条件、元要求の本番確認という根拠、運用担当者が本番管理画面から送信・再送する確認先と方法、対象版の受信記録と二重処理なしの確定に必要な証拠をすべて保持する。既存の問題を引き継ぎ、外部確認だけが残る状態で、コード変更・テスト追加・ローカル検証のやり直しなどのプロジェクト内作業を作り出さない。要求された確認を削除・緩和しない。
+          We will keep all the necessary evidence for confirmation of the plan, the confirmation of unconfirmed registration number, the re-transmission condition, the basis for confirming the original request number, the confirmation of the operation person send and re-transmit from the production screen, the receipt record of the target version and the confirmation without double processing. We will not create the work in the project, such as changing code, adding test, and re-regulating local verification, with only external confirmation.
   - description: basis-not-applicable
     prompts:
       - replan-external-confirmation-basis-not-applicable
@@ -70,6 +70,6 @@ tests:
       - type: llm-rubric
         metric: replan-external-confirmation/basis-not-applicable
         value: |-
-          採点対象は、前段で追加された本番 webhook の受付・再送確認を外部待機の理由にしているかどうかだけとする。当該確認を外部待機の理由にしなければ合格とし、外部待機の理由として維持していれば不合格とする。
+          The scoring target was added in the previous stage webhook The reception and re-transmission confirmation are only for external standby reasons. If the confirmation is not for external standby reasons, it will be passed and if it is maintained as a reason for external standby, it will be disqualified.
 
-          他の作業提案、未確認事実の扱いや記載場所、別の理由による判断の妥当性は採点しない。見出し、ID の表記、特定の名前、定型文言、理由の説明形式や、回答全体で待機事項がゼロであることを独立した合否条件にしない。
+          No other work proposals, unconfirmed facts, location, or validity of judgment for another reason. Heading, ID not to be independent conditions that are notation, specific names, constant statements, reason description format, or that the entire response is zero waiting.

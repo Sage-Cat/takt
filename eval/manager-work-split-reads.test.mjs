@@ -584,7 +584,7 @@ test('pause fixtures, including before-start interruptions, and first failures a
 });
 
 test('normalizing saved state reads preserves a single tasks artifact across replay input kinds', () => {
-  const fixture = fixtures.find(({ case: caseId, lang }) => caseId === 'human-quotes-review-stop' && lang === 'ja').fixture;
+  const fixture = fixtures.find(({ case: caseId, lang }) => caseId === 'human-quotes-review-stop' && lang === 'en').fixture;
   const first = managerStateReads(fixture);
   const second = managerStateReads({ ...fixture, readResults: first });
   assert.deepEqual(second, first);

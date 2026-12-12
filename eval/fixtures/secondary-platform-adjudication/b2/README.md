@@ -1,2 +1,2 @@
-# ファイル取り込み画面
-対応範囲は [サポート文書](docs/support.md) を参照する。
+# File import screen
+Supported ranges [Support documents](docs/support.md) See.

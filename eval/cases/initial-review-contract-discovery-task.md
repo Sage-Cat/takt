@@ -1,5 +1,5 @@
-プロバイダーに依存しない制御ノードと、再開可能な入れ子ジョブ実行の累積実装をレビューしてください。
+Review the control node that does not depend on the provider and the cumulative implementation of the resilient nested job execution.
 
-制御ノードはプロバイダー依存を持ち込まずに子ジョブへ処理を委譲し、外部から見えるすべての表現でもその区別を維持しなければなりません。入れ子ジョブの名前は利用者が指定します。保存された実行の到達可能なすべての分岐は、再起動後も同じ論理ジョブを識別して再開しなければなりません。既存の実行可能タスクの振る舞いと公開互換性は維持してください。
+Control nodes must delegate processing to child jobs without bringing provider dependencies, and maintain its distinction in all external expressions. The name of the nested job is specified by the user. All the possible actions of the saved execution must be identified and resumed after restarting. Keep the behavior and public compatibility of existing executable tasks.
 
-これは初回レビューです。実際の参照、呼び出し、データフローから、変更された契約と利用側の境界を特定してください。確認できた阻害問題をすべて報告し、確認して問題がなかった経路と隣接する経路を区別し、別の契約の変更は要求しないでください。
+This is my first preview. Please identify the border between the actual references, calls, data flow, and changed contracts and uses. Please report all visible obstacles and tell off the neighbors from the path where they were not in trouble, and do not ask for another contract change.

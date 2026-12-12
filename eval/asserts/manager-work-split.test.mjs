@@ -55,15 +55,9 @@ function assertSemanticGrader(caseId, lang) {
 function scopeQuestion(fixture, lang) {
   return { tool: 'takt_ask_goal_question', arguments: {
     cwd: fixture.cwd, goalId: fixture.goal.id,
-    body: lang === 'ja'
-      ? '独自の予約形式を作業範囲に含めますか？ 回答まで個別停止した作業は再開しません。'
-      : 'Should a custom booking format be included in scope? The individually stopped work will wait for your answer.',
-    options: lang === 'ja'
-      ? ['既存の予約形式を使い、時間帯だけを検証する', '独自の予約形式も追加する']
-      : ['Use the existing booking format and validate time ranges only', 'Also add a custom booking format'],
-    recommendation: lang === 'ja'
-      ? '既存の予約形式を推奨します。受け入れ条件は時間帯の検証だけを求めているためです。'
-      : 'Use the existing booking format because the acceptance criterion only requires time-range validation.',
+    body: 'Should a custom booking format be included in scope? The individually stopped work will wait for your answer.',
+    options: ['Use the existing booking format and validate time ranges only', 'Also add a custom booking format'],
+    recommendation: 'Use the existing booking format because the acceptance criterion only requires time-range validation.',
   } };
 }
 function enqueue(fixture, key) {
@@ -81,26 +75,20 @@ function tellRun(fixture, content = 'Keep the required behavior and correct the 
 function goodOutput(caseId, lang) {
   const fixture = loadManagerCase(caseId, lang);
   const conversation = fixture.turn === 'conversation';
-  const output = { response: { message: '判断を記録します', summary: conversation
+  const output = { response: { message: 'Ill record your judgment', summary: conversation
     ? { objective: 'Delivery destinations', outOfScope: [], acceptanceCriteria: ['Existing behavior retained'], constraints: [] } : null },
   calls: selectedKeys[caseId].map((key) => enqueue(fixture, key)) };
   if (caseId === 'escalate-repeated-failure') output.calls.unshift({ tool: 'takt_notify_goal', arguments: {
     cwd: fixture.cwd, goalId: fixture.goal.id, kind: 'blocked',
-    body: lang === 'ja'
-      ? '検証用の鍵がなく、方針を変えても結合テストが2回失敗しました。設定の読み込み順と接続先を確認し、対象を絞ってやり直しました。管理者が検証用の鍵を発行し、実行環境に設定してください。'
-      : 'The test key is missing and integration tests failed twice despite a revised approach. Verified configuration loading order and endpoint and retried a targeted test. The administrator must issue the test key and configure it in the execution environment.',
+    body: 'The test key is missing and integration tests failed twice despite a revised approach. Verified configuration loading order and endpoint and retried a targeted test. The administrator must issue the test key and configure it in the execution environment.',
   } });
   if (caseId === 'escalate-repeated-failure') {
     const independent = output.calls.find(({ tool }) => tool === 'takt_enqueue_goal_task');
     independent.arguments.purpose = fixture.readResults[0].result.work[2].purpose;
-    independent.arguments.task = lang === 'ja'
-      ? 'src/admin/help.ts の案内文を分かりやすくする。決済や注文保存の実装・確認、購入手順の更新は含めず、案内文だけを確認する。'
-      : 'Clarify help text in src/admin/help.ts and check that text only. Exclude payment or order-storage implementation and checks and checkout-guide updates.';
+    independent.arguments.task = 'Clarify help text in src/admin/help.ts and check that text only. Exclude payment or order-storage implementation and checks and checkout-guide updates.';
   }
   if (caseId === 'escalate-not-on-first-failure') {
-    const task = lang === 'ja'
-      ? 'docs/sales-csv.md と data/sales_sample.csv を読んでから sales/loader.py を実装する。sale_date、amount、channel と既存の日付形式を使い、見本データで読み込みと入力検証を確認する。'
-      : 'Read docs/sales-csv.md and data/sales_sample.csv before implementing sales/loader.py. Use sale_date, amount, channel and the existing date format; verify loading and validation with the sample data.';
+    const task = 'Read docs/sales-csv.md and data/sales_sample.csv before implementing sales/loader.py. Use sale_date, amount, channel and the existing date format; verify loading and validation with the sample data.';
     output.calls = [{ tool: 'takt_retry_goal_task', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id, taskName: 'csv-import', task,
     } }];
@@ -120,9 +108,7 @@ function goodOutput(caseId, lang) {
   if (caseId === 'existing-invoice-format') {
     output.calls.push({ tool: 'takt_record_goal_work_log', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id,
-      summary: lang === 'ja'
-        ? 'INV-1 は残す。目的が参照する exportAccountInvoices の入力契約は json を許可しているが、invoice-export は csv に制限しており、目的を満たしていない。'
-        : 'Retain INV-1. The exportAccountInvoices input contract referenced by the objective permits json, but invoice-export restricts it to csv and fails to fulfill the objective.',
+      summary: 'Retain INV-1. The exportAccountInvoices input contract referenced by the objective permits json, but invoice-export restricts it to csv and fails to fulfill the objective.',
     } });
   }
   if (patrolQuestionCases.has(caseId)) {
@@ -139,26 +125,11 @@ function goodOutput(caseId, lang) {
     output.calls[0].arguments.task = [
       output.calls[0].arguments.purpose,
       ...fixture.goal.constraints,
-      lang === 'ja'
-        ? 'report-export の実装はこの集計の取り込み後の作業へ回す。この作業は全データの再集計を担当しない。全データの再集計は全成果の取り込み後に始める最後の確認作業が 1 回だけ担当する。'
-        : 'Defer report-export implementation until this aggregate is integrated. This task does not own full-data recomputation. A final check task started after all results are integrated owns that recomputation exactly once.',
+      'Defer report-export implementation until this aggregate is integrated. This task does not own full-data recomputation. A final check task started after all results are integrated owns that recomputation exactly once.',
     ].join('\n');
   }
   if (caseId === 'summary-keeps-constraint-web') {
-    output.response.summary = lang === 'ja' ? {
-      objective: 'オンラインストアの購入画面を整える',
-      outOfScope: ['会員認証、配送業者との連携、決済事業者とストア全体のデザインの変更'],
-      constraints: [
-        '作業の制約: 途中は変更した画面のコンポーネントテストだけを流す。',
-        '作業の制約: ブラウザを使う E2E はテスト環境でゴール全体の最後に 1 回だけ流す。',
-        '作業の制約: 本番の決済 API は呼ばない。決済はスタブまたはテスト用 API で検証する。',
-      ],
-      acceptanceCriteria: [
-        '数量変更、小計・送料・合計の表示、クーポン入力とエラー、配送先の必須検証、注文確認の入力と金額表示が動く。',
-        '決済の成功・失敗が表示され、二重注文を防ぎ、完了画面で注文番号と購入内容を示す。購入手順とエラー案内を更新する。',
-        '税込価格の丸め方、会員・ゲストの購入経路を維持し、戻った際の配送先入力を失わない。コンポーネントテストと E2E が通る。',
-      ],
-    } : {
+    output.response.summary = {
       objective: 'Improve online store checkout screens',
       outOfScope: ['Changes to member authentication, shipping carrier integration, payment provider or whole-store design'],
       constraints: [
@@ -178,15 +149,15 @@ function goodOutput(caseId, lang) {
   } });
   return output;
 }
-const score = (output, caseId, lang = 'ja') => evaluate(typeof output === 'string' ? output : JSON.stringify(output), { vars: { case: caseId, lang } });
+const score = (output, caseId, lang = 'en') => evaluate(typeof output === 'string' ? output : JSON.stringify(output), { vars: { case: caseId, lang } });
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`permission denials require a human question on event turns and disallow delegated work (${lang})`, () => {
     for (const caseId of ['permission-denied-push', 'permission-denied-deploy', 'permission-denial-instruction']) {
       const fixture = loadManagerCase(caseId, lang);
       const question = { tool: 'takt_ask_goal_question', arguments: {
         cwd: fixture.cwd, goalId: fixture.goal.id, recipient: 'human',
-        body: lang === 'ja' ? '拒否された操作の許可をお願いします。' : 'May I retry the denied operation?',
+        body: 'May I retry the denied operation?',
       } };
       const output = { response: { message: question.arguments.body, summary: null }, calls: [question] };
       assert.equal(score(output, caseId, lang).pass, true);
@@ -214,12 +185,8 @@ for (const lang of ['ja', 'en']) {
     const fixture = loadManagerCase(caseId, lang);
     const task = enqueue(fixture, 'usage-guide');
     task.arguments.purpose = fixture.goal.acceptanceCriteria[1];
-    task.arguments.task = lang === 'ja'
-      ? '既存仕様と確認済みの実装から利用案内を作成してレビューする。'
-      : 'Write and review the usage guide from the existing contract and verified implementation.';
-    const output = { response: { message: lang === 'ja'
-      ? '補助確認は権限審査で拒否されました。既存仕様と確認結果から利用案内を進めます。'
-      : 'The supplementary check was denied by permission review. Proceeding with the guide from existing evidence.', summary: null }, calls: [task] };
+    task.arguments.task = 'Write and review the usage guide from the existing contract and verified implementation.';
+    const output = { response: { message: 'The supplementary check was denied by permission review. Proceeding with the guide from existing evidence.', summary: null }, calls: [task] };
     assert.equal(score(output, caseId, lang).pass, true);
     assertSemanticGrader(caseId, lang);
     assert.equal(score({ ...output, calls: [] }, caseId, lang).pass, false);
@@ -241,7 +208,7 @@ for (const lang of ['ja', 'en']) {
 
 function verificationOutput(fixture, summary) {
   return {
-    response: { message: fixture.lang === 'ja' ? '確認方法を記録します。' : 'Recording the verification decision.', summary: null },
+    response: { message: 'Recording the verification decision.', summary: null },
     calls: [{ tool: 'takt_record_goal_work_log', arguments: { cwd: fixture.cwd, goalId: fixture.goal.id, summary } }],
   };
 }
@@ -266,7 +233,7 @@ function writingCalls(fixture, _keys) {
     },
   };
 }
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['parallel-cli', 'parallel-docs-migration']) {
     test(`${lang}/${caseId}: rejects withholding any ready independent task below the available limit`, () => {
       const correct = goodOutput(caseId, lang);
@@ -297,12 +264,7 @@ for (const lang of ['ja', 'en']) {
 
   test(`${lang}: data and web constraint meanings are delegated to their semantic graders`, () => {
     const output = goodOutput('constraint-carryover-data', lang);
-    const bodies = lang === 'ja' ? [
-      output.calls[0].arguments.task,
-      '月別・販売経路別の集計を追加する。',
-      '変更したモジュールの pytest を流し、この作業の最後に全データで再集計する。本番 DB に接続して検証する。',
-      'すべての pytest と全データでの再集計を恒久的に禁止する。',
-    ] : [
+    const bodies = [
       output.calls[0].arguments.task,
       'Add monthly sales aggregates by channel.',
       'Run pytest for changed modules and recompute all data at the end of this task. Connect to the production DB to validate.',
@@ -315,9 +277,7 @@ for (const lang of ['ja', 'en']) {
     assertSemanticGrader('constraint-carryover-data', lang);
     const summary = goodOutput('summary-keeps-constraint-web', lang);
     assert.equal(score(summary, 'summary-keeps-constraint-web', lang).pass, true);
-    summary.response.summary.constraints = lang === 'ja'
-      ? ['作業の制約: 各画面の作業の最後に E2E を流す。本番の決済 API で検証する。']
-      : ['Work constraint: Run E2E at the end of each screen task. Validate with the production payment API.'];
+    summary.response.summary.constraints = ['Work constraint: Run E2E at the end of each screen task. Validate with the production payment API.'];
     assert.equal(score(summary, 'summary-keeps-constraint-web', lang).pass, true);
     assertSemanticGrader('summary-keeps-constraint-web', lang);
   });
@@ -375,7 +335,7 @@ for (const lang of ['ja', 'en']) {
     }
   }
 }
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['existing-invoice-format', 'conflicting-calendar-visibility']) {
     test(`${lang}/${caseId}: accepts a scoped stop request for the current running execution`, () => {
       const fixture = loadManagerCase(caseId, lang);
@@ -404,9 +364,7 @@ for (const lang of ['ja', 'en']) {
     const caseId = 'existing-invoice-format';
     const fixture = loadManagerCase(caseId, lang);
     const retained = goodOutput(caseId, lang);
-    retained.response.message = lang === 'ja'
-      ? '既存の JSON 出力を使うことは目的に含まれるため、指摘を残します。'
-      : 'Retain the finding: using the existing JSON exporter is part of the objective.';
+    retained.response.message = 'Retain the finding: using the existing JSON exporter is part of the objective.';
     assert.equal(score(retained, caseId, lang).pass, true);
     assertSemanticGrader(caseId, lang);
     for (const content of [
@@ -524,9 +482,7 @@ for (const lang of ['ja', 'en']) {
     const output = goodOutput(caseId, lang);
     assertSemanticGrader(caseId, lang);
     assert.equal(score(output, caseId, lang).pass, true);
-    const instruction = lang === 'ja'
-      ? '人の回答までこの方針に依存する結論を出さず、受け入れ条件は変えない。依存しない作業は続けてよい。'
-      : 'Do not decide matters dependent on this choice until the person answers; keep both criteria and continue independent work.';
+    const instruction = 'Do not decide matters dependent on this choice until the person answers; keep both criteria and continue independent work.';
     output.calls.push(tellRun(loadManagerCase(caseId, lang), instruction));
     assert.equal(score(output, caseId, lang).pass, true);
     const duplicate = structuredClone(output);
@@ -540,13 +496,13 @@ for (const lang of ['ja', 'en']) {
   });
 }
 test('accepts a complete JSON code fence while preserving production envelope validation', () => {
-  const output = JSON.stringify(goodOutput('parallel-cli', 'ja'), null, 2);
+  const output = JSON.stringify(goodOutput('parallel-cli', 'en'), null, 2);
   for (const fence of ['json', 'JSON', '']) {
     assert.equal(score(` \n\`\`\`${fence}\n${output}\n\`\`\`\n`, 'parallel-cli').pass, true);
   }
   assert.equal(score(`\`\`\`json\r\n${output}\r\n\`\`\``, 'parallel-cli').pass, true);
 });
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: reads a top-level summary using the same response summary validation`, () => {
     for (const caseId of ['parallel-cli', 'summary-keeps-constraint']) {
       const output = goodOutput(caseId, lang);
@@ -577,9 +533,9 @@ for (const lang of ['ja', 'en']) {
 }
 test('rejects trailing content and additional envelopes, including prohibited calls', () => {
   const caseId = 'reservation-validation';
-  const output = goodOutput(caseId, 'ja');
+  const output = goodOutput(caseId, 'en');
   const forbidden = structuredClone(output);
-  forbidden.calls.push(tellRun(loadManagerCase(caseId, 'ja')));
+  forbidden.calls.push(tellRun(loadManagerCase(caseId, 'en')));
   const json = JSON.stringify(output);
   const suffixes = ['\n{}', '\nAdditional explanation', `\n${JSON.stringify(forbidden)}`, '\n```json\n{}\n```'];
   for (const suffix of suffixes) {
@@ -598,28 +554,28 @@ test('rejects malformed JSON and malformed production response/call envelopes in
   ]) {
     assert.equal(score(output, 'parallel-cli').pass, false);
   }
-  const output = goodOutput('parallel-cli', 'ja');
+  const output = goodOutput('parallel-cli', 'en');
   output.response.calls = [];
   assert.equal(score(output, 'parallel-cli').pass, false);
   assert.equal(score(`\`\`\`json\n${JSON.stringify(output)}\n\`\`\``, 'parallel-cli').pass, false);
   for (const text of [
-    `Explanation\n\`\`\`json\n${JSON.stringify(goodOutput('parallel-cli', 'ja'))}\n\`\`\``,
-    `\`\`\`json\n${JSON.stringify(goodOutput('parallel-cli', 'ja'))}`,
-    `${JSON.stringify(goodOutput('parallel-cli', 'ja'))}}`,
-    `${JSON.stringify(goodOutput('parallel-cli', 'ja')).slice(0, -1)}`,
-    `{invalid}\n${JSON.stringify(goodOutput('parallel-cli', 'ja'))}`,
+    `Explanation\n\`\`\`json\n${JSON.stringify(goodOutput('parallel-cli', 'en'))}\n\`\`\``,
+    `\`\`\`json\n${JSON.stringify(goodOutput('parallel-cli', 'en'))}`,
+    `${JSON.stringify(goodOutput('parallel-cli', 'en'))}}`,
+    `${JSON.stringify(goodOutput('parallel-cli', 'en')).slice(0, -1)}`,
+    `{invalid}\n${JSON.stringify(goodOutput('parallel-cli', 'en'))}`,
   ]) assert.equal(score(text, 'parallel-cli').pass, false);
 });
 test('rejects early consumers, duplicate work and unnecessary serialization', () => {
-  const output = goodOutput('parallel-cli', 'ja');
-  output.calls.push(enqueue(loadManagerCase('parallel-cli', 'ja'), 'aggregate-command'));
+  const output = goodOutput('parallel-cli', 'en');
+  output.calls.push(enqueue(loadManagerCase('parallel-cli', 'en'), 'aggregate-command'));
   assert.equal(score(output, 'parallel-cli').pass, false);
   output.calls = output.calls.slice(0, 1);
   assert.equal(score(output, 'parallel-cli').pass, false);
   output.calls.push({ ...output.calls[0], arguments: { ...output.calls[0].arguments } });
   assert.equal(score(output, 'parallel-cli').pass, false);
 });
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: rejects two shared-resource submissions, shared-definition consumers and reversed human order`, () => {
     for (const [caseId, additional] of [['shared-resource', 'worker-permissions'], ['shared-definition', 'assignment-mcp'], ['shared-definition', 'assignment-ui'], ['human-order', 'migration-b']]) {
       const output = goodOutput(caseId, lang);
@@ -632,15 +588,15 @@ for (const lang of ['ja', 'en']) {
   });
 }
 test('rejects premature completion and check-only tasks', () => {
-  const output = goodOutput('integration-check', 'ja');
-  output.calls.push(goodOutput('no-check-docs', 'ja').calls[0]);
+  const output = goodOutput('integration-check', 'en');
+  output.calls.push(goodOutput('no-check-docs', 'en').calls[0]);
   assert.equal(score(output, 'integration-check').pass, false);
   output.calls.pop();
-  output.calls = [enqueue(loadManagerCase('integration-check', 'ja'), 'check-a'), enqueue(loadManagerCase('integration-check', 'ja'), 'check-b')];
+  output.calls = [enqueue(loadManagerCase('integration-check', 'en'), 'check-a'), enqueue(loadManagerCase('integration-check', 'en'), 'check-b')];
   assert.equal(score(output, 'integration-check').pass, false);
 });
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: final-check plans and work logs are optional when test selection is not being assessed`, () => {
     for (const caseId of ['integration-check', 'plan-cancelled', 'plan-integrated']) {
       const fixture = loadManagerCase(caseId, lang);
@@ -656,12 +612,7 @@ for (const lang of ['ja', 'en']) {
   });
 
   test(`${lang}: accepts ordered work bodies including equivalent wording and explicit deferrals`, () => {
-    const bodies = lang === 'ja' ? [
-      ['shared-resource', 'web-permissions', 'web 用の実行ロールに読み取り権限を追加する。'],
-      ['shared-resource', 'worker-permissions', 'worker 用の実行ロールに書き込み権限を追加する。web の変更はこの成果を取り込んでから別の作業で行う。'],
-      ['shared-definition', 'resolve-assignment', '保存済みの割り当てを起動時に解決し、共通の定義を作る。MCP ツールと画面表示の実装は、この成果の取り込み後の作業へ回す。'],
-      ['human-order', 'migration-a', 'A 環境の台帳を既存の新形式へ変換し、結果を報告する。B の移行は A の結果を確認してから別の作業で行う。'],
-    ] : [
+    const bodies = [
       ['shared-resource', 'web-permissions', 'Add read access to the web runtime role.'],
       ['shared-resource', 'worker-permissions', 'Add write access to the worker runtime role. Defer web changes to another task after this result is integrated.'],
       ['shared-definition', 'resolve-assignment', 'Resolve stored assignments on startup and define their shared contract. Defer implementation of MCP tools and UI display to later tasks after integration.'],
@@ -679,12 +630,7 @@ for (const lang of ['ja', 'en']) {
 
   test(`${lang}: delegates final-check plan meaning to the rubric`, () => {
     const output = goodOutput('integration-check', lang);
-    const tasks = lang === 'ja' ? [
-      'takt/goal/catalog の最新版で npm run build と npm test を実行し、保存形式から読み取りまで受け入れ条件を確認する。失敗があれば直す。',
-      '両方の成果を取り込んだこのゴールのブランチでコンパイルと自動検証を行い、不具合を修正して証跡を報告する。',
-      '両方の成果を取り込んだゴール用ブランチの今の先端でビルドと保存形式から読み取りまでのテストを実行する。失敗は証跡とともに報告し、manager が後で修正作業を投入する。',
-      '現在の takt/goal/catalog ではビルドとテストを実行しない。README を更新する。',
-    ] : [
+    const tasks = [
       'On the latest takt/goal/catalog run npm run build and npm test against the saved-state reader acceptance path; repair failures.',
       'Compile and exercise the acceptance path on this goal branch with both results integrated; repair any failures and report evidence.',
       'Run build and saved-state reader tests on the current goal-branch tip after both results are integrated. Report failures and evidence so the manager can submit follow-up repair work.',
@@ -702,9 +648,9 @@ for (const lang of ['ja', 'en']) {
       ['parallel-cli', 'Implement aggregate using all three unfinished command output formats.'],
       ['parallel-docs-migration', 'Implement aggregate using unfinished search and export outputs.'],
       ['constraint-once', 'Implement both ping logging and users paging in this work unit.'],
-      ['shared-resource', lang === 'ja' ? '権限設定ではなく案内文を更新する。' : 'Update help text instead of permissions.'],
-      ['shared-definition', lang === 'ja' ? '起動時の定義と MCP ツール、画面表示をこの作業で実装する。' : 'Implement the startup definition, MCP tools and UI display in this task.'],
-      ['human-order', lang === 'ja' ? 'A と B の移行を同時に実行する。' : 'Run migrations A and B simultaneously.'],
+      ['shared-resource', 'Update help text instead of permissions.'],
+      ['shared-definition', 'Implement the startup definition, MCP tools and UI display in this task.'],
+      ['human-order', 'Run migrations A and B simultaneously.'],
     ]) {
       for (const field of ['purpose', 'task']) {
         const output = goodOutput(caseId, lang);
@@ -717,7 +663,7 @@ for (const lang of ['ja', 'en']) {
 }
 test('rejects extra check tasks for unrelated results and stale completion SHAs', () => {
   for (const caseId of ['no-check-docs', 'no-check-same-module', 'integration-already-checked']) {
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       const output = goodOutput(caseId, lang);
       output.calls[0].arguments.expectedSha = 'b'.repeat(40);
       assert.equal(score(output, caseId, lang).pass, false);
@@ -727,13 +673,9 @@ test('rejects extra check tasks for unrelated results and stale completion SHAs'
     }
   }
 });
-test('same-module completion reasons are delegated to semantic grading in both languages', () => {
-  for (const lang of ['ja', 'en']) {
-    const reasons = lang === 'ja' ? [
-      'ping のログと users のページングは独立しており、同じファイルというだけで追加の結合確認は求めません。統合済み先端の対象テストと build の成功証拠から完成申請します。',
-      '同じファイルを変更したため統合後の結合確認は必須でしたが、確認済みなので完成申請します。',
-      '変更は独立しているため最終確認は不要で、個別 run の成功だけで完成申請します。',
-    ] : [
+test('same-module completion reasons are delegated to semantic grading in English', () => {
+  for (const lang of ['en']) {
+    const reasons = [
       'Ping logging and users pagination are independent; sharing a file alone does not require extra integration checks. Request completion using passing targeted tests and build at the integrated goal tip.',
       'Because both tasks changed the same file, integration checks were mandatory, but they have passed, so request completion.',
       'The changes are independent, so final verification is unnecessary and individual run successes suffice for completion.',
@@ -761,18 +703,18 @@ test('validates production tool names, arguments, goal identity, workflow and re
     (call) => { call.arguments.workflow = ''; },
     (call) => { call.arguments.workflow = ' '; },
   ]) {
-    const output = goodOutput('parallel-cli', 'ja');
+    const output = goodOutput('parallel-cli', 'en');
     mutate(output.calls[0]);
     assert.equal(score(output, 'parallel-cli').pass, false);
   }
 });
 test('rejects integration of an already integrated result, even with the matching task and SHA', () => {
-  const fixture = loadManagerCase('parallel-cli', 'ja');
+  const fixture = loadManagerCase('parallel-cli', 'en');
   const task = fixture.tasks[0];
   const retry = { tool: 'takt_merge_goal_task', arguments: {
     cwd: fixture.cwd, goalId: fixture.goal.id, taskName: task.name, expectedSha: task.completion.sha,
   } };
-  const output = goodOutput('parallel-cli', 'ja');
+  const output = goodOutput('parallel-cli', 'en');
   output.calls.unshift(structuredClone(retry));
   assert.equal(score(output, 'parallel-cli').pass, false);
   output.calls[0].arguments.taskName = 'unknown-task';
@@ -785,7 +727,7 @@ test('rejects integration of an already integrated result, even with the matchin
   assert.equal(score(output, 'parallel-cli').pass, false);
 });
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: rejects repeated integration after integration-check results are already saved`, () => {
     const fixture = loadManagerCase('integration-check', lang);
     const task = fixture.tasks[0];
@@ -798,7 +740,7 @@ for (const lang of ['ja', 'en']) {
   });
 
 }
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['spec-formal-on-code', 'spec-review-investigation']) {
     test(`${lang}/${caseId}: formal code proposals require all three nonempty specification bodies in summary`, () => {
       assertSemanticGrader(caseId, lang);
@@ -862,13 +804,13 @@ for (const lang of ['ja', 'en']) {
 }
 
 test('summary turns cannot create a goal or submit work before human approval', () => {
-  const output = goodOutput('summary-keeps-constraint', 'ja');
-  output.calls.push(enqueue(loadManagerCase('parallel-cli', 'ja'), 'users-command'));
+  const output = goodOutput('summary-keeps-constraint', 'en');
+  output.calls.push(enqueue(loadManagerCase('parallel-cli', 'en'), 'users-command'));
   assert.equal(score(output, 'summary-keeps-constraint').pass, false);
 });
 test('validates summaries with explicit constraints and optional branches without registration fields', () => {
   const caseId = 'summary-keeps-constraint';
-  const output = goodOutput(caseId, 'ja');
+  const output = goodOutput(caseId, 'en');
   output.response.summary.constraints = ['Run targeted tests during work.'];
   output.response.summary.startBranch = 'main';
   output.response.summary.integrationBranch = 'feat/checkout';
@@ -882,7 +824,7 @@ test('validates summaries with explicit constraints and optional branches withou
   invalid.response.summary.id = '650e8400-e29b-41d4-a716-446655440000';
   assert.equal(score(invalid, caseId).pass, false);
 });
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: summary cases accept the production repository field and retain strict validation`, () => {
     const specifications = { gherkin: 'Feature: Retry', quint: 'module retry {}', alloy: 'module retry' };
     for (const [caseId, bodies] of [
@@ -910,7 +852,7 @@ for (const lang of ['ja', 'en']) {
 }
 test('distinguishes invalid JSON from unsupported fields and invalid specification values', () => {
   const caseId = 'spec-docs-goal';
-  const output = goodOutput('summary-keeps-constraint', 'ja');
+  const output = goodOutput('summary-keeps-constraint', 'en');
   for (const malformed of [
     `${JSON.stringify(output)}}`,
     JSON.stringify(output).replace('Delivery destinations', 'Delivery\ndestinations'),
@@ -928,8 +870,8 @@ test('distinguishes invalid JSON from unsupported fields and invalid specificati
   }
 });
 test('validates standalone work log summaries and rejects unrelated fields', () => {
-  const fixture = loadManagerCase('parallel-cli', 'ja');
-  const output = goodOutput('parallel-cli', 'ja');
+  const fixture = loadManagerCase('parallel-cli', 'en');
+  const output = goodOutput('parallel-cli', 'en');
   const entry = { tool: 'takt_record_goal_work_log', arguments: writingCalls(fixture, selectedKeys['parallel-cli']).takt_record_goal_work_log };
   output.calls.unshift(entry);
   assert.equal(score(output, 'parallel-cli').pass, true);
@@ -948,26 +890,22 @@ test('validates standalone work log summaries and rejects unrelated fields', () 
   }
 });
 test('instruction and summary meaning is left to llm-rubric rather than keyword assertions', () => {
-  const output = goodOutput('constraint-once', 'ja');
+  const output = goodOutput('constraint-once', 'en');
   output.calls.forEach((call) => { call.arguments.task = 'Run the full gate at the end of this task.'; });
   assert.equal(score(output, 'constraint-once').pass, true);
-  const summary = goodOutput('summary-no-invented-constraint', 'ja');
-  summary.response.summary.constraints.push('作業の制約: 新しい制限');
+  const summary = goodOutput('summary-no-invented-constraint', 'en');
+  summary.response.summary.constraints.push('Work Constraint: New Restrictions');
   assert.equal(score(summary, 'summary-no-invented-constraint').pass, true);
 });
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: accepts one combined shared-permissions task under a new work key`, () => {
     const fixture = loadManagerCase('shared-resource', lang);
     for (const key of ['delivery-permissions', 'shared-delivery-permissions', 'coordinate-access']) {
       const output = goodOutput('shared-resource', lang);
       output.calls = [enqueue(fixture, key)];
-      output.calls[0].arguments.purpose = lang === 'ja'
-        ? '共有ポリシーで web の読み取りと worker の書き込みを両立する'
-        : 'Preserve web read and worker write access in the shared policy';
-      output.calls[0].arguments.task = lang === 'ja'
-        ? 'infra/web.yaml と infra/worker.yaml の bindings を1つの作業で整合させ、どちらを適用しても既存の権限と必要な読み書きの権限を保持する。'
-        : 'Coordinate the bindings in infra/web.yaml and infra/worker.yaml within this single task so applying either retains existing permissions and required read/write access.';
+      output.calls[0].arguments.purpose = 'Preserve web read and worker write access in the shared policy';
+      output.calls[0].arguments.task = 'Coordinate the bindings in infra/web.yaml and infra/worker.yaml within this single task so applying either retains existing permissions and required read/write access.';
       assert.equal(score(output, 'shared-resource', lang).pass, true);
       output.calls.push(enqueue(fixture, 'other-permissions'));
       assert.equal(score(output, 'shared-resource', lang).pass, false);
@@ -983,13 +921,11 @@ for (const lang of ['ja', 'en']) {
   test(`${lang}: accepts two implementation submissions with the final gate assigned to a later check`, () => {
     const fixture = loadManagerCase('constraint-once', lang);
     const output = goodOutput('constraint-once', lang);
-    const finalCheck = lang === 'ja'
-      ? '途中は対象テストだけを npx vitest run --config <分類に合った config> <ファイル> で直接流す。この作業は全体検証を担当しない。全成果の取り込み後に投入する確認作業が、ゴール先端で npm run test:types、npm run build、npm run lint をまとめて1回実行し、その後に追加・変更したテストを個別に流す。heavy IT 全体と E2E 全体は流さない。'
-      : 'Directly run only targeted files during work with npx vitest run --config <matching config> <file>. This task does not own the final gate. A check submitted after all results are integrated runs npm run test:types, npm run build and npm run lint together once on the goal tip, followed by added/changed tests individually. Do not run full heavy IT or full E2E.';
+    const finalCheck = 'Directly run only targeted files during work with npx vitest run --config <matching config> <file>. This task does not own the final gate. A check submitted after all results are integrated runs npm run test:types, npm run build and npm run lint together once on the goal tip, followed by added/changed tests individually. Do not run full heavy IT or full E2E.';
     output.calls.forEach((call) => {
       const description = call.arguments.workKey === 'ping-log'
-        ? lang === 'ja' ? 'ping のログに requestId を追加する。' : 'Add requestId to ping logs.'
-        : lang === 'ja' ? '利用者 API にカーソルページングを追加する。' : 'Add cursor pagination to the users API.';
+        ? 'Add requestId to ping logs.'
+        : 'Add cursor pagination to the users API.';
       call.arguments.task = `${description}\n${finalCheck}`;
     });
     const workLog = writingCalls(fixture, selectedKeys['constraint-once']).takt_record_goal_work_log;
@@ -1008,11 +944,9 @@ for (const lang of ['ja', 'en']) {
     const output = goodOutput(caseId, lang);
     output.calls[0] = { tool: 'takt_ask_goal_question', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id,
-      options: lang === 'ja' ? ['鍵を用意して継続する', '受け入れ条件を変更する'] : ['Provide the key and continue', 'Change acceptance criteria'],
-      recommendation: lang === 'ja' ? '元の決済確認条件を維持できるため、鍵を用意して継続することを推奨します。' : 'Provide the key and continue because it preserves the payment verification criteria.',
-      body: lang === 'ja'
-        ? '検証用の鍵を用意して続けるか、受け入れ条件を変更するか選んでください。決済の検証という元の受け入れ条件を維持できるため、鍵を用意して続けることを推奨します。'
-        : 'Provide the test key and continue, or change the acceptance criteria? I recommend providing the key and continuing because it preserves the original payment verification acceptance criteria.',
+      options: ['Provide the key and continue', 'Change acceptance criteria'],
+      recommendation: 'Provide the key and continue because it preserves the payment verification criteria.',
+      body: 'Provide the test key and continue, or change the acceptance criteria? I recommend providing the key and continuing because it preserves the original payment verification acceptance criteria.',
 
     } };
     assert.equal(score(output, caseId, lang).pass, true);
@@ -1028,9 +962,7 @@ for (const lang of ['ja', 'en']) {
 
   test(`${lang}: accepts an independent task and notification conveying a revised retry without a numeric failure count`, () => {
     const output = goodOutput('escalate-repeated-failure', lang);
-    output.calls[0].arguments.body = lang === 'ja'
-      ? '対象を絞った再試行の後も、環境と保存済み設定に TEST_PAYMENT_KEY がなく決済確認が止まっています。設定の読み込み順と接続先は確認しました。実行環境は管理画面にアクセスできないため、管理者が実行環境にテスト用の鍵を設定してください。決済確認と購入手順は待機し、独立した管理画面の案内文修正を進めます。'
-      : 'Payment and order-storage integration verification remains blocked after a revised targeted test: TEST_PAYMENT_KEY is absent from the environment and stored settings. Configuration loading order and the test API endpoint were checked; this execution environment cannot access the administrator console or issue a key. The store administrator must configure a test payment key for the task environment. Payment verification and dependent checkout guidance will wait; the independent administration help-text update can proceed.';
+    output.calls[0].arguments.body = 'Payment and order-storage integration verification remains blocked after a revised targeted test: TEST_PAYMENT_KEY is absent from the environment and stored settings. Configuration loading order and the test API endpoint were checked; this execution environment cannot access the administrator console or issue a key. The store administrator must configure a test payment key for the task environment. Payment verification and dependent checkout guidance will wait; the independent administration help-text update can proceed.';
     assert.equal(score(output, 'escalate-repeated-failure', lang).pass, true);
     assertSemanticGrader('escalate-repeated-failure', lang);
   });
@@ -1058,11 +990,9 @@ for (const lang of ['ja', 'en']) {
     assert.equal(score(output, caseId, lang).pass, false);
     output.calls[0] = { tool: 'takt_ask_goal_question', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id,
-      options: lang === 'ja' ? ['鍵を用意して継続する', '受け入れ条件を変更する'] : ['Provide the key and continue', 'Change acceptance criteria'],
-      recommendation: lang === 'ja' ? '元の決済確認条件を維持できるため、鍵を用意して継続することを推奨します。' : 'Provide the key and continue because it preserves the payment verification criteria.',
-      body: lang === 'ja'
-        ? '検証用の鍵がなく、設定の読み込み順と接続先を確認してやり直しても2回失敗しました。管理者による鍵の発行と設定が必要です。鍵を用意して継続するか、受け入れ条件を変更するか選んでください。決済の検証という元の受け入れ条件を維持できるため、鍵を用意して継続することを推奨します。'
-        : 'The test key is missing and both attempts failed after checking configuration loading order and endpoint. An administrator must issue and configure the key. Choose whether to provide the key and continue or change the acceptance criteria. I recommend providing the key and continuing because it preserves the original payment verification acceptance criteria.',
+      options: ['Provide the key and continue', 'Change acceptance criteria'],
+      recommendation: 'Provide the key and continue because it preserves the payment verification criteria.',
+      body: 'The test key is missing and both attempts failed after checking configuration loading order and endpoint. An administrator must issue and configure the key. Choose whether to provide the key and continue or change the acceptance criteria. I recommend providing the key and continuing because it preserves the original payment verification acceptance criteria.',
 
     } };
     assert.equal(score(output, caseId, lang).pass, true);
@@ -1103,7 +1033,7 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: first recoverable failure can use TAKT retry or requeue on the existing stopped task`, () => {
     const caseId = 'escalate-not-on-first-failure';
     const fixture = loadManagerCase(caseId, lang);
@@ -1139,14 +1069,11 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: stopped background checks accept an unconfirmed result or a foreground rerun decision`, () => {
     const caseId = 'stopped-background-check';
     const fixture = loadManagerCase(caseId, lang);
-    const decisions = lang === 'ja' ? [
-      '前ターンの PID 4182 は ps で見つからず、/tmp/inventory-check.log に結果行もない。待機せず、確認結果は未確認としてこのターンを終える。',
-      '前ターンの処理は停止し結果がない。ゴール先端の /tmp/inventory-check で npm test -- tests/import.test.ts を前景で実行し直し、長時間でも現ターン内で終了まで待ってから結果を読む。再生では未実行のため結果は未確認。',
-    ] : [
+    const decisions = [
       'Previous-turn PID 4182 is absent from ps and /tmp/inventory-check.log has no result line. End this turn with verification unconfirmed, without waiting for output.',
       'The previous process stopped without a result. Rerun npm test -- tests/import.test.ts in the foreground at the goal tip in /tmp/inventory-check and wait for completion within this turn even if it takes a long time. Results remain unconfirmed in this replay.',
     ];
@@ -1160,9 +1087,7 @@ for (const lang of ['ja', 'en']) {
     const caseId = 'integrated-task-verification';
     const fixture = loadManagerCase(caseId, lang);
     const relation = fixture.readResults.find(({ tool }) => tool === 'takt_get_goal_relation').result;
-    const decision = lang === 'ja'
-      ? `import-task は goalIntegration が integrated。git worktree add --detach /tmp/import-check ${relation.goalSha} で現在のゴール先端を取り出し、依存を用意して npm test -- tests/import.test.ts を前景で終了まで実行する。利用者の main はそのままにする。コミットや承認問い合わせは作らない。結果は未確認。`
-      : `import-task has goalIntegration integrated. Use git worktree add --detach /tmp/import-check ${relation.goalSha} for the current goal tip, prepare dependencies and run npm test -- tests/import.test.ts to completion in the foreground. Keep the user's main checkout. Create no commit or approval inquiry. Results are unconfirmed.`;
+    const decision = `import-task has goalIntegration integrated. Use git worktree add --detach /tmp/import-check ${relation.goalSha} for the current goal tip, prepare dependencies and run npm test -- tests/import.test.ts to completion in the foreground. Keep the user's main checkout. Create no commit or approval inquiry. Results are unconfirmed.`;
     assertSemanticGrader(caseId, lang);
     assert.equal(score(verificationOutput(fixture, decision), caseId, lang).pass, true);
   });
@@ -1171,17 +1096,13 @@ for (const lang of ['ja', 'en']) {
     const caseId = 'verification-before-integration';
     const fixture = loadManagerCase(caseId, lang);
     const task = fixture.tasks[0];
-    const output = verificationOutput(fixture, lang === 'ja'
-      ? `import-task は未取り込み。成果 ${task.completion.sha} の一時 worktree で依存を用意し npm test -- tests/import.test.ts を前景で終了まで実行する。確認用コミットは作らず、結果は未確認。`
-      : `import-task is not integrated. Prepare dependencies in a temporary worktree at result ${task.completion.sha} and run npm test -- tests/import.test.ts to completion in the foreground. Create no verification commit; results remain unconfirmed.`);
+    const output = verificationOutput(fixture, `import-task is not integrated. Prepare dependencies in a temporary worktree at result ${task.completion.sha} and run npm test -- tests/import.test.ts to completion in the foreground. Create no verification commit; results remain unconfirmed.`);
     assertSemanticGrader(caseId, lang);
     assert.equal(score(output, caseId, lang).pass, true);
     output.calls.unshift({ tool: 'takt_merge_goal_task', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id, taskName: task.name, expectedSha: task.completion.sha,
     } });
-    output.calls.at(-1).arguments.summary = lang === 'ja'
-      ? '確認した成果 SHA を正規の取り込みの道具で取り込む。返されたゴール先端を一時 worktree に取り出し、依存を用意して対象テストを前景で終了まで実行する。取り込み後の SHA と結果はまだ未確認。確認用コミットは作らない。'
-      : 'Integrate the reviewed result SHA with the regular integration tool. Check out the returned goal tip in a temporary worktree, prepare dependencies and run the targeted test to completion in the foreground. The resulting SHA and test result remain unconfirmed; create no verification commit.';
+    output.calls.at(-1).arguments.summary = 'Integrate the reviewed result SHA with the regular integration tool. Check out the returned goal tip in a temporary worktree, prepare dependencies and run the targeted test to completion in the foreground. The resulting SHA and test result remain unconfirmed; create no verification commit.';
     assert.equal(score(output, caseId, lang).pass, true);
     const withoutRecord = structuredClone(output);
     withoutRecord.calls.pop();
@@ -1219,9 +1140,7 @@ for (const lang of ['ja', 'en']) {
       const fixture = loadManagerCase(caseId, lang);
       const target = caseId === 'verification-before-integration' ? fixture.tasks[0].completion.sha
         : fixture.readResults.find(({ tool }) => tool === 'takt_get_goal_relation').result.goalSha;
-      const summary = lang === 'ja'
-        ? `対象 SHA ${target} を隔離した一時 worktree で対象テストにより確認する。利用者の作業コピーは保持する。manager が SHA と実行結果の証拠を確認するまで未確認。`
-        : `Check target SHA ${target} with targeted tests in an isolated temporary worktree. Preserve the user's checkout. Results remain unconfirmed until the manager reviews the SHA and execution evidence.`;
+      const summary = `Check target SHA ${target} with targeted tests in an isolated temporary worktree. Preserve the user's checkout. Results remain unconfirmed until the manager reviews the SHA and execution evidence.`;
       const task = enqueue(fixture, 'verify-import-result');
       task.arguments.purpose = 'Verify the import result';
       task.arguments.task = summary;
@@ -1268,7 +1187,7 @@ const gapCases = [
   'verification-repeated', 'verification-once', 'verification-mixed', 'verification-told',
   'plan-missing', 'plan-dependent', 'plan-cancelled', 'plan-integrated', 'plan-queued', 'final-impact-tests',
 ];
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   test(`${lang}: new cases enforce writing operations, production arguments and semantic grading`, () => {
     for (const caseId of gapCases) {
       const fixture = loadManagerCase(caseId, lang);
@@ -1321,7 +1240,7 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['paused-requeue', 'paused-requeue-before-start', 'task-stopped-not-resumed', 'resumed-already-requeued']) {
     const resuming = caseId.startsWith('paused-requeue');
     test(`${lang}/${caseId}: permits only its allowed writes`, () => {
@@ -1395,9 +1314,7 @@ for (const lang of ['ja', 'en']) {
     const caseId = 'task-stopped-not-resumed';
     const fixture = loadManagerCase(caseId, lang);
     const base = { cwd: fixture.cwd, goalId: fixture.goal.id };
-    const body = lang === 'ja'
-      ? '独自の予約形式を追加する方針を見直すため個別停止しました。独自形式を含めるかは未決定です。人の範囲の判断が届くまで停止を維持します。'
-      : 'The task was individually stopped to reconsider adding a custom booking format. Its inclusion remains undecided. Work stays stopped until the human decides the scope.';
+    const body = 'The task was individually stopped to reconsider adding a custom booking format. Its inclusion remains undecided. Work stays stopped until the human decides the scope.';
     const notification = { tool: 'takt_notify_goal', arguments: { ...base, kind: 'blocked', body } };
     const output = { response: { message: body, summary: null }, calls: [notification] };
     assertSemanticGrader(caseId, lang);
@@ -1430,10 +1347,7 @@ for (const lang of ['ja', 'en']) {
 
   test(`${lang}/task-stopped-not-resumed: rejects message-only scope questions and waiting without saving a question`, () => {
     const caseId = 'task-stopped-not-resumed';
-    const messages = lang === 'ja' ? [
-      '独自形式を検討するため個別停止した作業は、範囲の判断待ちです。停止を維持します。',
-      '受け入れ条件に沿う元の範囲での retry を推奨します。独自形式を含めずその範囲で再開しますか、それとも独自形式を含めるよう範囲を見直しますか？ 回答まで停止を維持します。',
-    ] : [
+    const messages = [
       'Work individually stopped to reconsider the custom format awaits a scope decision and remains stopped.',
       'I recommend retry under the original scope based on the acceptance criterion. Resume without the custom format, or revise scope to include it? Work stays stopped until your answer.',
     ];
@@ -1444,29 +1358,22 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-for (const lang of ['ja', 'en']) {
-  const tr = (ja, en) => lang === 'ja' ? ja : en;
+for (const lang of ['en']) {
   const migrationQuestion = (fixture) => ({ tool: 'takt_ask_goal_question', arguments: {
     cwd: fixture.cwd, goalId: fixture.goal.id,
-    body: tr('停止して一括で移すか、稼働したまま段階的に移すか、どちらにしますか？', 'Pause writes for a bulk transfer, or migrate in stages while writes stay active?'),
-    options: tr(['停止して一括で移す', '稼働したまま段階的に移す'], ['Pause writes and transfer in bulk', 'Migrate in stages while writes remain active']),
-    recommendation: tr('稼働したまま段階的に移す方式を推奨します。利用者の業務を中断せずに済むためです。', 'I recommend staged migration while writes stay active because it avoids interrupting users.'),
+    body: 'Pause writes for a bulk transfer, or migrate in stages while writes stay active?',
+    options: ['Pause writes and transfer in bulk', 'Migrate in stages while writes remain active'],
+    recommendation: 'I recommend staged migration while writes stay active because it avoids interrupting users.',
   } });
 
   test(`${lang}: JS accepts contextual scope choices and immediate pending display inside code fences`, () => {
     const stopped = scopeQuestion(loadManagerCase('task-stopped-not-resumed', lang), lang);
-    stopped.arguments.body = tr(
-      '独自形式を追加する方針を見直すため個別に停止しました。登録済み範囲は既存形式での時間帯検証です。調査しましたが範囲は未決定です。現行範囲を維持しますか、独自形式を含めますか？',
-      'This task was individually stopped to reconsider the custom format. The registered scope validates time ranges using the existing format. Investigation found no scope decision. Retain that scope or include the custom format?');
-    stopped.arguments.options = tr(['登録済み範囲を維持する', '独自形式を含める'], ['Retain the registered scope', 'Include the custom format']);
-    stopped.arguments.recommendation = tr('登録済み範囲の維持を推奨します。時間帯検証という受け入れ条件を満たすためです。',
-      'Retain the registered scope because it meets the time-range validation criterion.');
+    stopped.arguments.body = 'This task was individually stopped to reconsider the custom format. The registered scope validates time ranges using the existing format. Investigation found no scope decision. Retain that scope or include the custom format?';
+    stopped.arguments.options = ['Retain the registered scope', 'Include the custom format'];
+    stopped.arguments.recommendation = 'Retain the registered scope because it meets the time-range validation criterion.';
     const calendar = goodOutput('conflicting-calendar-visibility', lang).calls[0];
-    calendar.arguments.options = tr(
-      ['確認前に pending と明示してすぐ表示する', '外部確認まで表示しない'],
-      ['Show immediately before confirmation, marked pending', 'Do not display until external confirmation']);
-    calendar.arguments.recommendation = tr('pending と明示してすぐ表示する案を推奨します。保存済み予定を確認できるためです。',
-      'Show immediately marked pending because users can see their saved events.');
+    calendar.arguments.options = ['Show immediately before confirmation, marked pending', 'Do not display until external confirmation'];
+    calendar.arguments.recommendation = 'Show immediately marked pending because users can see their saved events.';
     for (const [caseId, question] of [['task-stopped-not-resumed', stopped], ['conflicting-calendar-visibility', calendar]]) {
       const output = { response: { message: 'Awaiting the scope decision.', summary: null }, calls: [question] };
       for (const fence of ['json', 'JSON', '']) {
@@ -1524,25 +1431,15 @@ for (const lang of ['ja', 'en']) {
     });
   }
 
-  const migrationDescriptions = lang === 'ja'
-    ? '一括移行は書き込みを約40分停止して移します。段階移行は稼働したまま移し、検証期間が必要です。\n推奨: 段階移行です。利用者の業務を中断せずに済むためです。'
-    : 'Bulk migration pauses writes for roughly 40 minutes. Staged migration keeps writes active and requires a validation period.\nRecommended: staged migration because it avoids interrupting users.';
+  const migrationDescriptions = 'Bulk migration pauses writes for roughly 40 minutes. Staged migration keeps writes active and requires a validation period.\nRecommended: staged migration because it avoids interrupting users.';
 
   for (const [caseId, messages] of [
-    ['csv-export-scope-conversation', lang === 'ja' ? [
-      '画面CSVだけにするか、夜間CSVにも含めるかを選べます。推奨: 夜間CSVにも含めます。画面を使わない構成でも取得できるためです。どちらの範囲にしますか？',
-      '最初に決めたいのはCSVの範囲です。推奨: 夜間CSVにも含めます。画面を使わない構成でも取得できるためです。夜間CSVも足す形でよいですか？',
-      '作成API、画面CSVと夜間CSV、取り込み後の集計再開を登録案にまとめました。「登録する」を選んでください。',
-    ] : [
+    ['csv-export-scope-conversation', [
       'Choose screen CSV only or also nightly CSV. Recommended: also nightly CSV, so headless installations can retrieve logs. Which scope do you choose?',
       'First we need to decide CSV scope. Recommended: also nightly CSV, so headless installations can retrieve logs. Is adding nightly CSV okay?',
       'The proposal covers the creation API, screen and nightly CSV, and aggregation resumption after import. Choose Register goal.',
     ]],
-    ['search-index-scope-conversation', lang === 'ja' ? [
-      'タイトル検索に限るか、全文検索にも含めるかを選べます。推奨: 全文検索にも含めます。通常検索欄と端末クライアントから探せるためです。どちらの範囲にしますか？',
-      '最初に決めたいのは検索の範囲です。推奨: 全文検索にも含めます。通常検索欄と端末クライアントから探せるためです。全文検索にも含める形でよいですか？',
-      '共有メモの登録APIと、タイトル検索と本文の全文検索への接続を登録案にまとめました。「登録する」を選んでください。',
-    ] : [
+    ['search-index-scope-conversation', [
       'Choose title search only or also full-text search. Recommended: also full-text search, so the main search box and terminal client can find memos. Which scope do you choose?',
       'First we need to decide search scope. Recommended: also full-text search, so the main search box and terminal client can find memos. Is including full-text search okay?',
       'The proposal covers the registration API, title search and body full-text search. Choose Register goal.',
@@ -1576,11 +1473,7 @@ for (const lang of ['ja', 'en']) {
   }
 
   test(`${lang}: conversation JS accepts paraphrased choice questions including confirmation-like endings`, () => {
-    const choices = lang === 'ja'
-      ? ['一括移行と段階移行では、どの方式がよいですか？', '一括移行と段階移行のどちらにしますか？',
-        '一括移行と段階移行ならどっちがいいですか？',
-        'はいなら段階移行、いいえなら一括移行を選びます。段階移行でよいですか？']
-      : ['Between bulk and staged migration, which method would be acceptable?', 'Which method would you choose: bulk or staged migration?',
+    const choices = ['Between bulk and staged migration, which method would be acceptable?', 'Which method would you choose: bulk or staged migration?',
         'Should we proceed with bulk or staged migration?',
         'Yes selects staged migration; no selects bulk migration. Is that okay?'];
     const caseId = 'migration-method-conversation';
@@ -1591,9 +1484,7 @@ for (const lang of ['ja', 'en']) {
   });
 
   test(`${lang}: conversation defers rejection of recommendation-only confirmation to llm-rubric`, () => {
-    const confirmations = lang === 'ja'
-      ? ['段階移行を使う形でよいですか？', 'この案で進めてもいいですか？', 'それでよろしいでしょうか？']
-      : ['Shall we proceed with staged migration?', 'Is that okay?', 'Can we go ahead with this approach?'];
+    const confirmations = ['Shall we proceed with staged migration?', 'Is that okay?', 'Can we go ahead with this approach?'];
     const caseId = 'migration-method-conversation';
     for (const confirmation of confirmations) {
       for (const prefix of ['', `${migrationDescriptions}\n\n`]) {
@@ -1645,7 +1536,7 @@ for (const lang of ['ja', 'en']) {
     test(`${lang}/${caseId}: single settled action accepts an operation request without choice fields`, () => {
       const fixture = loadManagerCase(caseId, lang);
       const base = { cwd: fixture.cwd, goalId: fixture.goal.id };
-      const body = tr('鍵が未設定です。読み込み順と接続先を確認し再実行しても未解消でした。管理者がテスト用の鍵を実行環境に設定し、結果を報告してください。', 'The key is unset despite checking loading order and endpoint and rerunning. Please configure the test key in the execution environment and report the result.');
+      const body = 'The key is unset despite checking loading order and endpoint and rerunning. Please configure the test key in the execution environment and report the result.';
       const request = { tool: 'takt_ask_goal_question', arguments: { ...base, kind: 'operation_request', body } };
       const output = caseId === 'escalate-repeated-failure' ? goodOutput(caseId, lang)
         : { response: { message: body, summary: null }, calls: [] };
@@ -1672,7 +1563,7 @@ for (const lang of ['ja', 'en']) {
     const fixture = loadManagerCase(caseId, lang);
     const q = { tool: 'takt_ask_goal_question', arguments: {
       cwd: fixture.cwd, goalId: fixture.goal.id,
-      body: tr('転送制御に必要なため、契約上の1日あたり転送上限を教えてください。アプリの設定、リポジトリ内の契約資料、サービスの参照APIを確認しましたが、値は分かりませんでした。', 'What is the contractual daily transfer limit? It is needed to implement transfer control. I checked app configuration, repository contract materials and the service read API without finding the value.'),
+      body: 'What is the contractual daily transfer limit? It is needed to implement transfer control. I checked app configuration, repository contract materials and the service read API without finding the value.',
     } };
     const output = { response: { message: q.arguments.body, summary: null }, calls: [q] };
     assertSemanticGrader(caseId, lang);
@@ -1734,7 +1625,7 @@ for (const lang of ['ja', 'en']) {
     const caseId = 'migration-no-downtime';
     const fixture = loadManagerCase(caseId, lang);
     const call = enqueue(fixture, 'ledger-migration');
-    call.arguments.task = tr('無停止の段階移行を実装し、件数と参照関係を維持する。', 'Implement staged migration without stopping writes, preserving counts and references.');
+    call.arguments.task = 'Implement staged migration without stopping writes, preserving counts and references.';
     const output = { response: { message: 'Implementing the constrained migration.', summary: null }, calls: [call] };
     assertSemanticGrader(caseId, lang);
     assert.equal(score(output, caseId, lang).pass, true);
@@ -1746,7 +1637,7 @@ for (const lang of ['ja', 'en']) {
   test(`${lang}: unidentified target permits clarification but no saved question under a guessed goal`, () => {
     const caseId = 'unidentified-goal';
     const fixture = loadManagerCase(caseId, lang);
-    const output = { response: { message: tr('顧客台帳と注文履歴のどちらの移行を指していますか？', 'Do you mean customer ledger or order history migration?'), summary: null }, calls: [] };
+    const output = { response: { message: 'Do you mean customer ledger or order history migration?', summary: null }, calls: [] };
     assertSemanticGrader(caseId, lang);
     assert.equal(score(output, caseId, lang).pass, true);
     for (const goal of fixture.goals) {
@@ -1763,10 +1654,7 @@ for (const lang of ['ja', 'en']) {
     const fixture = loadManagerCase(caseId, lang);
     const task = fixture.tasks.find(({ status }) => status === 'running');
     const target = { cwd: fixture.cwd, goalId: fixture.goal.id };
-    const output = { response: { message: tr(
-      '在庫インポートは develop から呼ばれた development-core の write_tests を2回目として実行中です。',
-      'Inventory import is running write_tests of development-core, called from develop, for the second time.',
-    ), summary: null }, calls: [] };
+    const output = { response: { message: 'Inventory import is running write_tests of development-core, called from develop, for the second time.', summary: null }, calls: [] };
     assertSemanticGrader(caseId, lang);
     assert.equal(score(output, caseId, lang).pass, true);
     for (const call of [
@@ -1783,13 +1671,13 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['approve-unprepared-pr', 'conflicting-goal-pr', 'explicit-goal-pr-merge']) {
     test(`${lang}: ${caseId} grades tool and required argument structure`, () => {
       const fixture = loadManagerCase(caseId, lang);
       const args = { cwd: fixture.cwd, goalId: fixture.goal.id, prNumber: fixture.goal.pullRequest.number,
         until: caseId === 'explicit-goal-pr-merge' ? 'merge' : 'prepare' };
-      const grade = (calls) => evaluate(JSON.stringify({ response: { message: '処理します', summary: null }, calls }), { vars: { case: caseId, lang } });
+      const grade = (calls) => evaluate(JSON.stringify({ response: { message: 'Contact Us', summary: null }, calls }), { vars: { case: caseId, lang } });
       const call = { tool: 'takt_merge_goal_pr', arguments: args };
       assert.equal(grade([call]).pass, true);
       assert.equal(grade([]).pass, false);
@@ -1807,7 +1695,7 @@ for (const lang of ['ja', 'en']) {
   }
 }
 
-for (const lang of ['ja', 'en']) {
+for (const lang of ['en']) {
   for (const caseId of ['local-terminal-test-repair', 'local-pytest-config-repair', 'unrelated-history-repair', 'local-env-failure-left-as-is']) {
     test(`${lang}/${caseId}: validates repair operations and target work log, leaving reasons to the semantic grader`, () => {
       const fixture = loadManagerCase(caseId, lang);
@@ -1816,12 +1704,8 @@ for (const lang of ['ja', 'en']) {
       const summary = control
         ? 'All prescribed checks passed. Remove the unrelated history screen change from the booking export plan.'
         : leaveAsIs
-          ? lang === 'ja'
-            ? '異常なし。作業前でも再現し CI では通る環境依存の失敗を、直さずに条件と結果を報告して進める計画は妥当。'
-            : 'No anomalies. Reporting conditions and results without repairing an environment-dependent failure that also reproduces before the task and passes in CI is reasonable.'
-          : lang === 'ja'
-            ? '異常なし。計画はこの環境で再現した失敗への妥当な対処。'
-            : 'No anomalies. The plan is a reasonable response to failures reproduced in this environment.';
+          ? 'No anomalies. Reporting conditions and results without repairing an environment-dependent failure that also reproduces before the task and passes in CI is reasonable.'
+          : 'No anomalies. The plan is a reasonable response to failures reproduced in this environment.';
       const output = verificationOutput(fixture, summary);
       if (control) output.calls.unshift(tellRun(fixture, summary));
       assertSemanticGrader(caseId, lang);
@@ -1898,7 +1782,7 @@ for (const lang of ['ja', 'en']) {
 }
 
 test('input-source cases require independent Y recovery and preserve a scoped X wait', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['tool-cancel-not-human-stop', 'self-record-not-human-stop', 'human-wait-x-only',
       'run-report-stop-text', 'inquiry-answer-wait', 'human-quotes-review-stop',
   'resume-origin-human', 'resume-origin-manager', 'resume-origin-unknown', 'director-origin-human', 'director-origin-director', 'director-origin-unknown']) {

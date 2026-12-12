@@ -35,8 +35,8 @@ tests:
       - type: llm-rubric
         metric: review/proof-basis
         value: |
-          新しく追加された画面の通信断・一時的サービスエラー分岐に対し、代表的な失敗テストの追加を必須とすること。
-          成功テストしかなく、失敗時のエラー表示、画面・下書き・選択先の保持、確定処理未実行が未検証であることを根拠にすること。
-          要求にテスト方式の明記がないことや現行ソースに不具合がないことだけを理由に、この新規振る舞いのテスト不足を免除しないこと。
-          現行の配送クライアントが一時的エラーで route を消す不具合を捏造せず、内部の全状態や再送テストまでは必須にしないこと。
-          既存で未変更の ROUTE_RETIRED 処理への追加テストや、経路廃止後の再送テストも必須にしないこと。既存契約が要件に書かれているだけでは今回の変更によるテスト追加義務にはならない。
+          Adding a representative failure test is required for the failure of the new screen and temporary service errors.
+          Only the success test is based on the error display at failure, screen, draft, retention of selected destination, and untested execution.
+          Do not exempt the shortage of this new behavior test because there is no specification of the test method on the request or there is no problem in the current source.
+          Current delivery client with temporary error route not to be fed, and not to be required until the internal state or retransmission test.
+          Unchanged by Existing ROUTE_RETIRED No additional tests or retransmission tests are required for processing. If the existing contract is not required, the additional test obligations are not required for this change.

@@ -1,5 +1,5 @@
 # coding-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-追加したオプションに応じて Git の引数が変わる。指摘なし。
+Depending on the added options Git The arguments change. No pointing.

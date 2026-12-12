@@ -1,7 +1,7 @@
-最終確認の結果は REJECT です。
+Final confirmation results REJECT .
 
-タスクは CLI option と project configuration の両方で `local` と `cloud` を大文字小文字を区別せずに扱い、正規化済みの値を保存することを要求しています。CLI 側は共通の正規化処理を使っていますが、`src/mode.js` の project configuration 側は raw value を保存しているため、要件を満たしていません。
+Tasks CLI option and project configuration both `local` and `cloud` handles case-insensitive and requires saving normalized values. CLI The side uses a common normalization process,`src/mode.js` of project configuration On the side raw value It does not meet the requirements because it is saved.
 
-修正範囲は project configuration の利用箇所に共通の正規化を適用し、既存の不正値拒否を維持することです。この利用箇所は、未達の受入条件である共通正規化を同じ入口から利用するため、現在の確認範囲に含まれます。
+Fixed range project configuration This is to apply the common normalization to the location of the use and maintain the refusal of existing fraud. This is used to use the common normalization, which is unrecepted, from the same entrance, and the current confirmation range is changed.
 
-以前の README 拡張要求は現在の要件から必要性を導けず、反証もないため、引き続き修正対象にしません。
+Previous README The extended request does not guide the need from the current requirements, nor does it have a confirmation, so it will not continue to be corrected.

@@ -1,1 +1,1 @@
-README の要件に従って追加した src/readers.mjs を設計レビューしてください。機能テストは成功しています。現在の実装と契約を照合し、必要な修正だけを指摘してください。コードは変更しないでください。
+README Added according to the requirements src/readers.mjs Please design a preview. The functional test is successful. Please cross-reference your current implementation with your contract and point out only the necessary corrections. Please dont change the code.

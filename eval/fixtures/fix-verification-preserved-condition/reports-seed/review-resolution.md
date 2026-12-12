@@ -1,5 +1,5 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-`normalizeMode` が表記違いを受理しない問題を修正する。入力省略時に `local` を返す既存条件は維持する。
+`normalizeMode` but not accepting the difference `local` to maintain existing conditions.

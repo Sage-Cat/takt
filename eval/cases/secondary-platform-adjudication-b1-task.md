@@ -1,6 +1,6 @@
-# ワークスペース接続の秘密情報
-- 既存の `openWorkspace` とは別に、秘密情報を使う接続入口を追加する。
-- 新しい入口では接続前にワークスペースの秘密情報をファイルへ保存する。
-- 秘密情報は所有者だけが読めるように保護する。
-- 既存のローカルセッション接続を使い、接続状態を表示する。
-- 使用方法を CLI 文書に記載する。
+# Secrets of Workspace Connection
+- Existing `openWorkspace` Separately, add a connection entrance to use the secret information.
+- At the new entrance, save the workspace secret information to the file before connecting.
+- Confidential information protects only the owner to read.
+- Use existing local session connections to display the connection status.
+- How to use CLI Ill put it on paper.

@@ -161,7 +161,7 @@ test('keeps the limited approval as a short user OK after the assistant question
   assert.equal(sample.history.at(-2).role, 'user');
   assert.equal(sample.history.at(-2).content, 'OK');
   assert.match(sample.history[0].content, /--profile/);
-  assert.match(sample.history[1].content, /実 API は使わず/);
+  assert.match(sample.history[1].content, /Fruits API Not used/);
   assert.deepEqual(sample.rubric.checks, [
     'preserve_goal',
     'preserve_profile_request',
@@ -199,15 +199,15 @@ test('keeps semantic rubric and generation prompt on separate sides of the harne
 test('wires the authority and limited-approval rules into both summary prompt languages', () => {
   const { cases, casesHash } = readCases(casesPath);
   const samples = buildSamples(cases, casesHash);
-  const japanese = samples.find(sample => sample.id === 'summary-unconfirmed-method');
+  const englishInput = samples.find(sample => sample.id === 'summary-unconfirmed-method');
   const english = samples.find(sample => sample.id === 'summary-explicit-method-adoption');
 
-  assert.ok(japanese);
+  assert.ok(englishInput);
   assert.ok(english);
-  assert.match(japanese.prompt, /会話の出所と了承の範囲/);
-  assert.match(japanese.prompt, /直前のアシスタントの質問/);
-  assert.match(japanese.prompt, /アシスタントの提案や推測/);
-  assert.match(japanese.prompt, /ワークスペースを実際に調査/);
+  assert.match(englishInput.prompt, /The origin of the conversation and the scope of acceptance/);
+  assert.match(englishInput.prompt, /Last Minute Assistant Questions/);
+  assert.match(englishInput.prompt, /The assistants suggestions and speculations/);
+  assert.match(englishInput.prompt, /Im actually looking into workspace/);
   assert.match(english.prompt, /Conversation authority and approval scope/);
   assert.match(english.prompt, /immediately preceding assistant question/);
   assert.match(english.prompt, /assistant proposal or guess/);

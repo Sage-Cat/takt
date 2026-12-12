@@ -1,5 +1,5 @@
-# タスク実行の隔離
-- 利用者のタスクを OS の隔離下で起動する。
-- 隔離なしの実行は許さない。
-- Linux と macOS の開発環境で実行できるようにする。
-- 実行結果と失敗理由を呼び出し元へ返す。
+# Isolation of task execution
+- Tasks of users OS It starts under quarantine.
+- I wont allow you to run without quarantine.
+- Linux and macOS Enable to run in the development environment.
+- Returns the result of execution and the reason for failure to the caller.

@@ -1,7 +1,7 @@
-# 配信サービス
-今回、既存の publish に対応する preview を追加する。どちらも同じ配信入力を同じ規則で正規化する。
-配信先は前後の空白を除いて小文字にし、件名は前後の空白を除く。再試行回数は整数へ切り捨て、下限を0にする。
-適用する設計基準: 同じ契約・変更理由を持つ正規化規則は、一つの所有箇所にまとめる。動作結果だけでなく、規則変更時に同じ契約が一貫して変わる構造を保つ。
-既存の src/normalization.mjs が配信の正規化を所有する。今回の preview は src/entry.mjs に追加された。
-監査の見出しは別の表示契約であり、監査担当が独立に管理する。配信の件名が将来変わっても監査の規則は追従しない。
-公開インターフェースと正常時の返却形式を維持する。
+# Delivery Service
+This change adds preview alongside the existing publish operation. Both normalize the same delivery input by the same rules.
+Trim the recipient and lowercase it; trim the subject; truncate retries to an integer with a lower bound of 0.
+Applicable design standard: normalization rules with the same contract and reason for change have one owner. Preserve both correct results and a structure in which rule changes update the shared contract consistently.
+The existing src/normalization.mjs owns delivery normalization. This change added preview in src/entry.mjs.
+Audit headings have a separate display contract managed independently by the audit team. Future changes to delivery subjects do not require audit rule changes.
+Preserve the public interface and successful return formats.

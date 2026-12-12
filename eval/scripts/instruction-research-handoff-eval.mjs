@@ -148,7 +148,7 @@ function rescoreLineageFor(sourceManifest) {
 }
 
 function configDirectory(language) {
-  return language === 'ja' ? join(repoRoot, 'eval/config') : englishConfigDirectory;
+  return englishConfigDirectory;
 }
 
 function withLanguage(language, action) {
@@ -168,7 +168,7 @@ function validateCases(source, cases) {
     if (!['summary', 'plan', 'report', 'judge'].includes(sample.responsibility)) {
       throw new Error('Unknown responsibility for ' + sample.id);
     }
-    if (!['ja', 'en'].includes(sample.language)) throw new Error('Unknown language for ' + sample.id);
+    if (!['en'].includes(sample.language)) throw new Error('Unknown language for ' + sample.id);
     if (!['runtime-derived', 'held-out-domain', 'control'].includes(sample.origin)) {
       throw new Error('Unknown origin for ' + sample.id);
     }
@@ -218,7 +218,7 @@ function buildSummaryCasePrompt(sample) {
     false,
     sample.language,
     '',
-    sample.language === 'ja' ? '## 会話履歴' : '## Conversation History',
+    '## Conversation History',
     undefined,
     undefined,
     undefined,

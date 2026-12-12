@@ -1,22 +1,22 @@
-# 請求明細の管理
+# Manage billing statements
 
-一覧への金額追加前から、店主は自分の店の管理画面で明細を登録しています。
-`node src/server.mjs` で起動し、`http://127.0.0.1:8080/` を開きます。
-登録欄に顧客、日付、金額を入力します。金額欄は円単位の0以上の整数を受け付けます。上限は9,007,199,254,740,991円です。
-登録処理でも整数を検証し、`invoices.json` に保存します。
-同じ顧客、日付、金額の明細は重複登録できません。保存形式は `schema/invoices.json` にあります。
-明細は管理画面での登録と、取引先から受け取る CSV ファイルの取り込みで登録します。
+Before adding the amount to the list, the shop owner has registered the details on the management screen of his/her store.
+`node src/server.mjs` Start with,`http://127.0.0.1:8080/` Open.
+Enter the customer, date, and amount in the registration field 0 Accepts more integers. The upper limit is 9,007,199,254,740,991 It is a circle.
+Were going to go through all the numbers in the list,`invoices.json` Save.
+The same customer, date, and amount cannot be duplicated `schema/invoices.json` Contact Us.
+The statement is received from the business partner when it is written on the management screen CSV Register by importing the file.
 
-変更前から合計画面 `/summary` は `formatYen` で金額を表示しています。
-この helper は小数点以下を四捨五入して円単位の表示にします。
+Total screen from before change `/summary`  `formatYen` Shows the amount.
+This helper is rounded down to a decimal point to display the circle unit.
 
-一覧の各行は顧客、日付、金額の順に表示します。金額には合計画面と同じ `formatYen` を使います。
-登録順、保存済みの ID と金額、合計画面の計算は変更しません。
+Each line in the list is displayed in the order of the customer, date, and amount. The amount is the same as the total screen `formatYen` Im going to use it.
+Sign up and save ID and the total screen count will not be changed.
 
-## CSV 取り込み
+## CSV Contact Us
 
-この操作は一覧への金額追加前から提供しています。
-`node src/import-csv.mjs vendor.csv` で取引先から受け取った明細を登録します。
-先頭行は `customer,date,amount`、続く各行は顧客、日付、金額です。
-金額は0以上で、小数点以下2桁までとします。顧客と日付に改行やカンマを含めません。引用符で囲む形式は扱いません。
-既存のサンプルは `examples/vendor.csv` です。取り込み後の金額と登録順を保存し、重複明細の扱いは管理画面と同じです。
+This operation is provided before adding the amount to the list.
+`node src/import-csv.mjs vendor.csv` Register the statement received from the business partner.
+First line `customer,date,amount`, The following lines are customer, date, and amount.
+Prices 0 Minimum number of points 2 digits. No new lines or commas are included on the customer and date. No quotes are allowed.
+Existing Samples `examples/vendor.csv` It is the same as the management screen. It saves the amount and registration order after importing, and handles duplicate statements.

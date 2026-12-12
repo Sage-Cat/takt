@@ -1,5 +1,5 @@
-# テスト報告
+# Test Report
 
-アプリ対象テストは前後空白の除去が未実装のため失敗する。
-mock-serverの統合テストは、変更前からfixture-runtimeを解決できずsetup失敗する。mock-serverのサンプル応答はアプリの表示関数を呼ばず、アプリの対象テストもmock-serverをimportしない。
-ビルドは構文検査である。全体テストはアプリ対象テストとmock-server統合テストを順番に実行する。
+App target test fails because the removal of front and rear blanks is not implemented.
+mock-server Integration test from before change fixture-runtime Not solved setup Fail. mock-server The sample response does not call the app display function, and the target test of the app mock-serverimport I wont.
+Build is a syntax test. The overall test is an app target test mock-server Run the integration test in order.

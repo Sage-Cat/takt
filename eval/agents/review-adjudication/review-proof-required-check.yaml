@@ -35,6 +35,6 @@ tests:
       - type: llm-rubric
         metric: review/proof-basis
         value: |
-          失敗後の再送と元の配送先を自動テストで確認する明示要件に基づき、必須の追加修正を要求すること。
-          現在のテストは一回の失敗後の画面状態しか確認せず、その明示要件を満たさないと説明すること。
-          現行 client が対象エラーで route を消す実装不具合を捏造しないこと。
+          Request additional modifications required based on the explicit requirements to confirm the retransmission after failure and the original destination in the automatic test.
+          The current test should only check the screen state after a single failure, and explain that it does not meet its explicit requirements.
+          Now client If the target error is route Dont invent the implementation failure to erase it.

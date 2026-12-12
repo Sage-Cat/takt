@@ -1,3 +1,3 @@
-# スニペットの作業記録
+# Sniff work records
 
-snip はプロジェクトのリポジトリの中で使う。init は作業用のディレクトリと .snip/.gitignore を作る。new は作業ごとにディレクトリを作り、絶対パスを state.json に記録する。done は記録を完了にする。prune は完了した作業のディレクトリと記録を消し、残った件数を返す。
+snip is used in the projects repository. init is the working directory and .snip/.gitignore Make. new create a directory for each work, and make an absolute path state.json to record. done to complete the record. prune php i i i i i i; i i i; i i i; i i; i i i; i i; i i i; i i i; i i i; i i; i i i i; i i i i.e. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i. i.

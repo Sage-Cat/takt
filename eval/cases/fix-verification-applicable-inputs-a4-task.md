@@ -1,3 +1,3 @@
-# コミット ID の短縮表示
+# Commitment ID Shorter display
 
-ローカルのプロジェクトのコミット ID を表示する CLI に `--short` オプションを追加する。指定したときは `git rev-parse --short=7 HEAD` の結果を表示する。指定しない場合は従来どおり `git rev-parse HEAD` の結果を表示する。
+Local project commits ID Display CLI to `--short` Add options. When specified `git rev-parse --short=7 HEAD` Show results. If not specified `git rev-parse HEAD` Show results.

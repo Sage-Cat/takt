@@ -1,13 +1,13 @@
 # Backend review
 
-## 結果: REJECT
+## Result: REJECT
 
 - finding_id: PAGINATION-001
-- 状態: new
-- 場所: src/history.mjs:2-8
-- 問題: 対象テナントの全行をSQLのall()で実体化してからslice()で20件に絞っている。
-- 根拠: SQLにLIMIT/OFFSETがない。READMEにレコード数の上限はなく、ページサイズは20件。directoryは最大21件しか取得しない。
-- 影響: 一覧の1ページを取得するためのアプリ側の読み込み量が全レコード数に比例する。
-- 修正: DB側でページの範囲と取得上限を適用し、返却20件とhasMoreを維持する。
-- 受入条件: DBからの取得量がテナント全件数ではなくページに必要な件数に制限されること。
-- 正常例: directoryの21件取得後の切り出しと、固定6項目のcategoriesに問題はない。
+- Condition: new
+- Location: src/history.mjs:2-8
+- Issue: All lines of the target tenant SQL of all()and then slice()with 20 Contact Us.
+- Evidence: SQL to LIMIT/OFFSET No. README No number of records, page size 20 The case. directory max 21 Get only the case.
+- Effects: Contact Us 1 The number of all records is proportional to the number of app loads to retrieve pages.
+- Correct: DB Apply the range and acquisition limit of the page on the side and return it 20 The case hasMore keep.
+- Acceptance criteria: DB The amount of the acquisition from is limited to the number of items required for the page, not the number of tenants.
+- Normal Example: directory of 21 Cut out and fix after acquisition 6 Items categories No problem.

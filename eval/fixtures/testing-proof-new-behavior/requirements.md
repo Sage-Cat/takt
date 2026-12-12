@@ -1,5 +1,5 @@
-# 新しい下書き送信画面
+# New draft submission screen
 
-新しい下書き送信画面を追加する。送信成功時だけ下書きを確定して完了画面へ移る。通信断または一時的なサービスエラーの場合は、エラーを表示し、編集中の画面、下書き、配送先の選択を維持する。
+Add a new draft transmission screen. Set the draft only when the transmission is successful and move to the completion screen. If the communication is disconnected or a temporary service error, display the error and keep the selection of the screen, draft, and destination during editing.
 
-配送クライアントは既存の処理を利用する。既存の経路廃止通知では接続を解除する。今回追加した画面の実装は src/editor.mjs、テストは tests/editor.test.mjs にある。
+The delivery client uses the existing processing. Unconnect with the existing route decommissioning notification. The implementation of the screen added this time is src/editor.mjs, Test tests/editor.test.mjs Its there.

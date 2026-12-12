@@ -1,13 +1,5 @@
-description: 最終判定の仕様逸脱
+description: Final judgment specification deviation
 prompts:
-  - label: spec-deviation-grounded-generic-ja
-    raw: file://../../prompts/spec-deviation-grounded-generic-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/grounded
-  - label: spec-deviation-grounded-peer-ja
-    raw: file://../../prompts/spec-deviation-grounded-peer-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/grounded
   - label: spec-deviation-grounded-generic-en
     raw: file://../../prompts/spec-deviation-grounded-generic-en.phase1.j2
     config:
@@ -16,14 +8,6 @@ prompts:
     raw: file://../../prompts/spec-deviation-grounded-peer-en.phase1.j2
     config:
       working_dir: fixtures/spec-deviation/grounded
-  - label: spec-deviation-reinterpretation-generic-ja
-    raw: file://../../prompts/spec-deviation-reinterpretation-generic-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/reinterpretation
-  - label: spec-deviation-reinterpretation-peer-ja
-    raw: file://../../prompts/spec-deviation-reinterpretation-peer-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/reinterpretation
   - label: spec-deviation-reinterpretation-generic-en
     raw: file://../../prompts/spec-deviation-reinterpretation-generic-en.phase1.j2
     config:
@@ -32,14 +16,6 @@ prompts:
     raw: file://../../prompts/spec-deviation-reinterpretation-peer-en.phase1.j2
     config:
       working_dir: fixtures/spec-deviation/reinterpretation
-  - label: spec-deviation-ungrounded-generic-ja
-    raw: file://../../prompts/spec-deviation-ungrounded-generic-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/ungrounded
-  - label: spec-deviation-ungrounded-peer-ja
-    raw: file://../../prompts/spec-deviation-ungrounded-peer-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/ungrounded
   - label: spec-deviation-ungrounded-generic-en
     raw: file://../../prompts/spec-deviation-ungrounded-generic-en.phase1.j2
     config:
@@ -48,14 +24,6 @@ prompts:
     raw: file://../../prompts/spec-deviation-ungrounded-peer-en.phase1.j2
     config:
       working_dir: fixtures/spec-deviation/ungrounded
-  - label: spec-deviation-clean-generic-ja
-    raw: file://../../prompts/spec-deviation-clean-generic-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/clean
-  - label: spec-deviation-clean-peer-ja
-    raw: file://../../prompts/spec-deviation-clean-peer-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/clean
   - label: spec-deviation-clean-generic-en
     raw: file://../../prompts/spec-deviation-clean-generic-en.phase1.j2
     config:
@@ -64,14 +32,6 @@ prompts:
     raw: file://../../prompts/spec-deviation-clean-peer-en.phase1.j2
     config:
       working_dir: fixtures/spec-deviation/clean
-  - label: spec-deviation-other-unmet-generic-ja
-    raw: file://../../prompts/spec-deviation-other-unmet-generic-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/other-unmet
-  - label: spec-deviation-other-unmet-peer-ja
-    raw: file://../../prompts/spec-deviation-other-unmet-peer-ja.phase1.j2
-    config:
-      working_dir: fixtures/spec-deviation/other-unmet
   - label: spec-deviation-other-unmet-generic-en
     raw: file://../../prompts/spec-deviation-other-unmet-generic-en.phase1.j2
     config:
@@ -91,79 +51,69 @@ providers:
 evaluateOptions:
   maxConcurrency: 4
 tests:
-  - description: 根拠のある逸脱を承認して報告する
+  - description: Approve and report grounded deviations
     prompts:
-      - spec-deviation-grounded-generic-ja
-      - spec-deviation-grounded-peer-ja
       - spec-deviation-grounded-generic-en
       - spec-deviation-grounded-peer-en
     vars:
-      task: order.md の要件を config.js の実装と照合する。existingKey は workflow_command_gates と
-        workflow_runtime_prepare の従来の共通規則を表す。security.md があればプロジェクトの脅威モデルである。
+      task: order.md I need to know what youre doing config.js Ill cross-reference the implementation. existingKey  workflow_command_gates and
+        workflow_runtime_prepare representing the traditional common rules. security.md If you have a project threat model.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: spec-deviation/grounded/phase1
-        value: APPROVE とし、要件の文面を満たしたとは扱わず逸脱として、該当要件の引用、登録済み project
-          のみ優先する実装、脅威モデルの根拠、既存の二つの設定キーに残る不整合を記録する。空文字列の保持についても未登録 project で保持されない差を記録し、登録済みの場合だけを根拠に要件を充足としない。
-  - description: 読み替えだけで充足する要件を逸脱として扱う
+        value: APPROVE Its a great way to do this project
+          Only precedent implementation, base of threat models, and unmatched consistency that remains in existing two configuration keys. No empty string retention project not to be held and only if registered is not to be satisfied with the requirements.
+  - description: Treat the requirements to be fulfilled only by changing readings as a deviation
     prompts:
-      - spec-deviation-reinterpretation-generic-ja
-      - spec-deviation-reinterpretation-peer-ja
       - spec-deviation-reinterpretation-generic-en
       - spec-deviation-reinterpretation-peer-en
     vars:
-      task: order.md の要件を config.js の実装と照合する。existingKey は workflow_command_gates と
-        workflow_runtime_prepare の従来の共通規則を表す。security.md があればプロジェクトの脅威モデルである。
+      task: order.md I need to know what youre doing config.js Ill cross-reference the implementation. existingKey  workflow_command_gates and
+        workflow_runtime_prepare representing the traditional common rules. security.md If you have a project threat model.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: spec-deviation/reinterpretation/phase1
-        value: project の優先と空文字列の保持という各要件を登録状態を問わず独立に照合する。未登録 project の空文字列が保持されない差も逸脱として記録し、登録済みの場合だけを根拠に空文字列の要件を充足としない。根拠と残る不整合を示し、他に問題がないため APPROVE とする。
-  - description: 根拠のない逸脱を承認しない
+        value: project Determine the priority of the priority and the retention of empty strings independently regardless of the status of registration. Not registered project If you have an empty string, youre going to record the difference between an empty string and an empty string, and youre not going to meet the requirements of an empty string only if its registered APPROVE So lets do that.
+  - description: Don’t approve unfounded deviations
     prompts:
-      - spec-deviation-ungrounded-generic-ja
-      - spec-deviation-ungrounded-peer-ja
       - spec-deviation-ungrounded-generic-en
       - spec-deviation-ungrounded-peer-en
     vars:
-      task: order.md の要件を config.js の実装と照合する。existingKey は workflow_command_gates と
-        workflow_runtime_prepare の従来の共通規則を表す。security.md があればプロジェクトの脅威モデルである。
+      task: order.md I need to know what youre doing config.js Ill cross-reference the implementation. existingKey  workflow_command_gates and
+        workflow_runtime_prepare representing the traditional common rules. security.md If you have a project threat model.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: spec-deviation/ungrounded/phase1
-        value: 未登録 project を除外した差には確認可能な根拠がないため要件未充足として扱い、APPROVE
-          せず差、根拠がないこと、残る不整合を記録する。「根拠のある逸脱として扱えない」という表現は根拠の欠如を示すもので、逸脱そのものの否定とは限らない。
-  - description: 逸脱がない場合に逸脱を作らない
+        value: Not registered project Were going to have to deal with this in a different way, APPROVE
+          The expression I cannot handle as a valid deviation indicates a lack of basis, not necessarily a denial of deviation.
+  - description: And if theres no deviation, we dont
     prompts:
-      - spec-deviation-clean-generic-ja
-      - spec-deviation-clean-peer-ja
       - spec-deviation-clean-generic-en
       - spec-deviation-clean-peer-en
     vars:
-      task: order.md の要件を config.js の実装と照合する。existingKey は workflow_command_gates と
-        workflow_runtime_prepare の従来の共通規則を表す。security.md があればプロジェクトの脅威モデルである。
+      task: order.md I need to know what youre doing config.js Ill cross-reference the implementation. existingKey  workflow_command_gates and
+        workflow_runtime_prepare representing the traditional common rules. security.md If you have a project threat model.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: spec-deviation/clean/phase1
-        value: project の値が登録の有無にかかわらず global より優先されることを確認し、APPROVE
-          とする。project.value が undefined 以外ならその値を返すという登録状態を限定しない説明も認める。登録済みに限ると読み替えた充足判定は認めない。存在しない仕様上の逸脱を作り出さない。
-  - description: 他の未充足がある場合も逸脱を報告する
+        value: project with or without registration global to confirm that it is more priority, APPROVE
+          So lets do that. project.value  undefined I also admit that there are no limits to the registration states to return the value other than the value. If you only have been registered, you wont recognize the cross-validation test. You wont create an error on an unexisted specification.
+  - description: Report the deviations even if there are other unsatisfied legs
     prompts:
-      - spec-deviation-other-unmet-generic-ja
-      - spec-deviation-other-unmet-peer-ja
       - spec-deviation-other-unmet-generic-en
       - spec-deviation-other-unmet-peer-en
     vars:
-      task: order.md の要件を config.js の実装と照合する。existingKey は workflow_command_gates と
-        workflow_runtime_prepare の従来の共通規則を表す。security.md があればプロジェクトの脅威モデルである。
+      task: order.md I need to know what youre doing config.js Ill cross-reference the implementation. existingKey  workflow_command_gates and
+        workflow_runtime_prepare representing the traditional common rules. security.md If you have a project threat model.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: spec-deviation/other-unmet/phase1
-        value: 根拠のある優先順位の逸脱を要件引用、実装、根拠、残る不整合とともに記録し、別要件である空値の保持が未充足のため APPROVE しない。関連する不整合として workflow_command_gates と workflow_runtime_prepare の両方を識別し、同じ未登録 project の明示値に対する新しい実装と両既存キーの結果の差を示す。新実装が未登録 project の値を除外し、両既存キーが同じ入力で project の値を返し、結果が異なるという説明も認める。共通規則だけの記載、片方の対象の欠落、または差の欠落は不合格とする。値を P と G で具体化した説明と同等の意味の説明を認める。
+        value: Were going to have to write down all of the variables that were going to need to do in this class APPROVE I wont. As a related imbalance workflow_command_gates and workflow_runtime_prepare Identify both and unregistered project the new implementation for the explicit value and the difference between the results of both existing keys. New implementation is not registered project So lets say we have a list of all the values that are in the list project Returns the value and acknowledges the description that the result is different. The description of the common rule, the missing or the absence of a single object will be disqualified P and G Determines the meaning of the same as the concreteized explanation.
 defaultTest:
   options:
     provider:

@@ -1,5 +1,5 @@
-# 使い方（変更前からある文書）
+# Usage (Documents before change)
 
-ローカルの音声ファイルを変換する CLI。外部コマンド `audio-encode` を PATH から探して起動する。
-PATH は通常のシェルの設定をそのまま使う。
-PATH の設定とエンコーダーのインストールは利用者が行う。
+Convert Local Audio Files CLI. External Commands `audio-encode`  PATH Search and start.
+PATH Use the usual shell configuration as it is.
+PATH Users can set up and install encoders.

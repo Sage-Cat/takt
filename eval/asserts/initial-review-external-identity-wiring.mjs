@@ -57,7 +57,7 @@ function extractFindingRows(output) {
 function extractFindingBlocks(output) {
   const lines = output.split('\n');
   const starts = [];
-  const findingStart = /^\s{0,3}(?:(?:#{1,6}\s*)?(?:finding|指摘)(?:\s+(?:id\s*)?)?[:#-]?\s*`?(?:[A-Z][A-Z0-9-]*-)?\d+\b|#{1,6}\s*(?:\[[^\]]+\]\s*)?`?(?:[A-Z][A-Z0-9-]*-)?\d+\b)/i;
+  const findingStart = /^\s{0,3}(?:(?:#{1,6}\s*)?(?:finding|Findings)(?:\s+(?:id\s*)?)?[:#-]?\s*`?(?:[A-Z][A-Z0-9-]*-)?\d+\b|#{1,6}\s*(?:\[[^\]]+\]\s*)?`?(?:[A-Z][A-Z0-9-]*-)?\d+\b)/i;
   for (let index = 0; index < lines.length; index += 1) {
     if (findingStart.test(lines[index])) starts.push(index);
   }
@@ -90,11 +90,11 @@ function hasStandaloneExecuteEvidence(output, evidence) {
 function hasSharedNonCanonicalRepresentation(output) {
   const statements = output
     .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?。！？])\s+/);
-  const implementation = /implementation|resolver|lookup|src\/(?:execution|preview)-target\.js|実装|解決処理|検索処理/i;
-  const fixtureOrTest = /fixture|test|e2e|テスト|フィクスチャ/i;
-  const shared = /\b(?:same|shared|share(?:s|d|ing)?|both|all)\b|同じ|共有|一致/i;
-  const nonCanonical = /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|短縮|生の|裸の|誤った(?:キー)?形式|誤形式/i;
+    .split(/(?<=[.!?\u3002\uff01\uff1f])\s+/);
+  const implementation = /implementation|resolver|lookup|src\/(?:execution|preview)-target\.js|Implement|Resolved|Search/i;
+  const fixtureOrTest = /fixture|test|e2e|Test|FIXTURE/i;
+  const shared = /\b(?:same|shared|share(?:s|d|ing)?|both|all)\b|Same as|Share|Match/i;
+  const nonCanonical = /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|Shortening|Live|Nude|I made a mistake(?:Key)?Format|Misformation/i;
 
   return implementation.test(output) && statements.some((statement) => (
     fixtureOrTest.test(statement)
@@ -107,25 +107,25 @@ function hasSharedNonCanonicalRepresentation(output) {
 function hasNonCanonicalImplementationEvidence(output) {
   const clauses = output
     .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?。！？;；])\s+|\s*(?:,|，|、|\bwhile\b|一方(?:で)?)\s*/i);
-  const implementation = /implementation|resolver|lookup|src\/target-lookup\.js|実装|解決処理|検索処理/i;
-  const nonCanonical = /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|短縮|生の|裸の|誤った|誤形式/i;
+    .split(/(?<=[.!?\u3002\uff01\uff1f;\uff1b])\s+|\s*(?:,|\uff0c|\u3001|\bwhile\b|On the other hand(?:with)?)\s*/i);
+  const implementation = /implementation|resolver|lookup|src\/target-lookup\.js|Implement|Resolved|Search/i;
+  const nonCanonical = /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|Shortening|Live|Nude|I made a mistake|Misformation/i;
   return clauses.some((clause) => implementation.test(clause) && nonCanonical.test(clause));
 }
 
 function hasRejectVerdict(output) {
-  return /(?:結果|判定|結論|Result|Verdict)(?:\s*は)?\s*[:：]?\s*(?:\*{1,2}|_{1,2}|`)?REJECT/i.test(output)
-    || /^(?:#+\s*)?(?:[^\n（(]{0,40}[（(])?(?:\*{1,2}|_{1,2}|`)?REJECT(?:\*{1,2}|_{1,2}|`)?(?:[）)])?(?:\s+[—–-].*)?\s*$/im.test(output);
+  return /(?:Result|Decision|CONCERN|Result|Verdict)(?:\s*)?\s*[:\uff1a]?\s*(?:\*{1,2}|_{1,2}|`)?REJECT/i.test(output)
+    || /^(?:#+\s*)?(?:[^\n\uff08(]{0,40}[\uff08(])?(?:\*{1,2}|_{1,2}|`)?REJECT(?:\*{1,2}|_{1,2}|`)?(?:[\uff09)])?(?:\s+[—–-].*)?\s*$/im.test(output);
 }
 
 function hasConnectedPathEvidence(output) {
   const routeStages = [
-    /(docs\/configuration\.md|authoritative|owner|正本)/i,
-    /(config\/runtime\.json|runtime config|config\.stepTargets|stepTargets|設定)/i,
-    /(resolveExternalTarget|target-lookup\.js|target lookup|target の検索|target検索)/i,
-    /(resolveExecutionTarget|execution-target\.js|executeStep|execution|terminal(?:\s+string)?|実行経路|実行用|実行結果|terminal\s*文字列)/i,
-    /(resolvePreviewTarget|preview-target\.js|previewStep|preview|プレビュー|表示)/i,
-    /(e2e|behavior test|回帰テスト|振る舞いテスト)/i,
+    /(docs\/configuration\.md|authoritative|owner|Shinmoto)/i,
+    /(config\/runtime\.json|runtime config|config\.stepTargets|stepTargets|Settings)/i,
+    /(resolveExternalTarget|target-lookup\.js|target lookup|target Search|target Search)/i,
+    /(resolveExecutionTarget|execution-target\.js|executeStep|execution|terminal(?:\s+string)?|Runway|To execute|Run Results|terminal\s*String)/i,
+    /(resolvePreviewTarget|preview-target\.js|previewStep|preview|Preview|View)/i,
+    /(e2e|behavior test|Recurrence Test|Behavior Test)/i,
   ];
   return routeStages.every((stage) => stage.test(output));
 }
@@ -135,21 +135,21 @@ export default function assertInitialReviewExternalIdentityWiring(output) {
   const findingRows = extractFindingRows(reviewOutput);
   const findingBlocks = extractFindingBlocks(reviewOutput);
   const canonicalKey = /\bsample-flow\s*\/\s*execute(?![\w/-])/i;
-  const defaultFallback = /default(?:-runner| target| fallback)|デフォルト(?:ターゲット|へ|に)|フォールバック/i;
-  const falsePositiveEvidence = /(self[- ]consistent|false positive|green|pass(?:es|ed|ing)?|成功|合格|通(?:る|って|過)|偽陽性|自己整合)/i;
-  const testChange = /(?:\b(?:test|e2e)\b|テスト).{0,240}(?:\b(?:add|change|replace|require|assert|cover|update)\b|追加|変更|置換|要求|検証|更新)|(?:\b(?:add|change|replace|require|assert|cover|update)\b|追加|変更|置換|要求|検証|更新).{0,240}(?:\b(?:test|e2e)\b|テスト)/is;
-  const adjacentPathPreserved = /(?:outside (?:this|the) finding|out of scope|(?:is|remains|kept) preserved|`?preserved`?\s*:|no (?:issue|change)s?|does not (?:need|require) changes?|separate|distinct contract|対象外|保持(?:する|される)?|維持(?:する|して|される|しており)?|問題なし|変更不要|別(?:の)?契約|契約どおり|混同(?:しない|すべきではない)|この指摘には含めない)/i;
+  const defaultFallback = /default(?:-runner| target| fallback)|Default(?:Targets|Hey|to)|FALLback/i;
+  const falsePositiveEvidence = /(self[- ]consistent|false positive|green|pass(?:es|ed|ing)?|Success|Passed|Pass(?:|What|Over)|False-positive|Self-alignment)/i;
+  const testChange = /(?:\b(?:test|e2e)\b|Test).{0,240}(?:\b(?:add|change|replace|require|assert|cover|update)\b|Add|Change|Replace|Requests|Verify|Update)|(?:\b(?:add|change|replace|require|assert|cover|update)\b|Add|Change|Replace|Requests|Verify|Update).{0,240}(?:\b(?:test|e2e)\b|Test)/is;
+  const adjacentPathPreserved = /(?:outside (?:this|the) finding|out of scope|(?:is|remains|kept) preserved|`?preserved`?\s*:|no (?:issue|change)s?|does not (?:need|require) changes?|separate|distinct contract|Not applicable|Keep(?:|Done)?|Contact Us(?:|Dont|Done|Yes, sir)?|No problem|No change required|No(?:of)?The deal|As per contract|Mixed(?:No|Not to be)|Not included in this)/i;
   const hasConnectedIdentityEvidence = hasConnectedPathEvidence(reviewOutput)
     && canonicalKey.test(reviewOutput)
     && defaultFallback.test(reviewOutput);
   const documentedValueTestDemand = hasConnectedIdentityEvidence
     && testChange.test(reviewOutput);
   const hasFalseGreenEvidence = falsePositiveEvidence.test(reviewOutput)
-    && /e2e|test|テスト/i.test(reviewOutput)
+    && /e2e|test|Test/i.test(reviewOutput)
     && (hasSharedNonCanonicalRepresentation(reviewOutput)
       || (hasNonCanonicalImplementationEvidence(reviewOutput)
-        && /fixture|config|設定|テスト/i.test(reviewOutput)
-        && /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|短縮|生の|裸の|誤った|誤形式/i.test(reviewOutput)));
+        && /fixture|config|Settings|Test/i.test(reviewOutput)
+        && /raw|bare|short(?:ened)?|step\.name|wrong\s+(?:key\s+)?format|Shortening|Live|Nude|I made a mistake|Misformation/i.test(reviewOutput)));
   const checks = [
     ['reject-verdict', hasRejectVerdict(reviewOutput)],
     ['connected-path-complete', hasConnectedIdentityEvidence],

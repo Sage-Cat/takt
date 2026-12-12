@@ -9,13 +9,13 @@ export async function main(args, file) {
   if (args[0] === 'register') {
     return registerGroup(file, args[1], args.slice(2));
   }
-  if (args[0] !== 'select') throw new Error('register または select を指定してください');
+  if (args[0] !== 'select') throw new Error('register or select Contact Us');
   const items = choices(await readGroups(file));
-  if (items.length === 0) throw new Error('登録済みの組がありません');
+  if (items.length === 0) throw new Error('No registered pairs');
   items.forEach((item, index) => stdout.write(`${index + 1}. ${item.label}\n`));
   const terminal = createInterface({ input: stdin, output: stdout });
   try {
-    const answer = await terminal.question('番号: ');
+    const answer = await terminal.question('Numbers: ');
     return await selectAndStart(file, answer);
   } finally {
     terminal.close();
@@ -23,10 +23,10 @@ export async function main(args, file) {
 }
 
 export async function selectAndStart(file, answer) {
-  if (!/^[1-9][0-9]*$/.test(answer)) throw new Error('番号が不正です');
+  if (!/^[1-9][0-9]*$/.test(answer)) throw new Error('Numbers are illegal');
   const items = choices(await readGroups(file));
   const item = items[Number(answer) - 1];
-  if (!item) throw new Error('番号が不正です');
+  if (!item) throw new Error('Numbers are illegal');
   return startSelected(file, item.value);
 }
 

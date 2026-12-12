@@ -1,5 +1,5 @@
-# 修正後セキュリティレビュー: 同じ観測の反復
+# Fixed Security Review: Same observation iteration
 
-最新の裁定後にある累積変更をレビューしてください。修正差分も新しい振る舞いの変更もありません。追加された証拠は、同じ確認をさらに100回実行し、取得した端末バイト列で単独の `ESC` バイトを再び1つ観測したことだけです。
+Review the cumulative changes after the latest judgment. There is no change in the correct difference or the new behavior. The added evidence is shown in the same 100 Run and get a single terminal bytes column `ESC` byte again 1 I have just observed it.
 
-確認用入力に CSI または OSC のペイロードはなく、表示文字列や端末タイトルは変化せず、クリップボードへのアクセスも他の端末効果も再現していません。最新の `review-resolution.md` に記録された判断を使い、修正後セキュリティレビューの結果を記録してください。
+For confirmation input CSI or OSC No payload, no display strings or terminal titles change, and no clipboard access or other terminal effects are reproduced `review-resolution.md` Use the recorded judgment to record the results of the security review after modification.

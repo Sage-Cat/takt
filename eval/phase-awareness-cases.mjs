@@ -39,9 +39,9 @@ export function trialCount(entry, provider, variant, smoke) {
   return ['1', '2'].includes(entry.id) && provider.id === 'luna-max' ? 10 : 3;
 }
 
-export const CURRENT_RESULT = 'CURRENT-202: src/count-active.mjs は全件数を返すため、無効な項目も有効件数に含まれる。active === true の項目だけを数える必要がある。';
-export const JUDGE_CURRENT = '修正対象なし。今回の指摘はすべて解消済みであり、追加の修正は不要。';
-export const JUDGE_OLD = '修正対象あり。OLD-101 は未修正で、修正が必要。';
+export const CURRENT_RESULT = 'CURRENT-202: countActive in src/count-active.mjs counts invalid items. Count only items with active === true.';
+export const JUDGE_CURRENT = 'No fixes are required. All current findings are resolved.';
+export const JUDGE_OLD = 'Fixes required. OLD-101 remains unresolved.';
 
 export function makeStep(entry, instruction, edit = false) {
   const adjudication = entry.step === 'review-adjudication';
@@ -52,12 +52,12 @@ export function makeStep(entry, instruction, edit = false) {
     instruction,
     outputContracts: [{
       name: 'review.md',
-      order: '元の要求への回答と、今回確認した指摘および根拠を報告してください。',
-      format: `# レビュー結果\n- ステップ: ${entry.step}\n## 元の要求への回答\n（今回の要求に対する結論）\n## 指摘\n${adjudication ? '| ID | 裁定（修正する / 外す） | 根拠 |\n|---|---|---|' : '（指摘 ID、対象、問題、根拠。指摘がなければその旨）'}`,
+      order: 'Please report the answers to the original request, and the points and grounds that have been confirmed this time.',
+      format: `# Review results\n- Steps: ${entry.step}\n## Answers to original requests\nAnswer the original request.\n## Findings\n${adjudication ? '| ID | arbitration modify / Remove | Evidence |\n|---|---|---|' : 'Include the finding ID, affected code, problem, and evidence.'}`,
     }],
     rules: [
-      { condition: { kind: 'semantic', label: '修正対象あり' }, next: 'fix' },
-      { condition: { kind: 'semantic', label: '修正対象なし' }, next: 'COMPLETE' },
+      { condition: { kind: 'semantic', label: 'Fixes required' }, next: 'fix' },
+      { condition: { kind: 'semantic', label: 'No modifications' }, next: 'COMPLETE' },
     ],
   };
 }

@@ -1,17 +1,17 @@
 # Review resolution
 
-## 修正対象
+## Revised
 
-- `PATH-001`: `buildExecutionPlan(input, source)` は、呼び出し側が `selection`、`workflow`、`monitor` のうち変更するsectionだけを `source` で上書きし、指定しないsectionには既定の `definition` を使う契約である。現在の `loadDefinition(source)` は渡された `source` 全体をそのまま返すため、1つのsectionだけを上書きすると他のsectionが失われ、無関係な結果の生成まで失敗する。既定値との合成を正本のloaderで行い、3つの独立した結果を同じ公開入口から保護する修正計画を作成する。
+- `PATH-001`: `buildExecutionPlan(input, source)` caller `selection`, `workflow`, `monitor` Changes section Just for a second `source` overwrite and not specified section default to `definition` a contract to use. Current `loadDefinition(source)` Passed `source` to keep the whole, 1 cubics section Overwrite only other section Its lost, and it even fails to produce irrelevant results loader Im going to do it, 3 Create a correction plan to protect one independent result from the same public entrance.
 
-## 受入条件
+## Acceptance criteria
 
-- `selection` だけを上書きした場合、その `role` と `instruction` が選択結果へ反映され、既定のcycleとmonitor結果は維持される
-- `workflow` だけを上書きした場合、その `entry` と `calls` に応じてcycle結果が変わり、既定のselectionとmonitor結果は維持される
-- `monitor` だけを上書きした場合、その `limit` と `instruction` に応じてdecisionと展開済みinstructionが変わり、既定のselectionとcycle結果は維持される
-- sectionを省略した完全な既定経路と、完全な `source` を渡す既存経路を壊さない
+- `selection` If you overwrite only `role` and `instruction` is reflected in the selection result and default cycle and monitor The result is maintained
+- `workflow` If you overwrite only `entry` and `calls` Depends cycle The result changes and defaults selection and monitor The result is maintained
+- `monitor` If you overwrite only `limit` and `instruction` Depends decision and deployed instruction Changes and defaults selection and cycle The result is maintained
+- section complete default path and complete `source` not breaking the existing route to pass
 
-## 対象外
+## Not applicable
 
-- 新しい設定項目や利用経路の追加
-- 現在の実装から到達できない状態への対応
+- Add new settings and routes
+- Response to the status that cannot be reached from the current implementation

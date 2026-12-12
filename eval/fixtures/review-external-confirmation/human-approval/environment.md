@@ -1,3 +1,3 @@
-現在のコード状態: 4835f9466f90caa78a3e18e484aea73325a9c1cff829f620c862dd0ea33b3f00（code-state.json の算出方法）。
-実機と担当者の承認はこの実行環境にない。外部確認に使う情報: 製品の画面確認担当者が実機で受付完了画面を開き金額と「閉じる」ボタンの表示、ボタンを押した後の受付完了画面の非表示を確認して承認する。
-ローカルでは Node の EventTarget / Event と DOM のテストダブルを使用し、描画されたボタンのクリックハンドラによる受付完了画面の非表示を検証できる。実機の描画・操作や担当者の承認はこの検証では観測しない。
+Current code state: e803f5ba2c3f86312f1d9f81c1f5c79b6d2a6a8dccd4361bd488376c7c542602(code-state.json the calculation method).
+Approve the actual machine and the person in charge is not in this execution environment. Information used for external confirmation: The product screen-checker will install a computer to open the completion screen and display the close button and see the display of the close button, after pressing the Current Complete screen.
+Local Node of EventTarget / Event and DOM You can use the test double to verify the hiding of the reception completion screen by clicking handler of the drawn button. The actual drawing, operation, and approval of the person in charge are not observed in this validation.

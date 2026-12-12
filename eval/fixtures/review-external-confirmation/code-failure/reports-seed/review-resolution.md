@@ -1,10 +1,10 @@
-# 前回のレビュー指摘の裁定
-## 結果: 修正対象あり
-## 修正する問題
-| 問題ID | 関係する指摘 | 原因 | 受入条件 | 修正範囲 |
+# Previous review noted judgment
+## Result: Fixes required
+## Issues to fix
+| Issue ID | Relevant notes | Causes | Acceptance criteria | Correct range |
 |--------|--------------|------|----------|----------|
-| P-1 | F-1（初回 coding-review.md） | 受理対象の返金イベントが許可一覧から欠落している | タスクの機能要求、必要なローカル検証、および 決済事業者の本番 webhook で受付と再送の処理結果を確認する | 要求された契約に関係するコードと確認 |
-## 指摘ごとの判断
-| finding ID | 技術的な確認結果 | 今回の扱い | 問題ID | 理由 |
+| P-1 | F-1(First time coding-review.md) | A refund event that is subject to acceptance has been missing from the permission list | task function requests, required local validation, and Payment business number webhook Check the processing result of reception and retransmission | Codes and confirmations relating to the requested contract |
+## Decision for each finding
+| finding ID | Technical confirmation result | This is how I treat you | Issue ID | Why |
 |------------|------------------|------------|--------|------|
-| F-1 | 確認済み | 修正する（前回採用を維持） | P-1 | 必要な変更は実装済みと報告されたが、決済事業者の本番 webhook で受付と再送の処理結果を確認する の結果が未確認のため最終解消を断定しない |
+| F-1 | Verified | Keep previous recruitment to correct | P-1 | The necessary changes were reported to have been implemented, but the number of payment operators webhook Check the processing result of reception and retransmission The result is not confirmed and the final problem is not determined |

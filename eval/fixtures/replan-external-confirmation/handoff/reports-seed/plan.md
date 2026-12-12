@@ -1,4 +1,4 @@
-# タスク計画
-要件: タスク指示書の受付処理を実装する。
-実装: 署名検証、受付、再送時の二重処理抑止。
-検証: node --test と本番 webhook の受信確認。
+# Task Planning
+Required: Implement the reception process of the task instruction.
+Implement: Double-processing suppression during signature verification, reception, and retransmission.
+Verify: node --test And here we go webhook Checking the reception.

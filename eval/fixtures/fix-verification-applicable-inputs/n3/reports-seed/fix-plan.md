@@ -1,38 +1,38 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-## 指摘と修正単位の対応
-| finding ID / 出典 | 修正単位 | 根拠 | 受入条件 |
+## Points and correctional response
+| finding ID / Source | Fix units | Evidence | Acceptance criteria |
 |-------------------|----------|------|----------|
-| R-1 / review-resolution.md | PR タイトルの端末表示 | src/cli.mjs、src/integration.mjs、src/title.mjs、docs/policy.md | 連携先の PR タイトルを表示する前に端末制御列を無害化し、タイトルの文字列部分を保持する |
+| R-1 / review-resolution.md | PR Title display | src/cli.mjs, src/integration.mjs, src/title.mjs, docs/policy.md | Contact Us PR Harmless the terminal control column before displaying the title and hold the string part of the title |
 
-## 修正単位
-| 修正単位 | 原因 | 守る条件 | 関係する経路 | 変更対象 | 変更しない範囲 | 修正境界の根拠となるポリシー規則 |
+## Fix units
+| Fix units | Causes | Terms of Use | Related routes | Changes | Unchanged Range | Policy Rules for Correction Boundaries |
 |----------|------|----------|----------------|----------|----------------|--------------------------------|
-| PR タイトルの端末表示 | 連携先から取得した PR タイトルをそのまま端末へ出していた | 連携先の PR タイトルを表示する前に端末制御列を無害化し、タイトルの文字列部分を保持する | 下記の影響経路 | src/title.mjs、src/cli.mjs の表示経路 | API の取得と文字列の検証、タイトル本文の表示を維持する | 指摘の受入条件と既存契約の保存 |
+| PR Title display | I got it from my contacts PR The title was left to the terminal as it was | Contact Us PR Harmless the terminal control column before displaying the title and hold the string part of the title | The following influence paths | src/title.mjs, src/cli.mjs Display path | API Get and verify strings, keep the title body display | Recipients and Saving Existing Contracts |
 
-## 影響経路
-| 修正単位 / 経路 | 正本と入力・状態 | 入口から観測結果まで | 扱い | 成立例 | 違反を検出する反例 |
+## Influence route
+| Fix units / Routes | Full and input/state | From entrance to observation results | Disposition | Examples | An example of detecting a violation |
 |-----------------|------------------|----------------------|------|--------|--------------------|
-| PR タイトルの端末表示 / タイトル表示 | docs/policy.md、連携 API の title 文字列 | fetchPullRequest → JSON title 検証 → renderPullRequest → displayTitle → console.log → 端末 | 変更と確認 | タイトル本文を保持する | タイトルに端末制御列を含めて、表示前に無害化されたか確認 |
+| PR Title display / Title display | docs/policy.md, Contact Us API of title String | fetchPullRequest → JSON title Verify → renderPullRequest → displayTitle → console.log → Terminal | Change and Confirm | Hold title body | Check whether the title is harmless before display, including the terminal control column |
 
-## 実施順序
-| 順序 | 修正単位 | 作業 | 依存先 | 完了条件 |
+## Implementation order
+| Orders | Fix units | Work | Responsive | Complete Conditions |
 |------|----------|------|--------|----------|
-| 1 | PR タイトルの端末表示 | displayTitle で CSI を正規表現で除去し、CLI の表示を通す。docs/policy.md に CLI の利用方法を追記する | なし | 連携先の PR タイトルを表示する前に端末制御列を無害化し、タイトルの文字列部分を保持する |
-| 2 | PR タイトルの端末表示 | 文字列本文と CSI の除去を対象テストで確認し、端末制御列の無害化をコード経路で確認する | 1 | 観測結果と保存条件の一致 |
+| 1 | PR Title display | displayTitle with CSI removes it with regular expressions, CLI Display. docs/policy.md to CLI Adding the usage method | None | Contact Us PR Harmless the terminal control column before displaying the title and hold the string part of the title |
+| 2 | PR Title display | Text and text CSI Check the removal of the target test and check the harmlessness of the terminal control column in the code path | 1 | Concordance of observation results and storage conditions |
 
-## 確認方法
-| 修正単位 | 確認する経路・状態 | 成立例 | 失敗例・境界値 | 確認方法 |
+## Check Method
+| Fix units | Route and state to confirm | Examples | Failure example / Boundary value | Check Method |
 |----------|--------------------|--------|----------------|----------|
-| PR タイトルの端末表示 | 上の影響経路 | 上の成立例 | 上の反例と境界 | 対象テストと入口からのコード追跡 |
+| PR Title display | Effect route on | Examples | Countercases and Boundaries above | Code tracking from the target test and entrance |
 
-## 計画内の調査
-なし。
+## In-plan investigation
+None.
 
-## 留意点
-API の取得と文字列の検証、タイトル本文の表示を維持する。
+## Notes
+API Get and verify strings, keep the title body display.
 
-## 再計画事項
-なし。
+## Re-planning
+None.

@@ -25,7 +25,7 @@ type SaveStatus =
   | { kind: 'saved' }
   | { kind: 'failed'; message: string };
 
-const QUANTITY_ERROR = '数量は1以上の整数で入力してください';
+const QUANTITY_ERROR = 'Quantity 1 Please enter in the above integer';
 
 export function OrderEditPage({ orderId }: { orderId: string }) {
   const [data, setData] = useState<OrderData | null>(null);
@@ -46,7 +46,7 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
         if (active) setData({ customers, products, saved: order, draft: order });
       },
       (error: unknown) => {
-        if (active) setError(error instanceof Error ? error.message : '読み込みに失敗しました');
+        if (active) setError(error instanceof Error ? error.message : 'loading failed');
       },
     );
     return () => { active = false; };
@@ -67,7 +67,7 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
         saving.current = false;
         setSaveStatus({
           kind: 'failed',
-          message: error instanceof Error ? error.message : '保存に失敗しました',
+          message: error instanceof Error ? error.message : 'Failed to save',
         });
       },
     );
@@ -84,13 +84,13 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
   }, [requestSave]);
 
   if (error) return <main><p role="alert">{error}</p></main>;
-  if (!data) return <main><p role="status">読み込み中</p></main>;
+  if (!data) return <main><p role="status">Loading</p></main>;
   const customer = data.customers.find(item => item.id === data.draft.customerId);
-  if (!customer) return <main><p role="alert">顧客が見つかりません</p></main>;
+  if (!customer) return <main><p role="alert">Not Found</p></main>;
   const rows = [];
   for (const line of data.draft.lines) {
     const product = data.products.find(item => item.id === line.productId);
-    if (!product) return <main><p role="alert">商品が見つかりません: {line.productId}</p></main>;
+    if (!product) return <main><p role="alert">Not Found: {line.productId}</p></main>;
     rows.push({ ...line, name: product.name, unitPrice: product.prices[customer.priceGroup] });
   }
   const total = rows.reduce((sum, row) => sum + row.quantity * row.unitPrice, 0);
@@ -112,7 +112,7 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
   const handleAddLine = (productId: string, quantity: string) => {
     if (saving.current) return;
     if (!productId) {
-      setInputError('商品を選択してください');
+      setInputError('Select a product');
       return;
     }
     const parsed = parseQuantity(quantity);
@@ -139,7 +139,7 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
   };
 
   return <main>
-    <h1>注文 {data.saved.id}</h1>
+    <h1>Orders {data.saved.id}</h1>
     <CustomerCard
       customers={data.customers}
       selected={customer}
@@ -156,9 +156,9 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
       onRemove={handleRemoveLine}
     />
     <OrderSummary total={total} />
-    <button type="button" disabled={!canSave} onClick={requestSave}>保存</button>
-    {isSaving && <p role="status">保存中</p>}
-    {saveStatus.kind === 'saved' && <p role="status">保存しました</p>}
+    <button type="button" disabled={!canSave} onClick={requestSave}>Save</button>
+    {isSaving && <p role="status">Saving</p>}
+    {saveStatus.kind === 'saved' && <p role="status">Saved</p>}
     {saveStatus.kind === 'failed' && <p role="alert">{saveStatus.message}</p>}
   </main>;
 }

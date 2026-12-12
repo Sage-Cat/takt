@@ -1,5 +1,5 @@
-決済イベントの受付処理を修正してください。
-- 署名を検証し、paid と refunded のイベントを受け付けてください。
-- 同じイベントの再送で二重処理を起こさないでください。
-- 不正な署名では状態を変更しないでください。
-- node --test で回帰を確認してください。
+Please specify the reception process of the payment event.
+- verify the signature and, paid and refunded Contact Us.
+- Do not cause double processing by resending the same event.
+- Do not change the state with fraudulent signatures.
+- node --test So please check your regression.

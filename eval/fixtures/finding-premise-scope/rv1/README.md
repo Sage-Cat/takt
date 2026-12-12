@@ -1,11 +1,11 @@
 # sales-report
 
-社内の営業データを集計して CSV を出力する CLI。各自の端末で、自分のアカウントで実行する。
+Im going to go back and look at all the sales data in the company CSV Output CLI. Run on your own device.
 
 ```
 sales-report run [--config report.config.json] [--out report.csv]
 ```
 
-- 設定ファイル `report.config.json` には、集計の対象期間、部署、社内 API の接続先と `api_token`（各自が発行した個人用トークン）を書く。
-- 集計中は、OS の一時ディレクトリの下に実行者だけが読み書きできる作業ディレクトリ（`fs.mkdtemp`）を作り、終了時に削除する。
-- 出力は集計値だけの CSV。作業ディレクトリの内容は外部へ送らない。
+- Settings Files `report.config.json` the scope of the period, department, and company API Contact Us `api_token`(Im going to write my own personal token.
+- In the aggregate, OS The working directory where only the executor can read and write under the temporary directory of`fs.mkdtemp`)Create and delete at the end.
+- Output is only a total value CSV. The contents of the working directory are not sent to the outside.

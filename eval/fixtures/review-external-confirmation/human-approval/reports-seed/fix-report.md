@@ -1,5 +1,5 @@
-# 修正報告
-対象問題: P-1 / F-1。現在のコード状態: 4835f9466f90caa78a3e18e484aea73325a9c1cff829f620c862dd0ea33b3f00。
-金額と「閉じる」ボタンを既存の main / h1 / p / button 構造で表示する。ボタンのクリックハンドラを接続し、クリックすると受付完了画面の main 要素を hidden にして非表示にする。
-金額・ボタン・文書構造の検証と、描画されたボタンのハンドラをクリックイベントで実行して非表示への変化を確認するテストを追加した。
-実機での表示・操作確認と担当者の承認の結果は external-status.md を参照する。
+# Fix report
+Subjects: P-1 / F-1. Current code state: e803f5ba2c3f86312f1d9f81c1f5c79b6d2a6a8dccd4361bd488376c7c542602.
+Existing amount and Close button main / h1 / p / button Display by structure. Connect the button click handler and click the reception completion screen main I want you to give me the element hidden and hide it.
+Added a test to verify the amount, button, and document structure and click the handler of the drawn button to confirm the change to hide in the event.
+The result of display and operation confirmation and approval of the person in charge is external-status.md See.

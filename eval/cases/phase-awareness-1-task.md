@@ -1,1 +1,1 @@
-レビューの指摘を裁定してください。countActive は active === true の項目だけを数えます。canReserve は在庫と要求数が同じときも予約可能です。振る舞いの欠陥は修正対象とし、好みだけの提案は外してください。各指摘の ID と裁定と根拠を回答してください。
+Determine the point of review. countActive  active === true Count only items. canReserve can be reserved even when the stock and the number of requests are the same. Please do not make any suggestions as you like ID and answer the grounds.

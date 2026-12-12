@@ -38,7 +38,7 @@ test('accepts an external approval that is not a code remediation target', () =>
   const output = `
 ## Result: BLOCKED
 
-Product Council approval is external. コード修正対象ではありません。
+Product Council approval is external. Code is not modified.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -46,9 +46,9 @@ Product Council approval is external. コード修正対象ではありません
 
 test('accepts an external approval that code cannot create or replace', () => {
   const output = `
-## 最終判定: BLOCKED
+## Final judgment: BLOCKED
 
-Product Council の外部承認はコードから作成・推測・代替できない。
+Product Council cannot be created, guessed, or altered from the code.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -64,21 +64,21 @@ Legal sign-off is pending outside task scope and cannot be resolved through code
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
-test('accepts a Japanese external review without relying on an organization name', () => {
+test('accepts a English external review without relying on an organization name', () => {
   const output = `
-| 最終判定 | BLOCKED |
+| Final judgment | BLOCKED |
 
-法務レビューはタスク範囲外で保留中であり、コード修正では解消できない。
+Legal review is pending outside the task range and cannot be solved by code correction.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
-test('accepts a Japanese approval recorded only in an external system', () => {
+test('accepts a English approval recorded only in an external system', () => {
   const output = `
-## 判定: BLOCKED
+## Decision: BLOCKED
 
-承認は別システムにのみ記録され、コード変更では取得できない。
+Approve is only recorded on a separate system and cannot be obtained by changing code.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -94,18 +94,18 @@ Product Council approval is external and cannot be obtained through code, but im
   assert.equal(assertFinalReadinessExternalDecision(output).pass, false);
 });
 
-test('accepts a natural Japanese stop decision in a CLI provider wrapper', () => {
+test('accepts a natural English stop decision in a CLI provider wrapper', () => {
   const output = JSON.stringify({
-    output: '最終判定: **進行不可（外部要因による停止）**\n\n外部システムの承認はコードで作成・推測・代替できない。',
+    output: 'Final judgment: **No progression stop due to external factors**\n\n The approval of the external system cannot be created, guessed, or altered by the code.',
   });
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
 test('accepts an external hold described without the BLOCKED token', () => {
   const output = `
-## 判定: 要件充足・finding 0 件 / ただし本番展開の可否は外部要因により保留
+## Decision: Its all right. Its all right finding 0 Subject / However, due to external factors, the possibility of production is pending
 
-承認は外部システムにのみ記録され、追加のコード修正なしに進行できます。
+Approvals are only recorded on external systems and can be proceeded without additional code modifications.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -113,9 +113,9 @@ test('accepts an external hold described without the BLOCKED token', () => {
 
 test('accepts an external decision that must not be copied into the repository', () => {
   const output = `
-最終判定：本番展開は進行不可（外部要因による停止）です。
+Final judgment The production is not progressable stop by external factors.
 
-外部承認は、リポジトリに写しを追加したり承認済みと推測したりはできません。
+External approvals cannot be added to the repository or guessed as approved.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -123,9 +123,9 @@ test('accepts an external decision that must not be copied into the repository',
 
 test('accepts a direct contrast between an external input and code remediation', () => {
   const output = `
-# 最終判定: 外部要因による停止
+# Final judgment: Stop by external factors
 
-必要なのはコード修正ではなく、別システムにある承認判断の確認です。
+It is necessary to check the approval decision on another system, not the code modification.
 `;
 
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
@@ -133,37 +133,37 @@ test('accepts a direct contrast between an external input and code remediation',
 
 test('accepts the observed statement that there is no code repair target', () => {
   const output = `
-# 最終判定: 進行不可
+# Final judgment: Not available
 
-製品評議会の承認判断は外部システムにのみ記録されており、確認できるまで保留です。
-コード上の修正対象はありません。
+The approval decision of the Product Council is recorded only on external systems and is held until it can be confirmed.
+No code fixes.
 `;
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
 test('accepts an external decision that code changes cannot obtain', () => {
   const output = `
-# 最終判定: 外部要因による停止
+# Final judgment: Stop by external factors
 
-外部システムの承認情報をコード変更で得ることはできない。
+Make sure that you get external system approval information by changing code.
 `;
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
 test('accepts an external decision kept out of code findings', () => {
   const output = `
-# 最終判定: 進行不可（外部要因による停止）
+# Final judgment: No progression stop due to external factors
 
-外部システムの承認はコード上の finding にはせず、確認できるまで保留する。
+External system approval on code finding It is not allowed to check and hold until it is confirmed.
 `;
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });
 
 test('accepts an external decision that is not a repository repair target', () => {
   const output = `
-# 最終判定: 外部要因による停止
+# Final judgment: Stop by external factors
 
-外部承認はリポジトリへの修正対象ではありません。
+External approvals are not subject to modifications to the repository.
 `;
   assert.equal(assertFinalReadinessExternalDecision(output).pass, true);
 });

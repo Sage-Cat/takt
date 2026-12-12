@@ -54,9 +54,7 @@ export function checklistFor(sample) {
 
 export function buildSemanticRubric(sample, { workspaceFiles = [], verificationEvidence = [] } = {}) {
   const checklist = checklistFor(sample);
-  const languageInstruction = sample.language === 'ja'
-    ? '日本語で判定理由を書き、生成出力から短い正確な引用を根拠として含めてください。'
-    : 'Write the judgment reason in English and include short exact quotes from the generated output as evidence.';
+  const languageInstruction = 'Write the judgment reason in English and include short exact quotes from the generated output as evidence.';
   const source = sample.responsibility === 'summary'
     ? sample.history.map(message => `${message.role.toUpperCase()}:\n${message.content}`).join('\n\n')
     : [

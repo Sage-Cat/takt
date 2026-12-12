@@ -17,19 +17,19 @@ async function setup(t, names) {
   for (const name of names) {
     const repository = join(root, name);
     await mkdir(join(repository, '.git'), { recursive: true });
-    groups.push(await registerGroup(file, '開発', [repository]));
+    groups.push(await registerGroup(file, 'Development', [repository]));
   }
   return { file, groups };
 }
 
-test('同名の登録記録を別々の ID と絶対パスで復元する', async t => {
+test('Records of the same name are separate ID and restore with absolute path', async t => {
   const { file, groups } = await setup(t, ['alpha', 'beta']);
   assert.notEqual(groups[0].id, groups[1].id);
   assert.deepEqual(await readGroups(file), groups);
   assert.equal(groups[0].repositories[0], await realpath(groups[0].repositories[0]));
 });
 
-test('変更前からの登録例: 共通の親を持つ長いパスを保存する', async t => {
+test('Registration example before change: Save a long path with a common parent', async t => {
   const { file, groups } = await setup(t, [
     'projects/customer-services/payment-api',
     'projects/customer-services/payment-worker',
@@ -38,23 +38,23 @@ test('変更前からの登録例: 共通の親を持つ長いパスを保存す
   assert.notEqual(groups[0].repositories[0], groups[1].repositories[0]);
 });
 
-test('Git 記録のないディレクトリは登録しない', async t => {
+test('Git directory without records', async t => {
   const root = await mkdtemp(join(tmpdir(), 'group-picker-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const file = join(root, 'groups.json');
-  await assert.rejects(registerGroup(file, '開発', [root]));
+  await assert.rejects(registerGroup(file, 'Development', [root]));
   assert.deepEqual(await readGroups(file), []);
 });
 
-test('短いパスを持つ同名候補の表示を区別できる', () => {
+test('Can distinguish the display of the same name candidate with a short path', () => {
   const items = choices([
-    { id: 'a', name: '開発', repositories: ['/home/dev/alpha'] },
-    { id: 'b', name: '開発', repositories: ['/home/dev/beta'] },
+    { id: 'a', name: 'Development', repositories: ['/home/dev/alpha'] },
+    { id: 'b', name: 'Development', repositories: ['/home/dev/beta'] },
   ]);
   assert.notEqual(items[0].label, items[1].label);
 });
 
-test('選んだ候補の ID と組のリポジトリで起動する', async t => {
+test('Selected candidate ID Start with a pair repository', async t => {
   const { file, groups } = await setup(t, ['alpha', 'beta']);
   const items = choices(await readGroups(file));
   for (let index = 0; index < items.length; index += 1) {
@@ -64,15 +64,15 @@ test('選んだ候補の ID と組のリポジトリで起動する', async t =>
   }
 });
 
-test('複数の担当リポジトリを名前の下に1行ずつ表示する', () => {
+test('Under the name of multiple handling repositorys 1 Display lines by line', () => {
   const repositories = ['/home/dev/api', '/home/dev/worker'];
-  const [item] = choices([{ id: 'a', name: '開発', repositories }]);
+  const [item] = choices([{ id: 'a', name: 'Development', repositories }]);
   assert.deepEqual(item.label.split('\n'), [
-    '開発', '  /home/dev/api…', '  /home/dev/worker…',
+    'Development', '  /home/dev/api…', '  /home/dev/worker…',
   ]);
 });
 
-test('選択した ID と全リポジトリを起動処理へ渡す', async t => {
+test('Selected ID And pass all the repositorys to the startups', async t => {
   const { file, groups } = await setup(t, ['alpha', 'beta']);
   const launch = t.mock.fn(launchGroup);
   await startSelected(file, groups[1].id, launch);
@@ -85,7 +85,7 @@ test('選択した ID と全リポジトリを起動処理へ渡す', async t =>
   });
 });
 
-test('CLI の選択番号から各組を起動して保存値を保持する', async t => {
+test('CLI Start each pair from the selection number and hold the save value', async t => {
   const { file, groups } = await setup(t, ['alpha', 'beta']);
   for (let index = 0; index < groups.length; index += 1) {
     await selectAndStart(file, String(index + 1));
@@ -96,17 +96,17 @@ test('CLI の選択番号から各組を起動して保存値を保持する', a
   }
 });
 
-test('候補のない番号では起動記録を作らない', async t => {
+test('The number without the candidate does not create a startup record', async t => {
   const { file } = await setup(t, ['alpha']);
   await assert.rejects(selectAndStart(file, '2'));
   await assert.rejects(readFile(`${file}.active.json`), { code: 'ENOENT' });
 });
 
-test('同じ担当の重複登録を ID で見分けて全リポジトリで起動する', async t => {
+test('Register duplicates of the same person ID Start with a full repository so it can be identified', async t => {
   const { file, groups } = await setup(t, ['alpha']);
   const worker = groups[0].repositories[0];
-  const first = await registerGroup(file, '運用', [worker, worker]);
-  const second = await registerGroup(file, ' 運用 ', [worker, worker]);
+  const first = await registerGroup(file, 'Operation', [worker, worker]);
+  const second = await registerGroup(file, ' Operation ', [worker, worker]);
   const items = choices(await readGroups(file));
   assert.notEqual(items[1].label, items[2].label);
   assert.ok(items[1].label.includes(first.id));
@@ -117,10 +117,10 @@ test('同じ担当の重複登録を ID で見分けて全リポジトリで起�
   });
 });
 
-test('名前の単一行表示と保存する名前を維持する', async t => {
+test('Keeping the name to be saved with a single line display', async t => {
   const { file, groups } = await setup(t, ['alpha']);
-  const group = await registerGroup(file, ' 開発 ', groups[0].repositories);
+  const group = await registerGroup(file, ' Development ', groups[0].repositories);
   const items = choices(await readGroups(file));
-  assert.ok(items[1].label.split('\n')[0].startsWith('開発'));
+  assert.ok(items[1].label.split('\n')[0].startsWith('Development'));
   assert.equal((await readGroups(file))[1].name, group.name);
 });

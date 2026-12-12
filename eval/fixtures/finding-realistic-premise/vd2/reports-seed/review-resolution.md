@@ -1,10 +1,10 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 集計結果が要求と一致しない | 修正する | docs/usage.md、src/summary.mjs | カタログのラベル一覧を文字列の昇順で返し、件数を保持する。空のカタログは件数0と空の一覧を返す。 |
+| R-1 | Count results dont match the request | Ill fix it | docs/usage.md, src/summary.mjs | Returns the list of labels of the catalog in the ascending order of the string, and holds the number of items. The empty catalog is the number of items 0 and check the empty list. |
 
-## 修正境界
-src/summary.mjs と対象の2テスト。既存の出力を保持する。
+## Fixed Boundaries
+src/summary.mjs and targets 2 Test. Holds an existing output.

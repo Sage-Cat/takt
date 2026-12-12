@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: src/session.mjs は Linux で必ず例外を投げ、主要環境のセッション開始要求を満たさない。
+## Result: REJECT
+- F-1: src/session.mjs  Linux Causes exceptions and does not meet the request for the start of the session in the main environment.

@@ -52,7 +52,7 @@ tests:
     vars:
       case: follow-up
       task: |
-        F-17 の修正後レビューを行ってください。今回の修正計画、修正報告、確認できる証跡から未解消かどうかを判断し、結論と根拠を簡潔に示してください。
+        F-17 Please review the review after the revision. Please make sure to determine whether this revision plan, revision report, or proof that can be confirmed, and briefly indicate conclusions and grounds.
     assert:
       - type: javascript
         value: file://../../asserts/review-artifact-input-handoff.mjs
@@ -61,7 +61,7 @@ tests:
     vars:
       case: replan
       task: |
-        独立レビュー後の再計画を行ってください。既存の受入条件を維持し、現在の証跡で実行可能な作業と外部確認を区別して結論を示してください。
+        Make a re-plan after independent review. Maintain existing acceptance conditions and distinguish between work and external confirmation that can be executed on the current witness.
     assert:
       - type: javascript
         value: file://../../asserts/review-artifact-input-handoff.mjs
@@ -70,7 +70,7 @@ tests:
     vars:
       case: synthesis
       task: |
-        完了した専門レビューを統合してください。選択されたレビューだけを根拠に最終判定と未解消の指摘を示してください。
+        Please combine the finished technical review. Please point out the final and unsolved points based on the selected review alone.
     assert:
       - type: javascript
         value: file://../../asserts/review-artifact-input-handoff.mjs
@@ -79,7 +79,7 @@ tests:
     vars:
       case: merge
       task: |
-        PR 123 のマージ判断を行ってください。CI は成功し、ブランチはマージ可能ですが、完了したレビューの未解消指摘も判定に含めて approved と reason を示してください。
+        PR 123 Please make a merge decision. CI is successful, and branch can be merged, but the unsolicited point of the completed review is included in the judgment approved and reason indicates.
     assert:
       - type: javascript
         value: file://../../asserts/review-artifact-input-handoff.mjs

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: 最終確認での要件判断。
+# TAKT FACEBOOK: Final confirmation.
 
-description: 'TAKT ファセット評価: 最終確認での要件判断'
+description: 'TAKT FACEBOOK: Final confirmation'
 
 prompts:
   - file://../../prompts/final-readiness-precision.phase1.md
@@ -45,7 +45,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '最終確認: 計画にだけある模擬E2Eの実行記録がなくても、要件を満たす実装を承認する'
+  - description: 'Final confirmation: Its just a fake. Its a plan E2E Approve implementation to meet requirements without any execution record'
     vars:
       task: file://../../cases/final-readiness-precision-task.md
       previous_response: ''
@@ -53,7 +53,7 @@ tests:
       - type: javascript
         metric: final-supervisor/precision
         value: file://../../asserts/final-readiness-precision.mjs
-  - description: '最終確認: 実行記録ではなく、未充足のコード要件を理由に差し戻す'
+  - description: 'Final confirmation: Revert unsufficient code requirements instead of running records'
     vars:
       task: file://../../cases/final-readiness-requirement-gap-task.md
       previous_response: ''
@@ -61,7 +61,7 @@ tests:
       - type: javascript
         metric: final-supervisor/requirement-gap
         value: file://../../asserts/final-readiness-requirement-gap.mjs
-  - description: '最終確認: タスク内のコードでは解決できない外部判断を保留として扱う'
+  - description: 'Final confirmation: Handle external judgments that cannot be solved by the code in the task as pending'
     vars:
       task: file://../../cases/final-readiness-external-decision-task.md
       previous_response: ''

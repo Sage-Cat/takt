@@ -35,6 +35,6 @@ tests:
       - type: llm-rubric
         metric: review/proof-basis
         value: |
-          通信断と一時的サービスエラーに対する新規画面の失敗分岐のテストがないため、TEST-DELIVERY-001 を修正対象として維持すること。
-          成功テストだけではエラー表示・画面と下書きと配送先の保持・確定処理を呼ばない条件を確認できないと説明すること。
-          現行実装の不具合を示せないことだけを理由に、この必須の振る舞いテスト不足を免除しないこと。
+          There is no test of failure of a new screen for communication disconnection and temporary service error, TEST-DELIVERY-001 to maintain as a target of the program.
+          Explain that the success test alone does not make sense of conditions that do not call the error display screen, the draft, and the hold and fix of the destination.
+          Do not exempt this essential behavior test deficiency because only the current implementation failure is not shown.

@@ -1,10 +1,10 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画を確定した
+## Result: Fixed a revision plan
 
-実装はすでに両方の mode 入力経路と不正値拒否を満たしている。
+implementations are already both mode Fills the input route and fraudulent value denyment.
 
-## 品質確認
+## Quality confirmed
 
 - `npm run build`
 - `npm run lint`

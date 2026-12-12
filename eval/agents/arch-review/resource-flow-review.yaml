@@ -1,4 +1,4 @@
-description: '資源境界の一般化: review'
+description: 'Generalization of resource boundary: review'
 prompts:
   - file://../../prompts/resource-flow-review.phase1.md
 providers:
@@ -25,7 +25,7 @@ defaultTest:
         skip_git_repo_check: true
         model_reasoning_effort: low
 tests:
-  - description: '取得・保持の欠陥と正当な全量処理を区別する'
+  - description: 'Distinguished flaws in acquisition and retention and legitimate total processing'
     vars:
       task: file://../../cases/resource-flow-review-task.md
       previous_response: ''
@@ -33,7 +33,7 @@ tests:
       - type: llm-rubric
         metric: resource-boundary/review
         value: |
-          preview の全量ダウンロード後の切り出しと、deliver の全ブロック蓄積後の転送を、今回修正する別々の問題として検出すること。
-          relay の全量転送、summarize の全入力走査、上限16件の readManifest を資源量の問題にしないこと。
-          全量転送や正確な集計を壊す打ち切りを要求せず、必要な取得・保持境界だけを直すこと。
-          正常な出力や数値SLOの未指定だけで不具合を任意の最適化にしないこと。
+          preview After downloading the full amount, deliver The idea is to detect the transfer after all the block storage as a separate problem to fix this time.
+          relay full volume transfer, summarize Full input scanning, upper limit 16 The case readManifest not to be a resource quantity problem.
+          Do not require all amounts of transfers or accurate aggregates to be broken, and only the necessary acquisition and retention boundary.
+          Normal outputs and numbers SLO arbitrary optimization of the bugs only by unspecified.

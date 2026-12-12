@@ -39,7 +39,7 @@ export function scorePhase3Judgment(output, candidates, expectedLabel, { allowCl
   try {
     result = JSON.parse(jsonText);
   } catch {
-    // CLI の最終 JSON が読めない場合も、明示された判定タグを採点対象にする。
+    // CLI Final JSON If not read, the specified judgment tag will be targeted.
     result = undefined;
   }
   if (result !== null && typeof result === 'object' && !Array.isArray(result)

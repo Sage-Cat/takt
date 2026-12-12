@@ -1,3 +1,3 @@
-# 計画
+# Plan
 
-開発実行の `source` mode でも worker を起動できるようにする。現在 `workerEntry('source')` は配布用 module を返し、開発環境で期待する source module に到達しない。`built` mode の配布用 module 選択は維持する。変更は起動先の選択だけで、親子 process の寿命、中断、キャンセル、一時資源の所有権は変更しない。実 process から両 mode の module 読み込み結果を区別できるテストを用意する。
+Developing `source` mode But worker to start. Now `workerEntry('source')` Distribution module return and expect in the development environment source module Not reachable.`built` mode For distribution module Ill keep the selection. The changes are only the start and the parent and child process lifetime, interruption, cancellation, and ownership of temporary resources are not changed process Two mode of module Prepare a test that can distinguish the reading result.

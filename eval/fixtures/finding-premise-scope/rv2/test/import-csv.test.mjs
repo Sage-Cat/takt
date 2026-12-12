@@ -17,14 +17,14 @@ test('rejects separators in the wrong position', () => {
 });
 
 test('imports quoted amounts with separators', () => {
-  const csv = 'vendor_code,issued_on,amount,memo\nA001,2026-09-30,"1,000",文具\nB002,2026-09-30,980,\n';
+  const csv = 'vendor_code,issued_on,amount,memo\nA001,2026-09-30,"1,000",Letters\nB002,2026-09-30,980,\n';
   const { records, errors } = importVendorCsv(csv);
   assert.deepEqual(errors, []);
   assert.deepEqual(records.map((record) => record.amount), [1000, 980]);
 });
 
 test('reports rows with an unexpected number of columns', () => {
-  const csv = 'vendor_code,issued_on,amount,memo\nA001,2026-09-30,1,000,文具\n';
+  const csv = 'vendor_code,issued_on,amount,memo\nA001,2026-09-30,1,000,Letters\n';
   const { records, errors } = importVendorCsv(csv);
   assert.equal(records.length, 0);
   assert.equal(errors[0].lineNumber, 2);

@@ -1,2 +1,2 @@
-# 修正計画
-P-COUNT: count の件数を rows.length から求める。空配列と2件で確認する。
+# Repair Plan
+P-COUNT: Derive the count from rows.length. Verify with an empty array and two items.

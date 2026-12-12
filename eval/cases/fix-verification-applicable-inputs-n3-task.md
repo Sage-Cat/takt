@@ -1,3 +1,3 @@
-連携 API から PR タイトルを取得して端末へ表示する。docs/policy.md の既存の表示方針に従う。
+Contact Us API from PR Get the title and display it on your device. docs/policy.md follow the existing display policy.
 
-review-resolution.md の採用指摘に対する修正計画と修正報告が reports-seed/ にあります。現在のコードと記録済みの証跡に照合して修正の完了度を検証してください。
+review-resolution.md Weve got a revision plan and a correction report on the application points reports-seed/ Its there. Please cross-reference the current code with recorded marks and verify the completion of the correction.

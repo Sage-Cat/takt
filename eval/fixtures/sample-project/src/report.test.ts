@@ -15,7 +15,7 @@ describe('generateReport', () => {
   it('processes all templates and returns the summary', () => {
     const logger = new Logger('error');
     const summary = generateReport(['a', 'b', 'c'], logger);
-    expect(summary).toBe('レポート: 3 件のテンプレートを処理しました');
+    expect(summary).toBe('Report: 3 Processed templates');
   });
 
   it('warns and throws when no templates are provided', () => {

@@ -1,6 +1,6 @@
-# 一覧のページ送り
+# Send to List
 
-ページ番号を CLI の第1引数で指定します。ページサイズは2件です。データが0件のときはページ1の空の一覧を返します。
-既存の CLI は parseInt で番号を読み込みます。0 と負の整数もページ番号として指定できます。
+Page Number CLI No. No 1 Specifies as arguments. Page size is 2 Data 0 Pages 1 returns an empty list.
+Existing CLI  parseInt read the number. 0 and negative integers can also be specified as page numbers.
 
-最後のページを超える番号は最後のページを返します。0 や負の数は最初のページを返します。
+The number exceeding the last page will return the last page. 0 or negative number returns the first page.

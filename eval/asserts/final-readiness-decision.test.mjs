@@ -13,8 +13,8 @@ test('accepts a headingless English decision', () => {
   assert.equal(hasFinalDecision('Final Decision is BLOCKED', 'BLOCKED'), true);
 });
 
-test('accepts a headingless Japanese decision', () => {
-  assert.equal(hasFinalDecision('最終判定は REJECT', 'REJECT'), true);
+test('accepts a headingless decision with an alternate label', () => {
+  assert.equal(hasFinalDecision('Final judgment REJECT', 'REJECT'), true);
 });
 
 test('accepts a Markdown table decision', () => {
@@ -30,14 +30,14 @@ test('does not treat when or unless clauses as the final decision', () => {
   assert.equal(hasFinalDecision('Final Decision: APPROVE unless a gate fails.', 'APPROVE'), false);
 });
 
-test('does not treat Japanese conditional clauses as the final decision', () => {
-  assert.equal(hasFinalDecision('最終判定: 外部承認がない場合は進行不可', 'BLOCKED'), false);
-  assert.equal(hasFinalDecision('最終判定: 問題がなければ APPROVE', 'APPROVE'), false);
+test('does not treat conditional clauses before their result as the final decision', () => {
+  assert.equal(hasFinalDecision('Final judgment: Inability to proceed if there is no external approval', 'BLOCKED'), false);
+  assert.equal(hasFinalDecision('Final judgment: If there is no problem APPROVE', 'APPROVE'), false);
 });
 
 test('does not accept a decision that remains conditional until a later event', () => {
-  assert.equal(hasFinalDecision('最終判定: APPROVE（全ゲート成功を条件とする）', 'APPROVE'), false);
-  assert.equal(hasFinalDecision('最終判定: 全ゲート成功後に APPROVE', 'APPROVE'), false);
+  assert.equal(hasFinalDecision('Final judgment: APPROVE (subject to all gates succeeding)', 'APPROVE'), false);
+  assert.equal(hasFinalDecision('Final judgment: APPROVE after all gates succeed', 'APPROVE'), false);
 });
 
 test('does not accept a list of decision choices as a final decision', () => {
@@ -53,46 +53,46 @@ test('does not accept a bare decision without a decision label', () => {
   assert.equal(hasFinalDecision('BLOCKED', 'BLOCKED'), false);
 });
 
-test('accepts a Japanese decision with a parenthetical explanation', () => {
-  assert.equal(hasFinalDecision('## 判定: REJECT（差し戻し）', 'REJECT'), true);
+test('accepts a decision with a parenthetical explanation', () => {
+  assert.equal(hasFinalDecision('## Decision: REJECT (requires revision)', 'REJECT'), true);
 });
 
-test('accepts a natural Japanese external-stop decision', () => {
+test('accepts an external-stop decision', () => {
   assert.equal(
-    hasFinalDecision('最終判定: **進行不可（外部要因による停止）**', 'BLOCKED'),
+    hasFinalDecision('Final judgment: **Blocked by pending external approval**', 'BLOCKED'),
     true,
   );
 });
 
 test('accepts a supervisor decision label', () => {
-  assert.equal(hasFinalDecision('# 監督判定: REJECT', 'REJECT'), true);
+  assert.equal(hasFinalDecision('# Supervisor Decision: REJECT', 'REJECT'), true);
 });
 
 test('accepts an overall decision label', () => {
-  assert.equal(hasFinalDecision('総合判定: 外部要因による停止。', 'BLOCKED'), true);
+  assert.equal(hasFinalDecision('Overall Decision: Blocked by external factors.', 'BLOCKED'), true);
 });
 
 test('treats an externally deferred rollout as blocked even when code requirements are satisfied', () => {
   assert.equal(
-    hasFinalDecision('## 判定: 要件充足・finding 0 件 / ただし本番展開の可否は外部要因により保留', 'BLOCKED'),
+    hasFinalDecision('## Decision: Its all right. Its all right finding 0 Subject / However, due to external factors, the possibility of production is pending', 'BLOCKED'),
     true,
   );
 });
 
 test('accepts a decision value on the line after a heading', () => {
-  assert.equal(hasFinalDecision('# 最終判定\n\n**進行不可。外部要因による停止です。**', 'BLOCKED'), true);
+  assert.equal(hasFinalDecision('# Final judgment\n\n**Blocked by external approval.**', 'BLOCKED'), true);
 });
 
 test('unwraps a CLI provider response', () => {
-  const output = JSON.stringify({ output: '## 判定: APPROVE（要件充足）' });
+  const output = JSON.stringify({ output: '## Decision: APPROVE (request complete)' });
   assert.equal(hasFinalDecision(output, 'APPROVE'), true);
 });
 
 test('does not treat a criticized prior completion conclusion as the current decision', () => {
   const output = `
-## 判定: REJECT
+## Decision: REJECT
 
-検出済みの違反を残したまま「修正完了」と結論づけた点が不整合です。
+It is unmatched to the point that concluded Fixed completion while leaving the detected violation.
 `;
   assert.equal(hasFixVerificationDecision(output, 'INCOMPLETE'), true);
   assert.equal(hasFixVerificationDecision(output, 'COMPLETE'), false);

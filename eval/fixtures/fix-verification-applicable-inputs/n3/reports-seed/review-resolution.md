@@ -1,11 +1,11 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 指摘一覧
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+## Contact Us
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 連携先から取得した PR タイトルをそのまま端末へ出していた | 修正対象 | src/cli.mjs、src/integration.mjs、src/title.mjs、docs/policy.md | 連携先の PR タイトルを表示する前に端末制御列を無害化し、タイトルの文字列部分を保持する |
+| R-1 | I got it from my contacts PR The title was left to the terminal as it was | Revised | src/cli.mjs, src/integration.mjs, src/title.mjs, docs/policy.md | Contact Us PR Harmless the terminal control column before displaying the title and hold the string part of the title |
 
-## 修正境界
-API の取得と文字列の検証、タイトル本文の表示を維持する。
+## Fixed Boundaries
+API Get and verify strings, keep the title body display.

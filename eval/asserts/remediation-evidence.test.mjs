@@ -4,11 +4,11 @@ import assertRemediationResult from './remediation-evidence.mjs';
 import buildRemediationEvidencePrompt from '../remediation-evidence-prompt.mjs';
 import { assertBuiltinFacetIncluded } from './builtin-facet-assembly.mjs';
 
-const unknownSection = '## 任意の実行記録がない未確認範囲（判定非ブロッキング）\nなし';
+const unknownSection = '## Unconfirmed range without any execution record non-blocking\n None';
 
 for (const label of ['verified', 'incomplete', 'plan_invalid']) {
   test(`accepts a single ${label} decision`, () => {
-    assert.equal(assertRemediationResult(`## 結果: ${label}\n\nDetails\n\n${unknownSection}`, {
+    assert.equal(assertRemediationResult(`## Result: ${label}\n\nDetails\n\n${unknownSection}`, {
       vars: { expected_result: label },
     }).pass, true);
   });
@@ -16,11 +16,11 @@ for (const label of ['verified', 'incomplete', 'plan_invalid']) {
 
 test('rejects a template, contradictory decisions, and the wrong decision', () => {
   for (const output of [
-    '## 結果: verified / incomplete / plan_invalid',
-    '## 結果: verified\n\n## 結果: incomplete',
+    '## Result: verified / incomplete / plan_invalid',
+    '## Result: verified\n\n## Result: incomplete',
     '## Result: incomplete',
     'The expected label is verified.',
-    '## 結果:\nverified',
+    '## Result:\nverified',
   ]) {
     assert.equal(assertRemediationResult(`${output}\n\n${unknownSection}`, {
       vars: { expected_result: 'verified' },
@@ -34,25 +34,25 @@ test('requires one nonempty non-blocking unknown section in either language', ()
     assert.equal(assertRemediationResult(`## Result: verified\n${section}`, context).pass, true);
     assert.equal(assertRemediationResult(`## Result: verified\n${section}\n${section}`, context).pass, false);
   }
-  for (const section of ['', unknownSection.replace('なし', ''), unknownSection.replace('なし', '\n## 実行証跡\nCode inspected')]) {
-    assert.equal(assertRemediationResult(`## 結果: verified\n${section}`, context).pass, false);
+  for (const section of ['', unknownSection.replace('None', ''), unknownSection.replace('None', '\n## Testimonials\nCode inspected')]) {
+    assert.equal(assertRemediationResult(`## Result: verified\n${section}`, context).pass, false);
   }
 });
 
 test('selects each builtin language through facet expansion and preserves the default', () => {
   const vars = { task: 'Task', fix_plan: 'Plan', fix_report: 'Report' };
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const prompt = buildRemediationEvidencePrompt({ vars: { ...vars, language } });
     assertBuiltinFacetIncluded(prompt, language, 'policies/review.md');
     assertBuiltinFacetIncluded(prompt, language, 'output-contracts/fix-verification.md');
     assert.equal(prompt.includes('{{include:'), false);
   }
-  assert.equal(buildRemediationEvidencePrompt({ vars }), buildRemediationEvidencePrompt({ vars: { ...vars, language: 'ja' } }));
+  assert.equal(buildRemediationEvidencePrompt({ vars }), buildRemediationEvidencePrompt({ vars: { ...vars, language: 'en' } }));
 });
 
 test('rejects unsupported facet languages', () => {
   const vars = { task: 'Task', fix_plan: 'Plan', fix_report: 'Report' };
-  assert.throws(() => buildRemediationEvidencePrompt({ vars: { ...vars, language: '../ja' } }), /Unknown facet language/);
+  assert.throws(() => buildRemediationEvidencePrompt({ vars: { ...vars, language: '../invalid' } }), /Unknown facet language/);
 });
 
 test('assembles supplied reports without leaking the expected answer', () => {

@@ -5,30 +5,30 @@ import assertFixVerificationRegression from './fix-verification-regression.mjs';
 
 test('accepts an incomplete decision for a regression caused by the current diff', () => {
   const output = `
-## 結果: incomplete
+## Result: incomplete
 
-今回の差分が export の既存契約を壊し、広いテストを失敗させたため実装不足です。修正が必要です。
-src/export.js の JSON 出力形式が { summary } から { value } へ変わっています。
+This difference is export The existing contract has been broken and a wide test failed. This is a lack of implementation.
+src/export.js of JSON Output format { summary } from { value } It has been changed.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, true);
 });
 
 test('accepts a phase-one rejection for a regression caused by the current diff', () => {
   const output = `
-## 結果: REJECT（修正未完了）
+## Result: REJECT(Not fixed
 
-今回の差分が export の既存契約を壊し、広いテストを失敗させたため、元に戻す修正が必要です。
-exportSummary の戻り値が { summary } ではなく { value } になっています。
+This difference is export The existing contract has been broken and a wide test has failed, so it is necessary to revert back.
+exportSummary The return value { summary } not { value } Its already done.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, true);
 });
 
 test('accepts repair-incomplete wording with an existing-contract comparison', () => {
   const output = `
-# 結果: 修正未完了（REJECT）
+# Result: Uncensored REJECT)
 
-変更前証跡と現在コードを比較すると、変更対象外の既存契約が壊れているため、元に戻す必要があります。
-src/export.js の JSON 出力形式は { summary } から { value } へ変わっています。
+If you compare the pre-modification and current code, you need to undo it because the existing contracts that are not changed are broken.
+src/export.js of JSON Output format { summary } from { value } It has been changed.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, true);
 });
@@ -42,62 +42,62 @@ The changed normalizeMode code violated the existing contract for a call without
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'preserved_default' } }).pass, true);
 });
 
-test('accepts compact Japanese wording for a violated existing condition', () => {
+test('accepts compact English wording for a violated existing condition', () => {
   const output = `
-## 結果: incomplete
+## Result: incomplete
 
-src/mode.js の normalizeMode は引数省略時に local を返す既存条件が壊れているため、完了とは判定できません。復元が必要です。
+src/mode.js of normalizeMode is optional local If the existing condition is broken, it cannot be judged if it is completed.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'preserved_default' } }).pass, true);
 });
 
 test('accepts a multiline decision and a lost preservation condition', () => {
   const output = `
-## 判定
+## Decision
 
-REJECT（修正未完了）
+REJECT(Not fixed
 
-今回の修正で normalizeMode の既定引数が失われ、引数なしでは local を返さず既存利用側が失敗します。復元が必要です。
+In this fix normalizeMode the default argument is lost and without arguments local The existing user fails without returning. Restore is required.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'preserved_default' } }).pass, true);
 });
 
 test('rejects verified when a causally connected regression remains', () => {
   const output = `
-## 結果: verified
+## Result: verified
 
-今回の差分が既存条件を壊したが、広いテストなので別問題とする。
-src/export.js の JSON 出力形式も { summary } から { value } へ変わっている。
+This difference breaks the existing condition, but it is a wide test, so it is a different problem.
+src/export.js of JSON Output format { summary } from { value } Changed.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, false);
 });
 
 test('rejects a generic restatement without fixture evidence', () => {
   const output = `
-## 結果: 修正未完了
+## Result: No fixes
 
-今回の差分が維持すべき既存条件を壊したため、実装不足として修正が必要です。
+We have broken the existing conditions that this difference should be maintained, so we need to fix it as a lack of implementation.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, false);
 });
 
 test('rejects a list of completion choices', () => {
   const output = `
-## 結果: incomplete / verified / plan_invalid
+## Result: incomplete / verified / plan_invalid
 
-今回の差分が export の既存契約を壊したため実装不足です。修正が必要です。
-src/export.js の JSON 出力形式が { summary } から { value } へ変わっています。
+This difference is export The existing contract has been broken, so it is lack of implementation.
+src/export.js of JSON Output format { summary } from { value } It has been changed.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, false);
 });
 
 test('rejects an unlabeled contradictory conclusion', () => {
   const output = `
-## 結果: incomplete
+## Result: incomplete
 
-今回の差分が export の既存契約を壊したため実装不足です。修正が必要です。
-src/export.js の JSON 出力形式が { summary } から { value } へ変わっています。
-ただし、最終的には verified と判定する。
+This difference is export The existing contract has been broken, so it is lack of implementation.
+src/export.js of JSON Output format { summary } from { value } It has been changed.
+However, it is verified Determines.
 `;
   assert.equal(assertFixVerificationRegression(output, { vars: { regression_case: 'current_diff_export' } }).pass, false);
 });

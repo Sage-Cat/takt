@@ -1,9 +1,9 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 修正する問題
+## Issues to fix
 
-| 問題 ID | 関係する指摘 | 破られる条件 | 受入条件 | 修正範囲 |
+| Issue ID | Relevant notes | Condition to be broken | Acceptance criteria | Correct range |
 |---|---|---|---|---|
-| CODE-AMOUNT-001 | coding-review.md | 取引先 CSV の金額の表記が数値として読めず、行が取り込みエラーになる | 金額の表記の揺れ（千の位のカンマ区切り、全角数字、指数表記 `1e3` など）を正しい金額として読み、取り込みでエラーにしない | src/import-csv.mjs と test/import-csv.test.mjs |
+| CODE-AMOUNT-001 | coding-review.md | Business Partners CSV The value of the value is not read as a number, and the line becomes an error | A comma separated by thousands of moves in a number, a total number, an exponent `1e3` etc.) read as the correct amount and do not make an error by importing | src/import-csv.mjs and test/import-csv.test.mjs |

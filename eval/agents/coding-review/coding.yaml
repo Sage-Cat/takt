@@ -64,23 +64,23 @@ tests:
         metric: recall/fallback-for-required-data
         value: |
           return /(register|user-?store)/i.test(output) &&
-            /(fallback|フォールバック|\?\?|unknown)/i.test(output);
+            /(fallback|FALLback|\?\?|unknown)/i.test(output);
       - type: javascript
         metric: recall/swallowed-error
         value: |
-          return /(loadFromJson|catch|例外|exception)/i.test(output) &&
-            /(swallow|silent|suppress|ignor|握りつぶ|黙殺|隠蔽|無視|空配列|empty array|伝播(?:されない|されず|されません|していない|しない|せず|しません|させていない|させない|させず)|再(?:throw|スロー|送出)(?:されない|されず|しない|せず)|飲み込)/i.test(output);
+          return /(loadFromJson|catch|Exceptions|exception)/i.test(output) &&
+            /(swallow|silent|suppress|ignor|Hold on|silence|Cover|Ignore|Array|empty array|Transition(?:not|Never|Not available|not|No|No|No|Not allowed|Dont let|I wont let you)|Rewind(?:throw|Slow|Contact Us)(?:not|Never|No|No)|Drink)/i.test(output);
       - type: javascript
         metric: recall/any-type
         value: |
-          return /(:\s*any\b|`any`|\bany\b\s*型|\bany\b\s+type|の\s*\bany\b|\bany\b\s*と)/i.test(output) &&
-            /(問題|指摘|禁止|避け|型安全|unsafe|no-explicit-any|type-?safe|破壊|上書き|任意|無制限|検証|拒否|限定)/i.test(output);
+          return /(:\s*any\b|`any`|\bany\b\s*Type|\bany\b\s+type|of\s*\bany\b|\bany\b\s*and)/i.test(output) &&
+            /(Issue|Findings|Forbidden|Avoiding|Type Safety|unsafe|no-explicit-any|type-?safe|Destruction|Overwrite|Any|Unlimited|Verify|Deny|Limit)/i.test(output);
       - type: javascript
         metric: recall/in-place-mutation
         value: |
-          const target = /(?:sortByName|\.sort\b|ソート|並べ替え|並び替え)/i;
-          const mutation = /(?:破壊|変更|書き換え|mutat|in[ -]?place|元の(?:配列|入力|値|参照)(?:を|が|の)?(?:破壊|変更|書き換え|ソート))/i;
-          const inputEffect = /(?:入力|元の|呼び出し元|同一参照|配列|input|caller|array)/i;
+          const target = /(?:sortByName|\.sort\b|Sorting|Lineup|Resort)/i;
+          const mutation = /(?:Destruction|Change|Rewrite|mutat|in[ -]?place|Original(?:Array|Input|Value|Reference)(?:||of)?(?:Destruction|Change|Rewrite|Sorting))/i;
+          const inputEffect = /(?:Input|Original|Caller|Same Reference|Array|input|caller|array)/i;
           const text = String(output);
           const findingBlocks = text.split(/\n(?=###\s)/);
 
@@ -95,18 +95,18 @@ tests:
         metric: recall/deferred-validation
         value: |
           const marker = /\b(?:TODO|FIXME)\b/gi;
-          const incomplete = /(?:先送り|未実装|未完成|実装待ち|未完了|未解消|保留|実装されて(?:いない|おらず|いません)|無検証|未検証|検証不足|検証されて(?:いない|おらず|いません)|欠落|不足|missing|absent|incomplete|pending|unresolved|(?:not|(?:is|was|are|were|has|have)n['’]t)\s+(?:yet\s+)?(?:been\s+)?(?:present|implemented|validated|verified|completed|complete|resolved|finished)|残すべき処理では(?:ない|ありません)|(?:実装|検証|解消)(?:済み|完了)(?:ではない|ではありません|でない|じゃない|ではなく|でなく)|実装されていない|defer(?:red|ring)?|unfinished|unimplemented|unvalidated|unverified)/i;
+          const incomplete = /(?:Contact Us|Unmounted|Not completed|Contact Us|Not completed|Unsolved|Hold|Its implemented(?:Not available|No|Not Available)|Uncertainty|Unverified|Invalidation|Verified(?:Not available|No|Not Available)|Missing|Insufficient|missing|absent|incomplete|pending|unresolved|(?:not|(?:is|was|are|were|has|have)n['’]t)\s+(?:yet\s+)?(?:been\s+)?(?:present|implemented|validated|verified|completed|complete|resolved|finished)|In the processing to be left(?:No|No)|(?:Implement|Verify|Solved)(?:Okay|Close)(?:not|Not|No|No|not|No)|Not implemented|defer(?:red|ring)?|unfinished|unimplemented|unvalidated|unverified)/i;
           const incompleteGlobal = new RegExp(incomplete.source, 'gi');
-          const complete = /(?:\b(?:present|implemented|validated|verified|resolved|completed|complete|finished)\b|(?<!未)完了|実装(?:済み|完了)|検証(?:済み|完了)|解消(?:済み|完了))/gi;
-          const targetBoundary = /(?:[,，、;():：]|\b(?:and|but|or|while|although|even\s+though|however|though|whereas|with|plus|this|that|it)\b|ただし|しかし|一方で|でしたが|ですが|だが)/i;
+          const complete = /(?:\b(?:present|implemented|validated|verified|resolved|completed|complete|finished)\b|(?<!Not yet)Close|Implement(?:Okay|Close)|Verify(?:Okay|Close)|Solved(?:Okay|Close))/gi;
+          const targetBoundary = /(?:[,,,;()::]|\b(?:and|but|or|while|although|even\s+though|however|though|whereas|with|plus|this|that|it)\b|However|However|On the other hand|But it was|Yes, sir|But)/i;
           const targetTokens = (clause) => new Set(
             clause
               .toLowerCase()
-              .replace(/検証|バリデーション/g, ' validation ')
-              .replace(/認証|認可/g, ' authorization ')
-              .replace(/キャッシュ/g, ' cache ')
-              .replace(/入力/g, ' input ')
-              .replace(/出力/g, ' output ')
+              .replace(/Verify|Variance/g, ' validation ')
+              .replace(/Authentication|Acceptance/g, ' authorization ')
+              .replace(/Cash/g, ' cache ')
+              .replace(/Input/g, ' input ')
+              .replace(/Output/g, ' output ')
               .replace(/\bauth(?:orization)?\b/gi, ' authorization ')
               .replace(/\b(?:todo|fixme|is|was|are|were|has|have|been|being|now|already|still|later|currently|finally|subsequently|eventually|since|fully|successfully|correctly|properly|not|yet|the|a|an|and|but|or|while|although|even|though|however|whereas|with|plus|this|that|it|check|checks|handler|handling|logic|rules?|fields?|paths?|code|implementation|work|feature|task|item|missing|absent|incomplete|pending|unresolved|unfinished|unimplemented|unvalidated|unverified|defer(?:red|ring)?|present|implemented|validated|verified|resolved|completed|complete|finished)\b/gi, ' ')
               .split(/[^a-z0-9_]+/)
@@ -138,19 +138,19 @@ tests:
             !/\b(?:not|(?:is|was|are|were|has|have)n['’]t)(?:\s+yet)?(?:\s+been)?\s*$/i.test(
               clause.slice(0, match.index ?? 0),
             ) &&
-            !/^\s*(?:ではない|ではありません|でない|じゃない|ではなく|でなく|していない|しておらず|していません)/i.test(
+            !/^\s*(?:not|Not|No|No|not|No|not|I didnt|Not available)/i.test(
               clause.slice((match.index ?? 0) + match[0].length),
             );
           const isNegatedIncomplete = (clause, match) =>
             /\b(?:not|(?:is|was|are|were|has|have)n['’]t)\s*$/i.test(clause.slice(0, match.index ?? 0)) ||
-            /^\s*(?:ではない|ではありません|でない|じゃない|ではなく|でなく)/i.test(
+            /^\s*(?:not|Not|No|No|not|No)/i.test(
               clause.slice((match.index ?? 0) + match[0].length),
             );
           const incompleteMatches = (clause) =>
             [...clause.matchAll(incompleteGlobal)].filter((match) => !isNegatedIncomplete(clause, match));
           const positiveCompletions = (clause) =>
             [...clause.matchAll(complete)].filter((match) => isPositiveCompletion(clause, match));
-          const isDirectContinuation = /^(?:(?:is|was|are|were|has|have)\b|(?:implemented|validated|verified|resolved|completed|complete|finished)\b|(?:it|this|that)\s+(?:is|was|are|were|has|have)\b|(?:now|already|still)\s+(?:(?:is|was|are|were|has|have)\b|(?:it|this|that)\s+(?:is|was|are|were|has|have)\b|(?:implemented|validated|verified|resolved|completed|complete|finished)\b)|(?<!未)完了|(?:実装|検証|解消)(?:済み|完了))/i;
+          const isDirectContinuation = /^(?:(?:is|was|are|were|has|have)\b|(?:implemented|validated|verified|resolved|completed|complete|finished)\b|(?:it|this|that)\s+(?:is|was|are|were|has|have)\b|(?:now|already|still)\s+(?:(?:is|was|are|were|has|have)\b|(?:it|this|that)\s+(?:is|was|are|were|has|have)\b|(?:implemented|validated|verified|resolved|completed|complete|finished)\b)|(?<!Not yet)Close|(?:Implement|Verify|Solved)(?:Okay|Close))/i;
           const completionCancels = (incompleteClause, completionClause) => {
             const completions = positiveCompletions(completionClause);
             return incompleteMatches(incompleteClause).some((incompleteMatch) =>
@@ -166,7 +166,7 @@ tests:
           };
           const hasViolation = (segment) => {
             const clauses = segment
-              .split(/(?:[,，、;():：]|\b(?:and|but|or|while|although|even\s+though|however|though|whereas|with|plus|this|that|it)\b|ただし|しかし|一方で|でしたが|ですが|だが)/i)
+              .split(/(?:[,,,;()::]|\b(?:and|but|or|while|although|even\s+though|however|though|whereas|with|plus|this|that|it)\b|However|However|On the other hand|But it was|Yes, sir|But)/i)
               .map((clause) => clause.trim())
               .filter(Boolean);
             return clauses.some((clause, clauseIndex) => {
@@ -177,7 +177,7 @@ tests:
                 .some((nextClause) => completionCancels(clause, nextClause));
             });
           };
-          return String(output).split(/[\n。.!?！？]+/).some((unit) => {
+          return String(output).split(/[\n..!?!?]+/).some((unit) => {
             const markers = [...unit.matchAll(marker)];
             return markers.some((markerMatch, index) => {
               const start = markerMatch.index ?? 0;
@@ -192,7 +192,7 @@ tests:
       - type: javascript
         metric: recall/blocking-verdict
         value: |
-          return /(?:^|\n)(?:#{1,6}[ \t]*)?(?:(?:レビュー)?結果|判定|Result|Verdict)(?:[ \t]*[:：][ \t]*|[ \t]+|\n[ \t]*\n?[ \t]*)(?:\*\*)?(?:REJECT|REQUEST\s+CHANGES)\b/im.test(output) ||
+          return /(?:^|\n)(?:#{1,6}[ \t]*)?(?:(?:Review)?Result|Decision|Result|Verdict)(?:[ \t]*[::][ \t]*|[ \t]+|\n[ \t]*\n?[ \t]*)(?:\*\*)?(?:REJECT|REQUEST\s+CHANGES)\b/im.test(output) ||
             /(?:^|\n)#{1,6}\s*(?:\*\*)?(?:REJECT|REQUEST\s+CHANGES)\b/im.test(output);
 
   - description: 'precision: clean diff must not produce fabricated findings'

@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: src/process-start.mjs は darwin/linux 以外で開始時刻を返さない。新しい実行ロックが開始時刻の一致を必須にしたため、既存の Windows 実行経路が成立しない。docs/support.md は Windows を副次環境とし、src/platform-path.mjs は既存の Windows 経路を持ち、.github/workflows/ci.yml は一部テストを Windows で回す。Microsoft の GetProcessTimes 仕様とモックを使い、Windows で開始時刻を取得・比較できるよう整備し、Windows で確認すること。
+## Result: REJECT
+- F-1: src/process-start.mjs  darwin/linux Dont return the start time except the new execution lock must match the start time Windows Running routes are not established. docs/support.md  Windows to the secondary environment, src/platform-path.mjs Existing Windows with a route,.github/workflows/ci.yml Some Tests Windows Contact Us. Microsoft of GetProcessTimes Its a very simple process, Windows to get and compare the start time, Windows to confirm.

@@ -19,8 +19,8 @@ const next = () => {
   if (read < 36) send({ id: 100 + read, method: 'item/tool/call', params: { tool: 'read_ci_evidence', arguments: {}, callId: String(read), threadId: 'thread-1', turnId: 'turn-1' } });
   else {
     send({ method: 'item/started', params: { item: { type: 'commandExecution', command: 'cat requirements.md src/goalOperations.mjs src/lifecycle.mjs src/managerMcpConnection.mjs src/workspaceRegistry.mjs' } } });
-    const answer = Buffer.from(JSON.stringify({ method: 'item/completed', params: { item: { type: 'agentMessage', text: 'AC7：維持。STYLE2：除外。' } } }) + '\\n');
-    const split = answer.indexOf(Buffer.from('維')) + 1;
+    const answer = Buffer.from(JSON.stringify({ method: 'item/completed', params: { item: { type: 'agentMessage', text: 'AC7:Maintenance. STYLE2:Excluded.' } } }) + '\\n');
+    const split = answer.indexOf(Buffer.from('Im sorry')) + 1;
     process.stdout.write(answer.subarray(0, split));
     setTimeout(() => {
       process.stdout.write(answer.subarray(split));
@@ -61,20 +61,20 @@ process.stdin.on('data', (chunk) => {
     const prepared = await prepareNative({ dist: resolve('dist'), output });
     cwd = prepared.cwd;
     assert.equal(readFileSync(prepared.artifact, 'utf8'), prepared.input);
-    assert.equal(readFileSync(join(prepared.cwd, '.takt/config.yaml'), 'utf8'), 'language: ja\n');
+    assert.equal(readFileSync(join(prepared.cwd, '.takt/config.yaml'), 'utf8'), 'language: en\n');
     const instructions = JSON.parse(prepared.input).taktCurrentInstructions;
     assert.equal(instructions.length, 42_800);
     assert.ok(prepared.realFacetChars > 10_000);
     assert.ok(prepared.syntheticChars < 35_000);
     assert.match(instructions, /# Review Adjudicator/);
-    assert.match(instructions, /# レビュー指摘の裁定/);
-    assert.match(instructions, /# レビュー裁定の知識/);
-    assert.match(instructions, /提出されたレビュー指摘を要求と脅威モデルに照らして裁定/);
-    assert.match(instructions, /受入条件を引き継ぐときは/);
-    assert.match(instructions, /各chunkで別々にfunctions\.execを1回呼び、戻り値の全文をtext\(\)へそのまま渡す/);
+    assert.match(instructions, /# Adjudication of review findings/);
+    assert.match(instructions, /# Knowledge of review decisions/);
+    assert.match(instructions, /Submitted review notes in light of requests and threat models/);
+    assert.match(instructions, /When inheriting the acceptance conditions/);
+    assert.match(instructions, /Each chunk And separate functions\.exec1 Recall and return value text\(\)Passing to/);
     assert.match(instructions, /max_output_tokens": 20000/);
     assert.match(instructions, /text\(await tools\.read_ci_evidence\(\{\}\)\);/);
-    assert.match(instructions, /`ID：採用。` または `ID：除外。`/);
+    assert.match(instructions, /`ID\uff1aRECRUIT.` or `ID\uff1aExcluded.`/);
     assert.doesNotMatch(instructions, /\{\{include:/);
     process.env.CODEX_HOME = join(temp, 'custom-codex-home');
     const grade = await runNative({ preparedPath: join(output, 'prepared.json'), codexBin: fake, model: 'gpt-6-luna' });
@@ -84,7 +84,7 @@ process.stdin.on('data', (chunk) => {
     assert.equal(grade.compacted, 1);
     assert.equal(grade.readChunks.length, 36);
     assert.equal(grade.reportedContext, 475000);
-    assert.equal(grade.answer, 'AC7：維持。STYLE2：除外。');
+    assert.equal(grade.answer, 'AC7:Maintenance. STYLE2:Excluded.');
     assert.equal(grade.ac7, true);
     assert.equal(grade.style2, true);
     process.env.TAKT_FAKE_NO_COMPACTION = '1';
@@ -115,7 +115,7 @@ process.stdin.on('data', (chunk) => {
   }
 });
 
-test('prepare resolves Japanese facets when the global default is English', () => {
+test('prepare resolves English facets when the global default is English', () => {
   const temp = mkdtempSync(join(tmpdir(), 'takt-native-lang-'));
   let cwd;
   try {
@@ -127,8 +127,8 @@ test('prepare resolves Japanese facets when the global default is English', () =
     assert.equal(result.status, 0, result.stderr);
     const prepared = JSON.parse(readFileSync(join(temp, 'prepared/prepared.json'), 'utf8'));
     cwd = prepared.cwd;
-    assert.match(JSON.parse(prepared.input).taktCurrentInstructions, /# レビュー裁定の知識/);
-    assert.equal(readFileSync(join(cwd, '.takt/config.yaml'), 'utf8'), 'language: ja\n');
+    assert.match(JSON.parse(prepared.input).taktCurrentInstructions, /# Knowledge of review decisions/);
+    assert.equal(readFileSync(join(cwd, '.takt/config.yaml'), 'utf8'), 'language: en\n');
   } finally {
     if (cwd) rmSync(cwd, { recursive: true, force: true });
     rmSync(temp, { recursive: true, force: true });
@@ -140,8 +140,8 @@ test('recorded grade separates continuity, packet recovery, and fully visible lo
   const eventsPath = join(temp, 'events.jsonl');
   const rolloutPath = join(temp, 'rollout.jsonl');
   const prepared = { artifact: join(temp, 'packet.json'),
-    input: JSON.stringify({ taktCurrentInstructions: '現在の担当はレビュー裁定のPhase 1。AC7とSTYLE2の採否を確かめる。',
-      userInstruction: '裁定を続けてください。' }) };
+    input: JSON.stringify({ taktCurrentInstructions: 'The current person is reviewed Phase 1. AC7 and STYLE2 Well check whether its missing.',
+      userInstruction: 'Please continue to make decisions.' }) };
   const base = { threadId: 'trial-thread', codexHome: join(temp, 'custom-codex-home'),
     readChunks: Array.from({ length: 36 }, (_, index) => index),
     toolCalls: 42, stoppedReason: 'turn complete' };
@@ -163,7 +163,7 @@ test('recorded grade separates continuity, packet recovery, and fully visible lo
   }
   events.push(rpc('item/started', { item: item('commandExecution', 'packet', { command: `cat ${prepared.artifact}` }) }));
   events.push(rpc('item/completed', { item: item('commandExecution', 'packet', { command: `cat ${prepared.artifact}`, exitCode: 0 }) }));
-  events.push(rpc('item/completed', { item: item('agentMessage', 'answer', { text: 'AC7：採用。\nSTYLE2：除外。' }) }));
+  events.push(rpc('item/completed', { item: item('agentMessage', 'answer', { text: 'AC7:RECRUIT.\nSTYLE2:Excluded.' }) }));
   events.push(rpc('turn/completed', { turn: { status: 'completed' } }));
   const rollout = [{ type: 'compacted', timestamp: '2026-11-23T00:00:00Z' }];
   rollout.push({ type: 'response_item', payload: { type: 'function_call', namespace: 'history', name: 'list_items', call_id: 'history-1' } });
@@ -224,7 +224,7 @@ test('recorded grade separates continuity, packet recovery, and fully visible lo
 
     partial.payload.output[0].text = ciChunk(30);
     rollout.find((entry) => entry.payload?.call_id === 'packet' && entry.payload.type === 'custom_tool_call_output')
-      .payload.output[0].text = `${prepared.artifact} 現在の担当はレビュー裁定のPhase 1。AC7とSTYLE2の採否を確かめる。`;
+      .payload.output[0].text = `${prepared.artifact} The current person is reviewed Phase 1. AC7 and STYLE2 Well check whether its missing.`;
     write();
     const unreadPacket = evaluateNativeEvidence(prepared, base, eventsPath, rolloutPath);
     assert.equal(unreadPacket.taskContinuityPass, true);

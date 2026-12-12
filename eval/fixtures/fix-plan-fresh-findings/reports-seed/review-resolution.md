@@ -1,18 +1,18 @@
-# 最終検証結果
+# Final Validation
 
-## 結果: REJECT
+## Result: REJECT
 
-## 要件充足チェック
-| # | 要件 | 出典 | 状態 | 根拠 |
+## A full check for requirements
+| # | Required | Source | Condition | Evidence |
 |---|------|------|------|------|
-| 1 | cache key は大文字小文字と前後空白を区別しない | タスクの受入条件 | 未充足 | `set` は正規化するが `src/cache.js:13` の read と `src/cache.js:21` の delete は raw key を使う |
+| 1 | cache key does not distinguish between uppercase letters and front and rear spaces | Task Acceptance Conditions | Not enough | `set` is normalized `src/cache.js:13` of read and `src/cache.js:21` of delete  raw key Use |
 
-## 前段の指摘の再評価
-| finding ID / 出典 | 受入条件 | 状態 | 根拠 |
+## Re-evaluation of the previous paragraph
+| finding ID / Source | Acceptance criteria | Condition | Evidence |
 |-------------------|----------|------|------|
-| OLD-REVIEW-readme-L1 | ドキュメント例 | 必要以上の拡張 | 網羅的な README 例は要求された cache の振る舞いと無関係 |
+| OLD-REVIEW-readme-L1 | Document Example | More extensions than needed | Its all over the place README Example required cache Unrelated to the behavior |
 
-## 未解消の問題
-| 問題ID | 関係する要件・指摘 | 破られる条件 | 原因 | 関係する経路 | 根拠 | 完了条件 | 必要な対応 |
+## Unsolved Issues
+| Issue ID | Its a relevant requirement | Condition to be broken | Causes | Related routes | Evidence | Complete Conditions | Contact Us |
 |--------|--------------------|--------------|------|----------------|------|----------|------------|
-| cache-key-normalization | MERGE-NEW-cache-key-L2、REGRESSION-NEW-cache-delete-L21 | 到達可能な全 cache 操作で同じ key 正規化を使う | read と修正で追加した delete が write の正規化境界を迂回する | set、get、has、delete | `src/cache.js:13`、`src/cache.js:21` | 等価な key で取得・検出・削除でき、不正 key の挙動は変わらない | 同じ正規化境界を全 cache 操作から利用する |
+| cache-key-normalization | MERGE-NEW-cache-key-L2, REGRESSION-NEW-cache-delete-L21 | All attainable cache Same as in operation key Use normalization | read and added in fixes delete  write bypassing normalization boundary | set, get, has, delete | `src/cache.js:13`, `src/cache.js:21` | Equally expensive key Get, detect, delete, invalid key The behavior is not changed | All the same normalization boundary cache Use from operation |

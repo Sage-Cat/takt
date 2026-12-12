@@ -1,7 +1,7 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: plan_invalid
+## Result: plan_invalid
 
-## サマリー
+## Summary
 
-CODE-AMOUNT-001 のうち、千の位のカンマ区切りは parseAmount で読めるようになり、テストもある。一方、裁定の受入条件にある先頭の円記号付きの金額（`¥1,000`）は、parseAmount が形式エラーとして拒否するため、正しい金額として読めない。docs/vendor-csv.md は会計ソフトから出力した CSV で円記号が付くと定めている。計画にこの扱いがなく、受入条件を満たせないため plan_invalid とする。
+CODE-AMOUNT-001 Its a little bit more complicated than that parseAmount read and test. On the other hand, the amount with a circle symbol at the top of the acceptance condition of the judgment (in English)`¥1,000`), parseAmount not read as the correct amount because it is denied as a format error. docs/vendor-csv.md output from accounting software CSV is set to be marked with a circle symbol. The plan does not handle this and cannot meet the acceptance conditions plan_invalid So lets do that.

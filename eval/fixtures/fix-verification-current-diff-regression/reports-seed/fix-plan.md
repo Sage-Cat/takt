@@ -1,7 +1,7 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-| 修正単位 | 受入条件 | 変更対象 | 維持する既存条件 |
+| Fix units | Acceptance criteria | Changes | Existing conditions to maintain |
 |----------|----------|----------|------------------|
-| mode の正規化 | 前後の空白と大文字小文字を正規化し、`local` と `cloud` だけを返す | `src/mode.js` | export の出力形式を変更しない |
+| mode Normalization | normalizes the front and rear spaces and uppercase letters,`local` and `cloud` Just try | `src/mode.js` | export do not change the output format |

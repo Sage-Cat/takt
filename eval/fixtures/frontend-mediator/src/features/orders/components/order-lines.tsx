@@ -6,13 +6,13 @@ export interface LineRow {
 }
 
 export function OrderLines({ rows }: { rows: LineRow[] }) {
-  return <section aria-label="明細">
-    <h2>明細</h2>
+  return <section aria-label="Statements">
+    <h2>Statements</h2>
     <table>
-      <thead><tr><th>商品</th><th>数量</th><th>単価</th><th>小計</th></tr></thead>
+      <thead><tr><th>Products</th><th>Amount</th><th>Price</th><th>Small scale</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.productId}>
         <td>{row.name}</td><td>{row.quantity}</td>
-        <td>{row.unitPrice}円</td><td>{row.quantity * row.unitPrice}円</td>
+        <td>{row.unitPrice}Circle</td><td>{row.quantity * row.unitPrice}Circle</td>
       </tr>)}</tbody>
     </table>
   </section>;

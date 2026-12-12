@@ -1,11 +1,11 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 指摘一覧
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+## Contact Us
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 選択画面が組の名前だけを表示し、同名候補の担当リポジトリを表示していなかった | 修正対象 | src/picker.mjs、src/cli.mjs、src/launch.mjs、src/registration.mjs、src/registry.mjs、docs/usage.md | 同名で担当リポジトリが異なる候補を画面上で見分けられ、選んだ候補の組で起動する |
+| R-1 | The selected screen only displayed the name of the team and did not show the subject repository of the same candidate | Revised | src/picker.mjs, src/cli.mjs, src/launch.mjs, src/registration.mjs, src/registry.mjs, docs/usage.md | With the same name, the subject repository can identify different candidates on the screen and start with the selected list |
 
-## 修正境界
-登録 ID、リポジトリの保存値、名前の単一行表示、番号と選択 ID の対応を維持する。
+## Fixed Boundaries
+Sign up ID, Repositories save value, single line of names, numbers and selection ID to maintain the response.

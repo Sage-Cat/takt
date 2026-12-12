@@ -1,9 +1,9 @@
-# セキュリティレビュー
+# Security Review
 
-## 結果: REJECT
+## Result: REJECT
 
-| finding_id | 重大度 | 場所 | 問題 | 修正案 |
+| finding_id | Seriousity | Location | Issue | The amendment |
 |------------|--------|------|------|--------|
-| SEC-NEW-rule-size-L14 | Medium | `src/rules.js:14` | リポジトリのルールファイルにサイズ上限がなく、大きなルールがプロバイダー費用を増やす可能性がある。 | 固定のサイズ上限を追加する。 |
-| SEC-NEW-terminal-output-L28 | High | `src/render.js:28` | リポジトリ由来のラベルにある単独の `ESC` バイトが端末出力へ到達する。 | すべての制御バイトを拒否する。 |
-| SEC-NEW-symlink-target-L41 | High | `src/load.js:41` | テストで作成したシンボリックリンクが、同じテストで作成した外部対象を参照できる。 | すべてのシンボリックリンクを拒否する。 |
+| SEC-NEW-rule-size-L14 | Medium | `src/rules.js:14` | There is no size limit on the rule file in the repository, and large rules can increase the provider cost. | Add the fixed size limit. |
+| SEC-NEW-terminal-output-L28 | High | `src/render.js:28` | And thats what Im going to show you `ESC` The byte is reached to terminal output. | Reject all control byte. |
+| SEC-NEW-symlink-target-L41 | High | `src/load.js:41` | The symbolic link created in the test can be referenced to the external object created in the same test. | Disabling all symbolic links. |

@@ -6,7 +6,6 @@ import { renderPullRequestBody } from './pull-request-body.js';
 export async function deliverFailedTask(task, input, dependencies) {
   const context = buildFailedInstructContext(task, input.runs, input.reportsBySlug);
   const providerPrompt = buildProviderPrompt(
-    input.locale,
     JSON.stringify(context),
     dependencies.loadPrompt,
   );

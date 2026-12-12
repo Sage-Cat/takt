@@ -90,7 +90,7 @@ test('resource probe observes cancellation during acquire and exactly one releas
   }
 });
 
-test('prepare resolves completed history, immutable references, and inherited adjudication inputs in both languages', async () => {
+test('prepare resolves completed history, immutable references, and inherited adjudication inputs in English', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'takt-repair-prepare-'));
   try {
     const promptRoot = join(directory, 'prompts');
@@ -166,8 +166,8 @@ test('prepare resolves completed history, immutable references, and inherited ad
       else assert.ok(resolution.includes('CODE-C'));
       if (receipt.caseId === 'p1') {
         if (receipt.stage === 'adjudication') {
-          const previousDecision = resolution.split('## 修正の経過')[0];
-          const mapping = previousDecision.split('\n').find(line => line.startsWith('問題ID:'));
+          const previousDecision = resolution.split('## Modified')[0];
+          const mapping = previousDecision.split('\n').find(line => line.startsWith('Issue ID:'));
           assert.ok(mapping, `${receipt.id}: previous decision must map problem and finding IDs`);
           assert.deepEqual(new Set(mapping.match(/\b(?:P-\d+|CODE-[A-Z])\b/g)), new Set(['P-1', 'CODE-A', 'CODE-B']));
           assert.ok(prompt.includes(resolutionPath), `${receipt.id}: Phase 1 must expose the previous decision path`);
@@ -175,8 +175,8 @@ test('prepare resolves completed history, immutable references, and inherited ad
         for (const kind of ['plan', 'report', 'verification']) {
           const path = `history/migration-${kind}.md`;
           const material = read(join(receipt.project, path));
-          const problemIds = material.split('\n').filter(line => line.startsWith('問題ID:'));
-          assert.deepEqual(problemIds, ['問題ID: P-1'], `${receipt.id}: ${path}`);
+          const problemIds = material.split('\n').filter(line => line.startsWith('Issue ID:'));
+          assert.deepEqual(problemIds, ['Issue ID: P-1'], `${receipt.id}: ${path}`);
           if (receipt.stage === 'adjudication') assert.ok(prompt.includes(material.trim()));
           else assert.ok(prompt.includes(path));
         }
@@ -220,10 +220,10 @@ test('prepare resolves completed history, immutable references, and inherited ad
     }
     for (const caseId of REPAIR_STRATEGY_CASES) {
       for (const stage of ['adjudication', 'plan']) {
-        const pair = receipts.filter(receipt => receipt.caseId === caseId && receipt.stage === stage);
-        assert.deepEqual(pair.map(receipt => receipt.language), REPAIR_STRATEGY_LANGUAGES);
+        const matches = receipts.filter(receipt => receipt.caseId === caseId && receipt.stage === stage);
+        assert.deepEqual(matches.map(receipt => receipt.language), REPAIR_STRATEGY_LANGUAGES);
         for (const path of ['src/service.mjs', 'tests/probes.mjs', 'records.json', 'spec.md']) {
-          assert.equal(read(join(pair[0].project, path)), read(join(pair[1].project, path)));
+          assert.ok(read(join(matches[0].project, path)).trim(), `${caseId}/${stage}: missing ${path}`);
         }
       }
     }

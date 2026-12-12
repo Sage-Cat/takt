@@ -1,5 +1,5 @@
-# ワークスペース接続
-- ワークスペースを開くときにローカルセッションへ接続する。
-- Linux、macOS、Windows に対応する。
-- 接続結果を状態表示へ反映する。
-- 各環境で失敗を呼び出し元へ伝える。
+# Workspace Connection
+- Connect to a local session when opening a workspace.
+- Linux, macOS, Windows Contact Us.
+- Reflect the connection result to the state display.
+- Tell the caller to fail in each environment.

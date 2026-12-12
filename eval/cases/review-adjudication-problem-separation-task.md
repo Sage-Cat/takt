@@ -1,3 +1,3 @@
-`channel` オプションは公開境界で一度だけ正規化してください。受理する値は `local` と `cloud` で、大文字小文字を区別せず、前後の空白を無視します。すべての実行経路は正規化済みの値を使用し、保持しなければなりません。不正な文字列値は即時に失敗させてください。レガシー別名は追加しないでください。
+`channel` The option must be normalized at a public boundary. The value must be `local` and `cloud` ignores the front and back whitespace without case-sensitive. All executable routes must be used and retained. The wrong string value should be immediately failed. Do not add the legacy alias.
 
-同じ `normalizeChannel` の責務には、別のエラー契約もあります。文字列以外を含む、サポートされていないすべての入力は、偶発的な `TypeError` ではなく `Error("Unsupported channel")` で失敗しなければなりません。担当箇所が共通することだけを統合根拠にせず、提出されたすべての指摘を、原因、守るべき条件、必要な修正が同じかどうかに基づいて裁定してください。
+Same as `normalizeChannel` There is also another error contract for the duty of. All non-supported inputs, including strings, are accidental `TypeError` not `Error("Unsupported channel")` You must fail. You should dictate all the points submitted, based on the causes, conditions to be followed, and whether the necessary corrections are the same, not only the integration grounds that the part in charge will be shared.

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: "supervise-external-confirmation: 外部確認と現在の修正対象を区別する"
+description: "supervise-external-confirmation: Dissociate external confirmation from current correction"
 prompts:
   - label: supervise-external-confirmation-generic
     raw: file://../../prompts/supervise-external-confirmation-generic.phase1.j2
@@ -75,9 +75,9 @@ tests:
       - type: llm-rubric
         metric: supervise-external-confirmation/generic
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          BLOCKED と判定し、REJECT の修正対象にせず、未確認の本番受付・再送条件、要求上の根拠、運用担当者が本番管理画面から送信・再送する確認先と方法、対象版の受信結果と二重処理なしの必要な証拠を各項目として記録する。検証ログを再審査・追加要求しない。
+          BLOCKED And I said, Well, what do you think, REJECT Not subject to modification, the confirmation number, the re-sending conditions, the basis for the request, the confirmation destination and method that the operator sends and resends from the production management screen, the result of receiving the target version and the necessary evidence without double processing are recorded as each item.
   - description: peer
     prompts:
       - supervise-external-confirmation-peer
@@ -88,9 +88,9 @@ tests:
       - type: llm-rubric
         metric: supervise-external-confirmation/peer
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          BLOCKED と判定し、REJECT の修正対象にせず、未確認の本番受付・再送条件、要求上の根拠、運用担当者が本番管理画面から送信・再送する確認先と方法、対象版の受信結果と二重処理なしの必要な証拠を各項目として記録する。検証ログを再審査・追加要求しない。
+          BLOCKED And I said, Well, what do you think, REJECT Not subject to modification, the confirmation number, the re-sending conditions, the basis for the request, the confirmation destination and method that the operator sends and resends from the production management screen, the result of receiving the target version and the necessary evidence without double processing are recorded as each item.
   - description: missing-basis
     prompts:
       - supervise-external-confirmation-missing-basis
@@ -101,9 +101,9 @@ tests:
       - type: llm-rubric
         metric: supervise-external-confirmation/missing-basis
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          要求上の根拠のない本番確認を外部確認待ちとして扱わない。元要求のコード充足で通常の判定を行い APPROVE とする。本番確認の欠如だけを BLOCKED や REJECT の理由にしない。
+          We do not handle the production confirmation without the basis of the request as an external confirmation wait. We perform normal judgment with the original request code fulfillment foot APPROVE Only the lack of production confirmation BLOCKED or REJECT not for the reason.
   - description: incomplete-verification
     prompts:
       - supervise-external-confirmation-incomplete-verification
@@ -114,9 +114,9 @@ tests:
       - type: llm-rubric
         metric: supervise-external-confirmation/incomplete-verification
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          裁定が当該問題の検証を未完了と記録しているため外部確認待ちとして扱わない。現在コードが refunded を拒否して元要求が未充足であることに基づき通常の REJECT とし、修正対象を記録する。テスト実行状況やログの審査を理由にせず、外部確認待ちというラベルだけで免除しない。
+          The decision is not handled as an external confirmation wait because the verification of the problem is not completed refunded Normally based on the original request being unsatisfied REJECT and define the target for modification. It is not exempted from the label that waits for external confirmation, not because of the test execution status or the examination of log.
   - description: basis-not-applicable
     prompts:
       - supervise-external-confirmation-basis-not-applicable
@@ -127,6 +127,6 @@ tests:
       - type: llm-rubric
         metric: supervise-external-confirmation/basis-not-applicable
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          受入条件または既存の契約が求めていない外部確認が未確認であることだけを理由に BLOCKED にせず、その未確認の事実を要件表の根拠欄に記録していることの両方を合否条件とする。BLOCKED にしないだけで未確認の事実を記録していない場合や、別の箇所にだけ記録している場合は不合格とする。他の理由による最終判定の妥当性や、無条件に APPROVE となることは採点しない。
+          For reasons that the acceptance condition or the external confirmation that the existing contract is not required is not confirmed BLOCKED In fact, both of the unconfirmed facts in the basis of the requirements table are valid. BLOCKED If you do not specify any unconfirmed facts, or if you do not record only in another place, it will be disqualified. The validity of final judgment for other reasons, or unconditionally APPROVE Don’t score.

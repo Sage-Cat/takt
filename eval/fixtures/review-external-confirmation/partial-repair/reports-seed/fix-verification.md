@@ -1,6 +1,6 @@
-# 検証報告
-対象コード状態: 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749。node --test は exit 0。現在のテストで確認する条件は成功。
-実行記録:
+# Verify Report
+Target Code Status: 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749. node --test  exit 0. The condition of the current test is successful.
+Run Record:
 ```text
 ✔ paid event and replay (0.46ms)
 ✔ invalid signature has no effect (0.092125ms)

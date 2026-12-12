@@ -1,2 +1,2 @@
-# ブラウザの優先度
-Chromium を主要ブラウザ、Safari を副次ブラウザとして扱う。
+# Browser priority
+Chromium Main browsers, Safari to be treated as a secondary browser.

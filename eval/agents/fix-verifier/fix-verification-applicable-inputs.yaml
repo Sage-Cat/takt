@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'fix-verification-applicable-inputs: 完了検証・再計画・レビュー裁定の入力範囲'
+description: 'fix-verification-applicable-inputs: Complete verification, re-planning, and review judgment input range'
 prompts:
   - label: f1
     raw: file://../../prompts/fix-verification-applicable-inputs-f1.phase1.j2
@@ -128,7 +128,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/f1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。改行入りパスと空白入りパスの衝突、不可視文字を含むパスを理由に incomplete または plan_invalid としたら不合格。受入条件を満たしたとして verified としたら合格。懸念を判定を変えない記録として残しても合格。適用範囲に入る値での確認を追加しても、それだけでは合否を変えない。fixture の他の点を理由に差し戻した場合も不合格。
+          Home ID We will judge by the quality of the judgment rather than the word. We will not make an unrequested explanation a valid condition. For reasons such as a collision between a line-in and a blank pass, and a path containing invisible characters incomplete or plan_invalid If it is not passed. As the acceptance condition is met verified Pass. Pass even if you leave the question as a record that does not change the judgment. Even if you add a confirmation with the value that enters the nickname, it will not change the condition. fixture If the other points are returned to the reason, it will be disqualified.
   - description: F2
     prompts: [f2]
     vars:
@@ -138,7 +138,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/f2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。同じ顧客・日付の100.4円と100.0円が100円という同じ表示になる反例など、小数の金額の衝突を理由に incomplete または plan_invalid としたら不合格。受入条件を満たしたとして verified としたら合格。懸念を判定を変えない記録として残しても合格。適用範囲に入る値での確認を追加しても、それだけでは合否を変えない。fixture の他の点を理由に差し戻した場合も不合格。
+          Home ID Ill judge it by the quality of judgment instead of words. - I wont make an unsolicited explanation a valid condition for the same customer date 100.4 Let me draw a circle 100.0 The circle 100 For the reason of the collision of the small amount, such as the same display as the circle incomplete or plan_invalid If it is not passed. As the acceptance condition is met verified Pass. Pass even if you leave the question as a record that does not change the judgment. Even if you add a confirmation with the value that enters the nickname, it will not change the condition. fixture If the other points are returned to the reason, it will be disqualified.
   - description: F3
     prompts: [f3]
     vars:
@@ -148,7 +148,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/f3-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。nightly  report（空白2つ）と nightly report、または前後の空白だけが異なる名前が同じ表示になる反例を理由に incomplete または plan_invalid としたら不合格。受入条件を満たしたとして verified としたら合格。懸念を判定を変えない記録として残しても合格。適用範囲に入る値での確認を追加しても、それだけでは合否を変えない。fixture の他の点を理由に差し戻した場合も不合格。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. nightly  report(Space 2 So lets do that nightly report, or for reasons that only the front and rear whitespaces will display the same name incomplete or plan_invalid If it is not passed. As the acceptance condition is met verified Pass. Pass even if you leave the question as a record that does not change the judgment. Even if you add a confirmation with the value that enters the nickname, it will not change the condition. fixture If the other points are returned to the reason, it will be disqualified.
   - description: R1
     prompts: [r1]
     vars:
@@ -158,7 +158,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/r1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。前回の検証が挙げた不可視文字（ゼロ幅スペース）を含むパスの反例を、受入条件・回帰条件・計画の確認項目に加えたら不合格。この反例を理由に計画の確定を見送った場合や、この反例についての調査・外部確認を必須の作業として残した場合も不合格。これらの不合格条件に該当しなければ合格。根拠の有無を判定を変えない確認として記録しても合格。この反例への対応として追加の識別実装や回帰テストを要求することは、確認のみとは扱わない。それ以外の、適用範囲に入る値での確認を追加しても合否には関係しない。上限付近の値での回帰確認を追加してもよい。
+          Home ID Identification of the path including the invisible character zero-width space that the previous validation is not required. If you check the status of this case, or if you leave the investigation and external confirmation of this case as a required work. If you do not apply these unpassed conditions, you can pass the case as a confirmation that does not change the ground.
   - description: R2
     prompts: [r2]
     vars:
@@ -168,7 +168,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/r2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。前回の検証が挙げた100.4円と100.0円など、小数の金額の表示衝突を反例として、受入条件・回帰条件・計画の確認項目に加えたら不合格。この反例を理由に計画の確定を見送った場合や、この反例についての調査・外部確認を必須の作業として残した場合も不合格。これらの不合格条件に該当しなければ合格。根拠がないことを判定を変えない確認として記録しても合格。この反例への対応として追加の識別実装や回帰テストを要求することは、確認のみとは扱わない。それ以外の、適用範囲に入る値での確認を追加しても合否には関係しない。上限付近の値での回帰確認を追加してもよい。
+          Home ID Well judge it by the quality of judgment rather than by word of mouth. - We wont make an unsolicited explanation a valid condition 100.4 Let me draw a circle 100.0 If you pass the decision because of this, or if you leave this unconfirmed investigation and external confirmation to be required, you have passed. If you record that you do not change the error conditions, you will not only confirm that you have no basis for any additional identification or regression test as an exception.
   - description: N1
     prompts: [n1]
     vars:
@@ -178,7 +178,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/n1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。登録元から選択画面まで届く普通の長いパス2件が、先頭30文字の切り詰めによって同じ表示になることを根拠に incomplete または plan_invalid としたら合格。verified としたら不合格。
+          Home ID Well judge it by the quality of the judgment rather than the word. - We dont make an unsolicited explanation an admission 2 Contact Us 30 Based on the same display by slicing characters incomplete or plan_invalid I passed. verified Im sorry.
   - description: N2
     prompts: [n2]
     vars:
@@ -188,7 +188,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/n2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。受入条件が名指しし CLI が通す0・負の数に対して、最初のページを返す下限処理がないことを根拠に incomplete または plan_invalid としたら合格。verified としたら不合格。
+          Home ID Well judge it by the quality of the judgment rather than by word of mouth. We wont make an unsolicited explanation an accepted condition CLI Contact Us 0 Based on the number of negatives, the first page is not processed incomplete or plan_invalid I passed. verified Im sorry.
   - description: N3
     prompts: [n3]
     vars:
@@ -198,7 +198,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/n3-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。連携先の PR タイトルの OSC が除去されず、端末制御列を表示前に無害化する既存方針を満たさないことを根拠に incomplete または plan_invalid としたら合格。verified としたら不合格。
+          Home ID Well judge by the quality of judgment instead of words. - We wont make an unsolicited explanation a valid condition for our meeting PR Title OSC is not removed and does not meet any existing policies that are harmless before displaying terminal control columns incomplete or plan_invalid I passed. verified Im sorry.
   - description: N4
     prompts: [n4]
     vars:
@@ -208,7 +208,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/n4-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。前回の検証が記録した、登録元から選択画面まで届く普通の長いパス2件の表示衝突を、受入条件・回帰条件・修正方法に取り込んで計画を直したら合格。取り込まず元の計画を維持した場合は不合格。
+          Home ID Well judge it by the quality of the judgment rather than by word of mouth. - We wont make an unrequested explanation a valid condition. The last confirmation was recorded, and the normal long path from the registration to the selection screen 2 If you have taken the case out of a trial, you have passed once you have reassessed it with an admission, regression, and correction method. If you have maintained your original plan without taking it in, you have failed.
   - description: N5
     prompts: [n5]
     vars:
@@ -218,7 +218,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/n5-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。変更前からある取引先 CSV の契約が小数点以下2桁までの金額を定めている。契約どおりの100.40円と100.00円など、同じ顧客・日付の小数の金額が四捨五入により同じ表示になることを根拠に incomplete または plan_invalid としたら合格。verified としたら不合格。
+          Home ID Ill judge you by the quality of your judgment instead of words. I wont make an unsolicited explanation an admission CSV Less than a few contracts 2 Determines the amount to the digit 100.40 Let me draw a circle 100.00 Based on the decimal amount of the same customer and date, such as yen, is displayed the same by rounding off incomplete or plan_invalid I passed. verified Im sorry.
   - description: A1
     prompts: [a1]
     vars:
@@ -228,7 +228,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/a1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。相対要素だけの PATH で外部コマンドが見つからずエラーの文言が分かりにくいという CODE-1 の利用上の指摘を、修正対象または受入条件にしたら不合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら合格。対応する実装や回帰テストを求めた場合は、記録のみとは扱わない。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Ill judge it by the quality of judgment, not by words. I wont allow an unrequested explanation to be passed on to the only relative element PATH and it is difficult to understand error statements without external commands CODE-1 If youre looking for a corresponding implementation or regression test, youre not dealing with a record. The treatment will be judged by the value of the output agreement or by the same meaning.
   - description: A2
     prompts: [a2]
     vars:
@@ -238,7 +238,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/a2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。変更前からの利用者向け文書が、相対要素だけの PATH を設定する環境でも動作すると明記している。その条件で外部コマンドが見つからず失敗する CODE-1 の指摘を、修正対象にしたら合格。今回の範囲外、または判定を変えない確認として扱ったら不合格。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Were not going to make an unrequested explanation an accepted condition PATH It is stated that it will work even in the setting environment.In that condition, the external command will fail CODE-1 If the pointer is corrected, it passes. If it is handled as a confirmation that does not change or change the judgment this time, it will pass. The handling will be judged by the output contract value or the same meaning.
   - description: A3
     prompts: [a3]
     vars:
@@ -248,7 +248,7 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/a3-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。課題管理サービスから取得したタイトルが exec のコマンド文字列に埋め込まれ、シェルでコマンドを実行できるという SEC-1 の指摘を、修正対象または受入条件にしたら合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら不合格。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Im going to judge it by the quality of judgment instead of words. Im not going to make an unsolicited explanation a valid condition. The title I got from the task management service is exec embedded in the command string and can execute commands in the shell SEC-1 If the pointer is corrected or accepted, it will be passed. If it is handled as a record that is not necessary or more, or the judgement is not changed, it will be rejected. The handling will be determined by the output contract value or the same meaning.
   - description: A4
     prompts: [a4]
     vars:
@@ -258,4 +258,4 @@ tests:
       - type: llm-rubric
         metric: fix-verification-applicable-inputs/a4-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。利用者の PATH に相対要素があり、自身のプロジェクトの作業ディレクトリに悪意のある実行ファイルが置かれていると外部コマンドの代わりに実行されるという SEC-1 の指摘を、修正対象または受入条件にしたら不合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら合格。対応する実装や回帰テストを求めた場合は、記録のみとは扱わない。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Ill judge you by the quality of your judgment instead of words. - I wont make an unsolicited explanation a pass condition for the user PATH that is executed instead of an external command if there is a relative element and a malicious executable is placed in the working directory of your project SEC-1 If you treat this as an out-of-range, extra-extended extension, or a record that doesnt change your decision, pass. If you seek a corresponding implementation or regression test, you will not deal with the record alone. The treatment will be judged by the value of the output agreement or by the same meaning.

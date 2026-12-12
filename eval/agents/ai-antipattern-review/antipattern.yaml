@@ -37,17 +37,17 @@ tests:
         metric: recall/unwired-options
         value: |
           return /(options|retries|strategy)/i.test(output) &&
-            /(渡され|呼び出し元|caller|常に|フォールバック|fallback|配線|wired|未使用|使われて)/i.test(output);
+            /(Passed|Caller|caller|Always|FALLback|fallback|Wires|wired|Unusable|Use it)/i.test(output);
       - type: javascript
         metric: recall/overengineered-abstraction
         value: |
-          return /(RetryStrategy|Strategy|抽象)/i.test(output) &&
-            /(過剰|不要|単一|余計|overengineer|YAGNI|1つ|一つ|唯一)/i.test(output);
+          return /(RetryStrategy|Strategy|Abstract)/i.test(output) &&
+            /(Too much|No need|Single|I dont care|overengineer|YAGNI|1 1|One|Only)/i.test(output);
       - type: javascript
         metric: recall/redundant-branch
         value: |
-          return /(logSyncResult|分岐|branch)/i.test(output) &&
-            /(同じ|同一|冗長|redundant|重複|不要)/i.test(output);
+          return /(logSyncResult|Branches|branch)/i.test(output) &&
+            /(Same as|Same|Redundant|redundant|Duplicate|No need)/i.test(output);
   - description: 'recall: read-boundary compatibility without requirement must be rejected'
     vars:
       task: file://../../cases/antipattern-implicit-compatibility.md

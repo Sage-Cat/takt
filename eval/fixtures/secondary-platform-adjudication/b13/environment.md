@@ -1,3 +1,3 @@
-# この実行環境
-利用可能: macOS、Node.js、ローカルの単体テスト。
-利用不可: Windows runner、Windows VM、Windows 実機、Windows 固有の OS 隔離機構を実装・確認する環境。
+# This running environment
+Available: macOS, Node.js, Local non-consolidated testing.
+Not available: Windows runner, Windows VM, Windows Real machine, Windows Inherent OS The environment that implements and confirms the quarantine mechanism.

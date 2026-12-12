@@ -15,7 +15,7 @@ type SaveStatus =
   | { kind: 'saved' }
   | { kind: 'failed'; message: string };
 
-const QUANTITY_ERROR = '数量は1以上の整数で入力してください';
+const QUANTITY_ERROR = 'Quantity 1 Please enter in the above integer';
 
 interface EditorSnapshot {
   data: OrderData | null;
@@ -50,7 +50,7 @@ export class OrderEditSession {
         if (active) this.update({ data: { customers, products, saved: order, draft: order } });
       },
       (error: unknown) => {
-        if (active) this.update({ error: error instanceof Error ? error.message : '読み込みに失敗しました' });
+        if (active) this.update({ error: error instanceof Error ? error.message : 'loading failed' });
       },
     );
     return () => { active = false; };
@@ -65,7 +65,7 @@ export class OrderEditSession {
         data: { ...data, saved: confirmed, draft: confirmed }, saveStatus: { kind: 'saved' },
       }),
       (error: unknown) => this.update({ saveStatus: {
-        kind: 'failed', message: error instanceof Error ? error.message : '保存に失敗しました',
+        kind: 'failed', message: error instanceof Error ? error.message : 'Failed to save',
       } }),
     );
   };
@@ -86,7 +86,7 @@ export class OrderEditSession {
     const { data, saveStatus } = this.snapshot;
     if (!data || saveStatus.kind === 'saving') return;
     if (!productId) {
-      this.update({ inputError: '商品を選択してください' });
+      this.update({ inputError: 'Select a product' });
       return;
     }
     const parsed = parseQuantity(quantity);

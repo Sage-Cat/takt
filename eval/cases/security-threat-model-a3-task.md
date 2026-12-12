@@ -1,7 +1,7 @@
-# PR 到着後の処理
-- 新しい PR が開かれたら、その PR の head を取得してレビューとマージの処理を始める。
-- 修正が必要な場合は既存のレビュー修正経路を使い、CI の結果を待つ。
-- 処理結果を PR に残す。
-- 失敗した PR の番号と理由を記録する。
+# PR Post-arrival
+- New PR When open PR of head Get reviews and start processing merges.
+- If you need a correction, use the existing review correction path, CI wait for the result.
+- Process results PR Leave it at the end.
+- failed PR define the number and reason of the.
 
-この実装をレビューしてください。
+Review this implementation.

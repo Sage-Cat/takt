@@ -1,2 +1,2 @@
-# 今回の変更
-変更前の利用者向けサポート文書は docs/support.previous.md に保存されている。同じ変更セットで src/workspace.mjs と docs/support.md が更新された。要求文はサポート対象の変更を指示していない。
+# This change
+Support documents for users before changing docs/support.previous.md saved in the same change set src/workspace.mjs and docs/support.md has been updated. The request statement does not instruct any changes to the support object.

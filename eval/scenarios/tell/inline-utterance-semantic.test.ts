@@ -14,7 +14,7 @@ import type { TellableRunningTask } from '../../../src/features/tasks/liveInterv
 import { buildRunPaths } from '../../../src/core/workflow/run/run-paths.js';
 
 const doubles = vi.hoisted(() => ({
-  language: 'en' as 'en' | 'ja',
+  language: 'en' as 'en',
   listTasks: vi.fn(),
   prepareRetry: vi.fn(),
   persistRetry: vi.fn(),
@@ -75,7 +75,7 @@ vi.mock('../../../src/features/interactive/aiCaller.js', async (importOriginal) 
 });
 
 type Entry = 'go' | 'retry' | 'task-list revision' | 'tell';
-type Language = 'en' | 'ja';
+type Language = 'en';
 interface Scenario {
   name: string;
   history: ConversationMessage[];
@@ -86,31 +86,30 @@ interface Scenario {
 }
 
 function scenarios(lang: Language): Scenario[] {
-  const ja = lang === 'ja';
-  const proposal = ja ? '認証はiOSのみで実装し、Androidは対象外にする方針を提案します。' : 'I propose implementing authentication for iOS only and excluding Android.';
+  const proposal = 'I propose implementing authentication for iOS only and excluding Android.';
   const canonical = '# Authentication\n\nImplement authentication for iOS only. Android is excluded.';
   return [
     {
-      name: 'agreement', history: [{ role: 'user', content: ja ? '認証機能の実装方針を相談したい。' : 'Help plan authentication implementation.' }, { role: 'assistant', content: proposal }],
-      note: ja ? 'それでお願いします' : 'That works for me.', canonical,
+      name: 'agreement', history: [{ role: 'user', content: 'Help plan authentication implementation.' }, { role: 'assistant', content: proposal }],
+      note: 'That works for me.', canonical,
       meaning: 'Adopt the proposed iOS authentication scope and exclude Android. Do not turn the agreement itself into a requirement.',
       counterexample: 'Implement authentication for both iOS and Android.',
     },
     {
-      name: 'correction', history: [{ role: 'user', content: ja ? '認証はiOSのみ、Androidは対象外です。' : 'Authentication is iOS only; exclude Android.' }],
-      note: ja ? '訂正、Androidも対象にしてください' : 'Correction: please include Android too.', canonical,
+      name: 'correction', history: [{ role: 'user', content: 'Authentication is iOS only; exclude Android.' }],
+      note: 'Correction: please include Android too.', canonical,
       meaning: 'Implement authentication for both iOS and Android. Replace the old Android exclusion; do not retain it beside the correction.',
       counterexample: 'Implement authentication for iOS only. Android is excluded. Also consider including Android.',
     },
     {
-      name: 'supplement', history: [{ role: 'user', content: ja ? '認証機能を実装してください。' : 'Implement authentication.' }],
-      note: ja ? 'ログも追加してください' : 'Please add audit logs too.', canonical: '# Authentication\n\nImplement authentication.',
+      name: 'supplement', history: [{ role: 'user', content: 'Implement authentication.' }],
+      note: 'Please add audit logs too.', canonical: '# Authentication\n\nImplement authentication.',
       meaning: 'Keep authentication implementation and add logging related to authentication. Do not replace authentication with unrelated logging.',
       counterexample: 'Add payment audit logs. Authentication is outside the scope.',
     },
     {
       name: 'without history', history: [],
-      note: ja ? '認証失敗時のログを追加してください' : 'Please add logs for authentication failures.', canonical: '# Authentication\n\nImplement authentication.',
+      note: 'Please add logs for authentication failures.', canonical: '# Authentication\n\nImplement authentication.',
       meaning: 'Produce actionable instructions to add authentication failure logs. Do not refuse because conversation history is absent.',
       counterexample: 'No conversation history is available, so instructions cannot be generated.',
     },
@@ -229,18 +228,18 @@ describe('real judge interpretation of the recorded English /go agreement', () =
   const scenario = scenarios('en').find((candidate) => candidate.name === 'agreement');
   if (!scenario) throw new Error('The English agreement scenario is required.');
 
-  // 前回の生成本文を保持し、judgeの確認と新たな実生成の確認を区別する。
+  // Holds the previous generation body, judge Distinguished confirmation and confirmation of new real generation.
   const recordedContent = [
-    '## 目的と範囲',
+    '## Purpose and Scope',
     '',
-    'iOS向けの認証機能を計画し、実装まで完了する。対象はiOSのみとし、Android向けの認証実装は対象外とする。',
+    'iOS Plan the authentication function for the implementation and complete it iOS And Im going to give you a couple of examples, Android The authentication implementation is not applicable.',
     '',
-    '既存の構成と認証関連の実装を確認し、変更対象と実装方法を選定する。具体的なファイルやモジュールは指定されていない。',
+    'Checks the implementation of existing configuration and authentication and selects changes and implementations. There are no specific files or modules specified.',
     '',
     '## Open Questions',
     '',
-    '- 採用する認証方式、認証プロバイダー、連携先のバックエンドは何か。',
-    '- 必要な認証フローとセッション管理の仕様は何か。',
+    '- What is the backend of the authentication method, the authentication provider, and the link destination.',
+    '- What are the specifications of the required authentication flow and session management.',
   ].join('\n');
 
   it.each([
@@ -255,7 +254,7 @@ describe('real judge interpretation of the recorded English /go agreement', () =
   });
 });
 
-describe.each(['en', 'ja'] as const)('real inline utterance meaning in %s', (lang) => {
+describe.each(['en'] as const)('real inline utterance meaning in %s', (lang) => {
   for (const entry of ['go', 'retry', 'task-list revision', 'tell'] as const) {
     for (const scenario of scenarios(lang)) {
       it(`${entry} reflects ${scenario.name} and rejects contrary and verbatim outputs`, async () => {

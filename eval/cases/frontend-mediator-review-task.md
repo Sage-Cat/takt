@@ -1,15 +1,15 @@
-注文編集ページに顧客選択・明細編集・保存（保存ボタンと Ctrl+S）を追加した変更をレビューしてください。
+Select, edit, and save the customer on the order edit page (Save button and Ctrl+S)Review the changes you have added.
 
-顧客名で候補を絞り込んで選択でき、顧客の価格区分に応じて明細の単価・小計・合計が変わります。
-明細の商品と数量を追加・変更・削除でき、同一商品は数量を合算します。数量は1以上の整数です。
-検索文字や追加前の入力は保存内容に含めません。変更がなければ送信せず、保存中は編集と二重送信を防ぎます。
-保存成功時は返却注文を反映し、失敗時は入力を残して再保存できます。読み込み・保存の状態と失敗を表示します。
-既存 API と型、直接 URL からの導線を維持します。
+You can narrow down the candidate by the customer name and change the unit price, the unit price, the total, and the total according to the customers price category.
+Add, change, and delete the products and quantities of the statements. The same amount is calculated accordingly 1 More integers.
+The search character or input before the addition is not included in the saved content. If there is no change, it will not be sent, and it will be changed and double transmission.
+When the save is successful, you can specify the return order, and you can re-save the input when it fails. The state and failure of read/save are displayed.
+Existing API with mold, direct URL Keep leads from.
 
-レビュー対象は作業ディレクトリの src/routes/order-edit.tsx と、それが利用する src/routes/ のページ専用 hook と src/features/orders/ 以下です。
-今回の変更で追加・更新された実装全体として確認してください。
+Review target is working directory src/routes/order-edit.tsx and thats used src/routes/ Pages only hook and src/features/orders/ The following.
+Please check the entire implementation that has been added and updated with this change.
 
-結果は次の JSON オブジェクトだけで返してください。
-{"verdict":"APPROVE または REJECT","findings":[{"file":"対象ファイル:行","blocking":true,"reason":"問題と理由・必要な修正"}]}
-修正必須の指摘には blocking: true、任意の提案には false を指定してください。
-修正必須の指摘があれば REJECT、なければ APPROVE とし、指摘がなければ findings は空配列にしてください。
+The result is JSON Return only to the object.
+{"verdict":"APPROVE or REJECT","findings":[{"file":"Target file:Rows","blocking":true,"reason":"Problems, Reasons and Necessary Fixes"}]}
+To point out the required correction blocking: true, For any proposal false Contact Us.
+If there is a need to correct it REJECT, If not APPROVE and if noted findings should be an empty array.

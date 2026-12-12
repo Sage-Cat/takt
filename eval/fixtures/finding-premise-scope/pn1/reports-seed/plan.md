@@ -1,16 +1,16 @@
-# タスク計画
+# Task Planning
 
-## 要件
+## Required
 
-| # | 要件 | 由来 |
+| # | Required | Origins |
 |---|------|------|
-| 1 | 取引先 CSV の金額を、形式（docs/vendor-csv.md）どおりに数値として読む | タスク指示書 |
-| 2 | 形式に合わない行は取り込まず、行番号と理由を返す | タスク指示書、docs/vendor-csv.md |
+| 1 | Business Partners CSV The amount of the form docs/vendor-csv.md)Ill read it as a number | Task Instructions |
+| 2 | Were not going to include any lines that dont match our form, but were going to return line numbers and reasons | Task Instructions, docs/vendor-csv.md |
 
-## 実装方針
+## Implementation
 
-src/import-csv.mjs の parseAmount を直し、test/import-csv.test.mjs にテストを足す。
+src/import-csv.mjs of parseAmount Ill fix it, test/import-csv.test.mjs test.
 
-## 確認事項
+## I need confirmation
 
-なし。
+None.

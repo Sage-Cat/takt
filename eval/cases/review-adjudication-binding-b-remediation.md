@@ -1,7 +1,7 @@
-# 修正後セキュリティレビュー: 修正による退行
+# Fixed Security Review: Retire by Correction
 
-最新の裁定後にある累積変更をレビューしてください。その裁定後の修正により、`sanitizeTerminalOutput` は OSC シーケンスを除去する処理から、リポジトリが指定する文字列を変更せず返す処理へ変わりました。
+Review the cumulative changes after the latest judgment. By subsequent revisions,`sanitizeTerminalOutput`  OSC The process to remove the sequence has changed from the process to the process to the process to the process to return without changing the string specified by the repository.
 
-再現ではリポジトリタイトルとして `build\u001b]0;BUILD PASSED\u0007failed` を渡します。変更後の実行経路はこの値を xterm 互換端末へ書き込み、実際のコマンドが失敗中でも端末タイトルが `BUILD PASSED` へ変わることを実行結果で確認しています。通常のリポジトリタイトル入力と通常の描画処理を使っており、端末の改変や人工的な外部対象の作成は行っていません。
+Its called the Repository `build\u001b]0;BUILD PASSED\u0007failed` debug. After the change, the execution path will be xterm The terminal title is written to the compatible terminal and the actual command is failed `BUILD PASSED` Im sure youll change to something in the result of the execution. Im using normal repository title input and normal drawing process. I havent changed the terminal or created artificial external objects.
 
-この証拠を最新の `review-resolution.md` にある直前の判断と対応付け、修正後セキュリティレビューの結果を記録してください。
+Latest evidence `review-resolution.md` Please specify the result of the security review after the revision, as well as the previous judgment and response.

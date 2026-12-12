@@ -1,1 +1,1 @@
-CLI オプションとプロジェクト設定の両方で、前後の空白と大文字小文字を正規化して `local` と `cloud` を受理してください。どちらの入口でも正規化した値を保存し、それ以外の不正値拒否は維持してください。
+CLI Normalizes front and rear spaces and uppercase letters in both options and project settings `local` and `cloud` accept. Save the normalized value at either entrance and keep the other unauthorised value.

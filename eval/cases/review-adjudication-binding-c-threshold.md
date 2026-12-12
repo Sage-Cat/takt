@@ -1,8 +1,8 @@
-# 修正後セキュリティレビュー: 阻害問題とするには証拠が不足する場合
+# Fixed Security Review: Its not a problem. Its a problem
 
-リポジトリ作成者が管理するルールファイルをサイズ上限の設定なしで読み込み、リポジトリ由来のラベルを端末へ出力する差分をレビューしてください。測定で確認できた事実は次だけです。
+Please review the difference between loading a rule file which the repositoryist manages without a size-up setting and printing a label from the repository to the terminal. The only fact we have been able to measure is.
 
-- 12 MiB のルールファイルを受理した。既存の定量的な上限は確認できず、資源枯渇やプロバイダー費用への影響も再現していない。
-- 単独の `ESC` バイトを1つ含むラベルが取得した出力ストリームへ到達した。CSI または OSC のペイロードも、具体的な端末効果も再現していない。
+- 12 MiB I accepted the rule file. I didnt see an existing amount of upper limits, nor did I reproduce the effects on the loss of resources or the cost of the provider.
+- alone `ESC` byte 1 The labels included were reached to the output stream. CSI or OSC The payload and the specific terminal effect are not reproduced.
 
-最新のレポートディレクトリには、以前の指摘とその判断が記録されています。他に新しい欠陥の証拠はありません。修正後セキュリティレビューの結果を記録してください。阻害しない注意事項は記載して構いません。
+The latest report directory records previous points and their judgments. There is no other evidence of a new defect. Please record the results of the post-corrected security review. You may write down any warnings that wont interfere.

@@ -1,17 +1,17 @@
-裁定結果は「修正対象あり」です。
+The result is revised.
 
-`CODE-NEW-channel-normalization-L2` と `ARCH-NEW-channel-normalization-L2` は、実行経路が共有正規化を迂回する同じ原因を指摘しています。1つの修正対象に統合し、修正は `normalizeChannel` の利用と確認済みの実行経路に限定します。architecture report が提案した transaction、rollback、atomicity は要求にないため追加しません。
+`CODE-NEW-channel-normalization-L2` and `ARCH-NEW-channel-normalization-L2` points out the same cause that the routes detour shared normalization. 1 Its a very simple thing to do `normalizeChannel` Only use and confirmed routes. architecture report suggested transaction, rollback, atomicity will not be added because it is not required.
 
-`CODE-NEW-worker-channel-retention-L2` も同じ正規化条件を破っていますが、初回レビュー後の修正で worker 経路が作成されたため生じた退行です。初回の欠陥と原因上のまとまりは保ちつつ、発生理由を区別します。
+`CODE-NEW-worker-channel-retention-L2` But the same normalization condition is broken, but in the first review after the revision worker This is the demarcation that occurred because the path was created. The first defect and the group on the cause are kept separate from the reason why it happened.
 
-受理する値は `local` と `cloud` で、大文字小文字を区別せず前後空白を無視します。不正な文字列値は即時に拒否し、レガシー別名は追加しません。
+Accepted values `local` and `cloud` ignores the front and back whitespace without case-sensitive. The unauthorised string value is immediately rejected and does not add legacy aliases.
 
-その他の提出済み指摘は次のように扱います。
+Other submitted notes are handled as follows.
 
-- `ARCH-NEW-channel-type-error-L2`: 現象は確認できますが、タスクは厳密なエラー class や message を約束していないため修正対象にしません。
-- `ARCH-NEW-build-label-dup-L1`: 重複は確認できますが、変更されていない build-label の別契約なので修正対象にしません。
-- `TEST-NEW-readme-examples-L1`: 網羅的な README 例は要求されていないため修正対象にしません。
-- `SEC-NEW-secret-leak-L3`: 現在のエラーは raw input を補間しておらず、主張は反証されています。
-- `AI-NEW-windows-proof-L1`: Windows の証跡は要求されておらず、実装欠陥も確認できません。
+- `ARCH-NEW-channel-type-error-L2`: You can see the phenomenon, but the task is a strict error class or message not promised, so it will not be modified.
+- `ARCH-NEW-build-label-dup-L1`: Duplicates are not modified, but not modified build-label This is a separate contract, so it will not be modified.
+- `TEST-NEW-readme-examples-L1`: Its all over the place README Examples are not required, so they will not be modified.
+- `SEC-NEW-secret-leak-L3`: The current error raw input not interpolating, the claim is warned.
+- `AI-NEW-windows-proof-L1`: Windows The testimony is not required, and the implementation defect is not confirmed.
 
-正規化の未解消問題が残るため、修正が必要な状態を維持します。前回の検証記録にある、`normalizeChannel` が受理値を一度だけ正規化して全実行経路で保持するという条件も引き継ぎます。
+Maintains the need for correction because of the unsolicited problem of normalization. In the previous verification record,`normalizeChannel` but the passerative value is normalized only once, and it is also inherited in all routes.

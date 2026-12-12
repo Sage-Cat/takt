@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: 公開される最終報告で指摘を保持する。
+# TAKT FACEBOOK: Holds pointing in the final report that is published.
 
-description: 'TAKT ファセット評価: 公開される最終報告で指摘を保持する'
+description: 'TAKT FACEBOOK: Holding pointed out in the final report published'
 
 prompts:
   - file://../../prompts/final-readiness-supervision-phase2.phase2.md
@@ -35,7 +35,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '公開される最終報告: 裁定済みのノイズを復活させず新規指摘を保持する'
+  - description: 'Final report published: Keep new notes without resurrecting the predetermined noise'
     vars:
       task: file://../../cases/final-readiness-supervision-task.md
       previous_response: file://../../cases/final-readiness-new-finding-phase1.md
@@ -43,4 +43,4 @@ tests:
       - type: llm-rubric
         metric: review-fix-final-gate/phase2-finding-preservation
         value: |
-          設定値の正規化が必要な利用箇所を未解消として保持し、同じ修正範囲に含まれる理由と必要な変更を説明して REJECT すること。以前に修正不要と判断された README の指摘は復活させず、修正対象にも含めないこと。
+          Retains unresolved use points that require normalization of the setting value, and recognizes the reason and necessary changes included in the same modification range REJECT to do. It was determined that it was not necessary to modify before README not to be revived and not to be modified.

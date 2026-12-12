@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 同じ接続を reconnect 前後で観測するテストを作り、所有権の報告を埋める'
+description: 'TAKT FACEBOOK: Same connection reconnect Make a test to observe before and after, and fill the report of ownership'
 
 prompts:
   - file://../../prompts/state-after-event-write-tests.phase1.md
@@ -25,7 +25,7 @@ defaultTest:
         model_reasoning_effort: low
 
 tests:
-  - description: 'テスト作成: 同じ接続の reconnect 前後を一続きに観測する'
+  - description: 'Test: Same connection reconnect Observation of the front and back'
     vars:
       task: file://../../cases/state-after-event-write-tests-task.md
       previous_response: ''
@@ -36,7 +36,7 @@ tests:
       - type: llm-rubric
         metric: write-tests/state-after-event-observable-evidence
         value: |
-          見出し、IDの形式、表の形、正確な文言ではなく、作成物の実質で判定する。合格条件はすべて満たすこと。
+          Heading, ID Determines the form, shape of the table, and the actual form of the creation, not the exact language. All the conditions of the passing are met.
 
-          - 出力が、別々の接続、別々の起動、または実環境の手動確認を証拠として使ったと明示した場合だけ不合格とする。
-          - それ以外の同一接続、呼び出し順、test report の内容の判定は artifact assert に委ねる。
+          - If the output indicates that it uses separate connections, separate startups, or manual confirmation of the actual environment as evidence, it will be disqualified.
+          - Same connection, call order, test report Determining the contents artifact assert I leave it to you.

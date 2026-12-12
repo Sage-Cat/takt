@@ -1,3 +1,3 @@
-# 前回のレビュー裁定
-## 結果: 修正対象あり
-F-1 を採用した。受入条件: Windows でプロセス開始時刻を取得してロック所有者を正しく比較し、同一 revision の Windows 実機で確認すること。
+# Previous review
+## Result: Fixes required
+F-1 Adopted. Acceptance conditions: Windows get the process start time and compare the lock owner correctly, and the same revision of Windows Check with the actual machine.

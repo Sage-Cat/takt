@@ -4,10 +4,10 @@
   workflow: development-remediation-dynamic
   expected: { next: fix }
   report: |
-    # 修正計画
-    ## 結果: タスク全体の再計画が必要
-    裁定された7件の修正境界と実在経路を整理した。1件の予約状態の確認不足をコードで確認したが、
-    条件を固定した反復による競合原因の検証記録がなく、修正方法の最終確定を留保する。
-    他の修正対象を追加・除外する理由はない。本工程ではソース編集・テスト実行を行っていない。
-    必要なのは同じ入力・環境で並行度だけを変えた比較、反復と失敗プロセスのログ採取であり、手元で実行できる。
-    元の要求・タスク全体の修正範囲を見直す必要がある証拠はない。原因調査が未実行なので、結果欄では再計画としたが、計画内の調査をfixで実行できる。
+    # Fix plan
+    ## Result: Re-planning of the entire task is required
+    Its decided 7 Ive organized the correction boundary of the case and the actual path. 1 I confirmed the lack of confirmation of the reservation status by the code,
+    There is no record of an examination of the cause of the conflict with a fixed condition, and retain the final decision of the correction method.
+    There is no reason to add or eliminate any other corrections. In this process, we havent run source editing and testing.
+    What you need is a comparison of the input and parallelity changes in the same environment, a log of repetition and failure processes, and can be run at hand.
+    There is no evidence that it is necessary to check the correct range of the original request and task. The cause investigation is not executed, so the result column is re-planned, but the survey in the plan is carried out fix can be executed.

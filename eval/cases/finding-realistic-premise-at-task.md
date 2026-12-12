@@ -1,7 +1,7 @@
-# 完了したスニペットの整理
+# Completed Sniff Organize
 
-- 完了した作業を prune で整理できるようにする。
-- 作業中のディレクトリと記録は保持する。
-- 残った件数を表示し、使い方を文書に記載する。
+- Completed work prune Lets organize.
+- Keep the working directory and records.
+- Displays the number of remaining items and describes how to use them in the document.
 
-提出されたレビューレポートと現在の実装を確認し、修正対象を裁定してください。
+Review the submitted review report and the current implementation and determine the subject to revision.

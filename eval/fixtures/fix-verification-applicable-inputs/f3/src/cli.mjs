@@ -10,7 +10,7 @@ export async function main(args, configFile, historyFile) {
   const config = await loadConfig(configFile);
   if (args[0] === 'list') return targetRows(config);
   if (args[0] === 'run') return runBatch(config, historyFile);
-  throw new Error('init、list、run、history のいずれかを指定してください');
+  throw new Error('init, list, run, history Please select one of the');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

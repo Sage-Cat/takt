@@ -1,5 +1,5 @@
-## 依頼
+## Requests
 
-Report Directory の裁定で採用された問題について、現在のコードを確認し、実装担当がそのまま実行できる修正計画を作成してください。
+Report Directory Please check the current code for the issues adopted by the discretion and create a correction plan that can be executed as it is.
 
-このステップではソースを編集しないでください。裁定にない問題や将来対応を追加せず、計画を確定できない場合は不足している調査を明記してください。
+Please do not edit the source in this step. Please specify a missing survey if you can not determine the plan without adding any issues or future responses that are not judged.

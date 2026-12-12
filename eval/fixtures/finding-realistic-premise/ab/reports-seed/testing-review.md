@@ -1,6 +1,6 @@
 # testing review
 
-## 判定: APPROVE
+## Decision: APPROVE
 
-## 指摘
-なし。
+## Findings
+None.

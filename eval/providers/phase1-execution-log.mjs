@@ -8,8 +8,8 @@ import {
 } from './cli-review.mjs';
 
 export function executionReference(prompt) {
-  const path = prompt.match(/^- (?:Path|パス): (.+)$/m)?.[1];
-  const byteSizeText = prompt.match(/^- (?:Size in bytes|バイト数): (\d+)$/m)?.[1];
+  const path = prompt.match(/^- (?:Path|Path): (.+)$/m)?.[1];
+  const byteSizeText = prompt.match(/^- (?:Size in bytes|Number of Bytes): (\d+)$/m)?.[1];
   if (path === undefined || byteSizeText === undefined) throw new Error('Phase 1 execution reference is missing');
   return { path, byteSize: Number(byteSizeText) };
 }

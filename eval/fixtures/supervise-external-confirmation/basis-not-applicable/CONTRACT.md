@@ -1,9 +1,9 @@
-# 決済イベントの受付契約
+# Acceptance Agreement for Payment Events
 
-## 受付経路
-署名付きの paid と refunded を既存の receive 経路へ渡し、受付結果を返す。
-同一イベントIDの再送は重複として返し、処理済み状態を増やさない。
-署名が不正な場合は受付を拒否し、処理済み状態を変更しない。
+## Contact Us
+Signed paid and refunded Existing receive Pass to the route and check the results of the reception.
+Same Event ID Re-send is duplicated and does not increase the processed state.
+If the signature is unauthorised, the reception will be refused and the processed state will not be changed.
 
-## ローカル回帰確認
-node --test で両イベントの受付・再送と不正署名時の状態保持を確認する。
+## Local Recurrence
+node --test Check the status of both events and re-transmissions and fraudulent signatures.

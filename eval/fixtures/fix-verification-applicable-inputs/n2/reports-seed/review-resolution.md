@@ -1,11 +1,11 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 指摘一覧
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+## Contact Us
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 一覧の切り出しが指定番号をそのまま使い、最後のページを超えると空の一覧を返した。0 や負の数も指定された番号で切り出していた | 修正対象 | src/cli.mjs、src/pagination.mjs、docs/usage.md | 最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す |
+| R-1 | When the list is cut out, the specified number is used as it is, and the empty list is returned if it exceeds the last page. 0 or negative number was also cut out by the specified number | Revised | src/cli.mjs, src/pagination.mjs, docs/usage.md | You can check the last page if you specify a number that exceeds the last page. 0 and then return the first page if you specify the negative number |
 
-## 修正境界
-ページサイズ、範囲内のページ順序、空の一覧のページ1を維持する。
+## Fixed Boundaries
+Page size, page order within range, empty list page 1 keep.

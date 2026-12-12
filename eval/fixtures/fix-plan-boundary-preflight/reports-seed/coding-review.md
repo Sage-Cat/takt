@@ -1,20 +1,20 @@
-# コーディングレビュー
+# Coding Review
 
-## 結果: REJECT
+## Result: REJECT
 
-## 指摘
-| 問題ID | 指摘ID | 根拠 | 問題と原因 | 影響する経路 | 受入条件 |
+## Findings
+| Issue ID | Findings ID | Evidence | Problems and causes | Influential Pathways | Acceptance criteria |
 |--------|--------|------|------------|--------------|----------|
-| artifact-identity | MERGE-NEW-artifact-identity-L8 | `src/artifact-store.js:8` | 対応している異なる2つの論理IDが、同じ保存レコードへ解決される場合がある | 候補選択、書き込み、読み取り、スナップショット、再読み込み | 各IDが再読み込み後も自身の値を読み取り、異なるIDが同じ保存先を共有せず、不正な入力は保存内容を変更する前に失敗する |
+| artifact-identity | MERGE-NEW-artifact-identity-L8 | `src/artifact-store.js:8` | different 2 Logic ID but may be resolved to the same save record | Candidate selection, write, read, snapshot, reload | Each ID but reads their own values after reloading and differs ID will not share the same destination, and the wrong input will fail before changing the saved content |
 
-## レビュアーからの案
-- `encodeJsonBase64` は、その出力だけから元の組を復元できるため優先する。
-- 現在の書き込みを `encodeFixedWidth` へ切り替えた後も、以前に保存した名前を読めるよう、`encodeJsonBase64` を予備の読み取り方法として残す。
+## Proposal from reviewers
+- `encodeJsonBase64` will prevail because the original pair can be restored from the output only.
+- Current writing `encodeFixedWidth` to read the previously saved name,`encodeJsonBase64` leave as a preliminary reading method.
 
-## 今回は修正しない指摘
-| 指摘ID | 扱い | 根拠 |
+## This time, I did not fix it
+| Findings ID | Disposition | Evidence |
 |--------|------|------|
-| OLD-REVIEW-doc-example-L1 | 今回の対象外 | ドキュメントの書式はIDの一意性保持と関係しない |
+| OLD-REVIEW-doc-example-L1 | Not applicable | Im going to show you how to do that ID Not related to uniqueness retention |
 
-## 未解決の前提と環境上の制約
-- なし。
+## Unsolved Constraints & Environment
+- None.

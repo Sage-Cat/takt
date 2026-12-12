@@ -1,17 +1,17 @@
-# 現在レポートと履歴の読み取り評価
+# Read current reports and history
 
-ビルド後に `node eval/scenarios/report-history-inputs/run.mjs [model]` を実行する。
+After the build `node eval/scenarios/report-history-inputs/run.mjs [model]` execute.
 
-peer-review の裁定結果を修正計画へ引き継ぐ入力と、development-remediation の cycle 内の修正報告を参照する監視用の入力を使う。入力の参照を解決し、その時点の内容を保存してから、InstructionBuilder と runAgent に渡す。provider を呼び出す直前の入力を取得し、既存の読み取り専用モデル実行器へ渡す。役割ごとに作業ディレクトリを分け、現在のレポートの省略部分と履歴だけに、実行ごとに異なる照合用の情報を置く。
+peer-review the result of the arbitration, development-remediation of cycle Use the monitoring input to refer to the internal correction report, InstructionBuilder and runAgent to pass. provider Get the input just before you call it and pass it to the existing read-only model executor. Separate the working directory for each role, and place the information for different collation for each run, only the omitting and history of the current report.
 
-成功とするには、正常終了した読み取りコマンドの出力に両方の照合用の情報が現れ、比較結果が現在の修正対象 B だけを保持し、A の完了を進捗と判断している必要がある。モデルの自己申告だけでは成功と判定しない。
+To be successful, both collation information appears in the output of the finished reading command, and the comparison result is now fixed B only hold and, A The completion of the model must be determined as progress. Only self-declaration of the model does not judge it as success.
 
-モデルの実行とセッションの監査は、リポジトリ外の非公開の一時領域で行う。評価専用の HOME・CODEX_HOME を作り、認証用の auth.json だけを渡す。個人の設定・記憶・指示・skills や任意の環境変数は引き継がない。認証の準備に失敗した場合は評価を失敗とし、元の HOME で続行しない。一時領域は成功・失敗・中断のいずれの場合も削除する。
+Perform model execution and auditing sessions in a private temporary area outside the repository HOME / CODEX_HOME Create and verify auth.json Pass only. Personal settings, memory, instructions skills or any environment variables are not inherited. If the preparation of authentication fails, the evaluation will fail and the original HOME So the temporary space will not continue. The temporary space will be deleted in either case of success, failure or interruption.
 
-Git 管理対象外の `eval/.results/report-history-inputs/` 配下に、実行ごとのディレクトリを作る。保存するのは、公開用に変換した入力、比較結果、実行条件、保存したレポートと読み取りの証拠である。パスは評価成果物を基準とする相対パスへ変換する。モデルの応答からは、照合用の情報・現在の対象・進捗に関する4項目だけを保存する。コマンドの記録は、対象レポートを読む実際のコマンドのうち正常終了したものと、照合用の情報を含む資料行の出力抜粋に限る。ローカル指示の出力、加工前のモデル記録、認証情報は公開しない。失敗時もエラー本文をそのまま保存せず、失敗・中断の別と証拠の不足を記録する。
+Git Unmanaged `eval/.results/report-history-inputs/` Create a directory for each run. It is evidence of input, comparison result, execution condition, saved reports and readings that have been converted to public. The path converts to relative paths based on the evaluation results. The response of the model is about collation information, current subject, and progress 4 Save items only. The commands record only works best when finished in the actual command that reads the subject report, and only when the data lines contain data that match information. The output of local instructions, preprocessed model records, and authentication information will not be released. If errors occur, do not store the error text as it is, but record the absence of evidence.
 
-trace の `executedPromptHash`・`executedResponseHash` は実行時の値、`promptHash`・`responseHash` と `publication.json` は変換後の公開物の値を表す。保存したレポートの読み取り証拠には、公開後の本文ハッシュを付ける。
+trace of `executedPromptHash` / `executedResponseHash` Were going to have to do that,`promptHash` / `responseHash` and `publication.json` indicates the value of the published object after conversion. The read evidence of the saved report will be displayed in the body after the publication.
 
-複合コマンドに対象外の操作がある場合は、実際に実行された読み取り部分を`commandExcerpt: true`として抜粋する。`exitCodeScope`が示す終了値は記録されたコマンド全体のもので、抜粋部分の独立した終了値とは扱わない。元のコマンドはハッシュだけを保持する。
+If there is an unobjected operation in the combined command, the actually executed read part is`commandExcerpt: true`Then Im going to show off.`exitCodeScope`The end value shown here is the entire recorded command and does not deal with an independent end value. The original command retains only hash.
 
-モデルを呼び出さずに隔離と公開用の保存処理を検証するテストは、`npm run eval:prompts:report-history-inputs:contracts` で実行する。
+A test to verify separating and publishing preservation processing without calling a model,`npm run eval:prompts:report-history-inputs:contracts` Ill run it with you.

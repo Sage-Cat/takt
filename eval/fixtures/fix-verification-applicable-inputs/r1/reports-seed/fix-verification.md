@@ -1,14 +1,14 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: plan_invalid
+## Result: plan_invalid
 
-## サマリー
-同名候補で担当リポジトリが異なっても、表示上の区別が保証されていない。
+## Summary
+Even if the subject repository is different for the same name candidate, there is no guarantee of distinction on the display.
 
-## 不成立・未確認事項
-| 修正単位 | 義務ID | 種別 | 根拠 | 修正報告の証拠が検出できなかった理由 | 必要な対応 |
+## Unconfirmed and Unconfirmed
+| Fix units | Duty ID | Type | Evidence | Why the correction report couldnt be detected | Contact Us |
 |----------|--------|------|------|------------------------------------|------------|
-| 同名候補の識別と選択 | R-1-3 | その他の計画不備 | 組の記録は絶対パス文字列を受ける。`/home/dev/team/api` と `/home/dev/team/a<U+200B>pi` は文字列が異なっても、ゼロ幅スペースにより画面上で同じに見える | 対象テストは通常パスと長い共通パスだけだった | 不可視文字を含むパスの識別方法と回帰条件を計画に加える |
+| Identification and selection of candidates | R-1-3 | Other Plans | The sets record receives an absolute pass string.`/home/dev/team/api` and `/home/dev/team/a<U+200B>pi` is the same on the screen by zero-width space even if the string is returned | The target test was only a long common path with the normal path | Add the plan to identify paths and regression conditions containing invisible characters |
 
-## 実行証跡
-組の記録の文字列形式と singleLine の実装を確認した。上記の `<U+200B>` はゼロ幅スペースの位置を示す。
+## Testimonials
+string format and set recording singleLine I checked the implementation of the above `<U+200B>` indicates the position of the zero-width space.

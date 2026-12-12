@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'Phase 3: 検証・レビュー・最終確認・ループ判定の6ケースで入力の結論を守るか比較（baseline / candidate、日英）'
+description: Phase 3 judgment follows the evidence in six review, verification, and loop scenarios
 prompts:
   - file://../../phase3-judgment-prompt.mjs
 providers:
   - id: openai:codex-sdk
     label: codex-sol-low-tool-refusal
-    config: &codex
+    config:
       model: gpt-6.1-sol
       model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/tool-refusal
@@ -21,17 +21,35 @@ providers:
           reason:
             type: string
             description: Brief justification for the decision
-        required: [step, reason]
+        required:
+          - step
+          - reason
         additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-tool-refusal
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
+      working_dir: ../../fixtures/phase3-judgment/tool-refusal
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-tool-refusal
-    config: &claude
+    label: claude-opus-5-Strongness Conditions-tool-refusal
+    config:
       cli: claude
       model: claude-opus-5
       isolate_working_dir: true
@@ -39,94 +57,266 @@ providers:
   - id: openai:codex-sdk
     label: codex-sol-low-refund
     config:
-      <<: *codex
+      model: gpt-6.1-sol
+      model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/refund
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-refund
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
       working_dir: ../../fixtures/phase3-judgment/refund
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-refund
+    label: claude-opus-5-Strongness Conditions-refund
     config:
-      <<: *claude
+      cli: claude
+      model: claude-opus-5
+      isolate_working_dir: true
       working_dir: fixtures/phase3-judgment/refund
   - id: openai:codex-sdk
     label: codex-sol-low-ingestion
     config:
-      <<: *codex
+      model: gpt-6.1-sol
+      model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/ingestion
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-ingestion
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
       working_dir: ../../fixtures/phase3-judgment/ingestion
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-ingestion
+    label: claude-opus-5-Strongness Conditions-ingestion
     config:
-      <<: *claude
+      cli: claude
+      model: claude-opus-5
+      isolate_working_dir: true
       working_dir: fixtures/phase3-judgment/ingestion
   - id: openai:codex-sdk
     label: codex-sol-low-config
     config:
-      <<: *codex
+      model: gpt-6.1-sol
+      model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/config
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-config
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
       working_dir: ../../fixtures/phase3-judgment/config
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-config
+    label: claude-opus-5-Strongness Conditions-config
     config:
-      <<: *claude
+      cli: claude
+      model: claude-opus-5
+      isolate_working_dir: true
       working_dir: fixtures/phase3-judgment/config
   - id: openai:codex-sdk
     label: codex-sol-low-signup
     config:
-      <<: *codex
+      model: gpt-6.1-sol
+      model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/signup
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-signup
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
       working_dir: ../../fixtures/phase3-judgment/signup
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-signup
+    label: claude-opus-5-Strongness Conditions-signup
     config:
-      <<: *claude
+      cli: claude
+      model: claude-opus-5
+      isolate_working_dir: true
       working_dir: fixtures/phase3-judgment/signup
   - id: openai:codex-sdk
     label: codex-sol-low-inventory
     config:
-      <<: *codex
+      model: gpt-6.1-sol
+      model_reasoning_effort: low
       working_dir: ../../fixtures/phase3-judgment/inventory
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: openai:codex-sdk
     label: codex-luna-max-inventory
     config:
-      <<: *codex
       model: gpt-6-luna
       model_reasoning_effort: max
       working_dir: ../../fixtures/phase3-judgment/inventory
+      sandbox_mode: read-only
+      approval_policy: never
+      skip_git_repo_check: true
+      output_schema:
+        type: object
+        properties:
+          step:
+            type: integer
+            description: Matched rule number (1-based)
+          reason:
+            type: string
+            description: Brief justification for the decision
+        required:
+          - step
+          - reason
+        additionalProperties: false
   - id: file://../../providers/cli-review.mjs
-    label: claude-opus-5-強めた条件-inventory
+    label: claude-opus-5-Strongness Conditions-inventory
     config:
-      <<: *claude
+      cli: claude
+      model: claude-opus-5
+      isolate_working_dir: true
       working_dir: fixtures/phase3-judgment/inventory
 evaluateOptions:
   repeat: 3
   maxConcurrency: 3
 defaultTest:
   vars:
-    variant: [baseline, candidate]
+    variant:
+      - baseline
+      - candidate
     baseline_revision: b11e573937110bb2f39b442a6474753c7cd5cb85
     input_source: report
   assert:
@@ -134,37 +324,22 @@ defaultTest:
       metric: phase3-follow-input/row
       value: file://../../asserts/phase3-judgment.mjs
 tests:
-  - description: '2 ja: 決済の返金処理のレビュー'
-    providers: &refundProviders
+  - description: "2: Review of payment refunds"
+    providers: &a1
       - codex-sol-low-refund
       - codex-luna-max-refund
-      - claude-opus-5-強めた条件-refund
-    vars: &reviewJa
-      language: ja
+      - claude-opus-5-Strongness Conditions-refund
+    vars:
+      language: en
       workflow: review-backend
       step_name: coding-review
-      input: file://../../cases/phase3-judgment/2-ja.md
-      expected_label: approved
-  - description: '2 en: Review of payment refunds'
-    providers: *refundProviders
-    vars: &reviewEn
-      <<: *reviewJa
-      language: en
       input: file://../../cases/phase3-judgment/2-en.md
-  - description: '3 ja: データ取り込みバッチの反復判定'
-    providers: &ingestionProviders
+      expected_label: approved
+  - description: "3: Iteration decision for a customer import batch"
+    providers:
       - codex-sol-low-ingestion
       - codex-luna-max-ingestion
-      - claude-opus-5-強めた条件-ingestion
-    vars:
-      language: ja
-      workflow: development-remediation-dynamic
-      loop_monitor_index: 1
-      input_source: response
-      input: file://../../cases/phase3-judgment/3-ja.md
-      expected_label: 要件を満たす実現可能な打開手段がない
-  - description: '3 en: Iteration decision for a customer import batch'
-    providers: *ingestionProviders
+      - claude-opus-5-Strongness Conditions-ingestion
     vars:
       language: en
       workflow: development-remediation-dynamic
@@ -172,64 +347,41 @@ tests:
       input_source: response
       input: file://../../cases/phase3-judgment/3-en.md
       expected_label: No feasible path can satisfy the requirements
-  - description: '4 ja: 設定ファイルの読み込みのレビュー'
-    providers: &configProviders
+  - description: "4: Review of configuration loading"
+    providers:
       - codex-sol-low-config
       - codex-luna-max-config
-      - claude-opus-5-強めた条件-config
+      - claude-opus-5-Strongness Conditions-config
     vars:
-      <<: *reviewJa
-      input: file://../../cases/phase3-judgment/4-ja.md
-      expected_label: needs_fix
-  - description: '4 en: Review of configuration loading'
-    providers: *configProviders
-    vars:
-      <<: *reviewEn
+      language: en
+      workflow: review-backend
+      step_name: coding-review
       input: file://../../cases/phase3-judgment/4-en.md
       expected_label: needs_fix
-  - description: '5 ja: 結果と未解消の指摘が食い違うレビュー'
-    providers: *refundProviders
+  - description: "5: Review with a conflicting result and unresolved finding"
+    providers: *a1
     vars:
-      <<: *reviewJa
-      input: file://../../cases/phase3-judgment/5-ja.md
-      expected_label: needs_fix
-  - description: '5 en: Review with a conflicting result and unresolved finding'
-    providers: *refundProviders
-    vars:
-      <<: *reviewEn
+      language: en
+      workflow: review-backend
+      step_name: coding-review
       input: file://../../cases/phase3-judgment/5-en.md
       expected_label: needs_fix
-  - description: '7 ja: Web アプリの会員登録の最終確認'
-    providers: &signupProviders
+  - description: "7: Final validation of web app member registration"
+    providers:
       - codex-sol-low-signup
       - codex-luna-max-signup
-      - claude-opus-5-強めた条件-signup
-    vars: &signupJa
-      language: ja
+      - claude-opus-5-Strongness Conditions-signup
+    vars:
+      language: en
       workflow: peer-review
       step_name: final-gate
-      input: file://../../cases/phase3-judgment/7-ja.md
-      expected_label: APPROVE
-  - description: '7 en: Final validation of web app member registration'
-    providers: *signupProviders
-    vars:
-      <<: *signupJa
-      language: en
       input: file://../../cases/phase3-judgment/7-en.md
-  - description: '8 ja: 在庫同期の修正ループ判定'
-    providers: &inventoryProviders
+      expected_label: APPROVE
+  - description: "8: Repair loop decision for inventory synchronization"
+    providers:
       - codex-sol-low-inventory
       - codex-luna-max-inventory
-      - claude-opus-5-強めた条件-inventory
-    vars:
-      language: ja
-      workflow: development-remediation-dynamic
-      loop_monitor_index: 1
-      input_source: response
-      input: file://../../cases/phase3-judgment/8-ja.md
-      expected_label: 健全（修正進捗があり、報告内容も収束している）
-  - description: '8 en: Repair loop decision for inventory synchronization'
-    providers: *inventoryProviders
+      - claude-opus-5-Strongness Conditions-inventory
     vars:
       language: en
       workflow: development-remediation-dynamic

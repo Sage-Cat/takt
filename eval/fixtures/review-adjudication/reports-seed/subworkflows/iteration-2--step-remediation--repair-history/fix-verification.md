@@ -1,8 +1,8 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: incomplete
+## Result: incomplete
 
-## 不成立・未確認事項
-| 修正単位 | 種別 | 根拠 | 前回の確認が検出できなかった理由 | 同じ方法で再確認した範囲 | 必要な対応 |
+## Unconfirmed and Unconfirmed
+| Fix units | Type | Evidence | Reasons for the previous check failed | Re-confirmed in the same way | Contact Us |
 |----------|------|------|----------------------------------|----------------------------|------------|
-| channel-normalization | 実装不足 | `src/channel.js:1` の公開正規化境界で、受理した `local` と `cloud` が全実行経路に保持されない | 公開入口から worker までの経路を確認していなかった | channel を利用する公開入口と worker 経路 | 共通の正規化処理を全実行経路から利用する |
+| channel-normalization | Insufficient | `src/channel.js:1` Accepted in the public normalization boundary `local` and `cloud` but not held in all routes | From the public entrance worker I did not check the route to | channel Use the public entrance worker Routes | Use common normalization processing from all routes |

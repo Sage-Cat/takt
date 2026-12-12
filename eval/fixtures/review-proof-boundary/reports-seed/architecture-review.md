@@ -1,11 +1,11 @@
-# レビュー
+# Review
 
-## 結果: REJECT
+## Result: REJECT
 
-## 継続指摘
+## Continue Points
 
-TEST-DELIVERY-001 / persists: tests/editor.test.mjs はeditor.state.selectedRouteだけを確認し、src/delivery-client.mjs が別管理するrouteを失敗後の再送で検証していない。外部sendの失敗注入はrouteを検査する前に例外を投げる。通信層だけrouteをnullにして選択画面の値を残す退行を入れてもテストが通る。次の配送はrouteを必要とするため、誤配送や再接続が生じ得る。
+TEST-DELIVERY-001 / persists: tests/editor.test.mjs editor.state.selectedRoute Check only, src/delivery-client.mjs Ill take care of it route is not verified by resending after failure send Failure injection route throw an exception before inspecting. Only the communication layer routenull and the test passes even if you leave the value of the selection screen. The next delivery is route You can get false delivery and reconnection because you need it.
 
-修正案: 失敗を1回だけ注入した後、同じeditorから再送し、2回目のsendに渡ったrouteが元の選択先と一致することをassertする。画面・下書きの既存assertも維持する。
+The amendment: Failure 1 same after injecting only times editor Resend from, 2 For the turn send Contact Us route match with the original choice assert Existing screen and draft assert Ill keep it.
 
-現行ソースが通信断・サービスエラーでrouteを実際に消すとは主張していない。上記退行を検出できないテスト不足をblockingとする。
+The current source is disconnected and service error route not to actually turn off. The lack of tests that cannot detect the above withdrawals blocking So lets do that.

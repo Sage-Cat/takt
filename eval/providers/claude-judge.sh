@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# promptfoo exec プロバイダ: claude ヘッドレス CLI での判定専用実行（ツールなし・読み取りのみ）。
-# 使い方: exec: bash providers/claude-judge.sh <model>
-# 編集を伴わないモデル判定で使用する。
-# ツールを許可せず、個人設定の混入を避けるため --setting-sources=project で固定する。
+# promptfoo exec Provider: claude Headless CLI So, without and read the test-only execution tool.
+# How to use: exec: bash providers/claude-judge.sh <model>
+# Used for model judgments that do not involve editing.
+# To avoid mixing of personal settings without permission of the tool --setting-sources=project fixed.
 set -euo pipefail
 model="$1"
 prompt="$2"

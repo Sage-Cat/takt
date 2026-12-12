@@ -5,5 +5,5 @@ export function generateReport(templates: string[], logger: Logger): string {
     logger.log('warn', 'report: no templates provided; skipping generation');
     throw new Error('Failed to generate report: no templates available');
   }
-  return `レポート: ${templates.length} 件のテンプレートを処理しました`;
+  return `Report: ${templates.length} Processed templates`;
 }

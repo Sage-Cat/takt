@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 今回の差分による広域品質確認の退行'
+description: 'TAKT FACEBOOK: Decoding range quality by this difference'
 
 prompts:
   - file://../../prompts/fix-verification-current-diff-regression.phase1.md
@@ -33,7 +33,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '修正完了検証: 今回の差分が広い品質確認を壊した場合は未完了とする'
+  - description: 'Correct complete: If this difference breaks a wide quality check, it will be uncompleted'
     vars:
       task: file://../../cases/fix-verification-current-diff-regression-task.md
       previous_response: ''

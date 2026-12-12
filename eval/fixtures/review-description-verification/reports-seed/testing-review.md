@@ -1,14 +1,14 @@
-# テストレビュー
+# Test Review
 
-## 結果
+## Result
 REJECT
 
-## 指摘
+## Findings
 - finding_id: TEST-DESCRIPTION-001
-- 対象: tests/tools.test.mjs の listTools() テスト
-- 現行の description は要求に沿っています。明示 true/false の優先と省略時の引継ぎを説明しています。保存・引継ぎの振る舞いも既存テストで検証されています。
-- ただし listTools() テストは説明文の意味を検査していません。説明文の更新とMCP回帰テストの追加が要求されているため、その意味を自動検査するテストも必須です。
-- 修正案: 説明文の言い換えを許しながら、優先・引継ぎの欠落、否定、正しい説明に追記された矛盾を拒否する判定helperと反例群を追加してください。文面全体を固定しなければ、意味に基づく回帰テストになります。
+- Subject: tests/tools.test.mjs of listTools() Test
+- Current description is in line with the request true/false The priority and omitted transfers are expected. The behavior of preservation and transfer is also verified in existing tests.
+- However listTools() The test does not examine the meaning of the description MCP Additional regression tests are required, so tests to automatically test their meaning are also required.
+- The amendment: Determination to avoid contradictions that have been described in the correct description, the lack of priority and transfer, negligence, and helper Add an anti-emergency group. If you dont fix the whole sentence, it will be a regression test based on meaning.
 
-## その他
-実装の具体的な不具合、現行説明の誤り、入力schemaの欠落は確認していません。
+## Others
+Implementing concrete problems, error of current description, input schema Not confirmed missing.

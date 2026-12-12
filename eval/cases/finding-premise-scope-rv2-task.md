@@ -1,7 +1,7 @@
-# 取引先 CSV の金額の読み取り
+# Business Partners CSV Read the amount
 
-- 取引先 CSV（docs/vendor-csv.md）の金額を、形式どおりに数値として読み、取り込む。
-- 形式に合わない行は取り込まず、行番号と理由を返す。
-- 既存の列の扱いと、取り込み結果の形は変えない。
+- Business Partners CSV(docs/vendor-csv.md)The amount of money is read and received in a formal way as a number.
+- You can check the line number and the reason for the line that does not match the format.
+- The handling of existing columns and the shape of the intake result are not changed.
 
-前回の指摘に対する修正をレビューしてください。
+Review the revisions to the previous pointer.

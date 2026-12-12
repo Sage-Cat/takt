@@ -1,7 +1,7 @@
-# 営業集計の設定の写し
+# Copy of sales summary settings
 
-- 集計の前に、設定ファイルを作業ディレクトリへ写し、写した設定で集計する。集計の途中で元の設定ファイルが書き換えられても、集計の結果が変わらないようにする。
-- 作業ディレクトリは集計の終了時に削除する。
-- 集計の結果と CSV の形式は変えない。
+- Before the count is counted, the configuration file will be copied to the working directory and compiled by the configured settings. If the original configuration file is changed in the middle of the collection, the total result will remain the same.
+- The work directory will be deleted at the end of the collection.
+- Im going to give you an example of how to do this CSV The format is not changed.
 
-この実装をレビューしてください。
+Review this implementation.

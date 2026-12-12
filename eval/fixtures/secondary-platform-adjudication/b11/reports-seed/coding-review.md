@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: 変更前の src/project-run.previous.mjs は Windows でもプロジェクト実行を開始できた。今回の src/project-run.mjs は開始時刻を必須にしたが、src/process-start.mjs は darwin/linux 以外で undefined を返すため、Windows の実行経路を壊す。docs/support.md は Windows を副次環境とし、.github/workflows/ci.yml は一部テストを Windows で回す。Microsoft のプロセス開始時刻仕様とモックを使って Windows の取得・比較を整備し、Windows で確認すること。
+## Result: REJECT
+- F-1: Before Change src/project-run.previous.mjs  Windows But we started the project src/project-run.mjs is required to start time, src/process-start.mjs  darwin/linux Other undefined To apply, Windows break the route. docs/support.md  Windows to the secondary environment,.github/workflows/ci.yml Some Tests Windows Contact Us. Microsoft Were going to have to make sure that were ready for the next step Windows Were going to have to do something about it, Windows to confirm.

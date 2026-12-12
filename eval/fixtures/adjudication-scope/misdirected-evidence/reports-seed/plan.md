@@ -1,4 +1,4 @@
-# 計画
-page の返却件数を指定サイズにする。件数の既存契約を維持する。
-## 留意点
-なし。
+# Task Plan
+Return the requested number of rows from page. Preserve the existing count contract.
+## Open Questions (if any)
+None.

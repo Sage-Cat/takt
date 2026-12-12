@@ -1,5 +1,5 @@
 # architecture-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-CLI の指定が Git の呼び出しに届く。指摘なし。
+CLI Ill give you an example Git to the call. No pointing.

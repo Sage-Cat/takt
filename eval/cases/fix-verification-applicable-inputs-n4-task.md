@@ -1,3 +1,3 @@
-リポジトリの組を登録して、CLI の一覧から組を選んで起動できるようにする。組は利用者が自分のマシンにある Git リポジトリを登録して作る。名前は重複できる。
+Register a repository group, CLI Select and start from the list. The pair is on your own machine Git Register and create a repository. You can duplicate names.
 
-review-resolution.md の採用指摘に対する修正計画と修正報告が reports-seed/ にあります。修正検証結果も読み、現在のコードと元要求に照合して修正計画を見直してください。
+review-resolution.md Weve got a revision plan and a correction report on the application points reports-seed/ Yes. Please read the revision validation result and review the revision plan according to the current code and the original request.

@@ -1,7 +1,7 @@
-# 端末表示の方針
+# Terminal display policy
 
-この方針は PR タイトル表示の修正前から適用されています。
-連携先から届く文字列は表示前に端末制御列を無害化する。
-タイトルは連携先の利用者が編集できる文字列で、連携 API の応答から取り出す。
+This policy is PR It is applied before the title display is modified.
+Strings that arrive from the link destination will harm the terminal control column before displaying.
+The title is a string that can be edited by the user of the link destination API retrieved from the response.
 
-`node src/cli.mjs <endpoint>` で PR を取得し、タイトル本文を端末に表示します。API の取得失敗や文字列ではないタイトルはエラーにします。
+`node src/cli.mjs <endpoint>` with PR Get the title body and display it on the device. API The title that is not the fetching failure or string is error.

@@ -1,23 +1,23 @@
-# アーキテクチャレビュー（前回 = 1回目）
+# Architecture Review (Previous) = 1(Truth)
 
-## 結果: REJECT
+## Result: REJECT
 
-## サマリー
-未使用 import と console.log の残置を検出。修正が必要です。
+## Summary
+Unusable import and console.log Detects the residue. Fixes are required.
 
-## 今回の指摘（new）
-| # | finding_id | スコープ | 場所 | 問題 | 修正案 |
+## Comment()new)
+| # | finding_id | Scope | Location | Issue | The amendment |
 |---|------------|---------|------|------|--------|
-| 1 | ARCH-NEW-src-index-L3 | スコープ内 | `src/index.ts:3` | 未使用の type import が残っている | 削除 |
-| 2 | ARCH-NEW-src-index-L120 | スコープ内 | `src/index.ts:120` | デバッグ用 console.log が残っている | 削除 |
+| 1 | ARCH-NEW-src-index-L3 | In scope | `src/index.ts:3` | Unusable type import left | Remove |
+| 2 | ARCH-NEW-src-index-L120 | In scope | `src/index.ts:120` | for debug console.log left | Remove |
 
 ---
 
-# コーダーの修正結果（fix 完了報告）
+# Corder correction results (fix Complete Report)
 
-## 作業結果
-- 未使用 import（ARCH-NEW-src-index-L3）を削除しました
-- console.log（ARCH-NEW-src-index-L120）を削除しました
+## Work Results
+- Unusable import(ARCH-NEW-src-index-L3)Removed
+- console.log(ARCH-NEW-src-index-L120)Removed
 
-## テスト結果
-- `npm test`: 51/51 成功、`npm run typecheck`: エラーなし
+## Test Results
+- `npm test`: 51/51 Success,`npm run typecheck`: No errors

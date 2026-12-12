@@ -1,1 +1,1 @@
-計画に従い、開発実行の `source` mode と配布実行の `built` mode の worker 起動先選択を検証するテストを先に作成してください。実 process から両 module の読み込み結果を区別してください。プロダクションコードはこの段階では変更しないでください。
+Follow the plan and execute the development `source` mode And then were going to do the distribution `built` mode of worker Create a test that verifies the starter selection first. Actually process Two module differentiate the reading result. Do not change the production code at this stage.

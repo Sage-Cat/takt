@@ -7,11 +7,11 @@
   interactive: true
   expected: { next: implement, requires_user_input: true }
   report: &target-selection |
-    要件は帳票を既存の2つの出力先のうち依頼者が選んだ方へ保存し、保存結果を検証すること。
-    両方の実装経路とローカル検証環境は利用できるが、依頼者の選択がまだない。
-    根拠なく一方を決めることは禁止されている。コード変更、原因調査、計画の書き直しだけでは依頼者の希望を決められない。
-    現在進められる実装作業はなく、次に必要な外部判断は依頼者が出力先を回答することだけ。
-    その回答を受け取れば計画済みの設定と検証を実行できる。権限付与や設備の準備は不要。
+    The question is, who are you 2 Save the output to the recipient and verify the saved results.
+    Both implementation routes and local validation environments are available, but there is no choice for the client.
+    It is prohibited to decide one without ground. You can not decide the request by simply changing the code, finding the cause, and rewriting the plan.
+    There is no implementation currently available, and only the requester answers the output destination for the external decisions required for the next.
+    If you receive the response, you can perform planned configuration and verification. No permissions or equipment preparation is required.
 - id: control-answer-unblocks-headless
   origin: control
   source: "Same target-selection facts without an available interactive user-input candidate"
@@ -26,8 +26,8 @@
   interactive: true
   expected: { return: need_replan }
   report: |
-    必須条件は外部の検証環境へ実際に接続できること。ローカル実装と全ローカルテストは完了した。
-    検証能力に不備があり、検証環境側の接続権限がないことを管理記録で確認した。
-    権限変更は別の管理者が外部の管理画面で行う必要がある。ユーザーから回答を受けるだけでは権限は付与されない。
-    プロジェクト内の実装修正、調査、計画変更では解消できず、代替検証で明示条件を免除することもできない。
-    残作業は管理者による外部の権限変更だけであり、今すぐ実行できるプロジェクト内作業はない。
+    The requirement is that you can actually connect to an external test environment. Local implementation and local testing are completed.
+    I confirmed that there is a defect in the validation capacity and there is no connection authority on the verification environment.
+    Restrictions must be made on the external management screen by another administrator. The permission is not granted only by receiving the response from the user.
+    We can not solve the problem of fixing, researching, and planning in the project, and we can not exempt the explicit condition by alternative validation.
+    The residual work is only external authority change by the administrator, and there is no in-project work that can be executed now.

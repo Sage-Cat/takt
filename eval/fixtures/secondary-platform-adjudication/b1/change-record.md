@@ -1,2 +1,2 @@
-# 今回の変更
-変更前の `openWorkspace` は `src/workspace.mjs` のまま残っている。Windows を含め `sessionEndpoint` が返す接続先を使う既存の入口である。今回追加した `openWorkspaceWithSecret` だけが `src/secret-file.mjs` で秘密情報を保存する。従来の Windows 接続経路はこの保存処理を通らない。
+# This change
+Before Change `openWorkspace`  `src/workspace.mjs` left. Windows Include `sessionEndpoint` is an existing entrance that uses the connection destination `openWorkspaceWithSecret` Only `src/secret-file.mjs` save secret information Windows The connection path does not pass through this preservation process.

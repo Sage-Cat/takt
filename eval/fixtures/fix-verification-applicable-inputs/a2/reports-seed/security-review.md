@@ -1,5 +1,5 @@
 # security-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-コマンド引数はシェルを介さず渡される。指摘なし。
+Command arguments are passed through the shell, without pointing out.

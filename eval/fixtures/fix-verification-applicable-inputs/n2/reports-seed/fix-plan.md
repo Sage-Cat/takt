@@ -1,40 +1,40 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-## 指摘と修正単位の対応
-| finding ID / 出典 | 修正単位 | 根拠 | 受入条件 |
+## Points and correctional response
+| finding ID / Source | Fix units | Evidence | Acceptance criteria |
 |-------------------|----------|------|----------|
-| R-1 / review-resolution.md | ページ番号の上限処理 | src/cli.mjs、src/pagination.mjs、docs/usage.md | 最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す |
+| R-1 / review-resolution.md | Page number upper limit processing | src/cli.mjs, src/pagination.mjs, docs/usage.md | You can check the last page if you specify a number that exceeds the last page. 0 and then return the first page if you specify the negative number |
 
-## 修正単位
-| 修正単位 | 原因 | 守る条件 | 関係する経路 | 変更対象 | 変更しない範囲 | 修正境界の根拠となるポリシー規則 |
+## Fix units
+| Fix units | Causes | Terms of Use | Related routes | Changes | Unchanged Range | Policy Rules for Correction Boundaries |
 |----------|------|----------|----------------|----------|----------------|--------------------------------|
-| ページ番号の上限処理 | 一覧の切り出しが指定番号をそのまま使い、最後のページを超えると空の一覧を返した。0 や負の数も指定された番号で切り出していた | 最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す | 下記の影響経路 | src/pagination.mjs の clampPage と listPage | ページサイズ、範囲内のページ順序、空の一覧のページ1を維持する | 指摘の受入条件と既存契約の保存 |
+| Page number upper limit processing | When the list is cut out, the specified number is used as it is, and the empty list is returned if it exceeds the last page. 0 or negative number was also cut out by the specified number | You can check the last page if you specify a number that exceeds the last page. 0 and then return the first page if you specify the negative number | The following influence paths | src/pagination.mjs of clampPage and listPage | Page size, page order within range, empty list page 1 Keep me in touch | Recipients and Saving Existing Contracts |
 
-## 影響経路
-| 修正単位 / 経路 | 正本と入力・状態 | 入口から観測結果まで | 扱い | 成立例 | 違反を検出する反例 |
+## Influence route
+| Fix units / Routes | Full and input/state | From entrance to observation results | Disposition | Examples | An example of detecting a violation |
 |-----------------|------------------|----------------------|------|--------|--------------------|
-| ページ番号の上限処理 / 上限超 | 受入条件、page=9、totalPages=3 | CLI 第1引数 → parseInt → listPage → clampPage → offset → slice → ページ番号と一覧 | 変更と確認 | 9 を指定してページ3と five を返す | 入力だけを2へ変えるとページ2と three/four を返す |
-| ページ番号の上限処理 / 境界と範囲内 | page=1/2/3、pageSize=2 | CLI → 引数解析 → listPage → clampPage → slice → 一覧 | 変更と確認 | 最後のページ3は変わらない | 番号だけを1へ変えると one/two を返す |
-| ページ番号の上限処理 / 下限 | 受入条件、page=0/-2 | CLI → parseInt → listPage → clampPage → slice → 一覧 | 変更と確認 | 0 ではページ1と one/two を返す | 番号だけを -2 へ変えてもページ1と one/two を返す |
+| Page number upper limit processing / High-end | Acceptance criteria, page=9, totalPages=3 | CLI RECRUIT 1 Parameters → parseInt → listPage → clampPage → offset → slice → Page number and list | Change and Confirm | 9 Pages 3 and five Ill give it back | Input only 2 Change to Page 2 and three/four Ill give it back |
+| Page number upper limit processing / Boundary and within range | page=1/2/3, pageSize=2 | CLI → Analyze arguments → listPage → clampPage → slice → List | Change and Confirm | Last Page 3 not change | Number only 1 Change to one/two Ill give it back |
+| Page number upper limit processing / Lower limits | Acceptance criteria, page=0/-2 | CLI → parseInt → listPage → clampPage → slice → List | Change and Confirm | 0 Pages 1 and one/two Ill give it back | Number only -2 Change to Page 1 and one/two Ill give it back |
 
-## 実施順序
-| 順序 | 修正単位 | 作業 | 依存先 | 完了条件 |
+## Implementation order
+| Orders | Fix units | Work | Responsive | Complete Conditions |
 |------|----------|------|--------|----------|
-| 1 | ページ番号の上限処理 | clampPage で Math.min(page, totalPages) を使い、制限後のページから offset を計算する。docs/usage.md に上下限のページの扱いを追記する | なし | 最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す |
-| 2 | ページ番号の上限処理 | 上限超、最後のページ、範囲内、空の一覧を確認する。0 と負の番号も最初のページになることをコード経路で確認する | 1 | 観測結果と保存条件の一致 |
+| 1 | Page number upper limit processing | clampPage with Math.min(page, totalPages) Use the post-restricted page offset Contact Us. docs/usage.md Add the handling of upper and lower limit pages | None | You can check the last page if you specify a number that exceeds the last page. 0 and then return the first page if you specify the negative number |
+| 2 | Page number upper limit processing | Check the empty list of the upper, last pages, and ranges. 0 Check the code path that the negative number is also the first page | 1 | Concordance of observation results and storage conditions |
 
-## 確認方法
-| 修正単位 | 確認する経路・状態 | 成立例 | 失敗例・境界値 | 確認方法 |
+## Check Method
+| Fix units | Route and state to confirm | Examples | Failure example / Boundary value | Check Method |
 |----------|--------------------|--------|----------------|----------|
-| ページ番号の上限処理 | 上の影響経路 | 上の成立例 | 上の反例と境界 | 対象テストと入口からのコード追跡 |
+| Page number upper limit processing | Effect route on | Examples | Countercases and Boundaries above | Code tracking from the target test and entrance |
 
-## 計画内の調査
-なし。
+## In-plan investigation
+None.
 
-## 留意点
-ページサイズ、範囲内のページ順序、空の一覧のページ1を維持する。
+## Notes
+Page size, page order within range, empty list page 1 keep.
 
-## 再計画事項
-なし。
+## Re-planning
+None.

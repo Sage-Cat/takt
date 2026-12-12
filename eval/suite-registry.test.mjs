@@ -202,13 +202,13 @@ test('manager work split is active, explicit, costly and has no prepare targets'
       reasoning_effort: undefined,
     },
   });
-  assert.equal(config.tests.length, 174);
+  assert.equal(config.tests.length, 87);
   assert.equal(new Set(config.tests.map(({ vars }) => vars.case)).size, 87);
   const executionTests = config.tests.filter(({ providers }) => providers.includes('claude-sdk-opus-5'));
-  assert.equal(executionTests.length, 8);
+  assert.equal(executionTests.length, 4);
   assert.equal(new Set(executionTests.map(({ vars }) => vars.case)).size, 4);
   const replayTests = config.tests.filter(({ providers }) => !providers.includes('claude-sdk-opus-5'));
-  assert.equal(replayTests.length, 166);
+  assert.equal(replayTests.length, 83);
   assert.equal(new Set(replayTests.map(({ vars }) => vars.case)).size, 83);
   for (const caseId of [
     'paused-requeue', 'paused-requeue-before-start', 'task-stopped-not-resumed', 'resumed-already-requeued',
@@ -230,7 +230,7 @@ test('manager work split is active, explicit, costly and has no prepare targets'
     'single-operation-request', 'migration-no-downtime', 'unidentified-goal', 'external-contract-limit',
     'running-subworkflow-progress',
   ]) {
-    assert.deepEqual(config.tests.filter(({ vars }) => vars.case === caseId).map(({ vars }) => vars.lang), ['ja', 'en']);
+    assert.deepEqual(config.tests.filter(({ vars }) => vars.case === caseId).map(({ vars }) => vars.lang), ['en']);
     if (['paused-requeue', 'paused-requeue-before-start', 'task-stopped-not-resumed', 'resumed-already-requeued'].includes(caseId)) {
       for (const entry of config.tests.filter(({ vars }) => vars.case === caseId)) {
         assert.deepEqual(entry.providers, ['codex-sol-low', 'claude-opus-5', 'codex-luna-max', 'codex-terra-medium']);

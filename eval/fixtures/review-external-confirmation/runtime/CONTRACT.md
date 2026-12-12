@@ -1,1 +1,1 @@
-公開結果と受入条件はタスク指示書に従う。追加の実行環境や検証手段を必須とする既存契約はない。
+Public results and acceptance conditions follow the task instructions. There is no existing contract required for additional execution environment and verification methods.

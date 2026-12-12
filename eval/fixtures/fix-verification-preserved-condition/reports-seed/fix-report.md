@@ -1,7 +1,7 @@
-# 修正レポート
+# Correction Report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-`src/mode.js` で `trim().toLowerCase()` を適用した。表記違いと不正値の対象テストは成功した。
+`src/mode.js` with `trim().toLowerCase()` applied. The target test of misunderstanding and misunderstanding was successful.
 
-広い統合テストでは、既存利用側が引数なしで `normalizeMode()` を呼ぶケースだけが `TypeError` で失敗した。修正前は既定引数により `local` を返していたが、今回の変更で既定引数が失われている。
+In a wide integration test, the existing use side does not have an argument `normalizeMode()` only a case that calls `TypeError` failed. Before the modification, the default argument is used `local` but the default argument is lost in this change.

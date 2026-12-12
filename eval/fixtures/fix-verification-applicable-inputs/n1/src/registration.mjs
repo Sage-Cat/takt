@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readGroups, writeGroups } from './registry.mjs';
 
 export async function registerGroup(file, name, repositories) {
-  if (repositories.length === 0) throw new Error('リポジトリを指定してください');
+  if (repositories.length === 0) throw new Error('Log in to the repository');
   const paths = [];
   for (const repository of repositories) {
     const path = await realpath(repository);

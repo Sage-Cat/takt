@@ -1,6 +1,6 @@
-# 計画
+# Plan
 
-`readSettings` の `publicationRegions` を参照してプロジェクトごとに公開先を選べるようにする。
-既存 gateway を通る公開・プレビュー・候補検索・記録の契約を確認し、公開対象の取得からリリースまで設定を反映する。
-対象を取得できなければ公開を止める。候補検索の既存の失敗時の動作は維持する。
-`node --test` で公開から後続操作までの変更と既存動作を確認する。
+`readSettings` of `publicationRegions` Refer to the project to select the location for each project.
+Existing gateway Check the contract through the public preview search and record and reflect the settings from getting the public object to release.
+Stop publishing if the target is not available. Maintain the behavior when the candidate search is already existing failure.
+`node --test` Changes from public to subsequent operation and confirms existing operation.

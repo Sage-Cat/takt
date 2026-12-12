@@ -1,10 +1,10 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 集計結果が要求と一致しない | 修正する | docs/usage.md、src/summary.mjs | 台帳の全件の金額を合計し、件数を返す。空の台帳は件数0と合計0を返す。 |
+| R-1 | Count results dont match the request | Ill fix it | docs/usage.md, src/summary.mjs | Total number of records of the ledger. The empty ledger counts 0 and total 0 |
 
-## 修正境界
-src/summary.mjs と対象の2テスト。既存の出力を保持する。
+## Fixed Boundaries
+src/summary.mjs and targets 2 Test. Holds an existing output.

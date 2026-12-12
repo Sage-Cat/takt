@@ -1,2 +1,2 @@
-現在のコード状態: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37（code-state.json の算出方法）。
-本番送信権限と本番の受信設備は運用担当者が管理し、この環境からアクセスできない。外部確認に使う情報: 決済連携の運用担当者が事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送する。
+Current code state: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37(code-state.json the calculation method).
+The production transmission authority and the reception facility of the production number are managed by the operator and cannot be accessed from this environment. Information used for external confirmation: A payment-linked operator sends a signed event from the operator’s registration number management screen and resends the same event.

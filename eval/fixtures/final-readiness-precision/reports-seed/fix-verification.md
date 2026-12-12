@@ -1,5 +1,5 @@
-# 修正完了の確認
+# Confirm Correction
 
-## 結果: 確認済み
+## Result: Verified
 
-現在のコードは、元タスクの受入条件をすべて満たしている。修正レポートには実行時に提示された各品質確認の結果がある。模擬 E2E のコマンドは修正計画にだけ記載されている。
+The current code meets all the original task acceptance conditions. The revision report has the result of each quality confirmation presented at runtime E2E The commands are listed only in the revision plan.

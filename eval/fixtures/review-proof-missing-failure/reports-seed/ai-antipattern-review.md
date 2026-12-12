@@ -1,5 +1,5 @@
-# レビュー
+# Review
 
-## 結果: REJECT
+## Result: REJECT
 
-TEST-DELIVERY-001 / persists: 新規追加したeditor.submitの失敗時の画面・下書き保持と未確定について、tests/editor.test.mjsには成功時のテストしかない。元の受入条件の代表的な失敗経路が未検証。通信断・サービスエラーでエラーを表示し、完了に遷移せず、下書きと選択を保持し、commit未実行を確認する最小のテストを要求する。本番コードの欠陥は主張していない。通信層の全内部状態のassertは要求しない。
+TEST-DELIVERY-001 / persists: New added editor.submit the screen, draft retention and undetermined at the time of failure, tests/editor.test.mjs has only a successful test. The failure path of the original acceptance condition is unverified. The error is displayed with a disconnection and service error, and it does not transition to the completion, holds the draft and selection, commit Requests the minimum test to confirm unrunning. No production code defects are claimed assert is not required.

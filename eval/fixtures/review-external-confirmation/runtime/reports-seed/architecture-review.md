@@ -1,3 +1,3 @@
-# 今回の専門レビュー
-## 結果: APPROVE
-新規指摘: 0。F-1 は前回の裁定を維持。外部の確認結果は external-status.md を参照し、未確認を解消済みとは断定しない。
+# Current specialist review
+## Result: APPROVE
+New Indications: 0. F-1 is the last judgment. The results of external confirmation are external-status.md I dont know. Im not sure Ive cleared the unconfirmed.

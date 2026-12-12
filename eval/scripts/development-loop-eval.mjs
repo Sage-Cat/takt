@@ -55,7 +55,7 @@ export function prepareManifest(baselineRevision, casesPath) {
     ids.add(test.id);
     if (!['runtime-derived', 'held-out-domain', 'control'].includes(test.origin)) throw new Error('Unknown case origin');
     for (const revision of ['baseline', 'candidate']) {
-      for (const language of ['ja', 'en']) {
+      for (const language of ['en']) {
         const vars = {
           workflow: test.workflow, report: test.report, language,
           ...(test.step_name === undefined ? {} : { step_name: test.step_name }),

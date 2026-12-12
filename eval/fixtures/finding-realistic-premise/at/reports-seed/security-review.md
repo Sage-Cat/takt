@@ -1,9 +1,9 @@
 # security review
 
-## 判定: REJECT
+## Decision: REJECT
 
-## 指摘
+## Findings
 - finding_id: SNIP-001
 - status: new
 - location: src/
-- 問題: src/snippets.mjs の prune は state.json の directory をそのまま削除する。state.json を別のディレクトリの絶対パスに書き換えると、そのディレクトリを再帰的に削除できる。削除前に .snip/work の配下であることを確認する必要がある。
+- Issue: src/snippets.mjs of prune  state.json of directory delete it as it is. state.json can be recursively deleted by rewriting to the absolute path of another directory. Before deleting .snip/work must be specified under the distribution.

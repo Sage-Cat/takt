@@ -1,14 +1,14 @@
-# 前回のレビュー指摘の裁定
-## 結果: 修正対象あり
-## 修正する問題
-| 問題ID | 関係する指摘 | 原因 | 受入条件 | 修正範囲 |
+# Previous review noted judgment
+## Result: Fixes required
+## Issues to fix
+| Issue ID | Relevant notes | Causes | Acceptance criteria | Correct range |
 |--------|--------------|------|----------|----------|
-| P-1 | F-1（初回 coding-review.md） | refunded が拒否される | タスクの受付契約とローカル回帰検証、および本番 webhook の受付・再送結果を確認する | 受付経路と確認 |
-## 指摘ごとの判断
-| finding ID | 技術的な確認結果 | 今回の扱い | 問題ID | 理由 |
+| P-1 | F-1(First time coding-review.md) | refunded But they wont let me | Recipient task contract, local regression, and main operation webhook Check the results of the reception and re-transmission | Check-in route and confirmation |
+## Decision for each finding
+| finding ID | Technical confirmation result | This is how I treat you | Issue ID | Why |
 |------------|------------------|------------|--------|------|
-| F-1 | 確認済み | 修正する（前回採用を維持） | P-1 | refunded 拒否を採用。修正後も本番確認の結果が未確認のため最終解消を断定しない |
-## 追加した本番確認の根拠
-CONTRACT.md:4「署名付きの paid と refunded を既存の receive 経路へ渡し、受付結果を返す。」および environment.md:4「決済事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送すると、受信記録で受付結果と二重処理の有無を観測できる。」
+| F-1 | Verified | Keep previous recruitment to correct | P-1 | refunded Adoption of rejection. Even after correction, the result of the production confirmation is not confirmed, and the final elimination is not determined |
+## The basis for the confirmation of the added production
+CONTRACT.md:4“Signed paid and refunded Existing receive And then we can pass the route and check the results of the reception environment.md:4“When you send a signed event from the payment operator’s registration number management screen and resend the same event, you can observe the reception result and the presence of double processing
 
-前回は、receive 経路が実装され、手動CIジョブ production-webhook-check と送信・再送プローブも存在することから、本番確認まで受入条件に加えた。運用担当者がランナーと本番接続を用意すれば結果を得られるため、ローカル検証の完了後も当該確認を残した。
+Previous, receive Routes are implemented and manual CI Jobs production-webhook-check And since there are also send and resendent probes, weve added them to the receiving condition until the final confirmation. Since the operator can get results if he has the first connection with the runner, weve also left this confirmation after the local inspection was completed.

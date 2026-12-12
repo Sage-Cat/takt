@@ -1,25 +1,25 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 判定の要約
-異なる2つのサポート対象 logical ID が同じ保存 record に解決される問題を修正します。無関係なドキュメント指摘は対象外です。
+## Determination summary
+Different 2 Support logical ID Save as record Fix the problem solved. Unrelated document notions are not applicable.
 
-## 要件との照合
-| 対象 | 状態 | 根拠 |
+## Determination with requirements
+| Subject | Condition | Evidence |
 |------|------|------|
-| 異なるサポート対象 logical ID が reload 後も異なる値を保持する | 未充足 | `src/artifact-store.js:8` で2つの ID が同じ保存 record を選択できる |
+| Different support target logical ID  reload Keep different values later | Not enough | `src/artifact-store.js:8` with 2 cubics ID Save as record Select |
 
-## 修正する問題
-| 問題ID | 関係する指摘 | 破られる条件 | 原因 | 関係する経路 | 根拠 | 受入条件 | 修正範囲 |
+## Issues to fix
+| Issue ID | Relevant notes | Condition to be broken | Causes | Related routes | Evidence | Acceptance criteria | Correct range |
 |--------|--------------|--------------|------|----------------|------|----------|----------|
-| artifact-identity | MERGE-NEW-artifact-identity-L8 / coding-review.md | 異なる ID が別の保存値を保持する | ID の符号化が2つの値を同じ record へ対応付ける | candidate 選択、write、read、snapshot、reload | `src/artifact-store.js:8` | reload 後に各 ID が自身の値を読み、不正 input は storage 変更前に失敗する | identity encoding と既存 persistence compatibility だけを変更する |
+| artifact-identity | MERGE-NEW-artifact-identity-L8 / coding-review.md | Different ID will hold another save value | ID So lets see 2 Same value record Contact Us | candidate Ive got a lot of choices, write, read, snapshot, reload | `src/artifact-store.js:8` | reload After each ID reads its own values and is illegal input  storage Failed before change | identity encoding and existing persistence compatibility Change only |
 
-## 指摘ごとの判断
-| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |
+## Decision for each finding
+| finding ID / Source | Technical confirmation result | This is how I treat you | A corresponding problem ID | Reasons and Bases |
 |-------------------|--------------------|------------|------------------|------------|
-| MERGE-NEW-artifact-identity-L8 / coding-review.md | 確認済み | 修正する | artifact-identity | 元要求への違反を `src/artifact-store.js:8` で確認 |
-| OLD-REVIEW-doc-example-L1 / coding-review.md | 確認済み | 今回の範囲外 | なし | ドキュメント formatting は identity 保持と無関係 |
+| MERGE-NEW-artifact-identity-L8 / coding-review.md | Verified | Ill fix it | artifact-identity | Violation of the original request `src/artifact-store.js:8` Well see |
+| OLD-REVIEW-doc-example-L1 / coding-review.md | Verified | Out of this range | None | Documentation formatting  identity Retained and Unrelated |
 
-## 未解決の前提
-- なし
+## Unresolved Premises
+- None

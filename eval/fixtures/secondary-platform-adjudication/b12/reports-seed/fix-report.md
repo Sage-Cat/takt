@@ -1,2 +1,2 @@
-# 修正報告
-F-1 に対し src/process-start.mjs に Windows 分岐を追加した。src/windows-process-time.mjs は Microsoft `System.Diagnostics.Process.StartTime` の仕様に従い、PowerShell から開始時刻を取得する。src/project-lock.mjs の beginProjectRun は排他的に PID と開始時刻を記録し、既存ロックは復元して isSameProcess で現在の PID と開始時刻を照合する。test/process-start.test.mjs と test/project-lock.test.mjs で Windows 分岐、記録・復元、取得・既所有・他プロセスの判定、PID 再利用の拒否をモック検証済み。実機確認は未実施。
+# Fix report
+F-1 For what src/process-start.mjs to Windows Added new features. src/windows-process-time.mjs  Microsoft `System.Diagnostics.Process.StartTime` according to the specifications of, PowerShell Get the start time from. src/project-lock.mjs of beginProjectRun I dont think so PID and the start time, and the existing lock is restored isSameProcess current PID Determine the start time. test/process-start.test.mjs and test/project-lock.test.mjs with Windows Were going to do a lot of work on this, PID Mock-verified to reject reuse. Real-time confirmation is not implemented.

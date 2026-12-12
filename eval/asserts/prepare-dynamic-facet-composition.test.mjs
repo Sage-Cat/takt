@@ -30,7 +30,7 @@ const REVIEW_ADJUDICATION_PHASE2_TARGET_ID = 'review-adjudication-phase2';
 const SOURCE_WORKFLOW = 'development-review';
 const SECURITY_REVIEW_POOL = 'security-review-facets';
 const CANDIDATE_KNOWLEDGE = readFileSync(
-  new URL('../../builtins/ja/facets/knowledge/security-local.md', import.meta.url),
+  new URL('../../builtins/en/facets/knowledge/security-local.md', import.meta.url),
   'utf8',
 ).trim();
 const CHILD_PROCESS_TIMEOUT_MS = 30_000;
@@ -192,7 +192,7 @@ test('does not execute main when prepare.mjs is imported', () => {
 test('renders eval targets with the production caller review mode', () => {
   runPrepare([...REVIEW_MODE_TARGETS.keys()]);
   const scopeRule = readFileSync(new URL(
-    '../../builtins/ja/workflows/rules/peer-review-scope.md',
+    '../../builtins/en/workflows/rules/peer-review-scope.md',
     import.meta.url,
   ), 'utf8').trim();
 

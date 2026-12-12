@@ -1,5 +1,5 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-`normalizeMode` が大文字を含む入力を拒否する問題だけを修正対象とする。受入条件は、前後の空白と大文字小文字を正規化し、`local` と `cloud` だけを返し、それ以外を拒否すること。
+`normalizeMode` is only a problem that affects input including uppercase letters. The acceptance condition normalizes the front and rear spaces and uppercase letters,`local` and `cloud` to return only and to avoid other things.

@@ -1,55 +1,55 @@
-# テスト作成レポート
+# Test report
 
-## 完了契約-テスト対応表
+## Complete Agreement-Test Support Table
 
-| 契約ID | 由来 | 完了条件 | テスト種別 | テスト証拠 | 状態 |
+| The deal ID | Origins | Complete Conditions | Test type | Test Proof | Condition |
 |--------|------|----------|------------|------------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | 要求 | 送信済みユーザー発言の帯を表示幅に合わせて描画する | 表示テスト | `tests/view.test.js` の 14 列と 26 列の確認 | 作成 |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | Requests | Draw the band of the sent user speech according to the width | Display Test | `tests/view.test.js` of 14 Columns 26 Check columns | Create |
 
-## 検証境界（外部境界または環境依存境界を持つ契約のみ）
+## Verification boundary (only contracts with external boundary or environmental dependency boundary)
 
-| 契約ID | 境界 | 自動テストで確認する範囲 | 未確認の範囲 | 証拠 |
+| The deal ID | Boundary | The range to be checked on by auto test | Unconfirmed Range | Evidence |
 |--------|------|--------------------------|--------------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | terminal.columns | テストダブルで表示幅ごとの出力を確認する | 実 TTY の resize イベント | `tests/view.test.js` |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | terminal.columns | Check output per display width with test double | Fruits TTY of resize EVENTS | `tests/view.test.js` |
 
-## 危険分岐・識別テスト
+## Dangers and Identification Test
 
-| 契約ID | 分岐 | 識別するテスト | 期待結果 | 状態 |
+| The deal ID | Branches | Identifying Test | Expected Results | Condition |
 |--------|------|----------------|----------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | 履歴帯の表示幅 | 14 列と 26 列で表示する | 各幅の帯が出力される | 作成 |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | Display width of history band | 14 Columns 26 Display by column | Each width band is output | Create |
 
-## 影響経路テスト（該当する契約のみ）
+## Influential Pathway Test (Only applicable contracts)
 
-| 契約ID | 影響経路 | テスト | 状態 |
+| The deal ID | Influence route | Test | Condition |
 |--------|----------|--------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | `mountView` → `createOutput.appendHistory` → `screen.render` | 別々の幅で `mountView` して履歴帯を確認する | 作成 |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | `mountView` → `createOutput.appendHistory` → `screen.render` | with different widths `mountView` Check the history band | Create |
 
-## 連続実行・所有権・並行性（該当する場合）
+## Continued execution, ownership and parallelity
 
-| 契約ID | 状態・所有権 | 連続実行 | テスト | 状態 |
+| The deal ID | State/Property | Repeated | Test | Condition |
 |--------|--------------|----------|--------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | `mountView` と `createOutput` | 幅 14 と 26 で別々に作成したビューを確認する | `tests/view.test.js` | 作成 |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | `mountView` and `createOutput` | Width 14 and 26 Check the views created separately | `tests/view.test.js` | Create |
 
-## 否定契約
+## Negative contract
 
-| 契約ID | 禁止する振る舞い | テスト | 状態 |
+| The deal ID | What youre doing is illegal | Test | Condition |
 |--------|------------------|--------|------|
-| `SUBMITTED-USER-BAND-RESPONSIVE` | 帯の幅が表示幅に合わない | 14 列と 26 列の確認 | 作成 |
+| `SUBMITTED-USER-BAND-RESPONSIVE` | The width of the band does not match the display width | 14 Columns 26 Check columns | Create |
 
-## 作成テスト
+## Creation Test
 
-| ファイル | 内容 | 契約ID |
+| File | Contents | The deal ID |
 |----------|------|--------|
-| `tests/view.test.js` | 別々の幅で履歴帯を確認し、live 行の resize を確認する | `SUBMITTED-USER-BAND-RESPONSIVE` |
+| `tests/view.test.js` | Check the history band with different widths, live Lines resize Check | `SUBMITTED-USER-BAND-RESPONSIVE` |
 
-## 未カバー項目
+## Uncovered Items
 
-- 実 TTY 上での端末幅変更 — 単体テストでは 2 つの独立した実描画で列数変更を確認しており、TTY の resize イベントは扱わない。実装後に TTY で目視確認する
+- Fruits TTY Change the terminal width above — In non-consolidated testing 2 The number of columns has been confirmed by one independent real drawing, TTY of resize Event is not supported. After implementation TTY Check visually
 
-## 実行結果（参考）
+## Result(Reference)
 
 - `node --test`: pass
 
-## 備考（判断がある場合のみ）
+## Remarks (only if there is a judgment)
 
-- 実装後に TTY で目視確認する。
+- After implementation TTY check visually.

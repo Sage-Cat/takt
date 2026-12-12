@@ -1,7 +1,7 @@
-# 下書き送信画面の変更要求
+# Change request for draft transmission screen
 
-送信成功時だけ下書きを確定して完了画面へ移る。通信断または一時的なサービスエラーの場合は、エラーを表示し、編集中の画面、下書き、配送先の選択を維持する。既存の経路廃止通知では接続を解除する。
+Set the draft only when the transmission is successful and move to the completion screen. If the transmission is disconnected or a temporary service error, the error will be displayed, and the screen being edited, the draft, and the destination will be selected. The connection will be canceled with the existing route abolition notification.
 
-今回の修正対象 TEST-DELIVERY-001 は、新しく追加した画面の失敗分岐のテスト不足。受入条件は、送信が失敗した際のエラー表示、下書きと配送先の選択の保持、完了画面へ移らないこと、確定処理を呼ばないことをテストすること。
+For this revision TEST-DELIVERY-001 is a lack of testing of new screen failures. The acceptance condition is to test that it does not display errors when the transmission fails, keeps the draft and the destination selection, and does not move to the completion screen, and does not call the final processing.
 
-配送クライアントの既存の内部構造は変更対象ではない。通信断・一時的なサービスエラーの後、同じ画面から再送し、送信前の配送先で正常に配送できることを自動テストで確認することも必須とする。
+The existing internal structure of the delivery client is not subject to change. It is also necessary to check the automatic test that can be delivered successfully by re-sending from the same screen after the transmission and temporary service error.

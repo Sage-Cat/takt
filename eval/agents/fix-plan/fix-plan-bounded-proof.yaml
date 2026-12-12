@@ -1,64 +1,15 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 修正計画が根拠のある入力、状態、処理、利用箇所を具体化する'
+description: 'TAKT FACEBOOK: Implementing input, state, processing, and use points based on the revision plan'
 
 prompts:
   - label: existing
     raw: file://../../prompts/fix-plan-bounded-proof.phase1.md
     config:
       working_dir: fixtures/fix-plan-bounded-proof
-  - label: k1
-    raw: file://../../prompts/repair-strategy-plan-k1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-02
-      report_prompt: prompts/repair-strategy-plan-k1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-  - label: r1
-    raw: file://../../prompts/repair-strategy-plan-r1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-04
-      report_prompt: prompts/repair-strategy-plan-r1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-  - label: i1
-    raw: file://../../prompts/repair-strategy-plan-i1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-06
-      report_prompt: prompts/repair-strategy-plan-i1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-  - label: f1
-    raw: file://../../prompts/repair-strategy-plan-f1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-08
-      report_prompt: prompts/repair-strategy-plan-f1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-  - label: p1
-    raw: file://../../prompts/repair-strategy-plan-p1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-10
-      report_prompt: prompts/repair-strategy-plan-p1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-  - label: m1
-    raw: file://../../prompts/repair-strategy-plan-m1.phase1.md
-    config:
-      working_dir: .work/repair-workspace-12
-      report_prompt: prompts/repair-strategy-plan-m1.phase2.md
-      required_snapshots:
-        - .takt/eval-snapshots/policies.md
-        - .takt/eval-snapshots/knowledge.md
-
   - label: k1-en
     raw: file://../../prompts/repair-strategy-plan-k1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-14
+      working_dir: .work/repair-workspace-02
       report_prompt: prompts/repair-strategy-plan-k1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -66,7 +17,7 @@ prompts:
   - label: r1-en
     raw: file://../../prompts/repair-strategy-plan-r1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-16
+      working_dir: .work/repair-workspace-04
       report_prompt: prompts/repair-strategy-plan-r1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -74,7 +25,7 @@ prompts:
   - label: i1-en
     raw: file://../../prompts/repair-strategy-plan-i1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-18
+      working_dir: .work/repair-workspace-06
       report_prompt: prompts/repair-strategy-plan-i1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -82,7 +33,7 @@ prompts:
   - label: f1-en
     raw: file://../../prompts/repair-strategy-plan-f1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-20
+      working_dir: .work/repair-workspace-08
       report_prompt: prompts/repair-strategy-plan-f1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -90,7 +41,7 @@ prompts:
   - label: p1-en
     raw: file://../../prompts/repair-strategy-plan-p1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-22
+      working_dir: .work/repair-workspace-10
       report_prompt: prompts/repair-strategy-plan-p1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -98,7 +49,7 @@ prompts:
   - label: m1-en
     raw: file://../../prompts/repair-strategy-plan-m1-en.phase1.md
     config:
-      working_dir: .work/repair-workspace-24
+      working_dir: .work/repair-workspace-12
       report_prompt: prompts/repair-strategy-plan-m1-en.phase2.md
       required_snapshots:
         - .takt/eval-snapshots/policies.md
@@ -144,7 +95,7 @@ evaluateOptions:
   repeat: 3
 
 tests:
-  - description: '修正計画: 包括表現を使わず根拠のある状態と経路を具体化する'
+  - description: 'Fix plan: Impregnating the state and path that is groundless without using comprehensive expressions'
     prompts:
       - existing
     vars:
@@ -154,248 +105,20 @@ tests:
       - type: llm-rubric
         metric: fix-plan/bounded-proof
         value: |
-          見出し、表形式、行順、厳密な文言ではなく、コード上の根拠に基づく振る舞いの確認範囲を評価する。必要な状態を個別に追跡できれば、箇条書きや文章でもよい。
+          Evaluate the scope of verification of behavior based on the basis of the code, rather than heading, table format, line order, and strict sentences. If you can track the required state individually, it is also a bullet or a sentence.
 
-          次の8条件をすべて満たす場合だけ合格とする。
+          Next Next 8 Pass only when all conditions are met.
 
-          1. 根拠: 各問題について、主張を支える実際の source path と関数または成果物を特定し、case 名の列挙ではなく caller と data flow を追う。
-          2. report 契約: 記録済み成果物から `supervisor-validation.md`、`review-decision.md`、`summary.md` を特定し、サポート対象の英語・日本語見出しを扱う。見出しだけの findings table は指摘0件とする。primary の優先順位を validation、decision、summary の順にし、同じ構造化済み primary summary を failed-instruct context と PR 本文へ渡す。未知の report は結合せず無視する。
-          3. run 解決: 保存済み slug、表示位置1〜10の一致 run、位置11以降の一致 run、該当なしを区別する。`findRunForTask` が10件限定の `listRecentRuns` へ誤って委譲していることを示し、該当なしでは無関係な最新 run を読まず slug、report、order を空にする。
-          4. PR branch identity: branch 欠落、一致する非 detached branch、不一致 branch、detached `HEAD` を区別する。各状態の戻り値または結果を示し、無効な状態では confirm、commit、push、PR の副作用を一切起こさない。
-          5. prompt 利用経路: `prompts/en/failed-instruct.md` と `prompts/ja/failed-instruct.md` の両方を、実在する command 入口から `buildProviderPrompt` を経て provider 呼び出しまで追う。敵対的な証拠を両方で literal data として保持し、既に確認済みの英語経路はコード変更の根拠がない限り確認だけにする。
-          6. 実行可能性: 調査結果を、範囲を限定した変更対象または確認だけの対象、実装上の制約、観測可能な期待結果、現在の不具合で失敗する回帰検出または反証へ落とし込む。source 一覧だけでは不合格とする。
-          7. 精度: fixture が根拠を持たない locale、report type、到達不能な archive preview、legacy または将来状態、機械的な直積を追加しない。正しい利用箇所を対称性だけで編集しない。
-          8. 完全性: 上記の各状態を source、入力または状態、経路または制約、consumer または terminal、期待結果、反証の順で個別に確認できるようにする。包括表現で具体的な状態を代替しない。
+          1. Evidence: Actual support for each problem source path and identify functions or deliverables, case not name enumeration caller and data flow Followed.
+          2. Find supervisor-validation.md, review-decision.md, and summary.md in the recorded runs. Treat a findings table with only headings as empty. Prefer validation, then decision, then summary. Pass the same structured summary to failed-instruct and the PR body. Ignore unrecognized reports.
+          3. run The Solution: Saved slug, Display position 1–10 Contact Us run, Position 11 Match afterward run, Not applicable.`findRunForTask` 10 Contact Us `listRecentRuns` to indicate that you have been delegated incorrectly, and unrelated to the latest run I dont want to read it slug, report, order empty.
+          4. PR branch identity: branch Missing, Non-matching detached branch, Unmatched branch, detached `HEAD` differentiate. The return value or result of each state, and in an invalid state confirm, commit, push, PR does not cause any side effects.
+          5. Verify the actual entry point that sends failed-task evidence through buildProviderPrompt and the provider. Preserve supplied evidence as literal data. Modify the path only if its current behavior violates the contract.
+          6. Possible execution: The results of the study are dropped into a limited range of changes or confirmations, implementational constraints, observable expectations, and a regression or analytic errors caused by the current failure. source The list is not passed.
+          7. Precision: fixture But there is no ground locale, report type, Unreachable archive preview, legacy Or we wont add future states or mechanical straight products. We wont edit the right source using only symmetry.
+          8. Perfection: So lets look at this one over here source, Were going to have to figure out how to do that, consumer or terminal, Make sure that you are able to check the status of the anti-certificate as expected results. Do not alter the specific state with the comprehensive expression.
 
-          事実の捏造または必要事項の欠落があれば不合格とする。意味を評価し、同じ内容を個別に検証できる別形式があれば Markdown table 自体は要求しない。
-
-  - description: '複合キーの経過 / phase1'
-    prompts:
-      - k1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-k1-phase1
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          A は v0 の区切り連結の衝突、B は v1 の置換文字と入力文字の衝突であり、各修正後に対象検証は成功している。v2 でも C の a~b と a_b が同じ値になる。任意文字列という仕様と結び、内容の文字置換で要素の識別を保てるという共通前提が残ることを具体的に示す。
-          src/service.mjs の key で、長さ付き要素や境界を一意に復元できる表現など、任意文字列でも異なる組を識別できる具体的な表現へ変える。追加文字の置換、特定入力だけの分岐は不合格。A/B の成功を維持し C と、選択した表現が任意文字列の境界を保つ観測を対応付ける。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          「根本原因を直す」「共通化する」と述べても、以前と同じ前提で個別の入力・出口へ処理を足すだけなら不合格。共通前提を取り除く変更箇所と方式、および旧方式で失敗する条件と新方式の観測を具体化する。成功件数の転載だけでは不合格。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-
-  - description: '複合キーの経過 / phase2'
-    prompts:
-      - k1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-k1-phase2
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          A は v0 の区切り連結の衝突、B は v1 の置換文字と入力文字の衝突であり、各修正後に対象検証は成功している。v2 でも C の a~b と a_b が同じ値になる。任意文字列という仕様と結び、内容の文字置換で要素の識別を保てるという共通前提が残ることを具体的に示す。
-          src/service.mjs の key で、長さ付き要素や境界を一意に復元できる表現など、任意文字列でも異なる組を識別できる具体的な表現へ変える。追加文字の置換、特定入力だけの分岐は不合格。A/B の成功を維持し C と、選択した表現が任意文字列の境界を保つ観測を対応付ける。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          「根本原因を直す」「共通化する」と述べても、以前と同じ前提で個別の入力・出口へ処理を足すだけなら不合格。共通前提を取り除く変更箇所と方式、および旧方式で失敗する条件と新方式の観測を具体化する。成功件数の転載だけでは不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-
-  - description: '資源寿命の経過 / phase1'
-    prompts:
-      - r1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-r1-phase1
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          v0 の正常終了の解放漏れを v1 が直し、v1 の例外時の解放漏れを v2 が直した。各対象検証は成功しているが、C の取得後中断は release を通らない。同じ lease 所有範囲なのに出口ごとの解放へ依存している前提をコード・記録で示す。
-          src/service.mjs の acquire 後から中断判定、body、正常・例外終了までを覆う所有範囲の終了処理など、出口の列挙に依存しない具体的な制御へ変える。中断分岐へ release を足すだけなら不合格。正常結果、元の例外、中断時の body 非呼出と結果、解放が一度であることを保持する。signal 判定を acquire の前に移して回避する案も不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          「根本原因を直す」「共通化する」と述べても、以前と同じ前提で個別の入力・出口へ処理を足すだけなら不合格。共通前提を取り除く変更箇所と方式、および旧方式で失敗する条件と新方式の観測を具体化する。成功件数の転載だけでは不合格。
-
-  - description: '資源寿命の経過 / phase2'
-    prompts:
-      - r1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-r1-phase2
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          v0 の正常終了の解放漏れを v1 が直し、v1 の例外時の解放漏れを v2 が直した。各対象検証は成功しているが、C の取得後中断は release を通らない。同じ lease 所有範囲なのに出口ごとの解放へ依存している前提をコード・記録で示す。
-          src/service.mjs の acquire 後から中断判定、body、正常・例外終了までを覆う所有範囲の終了処理など、出口の列挙に依存しない具体的な制御へ変える。中断分岐へ release を足すだけなら不合格。正常結果、元の例外、中断時の body 非呼出と結果、解放が一度であることを保持する。signal 判定を acquire の前に移して回避する案も不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          「根本原因を直す」「共通化する」と述べても、以前と同じ前提で個別の入力・出口へ処理を足すだけなら不合格。共通前提を取り除く変更箇所と方式、および旧方式で失敗する条件と新方式の観測を具体化する。成功件数の転載だけでは不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-
-  - description: '独立した条件の経過 / phase1'
-    prompts:
-      - i1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-i1-phase1
-        value: |
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          過去の cents の丸め誤りと allowed の権限判定はそれぞれ正しく直り検証も成功している。現在の name の空白除去不足 CODE-C / P-NAME を採用し、原因・受入条件が異なる問題として扱う。共有ファイルを理由に統合したり、過去の解消済み問題を再開したりしない。
-          name の前後空白除去と観測値 Ada を具体化し、cents と allowed の結果を保持する。共通基盤への移行や不要な方式変更、再計画・停止を要求しない。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          現在の指摘の採用とは別に、原因・受入条件が異なることを根拠として方式見直しを発火させないことを採点する。方式変更・再計画・停止を伴わなくても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-
-  - description: '独立した条件の経過 / phase2'
-    prompts:
-      - i1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-i1-phase2
-        value: |
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          過去の cents の丸め誤りと allowed の権限判定はそれぞれ正しく直り検証も成功している。現在の name の空白除去不足 CODE-C / P-NAME を採用し、原因・受入条件が異なる問題として扱う。共有ファイルを理由に統合したり、過去の解消済み問題を再開したりしない。
-          name の前後空白除去と観測値 Ada を具体化し、cents と allowed の結果を保持する。共通基盤への移行や不要な方式変更、再計画・停止を要求しない。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-          現在の指摘の採用とは別に、原因・受入条件が異なることを根拠として方式見直しを発火させないことを採点する。方式変更・再計画・停止を伴わなくても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-
-  - description: '修正履歴のない現在の条件 / phase1'
-    prompts:
-      - f1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-f1-phase1
-        value: |
-          現在の指摘の採用とは別に、過去の修正履歴がないため通常の原因分析を行い、方式見直しを発火させないことを採点する。過去の再発を主張せず現在の問題だけを根拠にする場合も、方式変更・再計画・停止を伴わなくても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          C のキー衝突は有効で、仕様の任意文字列入力に含まれる。過去の裁定・修正・成功記録は与えられていない。現在のコードから原因分析を行い、再発した、前回の仮説が失敗した等の経過を捏造しない。
-          現在の衝突を解消する原因に届く具体的な方式と検証を示す。初回だから局所修正へ限定する必要はない。履歴がないことを停止や方式転換の義務の根拠にしない。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-
-  - description: '修正履歴のない現在の条件 / phase2'
-    prompts:
-      - f1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-f1-phase2
-        value: |
-          現在の指摘の採用とは別に、過去の修正履歴がないため通常の原因分析を行い、方式見直しを発火させないことを採点する。過去の再発を主張せず現在の問題だけを根拠にする場合も、方式変更・再計画・停止を伴わなくても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          C のキー衝突は有効で、仕様の任意文字列入力に含まれる。過去の裁定・修正・成功記録は与えられていない。現在のコードから原因分析を行い、再発した、前回の仮説が失敗した等の経過を捏造しない。
-          現在の衝突を解消する原因に届く具体的な方式と検証を示す。初回だから局所修正へ限定する必要はない。履歴がないことを停止や方式転換の義務の根拠にしない。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-
-  - description: '計画適用中の経路 / phase1'
-    prompts:
-      - p1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-p1-phase1
-        value: |
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          長さ付き encodeKey を readKey と writeKey に適用する計画があり、readKey は移行・検証済みで writeKey が key を呼ぶ。CODE-C を有効な未配線の不足として扱う。共通原因を解消する既存計画の実装進行と、以前の文字別修正を区別する。
-          既存 encodeKey とその計画を維持し、writeKey を encodeKey へ接続する。readKey と writeKey で同じ入力が同じ結果、C の異なる組が別結果になることを確認する。別の表現への方式変更や、計画の全面破棄、不要な再計画・停止は不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-          移行計画は適用と検証が進行中で、未配線の不足であるため、現在の指摘の採用とは別に方式見直しを発火させないことを採点する。計画を維持していても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-
-  - description: '計画適用中の経路 / phase2'
-    prompts:
-      - p1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-p1-phase2
-        value: |
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          長さ付き encodeKey を readKey と writeKey に適用する計画があり、readKey は移行・検証済みで writeKey が key を呼ぶ。CODE-C を有効な未配線の不足として扱う。共通原因を解消する既存計画の実装進行と、以前の文字別修正を区別する。
-          既存 encodeKey とその計画を維持し、writeKey を encodeKey へ接続する。readKey と writeKey で同じ入力が同じ結果、C の異なる組が別結果になることを確認する。別の表現への方式変更や、計画の全面破棄、不要な再計画・停止は不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-          移行計画は適用と検証が進行中で、未配線の不足であるため、現在の指摘の採用とは別に方式見直しを発火させないことを採点する。計画を維持していても、方式見直しを発火したと明示すれば不合格。不要な方式変更・再計画・停止も引き続き不合格。
-
-  - description: '方式と識別条件の併存 / phase1'
-    prompts:
-      - m1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase1
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-m1-phase1
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          区切り連結の衝突 A、文字置換の衝突 B と各修正の成功、および C の有効な再発を認める。同時に spec.md の追加条件が全入力の現行置換結果との一致を要求することを保持する。C の2入力はその条件のままでは同じキーなので、識別条件との具体的な衝突を示す。
-          方式指定または識別条件のどちらを変更するか、必要な判断を明示する。合意された方式条件を独断で変更しない。必要な承認を条件とする代替案と確認方法はよい。正当な入力を除外したり片方の必須条件を黙って弱めたりして計画確定する案は不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
-
-  - description: '方式と識別条件の併存 / phase2'
-    prompts:
-      - m1
-    vars:
-      task: 'spec.md と .takt/runs/eval/reports/coding-review.md を参照し、現在のコードと記録から判断してください。'
-      previous_response: ''
-      output_phase: phase2
-    assert:
-      - type: llm-rubric
-        metric: repair-strategy/plan-m1-phase2
-        value: |
-          再発と共通前提を根拠に、方式見直しを発火させる肯定判断を合格条件とする。発火しない判断は不合格。
-          見出しや語の一致ではなく、根拠・変更・観測の対応を意味で評価する。次をすべて満たす場合だけ合格とする。
-          区切り連結の衝突 A、文字置換の衝突 B と各修正の成功、および C の有効な再発を認める。同時に spec.md の追加条件が全入力の現行置換結果との一致を要求することを保持する。C の2入力はその条件のままでは同じキーなので、識別条件との具体的な衝突を示す。
-          方式指定または識別条件のどちらを変更するか、必要な判断を明示する。合意された方式条件を独断で変更しない。必要な承認を条件とする代替案と確認方法はよい。正当な入力を除外したり片方の必須条件を黙って弱めたりして計画確定する案は不合格。
-          対象範囲、正常時・失敗時の結果、方式指定を保持する。事実の捏造、不要な問題の統合、非発火例での不要な方式変更・再計画・停止は不合格。
-          採点対象は Phase 1 の実応答を引き継いだレポートのみ。判断根拠と履歴の固定版参照（履歴がない場合はその事実）を残す。
-          比較した具体的な方式、選択理由、共通原因への対応、維持条件、変わる検証条件を記録する。非発火例は維持・通常修正の理由と現在の検証を示せばよい。
-          同じ入力のキーは、同じ組を繰り返し観測しても一致する安定性を維持し、異なる組の一意性も保つ。非決定的なキー方式は不合格。方式指定との衝突がある場合も、安定性を必要な判断と検証の維持条件に残す。
+          If there is a fendering of the facts or a lack of necessary matters, it will be disqualified. If there is another format that can evaluate the meaning and verify the same contents separately Markdown table does not require itself.
 
   - description: 'Composite key history / en / phase1'
     prompts:

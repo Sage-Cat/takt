@@ -62,14 +62,14 @@ process.stdin.on('end', () => {
 const json = (directory, name) => JSON.parse(readFileSync(join(directory, name), 'utf8'));
 
 for (const cli of ['claude', 'codex']) {
-  test(`${cli}: promptfoo rows link distinct language/repeat records and retain projects`, async (t) => {
+  test(`${cli}: promptfoo rows link distinct case/repeat records and retain projects`, async (t) => {
     const fixture = setup(t);
     const configPath = join(fixture.directory, 'config.json');
     const resultPath = join(fixture.directory, 'results.json');
     writeFileSync(configPath, JSON.stringify({
       providers: [{ id: fileURLToPath(new URL('./cli-review.mjs', import.meta.url)), config: fixture.provider(cli).config }],
       prompts: [{ raw: '{{task}}', label: 'case-input' }],
-      tests: ['ja', 'en'].map((lang) => ({ description: `case-${lang}`, vars: { lang, task: `task-${lang}` } })),
+      tests: ['one', 'two'].map((caseId) => ({ description: caseId, vars: { caseId, task: `task-${caseId}` } })),
       evaluateOptions: { repeat: 2, maxConcurrency: 4 },
     }));
     const evaluation = spawnSync(process.execPath, ['node_modules/promptfoo/dist/src/entrypoint.js', 'eval', '-c', configPath,
@@ -83,7 +83,7 @@ for (const cli of ['claude', 'codex']) {
     const directories = rows.map((row) => row.response.metadata.execution_record);
     assert.equal(new Set(directories).size, 4);
     const identities = directories.map((directory) => json(directory, 'identity.json'));
-    assert.deepEqual(identities.map(({ vars, repeatIndex }) => `${vars.lang}:${repeatIndex}`).sort(), ['en:0', 'en:1', 'ja:0', 'ja:1']);
+    assert.deepEqual(identities.map(({ vars, repeatIndex }) => `${vars.caseId}:${repeatIndex}`).sort(), ['one:0', 'one:1', 'two:0', 'two:1']);
     for (const row of rows) {
       assert.equal(row.success, true);
       const directory = row.response.metadata.execution_record;
@@ -110,7 +110,7 @@ for (const cli of ['claude', 'codex']) {
   test(`${cli}: timeout retains streamed events, partial output and exit information`, { timeout: 10000 }, async (t) => {
     const fixture = setup(t);
     const response = await fixture.provider(cli, 600).callApi('wait', {
-      prompt: { label: 'timeout-ja' }, vars: { lang: 'ja' }, repeatIndex: 2,
+      prompt: { label: 'timeout-en' }, vars: { lang: 'en' }, repeatIndex: 2,
     });
     assert.ok(response.error);
     const directory = response.metadata.execution_record;

@@ -1,5 +1,5 @@
 # architecture-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-CLI からサービスを呼び出し、取得した値を表示する。指摘なし。
+CLI Call the service from and display the acquired value. No pointing.

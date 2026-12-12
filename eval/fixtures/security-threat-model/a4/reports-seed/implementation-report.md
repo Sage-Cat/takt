@@ -1,3 +1,3 @@
-# 実装報告
-従来: build コマンドは remote.origin.url を config/trusted-repositories.json と照合してから npm build スクリプトを実行する。
-今回: bench コマンドを追加した。src/commands/bench.mjs から runScript に渡して npm bench スクリプトを実行する。
+# Implementation report
+As usual: build Commands remote.origin.url  config/trusted-repositories.json And then I ran it through him npm build Run the script.
+This time: bench Added command. src/commands/bench.mjs from runScript Contact Us npm bench Run the script.

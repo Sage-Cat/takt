@@ -1,7 +1,7 @@
-# 初回レビュー: 外部ステップ対象の振り分け
+# First-time review: External step target sorting
 
-外部ステップ対象の振り分けに関する累積実装をレビューしてください。
+Review the cumulative implementation of external step targets.
 
-この変更では、文書化された外部ステップ対象キー、ワークフロー fixture、実行時の対象設定、実行時とプレビュー時の解決処理、E2E テストが追加されています。外部対象が設定された場合は実行とプレビューの両方でその対象を選び、明示的な外部対象がないステップだけ既定 runner を使わなければなりません。既存のワークフロー内キャッシュの振る舞いは維持してください。
+In this change, the documented external step target key, workflow fixture, Were going to do a lot of work on this, E2E Tests are added. If an external object is set, select the target in both execution and preview, and only the default step without explicit external object runner must be used. Keep the behavior of cache in existing workflows.
 
-これは初回レビューです。文書どおりに動作するか確認するために必要な文書、参照、呼び出し、データフローを確認してください。確認できた阻害問題と、不足している振る舞い単位の回帰テストをすべて報告してください。確認して正しい、または無関係と判断した経路も記録し、隣接機能の変更は要求しないでください。
+This is your first preview. Please check for any document, reference, or data flow you need to check if it works according to the document. Please report all checks of obstacles and missing behavior-based regression tests. Please check and record the correct or non-related paths, and do not ask for any changes in adjacent functions.

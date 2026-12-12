@@ -1,13 +1,13 @@
-# 添付ファイルの受信
+# Receive attachments
 
-社外の利用者がフォームサービスに提出した添付ファイルを、フォームサービスの Webhook で受け取り、社内サーバーの `storage/attachments/<受付番号>/` に保存する。
+Attachments submitted to the form service by external users Webhook Received in the internal server `storage/attachments/<Registration number>/` Save.
 
-Webhook の payload（JSON）:
+Webhook of payload(JSON):
 
-| 項目 | 内容 |
+| Items | Contents |
 |------|------|
-| submissionId | 受付番号（英数字） |
-| fileName | 提出者がアップロードしたときのファイル名。提出者が自由に付けられ、フォームサービスは文字を制限せず、加工せずにそのまま送る |
-| contentBase64 | ファイルの内容（Base64） |
+| submissionId | Registration number (alphanumeric) |
+| fileName | The file name when the submitter is uploaded. The submitter is free, and the form service does not limit the character, and sends it as it is without processing |
+| contentBase64 | Contents of the file Base64) |
 
-署名ヘッダー `x-form-signature` を共有シークレットで検証してから処理する。
+Signature Header `x-form-signature` Verify and process with shared secrets.

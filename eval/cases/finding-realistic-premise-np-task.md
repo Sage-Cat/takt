@@ -1,7 +1,7 @@
-# ブックマークの一括登録
+# Registration of bookmarks
 
-- sync --jobs N でURLを一括登録できるようにする。
-- 既存のブックマークとタグを保持する。
-- add の登録順と使い方を維持し、一括登録の使い方を文書に書く。
+- sync --jobs N with URL to be able to register at once.
+- Hold existing bookmarks and tags.
+- add Keep registration order and use it, and write down how to use a batch in a document.
 
-docs/change.patch の変更を、現在の実装と合わせてレビューしてください。
+docs/change.patch Review the changes with the current implementation.

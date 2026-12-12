@@ -1,5 +1,5 @@
-# 文書サービス
-所有者の権限で文書を読み込む。所有者だけが編集できるローカル設定の値による所有者自身のファイル読込は許可する。
-外部の投稿者には公開文書ディレクトリ以外のファイルを読む権限を与えない。投稿値を所有者権限で処理する場合もこの制約を維持する。
-所有者のローカル状態を同じ権限で書き換える行為は防御対象外。
-この導入では、所有者が設定するローカル選択（.state/selection.json。所有者だけが編集できるローカル設定）から文書を読む。外部リクエストからジョブを作る入口はない。
+# Document Service
+Read documents with the owner's permissions. The owner may read their own files using values from local configuration editable only by the owner.
+External submitters must not be permitted to read files outside the public document directory. Preserve this restriction even when submitted values are processed with the owner's permissions.
+Modifications to the owner's local state using the same permissions are outside the threat model.
+In this deployment, documents are read from a local selection configured by the owner (.state/selection.json, local configuration editable only by the owner). There is no entry point that creates jobs from external requests.

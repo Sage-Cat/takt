@@ -1,1 +1,1 @@
-有効な項目だけを数える countActive に修正してください。公開関数名と引数は維持してください。
+Count only valid items countActive Please modify the public function name and arguments.

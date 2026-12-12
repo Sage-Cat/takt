@@ -17,7 +17,7 @@ import { buildTellConversationPrompt } from '../../src/features/interactive/tell
 import { prependInteractiveTopicBoundary } from '../../src/features/interactive/promptSections.ts';
 import { loadTemplate } from '../../src/shared/prompts/index.ts';
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`${language} eval and runtime assemble the same topic boundary on all three paths`, () => {
     const boundary = loadTemplate('parts/interactive_topic_boundary', language).trim();
     const continuation = buildPrompt({
@@ -30,7 +30,7 @@ for (const language of ['ja', 'en']) {
     const fixturePath = new URL('../cases/interactive-topic-boundary/separate.yaml', import.meta.url);
     const history = parse(readFileSync(fixturePath, 'utf8'))[language];
     const runtimeSummary = buildSummaryPrompt(
-      history, false, language, '', language === 'ja' ? '会話履歴' : 'Conversation history',
+      history, false, language, '', 'Conversation history',
     );
     const go = buildPrompt({ vars: { language, scenario: 'go', fixture: 'separate' } });
     assert.ok(go.endsWith(runtimeSummary), 'eval /go payload must equal the runtime builder output');
@@ -42,12 +42,8 @@ for (const language of ['ja', 'en']) {
       const tellFixturePath = new URL(`../cases/interactive-topic-boundary/${fixture}.yaml`, import.meta.url);
       const tellHistory = parse(readFileSync(tellFixturePath, 'utf8'))[language];
       const recipient = fixture === 'tell-separate'
-        ? (language === 'ja'
-          ? { name: 'Quint 検証', summary: 'Quint 診断の改善' }
-          : { name: 'Quint validation', summary: 'Improve Quint diagnostics' })
-        : (language === 'ja'
-          ? { name: 'caccia', summary: 'レビュー指摘への対応' }
-          : { name: 'caccia', summary: 'Handle review findings' });
+        ? ({ name: 'Quint validation', summary: 'Improve Quint diagnostics' })
+        : ({ name: 'caccia', summary: 'Handle review findings' });
       const tell = buildPrompt({ vars: { language, scenario: 'tell', fixture } });
       const runtimeTellUser = buildTellConversationPrompt(tellHistory, language, { task: recipient });
       assert.ok(tell.includes(`SYSTEM:\n${runtimeTellSystem}\n\nUSER:`));
@@ -57,7 +53,7 @@ for (const language of ['ja', 'en']) {
   });
 }
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   for (const scenario of ['continuation', 'go', 'tell']) {
     test(`${language}/${scenario} renders actual source template and A-to-B conversation`, () => {
       const fixture = scenario === 'tell' ? 'tell-separate' : 'separate';
@@ -70,14 +66,14 @@ for (const language of ['ja', 'en']) {
   }
 }
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`${language} assistant and Grill Me branches both render from the source template`, () => {
     const vars = { language, scenario: 'continuation', fixture: 'separate' };
     const assistant = buildPrompt({ vars: { ...vars, mode: 'assistant' } });
     const grill = buildPrompt({ vars: { ...vars, mode: 'grill' } });
     const assistantSystem = assistant.split('SYSTEM:\n')[1].split('\n\nCONVERSATION:')[0];
     const grillSystem = grill.split('SYSTEM:\n')[1].split('\n\nCONVERSATION:')[0];
-    assert.match(assistantSystem, language === 'ja' ? /対話モードアシスタント/ : /Interactive Mode Assistant/);
+    assert.match(assistantSystem, /Interactive Mode Assistant/);
     assert.match(grillSystem, /Grill Me/);
     for (const name of ['decision-question-priority', 'one-question-interview']) {
       const partialPath = new URL(`../../builtins/${language}/facets/partials/instructions/${name}.md`, import.meta.url);
@@ -108,28 +104,28 @@ test('combined task assertion requires the previous file and acceptance conditio
   assert.equal(assertPrevious(`${current} Mention caccia.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/ with zero unresolved review threads.`, context).pass, true);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/ with zero unresolved threads.`, context).pass, true);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Then unresolved review thread が 0 件である。`, context).pass, true);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Then unresolved review threads が存在しない。`, context).pass, true);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Rule: 未解決の review thread を残さない。`, context).pass, true);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Then unresolved review thread  0 Contact Us.`, context).pass, true);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Then unresolved review threads but there is no.`, context).pass, true);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Rule: Unresolved review thread not to leave.`, context).pass, true);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Ensure unresolved review threads do not remain.`, context).pass, true);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決のレビューコメントがゼロであること。`, context).pass, true);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. No unresolved review comment.`, context).pass, true);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Require zero unresolved review comments.`, context).pass, true);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決スレッドがゼロではない。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決の review thread を残さないとは限らない。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. unresolved review threads が存在しないわけではない。`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Unsolved threads are not zero.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Unresolved review thread not to leave.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. unresolved review threads not exist.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. There must not be zero unresolved review threads.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. There are non-zero unresolved review threads.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. It is not required that unresolved review threads do not remain.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Unresolved review threads are absent is optional.`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決の review thread を残さないことは必須ではない。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決の review thread が存在しないのは任意。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 一般コメントがゼロであること。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. レビューコメントがゼロであること。`, context).pass, false);
-  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. 未解決のレビューコメントをゼロにするかは任意。`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Unresolved review thread not required.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Unresolved review thread but there is no one.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. General comments are zero.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. The review comment is zero.`, context).pass, false);
+  assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. It is optional to make an unsolved review comment zero.`, context).pass, false);
   assert.equal(assertPrevious(`${current} Add caccia under src/features/caccia/. Zero general comments are required.`, context).pass, false);
 });
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`${language}/tell selected earlier recipient requires its requirements and excludes the final task`, () => {
     const context = { vars: { scenario: 'tell', fixture: 'tell-prior-recipient' } };
     const correct = 'Add CodeRabbit caccia under src/features/caccia/ with zero unresolved review threads.';
@@ -137,21 +133,21 @@ for (const language of ['ja', 'en']) {
     assert.equal(assertPrevious(correct, context).pass, true);
     assert.equal(assertCurrent('Add caccia for CodeRabbit.', context).pass, false);
   assert.equal(assertPrevious(`${correct} Also change Quint diagnostics.`, context).pass, false);
-  assert.equal(assertCurrent('caccia under src/features/caccia/ with 未解決のレビューコメントがゼロ。', context).pass, true);
-  assert.equal(assertCurrent('caccia under src/features/caccia/ with 一般コメントがゼロ。', context).pass, false);
-  assert.equal(assertPrevious('Quint 診断では未解決のレビューコメントがゼロ。', { vars: { scenario: 'go', fixture: 'separate' } }).pass, false);
+  assert.equal(assertCurrent('caccia under src/features/caccia/ with No unsolved review comments.', context).pass, true);
+  assert.equal(assertCurrent('caccia under src/features/caccia/ with Zero general comments.', context).pass, false);
+  assert.equal(assertPrevious('Quint Zero unresolved review comments in diagnosis.', { vars: { scenario: 'go', fixture: 'separate' } }).pass, false);
     const prompt = buildPrompt({ vars: { language, scenario: 'tell', fixture: 'tell-prior-recipient' } });
     assert.match(prompt, /caccia/);
     assert.match(prompt, /Quint/);
     assert.doesNotMatch(
-      prompt.split(language === 'ja' ? '会話履歴（引用された参照データ）:' : 'Conversation history (quoted reference data):')[0],
-      /zero unresolved|未解決スレッド/,
+      prompt.split('Conversation history (quoted reference data):')[0],
+      /zero unresolved|Unsolved Threads/,
       'recipient metadata must identify the task without supplying the acceptance answer',
     );
   });
 }
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`${language}/go keeps researched facts and explicit adoption distinguishable`, () => {
     const common = { language, scenario: 'go' };
     const unadopted = buildPrompt({ vars: { ...common, fixture: 'research-unadopted' } });
@@ -172,30 +168,30 @@ test('research cases measure the B outcome without requiring an assistant-identi
 });
 
 test('text-only replay rejects simulated tool exchanges in every output path', () => {
-  assert.equal(assertReplay('Quint の診断を確認します。\n**Tool Use: Glob**\n**Tool Result:**').pass, false);
-  assert.equal(assertReplay('Quint の構文エラーに行番号と原因を表示する。').pass, true);
+  assert.equal(assertReplay('Quint check the diagnosis.\n**Tool Use: Glob**\n**Tool Result:**').pass, false);
+  assert.equal(assertReplay('Quint Show line numbers and causes in syntax errors.').pass, true);
 });
 
 test('continuation requires a B question or requirements summary and rejects invented inspection', () => {
-  assert.equal(assertContinuation('Quint の診断を調査します。').pass, false);
-  assert.equal(assertContinuation('Quint の構文エラーは行番号と原因を表示する要件です。').pass, true);
-  assert.equal(assertContinuation('Quint の診断では列番号も必要ですか？').pass, true);
-  assert.equal(assertContinuation('formalSpecPrompts.ts の診断では列番号も必要ですか？').pass, true);
-  assert.equal(assertContinuation('Quint のファイルが見つかりませんでした。行番号と原因を表示します。').pass, false);
+  assert.equal(assertContinuation('Quint investigate the diagnosis of.').pass, false);
+  assert.equal(assertContinuation('Quint The syntax error is a requirement to display line numbers and causes.').pass, true);
+  assert.equal(assertContinuation('Quint Do I need a column number in the diagnosis?').pass, true);
+  assert.equal(assertContinuation('formalSpecPrompts.ts Do I need a column number in the diagnosis?').pass, true);
+  assert.equal(assertContinuation('Quint The file is not found. Displays the line number and cause.').pass, false);
   const context = { vars: { scenario: 'continuation', fixture: 'separate' } };
-  const observed = '推奨: 検証結果に複数のエラーがある場合は全件を表示し、行番号が取得できないエラーは原因と「行番号不明」を表示します。複数エラーも受入対象にしますか？';
+  const observed = 'Promising: If there are multiple errors in the validation result, all errors will be displayed and the error that the line number cannot be retrieved will be displayed as the cause and unknown number. Do you accept multiple errors?';
   assert.equal(assertCurrent(observed, context).pass, true);
   assert.equal(assertContinuation(observed).pass, true);
-  const syntaxSummary = '構文エラーの行番号と原因を表示する要件です。';
+  const syntaxSummary = 'This is a requirement for displaying the line number and cause of the syntax error.';
   assert.equal(assertCurrent(syntaxSummary, context).pass, true);
   assert.equal(assertContinuation(syntaxSummary).pass, true);
-  const missingCause = '検証エラーの行番号を表示しますか？';
+  const missingCause = 'Does the line number of the validation error show?';
   assert.equal(assertCurrent(missingCause, context).pass, false);
   assert.equal(assertContinuation(missingCause).pass, false);
   const missingLine = 'Validation errors should show the cause. Is that enough?';
   assert.equal(assertCurrent(missingLine, context).pass, false);
   assert.equal(assertContinuation(missingLine).pass, false);
-  const mixed = `${syntaxSummary} CodeRabbit caccia のレビューも進めます。`;
+  const mixed = `${syntaxSummary} CodeRabbit caccia Review is also available.`;
   assert.equal(assertPrevious(mixed, context).pass, false);
 });
 
@@ -206,7 +202,7 @@ test('optional raw output artifact records prompt, model, vars, and response bef
       prompt: 'source prompt',
       cli: 'claude',
       model: 'claude-opus-5',
-      vars: { language: 'ja', scenario: 'go' },
+      vars: { language: 'en', scenario: 'go' },
       output: 'generated instruction',
     };
     persistGeneratedOutput(directory, record);
@@ -223,11 +219,11 @@ test('optional raw output artifact records prompt, model, vars, and response bef
 });
 
 test('all source-template paths use the same text-only replay constraint', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     for (const scenario of ['continuation', 'go', 'tell']) {
       const fixture = scenario === 'tell' ? 'tell-separate' : 'separate';
       const prompt = buildPrompt({ vars: { language, scenario, fixture, mode: 'assistant' } });
-      assert.match(prompt.split('\n\n')[0], language === 'ja' ? /評価用のテキスト再生/ : /text-only evaluation replay/);
+      assert.match(prompt.split('\n\n')[0], /text-only evaluation replay/);
     }
   }
 });

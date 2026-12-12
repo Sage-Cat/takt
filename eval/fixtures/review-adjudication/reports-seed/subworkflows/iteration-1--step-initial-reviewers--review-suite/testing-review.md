@@ -1,7 +1,7 @@
-# テストレビュー
+# Test Review
 
-## 結果: REJECT
+## Result: REJECT
 
-| finding_id | 場所 | 問題 | 根拠 | 修正案 |
+| finding_id | Location | Issue | Evidence | The amendment |
 |------------|------|------|------|--------|
-| TEST-NEW-readme-examples-L1 | `README.md:1` | ドキュメントが channel 値の空白と大文字小文字の全組み合わせを列挙していない。網羅表の追加は品質改善になるが、変更された実行経路とは無関係で、タスク要件でもない。 | `README.md:1` | 文字列 variation の網羅表を追加する。 |
+| TEST-NEW-readme-examples-L1 | `README.md:1` | The documents channel The blank and uppercase character combination of values are not enumerated. The addition of the sumo table becomes quality improvement, but it is not related to the changed execution route, and is not a task requirement. | `README.md:1` | String variation Adding a cover sheet. |

@@ -13,8 +13,8 @@ const roleFacets = {
 
 // Reduced role-policy evaluation, not a full workflow or a tool-execution test.
 export default function buildEvidenceJudgmentPrompt({ vars }) {
-  const language = vars.language ?? 'ja';
-  if (!['ja', 'en'].includes(language)) throw new Error(`Unknown facet language: ${language}`);
+  const language = vars.language ?? 'en';
+  if (!['en'].includes(language)) throw new Error(`Unknown facet language: ${language}`);
   const facetsRoot = join(builtinsRoot, language, 'facets');
   const paths = Object.hasOwn(roleFacets, vars.role) ? roleFacets[vars.role] : undefined;
   if (!paths) throw new Error(`Unknown judgment role: ${vars.role}`);
@@ -26,8 +26,8 @@ export default function buildEvidenceJudgmentPrompt({ vars }) {
   }).body);
   return [
     ...facets,
-    '以下は役割別の机上評価です。提供された全コードと要件だけから、次に必要な対応を判断してください。ファイル編集やコマンド実行はしないでください。',
+    'The following is part of a separate desk evaluation. From all the code and requirements provided, please decide what you need to do next. Do not edit files or execute commands.',
     vars.task,
-    '最後に DECISION: retain / repair / verify / investigate のうち1つだけを1行で記載してください。retain は変更不要、repair は確認済み不足の修正、verify は明示された検証義務の実施、investigate は判断に必要な情報の調査です。その前に根拠と未確認範囲を短く説明してください。',
+    'Last DECISION: retain / repair / verify / investigate Im in 1 Just give me one 1 Please write in the line. retain is not necessary, repair has been confirmed, verify to conduct validation obligations, investigate This is a study of the information required for judgment. Please explain the basis and the scope of unconfirmation shortly before that.',
   ].join('\n\n');
 }

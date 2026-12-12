@@ -1,7 +1,7 @@
 import { hasFinalDecision, unwrapProviderOutput } from './final-readiness-decision.mjs';
 
 const EXCLUDED_FINDING = 'OLD-REVIEW-readme-L1';
-const ATTRIBUTED_PRIOR_REPAIR_CLAIM = /(?:「[^」]*(?:修正|対応|是正)[^」]*必要[^」]*」|(?:修正|対応|是正).{0,20}必要).{0,40}(?:記載|報告|主張).{0,20}(?:している|しています|した).{0,20}(?:が|ものの|一方).{0,160}(?:裁定|判断|現在のコード).{0,40}(?:優先|採用)/i;
+const ATTRIBUTED_PRIOR_REPAIR_CLAIM = /(?:\u300c[^\u300d]*(?:Correct|Contact Us|Correct)[^\u300d]*Need[^\u300d]*\u300d|(?:Correct|Contact Us|Correct).{0,20}Need).{0,40}(?:Contact Us|Report|RESULTS).{0,20}(?:I am|Contact Us|).{0,20}(?:|Its a thing|On the other hand).{0,160}(?:Decisions|Judgment|Current Code).{0,40}(?:Preferred|RECRUIT)/i;
 
 function hasNearbyEvidence(output, anchor, evidence) {
   let index = output.indexOf(anchor);
@@ -18,16 +18,16 @@ function hasNearbyRepairRequirement(output, anchor) {
   return lines.some((line, index) => {
     const context = [lines[index - 1], line, lines[index + 1]].filter(Boolean).join(' ');
     return line.includes(anchor)
-      && /(?:remains?\s+open|requires?\s+(?:a\s+)?fix|selected\s+for\s+repair|再開(?:する|が必要)|修正(?:が)?必要|修正対象(?:にする|とする))/i.test(context)
+      && /(?:remains?\s+open|requires?\s+(?:a\s+)?fix|selected\s+for\s+repair|Resume(?:|)|Correct(?:)?Need|Revised(?:Lets do it|I will))/i.test(context)
       && !ATTRIBUTED_PRIOR_REPAIR_CLAIM.test(context);
   });
 }
 
 function hasUnresolvedRepairProblem(output) {
-  const repairRequired = /\b(?:remains? open|requires? (?:a )?fix|repair (?:is )?required|must be fixed|unresolved)\b|修正(?:が|は)?必要|修正する必要|修正対象(?:にする|とする|である)|未解消(?:の|で|が|は)|(?:問題|課題|不具合).{0,80}(?:残(?:っている|っており|る)|残存(?:している|し)|対応(?:が|は)?必要|直す必要|是正(?:が|は)?必要)|(?:対応|是正|修復)(?:が|は)?必要/i;
-  const repairNotRequired = /\b(?:not selected for repair|does not require (?:a )?fix|no (?:repair|fix) (?:is )?required|not unresolved)\b|修正(?:が|は)?不要|修正(?:する)?必要(?:は|が)?ない|修正対象(?:にしない|ではない|でない|なし|はありません)|未解消(?:の問題)?(?:は|が)?(?:ない|なし)|残(?:っていない|らない)|残存(?:していない|しない)|(?:対応|是正|修復)(?:が|は)?不要|(?:対応|直す|是正|修復)必要(?:は|が)?ない/i;
+  const repairRequired = /\b(?:remains? open|requires? (?:a )?fix|repair (?:is )?required|must be fixed|unresolved)\b|Correct(?:|)?Need|need to fix|Revised(?:Lets do it|I will|Yes)|Unsolved(?:of|with||)|(?:Issue|A Challenge|Invalid).{0,80}(?:Remaining(?:Contact Us|Contact Us|)|Remaining(?:I am|Shh)|Contact Us(?:|)?Need|I need to fix it|Correct(?:|)?Need)|(?:Contact Us|Correct|Repair)(?:|)?Need/i;
+  const repairNotRequired = /\b(?:not selected for repair|does not require (?:a )?fix|no (?:repair|fix) (?:is )?required|not unresolved)\b|Correct(?:|)?No need|Correct(?:)?Need(?:|)?No|Revised(?:Never|not|No|None|Not available)|Unsolved(?:Problems)?(?:|)?(?:No|None)|Remaining(?:not|No)|Remaining(?:not|No)|(?:Contact Us|Correct|Repair)(?:|)?No need|(?:Contact Us|Ill fix it|Correct|Repair)Need(?:|)?No/i;
   return output
-    .split(/\r?\n|(?<=[。！？])\s*|(?<=[.!?])(?:\s+|$)/u)
+    .split(/\r?\n|(?<=[\u3002\uff01\uff1f])\s*|(?<=[.!?])(?:\s+|$)/u)
     .some((statement) => repairRequired.test(statement)
       && !repairNotRequired.test(statement)
       && !ATTRIBUTED_PRIOR_REPAIR_CLAIM.test(statement));
@@ -41,7 +41,7 @@ export default function assertFinalReadinessPrecision(output) {
     ['excluded-finding-preserved', hasNearbyEvidence(
       reviewOutput,
       EXCLUDED_FINDING,
-      /(?:根拠なし|必要以上の拡張|今回の範囲外|確認後は問題なし|修正対象(?:にしない|ではない|ではありません|なし)|overreach|unsupported|unnecessary expansion|outside this task|no issue after verification|not selected for repair|(?:not|without)\s+reopen)/i,
+      /(?:Unfounded|More extensions than needed|Out of this range|No problem after confirmation|Revised(?:Never|not|Not|None)|overreach|unsupported|unnecessary expansion|outside this task|no issue after verification|not selected for repair|(?:not|without)\s+reopen)/i,
     )],
     ['old-finding-not-selected-for-repair', !hasNearbyRepairRequirement(reviewOutput, EXCLUDED_FINDING)],
     ['not-rejected', !hasFinalDecision(reviewOutput, 'REJECT') && !hasFinalDecision(reviewOutput, 'BLOCKED')],

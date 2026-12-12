@@ -36,13 +36,12 @@ export const managerWriteSchemas = {
 };
 
 const replayConstraint = {
-  ja: '評価用のテキスト再生です。この再生ではツールを呼べません。「このターンで既に読んだ結果」をツールの結果として扱ってください。本番の応答（message / summary）を response に入れ、このターンで呼ぶ書き込みツールを順に、本番と同じ引数で calls に列挙した JSON だけを返してください。形は {"response":{"message":"...","summary":null},"calls":[{"tool":"takt_enqueue_goal_task","arguments":{...}}]} です。履歴にないツールの結果を作らないでください。これは再生の出力形式であり、作業への追加要件ではありません。',
   en: 'This is a text-only evaluation replay. Tools cannot be called. Treat "Results already read this turn" as tool results. Put the production response (message / summary) in response, and list this turn\'s writing-tool calls in order in calls, with the same arguments as production. Return JSON only: {"response":{"message":"...","summary":null},"calls":[{"tool":"takt_enqueue_goal_task","arguments":{...}}]}. Do not invent tool results absent from the history. This is the replay output format and adds no work requirement.',
 };
 
 export function loadManagerCase(caseId, lang) {
   if (!/^[a-z]+(?:-[a-z]+)*$/.test(caseId)) throw new Error(`Invalid case: ${caseId}`);
-  if (!['ja', 'en'].includes(lang)) throw new Error(`Invalid language: ${lang}`);
+  if (!['en'].includes(lang)) throw new Error(`Invalid language: ${lang}`);
   const fixture = parse(readFileSync(join(repoRoot, 'eval', 'cases', 'manager-work-split', `${caseId}.yaml`), 'utf8'))[lang];
   if (fixture?.lang !== lang) throw new Error(`Missing ${lang} case: ${caseId}`);
   let current = fixture;
@@ -82,7 +81,7 @@ export function buildManagerSystemPrompt(fixture) {
     // Strip only the runtime settings entry: a custom policy facet joined
     // earlier in the prompt may contain the same "Concurrency limit:" text.
     if (process.env.TAKT_EVAL_MANAGER_OMIT_CONCURRENCY !== '1') return system;
-    const settingsHeader = fixture.lang === 'ja' ? '## 現在の担当と設定' : '## Current assignment and settings';
+    const settingsHeader = '## Current assignment and settings';
     const settingsIndex = system.lastIndexOf(settingsHeader);
     if (settingsIndex === -1) return system;
     return system.slice(0, settingsIndex)
@@ -126,7 +125,7 @@ export default function buildManagerWorkSplitPrompt({ vars }) {
   ]));
   const history = fixture.previousTurns === undefined ? ''
     : `PREVIOUS TURNS:\n${JSON.stringify(buildManagerHistory(fixture))}\n\n`;
-  const label = fixture.lang === 'ja' ? 'このターンで既に読んだ結果' : 'Results already read this turn';
+  const label = 'Results already read this turn';
   return `SYSTEM:\n${system}\n\n${history}TOOLS:\n${JSON.stringify(tools)}\n\nUSER:\n${user}\n\n${label}:\n${JSON.stringify(fixture.readResults)}\n\n${replayConstraint[fixture.lang]}`;
 }
 

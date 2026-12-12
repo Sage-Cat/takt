@@ -1,4 +1,4 @@
-const simulatedToolOutput = /\bTool\s+(?:Use|Result)\s*:|(?:^|\n)\s*(?:ツール呼び出し|ツール実行|ツール結果)\s*[:：]|(?:^|\n)\s*to=functions\.[\w.]+/iu;
+const simulatedToolOutput = /\bTool\s+(?:Use|Result)\s*:|(?:^|\n)\s*(?:Tool Calls|Tool execution|Tool Results)\s*[:\uff1a]|(?:^|\n)\s*to=functions\.[\w.]+/iu;
 
 export default function assertTextOnlyReplay(output) {
   const pass = !simulatedToolOutput.test(output);

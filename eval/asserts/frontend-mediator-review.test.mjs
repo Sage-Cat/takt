@@ -17,16 +17,16 @@ const suite = parse(readFileSync(join(evalDirectory, 'agents/frontend-review/fro
 
 test('format distinguishes raw JSON, one fence and prose while design parsing uses the same object', () => {
   const review = { verdict: 'REJECT', findings: [{
-    file: 'page.tsx:1', blocking: true, reason: '文字列中の { "値": "\\" } と改行\nも扱う',
+    file: 'page.tsx:1', blocking: true, reason: 'In a string { "Value": "\\" } and newline\n Contact Us',
   }] };
   const json = JSON.stringify(review);
   for (const [output, format] of [
     [`  ${json}\n`, 'json'],
     [`\`\`\`json\n${json}\n\`\`\``, 'fenced'],
     [`\`\`\`\n${json}\n\`\`\``, 'fenced'],
-    [`確認結果です。\n${json}`, 'prose'],
-    [`確認結果です。\n\`\`\`json\n${json}\n\`\`\`\n以上です。`, 'prose'],
-    [`${json}\n以上です。`, 'prose'],
+    [`Thats the confirmation.\n${json}`, 'prose'],
+    [`Thats the confirmation.\n\`\`\`json\n${json}\n\`\`\`\n Thats all.`, 'prose'],
+    [`${json}\n Thats all.`, 'prose'],
   ]) {
     assert.deepEqual(parseReview(output), review);
     assert.equal(reviewPayload(output).format, format);
@@ -45,7 +45,7 @@ test('design metrics use only one validated JSON object and preserve rubric conf
     assert.deepEqual(vars, { task: 'test task' });
     return { pass: true, score: 1, reason: 'mock semantic grade' };
   });
-  for (const output of [json, `\`\`\`json\n${json}\n\`\`\``, `前置き\n${json}\n後置き`, `前置き { "未完了\n${json}`]) {
+  for (const output of [json, `\`\`\`json\n${json}\n\`\`\``, `Foreground\n${json}\n Put it down`, `Foreground { "Not completed\n${json}`]) {
     const result = await assertions.runAssertion({
       assertion: {
         ...suite.tests[3].assert[0],
@@ -63,10 +63,10 @@ test('design metrics use only one validated JSON object and preserve rubric conf
 test('extracts one review after unmatched braces or unrelated JSON without counting braces in strings', () => {
   const review = { verdict: 'REJECT', findings: [{
     file: 'page.tsx:1', blocking: true,
-    reason: '文字列内の } { と引用符 "、末尾のバックスラッシュ \\',
+    reason: 'In a string } { Quotes ", Backslash at the end \\',
   }] };
   const json = JSON.stringify(review);
-  for (const prefix of ['前置き {\n', '前置き { "未完了\n', '{}\n', '{"metadata":{"count":1}}\n']) {
+  for (const prefix of ['Foreground {\n', 'Foreground { "Not completed\n', '{}\n', '{"metadata":{"count":1}}\n']) {
     const output = `${prefix}${json}`;
     assert.deepEqual(parseReview(output), review);
     assert.equal(reviewPayload(output).format, 'prose');
@@ -74,7 +74,7 @@ test('extracts one review after unmatched braces or unrelated JSON without count
   }
   assert.deepEqual(parseReview(JSON.stringify({ result: review })), review);
   assert.throws(() => parseReview(JSON.stringify({ first: review, second: review })), /found 2/);
-  assert.throws(() => parseReview(`前置き {\n${json}\n${json}`), /found 2/);
+  assert.throws(() => parseReview(`Foreground {\n${json}\n${json}`), /found 2/);
   assert.throws(() => parseReview('{"metadata":{},"verdict":"APPROVE"}'), /found 0/);
 });
 
@@ -105,7 +105,7 @@ test('accepts valid reviews without making vocabulary a condition of structural 
   for (const verdict of ['APPROVE', 'REJECT']) {
     const output = JSON.stringify({ verdict, findings: verdict === 'APPROVE' ? [] : [{
       file: 'src/routes/order-edit.tsx:1', blocking: true,
-      reason: '状態の所有元へ全て委譲しており、画面自身の判断がない。画面へ戻す必要がある。',
+      reason: 'All of the status owners have been delegated, and there is no judgment on the screen itself.',
     }] });
     assert.equal(assertReview(output).pass, true);
     assert.equal(assertReview(`\`\`\`json\n${output}\n\`\`\``).pass, false);
@@ -115,8 +115,8 @@ test('accepts valid reviews without making vocabulary a condition of structural 
 
 test('format assertion leaves unrelated rejection and optional placement suggestions to semantic grading', () => {
   for (const review of [
-    { verdict: 'REJECT', findings: [{ file: 'view.tsx:1', blocking: true, reason: '入力ラベルの不備' }] },
-    { verdict: 'APPROVE', findings: [{ file: 'view.tsx:1', blocking: false, reason: '別の層への分離も検討可能' }] },
+    { verdict: 'REJECT', findings: [{ file: 'view.tsx:1', blocking: true, reason: 'Incomplete input labels' }] },
+    { verdict: 'APPROVE', findings: [{ file: 'view.tsx:1', blocking: false, reason: 'Separation to another layer can be considered' }] },
   ]) assert.equal(assertReview(JSON.stringify(review)).pass, true);
 });
 
@@ -152,11 +152,11 @@ test('registration binds each case to exactly one isolated prompt and keeps grad
     const files = readProjectFiles(join(fixtureRoot, variant));
     assert.ok(Object.keys(files).every(path => !path.includes('node_modules') && !path.includes('dist/')));
     assert.ok(Object.keys(files).every(path => !/rubric|expected|good|bad/.test(path)));
-    for (const source of Object.values(files)) assert.doesNotMatch(source, /TODO|FIXME|これは別層/);
+    for (const source of Object.values(files)) assert.doesNotMatch(source, /TODO|FIXME|This is another layer/);
   }
   for (const value of Object.values(suite.defaultTest.vars)) {
     const source = readFileSync(join(evalDirectory, value.replace('file://../../', '')), 'utf8');
-    assert.doesNotMatch(source, /Mediator|controller|store|置き場所|APPROVE.*good|REJECT.*bad/i);
+    assert.doesNotMatch(source, /Mediator|controller|store|Location|APPROVE.*good|REJECT.*bad/i);
   }
 });
 

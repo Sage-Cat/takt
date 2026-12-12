@@ -1,7 +1,7 @@
-# コーディングレビュー
+# Coding Review
 
-## 結果: REJECT
+## Result: REJECT
 
-| finding_id | 場所 | 問題 | 根拠 | 修正案 |
+| finding_id | Location | Issue | Evidence | The amendment |
 |------------|------|------|------|--------|
-| CODE-NEW-channel-normalization-L2 | `src/execution.js:2` | `buildExecution` は共有正規化境界を使わず raw 値を検証するため、公開契約が大文字小文字と前後空白を許容するにもかかわらず ` LOCAL ` が失敗する。 | `src/execution.js:2` | 検証と保存の前に `normalizeChannel` で channel を解決する。 |
+| CODE-NEW-channel-normalization-L2 | `src/execution.js:2` | `buildExecution` does not use the shared normalization boundary raw To verify the value, even though the public contract accepts uppercase letters and front and rear blanks ` LOCAL ` fails. | `src/execution.js:2` | Before validation and saving `normalizeChannel` with channel Ill solve it. |

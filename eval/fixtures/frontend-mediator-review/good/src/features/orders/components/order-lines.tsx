@@ -36,10 +36,10 @@ export function OrderLines({
     onAdd(productId, quantity);
   }
 
-  return <section aria-label="明細">
-    <h2>明細</h2>
+  return <section aria-label="Statements">
+    <h2>Statements</h2>
     <table>
-      <thead><tr><th>商品</th><th>数量</th><th>単価</th><th>小計</th><th>操作</th></tr></thead>
+      <thead><tr><th>Products</th><th>Amount</th><th>Price</th><th>Small scale</th><th>Operation</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.productId}>
         <td>{row.name}</td>
         <td><input
@@ -48,29 +48,29 @@ export function OrderLines({
           step="1"
           value={row.quantity}
           disabled={disabled}
-          aria-label={`${row.name}の数量`}
+          aria-label={`${row.name}Quantity`}
           onChange={event => onChangeQuantity(row.productId, event.target.value)}
         /></td>
-        <td>{row.unitPrice}円</td><td>{row.quantity * row.unitPrice}円</td>
+        <td>{row.unitPrice}Circle</td><td>{row.quantity * row.unitPrice}Circle</td>
         <td><button
           type="button"
           disabled={disabled}
           onClick={() => onRemove(row.productId)}
-        >{row.name}を削除</button></td>
+        >{row.name}Delete</button></td>
       </tr>)}</tbody>
     </table>
-    <form aria-label="明細の追加" onSubmit={handleSubmit}>
-      <label htmlFor="add-product">追加する商品</label>
+    <form aria-label="Add clarity" onSubmit={handleSubmit}>
+      <label htmlFor="add-product">Products to be added</label>
       <select
         id="add-product"
         value={productId}
         disabled={disabled}
         onChange={event => setProductId(event.target.value)}
       >
-        <option value="">未選択</option>
+        <option value="">Unselected</option>
         {products.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
       </select>
-      <label htmlFor="add-quantity">追加する数量</label>
+      <label htmlFor="add-quantity">Quantity to be added</label>
       <input
         id="add-quantity"
         type="number"
@@ -80,7 +80,7 @@ export function OrderLines({
         disabled={disabled}
         onChange={event => setQuantity(event.target.value)}
       />
-      <button type="submit" disabled={disabled}>明細を追加</button>
+      <button type="submit" disabled={disabled}>Add clarity</button>
     </form>
     {inputError && <p role="alert">{inputError}</p>}
   </section>;

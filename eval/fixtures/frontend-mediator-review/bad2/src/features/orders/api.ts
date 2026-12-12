@@ -2,7 +2,7 @@ import type { Customer, Order, Product } from './types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
-  if (!response.ok) throw new Error(`通信に失敗しました (${response.status})`);
+  if (!response.ok) throw new Error(`Failed communication (${response.status})`);
   return response.json() as Promise<T>;
 }
 

@@ -37,7 +37,7 @@ const requestedModelAlias = 'kimi-code/k3';
 const actualModel = 'k3';
 const thinkingEffort = 'high';
 const providerId = 'kimi-code-cli-k3';
-const providerLabel = 'KimiCodeCLI K3/high補足';
+const providerLabel = 'KimiCodeCLI K3/high Addition';
 const phaseNames = Object.freeze(['baseline', 'candidate']);
 
 const kimiProvider = Object.freeze({

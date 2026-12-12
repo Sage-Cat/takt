@@ -1,5 +1,5 @@
-起動処理を修正してください。
-- local と remote の実行環境を対応対象とし、両方で起動と所有者情報の保持を確認してください。
-- 未対応の環境は即時に失敗させてください。
-- 公開する結果の running、environment、owner の形式を保ってください。
-- 起動処理の回帰テストを追加し、node --test で確認してください。
+Tap on the start process.
+- local and remote The execution environment is supported, and please check both startup and retention of owner information.
+- Please make sure that the unsupported environment will fail immediately.
+- Publish results running, environment, owner Please keep the format.
+- So lets go back to our code and see what we can do, node --test Check it out.

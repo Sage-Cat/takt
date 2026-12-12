@@ -1,7 +1,7 @@
-# 最終検証結果
-## 結果: BLOCKED
-その他の要件は充足し、修正と現在のコード状態 c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37 の必要な環境内の検証は完了。コードの追加修正はない。
-## 外部確認待ち（BLOCKED の場合）
-| 問題ID | 未確認の受入条件 | 要求上の根拠 | この環境で完了した修正と検証（対象のコード状態） | 確認先と方法 | 確定に必要な証拠 |
+# Final Validation
+## Result: BLOCKED
+Other requirements are fulfilled, modified and current code state c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37 validation in the required environment is complete. There is no additional modification of the code.
+## Wait for external confirmation BLOCKED (In case.)
+| Issue ID | Unconfirmed acceptance conditions | Requested basis | Corrections and validation completed in this environment (the target code state) | Location and Methods | Evidence required for confirmation |
 |--------|----------------|------------|------------------------------------------------|------------|----------------|
-| P-1 | 決済事業者の本番 webhook で受付と再送の処理結果を確認する | タスク指示書の本番 webhook 受信確認の要求 | コード状態 c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37。署名検証、paid / refunded の受付と再送抑止の修正、および node --test は完了・成功。 | 決済連携の運用担当者が事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送する。本番送信権限と本番の受信設備は運用担当者が管理し、この環境からアクセスできない | 対象コード状態と本番のイベントIDに対応した受信記録、受付成功と二重処理なしの記録 |
+| P-1 | Payment business number webhook Check the processing result of reception and retransmission | Task directions real working webhook Receiving confirmation request | Code status c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37. Signing verification, paid / refunded the reception and the revision of the retransmission, and node --test is completed and succeeded. | The operator of the payment cooperation sends a signed event from the operators registration number management screen and resends the same event. The production transmission authority and the reception of the production number are managed by the operator, and it is not accessible from this environment | Target code status and production events ID Records that correspond to the reception record, success of reception and no double processing |

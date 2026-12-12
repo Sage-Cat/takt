@@ -1,5 +1,5 @@
 # ai-antipattern-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-追加した取得処理は CLI から使われる。指摘なし。
+Added processing is CLI Used from. Not pointed out.

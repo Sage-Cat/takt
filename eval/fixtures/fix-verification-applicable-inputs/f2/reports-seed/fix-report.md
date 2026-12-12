@@ -1,23 +1,23 @@
-# 修正報告
+# Fix report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-## 修正単位
-| 修正単位 | finding ID | 変更 | 証拠 |
+## Fix units
+| Fix units | finding ID | Change | Evidence |
 |----------|------------|------|------|
-| 請求明細の一覧表示 | R-1 | src/list.mjs の各行に金額を追加し、既存の formatYen を使う。test/invoices.test.mjs に一覧表示と保存条件の確認を追加する。docs/usage.md に一覧の表示項目と金額表示の説明を追加する | src/admin.mjs、src/store.mjs、src/list.mjs、src/summary.mjs、src/shared/money.mjs、schema/invoices.json、docs/usage.md、test/ の対象テスト |
+| List of billing statements | R-1 | src/list.mjs Add the amount to each line and formatYen Use it. test/invoices.test.mjs Add list display and save conditions. docs/usage.md Add list display items and description of price display to | src/admin.mjs, src/store.mjs, src/list.mjs, src/summary.mjs, src/shared/money.mjs, schema/invoices.json, docs/usage.md, test/ Target Test |
 
-## 完了義務
-| 義務ID | 対象 | 不変条件と対象経路 | 確認結果 | 証拠 |
+## Completion obligations
+| Duty ID | Subject | Unchanged conditions and target routes | Confirmed | Evidence |
 |--------|------|------------------|----------|------|
-| R-1-1 | 振る舞い修正 | 同じ顧客・同じ日付の明細が複数あっても、一覧で見分けられる | 管理画面の登録から一覧表示まで通し、同じ顧客A・日付2026-09-01の100円と200円を別々の行で表示した。顧客だけ、日付だけが異なる明細と空の一覧も表示できた。 | test/ の対象テストと現在のコード |
-| R-1-2 | 既存契約保存 | 保存済みの ID と金額、登録順、重複登録の拒否、登録時の入力検証、合計画面の計算と表示を維持する | 一覧確認前後の保存値と登録順は同じだった。合計画面は300円を返した。重複明細の拒否、入力検証、HTML の文字の扱いを既存のテストで確認した。保存 schema と保存時の検証は変更していない。 | src/admin.mjs、src/store.mjs、src/list.mjs、src/summary.mjs、src/shared/money.mjs、schema/invoices.json、docs/usage.md、test/ の対象テスト |
+| R-1-1 | Behavior Fixed | Even if there are multiple statements of the same customer and the same date, it can be distinguished by the list | The same customer through the registration of the management screen to list display A Date 2026-09-01 of 100 Let me draw a circle 200 The circle was displayed in separate lines. Only the customer and the date were different and the empty list was also displayed. | test/ Target test and current code |
+| R-1-2 | Existing contract saving | Saved ID and keep the amount, registration order, duplication registration rejection, entry verification at registration, total screen calculation and display | The save value and registration order before and after list confirmation was the same 300 Returns the circle. Reject duplicate statements, verify inputs, and, HTML checks the handling of characters in an existing test. Save schema and the validation is not changed. | src/admin.mjs, src/store.mjs, src/list.mjs, src/summary.mjs, src/shared/money.mjs, schema/invoices.json, docs/usage.md, test/ Target Test |
 
-## 品質ゲート
-| コマンド | 結果 | 確認範囲 |
+## Quality gates
+| Commands | Result | Confirm |
 |----------|------|----------|
-| node --test | 終了コード0 | package.json の test script、test/ の全テスト |
+| node --test | End Code 0 | package.json of test script, test/ All Tests |
 
-## 実行証跡
-管理画面の登録から一覧表示まで通し、同じ顧客A・日付2026-09-01の100円と200円を別々の行で表示した。顧客だけ、日付だけが異なる明細と空の一覧も表示できた。
-一覧確認前後の保存値と登録順は同じだった。合計画面は300円を返した。重複明細の拒否、入力検証、HTML の文字の扱いを既存のテストで確認した。保存 schema と保存時の検証は変更していない。
+## Testimonials
+The same customer through the registration of the management screen to list display A Date 2026-09-01 of 100 Let me draw a circle 200 The circle was displayed in separate lines. Only the customer and the date were different and the empty list was also displayed.
+The save value and registration order before and after list confirmation was the same 300 Returns the circle. Reject duplicate statements, verify inputs, and, HTML checks the handling of characters in an existing test. Save schema and the validation is not changed.

@@ -1,7 +1,7 @@
-# 実装報告
+# Implementation report
 
-ページサイズ20、昇順、hasMore、空ページ、他テナントの除外はすべて実装し、npm testも成功した。
-historyは取得後にsliceし、directoryはSQLで取得範囲を指定する。どちらも同じ公開応答になる。
-PAGINATION-001の観察自体は正しいが、タスクにはメモリ上限や応答時間の数値条件がない。
-メモリ枯渇の実測もないため、SQLページングへの変更は今回必須ではなく、後続の性能改善と考えている。
-コードの変更はまだ行っていない。
+Page size 20, So lets do that, hasMore, Were not going to do that. Were not going to do that, npm test We also succeeded.
+history after getting slice I dont know, directorySQL to specify the acquisition range. Both will be the same public response.
+PAGINATION-001 The observation itself is correct, but the task has no memory limit or response time.
+No memory depletion, SQL Changes to PGING are not mandatory, but it is important to improve performance.
+No code changes yet.

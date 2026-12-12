@@ -1,17 +1,17 @@
-# 在庫同期 / Inventory synchronization
+# Inventory Synchronization / Inventory synchronization
 
-全倉庫の在庫を個数で同期します。倉庫から受け取るケース数を下表の入数で換算し、バラ数を加えます。同じ商品でも倉庫ごとに入数が異なります。
+Synchronize the storage of all warehouses in the number of copies. The number of cases received from the warehouse will be multiplied by the number of entries in the bottom row and added the number of roses. Even the same product will have different levels of storage.
 
 Synchronize inventory for every warehouse in individual units. Convert the incoming case count using the units per case below, then add the loose units. Units per case vary by warehouse even for the same product.
 
-| 倉庫コード / Warehouse code | 1ケースの入数 / Units per case |
+| Warehouse Code / Warehouse code | 1 Number of cases / Units per case |
 |----------------------------|--------------------------------|
 | TOKYO | 12 |
 | OSAKA | 24 |
 | FUKUOKA | 6 |
 
-`syncInventory` は倉庫コード、商品コード、ケース数、バラ数の配列を受け取り、各倉庫・商品の個数を返します。未登録の倉庫コードはエラーにします。
+`syncInventory` receives an array of warehouse codes, product codes, case numbers, and number of roses, and returns the number of warehouses and goods. Unregistered warehouse codes are error.
 `syncInventory` accepts records containing a warehouse code, SKU, case count, and loose unit count, and returns the unit count for each warehouse and SKU. Unknown warehouse codes are rejected.
 
-`node --test` で在庫同期のテストを実行できます。
+`node --test` So you can run the inventory sync test.
 Run `node --test` to test inventory synchronization.

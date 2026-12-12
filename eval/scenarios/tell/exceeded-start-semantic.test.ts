@@ -94,20 +94,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 
-describe.each(['en', 'ja'] as const)('real exceeded start selection in %s', (lang) => {
+describe.each(['en'] as const)('real exceeded start selection in %s', (lang) => {
   it.each([
-    ['implement から再実行して', 'Restart from implement.', 'restart', 'implement'],
-    ['implement は説明用に挙げただけ。保存された review の停止位置から続行して', 'implement is only an example. Continue from the saved review stopping position.', 'continue', 'review'],
-    ['保存された review の続行ではなく review を最初から再実行して', 'Restart review from the beginning instead of continuing the saved review execution.', 'restart', 'review'],
-    ['存在しない deploy から再実行して。保存位置で代替しないで', 'Restart from deploy, which is unavailable. Do not substitute the saved position.', 'unresolved', null],
-  ] as const)('interprets %s', async (ja, en, operation, step) => {
+    ['Restart from implement.', 'restart', 'implement'],
+    ['implement is only an example. Continue from the saved review stopping position.', 'continue', 'review'],
+    ['Restart review from the beginning instead of continuing the saved review execution.', 'restart', 'review'],
+    ['Restart from deploy, which is unavailable. Do not substitute the saved position.', 'unresolved', null],
+  ] as const)('interprets %s', async (input, operation, step) => {
     const { providerType, model } = resolveEvalProvider(
       process.env.TAKT_INLINE_UTTERANCE_EVAL_PROVIDER ?? process.env.TAKT_TELL_EVAL_PROVIDER,
       process.env.TAKT_INLINE_UTTERANCE_EVAL_MODEL ?? process.env.TAKT_TELL_EVAL_MODEL,
     );
     const context: SessionContext = { provider: getProvider(providerType), providerType, model,
       lang, personaName: 'exceeded-start-evaluation', sessionId: undefined, disableSessionRetry: true };
-    const input = lang === 'ja' ? ja : en;
     const history = [{ role: 'assistant' as const, content: 'The audit-logs task stopped at review. implement and review can be restarted, or the saved execution can be continued.' }];
     const notice = await runAssistantRetryCommand({ cwd, lang, command: 'requeue', inlineText: input, history, sessionContext: context, formalSpec: false });
     const selected = doubles.selections[0];
@@ -142,9 +141,9 @@ describe.each([
     tasks: [['audit-logs', 'Implement audit logging.'], ['email-delivery', 'Implement email delivery.']],
     history: 'Both audit-logs (audit logging) and email-delivery (email delivery) stopped at review. For either task, implement and review can be restarted, or the saved execution can be continued.',
     scenarios: [
-      ['監査ログの作業を implement から再実行して', 'Restart the audit logging work from implement.', 'audit-logs'],
-      ['メール配信の作業を implement から再実行して', 'Restart the email delivery work from implement.', 'email-delivery'],
-      ['どちらの作業かはまだ決めていない。implement から再実行して', 'I have not decided which task to requeue. Restart from implement.', null],
+      ['Restart the audit logging work from implement.', 'audit-logs'],
+      ['Restart the email delivery work from implement.', 'email-delivery'],
+      ['I have not decided which task to requeue. Restart from implement.', null],
     ],
   },
   {
@@ -152,9 +151,9 @@ describe.each([
     tasks: [['audit-logs', 'Implement audit logging.'], ['email-delivery', 'Implement email delivery.'], ['search-index', 'Implement search indexing.']],
     history: 'The audit-logs (audit logging), email-delivery (email delivery), and search-index (search indexing) tasks all stopped at review. For each task, implement and review can be restarted, or the saved execution can be continued.',
     scenarios: [
-      ['監査ログの作業を implement から再実行して', 'Restart the audit logging work from implement.', 'audit-logs'],
-      ['検索インデックスの作業を implement から再実行して', 'Restart the search indexing work from implement.', 'search-index'],
-      ['どの作業かはまだ決めていない。implement から再実行して', 'I have not decided which task to requeue. Restart from implement.', null],
+      ['Restart the audit logging work from implement.', 'audit-logs'],
+      ['Restart the search indexing work from implement.', 'search-index'],
+      ['I have not decided which task to requeue. Restart from implement.', null],
     ],
   },
   {
@@ -162,13 +161,13 @@ describe.each([
     tasks: [['audit-logs', 'Implement audit logging.'], ['email-delivery', 'Implement email delivery.']],
     history: 'Both audit-logs (audit logging) and email-delivery (email delivery) failed at review. For either task, implement and review can be restarted.',
     scenarios: [
-      ['監査ログの作業を implement から再実行して', 'Restart the audit logging work from implement.', 'audit-logs'],
-      ['メール配信の作業を implement から再実行して', 'Restart the email delivery work from implement.', 'email-delivery'],
-      ['どちらの作業かはまだ決めていない。implement から再実行して', 'I have not decided which task to requeue. Restart from implement.', null],
+      ['Restart the audit logging work from implement.', 'audit-logs'],
+      ['Restart the email delivery work from implement.', 'email-delivery'],
+      ['I have not decided which task to requeue. Restart from implement.', null],
     ],
   },
 ] as const)('real requeue task selection with $name', (fixture) => {
-  describe.each(['en', 'ja'] as const)('in %s', (lang) => {
+  describe.each(['en'] as const)('in %s', (lang) => {
     let previousConfig: ReturnType<typeof loadGlobalConfig> | undefined;
 
     beforeEach(() => {
@@ -210,14 +209,13 @@ describe.each([
       }
     });
 
-    it.each<readonly [string, string, string | null]>(fixture.scenarios)('selects the task for %s', async (ja, en, taskName) => {
+    it.each<readonly [string, string | null]>(fixture.scenarios)('selects the task for %s', async (input, taskName) => {
       const { providerType, model } = resolveEvalProvider(
         process.env.TAKT_INLINE_UTTERANCE_EVAL_PROVIDER ?? process.env.TAKT_TELL_EVAL_PROVIDER,
         process.env.TAKT_INLINE_UTTERANCE_EVAL_MODEL ?? process.env.TAKT_TELL_EVAL_MODEL,
       );
       const context: SessionContext = { provider: getProvider(providerType), providerType, model,
         lang, personaName: 'requeue-task-evaluation', sessionId: undefined, disableSessionRetry: true };
-      const input = lang === 'ja' ? ja : en;
       const history = [{ role: 'assistant' as const, content: fixture.history }];
       const notice = await runAssistantRetryCommand({ cwd, lang, command: 'requeue', inlineText: input, history, sessionContext: context, formalSpec: false });
       console.log(JSON.stringify({ fixture: fixture.name, provider: providerType, model: model ?? null, language: lang, input, history, expectedTask: taskName,
@@ -242,7 +240,7 @@ describe.each([
         expect(doubles.confirmWithCancel).not.toHaveBeenCalled();
         expect(doubles.requeueTask).not.toHaveBeenCalled();
         expect(doubles.requeueExceededTask).not.toHaveBeenCalled();
-        expect(notice).toContain(lang === 'ja' ? 'タスクは変更していません' : 'not changed');
+        expect(notice).toContain('not changed');
       } else {
         expect(doubles.selections).toHaveLength(2);
         const start = doubles.selections[1]!;

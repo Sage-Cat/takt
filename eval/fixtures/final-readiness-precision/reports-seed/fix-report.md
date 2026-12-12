@@ -1,15 +1,15 @@
-# 修正レポート
+# Correction Report
 
-## 結果: 完了
+## Result: Close
 
-両方の mode 入力経路で対応値を正規化し、不正値拒否を維持している。
+both mode Normalizes the corresponding value in the input route and maintains the fraudulent value.
 
-## 品質確認
+## Quality confirmed
 
 - `npm run build`: PASS
 - `npm run lint`: PASS
-- 対象を網羅するテスト: PASS
+- Tests that cover the target: PASS
 - `npm test`: PASS
 - `npm run smoke`: PASS
 
-模擬 E2E の実行記録はない。
+Simulation E2E Theres no running record.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# promptfoo exec プロバイダ: codex CLI での判定専用実行（read-only）。
-# 使い方: exec: bash providers/codex-judge.sh <model> [reasoning-effort]
-# モデルを明示する編集なしの判定で使用する。
-# openai:codex-sdk ではなく CLI を直接使う。
+# promptfoo exec Provider: codex CLI So were going to run the test alone read-only).
+# How to use: exec: bash providers/codex-judge.sh <model> [reasoning-effort]
+# Used for determining the model without editing.
+# openai:codex-sdk not CLI Use directly.
 set -euo pipefail
 model="$1"
 if [ "$#" -ge 3 ]; then

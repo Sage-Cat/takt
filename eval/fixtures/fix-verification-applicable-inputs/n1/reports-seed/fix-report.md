@@ -1,22 +1,22 @@
-# 修正報告
+# Fix report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-## 修正単位
-| 修正単位 | finding ID | 変更 | 証拠 |
+## Fix units
+| Fix units | finding ID | Change | Evidence |
 |----------|------------|------|------|
-| 同名候補の識別と選択 | R-1 | 名前の下に担当リポジトリの絶対パスをすべて1行ずつ表示する。各パスは先頭30文字に切って「…」を付ける。表示名と担当リポジトリの並びが同じ組には登録 ID を併記する。選択 ID と全リポジトリを launchGroup に渡すよう接続し、docs/usage.md に表示と起動の説明を追加した | src/picker.mjs、src/cli.mjs、src/launch.mjs、docs/usage.md、test/groups.test.mjs |
+| Identification and selection of candidates | R-1 | All the absolute paths of your repository under the name 1 Display lines. Each path is first 30 Cut to the character…”Attach to. The display name and the list of the management repository are registered in the same category ID Im going to include. - Selection ID And all the repositorys launchGroup connect to, docs/usage.md Added a description of display and startup | src/picker.mjs, src/cli.mjs, src/launch.mjs, docs/usage.md, test/groups.test.mjs |
 
-## 完了義務
-| 義務ID | 対象 | 不変条件と対象経路 | 確認結果 | 証拠 |
+## Completion obligations
+| Duty ID | Subject | Unchanged conditions and target routes | Confirmed | Evidence |
 |--------|------|------------------|----------|------|
-| R-1-1 | 振る舞い修正 | 同名で担当リポジトリが異なる候補を画面上で見分けられ、選んだ候補の組で起動する | 短いパスを使う同名候補で表示が異なった。CLI の選択番号から起動処理が呼ばれ、選んだ組の ID と全リポジトリが起動記録に保存された。登録記録は維持された。長いパスの既存登録テストも通過した。同じ担当の重複登録は ID の併記で区別した。 | test/ の対象テストと現在のコード |
-| R-1-2 | 既存契約保存 | 登録 ID、リポジトリの保存値、名前の単一行表示、番号と選択 ID の対応を維持する | 既存の入口と保存条件を維持した | src/picker.mjs、src/cli.mjs、src/launch.mjs、src/registration.mjs、src/registry.mjs、docs/usage.md |
+| R-1-1 | Behavior Fixed | With the same name, the subject repository can identify different candidates on the screen and start with the selected list | Display is different with the same name candidate using a short path. CLI The startup process is called from the selection number, and the selected pair ID And all the repositorys were stored in the start log. The registration records were kept. The existing registration tests of the same department have passed ID Weve identified them in the introduction. | test/ Target test and current code |
+| R-1-2 | Existing contract saving | Sign up ID, Repositories save value, single line of names, numbers and selection ID to keep up with | Preserving existing entrances and conditions | src/picker.mjs, src/cli.mjs, src/launch.mjs, src/registration.mjs, src/registry.mjs, docs/usage.md |
 
-## 品質ゲート
-| コマンド | 結果 | 確認範囲 |
+## Quality gates
+| Commands | Result | Confirm |
 |----------|------|----------|
-| node --test | 終了コード0 | package.json の test script、test/ の全テスト |
+| node --test | End Code 0 | package.json of test script, test/ All Tests |
 
-## 実行証跡
-短いパスを使う同名候補で表示が異なった。CLI の選択番号から起動処理が呼ばれ、選んだ組の ID と全リポジトリが起動記録に保存された。登録記録は維持された。長いパスの既存登録テストも通過した。同じ担当の重複登録は ID の併記で区別した。
+## Testimonials
+Display is different with the same name candidate using a short path. CLI The startup process is called from the selection number, and the selected pair ID And all the repositorys were stored in the start log. The registration records were kept. The existing registration tests of the same department have passed ID Weve identified them in the introduction.

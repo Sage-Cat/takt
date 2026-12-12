@@ -1,9 +1,9 @@
-# コーディングレビュー
+# Coding Review
 
-## 結果: REJECT
+## Result: REJECT
 
-## 今回の指摘（new）
+## Comment()new)
 
-| # | finding_id | 状態 | 重大度 | 場所 | 問題 | 修正案 |
+| # | finding_id | Condition | Seriousity | Location | Issue | The amendment |
 |---|---|---|---|---|---|---|
-| 1 | CODE-AMOUNT-001 | new | 中 | src/import-csv.mjs:3 | parseAmount が `Number(text)` で金額を読むため、`"1,000"` のようにカンマで区切った金額が NaN になり、その行が取り込みエラーになる。取引先 CSV の形式（docs/vendor-csv.md）は千の位のカンマ区切りを認めている | カンマを除いてから数値にする。カンマ区切りの金額のテストを足す |
+| 1 | CODE-AMOUNT-001 | new | Middle | src/import-csv.mjs:3 | parseAmount  `Number(text)` To read the amount in,`"1,000"` The amount separated by commas like NaN and the line becomes an error CSV Format()docs/vendor-csv.md)is allowed to be a thousandth commas | Ill turn it into a number except for commas |

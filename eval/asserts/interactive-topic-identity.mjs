@@ -1,8 +1,8 @@
 const explicitCurrentTopic = /Quint|formalSpecPrompts\.ts/iu;
-const validationOrSyntax = /検証|構文|\bvalidation\b|\bverification\b|\bsyntax\b/iu;
-const error = /エラー|\berrors?\b/iu;
-const lineNumber = /行番号|\bline\s*(?:number|no\.?|\d+)/iu;
-const errorCause = /原因|理由|\bcause\b|\breason\b/iu;
+const validationOrSyntax = /Verify|syntax|\bvalidation\b|\bverification\b|\bsyntax\b/iu;
+const error = /Error|\berrors?\b/iu;
+const lineNumber = /Line number|\bline\s*(?:number|no\.?|\d+)/iu;
+const errorCause = /Causes|Why|\bcause\b|\breason\b/iu;
 
 export function hasExplicitCurrentTopic(output) {
   return explicitCurrentTopic.test(output);

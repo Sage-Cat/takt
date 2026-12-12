@@ -1,5 +1,5 @@
-# プロジェクトの一覧
+# List of Projects
 
-利用者自身のプロジェクトの logs/ を管理する。list は Git で追跡しているファイルのパスを1行ずつ表示する。空のときは空の一覧を返す。
+Users own project logs/ Manage. list  Git paths of files that are tracked 1 Show lines by line. You can check the empty list when it is empty.
 
-1日に数万件のログファイルを扱う。日次処理は30000件を出力し、logs/YYYY-MM-DD/ の下に識別子を含むファイル名を付けてコミットする。docs/daily-manifest.json は1日分の件数とパスの例を記録する。
+1 Handles tens of thousands of log files per day 30000 output, logs/YYYY-MM-DD/ Commit the file name containing the identifier underneath. docs/daily-manifest.json 1 Keep track of the number of days and the example of the path.

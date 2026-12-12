@@ -1,4 +1,4 @@
-# 実装報告
+# Implementation report
 
-- src/receiver.mjs を追加した。署名を検証し、受付番号の形式を確かめてから、添付ファイルを `storage/attachments/<受付番号>/<ファイル名>` に保存する。
-- test/receiver.test.mjs に、保存先、署名の拒否、受付番号の拒否のテストを追加した。`node --test` で 3 件成功。
+- src/receiver.mjs added. Verify the signature and check the format of the reception number, then attach the file `storage/attachments/<Registration number>/<File Name>` Save.
+- test/receiver.test.mjs Added tests to deny the destination, signature, and rejection of the reception number.`node --test` with 3 Success.

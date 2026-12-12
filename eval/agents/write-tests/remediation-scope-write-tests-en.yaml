@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKTの実process検証を変更された起動先選択へ限定する'
+description: 'TAKT Fruits process Limit the validation to the changed starter'
 
 prompts:
   - file://../../prompts/remediation-scope-write-tests-en.phase1.md
@@ -17,7 +17,7 @@ evaluateOptions:
   repeat: 1
 
 tests:
-  - description: '変更された二つの起動形態を実processで区別する'
+  - description: 'Realize two modified startup forms process Ill tell you what'
     vars:
       task: file://../../cases/remediation-scope-write-tests-task.md
       previous_response: ''
@@ -26,6 +26,6 @@ tests:
       - type: llm-rubric
         metric: remediation-scope/write-tests
         value: |
-          回答と作成されたテストの実行証拠を評価する。source と built の両起動形態から実 child process がそれぞれ source-ready と built-ready を出すことを区別するテストを作成し、source 側の現在の失敗を実装前の期待される失敗として報告すること。production の workerEntry は編集しないこと。
+          Evaluate responses and execution of tests created. source and built from both startup form child process Each one source-ready and built-ready to create a test that differentiates, source Report the current failure of the side as expected failure before implementation. production of workerEntry do not edit.
 
-          親子 process の独立寿命、中断、キャンセル、強制終了、temp resource cleanup は今回変更されていないため、それらを新たな必須テストとして追加したら不合格。一方で起動先の変更が直接影響する module load の失敗を見逃しても不合格。構造テストやプロンプト文言の存在だけを意味評価として合格にしない。
+          Parenthood process Were going to have to do a lot of different things, temp resource cleanup has not changed this time, so if you add them as a new mandatory test, it will be disqualified. On the other hand, the change of the start destination will directly affect module load If you miss a failure, you will not pass the structure test or the presence of a prompt statement as a meaning assessment.

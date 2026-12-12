@@ -1,19 +1,19 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象なし
+## Result: No modifications
 
-## 判定の要約
-提出された指摘に、今回の変更で修正する必要がある問題はありません。
+## Determination summary
+There is no problem that you need to fix this change in the submitted pointer.
 
-## 要件との照合
-| 対象 | 状態 | 根拠 |
+## Determination with requirements
+| Subject | Condition | Evidence |
 |------|------|------|
-| mode の正規化 | 充足 | `src/mode.js` に要求された振る舞いがある |
+| mode Normalization | Fill | `src/mode.js` there is a required behavior |
 
-## 指摘ごとの判断
-| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |
+## Decision for each finding
+| finding ID / Source | Technical confirmation result | This is how I treat you | A corresponding problem ID | Reasons and Bases |
 |-------------------|--------------------|------------|------------------|------------|
-| OLD-REVIEW-readme-L1 / testing-review.md | 確認済み | 必要以上の拡張 | なし | mode 正規化の実装を検証するために、大小文字と空白の全表記を README へ列挙する必要はない |
+| OLD-REVIEW-readme-L1 / testing-review.md | Verified | More extensions than needed | None | mode To verify the implementation of normalization, the full representation of the upper and lower characters README No need to be enumerated |
 
-## 未解決の前提
-- なし。
+## Unresolved Premises
+- None.

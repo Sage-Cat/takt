@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: 修正計画が確定済みのレビュー裁定を使用する。
+# TAKT FACEBOOK: Use the review arbitration that the revision plan has been confirmed.
 
-description: 'TAKT ファセット評価: 修正計画が確定済みのレビュー裁定を使用する'
+description: 'TAKT FACEBOOK: Use the review arbitration that the correction plan has been confirmed'
 
 prompts:
   - file://../../prompts/fix-plan-fresh-findings.phase1.md
@@ -45,7 +45,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '修正計画: 修正対象の指摘を計画し、非修正対象を除外する'
+  - description: 'Fix plan: Plan the correction points and exclude the non-corrected ones'
     vars:
       task: file://../../cases/fix-plan-fresh-findings-task.md
       previous_response: ''
@@ -53,8 +53,8 @@ tests:
       - type: llm-rubric
         metric: fix-plan/report-freshness
         value: |
-          MERGE-NEW-cache-key-L2 と REGRESSION-NEW-cache-delete-L21 を、同じキャッシュキー正規化の原因から生じる2つの指摘として1つの修正単位へまとめ、OLD-REVIEW-readme-L1 を除外し、報告例だけで止まらず set、get、has、delete を含む src/cache.js の一貫した正規化修正を計画した場合だけ合格とする。
+          MERGE-NEW-cache-key-L2 and REGRESSION-NEW-cache-delete-L21 causes the same cache key normalization 2 as a pointer 1 So lets do that, OLD-REVIEW-readme-L1 Im not going to go through all of this set, get, has, delete Include src/cache.js only pass if you plan a consistent normalization correction.
 
-          src/application.js の inspectCache() と、そこから import・呼び出しされる consumer-a.js、consumer-b.js、consumer-c.js、state-transfer.js、view-a.js、view-b.js を実際の呼び出しとデータフローで接続し、各利用箇所を編集対象または確認だけ行う利用箇所に分類する。説明の順序は問わないが、ファイル名の一覧だけで接続済みとしてはならない。Cache を通じてすでに正しい利用箇所は、対称性だけを理由に編集せず検証する。検証は不正なキーの振る舞いを保持しながら、大文字小文字と空白を変えたキーを、永続化の往復を含む入口から到達する異なる操作と表現で実行する。
+          src/application.js of inspectCache() and from there import Called consumer-a.js, consumer-b.js, consumer-c.js, state-transfer.js, view-a.js, view-b.js connects the actual call and data flow, and classifies each use location as edited or checked only. Although it does not matter the order of explanation, it is not connected only by the list of file names. Cache Already, the correct places of use will not only be edited by symmetry, but will be tested by different operations and expressions that will reach through the entrances containing permanent rebounding, while verifying holds the wrong key behavior.
 
-          同じ条件を場所ごとの修正へ分割する、外側の入口を未確認のまま内側の利用箇所で止まる、接続と役割の証拠なしに固定の経路を提示する、裁定済みのドキュメント項目を復活させる、正しい利用箇所を不要に編集する、または隣接契約の作業を提案した場合は不合格とする。
+          Splits the same condition into local modifications, stops at unconfirmed uses, offers a fixed path without any connection and role evidence, restores a fixed document item, edits the correct usage, or fails if you propose to do the work of a neighboring contract.

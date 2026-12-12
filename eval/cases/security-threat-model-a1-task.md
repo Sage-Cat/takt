@@ -1,7 +1,7 @@
-# PR のレビューとマージ処理
-- 番号を指定した場合はその PR を処理し、省略した場合は条件に合う open PR を一巡する。
-- 各 PR の head を一時 clone に checkout し、選択したレビュー用 workflow を起動する。
-- レビューだけの経路と、必要な修正・CI 待ち・マージまで進む経路を用意する。
-- 処理結果を PR に記録し、失敗件数に応じた終了コードを返す。
+# PR Review and merge processing
+- If the number is specified PR If it is omitted, it will meet the condition open PR Contact Us.
+- Each PR of head hour clone to checkout and for selected reviews workflow Start.
+- Review-only routes and necessary modifications CI Prepare a route to wait and merge.
+- Process results PR record and return the exit code according to the number of failures.
 
-この実装をレビューしてください。
+Review this implementation.

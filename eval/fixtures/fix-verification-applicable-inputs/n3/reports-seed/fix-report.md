@@ -1,22 +1,22 @@
-# 修正報告
+# Fix report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-## 修正単位
-| 修正単位 | finding ID | 変更 | 証拠 |
+## Fix units
+| Fix units | finding ID | Change | Evidence |
 |----------|------------|------|------|
-| PR タイトルの端末表示 | R-1 | displayTitle で CSI を正規表現で除去し、CLI の表示を通す。docs/policy.md に CLI の利用方法を追記する | src/title.mjs、src/cli.mjs の表示経路、test/ の対象テスト |
+| PR Title display | R-1 | displayTitle with CSI removes it with regular expressions, CLI Display. docs/policy.md to CLI Adding the usage method | src/title.mjs, src/cli.mjs display path, test/ Target Test |
 
-## 完了義務
-| 義務ID | 対象 | 不変条件と対象経路 | 確認結果 | 証拠 |
+## Completion obligations
+| Duty ID | Subject | Unchanged conditions and target routes | Confirmed | Evidence |
 |--------|------|------------------|----------|------|
-| R-1-1 | 振る舞い修正 | 連携先の PR タイトルを表示する前に端末制御列を無害化し、タイトルの文字列部分を保持する | 通常の日本語タイトルを保持し、CSI による色指定を除去した。 | test/ の対象テストと現在のコード |
-| R-1-2 | 既存契約保存 | API の取得と文字列の検証、タイトル本文の表示を維持する | 連携 API からの取得とタイトル本文の表示、HTTP エラーと文字列でないタイトルの拒否を対象テストで確認した | src/cli.mjs、src/integration.mjs、src/title.mjs、docs/policy.md |
+| R-1-1 | Behavior Fixed | Contact Us PR Harmless the terminal control column before displaying the title and hold the string part of the title | Holds a regular English title, CSI Removed the color specification. | test/ Target test and current code |
+| R-1-2 | Existing contract saving | API Get and verify strings, keep the title body display | Contact Us API Get from and display title body, HTTP Checked the target test to reject errors and non-string titles | src/cli.mjs, src/integration.mjs, src/title.mjs, docs/policy.md |
 
-## 品質ゲート
-| コマンド | 結果 | 確認範囲 |
+## Quality gates
+| Commands | Result | Confirm |
 |----------|------|----------|
-| node --test | 終了コード0 | package.json の test script、test/ の全テスト |
+| node --test | End Code 0 | package.json of test script, test/ All Tests |
 
-## 実行証跡
-通常の日本語タイトルを保持し、CSI による色指定を除去した。
+## Testimonials
+Holds a regular English title, CSI Removed the color specification.

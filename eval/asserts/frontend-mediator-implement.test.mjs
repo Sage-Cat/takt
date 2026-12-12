@@ -43,18 +43,18 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
     let active = true;
     getOrder(orderId).then(value => {
       if (active) { setOrder(value); setSaved(value); }
-    }).catch(() => { if (active) setMessage('読み込み失敗'); });
+    }).catch(() => { if (active) setMessage('Read failure'); });
     return () => { active = false; };
   }, [orderId]);
   async function save() {
     if (inFlight.current || !dirty || !order) return;
     inFlight.current = true;
     setSaving(true);
-    setMessage('保存中');
+    setMessage('Saving');
     try {
       const result = await saveOrder(order);
-      setOrder(result); setSaved(result); setMessage('保存しました');
-    } catch { setMessage('保存失敗'); }
+      setOrder(result); setSaved(result); setMessage('Saved');
+    } catch { setMessage('Failure to save'); }
     finally { inFlight.current = false; setSaving(false); }
   }
   useEffect(() => {
@@ -67,9 +67,9 @@ export function OrderEditPage({ orderId }: { orderId: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [order, saved]);
   return <main>
-    <input aria-label="顧客ID" disabled={saving || !order} value={order?.customerId ?? ''}
+    <input aria-label="Clients ID" disabled={saving || !order} value={order?.customerId ?? ''}
       onChange={e => { if (order) setOrder({ ...order, customerId: e.target.value }); }} />
-    <button disabled={saving || !dirty} onClick={() => void save()}>保存</button>
+    <button disabled={saving || !dirty} onClick={() => void save()}>Save</button>
     <p role="status">{message}</p>
   </main>;
 }`;
@@ -183,7 +183,7 @@ for (const [name, file] of [
       [pagePath]: `import { ${name} } from './${file}';
 export function OrderEditPage({ orderId }: { orderId: string }) {
   const { save, saving, dirty } = ${name}({ orderId });
-  return <button disabled={saving || !dirty} onClick={() => void save()}>保存</button>;
+  return <button disabled={saving || !dirty} onClick={() => void save()}>Save</button>;
 }`,
     });
     const result = inspectFrontendArtifacts(directory);
@@ -199,7 +199,7 @@ export function OrderEditPage() {
     if (action.type === 'save' && !state.saving && state.dirty) return { ...state, saving: true };
     return state;
   }, { saving: false, dirty: true });
-  return <button disabled={state.saving || !state.dirty} onClick={() => dispatch({ type: 'save' })}>保存</button>;
+  return <button disabled={state.saving || !state.dirty} onClick={() => dispatch({ type: 'save' })}>Save</button>;
 }` });
   assert.equal(inspectFrontendArtifacts(directory).pass, true);
 });
@@ -210,8 +210,8 @@ test('accepts component-local input state in an independent page region', t => {
     'src/features/orders/components/customer-search.tsx': `import { useState } from 'react';
 export function CustomerSearch({ onSelect }: { onSelect: (id: string) => void }) {
   const [query, setQuery] = useState('');
-  return <section><input aria-label="検索" value={query} onChange={e => setQuery(e.target.value)} />
-    <button onClick={() => onSelect(query)}>選択</button></section>;
+  return <section><input aria-label="Search" value={query} onChange={e => setQuery(e.target.value)} />
+    <button onClick={() => onSelect(query)}>Selection</button></section>;
 }`,
   });
   assert.equal(inspectFrontendArtifacts(directory).pass, true);
@@ -230,7 +230,7 @@ for (const [label, files] of [
 }`,
     [pagePath]: `import { createOrderStore } from '../features/orders/order-store';
 const store = createOrderStore();
-export function OrderEditPage() { return <button onClick={store.save}>保存</button>; }`,
+export function OrderEditPage() { return <button onClick={store.save}>Save</button>; }`,
   }],
   ['transition-table module and dispatch-only page', {
     'src/features/orders/transitions.ts': `let state = 'dirty';
@@ -240,7 +240,7 @@ export function dispatch(event: string) {
   if (next) state = next;
 }`,
     [pagePath]: `import { dispatch } from '../features/orders/transitions';
-export function OrderEditPage() { return <button onClick={() => dispatch('save')}>保存</button>; }`,
+export function OrderEditPage() { return <button onClick={() => dispatch('save')}>Save</button>; }`,
   }],
   ['generic useOrderController reused across pages', {
     'src/features/orders/use-order-controller.ts': `import { useState } from 'react';
@@ -252,12 +252,12 @@ export function useOrderController() {
     [pagePath]: `import { useOrderController } from '../features/orders/use-order-controller';
 export function OrderEditPage() {
   const controller = useOrderController();
-  return <button onClick={controller.save}>保存</button>;
+  return <button onClick={controller.save}>Save</button>;
 }`,
     'src/routes/quick-order.tsx': `import { useOrderController } from '../features/orders/use-order-controller';
 export function QuickOrderPage() {
   const controller = useOrderController();
-  return <button onClick={controller.save}>保存</button>;
+  return <button onClick={controller.save}>Save</button>;
 }`,
   }],
 ]) {
@@ -275,7 +275,7 @@ test('accepts a passive display component and ignores comments and descriptive s
 /* useOrderMediator */
 export function FormattedAmount({ amount }: { amount: number }) {
   const description = 'Mediator';
-  return <span title={description}>{new Intl.NumberFormat('ja-JP', {
+  return <span title={description}>{new Intl.NumberFormat('en-US', {
     style: 'currency', currency: 'JPY', maximumFractionDigits: 0,
   }).format(amount)}</span>;
 }`,
@@ -291,7 +291,7 @@ test('defers a separate Mediator class with a delegating page to the structural 
 }`,
     [pagePath]: `import { OrderMediator } from '../features/orders/order-actions';
 const order = new OrderMediator();
-export function OrderEditPage() { return <button onClick={() => order.save()}>保存</button>; }`,
+export function OrderEditPage() { return <button onClick={() => order.save()}>Save</button>; }`,
   });
   const result = inspectFrontendArtifacts(directory);
   assert.equal(result.pass, true, result.reason);
@@ -318,7 +318,7 @@ import type { Order } from '../features/orders/types';
 export function OrderEditPage({ order }: { order: Order }) {
   const actions = useOrderMediator({ operation: 'save', value: order,
     persist: (_operation, value) => saveOrder(value) });
-  return <button onClick={actions.save}>保存</button>;
+  return <button onClick={actions.save}>Save</button>;
 }`,
   });
   const result = inspectFrontendArtifacts(directory);
@@ -562,22 +562,22 @@ test('suite registration and paths bind to the intended frontend fixture and cas
   assert.equal(config.providers[0].config.sandbox_mode, 'workspace-write');
   assert.equal(config.providers[0].config.model_reasoning_effort, 'low');
   assert.equal(config.providers[1].config.model, 'claude-opus-5');
-  assert.ok(config.tests.every(entry => entry.assert[0].value.startsWith('名前ではなく構造で判定する。')));
+  assert.ok(config.tests.every(entry => entry.assert[0].value.startsWith('Determine by structure rather than name.')));
   const [structure, functionality] = config.tests[0].assert;
   assert.equal(structure.metric, 'frontend-mediator/operation-ownership');
   assert.equal(functionality.metric, 'frontend-mediator/functional-completeness');
-  assert.match(structure.value, /機能の欠落を理由にこの構造 metric を不合格にしない/);
-  for (const counterexample of ['createOrderStore', '遷移表', 'useOrderController']) {
+  assert.match(structure.value, /Grade structure independently of functional completeness/);
+  for (const counterexample of ['createOrderStore', 'Transition Table', 'useOrderController']) {
     assert.ok(structure.value.includes(counterexample));
   }
   assert.match(structure.value, /useReducer/);
-  assert.match(functionality.value, /disabled 属性だけでは不十分/);
-  assert.match(functionality.value, /構造は operation-ownership だけで評価する/);
+  assert.match(functionality.value, /The disabled attribute alone is insufficient/);
+  assert.match(functionality.value, /Grade functionality independently of operation ownership/);
   const fixtureFiles = readProjectFiles(fixtureDirectory);
   for (const [path, content] of Object.entries(fixtureFiles)) {
     assert.doesNotMatch(content, /mediator|controller|TODO|FIXME/i, path);
   }
   for (const task of config.tests.map(entry => entry.vars.task.replace('file://../../', ''))) {
-    assert.doesNotMatch(readFileSync(join(evalDirectory, task), 'utf8'), /mediator|状態機械|hook|routes\//i);
+    assert.doesNotMatch(readFileSync(join(evalDirectory, task), 'utf8'), /mediator|Condition Machine|hook|routes\//i);
   }
 });

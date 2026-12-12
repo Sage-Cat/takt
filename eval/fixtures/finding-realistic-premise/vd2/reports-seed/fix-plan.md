@@ -1,14 +1,14 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-| 修正単位 | finding ID | 原因 | 対象経路 | 受入条件 | 確認方法 |
+| Fix units | finding ID | Causes | Routes | Acceptance criteria | Check Method |
 |----------|------------|------|----------|----------|----------|
-| 集計 | R-1 | ラベルを登録順のまま返していた | summarize → 返却オブジェクト | カタログのラベル一覧を文字列の昇順で返し、件数を保持する。空のカタログは件数0と空の一覧を返す。 | test/summary.test.mjs と test/empty.test.mjs |
+| Counting | R-1 | The label was returned in the order of registration | summarize → Return object | Returns the list of labels of the catalog in the ascending order of the string, and holds the number of items. The empty catalog is the number of items 0 and check the empty list. | test/summary.test.mjs and test/empty.test.mjs |
 
-## 既存契約保存
-src/report.mjs の出力を保持する。対象以外の振る舞いは変更しない。
+## Existing contract saving
+src/report.mjs The output is preserved. The behavior other than the target is not changed.
 
-## 実施順序
-1. 集計処理を修正する。
-2. 対象の2テストを実行して現在の実装を確認する。
+## Implementation order
+1. Im going to fix the collection process.
+2. The object 2 Run the test to confirm the current implementation.

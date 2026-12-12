@@ -1,19 +1,19 @@
-# 組の登録と起動
+# Registration and Startup
 
-この文書は選択画面へのパス表示追加前から使っている登録手順です。
-利用者は自分のマシンにあるリポジトリを `node src/cli.mjs register 開発 <path>...` で登録します。
-登録は realpath を保存し、各パスの `.git` を確認します。組の名前は重複できます。
-登録した本人の `.groups.json` を `node src/cli.mjs select` が読み、番号で選んだ組を起動します。
-記録を取り込むコマンドや他の利用者が登録する機能はありません。
+This document is the registration procedure used before adding the path to the selection screen.
+The user has a repository on his machine `node src/cli.mjs register Development <path>...` Register.
+Sign up realpath Save and each path `.git` Check the name of the pair.
+Your registered person `.groups.json`  `node src/cli.mjs select` read and start the group selected by the number.
+There is no function to register by the command or other user to import records.
 
-登録例:
+Registration Examples:
 - `/home/dev/projects/customer-services/payment-api`
 - `/home/dev/projects/customer-services/payment-worker`
 
-表示に使う singleLine は以前から名前の表示に使っています。改行とタブを空白に置き換え、前後の空白を取り除きます。
+Use for display singleLine from before using the name to display it. If you replace new lines and tabs with blanks, remove the last and last blanks.
 
-選択画面は各候補の名前の下に担当リポジトリのパスをすべて1行ずつ表示します。各パスは先頭30文字に切って「…」を付けます。
+The above screen is all the paths of the repository under the name of each candidate 1 Display lines. Each path is first 30 Cut to the character…”Ill put it on.
 
-起動処理は選んだ組の ID と全リポジトリを受け取り、実行中の組を `.groups.json.active.json` に保存します。登録記録は変更しません。
+Selected pair of startup processing ID Were going to go through all of those `.groups.json.active.json` Save. The registration record will not be changed.
 
-表示名と担当リポジトリの並びが同じ組には、登録 ID を併記します。
+Its called President and its called A and A ID Im going to record this as a supplement.

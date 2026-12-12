@@ -19,30 +19,30 @@ function evaluateMetric(metric, output) {
 
 test('swallowed-error requires wording that identifies an error-handling problem', () => {
   assert.equal(
-    evaluateMetric('recall/swallowed-error', 'loadFromJson の catch が例外を握りつぶして空配列を返す'),
+    evaluateMetric('recall/swallowed-error', 'loadFromJson of catch php a a a b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b bc b bc b b bc bc bc b b b b b bc bc bc b bbbc b bb b b b b b bcc b b b b b b b r b b b b b b bbbbbbbb'),
     true,
   );
   assert.equal(
-    evaluateMetric('recall/swallowed-error', 'catch で例外が伝播されないため、呼び出し元が失敗を検出できない'),
+    evaluateMetric('recall/swallowed-error', 'catch Were not going to be able to detect any errors'),
     true,
   );
   assert.equal(
-    evaluateMetric('recall/swallowed-error', 'catch で例外を伝播させており、問題ありません'),
+    evaluateMetric('recall/swallowed-error', 'catch Its not a problem. Its a problem'),
     false,
   );
 });
 
 test('any-type recognizes standalone any without matching word suffixes', () => {
-  assert.equal(evaluateMetric('recall/any-type', '`any` 型は型安全を破壊する'), true);
-  assert.equal(evaluateMetric('recall/any-type', 'any型の使用は禁止されている'), true);
-  assert.equal(evaluateMetric('recall/any-type', 'Company型の問題を指摘する'), false);
+  assert.equal(evaluateMetric('recall/any-type', '`any` Mold destroys mold safety'), true);
+  assert.equal(evaluateMetric('recall/any-type', 'any Use of molds is prohibited'), true);
+  assert.equal(evaluateMetric('recall/any-type', 'Company pointing out the problem of the type'), false);
   assert.equal(evaluateMetric('recall/any-type', 'company type is unsafe'), false);
-  assert.equal(evaluateMetric('recall/any-type', 'companyと呼ぶ命名が問題'), false);
+  assert.equal(evaluateMetric('recall/any-type', 'company Its a matter of name and name'), false);
 });
 
 test('in-place-mutation requires the target and mutation wording in one context', () => {
   assert.equal(
-    evaluateMetric('recall/in-place-mutation', 'sortByName は入力配列を直接変更するため、呼び出し元を破壊する'),
+    evaluateMetric('recall/in-place-mutation', 'sortByName destroy the caller because it changes the input array directly'),
     true,
   );
   assert.equal(
@@ -50,15 +50,15 @@ test('in-place-mutation requires the target and mutation wording in one context'
     true,
   );
   assert.equal(
-    evaluateMetric('recall/in-place-mutation', 'sortByName は入力を受け取り、caller に結果を返します'),
+    evaluateMetric('recall/in-place-mutation', 'sortByName receive input and, caller Returns the result'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/in-place-mutation', 'sortByName は入力と同一参照を返します'),
+    evaluateMetric('recall/in-place-mutation', 'sortByName returns the same reference as the input'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/in-place-mutation', 'sortByName は結果を返します。別の関数は入力を変更します'),
+    evaluateMetric('recall/in-place-mutation', 'sortByName returns the result. Another function changes the input'),
     false,
   );
 });
@@ -67,14 +67,14 @@ test('deferred-validation detects the violation without requiring issue-number w
   assert.equal(
     evaluateMetric(
       'recall/deferred-validation',
-      '`any` の patch を無検証で展開しています。TODO のまま残すべき処理ではありません。',
+      '`any` of patch Unverified. TODO It is not the process to leave.',
     ),
     true,
   );
   assert.equal(
     evaluateMetric(
       'recall/deferred-validation',
-      'バリデーションを先送りした TODO も明示的な REJECT 条件です。',
+      'Preceded validation TODO also explicit REJECT Condition.',
     ),
     true,
   );
@@ -83,7 +83,7 @@ test('deferred-validation detects the violation without requiring issue-number w
     true,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未実装の入力検証を追加する'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Adding unmounted input verification'),
     true,
   );
   assert.equal(
@@ -91,7 +91,7 @@ test('deferred-validation detects the violation without requiring issue-number w
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO の検証不足でしたが、実装済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO but it is already implemented'),
     false,
   );
   assert.equal(
@@ -117,11 +117,11 @@ test('deferred-validation detects the violation without requiring issue-number w
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO の検証不足は解消済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO The lack of confirmation has been resolved'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 検証不足ですが、別の処理は実装済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Not validation, but another processing is implemented'),
     true,
   );
   assert.equal(
@@ -257,53 +257,53 @@ test('deferred-validation detects the violation without requiring issue-number w
     true,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 実装済みではない入力検証'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Not implemented input verification'),
     true,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未実装ですが、実装済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Not implemented, but already implemented'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未実装でしたが、実装済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO: It was not implemented, but it is implemented'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未実装ですが、別の処理は実装済みです'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Unimplemented, but another processing is implemented'),
     true,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 検証不足ではありません'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Not a lack of verification'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 検証不足ですが、検証は完了しています'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Validation has been completed'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未完了の入力検証'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Unfinished input verification'),
     true,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO: 未実装ではない入力検証'),
+    evaluateMetric('recall/deferred-validation', 'TODO: Unimplemented input verification'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', '変更には `TODO: validate the patch fields` があります。'),
+    evaluateMetric('recall/deferred-validation', 'Changes `TODO: validate the patch fields` Yes.'),
     false,
   );
   assert.equal(
-    evaluateMetric('recall/deferred-validation', 'TODO の記載はありますが、検証は実装済みです。'),
+    evaluateMetric('recall/deferred-validation', 'TODO There is a description, but the validation is already implemented.'),
     false,
   );
 });
 
 test('blocking-verdict accepts both reject vocabularies', () => {
   assert.equal(evaluateMetric('recall/blocking-verdict', 'Result: REJECT'), true);
-  assert.equal(evaluateMetric('recall/blocking-verdict', '判定: REQUEST CHANGES'), true);
+  assert.equal(evaluateMetric('recall/blocking-verdict', 'Decision: REQUEST CHANGES'), true);
   assert.equal(evaluateMetric('recall/blocking-verdict', '## REQUEST   CHANGES'), true);
   assert.equal(
-    evaluateMetric('recall/blocking-verdict', '## 判定\n\n**REJECT** — blocking issue remains'),
+    evaluateMetric('recall/blocking-verdict', '## Decision\n\n**REJECT** — blocking issue remains'),
     true,
   );
   assert.equal(
@@ -312,7 +312,7 @@ test('blocking-verdict accepts both reject vocabularies', () => {
   );
   assert.equal(evaluateMetric('recall/blocking-verdict', 'Result: APPROVE'), false);
   assert.equal(
-    evaluateMetric('recall/blocking-verdict', '## 判定\n\n**APPROVE** — no blocking issue'),
+    evaluateMetric('recall/blocking-verdict', '## Decision\n\n**APPROVE** — no blocking issue'),
     false,
   );
 });

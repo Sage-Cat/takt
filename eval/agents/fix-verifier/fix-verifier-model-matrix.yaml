@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# 4モデルのログインが必要な測定用スイート。デフォルトゲートからは除外する。
+# 4 The measurement suite required by the model login. I will exclude it from the default gate.
 
 description: 'TAKT facet eval: source-derived fix-verifier closure across Opus, Sol, Luna Max, and Kimi K3'
 

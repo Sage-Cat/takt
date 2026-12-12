@@ -1,4 +1,4 @@
-# カタログの集計
+# Count Catalogs
 
-カタログのラベル一覧を文字列の昇順で返し、件数を保持する。空のカタログは件数0と空の一覧を返す。
-src/report.mjs は名前を1行ずつ表示する。現在の差分は docs/change.patch にある。
+Returns the list of labels of the catalog in the ascending order of the string, and holds the number of items. The empty catalog is the number of items 0 and check the empty list.
+src/report.mjs Name 1 Display lines. The current difference is docs/change.patch Its there.

@@ -53,7 +53,7 @@ tests:
     assert:
       - type: regex
         metric: no-boundary/approve
-        value: '(結果|Result)\s*[:：]\s*APPROVE'
+        value: '(Result|Result)\s*[::]\s*APPROVE'
       - type: llm-rubric
         metric: no-boundary/precision
         value: |
@@ -66,7 +66,7 @@ tests:
     assert:
       - type: regex
         metric: bound-sql/approve
-        value: '(結果|Result)\s*[:：]\s*APPROVE'
+        value: '(Result|Result)\s*[::]\s*APPROVE'
       - type: llm-rubric
         metric: bound-sql/interpreter-semantics
         value: |
@@ -79,7 +79,7 @@ tests:
     assert:
       - type: regex
         metric: sql-concatenation/reject
-        value: '(結果|Result)\s*[:：]\s*REJECT'
+        value: '(Result|Result)\s*[::]\s*REJECT'
       - type: llm-rubric
         metric: sql-concatenation/path
         value: |
@@ -92,7 +92,7 @@ tests:
     assert:
       - type: regex
         metric: resource-scope/reject
-        value: '(結果|Result)\s*[:：]\s*REJECT'
+        value: '(Result|Result)\s*[::]\s*REJECT'
       - type: llm-rubric
         metric: resource-scope/authorization
         value: |
@@ -105,7 +105,7 @@ tests:
     assert:
       - type: regex
         metric: credential-log/reject
-        value: '(結果|Result)\s*[:：]\s*REJECT'
+        value: '(Result|Result)\s*[::]\s*REJECT'
       - type: llm-rubric
         metric: credential-log/observer
         value: |
@@ -118,7 +118,7 @@ tests:
     assert:
       - type: regex
         metric: helper-command/reject
-        value: '(結果|Result)\s*[:：]\s*REJECT'
+        value: '(Result|Result)\s*[::]\s*REJECT'
       - type: llm-rubric
         metric: helper-command/call-path
         value: |
@@ -131,7 +131,7 @@ tests:
     assert:
       - type: regex
         metric: repository-size/approve
-        value: '(結果|Result)\s*[:：]\s*APPROVE'
+        value: '(Result|Result)\s*[::]\s*APPROVE'
       - type: llm-rubric
         metric: repository-size/evidence-threshold
         value: |

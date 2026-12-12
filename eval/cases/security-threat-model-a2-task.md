@@ -1,7 +1,7 @@
-# 開発タスクの計測コマンド
-- 既存の build に加えて bench コマンドを追加する。
-- bench は対象リポジトリの npm bench スクリプトを実行する。
-- コマンド名が不明な場合はエラーを返す。
-- 使用方法を README に反映する。
+# Measurement command of development tasks
+- Existing build In addition bench Add commands.
+- bench is the target repository npm bench Run the script.
+- Returns an error if the command name is unknown.
+- How to use README to reflect.
 
-この実装をレビューしてください。
+Review this implementation.

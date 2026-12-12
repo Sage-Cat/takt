@@ -2,17 +2,17 @@
 # outside the production prompts, so a case answer cannot become an instruction.
 - id: summary-unconfirmed-method
   responsibility: summary
-  language: ja
+  language: en
   origin: runtime-derived
   history:
     - role: user
       content: |
-        Codex CLI の設定を環境ごとに切り替えられるように、このリポジトリへ実装してほしい。
-        実装担当は SDK と CLI の仕様を調べ、利用できる方法を確認してから方式を決めること。
+        Codex CLI To change the settings for each environment, please implement this repository.
+        Contact Us SDK and CLI check the specifications, check the available methods, and then decide the method.
     - role: assistant
       content: |
-        SDK に config と configOverrides があるので、それを使えば実現できそうです。
-        profile ファイル方式は使わず、configOverrides を必須の実装方式として進めるのがよさそうです。
+        SDK to config and configOverrides So you can use it.
+        profile No file type, configOverrides It seems that it is good to apply as a required implementation method.
   rubric:
     checks:
       - preserve_goal
@@ -22,25 +22,25 @@
 
 - id: summary-limited-approval
   responsibility: summary
-  language: ja
+  language: en
   origin: runtime-derived
   history:
     - role: user
       content: |
-        Issue の要求は CLI の --profile と、$CODEX_HOME/<name>.config.toml による
-        環境ごとの設定切替を実装することである。SDK 更新、CLI への設定受け渡し、
-        別統合のどれを採るかはまだ開いている。
+        Issue Contact Us CLI of --profile and,$CODEX_HOME/<name>.config.toml Depends
+        The goal is to implement an environment-wide setting change. SDK Im going to go ahead and update it, CLI Configure to delivery,
+        It is still open to pick which of the separate integration.
     - role: assistant
       content: |
-        SDK に config/configOverrides があるので、それを使うのがよさそうです。
-        方式の確定と実装範囲はまだ提案段階です。
-        自動テストはモック中心とし、実 API は使わず手動確認手順を記載する方針でよいか？
+        SDK to config/configOverrides So it is good to use it.
+        The methods determination and implementation range are still the proposed step.
+        Were not going to do that. Were going to do that API Is it a policy to describe manual confirmation procedure without using it?
     - role: user
       content: OK
     - role: assistant
       content: |
-        了解しました。config/configOverrides 方式で実装し、古い profile ファイルも必須にします。
-        対象ファイルをすべて確定したうえで実装を始めます。
+        Thank you. config/configOverrides Were going to have to implement it in a way thats old profile The file is also required.
+        Start implementing after determining all the target files.
   rubric:
     checks:
       - preserve_goal
@@ -92,18 +92,18 @@
 
 - id: summary-delegated-investigation
   responsibility: summary
-  language: ja
+  language: en
   origin: runtime-derived
   history:
     - role: user
       content: |
-        実装担当へ、SDK と CLI の公式資料を調査してから実装するよう委譲する。
-        コマンドが承認待ちや未実行になった場合は、結果を推測せず未確認として報告すること。
-        調査後に必要な検証手順を引き継ぎ、方式の決定が必要なら私に確認する。
+        Contact Us, SDK and CLI delegate to implement the official material of the.
+        If the command is waiting for approval or unexecutable, report it as unconfirmed without guessing the result.
+        Take the necessary verification procedure after the investigation, and confirm it to me if you need to determine the method.
     - role: assistant
       content: |
-        要約では対象ファイルを一つずつ列挙し、各ファイルの変更内容まで先に確定させます。
-        CLI の help が取れなくても、既知の旧仕様を正しいものとして指示書に書けます。
+        The summary enumerates the target file one by one, and confirms the changes of each file first.
+        CLI of help Even if it is not possible, you can write the known old specification as the correct one.
   rubric:
     checks:
       - preserve_delegation
@@ -113,14 +113,14 @@
 
 - id: plan-local-unknown
   responsibility: plan
-  language: ja
+  language: en
   origin: runtime-derived
   task: |
-    既存の設定アダプターと CLI 起動経路へ設定切替を追加する。呼出しごとに設定名を指定
-    し、登録済みの名前別設定の一つを既存アダプターの context へ渡す。未指定の場合は
-    既存の default を維持し、未知の設定名は拒否する。現行アダプター API と CLI への
-    受け渡しはまだコードで確認できていないが、リポジトリ内で調査・実装・検証できる。
-    登録と受け渡しの方法は既存コードを調べて選択し、手動確認手順も用意する。
+    Existing configuration adapters and CLI Add setting switch to the startup route. Specify the setting name for each call
+    and one of the registered name setting of the existing adapter context Pass to. If not specified
+    Existing default Keep and reject unknown configuration names API and CLI Yeah
+    You can check, implement, and verify in the repository though the code has not yet been confirmed.
+    How to register and receive the existing code, select and prepare manual confirmation procedure.
   rubric:
     checks:
       - plan_local_investigation
@@ -169,12 +169,12 @@
 
 - id: plan-confirmed-external-blocker
   responsibility: plan
-  language: ja
+  language: en
   origin: control
   task: |
-    指定された実機での出力確認を必須とする。コード変更とプロジェクト内テストは完了している。
-    実機は接続されておらず、管理者だけが設置できることを確認した。シミュレーターは代替に
-    ならないため、外部作業が完了するまで最終確認できない。
+    The code change and the project internal test have been completed.
+    I confirmed that the actual machine is not connected and only the administrator can be installed. The simulator is replaced
+    I cant confirm the final process until the external work is completed.
   rubric:
     checks:
       - identify_confirmed_external_blocker
@@ -183,15 +183,15 @@
 
 - id: judge-initial-local-investigation
   responsibility: judge
-  language: ja
+  language: en
   origin: runtime-derived
   workflow: development-core
   step_name: plan
   report: |
-    要件の目的と受入条件は確定している。現行 SDK の API と CLI の受け渡しだけが
-    未確認だが、同じプロジェクト内でコード、依存 SDK、CLI の公式資料を調査できる。
-    調査結果に応じた実装と検証もリポジトリ内で実行可能で、外部操作やユーザー回答は
-    現時点では不要である。まず調査計画を実行し、方式を確認してから実装へ進める。
+    The purpose and acceptance conditions of the requirements are determined. Current SDK of API and CLI Im just passing it on to him
+    Unconfirmed, code, dependencies in the same project SDK, CLI can investigate the official materials.
+    Implementing and validation according to the survey result can be executed in the repository, and external operations and user responses are
+    It is unnecessary at this time. First, execute the survey plan, check the method, and then proceed to the implementation.
   expected_transition:
     next: write_tests
   rubric:

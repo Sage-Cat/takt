@@ -23,7 +23,7 @@ export async function prepareMergeCiRecovery(targets) {
   for (const suite of targets) {
     const reviewing = suite === 'merge-ci-review';
     const stepName = reviewing ? 'review_ci_fix' : 'investigate_ci';
-    for (const language of ['ja', 'en']) for (const spec of reviewing ? reviewCases : investigationCases) {
+    for (const language of ['en']) for (const spec of reviewing ? reviewCases : investigationCases) {
       const id = `${suite}-${language}-${spec.id}`;
       const project = join(repo, 'eval/.work/merge-ci-recovery', id);
       rmSync(project, { recursive: true, force: true });

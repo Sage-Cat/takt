@@ -56,11 +56,11 @@ const { buildDynamicParallelSelectionIdentity } = await import('../../dist/core/
     '',
   ].join('\n'));
   mkdirSync(join(project, '.takt'), { recursive: true });
-  writeFileSync(join(project, '.takt/config.yaml'), 'language: ja\n');
+  writeFileSync(join(project, '.takt/config.yaml'), 'language: en\n');
   mkdirSync(prompts, { recursive: true });
 
   const currentWorkflow = (name) => {
-    const path = join(repo, 'builtins/ja/workflows', `${name}.yaml`);
+    const path = join(repo, 'builtins/en/workflows', `${name}.yaml`);
     const workflow = loadWorkflowByIdentifier(path, project);
     if (!workflow) throw new Error(`Current workflow ${name} missing`);
     return workflow;
@@ -215,7 +215,7 @@ const { buildDynamicParallelSelectionIdentity } = await import('../../dist/core/
         userInputs: [],
         reportDir: targetReportDir,
         reportsRootDir: reportDir,
-        language: 'ja',
+        language: 'en',
         workflowName: workflow.name,
         workflowSteps: workflow.steps,
         currentStepIndex: workflow.steps.findIndex((entry) => entry.name === step.name),
@@ -231,8 +231,8 @@ const { buildDynamicParallelSelectionIdentity } = await import('../../dist/core/
     const baselinePrompt = build(baselineTarget, baseline, undefined).prompt;
     const currentBuilt = build(currentTarget, current, declaredReportInputs);
     const currentPrompt = currentBuilt.prompt;
-    if (baselinePrompt.includes('## 宣言された成果物入力')
-      || currentPrompt.includes('## 宣言された成果物入力') !== spec.expectTail) {
+    if (baselinePrompt.includes('## Declared report inputs')
+      || currentPrompt.includes('## Declared report inputs') !== spec.expectTail) {
       throw new Error(`${id}: prompt handoff boundary mismatch`);
     }
     if (baselinePrompt.includes(spec.expected) || !currentPrompt.includes(spec.expected)) {

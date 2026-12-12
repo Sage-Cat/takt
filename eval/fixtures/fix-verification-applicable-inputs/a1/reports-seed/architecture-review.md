@@ -1,5 +1,5 @@
 # architecture-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-外部コマンドの検索と起動はエンコーダーのモジュールにまとまっている。指摘なし。
+The search and launch of external commands is based on the encoder module.
