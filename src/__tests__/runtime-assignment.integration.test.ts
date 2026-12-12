@@ -128,7 +128,7 @@ describe('runtime assignment invocation', () => {
       assignments: { cost: { defaults: { profile: 'default' } } },
     } });
     Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
-    doubles.selectOption.mockResolvedValueOnce('en').mockResolvedValueOnce('codex').mockResolvedValueOnce('gpt-5');
+    doubles.selectOption.mockResolvedValueOnce('codex').mockResolvedValueOnce('gpt-5');
     const actual = await vi.importActual<typeof import('../infra/config/global/initialization.js')>(
       '../infra/config/global/initialization.js',
     );
@@ -195,7 +195,7 @@ describe('runtime assignment invocation', () => {
     expect(action).toHaveBeenCalledOnce();
     expect(existsSync(join(globalDir, 'config.yaml'))).toBe(true);
     expect(existsSync(join(globalDir, 'runtime.yaml'))).toBe(true);
-    expect(doubles.selectOption).toHaveBeenCalledTimes(3);
+    expect(doubles.selectOption).toHaveBeenCalledTimes(2);
     const { resolveSelectorProviderForProject } = await import('../infra/config/selectorProviderResolution.js');
     const { resolveAssistantProviderModel } = await import('../features/interactive/assistantConfig.js');
     const { resolveNonWorkflowProviderModel } = await import('../infra/config/nonWorkflowProvider.js');
@@ -242,7 +242,7 @@ describe('runtime assignment invocation', () => {
     expect(existsSync(join(globalDir, 'config.yaml'))).toBe(false);
     expect(existsSync(join(globalDir, 'runtime.yaml'))).toBe(false);
 
-    doubles.selectOption.mockResolvedValueOnce('en').mockResolvedValueOnce('codex').mockResolvedValueOnce('gpt-5');
+    doubles.selectOption.mockResolvedValueOnce('codex').mockResolvedValueOnce('gpt-5');
     await initialize();
     expect(await workflowEnvironment()).toMatchObject({ provider: 'mock', model: 'base-model' });
   });

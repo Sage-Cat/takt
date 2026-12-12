@@ -825,16 +825,16 @@ steps:
 
 describe('machine check override and fragment resolution', () => {
   it.each([
-    { language: 'en', docName: 'configuration.md', lineEnding: '\n', insertComment: false },
-    { language: 'ja', docName: 'configuration.ja.md', lineEnding: '\r\n', insertComment: false },
-    { language: 'ja', docName: 'configuration.ja.md', lineEnding: '\r\n', insertComment: true },
+    { lineEnding: '\n', insertComment: false },
+    { lineEnding: '\r\n', insertComment: false },
+    { lineEnding: '\r\n', insertComment: true },
   ].flatMap((example) => (['advisory', 'required'] as const).map((enforcement) => ({ ...example, enforcement }))))(
-    'loads the $language configuration example with the standard implementation workflows (comments=$insertComment, default=$enforcement)',
-    ({ language, docName, lineEnding, insertComment, enforcement }) => {
+    'loads the English configuration example with standard implementation workflows (line ending=$lineEnding, comments=$insertComment, default=$enforcement)',
+    ({ lineEnding, insertComment, enforcement }) => {
       const root = createProject();
       writeDefinition(root, 'project/lint', enforcement === 'advisory' ? 'advisory' : { maxAttempts: 7, onExhausted: 'continue' });
       writeDefinition(root, 'project/existing-script');
-      const markdown = readFileSync(new URL(`../../docs/${docName}`, import.meta.url), 'utf8');
+      const markdown = readFileSync(new URL('../../docs/configuration.md', import.meta.url), 'utf8');
       const doc = (insertComment
         ? markdown.replace(/^workflow_overrides:[ \t]*$/gm, '$&\n  # Shared and step-specific checks')
         : markdown).replace(/\r?\n/g, lineEnding);
@@ -843,11 +843,11 @@ describe('machine check override and fragment resolution', () => {
         const parsed = parseDocument(block);
         return parsed.errors.length === 0 && parsed.hasIn(['workflow_overrides', 'machine_checks']);
       });
-      if (example === undefined) throw new Error(`Machine check configuration example missing from ${docName}`);
+      if (example === undefined) throw new Error('Machine check configuration example missing from configuration.md');
       writeFileSync(join(root, '.takt', 'config.yaml'), `workflow_machine_checks: {custom_scripts: true}\n${example}`);
 
       for (const name of ['development-implement', 'development-implement-dynamic', 'development-implement-team']) {
-        const path = fileURLToPath(new URL(`../../builtins/${language}/workflows/${name}.yaml`, import.meta.url));
+        const path = fileURLToPath(new URL(`../../builtins/en/workflows/${name}.yaml`, import.meta.url));
         const workflow = loadWorkflowFromFile(path, root);
         const checks = workflow.steps.find((step) => step.name === 'implement')?.machineChecks;
         expect(checks, name).toContainEqual(expect.objectContaining({

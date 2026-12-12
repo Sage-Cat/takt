@@ -61,7 +61,7 @@ afterEach(() => {
 
 const capacity = 256 * 1024;
 const yaml = 'language: ja\nmanager:\n  auto_run: false\n  patrol_interval: 37\n';
-const configuration = { language: 'ja', manager: { auto_run: false, patrol_interval: 37 } };
+const configuration = { language: 'en', manager: { auto_run: false, patrol_interval: 37 } };
 
 it('reads edited manager GitHub assignments again from the daemon configuration directory', async () => {
   const directory = getGlobalConfigDir();
@@ -110,7 +110,7 @@ it.each([
 function yamlWithBytes(size: number): string {
   const prefix = `${yaml}#`;
   const padding = size - Buffer.byteLength(prefix);
-  return `${prefix}${'Oh'.repeat(Math.floor(padding / 3))}${'x'.repeat(padding % 3)}`;
+  return `${prefix}${'\u20AC'.repeat(Math.floor(padding / 3))}${'x'.repeat(padding % 3)}`;
 }
 
 describe.each(['global', 'project'] as const)('%s daemon configuration', (scope) => {
