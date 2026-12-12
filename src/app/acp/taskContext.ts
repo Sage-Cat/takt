@@ -11,14 +11,14 @@ type PresentAcpTaskContext = AcpTaskContext & (
   | { prNumber: number }
 );
 
-const CONTEXT_VALUE_PATTERN = String.raw`([^\s,;!?。、]+)`;
-const BRANCH_PATTERN = new RegExp(String.raw`(?:^|[\s,.;!?。、])branch\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`, 'iu');
+const CONTEXT_VALUE_PATTERN = String.raw`([^\s,;!?\u3002\u3001]+)`;
+const BRANCH_PATTERN = new RegExp(String.raw`(?:^|[\s,.;!?\u3002\u3001])branch\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`, 'iu');
 const BASE_BRANCH_PATTERN = new RegExp(
-  String.raw`(?:^|[\s,.;!?。、])(?:baseBranch|base_branch)\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`,
+  String.raw`(?:^|[\s,.;!?\u3002\u3001])(?:baseBranch|base_branch)\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`,
   'iu',
 );
 const PR_NUMBER_KEY_PATTERN = new RegExp(
-  String.raw`(?:^|[\s,.;!?。、])(?:prNumber|pr_number)\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`,
+  String.raw`(?:^|[\s,.;!?\u3002\u3001])(?:prNumber|pr_number)\s*[:=]\s*${CONTEXT_VALUE_PATTERN}`,
   'iu',
 );
 const PR_NUMBER_LABEL_PATTERN = new RegExp(String.raw`\bPR\s*#\s*${CONTEXT_VALUE_PATTERN}`, 'iu');
@@ -52,7 +52,7 @@ export function assertValidAcpTaskContext(context: AcpTaskContext): void {
 }
 
 function extractContextValue(text: string, pattern: RegExp): string | undefined {
-  const value = pattern.exec(text)?.[1]?.replace(/[.。]+$/u, '').trim();
+  const value = pattern.exec(text)?.[1]?.replace(/[.\u3002]+$/u, '').trim();
   return value ? value : undefined;
 }
 

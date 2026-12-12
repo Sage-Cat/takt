@@ -220,8 +220,8 @@ function prependHandoffHistory(
 }
 
 const WORKFLOW_IDENTIFIER_PATTERNS = [
-  /(?:^|[\s,.;!?。、])--workflow(?:=|\s+)([^\s,.;!?。、]+)/iu,
-  /(?:^|[\s,.;!?。、])workflow\s*[:=]\s*([^\s,.;!?。、]+)/iu,
+  /(?:^|[\s,.;!?\u3002\u3001])--workflow(?:=|\s+)([^\s,.;!?\u3002\u3001]+)/iu,
+  /(?:^|[\s,.;!?\u3002\u3001])workflow\s*[:=]\s*([^\s,.;!?\u3002\u3001]+)/iu,
 ];
 
 function extractWorkflowIdentifier(text: string): string | undefined {

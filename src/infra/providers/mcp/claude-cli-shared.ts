@@ -4,7 +4,7 @@
  * `claude-headless` and `claude-terminal` use the same temp-file-based MCP
  * config generation; only the provider name passed to `validateTransports`
  * differs. This factory keeps that single body in one place so the two
- * adapters are thin wrappers (Policy「DRY」).
+ * adapters are thin wrappers (shared adapter logic).
  */
 
 import { filterMcpHeaderEnvServers } from './header-env.js';
