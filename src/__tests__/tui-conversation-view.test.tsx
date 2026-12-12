@@ -1187,8 +1187,8 @@ describe('TranscriptEntryView', () => {
   it.each([
     { role: 'user', content: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu' },
     { role: 'assistant', content: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu' },
-    { role: 'user', content: 'The Japanese history is also returned to a single line on a wide device, and only the express line breaks are maintained.' },
-    { role: 'assistant', content: 'The Japanese history is also returned to a single line on a wide device, and only the express line breaks are maintained.' },
+    { role: 'user', content: 'Wide terminals keep each transcript entry on one line until an explicit line break.' },
+    { role: 'assistant', content: 'Wide terminals keep each transcript entry on one line until an explicit line break.' },
   ] as const)('should reflow a committed $role paragraph when widening without replaying history: $content', async ({ role, content }) => {
     const narrowColumns = 24;
     const wideColumns = 100;
@@ -1603,7 +1603,7 @@ describe('TranscriptEntryView', () => {
     }
   });
 
-  it('should place the terminal cursor at the Japanese prompt insertion point in an anchored live frame', async () => {
+  it('should place the terminal cursor at the prompt insertion point in an anchored live frame', async () => {
     const stdout = new ResizableOutput(40, 12);
     const terminal = new Terminal({ allowProposedApi: true, cols: 40, rows: 12, convertEol: true });
     let app: ReturnType<typeof renderInk> | undefined;
@@ -1611,7 +1611,7 @@ describe('TranscriptEntryView', () => {
     try {
       app = renderInk(
         <PromptInput
-          text="I’ll tell you what"
+          text={'\u3084\u3042\u3066\u3059\u3068'}
           cursor={2}
           contentWidth={34}
           cursorRowOffset={0}
@@ -1631,7 +1631,7 @@ describe('TranscriptEntryView', () => {
           patchConsole: false,
         },
       );
-      await waitForOutput(stdout, (captured) => captured.includes('I’ll tell you what'), 'Japanese prompt');
+      await waitForOutput(stdout, (captured) => captured.includes('\u3084\u3042\u3066\u3059\u3068'), 'prompt');
       await writeTerminalFrames(terminal, stdout.frames);
 
       expect(terminal.buffer.active.cursorX).toBe(8);
@@ -1807,11 +1807,11 @@ describe('TranscriptEntryView', () => {
     }
   });
 
-  it('should not duplicate a Japanese draft when an xterm.js terminal resizes', async () => {
+  it('should not duplicate a draft when an xterm.js terminal resizes', async () => {
     const stdout = new ResizableOutput(120, 30);
     const terminal = new Terminal({ allowProposedApi: true, cols: 120, rows: 30, convertEol: true, scrollback: 10000 });
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
-    const history = 'Long introduction sentences in Japanese'.repeat(75);
+    const history = '\u65e5\u672c\u8a9e\u306e\u9577\u3044\u7d39\u4ecb\u6587'.repeat(75);
     let app: ReturnType<typeof renderInk> | undefined;
     let processedFrames = 0;
     const updateTerminal = async (): Promise<void> => {
@@ -1823,7 +1823,7 @@ describe('TranscriptEntryView', () => {
       app = renderInk(<ConversationView
         ui={UI} lang="ja" conversation={conversation} userMessageColors={FALLBACK_USER_MESSAGE_COLORS}
         initialEntries={[{ role: 'assistant', content: history }]}
-        submitMode="chat" autoSubmit={false} initialHistory={[]} initialDraft={{ text: 'Hey', cursor: 2 }}
+        submitMode="chat" autoSubmit={false} initialHistory={[]} initialDraft={{ text: '\u3084\u3042', cursor: 2 }}
         initialQueue={[]} residentSession={false} modelLabel={() => MODEL_LABEL} onExit={() => undefined}
       />, {
         stdout: stdout as unknown as NodeJS.WriteStream, stderr: new PassThrough() as unknown as NodeJS.WriteStream,
@@ -1835,24 +1835,24 @@ describe('TranscriptEntryView', () => {
         terminal.resize(columns, rows);
         const offset = stdout.frames.length;
         stdout.resize(columns, rows);
-        await waitForOutput(stdout, () => stdout.frames.slice(offset).join('').includes('Hey'), 'the resized Japanese draft');
+        await waitForOutput(stdout, () => stdout.frames.slice(offset).join('').includes('\u3084\u3042'), 'the resized draft');
         await app.waitUntilRenderFlush();
         await updateTerminal();
         const buffer = getTerminalText(terminal);
-        expect(countOccurrences(buffer, 'Hey'), buffer).toBe(1);
+        expect(countOccurrences(buffer, '\u3084\u3042'), buffer).toBe(1);
         expect(countOccurrences(buffer, '╰'), buffer).toBe(rows > 2 ? 1 : 0);
         expect(countOccurrences(buffer.replace(/\s/g, ''), history), buffer).toBe(1);
         expect(buffer).toContain('SHELL_MARKER');
         const active = terminal.buffer.active;
         const caretLine = active.getLine(active.baseY + active.cursorY)?.translateToString(true) ?? '';
-        expect(caretLine).toContain('❯ Hey');
+        expect(caretLine).toContain('❯ \u3084\u3042');
         expect(active.cursorX).toBe(rows > 2 ? 8 : 7);
       }
       expect(stdout.frames.join('')).not.toMatch(/\x1b\[(?:2|3)J/);
       app.unmount();
       await app.waitUntilExit();
       await updateTerminal();
-      expect(getTerminalText(terminal)).not.toMatch(/Hey|╰|│ ❯/);
+      expect(getTerminalText(terminal)).not.toMatch(/\u3084\u3042|╰|│ ❯/);
       expect(getTerminalText(terminal)).toContain('SHELL_MARKER');
     } finally {
       app?.unmount();
@@ -1904,7 +1904,7 @@ describe('TranscriptEntryView', () => {
     const stdout = new ResizableOutput(80, 20);
     const input = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 80, rows: 20, convertEol: true });
-    const draft = 'earlier input row\n I’ll tell you what';
+    const draft = 'earlier input row\n\u3084\u3042\u3066\u3059\u3068';
     let app: ReturnType<typeof renderInk> | undefined;
     let processedFrames = 0;
     const updateTerminal = async (): Promise<void> => {
@@ -1951,7 +1951,7 @@ describe('TranscriptEntryView', () => {
         await flushFrames();
       }
       input.write(`\x1b[200~${draft}\x1b[201~`);
-      await waitForOutput(stdout, (value) => stripAnsi(value).includes(visiblePromptLine(draft, draft.length, 80)), 'Japanese draft');
+      await waitForOutput(stdout, (value) => stripAnsi(value).includes(visiblePromptLine(draft, draft.length, 80)), 'draft');
       await app.waitUntilRenderFlush();
       await updateTerminal();
       assertCursor();
@@ -1960,7 +1960,7 @@ describe('TranscriptEntryView', () => {
         const start = stdout.frames.length;
         stdout.resize(columns, rows);
         const layout = layoutPromptRows(draft, draft.length, resolvePromptContentWidth(columns, 1));
-        await waitForOutput(stdout, () => stripAnsi(stdout.frames.slice(start).join('')).includes(`❯ ${layout.rows[layout.cursorRow] ?? ''}`), 'resized Japanese caret row');
+        await waitForOutput(stdout, () => stripAnsi(stdout.frames.slice(start).join('')).includes(`❯ ${layout.rows[layout.cursorRow] ?? ''}`), 'resized caret row');
         await app.waitUntilRenderFlush();
         await updateTerminal();
         assertCursor();
@@ -2130,8 +2130,8 @@ describe('TranscriptView', () => {
     },
     {
       columns: 14,
-      content: 'Japanese language\n Next Line',
-      expectedLines: ['Japanese language', 'That’s it', 'Next Line'],
+      content: '\uFF41\uFF42\uFF43\uFF44\uFF45\uFF46\uFF47\uFF48\nNext line',
+      expectedLines: ['\uFF41\uFF42\uFF43\uFF44\uFF45\uFF46', '\uFF47\uFF48', 'Next line'],
     },
   ])('should fill $columns terminal columns with the submitted user band for "$content"', ({ columns, content, expectedLines }) => {
     const background = '\x1b[48;2;215;215;215m';
@@ -3226,12 +3226,12 @@ describe('ConversationView tool history', () => {
     }
   });
 
-  it('should reflow live compact output at 64, 32 and 64 columns while retaining the Japanese draft cursor', async () => {
+  it('should reflow live compact output at 64, 32 and 64 columns while retaining the draft cursor', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const stdout = new ResizableOutput(64, 36);
     const stdin = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 64, rows: 36, convertEol: true });
-    const draft = 'English';
+    const draft = '\u65e5\u672c\u8a9e\u4e0b\u66f8\u304d';
     let app: ReturnType<typeof renderInk> | undefined;
     let processed = 0;
     try {
@@ -3436,7 +3436,7 @@ describe('ConversationView tool history', () => {
     }
   });
 
-  it('should preserve a Japanese draft insertion point and interrupt a running tool after browsing history', async () => {
+  it('should preserve a draft insertion point and interrupt a running tool after browsing history', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const app = renderConversation(conversation, 'chat', vi.fn(), { initialHistory: ['previous question'] });
     try {
@@ -3444,20 +3444,20 @@ describe('ConversationView tool history', () => {
       emit(input, { type: 'tool_use', data: { id: 'done', tool: 'Bash', input: { command: 'read log' } } });
       emit(input, { type: 'tool_result', data: { id: 'done', content: Array<string>(45).fill('log result').join('\n'), isError: false } });
       emit(input, { type: 'tool_use', data: { id: 'running', tool: 'Grep', input: { pattern: 'still-running' } } });
-      await press(app, '\x1b[200~English\x1b[201~');
+      await press(app, '\x1b[200~\u65e5\u672c\u8a9e\u4e0b\u66f8\u304d\x1b[201~');
       await press(app, ARROW_LEFT);
       await press(app, ARROW_LEFT);
       for (const key of [CTRL_O, PAGE_DOWN, PAGE_UP, CTRL_O]) {
         const frame = await press(app, key);
-        expect(frame).toContain('English');
+        expect(frame).toContain('\u65e5\u672c\u8a9e\u4e0b\u66f8\u304d');
         expect(statusRows(frame).join('\n')).toContain('still-running');
         expect(input.abortSignal?.aborted).toBe(false);
       }
-      expect(await press(app, 'Confirmed')).toContain('English Submit');
+      expect(await press(app, '\u78ba\u5b9a')).toContain('\u65e5\u672c\u8a9e\u4e0b\u78ba\u5b9a\u66f8\u304d');
       await press(app, ESC);
       expect(input.abortSignal?.aborted).toBe(true);
       await press(app, ENTER);
-      expect(conversation.submitCalls[1]?.text).toBe('English Submit');
+      expect(conversation.submitCalls[1]?.text).toBe('\u65e5\u672c\u8a9e\u4e0b\u78ba\u5b9a\u66f8\u304d');
     } finally {
       app.unmount();
     }
@@ -3699,13 +3699,13 @@ describe('ConversationView tool history', () => {
     }
   });
 
-  it('should reflow existing history and preserve the Japanese hardware cursor on the same terminal across resizes', async () => {
+  it('should reflow existing history and preserve the input cursor on the same terminal across resizes', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const stdout = new ResizableOutput(80, 36);
     const stdin = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 80, rows: 36, convertEol: true });
-    const draft = 'English';
-    const result = `HISTORY_BEFORE_RESIZE\n${'Long Results in Japanese '.repeat(100)}WRAPPED_RESULT_END`;
+    const draft = '\u65e5\u672c\u8a9e\u4e0b\u66f8\u304d';
+    const result = `HISTORY_BEFORE_RESIZE\n${'\u65e5\u672c\u8a9e\u306e\u9577\u3044\u7d50\u679c '.repeat(100)}WRAPPED_RESULT_END`;
     let app: ReturnType<typeof renderInk> | undefined;
     let processed = 0;
     const refresh = async (): Promise<string> => {
@@ -3739,7 +3739,7 @@ describe('ConversationView tool history', () => {
       stdin.write(ENTER);
       await vi.waitFor(() => expect(conversation.submitCalls).toHaveLength(1));
       const input = conversation.submitCalls[0]!;
-      emit(input, { type: 'tool_use', data: { id: 'long', tool: 'Bash', input: { command: `printf ${'Long Commands'.repeat(100)}` } } });
+      emit(input, { type: 'tool_use', data: { id: 'long', tool: 'Bash', input: { command: `printf ${'\u9577\u3044\u30b3\u30de\u30f3\u30c9'.repeat(100)}` } } });
       emit(input, { type: 'tool_result', data: { id: 'long', content: result, isError: false } });
       emit(input, { type: 'tool_use', data: { id: 'running', tool: 'Read', input: { file_path: 'running.ts' } } });
       stdin.write(`\x1b[200~${draft}\x1b[201~`);
@@ -3807,28 +3807,28 @@ describe('ConversationView', () => {
   });
 
   it.each([
-    { submitMode: 'chat', committed: 'I’m sorry' },
-    { submitMode: 'chat', committed: 'I’m sorry\r' },
-    { submitMode: 'summarize', committed: 'I’m sorry' },
-    { submitMode: 'summarize', committed: 'I’m sorry\r' },
-  ] as const)('should insert committed Japanese text without sending until a separate Enter ($submitMode, $committed)', async ({ submitMode, committed }) => {
+    { submitMode: 'chat', committed: '\u3066\u3059\u3068' },
+    { submitMode: 'chat', committed: '\u3066\u3059\u3068\r' },
+    { submitMode: 'summarize', committed: '\u3066\u3059\u3068' },
+    { submitMode: 'summarize', committed: '\u3066\u3059\u3068\r' },
+  ] as const)('should insert committed text without sending until a separate Enter ($submitMode, $committed)', async ({ submitMode, committed }) => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const view = renderConversation(conversation, submitMode, vi.fn());
     try {
       await flushFrames();
       // Exercise terminals reporting committed text, with or without a CR in
       // that same text event. A separate bare CR has no composition metadata.
-      view.stdin.write('Hey');
+      view.stdin.write('\u3084\u3042\u3001');
       view.stdin.write(committed);
       await flushFrames();
-      expect(view.lastFrame()).toContain('❯ Hi, there');
+      expect(view.lastFrame()).toContain('❯ \u3084\u3042\u3001\u3066\u3059\u3068');
       expect(conversation.submitCalls).toHaveLength(0);
       expect(conversation.instructionCalls).toHaveLength(0);
       view.stdin.write(ENTER);
       await flushFrames();
       const calls = submitMode === 'chat' ? conversation.submitCalls : conversation.instructionCalls;
       expect(calls).toHaveLength(1);
-      expect(calls[0]?.text).toBe('Hi, there');
+      expect(calls[0]?.text).toBe('\u3084\u3042\u3001\u3066\u3059\u3068');
     } finally {
       view.unmount();
     }
@@ -6642,7 +6642,7 @@ describe('ConversationView', () => {
 });
 
 describe('TUI scrollback output', () => {
-  it('should keep the terminal input cursor at the insertion point inside a Japanese draft', async () => {
+  it('should keep the terminal input cursor at the insertion point inside a draft', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const stdout = new ResizableOutput(80, 20);
     const stderr = new PassThrough();
@@ -6665,7 +6665,7 @@ describe('TUI scrollback output', () => {
           submitMode="chat"
           autoSubmit={false}
           initialHistory={[]}
-          initialDraft={{ text: 'I’ll tell you what', cursor: 2 }}
+          initialDraft={{ text: '\u3084\u3042\u3066\u3059\u3068', cursor: 2 }}
           initialQueue={[]}
           residentSession={false}
           modelLabel={() => MODEL_LABEL}
@@ -6681,20 +6681,20 @@ describe('TUI scrollback output', () => {
         },
       );
 
-      await waitForOutput(stdout, (value) => value.includes('I’ll tell you what'), 'Japanese draft');
+      await waitForOutput(stdout, (value) => value.includes('\u3084\u3042\u3066\u3059\u3068'), 'draft');
       await flushFrames();
       await writeTerminalFrames(terminal, stdout.frames);
 
       const screenRows = Array.from({ length: stdout.rows }, (_, index) => (
         terminal.buffer.active.getLine(terminal.buffer.active.baseY + index)?.translateToString(true) ?? ''
       ));
-      const promptRow = screenRows.find((row) => row.includes('I’ll tell you what'));
+      const promptRow = screenRows.find((row) => row.includes('\u3084\u3042\u3066\u3059\u3068'));
       if (promptRow === undefined) {
-        throw new Error('The Japanese draft was not present in the terminal screen.');
+        throw new Error('The draft was not present in the terminal screen.');
       }
-      const draftStart = promptRow.indexOf('I’ll tell you what');
+      const draftStart = promptRow.indexOf('\u3084\u3042\u3066\u3059\u3068');
 
-      expect(terminal.buffer.active.cursorX).toBe(draftStart + stringWidth('Hey'));
+      expect(terminal.buffer.active.cursorX).toBe(draftStart + stringWidth('\u3084\u3042'));
       expect(terminal.buffer.active.cursorY + terminal.buffer.active.baseY)
         .toBe(screenRows.indexOf(promptRow));
     } finally {
@@ -6703,7 +6703,7 @@ describe('TUI scrollback output', () => {
     }
   });
 
-  it('should keep the terminal input cursor at the Japanese draft insertion point with queued lines visible', async () => {
+  it('should keep the terminal input cursor at the draft insertion point with queued lines visible', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const stdout = new ResizableOutput(80, 20);
     const stderr = new PassThrough();
@@ -6756,10 +6756,10 @@ describe('TUI scrollback output', () => {
       await waitForOutput(stdout, (value) => stripAnsi(value).includes(visiblePromptLine('queued two', 10, 80)), 'second queued draft');
       input.write(ENTER);
       await flushFrames();
-      input.write('Hey');
-      await waitForOutput(stdout, (value) => value.includes('Hey'), 'initial Japanese draft');
-      input.write('I’m sorry');
-      await waitForOutput(stdout, (value) => value.includes('I’ll tell you what'), 'continued Japanese draft');
+      input.write('\u3084\u3042');
+      await waitForOutput(stdout, (value) => value.includes('\u3084\u3042'), 'initial draft');
+      input.write('\u3066\u3059\u3068');
+      await waitForOutput(stdout, (value) => value.includes('\u3084\u3042\u3066\u3059\u3068'), 'continued draft');
       await writeTerminalFrames(terminal, stdout.frames);
 
       const screenRows = Array.from({ length: stdout.rows }, (_, index) => (
@@ -6767,12 +6767,12 @@ describe('TUI scrollback output', () => {
       ));
       expect(screenRows.some((row) => row.includes('❯ queued one'))).toBe(true);
       expect(screenRows.some((row) => row.includes('❯ queued two'))).toBe(true);
-      const promptRow = screenRows.find((row) => row.includes('❯ I’ll tell you what'));
+      const promptRow = screenRows.find((row) => row.includes('❯ \u3084\u3042\u3066\u3059\u3068'));
       if (promptRow === undefined) {
-        throw new Error('The Japanese draft was not present in the terminal screen.');
+        throw new Error('The draft was not present in the terminal screen.');
       }
-      const draftStart = promptRow.indexOf('I’ll tell you what');
-      const expectedCursorX = draftStart + stringWidth('I’ll tell you what');
+      const draftStart = promptRow.indexOf('\u3084\u3042\u3066\u3059\u3068');
+      const expectedCursorX = draftStart + stringWidth('\u3084\u3042\u3066\u3059\u3068');
 
       expect(terminal.buffer.active.cursorX).toBe(expectedCursorX);
       expect(terminal.buffer.active.cursorY + terminal.buffer.active.baseY)
