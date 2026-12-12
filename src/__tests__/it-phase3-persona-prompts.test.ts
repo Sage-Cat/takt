@@ -44,7 +44,7 @@ describe('Phase 3 persona and judgment prompt regressions', () => {
     writeFileSync(join(globalDir, 'config.yaml'), `language: ${language}\n`);
     invalidateGlobalConfigCache();
     invalidateAllResolvedConfigCache();
-    expect(resolveConfigValue(projectDir, 'language')).toBe(language);
+    expect(resolveConfigValue(projectDir, 'language')).toBe('en');
   }
 
   function doneResponse(structuredOutput?: Record<string, unknown>): AgentResponse {
@@ -63,7 +63,7 @@ describe('Phase 3 persona and judgment prompt regressions', () => {
   ] as const)('configuration=$configLanguage, execution=$executionLanguage', ({ configLanguage, executionLanguage }) => {
     beforeEach(() => setConfigLanguage(configLanguage));
 
-    it('loads the execution-language conductor in both structured and tag judgment stages', async () => {
+    it('loads the English conductor in both structured and tag judgment stages', async () => {
       const call = vi.fn()
         .mockResolvedValueOnce(doneResponse({ step: 1, reason: 'approved' }))
         .mockResolvedValueOnce(doneResponse({ content: '[REVIEW:1]' }));
@@ -82,7 +82,7 @@ describe('Phase 3 persona and judgment prompt regressions', () => {
       await expect(runTagJudgeStage('tag instruction', candidates, options))
         .resolves.toEqual({ candidateIndex: 0, method: 'phase3_tag' });
 
-      const conductor = readFileSync(join(getBuiltinPersonasDir(executionLanguage), 'conductor.md'), 'utf-8');
+      const conductor = readFileSync(join(getBuiltinPersonasDir('en'), 'conductor.md'), 'utf-8');
       expect(setup).toHaveBeenCalledTimes(2);
       for (const [agentSetup] of setup.mock.calls) {
         expect(agentSetup.systemPrompt).toContain(conductor);
@@ -90,23 +90,24 @@ describe('Phase 3 persona and judgment prompt regressions', () => {
       expect(call).toHaveBeenCalledTimes(2);
     });
 
-    it.each([undefined, 'internal instructions'])('keeps both builtin persona languages allowed with internalSystemPrompt=%s', async (internalSystemPrompt) => {
+    it.each([undefined, 'internal instructions'])('loads the English builtin persona with internalSystemPrompt=%s', async (internalSystemPrompt) => {
       const setup = vi.spyOn(MockProvider.prototype, 'setup').mockReturnValue({
         call: vi.fn().mockResolvedValue(doneResponse()),
       });
 
-      for (const personaLanguage of [configLanguage, executionLanguage]) {
-        const personaPath = join(getBuiltinPersonasDir(personaLanguage), 'coder.md');
-        await runAgent('coder', 'implement', {
-          cwd: projectDir,
-          personaPath,
-          language: executionLanguage,
-          internalSystemPrompt,
-          resolvedExecution: { provider: 'mock', model: undefined, providerOptions: undefined, permissionMode: undefined },
-        });
-        expect(setup.mock.lastCall?.[0].systemPrompt).toContain(readFileSync(personaPath, 'utf-8'));
-      }
-      expect(setup).toHaveBeenCalledTimes(2);
+      const englishPersonas = getBuiltinPersonasDir('en');
+      expect(getBuiltinPersonasDir(configLanguage)).toBe(englishPersonas);
+      expect(getBuiltinPersonasDir(executionLanguage)).toBe(englishPersonas);
+      const personaPath = join(englishPersonas, 'coder.md');
+      await runAgent('coder', 'implement', {
+        cwd: projectDir,
+        personaPath,
+        language: executionLanguage,
+        internalSystemPrompt,
+        resolvedExecution: { provider: 'mock', model: undefined, providerOptions: undefined, permissionMode: undefined },
+      });
+      expect(setup).toHaveBeenCalledOnce();
+      expect(setup.mock.lastCall?.[0].systemPrompt).toContain(readFileSync(personaPath, 'utf-8'));
     });
 
     it('composes progress notes guidance into internal judge and contextless calls without promising a log location', async () => {
@@ -153,10 +154,8 @@ describe('Phase 3 persona and judgment prompt regressions', () => {
       const bundledPersona = join(resourceRoot, 'reviewer.md');
       writeFileSync(bundledPersona, 'bundled persona');
       expect(loadPersonaPromptFromPath(bundledPersona, projectDir, resourceRoot)).toBe('bundled persona');
-      for (const language of [configLanguage, executionLanguage]) {
-        const builtinPersona = join(getBuiltinPersonasDir(language), 'coder.md');
-        expect(() => loadPersonaPromptFromPath(builtinPersona, projectDir, resourceRoot)).toThrow(/not allowed/i);
-      }
+      const builtinPersona = join(getBuiltinPersonasDir('en'), 'coder.md');
+      expect(() => loadPersonaPromptFromPath(builtinPersona, projectDir, resourceRoot)).toThrow(/not allowed/i);
     });
   });
 

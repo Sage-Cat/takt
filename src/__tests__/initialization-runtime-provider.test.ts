@@ -89,9 +89,8 @@ describe('initGlobalDirs runtime.yaml generation', () => {
 
   it('fresh interactive setup writes an active runtime.yaml and no provider in config.yaml (F1)', async () => {
     Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
-    // Prompts: language, provider, model.
+    // Prompts: provider and model.
     mockSelectOption
-      .mockResolvedValueOnce('en')
       .mockResolvedValueOnce('codex')
       .mockResolvedValueOnce('gpt-5');
 
@@ -106,9 +105,11 @@ describe('initGlobalDirs runtime.yaml generation', () => {
 
     // F1: config.yaml must NOT carry the provider (no legacy signal source).
     const persistedConfig = parseYaml(readFileSync(getGlobalConfigPath(), 'utf-8')) as {
+      language?: unknown;
       provider?: unknown;
       model?: unknown;
     };
+    expect(persistedConfig.language).toBe('en');
     expect(persistedConfig.provider).toBeUndefined();
     expect(persistedConfig.model).toBeUndefined();
 
@@ -119,9 +120,8 @@ describe('initGlobalDirs runtime.yaml generation', () => {
 
   it('fresh interactive setup with a non-Claude provider generates a provider-consistent model (C)', async () => {
     Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
-    // Prompts: language, provider (opencode), model (opencode/model form).
+    // Prompts: provider (opencode) and model (provider/model format).
     mockSelectOption
-      .mockResolvedValueOnce('en')
       .mockResolvedValueOnce('opencode')
       .mockResolvedValueOnce('opencode/big-pickle');
 

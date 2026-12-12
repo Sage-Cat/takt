@@ -42,11 +42,11 @@ describe('facet include expansion', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it.each(['ja', 'en'] as const)('%s: grill-me expands interview partials while the assistant omits them', (lang) => {
+  it.each(['ja', 'en'] as const)('expands English interview partials only in grill-me with configuration %s', (lang) => {
     const grill = loadTemplate('score_interactive_system_prompt', lang, { grillMe: true });
     const assistant = loadTemplate('score_interactive_system_prompt', lang, { grillMe: false });
     for (const name of ['decision-question-priority', 'one-question-interview']) {
-      const partial = readFileSync(fileURLToPath(new URL(`../../builtins/${lang}/facets/partials/instructions/${name}.md`, import.meta.url)), 'utf8').trim();
+      const partial = readFileSync(fileURLToPath(new URL(`../../builtins/en/facets/partials/instructions/${name}.md`, import.meta.url)), 'utf8').trim();
       expect(grill).toContain(partial);
       expect(assistant).not.toContain(partial);
     }

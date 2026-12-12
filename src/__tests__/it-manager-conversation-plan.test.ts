@@ -184,12 +184,12 @@ describe('manager conversation configuration and provider boundary', () => {
     const projectReads = vi.spyOn(configTrace, 'loadProjectConfigTrace');
     const globalReads = vi.spyOn(configTrace, 'loadGlobalConfigTrace');
     const warning = vi.spyOn(ui, 'warn').mockImplementation(() => {});
-    const description = (language: string, name: string): string => parse(readFileSync(join(process.cwd(), 'builtins', language, 'workflows', `${name}.yaml`), 'utf8')).description;
+    const description = (name: string): string => parse(readFileSync(join(process.cwd(), 'builtins', 'en', 'workflows', `${name}.yaml`), 'utf8')).description;
 
     const first = createManagerConversationPlan(cwd, {});
 
     expect(first.ctx).toMatchObject({ lang: 'en', model: 'before' });
-    expect(candidates.mock.results.map(({ value }) => value?.description)).toEqual([description('en', 'research'), description('en', 'simple')]);
+    expect(candidates.mock.results.map(({ value }) => value?.description)).toEqual([description('research'), description('simple')]);
     for (const { value } of candidates.mock.results) {
       expect(new Set(value.steps[0].qualityGates.filter((gate: unknown) => typeof gate === 'string' && gate.startsWith('snapshot-'))))
         .toEqual(new Set(['snapshot-project-before', 'snapshot-global-before']));
@@ -200,8 +200,8 @@ describe('manager conversation configuration and provider boundary', () => {
 
     const next = createManagerConversationPlan(cwd, {});
 
-    expect(next.ctx).toMatchObject({ lang: 'ja', model: 'after' });
-    expect(candidates.mock.results.slice(2).map(({ value }) => value?.description)).toEqual([description('ja', 'research'), description('ja', 'simple')]);
+    expect(next.ctx).toMatchObject({ lang: 'en', model: 'after' });
+    expect(candidates.mock.results.slice(2).map(({ value }) => value?.description)).toEqual([description('research'), description('simple')]);
     for (const { value } of candidates.mock.results.slice(2)) {
       expect(new Set(value.steps[0].qualityGates.filter((gate: unknown) => typeof gate === 'string' && gate.startsWith('snapshot-'))))
         .toEqual(new Set(['snapshot-project-after', 'snapshot-global-after']));
@@ -301,9 +301,13 @@ describe('manager conversation configuration and provider boundary', () => {
       expect(first.language).toBe('en');
 
       writeFileSync(join(cwd, '.takt', 'config.yaml'), 'provider: mock\nmodel: legacy-manager\nlanguage: ja\n');
-      const second = await runtime.resolve(assignment, signal);
+      const equivalent = await runtime.resolve(assignment, signal);
+      expect(equivalent).toBe(first);
+      expect(dispose).not.toHaveBeenCalled();
 
-      expect(second.language).toBe('ja');
+      writeFileSync(join(cwd, '.takt', 'config.yaml'), 'provider: mock\nmodel: updated-manager\nlanguage: ja\n');
+      const second = await runtime.resolve(assignment, signal);
+      expect(second).toMatchObject({ language: 'en', model: 'updated-manager' });
       expect(second.contextKey).not.toBe(first.contextKey);
       expect(dispose).toHaveBeenCalledOnce();
     } finally {
@@ -347,10 +351,10 @@ describe('manager conversation configuration and provider boundary', () => {
   it.each([
     { language: 'ja', mainMerge: 'auto' }, { language: 'ja', mainMerge: 'approve' },
     { language: 'en', mainMerge: 'auto' }, { language: 'en', mainMerge: 'approve' },
-  ] as const)('loads the $language manager assets and repository $mainMerge permission into the actual provider prompt', async ({ language, mainMerge }) => {
+  ] as const)('loads English manager assets with configuration $language and repository permission $mainMerge into the actual provider prompt', async ({ language, mainMerge }) => {
     writeFileSync(join(cwd, '.takt', 'config.yaml'), `provider: mock\nconcurrency: 3\nmanager:\n  main_merge: ${mainMerge}\n  auto_run: false\n`);
-    const persona = readFileSync(join(process.cwd(), 'builtins', language, 'facets', 'personas', 'manager.md'), 'utf8');
-    const facetsRoot = join(process.cwd(), 'builtins', language, 'facets');
+    const persona = readFileSync(join(process.cwd(), 'builtins', 'en', 'facets', 'personas', 'manager.md'), 'utf8');
+    const facetsRoot = join(process.cwd(), 'builtins', 'en', 'facets');
     const { body: instruction } = expandFacetIncludes({
       body: readFileSync(join(facetsRoot, 'instructions', 'manager.md'), 'utf8'),
       facetsRoots: [facetsRoot], repertoireDirs: [], allowedRoots: [facetsRoot],
@@ -384,8 +388,8 @@ describe('manager conversation configuration and provider boundary', () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['ja', 'en'] as const)('exposes task integration fields and status values in the %s manager guidance', (language) => {
-    const knowledge = readFileSync(join(process.cwd(), 'builtins', language, 'facets', 'knowledge', 'manager.md'), 'utf8');
+  it.each(['ja', 'en'] as const)('exposes task integration fields and statuses in English with configuration %s', (language) => {
+    const knowledge = readFileSync(join(process.cwd(), 'builtins', 'en', 'facets', 'knowledge', 'manager.md'), 'utf8');
     const paragraph = knowledge.split('\n\n').find((body) => body.includes('goalIntegration'));
     expect(paragraph).toBeDefined();
     const terms = paragraph?.match(/[A-Za-z_]+/g);
@@ -396,8 +400,8 @@ describe('manager conversation configuration and provider boundary', () => {
     expect(plan.strategy.systemPrompt).toContain(paragraph!);
   });
 
-  it.each(['ja', 'en'] as const)('exposes PR finishing workflow selection in the %s manager guidance', (language) => {
-    const knowledge = readFileSync(join(process.cwd(), 'builtins', language, 'facets', 'knowledge', 'manager.md'), 'utf8');
+  it.each(['ja', 'en'] as const)('exposes PR finishing workflow selection in English with configuration %s', (language) => {
+    const knowledge = readFileSync(join(process.cwd(), 'builtins', 'en', 'facets', 'knowledge', 'manager.md'), 'utf8');
     const paragraph = knowledge.split('\n\n').find((body) => body.includes('takt_merge_goal_pr') && body.includes('until: prepare'));
     expect(paragraph).toMatch(/until: prepare.*merge\.prepare_workflow.*merge-prepare.*until: merge.*merge\.workflow.*merge-review-fix-simple/u);
     const plan = createManagerConversationPlan(cwd, { language });
