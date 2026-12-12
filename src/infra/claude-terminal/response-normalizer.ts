@@ -116,9 +116,8 @@ function createRateLimitedResponse(
 export function normalizeClaudeTerminalResponse(input: NormalizeClaudeTerminalResponseInput): AgentResponse {
   emitToolUseEvents(input.onStream, input.events);
 
-  // assistantText We’re going to have to write a string with all the entries in it
-  // The result is in the last entry.
-  // Check only the last entry so you don't miss the case.
+  // Earlier assistant entries may contain progress notes. Match only the final
+  // entry so a separate rate-limit notice after a normal response is detected.
   const finalText = input.lastAssistantText ?? input.assistantText;
   const rateLimitSource = resolveRateLimitTextSource(finalText);
   if (rateLimitSource) {

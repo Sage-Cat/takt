@@ -275,15 +275,10 @@ function extractStatusCode(error: unknown): number | undefined {
 }
 
 /**
- * An ansistant message error is diagnosed last time and returns its contents if you have a rate limit.
+ * Look for a rate-limit error on the latest assistant message after a session stops.
  *
- * OpenCode server holds 429 providers in internal retry and takes them to event bus
- * session. error do not release. In silent watchdog added by certified transfer
- * If the session is stopped, we'll check the cause of death here.
- *
- * ”The latest” to determine assistant Only message.sessionId  phase Hey
- * I'm going to use the old 429 that I left behind in the past to re-use the cause of death.
- * Do not misunderstand.
+ * OpenCode may retry a provider response internally without emitting session.error.
+ * Only the latest assistant message is relevant because phases and resumed runs can reuse the session.
  */
 async function postmortemRateLimitError(
   client: OpencodeClient,

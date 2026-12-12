@@ -9,7 +9,7 @@ export interface WatchRecord {
   accepted: boolean;
 }
 
-/** B connect to asynchronous storage.write We’re going to have to do something about this read Last write return. */
+/** Durable atomic storage. A read returns the most recent committed write. */
 export interface WatchRecordStore {
   read(key: string): Promise<WatchRecord | undefined>;
   write(key: string, record: WatchRecord): Promise<void>;

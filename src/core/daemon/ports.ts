@@ -33,7 +33,7 @@ export interface EventStore {
   restore(): Promise<{ lastAcceptedSequence: number; pending: AsyncIterable<StoredEvent> }>;
 }
 
-/** A I’m going to use the queue implementation dispatcher I’m using it.add pre-save order,confirm is complete.pending is not pending (including running). */
+/** Dispatch queue. add reserves order, confirm records persistence, and pending includes running entries. */
 export interface TurnQueues {
   add(event: AcceptedEvent): void;
   confirm(eventId: string): void;
@@ -90,7 +90,7 @@ export interface DaemonResources {
   close(): Promise<void>;
 }
 
-/** A We’re going to have to do this in the next couple of videos retryStorage Used for calling. */
+/** Storage failure used for logging and retryStorage after storage recovers. */
 export interface DispatchFailure {
   phase: 'accept' | 'start' | 'settle' | 'progress';
   event: AcceptedEvent;

@@ -106,7 +106,7 @@ export interface AcceptedEvent extends EventInput {
   lane: 'human' | 'other';
 }
 
-/** A We’re going to create a new version of it F/C/E is used to confirm the reception on the business. */
+/** Created after persistence. Used to confirm the operation was accepted. */
 export type Admission =
   | { kind: 'accepted'; eventId: string; operationId: string; acceptedSequence: number; queuedMessageCount?: number; terminalReplay?: true }
   | { kind: 'rejected'; reason: 'capacity' | 'storage' | 'stopping' | 'request_conflict' | 'verification_pending' };

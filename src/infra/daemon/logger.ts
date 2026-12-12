@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { writePrivateFile } from './privateFile.js';
 
-/** Contact Us write processing failures.close Recovers uncompleted writing and failure. */
+/** Callers handle write failures. Closing waits for outstanding writes and reports their failures. */
 export class DaemonLogger {
   private readonly pending = new Set<Promise<void>>();
   private readonly failures: unknown[] = [];

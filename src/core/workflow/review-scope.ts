@@ -510,13 +510,8 @@ export function collectTaskReviewScope(input: TaskReviewScopeInput): TaskReviewS
 }
 
 /**
- * The base doesn't cache any transfer to another kind during the run.
- * `no_commits` First commit `branch_base` / `base_branch_head` Hey
- * `not_a_git_repository`  `git init` Hey worktree It’s a very simple process. It’s very simple
- * `base_branch_head` Change from branch to branch. - Especially `no_commits`
- * If you hold it, you will never see the tracking changes made after your first commitment.
- * `branch_base`(And then I said, ”Well, I don’t want to do that.” `unresolved`(The state of clue is
- * Keep only (which won't recover during the run) and avoid ref searching again.
+ * Cache only base ranges that cannot change during the run.
+ * An initial commit, Git initialization, or a branch change can invalidate other ranges.
  */
 function isStableBaseRange(baseRange: ReviewScopeBaseRange): boolean {
   return baseRange.kind === 'branch_base' || baseRange.kind === 'unresolved';

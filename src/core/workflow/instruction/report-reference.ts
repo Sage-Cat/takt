@@ -1,15 +1,8 @@
 /**
- * Interpretation of references and running time resolution.
- *
- * Previously reportDir because it was a simple string linkage (no existence check),
- * If you want to run this function, you can use the "regement" function to do the same thing.
- * We can't take over. We can't take over.
- * I was looking for a path, and I was searching for a path, v3-r4.
- * Check the file, usually ssymlink rejection.
- * I’ll replace it with a missing sentence.
- *
- * We're going to have to use this parser to make sure that we're not doing this.
- * I'm going to give you a static analysis and an interpreter for the execution.
+ * Parse and resolve {report:X} and {report_history:X}. Workflow doctor shares
+ * this parser with the runtime so validation and execution agree.
+ * Resolution checks containment and regular files, including across resumes.
+ * A missing report yields an explicit notice.
  */
 
 import { lstatSync, realpathSync, type Stats } from 'node:fs';
@@ -92,7 +85,7 @@ export interface ResolvedReportReferencePath {
 /** Sub-Workflow namespace directory name run-paths.ts versus structures. */
 const SUBWORKFLOWS_NAMESPACE_DIR = 'subworkflows';
 
-/** reportDir from absolute path run slug I’m going to draw it out. */
+/** Derive the run slug from the absolute report directory. */
 function deriveRunInfoFromReportDir(
   reportDir: string,
   reportsRootDir?: string,
@@ -288,15 +281,9 @@ function resolveExistingReportReference(
 }
 
 /**
- * Resolve {report: X} to a real path.
- * Check (symlink rejection). Only files that aren't missing will be replaced with missing sentences.
- * `path` is the same as `${dir}/${reference}` Format (prompt body compatibility).
- *
- * The search order is the current workingflow name space, and resame snapsshot
- * The last parent to run is running ports route.
- * `context.reportsRootDir` Use only the structure-tested name space `scope`
- * `parent-run-readonly` — It’s not just a reference. It’s a read-only reference to the parent product
- * It's done for reportDir.
+ * Resolve a report to a regular file inside an allowed directory. Missing reports use a notice.
+ * Search the current workflow namespace, the exact resume mapping, then parent namespaces
+ * up to the run root. Parent reports are read-only.
  */
 export function resolveReportReferenceDetailed(
   reportDir: string,

@@ -87,8 +87,7 @@ export function prepareTemplatePlaceholders(
     escapeTemplateChars(userInputsStr),
   );
 
-  // Replace {review_scope}. Contact Us renderTaskReviewScope Escaped on the side
-  // We won't be able to escape here.
+  // renderTaskReviewScope already escapes the replacement text.
   result = result.replace(
     /\{review_scope\}/g,
     () => renderTaskReviewScope(context.reviewScope, context.language ?? 'en'),

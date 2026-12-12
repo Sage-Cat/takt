@@ -75,17 +75,11 @@ export interface PersonaProviderEntry {
 export type ProviderRoutingEntry = PersonaProviderEntry;
 
 /**
- * runtime.yaml `provider.targets.internal_agents`  seat Assignment (resolved).
+ * Resolved assignments for runtime.yaml provider.targets.internal_agents.
  *
- * This is not a good idea. This is a good idea.
- * Position) runtime It is a mouth to name from the side.`targets.personas`
- * The human definition is the name of the persona, whereas this is a fixed roll key.
- *
- * *Objective*. Unspecified set is the standard solution.
- * It's going to fall to global →provider.
- * It's a very simple process.
- * step Same layer as direct specification CLI/Explanation of environment variables override More`provider_routing` More)
- * Contact Us
+ * These built-in roles are synthesized by the engine and selected by fixed keys.
+ * Unassigned roles keep normal provider resolution. Assigned roles use the same
+ * priority as step-level settings, below CLI and environment overrides and above provider routing.
  */
 export interface InternalAgentSeats {
   /** `selector`: Dynamic facet / Dynamic parallel The selector. */

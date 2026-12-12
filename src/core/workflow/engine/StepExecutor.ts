@@ -250,7 +250,7 @@ export interface StepExecutorDeps {
   readonly executionModel: WorkflowEngineOptions['model'];
   readonly internalAgentSeats?: import('../../models/config-types.js').InternalAgentSeats;
   readonly emitEvent: (event: string, ...args: unknown[]) => void;
-  /** We’re going to have to figure out how to do that LLM Call usage-events Contact Us */
+  /** Record provider usage for synthesized steps outside the execution loop. */
   readonly recordSynthesizedAgentUsage: (
     stepName: string,
     providerInfo: StepProviderInfo,

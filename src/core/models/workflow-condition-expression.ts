@@ -298,7 +298,7 @@ export function splitTopLevelClauses(expression: string, separator: '||' | '&&')
   return parts;
 }
 
-/** If there is an empty section divided fail-fast I’ll do it subject is the main word of the error statement). */
+/** Split the expression and reject empty clauses. subject names the input in error messages. */
 export function splitTopLevelClausesOrThrow(
   expression: string,
   separator: '||' | '&&',

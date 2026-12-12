@@ -171,7 +171,7 @@ export interface OpenCodeStreamLimits {
   textByteLimit: number;
   /** reasoning Maximum byte. */
   reasoningByteLimit: number;
-  /** I’ll track him down part/tool ID Maximum number of memory. */
+  /** Bound the number of tracked part and tool IDs. */
   idLimit: number;
 }
 

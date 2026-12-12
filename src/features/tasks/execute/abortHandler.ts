@@ -14,7 +14,7 @@ import type { WorkflowEngine } from '../../../core/workflow/engine/WorkflowEngin
 export interface AbortHandlerOptions {
   /** Passed from the outside AbortSignal(Parallel Running Mode) */
   externalSignal?: AbortSignal;
-  /** Outward signal independent, independent SIGINT Contact Us */
+  /** Handle SIGINT for a standalone run independently of the external signal. */
   handleSigint?: boolean;
   /** Internal interruption control used when there is no external signal */
   internalController: {

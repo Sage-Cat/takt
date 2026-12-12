@@ -6,7 +6,7 @@
  * Residents after prodcer execution always break reference to consumer
  * (Farth Bug) Here you can use the old run's workflow whole report/ new run
  * So it's going to inherit atomicly.
- * `.takt-report-internal/` inherits only the execution record and the fixed version,lock Oh, my God writer I’ll rule out my history.
+ * Inherit only execution records and fixed versions from `.takt-report-internal/`. Omit locks and writer history.
  *
  * Important Points:
  * - We don't make copies of the workflow product selection.

@@ -42,10 +42,8 @@ function toKiroOptions(options: ProviderCallOptions, systemPrompt?: string): Kir
 export class KiroProvider implements Provider {
   readonly supportsStructuredOutput = false;
   readonly supportsNativeImageInput = false;
-  // Kiro-client doesn't have a CLI flag to inject the MCP configuration at run time.
-  // `.kiro` Contact Us MCP read the settings,takt Any time MCP Specify when setting is executed
-  // Since there are still no means available, I will declare the runtime MCP assignment irrelevant.
-  // Communication mode continues to issue unavailable notifications to the MCP, and the assignment of serviceflow will be sent-to-ast.
+  // Kiro reads its own MCP settings from .kiro and offers no runtime injection flag.
+  // Interactive mode reports the limitation. Workflow MCP assignments fail fast.
   readonly supportedMcpTransports: ReadonlySet<'stdio' | 'sse' | 'http'> = new Set();
 
   getRuntimeInstructions(_allowedTools?: string[]): string | null {

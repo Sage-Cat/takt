@@ -39,7 +39,7 @@ export interface CommandPort {
   run(request: CommandRunRequest, options: IoOptions): Promise<CommandResult>;
 }
 
-/** B/C And that’s what I’m going to do E  PID Identify reuse. */
+/** Persisted process identity used to detect PID reuse. */
 export interface ProcessOwner {
   pid: number;
   startTime: string | null;

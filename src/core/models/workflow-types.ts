@@ -104,11 +104,9 @@ export interface WorkflowStructuredOutput {
    */
   schema: Record<string, unknown>;
   /**
-   * Prest-hoc only-per-permit forgiveness plate. - schema will not hold the generation.
-   * formless/Deterioration Path providerSupportsStructuredOutput === false  provider Hey
-   * Use this to verify the output of the prompt embedded particleback. If not specified,
-   * `schema` I’ll check it out.provider Send to strict in violation of the style
-   * In the natural channel, the symma itself will be rejected before it is created.
+   * Optional, more permissive schema for output validation after generation
+   * when native structured output is unavailable. Defaults to schema.
+   * Providers receive only the strict schema.
    */
   validationSchema?: Record<string, unknown>;
 }
