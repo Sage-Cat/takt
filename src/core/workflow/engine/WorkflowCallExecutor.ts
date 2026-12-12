@@ -578,10 +578,9 @@ export class WorkflowCallExecutor {
       this.deps.updateMaxSteps(this.deps.sharedRuntime.maxSteps);
     }
     this.deps.state.iteration = childState.iteration;
-    // direct Parents session The whole thing initialSessions inherited as. Thus
-    // The child's final map is the correct state of the parent session after this workflow.
-    // While running the child, onSessionUpdate because of external persistence, parent here state
-    // Just replace it and don't report the same update to the callback duplicate.
+    // The child inherits the complete parent session map. Its final map now
+    // represents the parent state. The child already persisted updates via
+    // onSessionUpdate, so replace the map without notifying that callback again.
     this.deps.state.personaSessions.clear();
     for (const [sessionKey, sessionId] of childState.personaSessions) {
       this.deps.state.personaSessions.set(sessionKey, sessionId);

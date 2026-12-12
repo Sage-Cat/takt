@@ -41,7 +41,7 @@ export function questionSummary(question: GoalQuestion) {
 }
 
 export function goalSummary(goal: Goal, pullRequestState?: GoalPullRequestState) {
-  // In the circuit, we return state and completion procedures first, leaving a few unanswered questions and a recent work record.
+  // For patrol reads, return the status and completion steps first, plus a few unanswered questions and recent work entries.
   const questions = goal.questions ?? [];
   const pending = questions.filter((question) => question.status === 'pending');
   return {

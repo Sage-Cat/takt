@@ -26,7 +26,7 @@ const MAX_RUNS = 10;
 
 const MAX_CONTENT_LENGTH = 500;
 export const MAX_RUN_REPORT_BYTES = 256 * 1024;
-// Return two lists at the same time, leaving JSON resuscitation and margins.
+// Return both lists together and allow for JSON escaping and metadata.
 const RUN_READ_LIST_BYTES = 12 * 1024;
 
 const UNTRUSTED_RUN_ARTIFACT_NOTICE = [

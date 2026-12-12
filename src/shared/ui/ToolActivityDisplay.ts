@@ -22,16 +22,16 @@ interface StreamOutputState {
   omissionPrinted: boolean;
   headerTool: string;
   consumed: number;
-  /** Running flush I’ve not yet confirmed it. */
+  /** Unconfirmed tail shown as a preview by a flush during execution. */
   previewed: string;
 }
 
-/** In the list and details of running, hold the part that was broken at the end of the temporary display (written or known) without leaving it. */
+/** Hide incomplete values and known secret prefixes at the end of a live preview in both the list and details. */
 function withoutHeldTail(preview: string): string {
   return preview.endsWith(REDACTED_VALUE) ? preview.slice(0, -REDACTED_VALUE.length) : preview;
 }
 
-/** Even if the terminal of the printed terminal is confirmed and edible, the printed part will not be printed again in the terminal output only of the addition. */
+/** Keep output append-only. A finalized tail never reprints a region already shown as a preview. */
 function unprinted(printed: string, text: string): string {
   let shared = 0;
   while (shared < printed.length && printed[shared] === text[shared]) shared++;
@@ -50,7 +50,7 @@ export class ToolActivityDisplay {
   private readonly streams = new Map<string, StreamOutputState>();
   private readonly completed = new Map<string, ToolActivityEntry['status']>();
   private readonly displayedResults = new Map<string, { text: string; bytes: number; lines: number; truncated: boolean }>();
-  /** Normal TUI The unmask output does not show the split secret value before determining it. */
+  /** Raw TUI output holds split secrets until they are resolved. */
   private readonly runningResults = new Map<string, RunningToolResult>();
   private readonly previews = new Map<string, string>();
 
@@ -93,7 +93,7 @@ export class ToolActivityDisplay {
     this.updateResult(entry);
   }
 
-  /** daemon the output is normally TUI Do not apply remask for. */
+  /** Daemon output is already redacted. */
   private updateResult(entry: ToolActivityEntry): void {
     if (entry.status !== 'running') {
       this.runningResults.delete(entry.key);
@@ -120,14 +120,14 @@ export class ToolActivityDisplay {
     if (entry.status !== 'running') return toolActivityResultView(entry);
     if (this.committedOutput) {
       const result = classifyToolResult(entry.output + (this.previews.get(entry.key) ?? ''));
-      // Unread JSON is like a custom that will not be displayed until it is finished and classified.)
+      // As in main, wait until JSON is complete and can be classified before displaying it.
       return { text: result.kind !== 'text' ? '' : result.text, sensitiveValues: createBoundedSensitiveValues() };
     }
     const preview = this.runningResult(entry).preview(entry);
     return { ...preview, text: withoutHeldTail(preview.text) };
   }
 
-  /** A tool name that deflates the secret value. Use the secret value of the result to reprocess the entire output. */
+  /** Redact the tool name with the stored result secrets, without reprocessing the output. */
   toolLabel(entry: ToolActivityEntry): string {
     return projectLabel(entry.tool, this.resultView(entry).sensitiveValues);
   }
@@ -181,7 +181,7 @@ export class ToolActivityDisplay {
     this.drain(state, false);
   }
 
-  /** flush If the display is not displayed, it will not be displayed again when it is confirmed. */
+  /** Avoid printing a previewed fragment a second time when it becomes final. */
   private unpreviewed(state: StreamOutputState, committed: string): string {
     if (state.previewed === '' || committed === '') return committed;
     const previewed = state.previewed;
@@ -237,7 +237,7 @@ export class ToolActivityDisplay {
     const written = state.redactor.write(text.slice(state.consumed), source);
     state.consumed = text.length;
     if (entry.status === 'running') {
-      // We don't know the line that's not coming, but we'll only show the masked masks.
+      // Show an incomplete line only as a redacted preview.
       state.pending += this.unpreviewed(state, written);
       const preview = state.redactor.preview(source);
       state.pending += unprinted(state.previewed, preview);

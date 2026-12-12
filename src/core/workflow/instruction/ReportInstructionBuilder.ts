@@ -95,9 +95,8 @@ export class ReportInstructionBuilder {
       reportDir: this.context.reportDir,
       language,
       reviewScope: this.context.reviewScope,
-      // "I'm going to write "for you."
-      // Don't drop the structure that points to yourself.
-      // Pre-run missing) will be done on the installation side of php. 1.
+      // Phase 2 writes the report, so its template may refer to the output before
+      // it exists. Phase 1 checks that reports required by a consumer exist.
       validateReportReferences: false,
     };
 

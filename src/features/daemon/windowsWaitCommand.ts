@@ -4,7 +4,7 @@ import { resolveSystem32ExecutablePathAsync, resolveWindowsPowerShellExecutableP
 import { spawnManagedProcess } from '../../shared/utils/spawn.js';
 import type { WaitCommandExit, WaitCommandProcess, WaitCommandStop } from './waitCommandProcess.js';
 
-// The Add-type input is passed by stdin and does not add the source to the top limit of the command line in Windows.
+// Pass Add-Type input through stdin so the source does not count against the Windows command-line limit.
 const bootstrap = `
 $ErrorActionPreference = 'Stop'
 try {
@@ -19,8 +19,8 @@ try {
 }
 `;
 
-// ?php $b = . . . . . . . . . . . .
-// It can't be used for the possession of the offspring who closed Stdio to set it up.
+// Only the supervisor holds the Job handle. The libuv Job uses SILENT_BREAKAWAY_OK,
+// so it cannot retain descendants that close stdio.
 const jobSource = String.raw`
 using System;
 using System.Collections.Generic;
@@ -117,7 +117,7 @@ public static class TaktWaitJob {
     public bool CloseAttempted;
     bool jobCodeObserved;
     uint jobProcessCount;
-    // Unity can be a natural end, so we don't use it in stopping evidence.
+    // A match can occur after natural exit and does not establish that stopping succeeded.
     public const uint JobCode = 0xe0000001;
     public readonly HashSet<IntPtr> JobTargets = new HashSet<IntPtr>();
 
@@ -150,7 +150,7 @@ public static class TaktWaitJob {
       if (!JobAttempted) return true;
       Accounting info;
       Check(QueryInformationJobObject(job, JobObjectBasicAccountingInformation, out info, Marshal.SizeOf(typeof(Accounting)), IntPtr.Zero), "Query completed Job accounting");
-      // Even the cause of the end of the offspring that leaks from the stop list doesn't seem to be a natural end.
+      // Avoid assuming natural exit for descendants missed by enumeration during a stop.
       return jobProcessCount == info.TotalProcesses;
     }
   }
@@ -163,7 +163,7 @@ public static class TaktWaitJob {
     Check(GetExitCodeProcess(process.Process, out exited), "GetExitCodeProcess");
     code = exited;
     evidence.ObserveExit(process.Process);
-    // Save the end code, release the references, and do not interfere with the closing count of Jeb.
+    // Save the exit code and release the reference so Job accounting can finish.
     Check(CloseHandle(process.Process), "Close leader process");
     process.Process = IntPtr.Zero;
   }
@@ -195,8 +195,8 @@ public static class TaktWaitJob {
     uint state = WaitForSingleObject(target, 0);
     if (state == 0) return false;
     Check(state == WAIT_TIMEOUT, "WaitForSingleObject before stop");
-    // The result of this process is that you can see that there's an empty jov that's successful.
-    // If the natural end comes first, then the EROR_ACCESS_DEIED can be distinguished from the success of the stop.
+    // TerminateJobObject can succeed on an empty Job. For a per-process stop,
+    // ERROR_ACCESS_DENIED distinguishes a process that had already exited from a successful stop.
     bool terminated = TerminateProcess(target, 1);
     if (!terminated) {
       int error = Marshal.GetLastWin32Error();
@@ -207,13 +207,13 @@ public static class TaktWaitJob {
 
   static bool RetainMember(IntPtr job, uint id, uint leader, Dictionary<uint, IntPtr> members) {
     if (id == leader || (members.ContainsKey(id) && members[id] != IntPtr.Zero)) return true;
-    // Even if you disappear from the list after the acquisition failure, remember to retry an unconfirmed PID.
+    // Retry unverified PIDs even if the enumeration no longer lists them after a handle acquisition failure.
     members[id] = IntPtr.Zero;
-    // Even if the stop privileges are denied, we need to wait for Jacob to finish up later.
+    // Wait for exit after the Job fallback even if the stop permissions were denied.
     IntPtr target = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, id);
     if (target == IntPtr.Zero) {
       int error = Marshal.GetLastWin32Error();
-      if (error == ERROR_INVALID_PARAMETER) { members.Remove(id); return false; } // process object has already disappeared.
+      if (error == ERROR_INVALID_PARAMETER) { members.Remove(id); return false; } // The process object has exited.
       throw new Win32Exception(error, "Open member process");
     }
     try {
@@ -240,23 +240,23 @@ public static class TaktWaitJob {
       if (state == WAIT_TIMEOUT) continue;
       Check(state == 0, "WaitForSingleObject member");
       evidence.ObserveExit(members[id]);
-      // The reference to the exit will be released first. The reference may delay the count of Jeb.
+      // Release references to exited processes first because retaining them can delay Job accounting.
       Check(CloseHandle(members[id]), "Close member process");
       members.Remove(id);
     }
-    // The end signal of the Active Processes = 0 and process handle is a different condition.
+    // ActiveProcesses == 0 and a signaled process handle are separate conditions.
     return ActiveProcesses(job) == 0 && members.Count == 0 && process.Process == IntPtr.Zero;
   }
 
   static void StopProcesses(IntPtr job, uint leader, Dictionary<uint, IntPtr> members, string reason, StopEvidence evidence) {
     foreach (uint id in ProcessIds(job)) {
-      // Even the offspring who first saw in this column will fix the waiting handle before they stop.
+      // Acquire wait handles for descendants first seen in this enumeration before stopping them.
       if (!RetainMember(job, id, leader, members)) continue;
-      // Hold the mandle to make sure it belongs to you so that you don't stop another process by reusing PID.
+      // Hold the handle and confirm Job membership to avoid stopping the wrong process after PID reuse.
       IntPtr target = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE, false, id);
       if (target == IntPtr.Zero) {
         int error = Marshal.GetLastWin32Error();
-        if (error == ERROR_INVALID_PARAMETER) continue; // After the enumeration, the nature was finished and disappeared.
+        if (error == ERROR_INVALID_PARAMETER) continue; // The process exited after enumeration.
         throw new Win32Exception(error, "OpenProcess");
       }
       try {
@@ -279,14 +279,14 @@ public static class TaktWaitJob {
       if (terminationJob == IntPtr.Zero) return;
       evidence.BeforeJobSnapshot(observer);
       RetainMembers(observer, process.Process == IntPtr.Zero ? 0 : process.ProcessId, members);
-      // If individual handle privileges error continues, press on to stop all Jab.
+      // Fall back to stopping the whole Job if individual handles still report permission errors.
       if ((DateTime.UtcNow - requestedAt).TotalMilliseconds < 2000) {
         evidence.RetainLiveTarget(process.Process);
         foreach (IntPtr target in members.Values) evidence.RetainLiveTarget(target);
         evidence.JobAttempted = true;
         if (TerminateJobObject(terminationJob, StopEvidence.JobCode)) return;
       }
-      // Even in the last resort, the monitoring parent, Job, remains. - We won't finish it before checking the empty state.
+      // Retain the parent monitoring Job even during fallback. Verify that it is empty before completing.
       evidence.CloseAttempted = true;
       Check(CloseHandle(terminationJob), "Close termination job");
       terminationJob = IntPtr.Zero;
@@ -328,7 +328,7 @@ public static class TaktWaitJob {
       startup.Flags = STARTF_USESTDHANDLES;
       startup.Input = input;
       startup.Output = startup.Error = write;
-      // Sspend - > assign - regee eliminates the competition of pre-partion offspring.
+      // Suspend, assign, then resume to prevent children from starting before Job assignment.
       Check(CreateProcessW(shell, new StringBuilder("\"" + shell + "\" /d /s /c \"" + command + "\""), IntPtr.Zero, IntPtr.Zero, true, CREATE_SUSPENDED | CREATE_NO_WINDOW, IntPtr.Zero, null, ref startup, out process), "CreateProcess");
       Check(AssignProcessToJobObject(job, process.Process), "AssignProcessToJobObject");
       assigned = true;
@@ -339,7 +339,7 @@ public static class TaktWaitJob {
       CloseHandle(input); input = new IntPtr(-1);
       using (FileStream output = new FileStream(new SafeFileHandle(read, true), FileAccess.Read, 4096, false)) {
         read = IntPtr.Zero;
-        // Staderr is output-only and Stdout is result-only. The command output won't let you fake the result.
+        // Reserve stderr for process output and stdout for results so output cannot forge a result.
         Task copy = Task.Run(() => output.CopyTo(Console.OpenStandardError(), 4096));
         stop = Task.Run(() => Console.ReadLine());
         string requested = null;
@@ -359,7 +359,7 @@ public static class TaktWaitJob {
             unconfirmedReported = false;
           }
           if (exited) {
-            // If Jeb is empty and is unknown, we won't issue results, but we will retain ownership and restop reception.
+            // If the Job is empty and its exit cause is unknown, keep ownership and accept retried stops without publishing a result.
             if (!unconfirmedReported) Console.WriteLine("{\"stopError\":\"unconfirmed_exit\"}");
             unconfirmedReported = true;
           } else if (requested != null) {
@@ -374,14 +374,14 @@ public static class TaktWaitJob {
     } finally {
       requestedAt = DateTime.UtcNow;
       if (assigned) {
-        // Even when it's over abnormally, we won't give up on Mr. Spervier's ownership before Job becomes empty.
+        // Retain supervisor ownership through abnormal exits until the Job is empty.
         while (true) {
           try {
             if (TreeExited(job, members, ref process, ref code, evidence)) break;
             StopOwnedJob(job, ref terminationJob, process, members, "cancelled", evidence, ref stopFailures, requestedAt);
           } catch (Win32Exception error) {
             Console.WriteLine("{\"stopError\":" + error.NativeErrorCode + "}");
-            // Even when surveillance fails, we close the Jab and continue re-examination of the surveillance Jub.
+            // If monitoring fails, close the stop Job and keep rechecking the monitoring Job.
             if (terminationJob != IntPtr.Zero && CloseHandle(terminationJob)) terminationJob = IntPtr.Zero;
             Thread.Sleep(100);
           }
@@ -449,12 +449,12 @@ export function startWindowsWaitCommand(command: string, cwd: string, env: NodeJ
       }
     });
     managed.child.stderr!.on('data', collect);
-    // When a natural finish and a stop note compete, stdin closes first.
+    // If natural exit races with a stop write, stdin closes first.
     managed.child.stdin!.on('error', (error: NodeJS.ErrnoException) => {
       if (error.code !== 'EPIPE' && error.code !== 'ERR_STREAM_DESTROYED') protocolError = error;
     });
     managed.child.stdin!.write([encode(jobSource), encode(shell), encode(command), ''].join('\n'));
-    // The general use of waits will return even if the stop fails. The ownership will remain until the supervisor closes.
+    // The generic wait() also rejects on stop failure. Keep ownership until the supervisor closes.
     const closed = new Promise<void>((resolve) => { managed.child.once('close', () => resolve()); });
     const completion: Promise<WaitCommandExit> = closed.then(async () => {
       const exit = await managed.waitForExit();
@@ -482,7 +482,7 @@ export function startWindowsWaitCommand(command: string, cwd: string, env: NodeJ
             failure,
             delay(5000, false, { signal: deadline.signal }),
           ]);
-          // If you kill the supervior, you lose the owner of the Bob's disappearance.
+          // Killing the supervisor would lose the process responsible for confirming that the Job is empty.
           if (!settled) throw new Error('Windows wait command job termination deadline exceeded');
         } finally { stopFailures.delete(rejectStop); deadline.abort(); }
       })().finally(() => { stopping = undefined; });

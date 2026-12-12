@@ -17,11 +17,11 @@ export interface SensitiveValues {
 }
 
 /**
- * The budget is charged not with the "expected amount" but with the "secret candidates held."
- * Even large non-disclosure inputs, such as the Write/Edit text, can continue without increasing candidates.
- * A candidate above the limit won't follow. Don't drop the full output based on a secret value.
- * So let's take a look at how this works.
- * Add the candidates you've gathered before, and don't stop tracking the input after that.
+ * Count retained secret candidates against the budget.
+ * Large non-sensitive inputs, such as Write or Edit bodies, need no additional candidates.
+ * Skip candidates that exceed the cap. Size alone never causes all output to be hidden.
+ * The per-input scan limit bounds work in bytes and nodes.
+ * Keep the candidates already found and continue tracking later inputs.
  */
 export class BoundedSensitiveValues {
   readonly values = new Set<string>();

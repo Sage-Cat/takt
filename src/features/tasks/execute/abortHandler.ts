@@ -1,9 +1,8 @@
 /**
- * AbortHandler — abortSignal Monitoring and Interrupting Module
+ * AbortHandler monitors cancellation and interrupts workflow execution.
  *
- * Outward abortSignal(Parallel execution mode) or ShutdownManager(Single run mode)
- * Use either of these and take care of the engine.
- * I'm also in charge of controlling the EPI error.
+ * Interrupt the engine through an external AbortSignal in parallel mode or
+ * through ShutdownManager in standalone mode. Also suppress EPIPE errors.
  */
 
 import { interruptAllQueries } from '../../../infra/claude/query-manager.js';
@@ -12,16 +11,16 @@ import { forceExitAfterOpenCodeCleanup } from './forceShutdown.js';
 import type { WorkflowEngine } from '../../../core/workflow/engine/WorkflowEngine.js';
 
 export interface AbortHandlerOptions {
-  /** Passed from the outside AbortSignal(Parallel Running Mode) */
+  /** External AbortSignal for parallel execution. */
   externalSignal?: AbortSignal;
   /** Handle SIGINT for a standalone run independently of the external signal. */
   handleSigint?: boolean;
-  /** Internal interruption control used when there is no external signal */
+  /** Internal cancellation control used without an external signal. */
   internalController: {
     readonly signal: AbortSignal;
     abort(reason?: unknown): void;
   };
-  /** Call on stop */
+  /** Lazy reference to the WorkflowEngine instance to interrupt. */
   getEngine: () => WorkflowEngine | null;
 }
 
@@ -36,8 +35,7 @@ export class AbortHandler {
   }
 
   /**
-   * Install the intercept handler.
-   * Call after engine generation.
+   * Install the abort handler after creating the engine.
    */
   install(): void {
     const { externalSignal, internalController, getEngine } = this.options;
@@ -60,7 +58,7 @@ export class AbortHandler {
     };
 
     if (externalSignal) {
-      // Linear running mode: delegate to external signal.
+      // In parallel mode, delegate cancellation to the external signal.
       this.onAbortSignal = () => {
         prepareAbort(externalSignal.reason);
       };
@@ -71,7 +69,7 @@ export class AbortHandler {
       }
     }
     if (this.options.handleSigint ?? externalSignal === undefined) {
-      // Single running mode: Handing SIGENT in person.
+      // In standalone mode, handle SIGINT directly.
       this.shutdownManager = new ShutdownManager({
         callbacks: {
           onGraceful: () => {
@@ -87,8 +85,7 @@ export class AbortHandler {
   }
 
   /**
-   * Clean up the handler.
-   * It's really important that you call it in the final block.
+   * Clean up the handler in the finally block.
    */
   cleanup(): void {
     this.shutdownManager?.cleanup();

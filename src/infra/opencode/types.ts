@@ -308,7 +308,7 @@ const OPEN_CODE_TOOL_IDS_BY_PERMISSION: Record<Exclude<OpenCodePermissionKey, 't
   question: ['question'],
 };
 
-/** The full prompt will reveal a full set of tool-ids (covenant decompression agreement) */
+/** Declare every tool ID explicitly on every prompt to prevent permissions from carrying over. */
 export const OPEN_CODE_MANAGED_TOOL_IDS = Object.freeze([
   'task',
   ...new Set(Object.values(OPEN_CODE_TOOL_IDS_BY_PERMISSION).flat()),

@@ -95,10 +95,9 @@ const TAKT_AGENT_REPORT = 'takt-report';
 const TAKT_AGENT_READ = 'takt-read';
 
 /**
- * Remove session ID of which event belongs. The event bus is the entire server.
- * It's a very simple thing to do.
- * We need to react to the LSP File Watch brothers' sessions.
- * (When reset at the event, the generation will hang forever, even if it is dead.)
+ * Extract the session ID from a server-wide event stream. Only progress in the
+ * active session resets the idle timeout. File watchers, LSP, and other sessions
+ * can keep emitting events even when the active session has stalled.
  */
 function extractEventSessionId(event: OpenCodeStreamEvent): string | undefined {
   const props = event.properties as Record<string, unknown> | undefined;
@@ -150,20 +149,17 @@ function selectTaktAgent(options: OpenCodeCallOptions): string {
 const log = createLogger('opencode-sdk');
 
 /**
- * When OpenCode refuses tool calls, remove the tool name and error sentence.
+ * Extract the intended tool and error from an OpenCode tool rejection.
  *
- * OpenCode 2 Types of rejection `invalid` The pseudo tool **status: 'completed'**
- * I'm going to use the name of the tool that doesn't exist
- * A native tool reported invalid arguments: `Required argument 'filePath' is missing or invalid`).
+ * OpenCode reports an unavailable tool or invalid arguments as a completed
+ * invocation of its internal invalid tool. It records the intended tool in
+ * state.input.tool. Without this extraction, the failure guards would miss
+ * the rejection and count it as a successful call that resets their counters.
+ * In one implementation run, 195 consecutive rejections exhausted the cycle
+ * budget before any guard intervened.
  *
- * So, we're going to have to make sure that all three detectors don't see the state = = 'error'
- * Enter a blind spot.
- * We're not going to fire any of these errors.
- * I burned it down, and then invalid was complete, so the tool was successful.
- * As a result, he resets to the number of blanks.
- *
- * The original tool name we're going to call is in state. input.tool.
- * I judge by total volume, so I won't fire on one or two flying models on my own.
+ * The guards count repeated and cumulative failures, allowing the model to
+ * recover from one or two rejected calls.
  */
 const OPENCODE_STREAM_ABORTED_MESSAGE = 'OpenCode execution aborted';
 const OPENCODE_PENDING_PART_DELTA_LIMIT_PROTOCOL_FAILURE =
@@ -245,19 +241,19 @@ export async function getOpenCodeSessionSnapshot(
 
 export type OpenCodeSessionMessages = NonNullable<Awaited<ReturnType<OpencodeClient['session']['messages']>>['data']>;
 
-/** Show Rate Limits HTTP status. The provider is 429 return. */
+/** Provider HTTP status for rate limiting. */
 const RATE_LIMIT_STATUS_CODE = 429;
 
 /**
- * An autopsy at the upper limit of RPC. Let's not let the autopsy itself hang and expect another endless wait.
- * (In a test to evaluate on a call, allow you to overwrite from env.)
+ * Bound the RPC used to inspect the latest assistant message after a timeout.
+ * Resolve the limit on each call so tests can override it via the environment.
  */
 function resolvePostmortemTimeoutMs(): number {
   const fromEnv = Number(process.env.TAKT_OPENCODE_POSTMORTEM_TIMEOUT_MS);
   return fromEnv > 0 ? fromEnv : 5000;
 }
 
-/** statusCode is normalized because it can come with a number or a string. */
+/** Normalize statusCode values supplied as either a number or a string. */
 function extractStatusCode(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') {
     return undefined;
@@ -300,7 +296,7 @@ async function postmortemRateLimitError(
     messages = result.data;
   } catch (error) {
     if (abortSignal.aborted) throw error;
-    // The autopsy itself failed with the RPC error hang.
+    // Keep the original failure if inspection fails or times out.
     log.debug('Rate limit postmortem could not read session messages', {
       sessionID,
       error: sanitizeSensitiveText(getErrorMessage(error)),
@@ -308,9 +304,9 @@ async function postmortemRateLimitError(
     return undefined;
   }
 
-  // If the end isn't an ansistant, then this turnover hasn't been made yet.
-  // So let's go back to the past and say that the previous turn of 429 is the cause of death.
-  // Last time, an ansistant 429, this time without noise.
+  // If the latest message is from the user, the current response has not
+  // started. Inspecting older messages could attribute a previous turn's
+  // rate limit to the current timeout.
   const latestInfo = messages[messages.length - 1]?.info;
   if (latestInfo?.role !== 'assistant') {
     return undefined;
@@ -390,7 +386,7 @@ function registerSharedServerExitCleanup(): void {
   sharedServerExitCleanupRegistered = true;
 }
 
-/** The summary grows in proportion to the amount of text, so we wait longer than the interactive RPC. */
+/** Summarization time grows with input size, so allow longer than for an interactive RPC. */
 async function withTimeout<T>(
   operation: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
@@ -990,8 +986,7 @@ export class OpenCodeAttemptRunner {
   let attemptCleanupError: AggregateError | undefined;
   let rateLimitClass: RateLimitClass = 'NotRateLimit';
   let toolExecutionObserved = false;
-  // tool-loop connection att resumes the previous session
-  // One correction within the same session.
+  // A tool-loop correction resumes the immediately preceding session and sends one corrective instruction.
   const pendingToolGuardCorrection = callState.toolGuardRecovery.pendingCorrection;
   if (pendingToolGuardCorrection !== undefined) {
     callState.toolGuardRecovery = clearToolGuardPendingCorrection(callState.toolGuardRecovery);
@@ -1295,11 +1290,9 @@ export class OpenCodeAttemptRunner {
     const basePromptText = options.outputSchema === undefined
       ? prompt
       : buildStructuredJsonSchemaInstruction(prompt, options.outputSchema, options.language ?? 'en');
-    // tool-guidd recoupert:
-    // The original prompt will not be rescinded because it is the same session.
-    //   I'll send only direct instructions.
-    // - Freesh session:
-    //   The original prompt will be wrapped in an indentation that contains the results, permissions, and read-instruments.
+    // A correction resumes the session and sends only the corrective prompt.
+    // A fresh session gets the original prompt with instructions to reread the
+    // workspace and preserve work from the interrupted attempt.
     const promptText = pendingToolGuardCorrection !== undefined
       ? pendingToolGuardCorrection.prompt
       : callState.toolGuardRecovery.freshSessionUsed && callState.toolGuardRecovery.freshReason !== undefined
@@ -1340,10 +1333,8 @@ export class OpenCodeAttemptRunner {
     let success = true;
     let capturedStructuredOutput: Record<string, unknown> | undefined;
     let failureMessage = '';
-    // We're going to have to use this call to make sure that it doesn't fire.
-    // Leave the tool name you were targeting.
-    // So we're going to go through a couple of examples of how to do this.
-    // Use it in both cases.
+    // Record which unavailable tool triggered the guard. Recovery distinguishes
+    // StructuredOutput from other tools.
     let unavailableLoopServerTools: readonly string[] | undefined;
     let toolGuardFailure: ToolGuardRecoverableFailure | undefined;
     let idleConfirmed = false;
@@ -1358,8 +1349,8 @@ export class OpenCodeAttemptRunner {
         guardSuite.policy.streamLimits.textByteLimit,
         guardSuite.policy.streamLimits.reasoningByteLimit,
       ),
-      // Deta doesn't count the number of structural events, but preserves the whole event while it is still unconfirmed.
-      // If you have the same upper bound as a structural event, you can also suppress the element overhead as well as the upper byte limit of the payload.
+      // Before a session is confirmed, buffer full events, including deltas.
+      // Limit the number of buffered objects in addition to the payload bytes.
       pendingPartDeltaCountLimit: guardSuite.policy.streamEventLimit,
       pendingPartDeltaLimitReason: guardSuite.policy.streamLimits.reasoningByteLimit
         >= guardSuite.policy.streamLimits.textByteLimit
@@ -1389,9 +1380,8 @@ export class OpenCodeAttemptRunner {
       return true;
     };
 
-    // So let's go back to our browser and see what we can do.
-    // (If SDK doesn't respect signar, hold on forever)
-    // Run the emeritator and absort, and be sure to get out of there in timer fire.
+    // Race iteration against cancellation. A stalled SDK iterator may never
+    // yield another event or respond to the abort signal on its own.
     const streamIterator = (stream as AsyncIterable<unknown>)[Symbol.asyncIterator]();
     const streamAborted = new Promise<never>((_, reject) => {
       streamAbortController.signal.addEventListener('abort', () => {
@@ -1422,11 +1412,9 @@ export class OpenCodeAttemptRunner {
         if (iteration.done) break;
         const rawEvent = iteration.value as OpenCodeStreamEvent;
 
-        // I'm not going to handle events where I can't confirm my return to active session.
-        // So, I'm going to show you a couple of examples of how this works.
-        // We're going to go through the text/vaol update in our brother session.
-        // Even unaccounted events will be contaminated.
-        // Not used.
+        // The server pool is shared, including by parallel reviews. Ignore
+        // events without a confirmed match to the active session so another
+        // session cannot change our output, guard state, or idle timeout.
         const eventSessionId = extractEventSessionId(rawEvent);
         if (eventSessionId !== activeSessionId) {
           continue;
@@ -1501,18 +1489,14 @@ export class OpenCodeAttemptRunner {
           textContentParts.clear();
           const toolPart = part as OpenCodeToolPart;
           const rejection = extractOpenCodeToolRejection(toolPart);
-          // onStream(→ provider event logging When enabled *-provider-events.jsonl
-          // It doesn't even work on the raw error statement. It's masked.
-          // Copy downstream Pass to ()onStream not for live display
-          // (including persistent route).
+          // onStream can persist events as well as display them. Pass a
+          // sanitized copy so raw error text never reaches either destination.
           let partForDownstream: OpenCodePart = part;
           if (rejection !== undefined) {
-            // Leave the argument for the failed tool call. Error sentences alone
-            // I'm going to give you a couple of examples.
-            // I can't later identify the hallucinogenic path, the tool body conflict).
-            // Input/ error masks to retain classified information without processing.
-            // We're going to have to do something about this. We're going to have to do something about this.
-            // Since then downstream only contains masked strings.
+            // Keep sanitized inputs for debugging failures such as invalid
+            // arguments, nonexistent paths, or mismatched tool content. Strip
+            // tool content from the error using the shared sanitizer before
+            // forwarding the redacted error.
             const maskedError = sanitizeSensitiveTextWithKnownValues(
               maskOpenCodeToolContentInText(rejection.error, toolPart.tool, toolPart.state.input),
               toolPart.state.input,
@@ -1979,9 +1963,8 @@ export class OpenCodeAttemptRunner {
           ...(attempt > 1 ? { retryCount: attempt - 1 } : {}),
         };
       }
-      // The server caught the cause of death if it was stopped with a certified transfer silent timeout
-      // 429 Comment
-      // The message string cannot be identified by itself, so the session will be examined.
+      // The authenticated transport may time out while the server retries a
+      // provider HTTP 429. Inspect the latest response for a rate-limit error.
       if (
         abortCause === 'timeout'
         && rateLimitClass === 'NotRateLimit'
@@ -1998,8 +1981,8 @@ export class OpenCodeAttemptRunner {
         throwIfCallAborted();
         throwIfServerInvalidated();
         if (rateLimitMessage !== undefined) {
-          // We're going to have to do something about this.
-          // That's why it's so important.
+          // Raw provider errors can contain request or account data. Persist
+          // only the rate-limit classification.
           log.warn('OpenCode stream stalled on a provider rate limit', {
             sessionId: activeSessionId,
             model: options.model,
@@ -2060,10 +2043,9 @@ export class OpenCodeAttemptRunner {
         }
       }
 
-      // So, we're going to go back to the beginning of this video.
-      // It's a loop failure, not a transfer.
-      // So let's take a look at what's going on.
-      // It doesn’t confuse me.
+      // A hard cost limit or a repeated guard failure after recovery ends
+      // the run immediately. These failures must not trigger transient retries
+      // or route to needs_fix or plan.
       const retriable = toolGuardFailure === undefined
         && this.isRetriableError(message, abortCause);
       if (!options.callerManagedSession && compactionStop === undefined && retriable && attempt < OPENCODE_RETRY_MAX_ATTEMPTS) {
@@ -2090,8 +2072,8 @@ export class OpenCodeAttemptRunner {
         });
       }
 
-      // Observation: Leave tool Health as a formula for the value correction.
-      // (debug log + agentresponse.debugInfo).
+      // Keep structured tool health in debug logs and AgentResponse.debugInfo
+      // for threshold calibration.
       const failureToolHealth = guardSuite.stats();
       log.debug('OpenCode tool health at failure', { agentType, ...failureToolHealth });
       throwIfCallAborted();
@@ -2122,18 +2104,19 @@ export class OpenCodeAttemptRunner {
       });
     }
 
-    // The analysis error for JSON in the bug log below will include part of the response, and the secret values found in the response will also be added here to the subject.
+    // JSON parse errors can quote the response. Include secrets found in the
+    // response in the debug log redaction set.
     state.sensitiveSources.collect(state.responseBuffer.sensitiveValues);
     const trimmed = content.trim();
 
-    // If the format is not captured at the event,
-    // (The whole response JSON object, or the conventional fensed JSON, will be checked downstream.)
+    // If no event supplied the requested structured output, try the entire
+    // response as JSON or extract a fenced JSON block. Validation runs downstream.
     if (capturedStructuredOutput === undefined && options.outputSchema !== undefined) {
       try {
         capturedStructuredOutput = parseStructuredOutputObject(trimmed);
       } catch (fallbackError) {
-        // The fallback failure is clenched, but the trail remains for research.
-        // I'll leave it to you to test the lower flow and correct correction.
+        // Log the fallback parsing failure for diagnosis. Downstream validation
+        // can request a corrective retry.
         log.debug('Structured output fallback extraction failed', {
           agentType,
           error: sanitizeAttemptError(getErrorMessage(fallbackError)),
@@ -2141,8 +2124,8 @@ export class OpenCodeAttemptRunner {
       }
     }
 
-    // So, I'm going to do a little bit of an analysis of the income tax.
-    // (To sample the distribution of the "paying" line as a school's official data.)
+    // Include successful runs in the tool-health sample so threshold calibration
+    // accounts for productive runs that incur some edit retries.
     const successToolHealth = guardSuite.stats();
     if (successToolHealth.totalErrors > 0) {
       log.debug('OpenCode tool health at success', { agentType, ...successToolHealth });
@@ -2278,7 +2261,7 @@ export class OpenCodeAttemptRunner {
   }
     })();
 
-    // Before handing over the drop, determine the last invalidation and observable results.
+    // Recheck invalidation and finalize the result before transferring the session lease.
     const callAbortError = options.abortSignal?.aborted
       ? new Error(guardSuite.getCallFailure()?.verdict.reason ?? OPENCODE_STREAM_ABORTED_MESSAGE)
       : undefined;

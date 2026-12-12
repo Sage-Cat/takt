@@ -98,9 +98,9 @@ export type WorkflowMaxSteps = number | 'infinite';
 export interface WorkflowStructuredOutput {
   schemaRef: string;
   /**
-   * (uses in production restraints of raw output.)
-   * OpenAI/ Codex system string style
-   * Maintaining a form that satisfies (No Properties). We'll give it to the Provider alone.
+   * Provider-facing schema for native structured output.
+   * Keep it compatible with OpenAI/Codex strict mode by requiring every property.
+   * Providers receive only this schema.
    */
   schema: Record<string, unknown>;
   /**
@@ -114,11 +114,11 @@ export interface WorkflowStructuredOutput {
 export interface OutputContractItem {
   name: string;
   format: string;
-  /** Before Solution format Reference Name facet ref). */
+  /** Format facet reference before resolution. */
   formatRef?: string;
   useJudge?: boolean;
   order?: string;
-  /** Before Solution order Reference Name facet ref). */
+  /** Order facet reference before resolution. */
   orderRef?: string;
 }
 

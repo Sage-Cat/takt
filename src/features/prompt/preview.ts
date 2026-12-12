@@ -116,15 +116,12 @@ function resolvePreviewProviderResolution(
 }
 
 /**
- * The review range only resolves once per preview run.
- * Re-solved, the range presented in the same preview output will change.
+ * Resolve the review scope once per preview to keep it consistent across steps and parallel substeps.
  *
- * The review range is only part of the preview.
- * Degrees because the git is not available, the repository is broken, and the path is notUTF-8
- * Even if you can't solve it, the prompt body preview is worth showing.
- * I'm going to convert the exception here to the diagnostic value.
- * The scope solution to the problem (through "Worry EngineStup") will not be changed with fail-fast.
- * Range undefined It was `{review_scope}` ”I haven’t figured it out” will be resolved.
+ * `takt prompt` still previews the prompt body if Git is unavailable, the repository
+ * is broken, or a path is invalid UTF-8. Convert scope errors to diagnostics here.
+ * WorkflowEngineSetup still fails fast at runtime. An undefined scope resolves
+ * `{review_scope}` to the message that the scope was not calculated.
  */
 function resolvePreviewReviewScope(cwd: string): TaskReviewScope | undefined {
   try {
@@ -153,8 +150,8 @@ function buildInstructionContext(
     projectCwd: cwd,
     userInputs: [],
     reportDir: step.outputContracts && step.outputContracts.length > 0 ? '.takt/runs/preview/reports' : undefined,
-    // Preview does not have run, so {report: X} does not exist
-    // (Continization will continue.)
+    // Skip existence checks for {report:X} in previews, which have no actual run.
+    // Keep path containment validation enabled.
     validateReportReferences: false,
     language,
     reviewScope,

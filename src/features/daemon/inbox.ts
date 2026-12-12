@@ -17,7 +17,7 @@ import type { TurnOutcome } from '../../core/daemon/messages.js';
 import type { PreparedGoalPrNotices } from './preparedGoalPrNotice.js';
 import { managerInboxTurnEvent } from './inboxEvent.js';
 
-/** of the old format of the goal unit patrol does not play as a new watch. */
+/** Skip replay of legacy goal-level patrol events as new patrols. */
 export async function retireLegacyPatrols(directory: string): Promise<void> {
   const root = join(directory, 'manager-inbox');
   for (const entry of await listWatchEntries(root)) {
@@ -98,7 +98,7 @@ export async function restoreLegacyConversations(conversations: DaemonConversati
         event: running.directorConversationId === undefined ? { kind: 'human_command', command: { kind: 'message', text: 'Legacy turn interrupted during daemon restart', display: false },
           speaker: record.lastSpeaker ?? record.counterpart }
           : { kind: 'director_message', directorConversationId: running.directorConversationId, text: 'Legacy turn interrupted during daemon restart' } };
-      // If the restart stops during the transition, use the saved event results again.
+      // Reuse stored events and results if a shutdown interrupts the migration.
       const admission = await store.accept(event);
       const canonical = admission.kind === 'stored' ? event : admission.event;
       const outcome = await legacyOutcome(conversations.routing.directory, record.id, running.operationId, running.directorConversationId);

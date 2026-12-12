@@ -25,17 +25,17 @@ export function setExecutionRuntimeProviderConfiguration(configuration: Resolved
 
 const taskRuntimeAssignments = new AsyncLocalStorage<string | undefined>();
 
-/** action Tasks only during execution runtime assignment Set.undefined Don’t set anything. */
+/** Apply the task runtime assignment for the duration of the action, when provided. */
 export function withTaskRuntimeAssignment<T>(runtimeAssignment: string | undefined, action: () => T): T {
   return runtimeAssignment === undefined ? action() : taskRuntimeAssignments.run(runtimeAssignment, action);
 }
 
-/** When saving, switch to the scope of the task to be saved even if the assignment is not specified. */
+/** Save in the target task scope even when no assignment is specified. */
 export function withTaskSaveRuntimeAssignment<T>(runtimeAssignment: string | undefined, action: () => T): T {
   return taskRuntimeAssignments.run(runtimeAssignment, action);
 }
 
-/** CLI Make sure that you can actually select an assignment to save independently. */
+/** Verify that the saved assignment can be selected independently of CLI overrides. */
 export function validateTaskRuntimeAssignmentForSave(projectCwd: string, runtimeAssignment: string | undefined): void {
   if (runtimeAssignment === undefined) return;
   resolveRuntimeProviderFileWithOrigins({
@@ -86,7 +86,7 @@ export function getInvocationRuntimeAssignment(): string | undefined {
   return invocation?.runtimeAssignment ?? taskRuntimeAssignments.getStore();
 }
 
-/** `--runtime-assignment` specified at startup assignment.No value per task. */
+/** Assignment supplied at startup with --runtime-assignment, without any task-specific override. */
 export function getInvocationRuntimeAssignmentOverride(): string | undefined {
   return invocation?.runtimeAssignment;
 }
@@ -121,7 +121,7 @@ export function resolveInvocationRuntimeProviderFileWithOrigins(
     });
     invocation.resolvedFiles.set(key, resolved);
   }
-  // I'll keep the changes made in the Consul's defense from leaking to another registry with the same start.
+  // Keep consumer changes local so they cannot affect another resolver in this invocation.
   return structuredClone(resolved);
 }
 

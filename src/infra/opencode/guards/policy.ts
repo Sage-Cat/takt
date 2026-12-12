@@ -76,14 +76,12 @@ function resolveCallTimeoutMs(configured: number | undefined): number {
 }
 
 /**
- * The illegal value agreement with the upper limit of the number is deliberately different from the input path.
+ * Invalid limits are handled according to the input source.
  *
- * We're going to have to do something about this.
- *   Recurse with mail-fast. If the configuration error has been silenced and dropped to a fixed value, then the user will return to the user.
- *   I can't notice that my definition isn't working.
- * - `TAKT_OPENCODE_*`(resolvePositiveEnvInt)ad hoc for experiments and testing
- *   Because it's overwritten, it ignores the invalid value and then goes to the set value.
- *   This is the first time I'm going to show you how to do this.
+ * Reject invalid guards.* values from YAML or TAKT_PROVIDER_OPTIONS_* immediately
+ * so operators can see that their configuration is invalid. Ignore invalid
+ * TAKT_OPENCODE_* overrides and use the default, consistent with the other
+ * environment variables used for experiments and tests.
  */
 function assertPositiveLimit(name: string, value: number | undefined): void {
   if (value !== undefined && (!Number.isInteger(value) || value <= 0)) {

@@ -63,7 +63,7 @@ export interface ReportAttemptIdentity {
   readonly providerInfo: StepProviderInfo;
   readonly sessionKey: string;
   readonly sessionId: string | undefined;
-  /** Phase 2 passed to the actual trial capability-sensitive options Full snapshot. */
+  /** Full snapshot of capability-sensitive options used for the phase 2 attempt. */
   readonly agentOptions: Readonly<RunAgentOptions>;
 }
 

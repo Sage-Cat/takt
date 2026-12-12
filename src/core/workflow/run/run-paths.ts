@@ -4,7 +4,7 @@ export interface RunPaths {
   readonly slug: string;
   readonly runRootRel: string;
   readonly reportsRel: string;
-  /** Run ports route, except for namespacekflow_call. * / */
+  /** The run-level report root, outside any child workflow namespace. */
   readonly reportsRootRel: string;
   readonly contextRel: string;
   readonly contextTaskRel: string;

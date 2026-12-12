@@ -50,15 +50,13 @@ export interface InstructionContext {
   /** Report directory path */
   reportDir?: string;
   /**
-   * If you want to know how to do this, you can do this by using the function run.
-   * I'm going to give it to you clearly from the genine to read-only fallback to the parent product.
+   * The engine supplies the run report root so child workflows can fall back to parent reports for read-only lookups.
    */
   reportsRootDir?: string;
-  /** The logical constructor key for subtracting the original run coordinates above *. */
+  /** Consumer key used to look up the original run in the resume snapshot. */
   resumeReportConsumerKey?: string;
   /**
-   * We're going to have to do this in a couple of different ways.
-   * (A context that doesn't exist only). The established condition is verified.
+   * Skip report existence checks for previews without an actual run. Checks are enabled by default.
    */
   validateReportReferences?: boolean;
   /** Language for metadata rendering. Defaults to 'en'. */
@@ -123,16 +121,14 @@ export function buildEditRule(edit: boolean | undefined, _language: Language): s
 type GitRulePhase = 'phase1' | 'phase2';
 
 /**
- * The rule against git operation. The text is in src/ shared/ promps /{en, ja}/ parses/ git_rules. md.
+ * Git restrictions come from src/shared/prompts/en/parts/git_rules.md.
  *
- * So we're going to have to do this in a way that's not going to work.
- * But it's only a ban on *action* and it's not a point to start ** because you didn't forbid the decision*.
- * And I'm going to show you how this works.
- * stageAndCommit() So, the pointer that ”because it is untracked, you can commit” is itself
- * Depending on the success you're blocking, you can't really close the coder.
+ * Phase 1 also rejects findings based solely on the index. When TAKT manages
+ * commits, it stages files only after the workflow succeeds. A review finding
+ * that blocks success because a file has yet to be staged cannot resolve.
  *
- * Forbidden is only the state of index.
- * I won't crush it until it's a legitimate evidence.
+ * Git can still provide evidence of real problems such as unintended deletions
+ * or incorrect ignore rules.
  */
 export function buildGitRules(
   allowGitCommit: boolean | undefined,

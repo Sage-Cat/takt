@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import type { Key } from 'ink';
 import type { ManagerDisplayGoal } from './savedEvents.js';
 
-/** To confirm the goal operation (cancellation/delete) that cannot be canceled. */
+/** Confirmation target for cancelling or deleting a goal. */
 export type ManagerGoalConfirmationTarget = { goal: ManagerDisplayGoal; retry: boolean; kind: 'abort' | 'delete' };
 
 export function useManagerAbortConfirmation({ selected, setApprove, resetChoice }: {

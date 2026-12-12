@@ -11,7 +11,7 @@ export class ToolActivityDisplayStore {
   private value: ShownToolActivity = { display: new ToolActivityDisplay('silent', false, () => {}, false, true), ready: false };
   private readonly listeners = new Set<() => void>();
   private detach: (() => void) | undefined;
-  /** Turns in display.idle to show the last turn until the next turn starts main same). */
+  /** The displayed turn. While idle, show the previous turn until the next one starts, as in the main client. */
   private shown: string | undefined;
   private initialReadComplete = false;
 

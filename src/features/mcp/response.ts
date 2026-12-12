@@ -2,10 +2,10 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { GOAL_READ_MAX_BYTES } from '../../infra/goals/inspection.js';
 import { truncateUtf8, sliceUtf8 } from '../../shared/utils/utf8.js';
 
-// Using the same 64 KiB as the existing goal read, you will not make the difference by "tool set."
-// Not only does the text include JSON escape, connection structures and reference markers.
+// Use the same 64 KiB limit as the existing goal read across tool sets.
+// Count JSON escaping, the content structure, and reference markers in addition to the text.
 export const MCP_RESPONSE_MAX_BYTES = GOAL_READ_MAX_BYTES;
-// Even if the control character is JSONized and swells, it'll make the range information and the reference markers available to be returned.
+// Leave room for range information and reference markers even when JSON escaping expands control characters.
 export const MCP_TEXT_PAGE_BYTES = 4096;
 
 interface Omission {

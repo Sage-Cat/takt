@@ -17,11 +17,11 @@ function maskingRanges(text: string, values: BoundedSensitiveValues): SensitiveR
 }
 
 export interface SensitiveTextStreamRedactor {
-  /** The secret value passed and the secret value found in the output. */
+  /** Sensitive values supplied by the caller or found in the output. */
   readonly sensitiveValues: BoundedSensitiveValues;
   write(text: string, source: unknown, substringValues?: readonly string[]): string;
   flush(source: unknown, substringValues?: readonly string[]): string;
-  /** I'm going to show you how this works. I'm going to show you how it works. */
+  /** Return a redacted preview of the unconfirmed tail. */
   preview(source: unknown, substringValues?: readonly string[]): string;
 }
 
@@ -31,7 +31,7 @@ export interface SensitiveTextCommit {
 }
 
 function pendingSensitiveValueRanges(text: string): SensitiveRange[] {
-  // Do not replicate keys and separation rules for streams. '@' is to hold back authentication information for URLs that have not yet arrived '@'.
+  // Reuse the common key and delimiter rules. Hold potential URL credentials while their terminating '@' is pending.
   return ['', '"', "'", '\\"', '@'].flatMap((quote) =>
     sensitiveTextRanges(text + 'x' + quote, new Set())
       .filter((range) => range.end > text.length)
@@ -47,9 +47,9 @@ function knownValuePrefixSuffixRanges(text: string, values: ReadonlySet<string>)
   return ranges;
 }
 
-// The length of the true prefix for value matches the end of text.
-// Prefix in long order endsWith long (password whole, etc)2 I’m riding
-// The KMP failure function reads the beginning of value and the end of text once.
+// Length of the longest proper prefix of value that matches the end of text.
+// Testing prefixes with endsWith would take quadratic time for long values, such as passwords.
+// Use the KMP failure function to scan the prefix of value and the end of text once each.
 function longestValuePrefixAtEnd(text: string, value: string): number {
   const limit = Math.min(value.length - 1, text.length);
   if (limit <= 0) return 0;
@@ -137,8 +137,8 @@ export class SensitiveTextStreamBuffer {
     this.sensitiveValues.collect(source);
     if (this.pemLabel !== undefined && this.pending.length > MAX_PENDING_SENSITIVE_LINE_LENGTH) return REDACTED_VALUE;
     const text = this.pending;
-    // To keep the secret value cut at the left end, I mask the entire string on hold before cutting it.
-    // I can't make sure that I've found only a preview.
+    // Redact the whole pending string before slicing so a secret crossing the left boundary remains hidden.
+    // Exclude preview-only detections from the set of confirmed candidates.
     const values = createBoundedSensitiveValues();
     values.collect(this.sensitiveValues);
     const ranges = [

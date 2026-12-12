@@ -28,7 +28,7 @@ export async function publishPendingGoalAnswers(configDirectory: string, answers
   const files = new DaemonPersistedFiles(configDirectory);
   for (const { repositoryDirectory, goalId, question } of answers) {
     try {
-      // In the form of storage, it is guaranteed that the marked questions will have an answer already answered.
+      // Storage validation guarantees that a marked inquiry is answered and has an answer.
       await files.saveGoalAnswer(repositoryDirectory, goalId, question.id, question.answer!);
       await files.markGoalAnswerPublished(repositoryDirectory, goalId, question.id);
     } catch (error) { onError(error); }

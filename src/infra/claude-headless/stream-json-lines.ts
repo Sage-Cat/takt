@@ -217,11 +217,11 @@ export function tryExtractToolResultFromStreamJsonLine(line: string): StreamJson
 }
 
 /**
- * Remove the Claude CLI license from a line of stream-json.
+ * Extract a Claude CLI rate-limit notice from one stream-json line.
  *
- * See it assistant Events text The whole thing result Events `result` / `errors[]`
- * I don't see anything but the contents of a file, or the contents of a file.
- * Because the quote contains the same word but does not miss the mark. (#1674).
+ * Inspect the full assistant text, the result string, and individual errors.
+ * Ignore tool results and non-JSON lines so quoted notices or file contents
+ * do not trigger rate-limit handling (#1674).
  */
 export function tryExtractRateLimitNoticeFromStreamJsonLine(line: string): string | undefined {
   const root = toRecord(parseStreamJsonLine(line));

@@ -1,8 +1,7 @@
 /**
- * By default, this module is used to produce events.
+ * AnalyticsEmitter records workflow analytics events.
  *
- * I have the obligation to receive the WorldWake Engine event and convert it into analytics event and write it down.
- * I don't care about the NJSON log or UI output.
+ * Convert WorkflowEngine events to analytics records. Session logging and UI output are handled separately.
  */
 
 import { readFileSync } from 'node:fs';
@@ -45,7 +44,7 @@ export class AnalyticsEmitter {
     this.routingRunId = routingRunId ?? randomUUID();
   }
 
-  /** ep: issue StepresultEvent and FileAction/ Remal at completion */
+  /** Emit StepResultEvent and FixAction/Rebuttal on step:complete. */
   onStepComplete(
     step: WorkflowStep,
     response: AgentResponse,
@@ -182,7 +181,7 @@ export class AnalyticsEmitter {
     writeAnalyticsEvent(event);
   }
 
-  /** issue Reviewfinding Envent at stp: report time * / */
+  /** Emit ReviewFindingEvent on step:report. */
   onStepReport(
     step: WorkflowStep,
     filePath: string,

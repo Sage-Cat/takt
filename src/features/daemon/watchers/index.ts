@@ -7,7 +7,7 @@ import { startWatchLoop, WATCH_INTERVALS, type WatchLoop } from './loop.js';
 import { WatchObservations, type WatchRecordStore, type WatchTarget } from './observations.js';
 import { observePullRequest, type PullRequestWatchTarget } from './pullRequests.js';
 
-/** Get the observation object.1 The number of observations is divided by the loop side. */
+/** Read observation targets. The loop controls how many to process per pass. */
 export interface DaemonWatchSource {
   runs(): Promise<readonly RunWatchTarget[]>;
   run(targetId: string): Promise<RunWatchTarget | undefined>;
@@ -22,7 +22,7 @@ export interface DaemonWatchers extends DaemonResources {
   drain(): Promise<void>;
 }
 
-/** runDaemon start from the final assembly,DaemonResources.close wait for all observations and receptions to complete. */
+/** Start during runDaemon setup. DaemonResources.close waits for observations and admission to finish. */
 export function startDaemonWatchers(dependencies: {
   configDirectory: string;
   source: DaemonWatchSource;

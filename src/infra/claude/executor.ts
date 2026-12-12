@@ -81,10 +81,9 @@ async function awaitAbortCleanup(cleanup: Promise<void>, queryId: string): Promi
 }
 
 function isRejectedRateLimitEvent(message: SDKRateLimitEvent): boolean {
-  // SDK releases rate_limit_event as an information event every time.
-  // overage Not provided by organizations overageStatus='rejected' to be permanent
-  // Only if base status's 'represented' will I judge you to be fair.
-  // If 's followed'/' followed', then 'false' will be saved.
+  // The SDK emits rate_limit_event even when usage is allowed. Check the
+  // base status because organizations without overage can always report
+  // overageStatus='rejected'. Allowed overage can satisfy a rejected base limit.
   const info = message.rate_limit_info;
   if (info.status !== 'rejected') {
     return false;
@@ -199,7 +198,7 @@ export class QueryExecutor {
     delete result.rateLimitClass;
     delete result.toolUseObserved;
     let response: ClaudeResult = result;
-    // The replacement in callback is not reflected in the control flow analysis of the script.
+    // TypeScript control-flow analysis does not track assignments inside callbacks.
     const observedTerminalEvent = terminalEvent as StreamEvent | undefined;
     if (observedTerminalEvent !== undefined) {
       try {
@@ -451,8 +450,8 @@ export class QueryExecutor {
         switch (message.type) {
           case 'assistant': {
             const messageText = applyAssistantMessage(message as SDKAssistantMessage);
-            // The notifications can be delivered as a single extant message.
-            // Check the words in quotes and in the file report (#1674).
+            // Match standalone assistant notices. Searching the accumulated
+            // text can misclassify quoted notices or file contents (#1674).
             if (isRateLimitMarkerNotice(lastAssistantMessageText)) {
               rateLimitClass = 'Exhausted';
               rateLimitInfo = buildRateLimitInfo('claude-sdk', 'stream_marker', lastAssistantMessageText);
@@ -605,7 +604,7 @@ export class QueryExecutor {
 
     const errorClassification = classifyRateLimitError(errorMessage);
     const sdkRateLimitError = rateLimitClass !== 'NotRateLimit' || errorClassification !== 'NotRateLimit';
-    // The result text or the last extant message will be treated as marker only if it is in its own rate license note (#1674).
+    // A rate-limit marker must fill the result or final assistant message (#1674).
     const markerText = [resultContent, lastAssistantMessageText]
       .find((candidate) => isRateLimitMarkerNotice(candidate));
     if (sdkRateLimitError || markerText !== undefined) {

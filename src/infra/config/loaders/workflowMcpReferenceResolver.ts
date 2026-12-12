@@ -25,8 +25,8 @@ export function resolveWorkflowMcpReferences(
   }
   const resolved: Record<string, McpServerConfig> = {};
   refs.forEach((name, index) => {
-    // limits to your own property. In the left side of the element `toString` So let’s see `Object.prototype` By way
-    // It will be solved, and the function will pass as a MCP server definition.
+    // Resolve own properties only. An inherited Object.prototype method is
+    // not an MCP server definition.
     const definition = definitions !== undefined && Object.hasOwn(definitions, name)
       ? definitions[name]
       : undefined;

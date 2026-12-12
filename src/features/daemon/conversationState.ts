@@ -86,7 +86,7 @@ export class DaemonConversations implements ConversationOwner {
   private ordered<T>(id: string, action: () => Promise<T>): Promise<T> {
     const previous = this.operations.get(id) ?? Promise.resolve();
     const result = previous.then(action);
-    // Failures can be returned to the calling side. The subsequent reading and saving can be executed after the failed operation is finished.
+    // Return failures to the caller. Later reads and writes can proceed after the failed operation ends.
     const completed = result.then(() => {}, () => {});
     this.operations.set(id, completed);
     void completed.then(() => {
@@ -103,7 +103,7 @@ export class DaemonConversations implements ConversationOwner {
     });
   }
 
-  /** Send read is a signal for delivery, does not use port. */
+  /** The outgoing read is only a delivery signal. Recipient-specific reads use the port through the dispatcher, as in main. */
   refresh(id: string): Promise<void> {
     return this.ordered(id, async () => {
       const read = await this.captureSnapshot(id, false);
@@ -116,7 +116,7 @@ export class DaemonConversations implements ConversationOwner {
       const saved = await this.notifications.save(notice, signal, duplicate);
       if (saved) {
         const current = await this.store.read(id);
-        // The notification of the directory may be stored before the conversation is opened for the first time.
+        // Director notifications can be saved before the conversation is first opened.
         void this.send(id, { kind: 'notice', id: notice.id, message: notice.message, directorNotice: directorNoticeAttribution(notice) },
           this.version(id, current?.state.revision ?? 0, notice.turnOperationId ?? null));
       }
@@ -270,7 +270,7 @@ export class DaemonConversations implements ConversationOwner {
       }
       const current = await this.store.read(turn.conversationId);
       if (current === undefined) throw new Error('Missing progress conversation');
-      // I'll call your application to FIFO within the same section. The TUI delivery response doesn't wait for sockets to come in.
+      // Enqueue within the same serialized section. The TUI delivery response need not await socket writes.
       const delivery = Promise.all(outputs.map((output) => this.deliver(turn.conversationId, output,
         this.version(turn.conversationId, current.state.revision, turn.operationId), signal))).then(() => {});
       return { delivery };
@@ -291,7 +291,7 @@ export class DaemonConversations implements ConversationOwner {
         const read = await this.captureSnapshot(notice.conversationId, false);
         outputs.push({ output: { kind: 'snapshot', read }, version: read });
       }
-      // The delivery of Snapshot waits to be completed outside the column section to re-read the same conversation.
+      // Await snapshot delivery outside the serialized section because it reads the same conversation again.
       const delivery = Promise.allSettled(outputs.map(({ output, version }) => this.deliver(notice.conversationId, output, version)))
         .then((results) => {
           const failed = results.find(result => result.status === 'rejected');
@@ -399,7 +399,7 @@ export class DaemonConversations implements ConversationOwner {
         for (const item of items) {
           if (item.kind === 'tool_history' && item.history.operationId === saved.operationId) item.acceptedSequence = saved.acceptedSequence;
         }
-        // The delete results that could not be received on the disconnect will still be restored by the Operation ID after the conversation has been erased.
+        // A deletion result lost on disconnect still resolves by operation ID after the conversation body is erased.
         if (cleared !== undefined && saved.acceptedSequence < cleared.acceptedSequence && !directorGoalDeletion) continue;
         if (saved.message !== undefined) items.push({ kind: 'user_message', ...saved, message: saved.message });
         if (outcome !== undefined && outcome.kind !== 'deferred') {

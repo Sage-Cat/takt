@@ -53,7 +53,7 @@ interface LoopMonitorJudgeRunnerDeps {
   ) => void;
   emitCollectedReports: () => void;
   resetCycleDetector: () => void;
-  /** runtime.yaml internal_agents Resolved seat.`loop-judge` seat consume only. */
+  /** Use the resolved loop-judge seat from runtime.yaml internal_agents. */
   internalAgentSeats?: InternalAgentSeats;
 }
 
@@ -124,10 +124,9 @@ export class LoopMonitorJudgeRunner {
         );
 
         if (response.status !== 'done') {
-          // (Laughter)
-          // We won't drop the car. We will continue with natural transitions in case we don't intervene.
-          // If you don't reset, the final step of the next cycle will be broken.
-          // In order to call again, reset the detection state as well as on success.
+          // A judge failure should leave the workflow on its normal transition.
+          // Reset detection as on success so the failing judge is not called again
+          // at the end of each subsequent cycle.
           log.warn('Loop monitor judge did not produce a decision; continuing with the natural transition', {
             cycle: monitor.cycle,
             status: response.status,
@@ -177,20 +176,11 @@ export class LoopMonitorJudgeRunner {
   }
 
   /**
-   * I'm going to set up a test for you.
-   *
-   * We're going to do a lot of different things.
-   * We're going to have to go through each of these cases and see if there's any of them.
-   * Solved step in the trigger root loop
-   * (including the following values).
-   *
-   * If you've got 3 in the loop, you've got 3 in the loop, and 3 in the loop.
-   * Inspection that the monitor does not work: Qwen3-coder- next will be identified four times as "sound" and will cover 56 times...
-   * So instead of running through the runtime, we're going to solve the normal solution of the judge step first, and then we're going to run nine hours.
-   * Only fall back to the trigger if there isn't a clear specified there.
-   *
-   * And then I'll use the "Judge" tool to separate the normal solution of the judge step and the solution from the trigger source
-   * Determine priority.
+   * Resolve the judge's provider and model independently of the triggering step.
+   * Prefer explicit routing or persona configuration for the judge. Fall back to
+   * the triggering step's resolved provider and model, including any rate-limit
+   * fallback, only when the judge has no explicit assignment. This lets operators
+   * choose an independent judge to avoid having the same model assess its own loop.
    */
   private resolveJudgeRuntime(
     monitor: LoopMonitorConfig,

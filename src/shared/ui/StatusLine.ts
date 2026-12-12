@@ -120,7 +120,7 @@ class StatusLineImpl {
     }
     return {
       update: (nextMessage) => {
-        // The source of the display disabled at the global stop will not bring the next run.
+        // Discard the display state when a global stop invalidates its source.
         if (!this.activities.has(key)) return;
         this.activities.set(key, nextMessage);
       },
@@ -160,7 +160,7 @@ class StatusLineImpl {
         if (output.includes('\n')) {
           const lastNewline = output.lastIndexOf('\n');
           this.outputLineOpen = hasVisibleContent(output.slice(lastNewline + 1));
-          // Keep an immediate bottom view, and the active state is drawn by the timer after the event.
+          // Keep the base display responsive and draw activity on the timer after event processing.
           if (this.options.renderImmediately === true && this.activities.size === 0) this.render();
         } else if (hasVisibleContent(output)) {
           this.outputLineOpen = true;

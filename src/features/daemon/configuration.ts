@@ -38,7 +38,7 @@ async function throwIfBrokenDaemonConfigurationSymlink(path: string, wasSymlink:
   throw new Error(message, { cause });
 }
 
-/** Read only the settings used by the daemon. Turn processes resolve their own execution configuration. */
+/** Read only the settings used for communication and observation. Turn subprocesses resolve their execution settings. */
 async function readConfiguration<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
   const entry = await lstat(path).catch((error: unknown) => {
     if (hasCode(error, 'ENOENT')) return undefined;

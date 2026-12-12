@@ -243,7 +243,7 @@ export function createWorkflowEngineServices(params: WorkflowEngineSetupParams):
     params.getCurrentWorkflowStack,
     stepAbortSignalContext.recordActivity,
   );
-  // Since the base solution involves a ref scan, only once will be solved and maintained at the run boundary.
+  // Resolve and cache the review base at the run boundary because it requires a ref scan.
   const getReviewScope = createTaskReviewScopeResolver({
     getCwd: params.getCwd,
     getPrContext: () => params.options.prContext,

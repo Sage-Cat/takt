@@ -148,7 +148,7 @@ export function hasMatchingDirectoryIdentity(expected: Stats, actual: Stats): bo
     && expected.isDirectory() === actual.isDirectory();
 }
 
-/** old Store checks the type of directory list passed by. The identity of the ancestors is not checked. */
+/** Check directory entry types from older stores. Ancestor identity remains unchecked. */
 export function assertAncestorIdentities(identities: readonly DirectoryIdentity[]): void {
   for (const identity of identities) {
     const stat = identity.followSymbolicLink ? statSync(identity.path) : lstatSync(identity.path);

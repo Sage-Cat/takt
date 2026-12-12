@@ -21,7 +21,7 @@ export interface McpHttpServerConfig {
 export type McpServerConfig = McpStdioServerConfig | McpSseServerConfig | McpHttpServerConfig;
 
 export interface ProviderGuardOptions {
-  /** Limits of time that no provider event arrives (ms).Default 60 Min. */
+  /** Maximum interval without receiving a provider event, in milliseconds. Defaults to 60 minutes. */
   callTimeoutMs?: number;
 }
 
@@ -68,25 +68,25 @@ export const OPENCODE_GUARD_PROFILES = ['standard', 'minimal'] as const;
 export type OpenCodeGuardProfile = (typeof OPENCODE_GUARD_PROFILES)[number];
 
 /**
- * OpenCode Runner Configuration.
- * It's not going to work. It's not going to work.
- * It's just a series of constants.
- * Send-closed strict detection of classified transactions
- * +reaction is always valid.
- * Use only if you want to add it clearly as an extension.
+ * OpenCode execution guard settings.
+ * The profile only switches off heuristic detection of repeated errors, bursts,
+ * cycle budgets, and identical consecutive events. The response deadline, resource limits,
+ * fail-closed redaction, and strict edit-conflict, unavailable-tool, and invalid-tool detection
+ * remain active in minimal mode. Enable the idle watchdog only as an explicit extension
+ * of an authenticated transport.
  */
 export interface OpenCodeGuardOptions {
-  /** standard(Default= All guards are valid.minimal = Only the heuristic detection is disabled. */
+  /** standard enables all guards by default. minimal disables only heuristic detection. */
   profile?: OpenCodeGuardProfile;
-  /** Pre-surpassed model profile against solved model strings. */
+  /** Match the resolved model string against the first applicable wildcard profile. */
   modelProfiles?: Record<string, OpenCodeGuardProfile>;
-  /** The limit of time when the provider event is not reached. */
+  /** Maximum interval without a provider event. Accepts integers from 60,000 through 86,400,000 ms. Default 3,600,000. */
   callTimeoutMs?: number;
-  /** The maximum number of structural events. */
+  /** Maximum number of structured events. Default 500,000. */
   eventLimit?: number;
-  /** Maximum visible text cumulative bytes. Default 1MiB. */
+  /** Maximum cumulative visible text, in bytes. Default 1 MiB. */
   textByteLimit?: number;
-  /** reasoning Maximum byte. Default 4MiB. */
+  /** Maximum cumulative reasoning text, in bytes. Default 4 MiB. */
   reasoningByteLimit?: number;
 }
 
@@ -126,9 +126,9 @@ export interface ClaudeSandboxSettings {
 }
 
 export interface ClaudePermissionsOptions {
-  /** Claude Pass to permissions.deny Regulations. */
+  /** Rules to pass to Claude in permissions.deny. */
   deny?: string[];
-  /** When true, take in a rule starting with Rind from ~/.clude/ sets. json's permissions. homey. * */
+  /** When true, also load Read( rules from permissions.deny in ~/.claude/settings.json. */
   importUserReadDeny?: boolean;
 }
 
@@ -149,7 +149,7 @@ export interface ClaudeProviderOptions {
 export interface ClaudeTerminalProviderOptions {
   backend?: 'tmux';
   guards?: ProviderGuardOptions;
-  /** Old setting.guards.callTimeoutMs If not specified, it is used as a response limit. */
+  /** Legacy timeout used when guards.callTimeoutMs is unspecified. */
   timeoutMs?: number;
   keepSession?: boolean;
   transcriptPollIntervalMs?: number;

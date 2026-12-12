@@ -57,11 +57,10 @@ function buildRoutingEdges(workflow: WorkflowConfig, stepNames: Set<string>): Ma
     }
   }
   for (const monitor of workflow.loopMonitors ?? []) {
-    // Judge only fires after sieve is finished.
-    // We're going to have to make sure that we're not making a mistake.
-    // The early path is born. The dominator will be false positive.
-    // The AVAIL of the last step is only from the last step.
-    // The results of the first part of the cycle are transmitted through normal rule edges.
+    // A judge runs only after the cycle completes the threshold number of times.
+    // Add its edge only at the last step. Earlier edges would create false paths
+    // that bypass later report producers and invalidate the dominator check.
+    // Normal rule edges propagate earlier reports to the last step.
     const lastCycleStep = monitor.cycle[monitor.cycle.length - 1];
     if (lastCycleStep === undefined) {
       continue;
@@ -85,7 +84,7 @@ function collectContractReportNames(step: WorkflowStep, into: Set<string>, guara
   } else if (parallel.fixed.length > 0) {
     participants = parallel.fixed;
   } else {
-    // Since an empty active attendee is rejected at run time, the single pus is always chosen.
+    // An empty effective participant list fails at runtime, so the sole pool is always selected.
     participants = parallel.pool.length === 1 ? parallel.pool : [];
   }
   for (const subStep of participants) {

@@ -28,7 +28,7 @@ export async function isConversationIpcReady(configDirectory: string, owner: Dae
   return true;
 }
 
-/** The call will possess the registration and release of the receiving process. */
+/** Return an authenticated connection in a paused state. The caller owns installing the receiver and resuming the connection. */
 export async function connectConversationIpc(configDirectory: string, owner: DaemonOwner, mode?: 'director'): Promise<Socket | undefined> {
   let state: DaemonIpcState | undefined;
   try { state = await readDaemonIpcState(configDirectory); }
@@ -38,7 +38,7 @@ export async function connectConversationIpc(configDirectory: string, owner: Dae
   const requestId = mode === 'director' ? DIRECTOR_HELLO_ID : 'readiness';
   return new Promise((resolve) => {
     const socket = createConnection(state.endpoint);
-    // Even if there is an error waiting for an inheritance, it doesn't happen without an unprocessed exception and closes the connection.
+    // Close the connection if an error occurs during handoff so the error is handled.
     socket.on('error', () => socket.destroy());
     let finished = false;
     const finish = (ready: boolean): void => {

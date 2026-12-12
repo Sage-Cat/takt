@@ -42,7 +42,7 @@ export class StreamStatus {
   }
 
   flush(): void {
-    // The log history will be preserved, and only the tool for the finished display will be selected from the next state.
+    // Preserve log history and exclude tools from the ended display period when selecting the next status.
     this.firstToolIndex = this.activity?.history.entries().length ?? 0;
     this.clear();
   }

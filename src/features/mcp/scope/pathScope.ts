@@ -12,12 +12,12 @@ import {
 } from '../../../shared/utils/pathBoundary.js';
 
 /**
- * a single function with the permission range of the takt-mmp.
+ * Central permission boundary for takt-mcp.
  *
- * This one implementation alone will determine the same as the contents of the start root and cwd.
- * The real solution to OS is called GetFieldPath
- * We're going to have to add a new variable to the variable "realpathSync."
- * Compare is done in strict segmental comparison without path.win32.Relative.
+ * Determine containment and equality for the startup root, cwd, and other paths here.
+ * Resolve paths with realpathSync.native, which shares the native implementation of
+ * fs/promises.realpath and calls GetFinalPathNameByHandleW on Windows. Compare
+ * path segments exactly, bypassing path.win32.relative.
  */
 
 export type McpPathScopeViolationReason = 'invalid_path' | 'outside_root' | 'not_found';
@@ -59,9 +59,9 @@ function isEnoent(error: unknown): boolean {
 }
 
 /**
- * Before a real solution is resolved, only a clear form of the problem.
- * You can pass on the actual solution to the actual path in order to allow it to be written.
- * '.' / '..'  canonicalizePathWithExistingAncestor Default
+ * Reject clearly malformed paths before resolving them. Let the OS normalize '.'
+ * and '..' in existing paths. canonicalizePathWithExistingAncestor rejects those
+ * segments in the part of the path that does not yet exist.
  */
 function hasInvalidInputForm(targetPath: string, platform: PathPlatform): boolean {
   if (targetPath.length === 0 || hasInvalidPathCharacter(targetPath, platform)) return true;

@@ -1,8 +1,7 @@
 /**
- * OutputFons  all UI Output Fad
+ * OutputFns provides a common interface for terminal output.
  *
- * I'm going to show you how to do this.
- * Invalid when single run mode is delegated to a module for shared/ ui.
+ * Use TaskPrefixWriter in parallel mode and the shared/ui functions in standalone mode.
  */
 
 import { ToolActivityDisplay, resolveToolActivityDisplayMode } from '../../../shared/ui/ToolActivityDisplay.js';
@@ -78,7 +77,7 @@ export function createOutputFns(
 }
 
 /**
- * Create a handler to use to buffer stream events by means of a search Prefix Writer.
+ * Create a handler that buffers stream events by line through TaskPrefixWriter.
  */
 export function createPrefixedStreamHandler(
   writer: TaskPrefixWriter,

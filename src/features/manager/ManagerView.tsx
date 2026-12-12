@@ -51,7 +51,7 @@ import { formatUnconfirmedIssue } from './registrationIssueOutcome.js';
 const MANAGER_COMMANDS = [{ command: MAKE_GOAL_COMMAND, labelKey: 'manager.makeGoalDescription' },
   { command: '/verify', labelKey: 'interactive.commands.verify' }, { command: CLEAR_COMMAND, labelKey: 'manager.clearDescription' }];
 const MIN_STATUS_HEADING_WIDTH = 12;
-/** Turn off the screen and scrollback, and turn the cursor back to the top left. */
+/** Clear the terminal and scrollback, then return the cursor to the upper left. */
 const CLEAR_TERMINAL = '\x1b[2J\x1b[3J\x1b[H';
 
 const DEFAULT_MANAGER_REFRESH_INTERVAL_MS = 500;
@@ -328,7 +328,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
             for (const entry of item.history.history.entries) appendTool(entry);
           } else if (item.kind === 'turn_result') {
             const proposal = proposalOperation.current;
-            // / clear doesn't go past the operations of the same person in the same conversation, and when finished, old results will be omitted from the history.
+            // Keep /clear in order with other operations for this conversation. Once it completes, omit prior results from the history.
             if (proposal?.acceptedSequence !== undefined && proposal.conversationId === current.state?.conversationId
               && item.acceptedSequence > proposal.acceptedSequence && item.result.kind === 'notice'
               && current.items.some((message) => message.kind === 'user_message' && message.operationId === item.operationId

@@ -29,7 +29,7 @@ export function buildClaudeHeadlessResponse(input: ClaudeHeadlessResponseInput):
   const structuredOutput =
     parsed.structuredOutput ?? parseStructuredOutput(content, !!outputSchema);
   const compatibilitySuccess = hasCompatibilityDisplayText(parsed);
-  // Look for notifications for ansistant / result event-wise. Do not use whole strdout partial matches (#1674).
+  // Match notices in individual assistant and result events (#1674).
   const rateLimitMarkerText = findRateLimitNoticeInStdout(stdout);
 
   if (rateLimitMarkerText) {

@@ -14,8 +14,8 @@ export function describeOpenCodeIdleTimeout(timeoutMs: number): string {
   return `OpenCode stream timed out after ${Math.round(timeoutMs / 60000)} minutes of inactivity`;
 }
 
-// We're not going to do that. We're going to do that.
-// Make it a reality. By using existing calls timeout, you will not increase the solution of your separate settings.
+// Use the existing call timeout to bound waits for a missing terminal tool event.
+// Long-running tools can remain silent while they are working.
 class InFlightToolTracker {
   readonly #startedAtByKey = new Map<string, number>();
 
@@ -158,15 +158,13 @@ export class IdleTimeoutGuard implements OpenCodeGuard {
   private arm(): void {
     if (this.onVerdict === undefined) return;
     this.disarm();
-    // So let's go ahead and do that.
-    // We don't want any events from tool_use to to tool_result.
-    // In-flight tool, which will cut through healthy execution when identified as an idol
-    // Don't measure the idle while there's even one call.
+    // OpenCode may emit nothing between tool_use and tool_result during a
+    // long operation. Suspend idle detection while any tool call is in flight.
     const staleDeadline = this.earliestStaleDeadline();
     if (staleDeadline !== undefined) {
-      // But if you take out the terminal event, the in-light will continue.
-      // (Laughter)
-      // (Don't remove it and stop its degeneration.)
+      // A missing terminal event can leave a tool marked as in flight while
+      // the stream is silent. Schedule a timer to clear stale entries even
+      // when no further event calls arm().
       this.timeoutId = this.schedule(() => {
         this.inFlightTools.pruneStale(this.staleAfterMs);
         this.arm();

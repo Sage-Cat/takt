@@ -77,7 +77,7 @@ export interface RunMeta {
   resumePoint?: WorkflowResumePoint;
   sourceRunSlug?: string;
   resumeMode?: RunResumeSource['resumeMode'];
-  /** resume-artifacts.json(Inheritance manifest)relative path to.SSOT  manifest Side. */
+  /** Relative path to the resume-artifacts.json manifest, which records the inherited files. */
   resumeArtifacts?: string;
   operationJournalRunSlug?: string;
   operationClaimToken?: string;

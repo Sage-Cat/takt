@@ -88,8 +88,8 @@ export interface AgentResponse {
   /** Number of provider-level retry attempts performed before this response */
   retryCount?: number;
   /**
-   * Programmer's internal Deggsshot example: OpenCode tool Health
-   * It's the observation data for the correction and investigation of the school, and it won't be used in control flow.
+   * Provider debug snapshots, such as OpenCode tool health metrics.
+   * Use these observations for threshold tuning and investigation. Control flow is independent of them.
    */
   debugInfo?: Record<string, unknown>;
 }

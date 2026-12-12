@@ -149,7 +149,7 @@ interface WorkflowRunLoopDeps {
     machineCheckEntry?: MachineCheckEntry,
   ) => PreparedStepInstruction;
   buildPhase1Instruction: (step: WorkflowStep, instruction: string, runtime?: RuntimeStepResolution) => string;
-  /** Engine but usually agent Pass to the step, enter once and only once before execution. */
+  /** Inputs the engine resolves once before executing an agent step. */
   prepareNormalStepExecution: (
     step: WorkflowStep,
     stepIteration: number,
@@ -158,7 +158,7 @@ interface WorkflowRunLoopDeps {
   ) => Promise<PreparedNormalStepExecution | undefined>;
   resolveStepProviderModel: (step: WorkflowStep, runtime?: RuntimeStepResolution) => StepProviderInfo;
   buildWorkflowMeta?: (step: WorkflowStep, runtime?: RuntimeStepResolution) => import('../../../agents/types.js').WorkflowMeta;
-  /** auto-routing Routers promotion Only for input to evaluation (pre-completion solution). */
+  /** Provider resolution before fallback, used only by auto-routing and promotion. */
   resolveStepProviderModelBeforeAutoRouting: (
     step: WorkflowStep,
     runtime?: RuntimeStepResolution,

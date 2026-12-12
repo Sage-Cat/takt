@@ -21,7 +21,7 @@ export async function* readWatchGoals(cwd: string, onError: (error: unknown) => 
     let goal;
     try { goal = await readWatchGoal(cwd, entry.name, reader); }
     catch (error) {
-      // The goal removed after the list is treated as something that is not read failure.
+      // Treat a goal deleted after listing as absent.
       if (!isMissing(error)) onError(error);
       continue;
     }

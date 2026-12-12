@@ -99,9 +99,8 @@ export function prepareTemplatePlaceholders(
   }
 
   // Replace {report:filename} with the verified report content.
-  // Through single-regular stream instead of a simple string connection: contain / exists /
-  // Check normally files. If not found in the current run, return Snapshot
-  // Pulling the original run coordinates, otherwise replace them with easy missing sentences and continue running.
+  // Use the report resolver to validate containment and file type. Search the
+  // current run and the resume snapshot. Render an explicit notice if missing.
   if (context.reportDir) {
     const reportDir = context.reportDir;
     result = result.replace(/\{(report|report_history):([^}]+)\}/g, (_match, kind: string, filename: string) => {

@@ -90,7 +90,7 @@ function runCommand(command: 'git' | 'glab', args: string[], cwd: string,
       else if (error !== null) reject(error);
       else resolve(stdout.trim());
     });
-    // execFile signall waits for the child process to end before exit, callback to return.
+    // An execFile abort can reject before the child exits. Wait for exit through the callback.
     const terminate = (error: unknown) => {
       if (terminationError !== undefined) return;
       terminationError = error;
@@ -175,7 +175,7 @@ export async function fetchMrStatus(number: number, cwd: string, options?: PrSta
     && pipeline.source === 'merge_request_event' && pipeline.ref === `refs/merge-requests/${number}/merge`) {
     const commit = z.object({ id: Sha, parent_ids: z.array(Sha) }).parse(await readApi(origin,
       `projects/${pipeline.project_id}/repository/commits/${pipeline.sha}`, cwd, signal, deadline));
-    // GitLab's parent is parent number one and source is parent number two.
+    // The GitLab merge ref has the target as its first parent and source as its second.
     matchesHead = commit.id === pipeline.sha && commit.parent_ids.length === 2 && commit.parent_ids[1] === mr.sha;
   }
   const finished = matchesHead && pipeline !== null && ['success', 'failed', 'canceled', 'skipped'].includes(pipeline.status);

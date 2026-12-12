@@ -363,7 +363,7 @@ function findRateLimitMessage(
   output: Pick<CopilotExecError, 'stdout' | 'stderr'>,
   stderrFallback = true,
 ): { message: string; classification: RateLimitClass } | undefined {
-  // If you have multiple session. error, do not retry if 402 comes after 429.
+  // A quota exhaustion response takes precedence over an earlier HTTP 429.
   let transient: { message: string; classification: RateLimitClass } | undefined;
   for (const line of parseValidJsonLines(output.stdout ?? '')) {
     const root = toRecord(line);
@@ -373,7 +373,7 @@ function findRateLimitMessage(
     const data = extractCopilotEventData(root);
     const message = firstNonEmptyString([data.message]);
     const detail = [message, output.stderr].filter((value) => value !== undefined).join('\n');
-    // We're going to have to retry the quarter of the month.
+    // Confirm monthly quota exhaustion from structured fields. Retrying cannot restore the quota.
     const isQuotaExhausted = data.statusCode === 402 || data.statusCode === '402'
       || data.errorType === 'quota' || data.errorCode === 'quota_exceeded';
     const classification = isQuotaExhausted

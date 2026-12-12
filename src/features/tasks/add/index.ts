@@ -233,10 +233,10 @@ export async function createIssueAndSaveTask(
  * add command handler
  *
  * Flow:
- *   A (a) --pr options: Proviewed → Workflow Selection → Create YAML
- *   B) No arguments: Send message and exit
- *   (C) For Isage reference: issue get → Workflow Selection → Worktree Settings → Create YAML
- *   D) Normal input: Workflow Selection → Worktree Settings → Create YAML
+ *   A) --pr option: fetch PR reviews, select a workflow, and create YAML.
+ *   B) No arguments: show usage and exit.
+ *   C) Issue reference: fetch the issue, select a workflow, configure a worktree, and create YAML.
+ *   D) Other input: select a workflow, configure a worktree, and create YAML.
  */
 export async function addTask(
   cwd: string,

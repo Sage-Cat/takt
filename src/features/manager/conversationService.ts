@@ -98,7 +98,7 @@ async function registerManagerReservation(configDirectory: string, state: TurnCo
       validateGoalBranchReferences(reservation.repositoryDirectory, pending.summary.startBranch, pending.summary.integrationBranch);
     }
     if (approval === undefined) {
-      // Reservations read from the old format will also be saved in a new format before changing the Git or the goal.
+      // Save reservations read from the legacy format in the new format before changing Git or the goal.
       await state.save({ registrationRecovery: recovery });
     } else if (!reservationSaved) {
       await state.save({ approvals: [...state.current.approvals.filter((value) => value.proposalId !== approval.proposalId), approval] });
@@ -214,15 +214,15 @@ export function createConversationTurnService(configDirectory: string, runtime: 
             if (event.repositoryDirectory === undefined) throw new ConversationError('invalid_assignment');
             return new GoalStore(event.repositoryDirectory).find(id);
           }));
-          // If you can't confirm the finish task, treat it as a traditional merge wait.
+          // If the finalization task cannot be confirmed, keep waiting for a human to merge as before.
           let tasks: readonly WatchTask[] = [];
           try { if (event.repositoryDirectory !== undefined) tasks = await readWatchTasks(event.repositoryDirectory); }
           catch {
             io.signal.throwIfAborted();
-            // The reading failure is not notified on the turn because the selection side will inform the audience.
+            // The patrol target selector reports read failures.
           }
           io.signal.throwIfAborted();
-          // The goal that a person has turned off after accepting an inspection will not be treated as a goal that he cannot read.
+          // Exclude goals deleted by a human after the patrol was accepted.
           const goals = reads.flatMap((read) => read.status === 'fulfilled' && read.value !== undefined ? [read.value] : []);
           const unreadableGoalIds = event.goalIds.filter((_id, index) => reads[index]!.status === 'rejected');
           const patrolEvent = { ...event,
@@ -244,7 +244,7 @@ export function createConversationTurnService(configDirectory: string, runtime: 
         }
         if (event.kind === 'wait_command_completed' && event.goalId !== undefined
           && new GoalStore(event.repositoryDirectory).find(event.goalId) === undefined) {
-          // The waiting for the goal that has been erased will stop at cancelled. The completion will not be passed to AI.
+          // Waiting for a deleted goal ends as cancelled. Omit that completion from the agent turn.
           log.info('Discarded a wait command completion for a deleted goal', { goalId: event.goalId });
           return { kind: 'completed', result: { kind: 'notice', message: '' } };
         }
@@ -252,7 +252,7 @@ export function createConversationTurnService(configDirectory: string, runtime: 
         if (reference?.goalId !== undefined && reference.goalId !== null) {
           const goal = new GoalStore(reference.repositoryDirectory).find(reference.goalId);
           if (goal === undefined) {
-            // The events received before they were deleted will arrive later, pointing to the goal that the person has deleted.
+            // An event accepted before deletion can arrive later and refer to a deleted goal.
             log.info('Discarded an event for a deleted goal', { kind: event.kind, goalId: reference.goalId });
             return { kind: 'completed', result: { kind: 'notice', message: '' } };
           }
@@ -417,7 +417,7 @@ export function createConversationTurnService(configDirectory: string, runtime: 
               const changed = state.current.session.provider !== resolved.provider || state.current.session.model !== resolved.model
                 || state.current.session.contextKey !== undefined && state.current.session.contextKey !== resolved.contextKey
                 || resolved.provider === 'codex' && state.current.session.contextKey === undefined && state.current.session.sessionId !== null;
-              // The old state of the Index does not have a fixed grower contract, so it will not resume without print.
+              // Legacy Codex state lacks a fixed developer contract. Require a fingerprint before resuming.
               if (changed || state.current.session.contextKey === undefined || !isDeepStrictEqual(state.current.session.agentOverrides, agentOverrides)) {
                 await state.save({ session: { provider: resolved.provider, model: resolved.model,
                   sessionId: changed ? null : state.current.session.sessionId,
@@ -592,7 +592,7 @@ export function createConversationTurnService(configDirectory: string, runtime: 
         return { kind: 'completed', result };
       } catch (error) {
         if (io.signal.aborted) {
-          // Even if the saving response is not reached, the saved session will not be returned.
+          // Keep the saved session even if the save acknowledgment never arrives.
           return { kind: 'interrupted', ...(verificationMessage === undefined ? {} : { message: verificationMessage }),
             ...(human && command.kind === 'message' && !verify && command.proposalReference === undefined
             ? { change: state.change({ interruptedMessage: interruptedMessageDelivered || state.current.interruptedMessage == null

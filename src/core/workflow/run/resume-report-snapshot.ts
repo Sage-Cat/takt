@@ -1,28 +1,18 @@
 /**
- * It's the only way to get to the top of your head.
+ * Snapshot the source run's reports when resuming into a new run directory.
+ * This keeps report references valid when a producer ran before the resume.
  *
- * Regement creates a new run slug/dir, while {report: X} is currently running to reportDir
- * If you don't take over the report created by the old run before you have to take over the report for simple path replacement
- * Residents after prodcer execution always break reference to consumer
- * (Farth Bug) Here you can use the old run's workflow whole report/ new run
- * So it's going to inherit atomicly.
- * Inherit only execution records and fixed versions from `.takt-report-internal/`. Omit locks and writer history.
+ * Copy the report tree because references may occur in child workflows, loop
+ * judges and dynamic facets. Copy only execution records and pinned versions
+ * from .takt-report-internal. Omit locks and old writer history. Read the
+ * specified source run directly, without searching ancestors. Skip symlinks
+ * and other nonregular files, reject paths outside the run, and reject an
+ * existing nonempty destination.
  *
- * Important Points:
- * - We don't make copies of the workflow product selection.
- *   I'm going to show you a couple of examples.
- *   Copy.
- * - It's not an ancestor-search function. - Always only a direct parent of the source run-slug.
- * - I'll record and exclude your smllink non-normal files, and run outside path is denied.
- *   Error-first. If failed, remove temporary results and do not release semi-reports/.
- * - Public workoff file list and SSOT for hash
- *   (repe-artifacts. json). Meta. json only refers to manifest.
- * - * Public collection to a single name **
- *   We're going to go through all of these. We're going to go through all of them.
- *   I'm going to do it all in one second.
- *   The idea doesn't exist, so the destruction of parallel resemble is due to a rollback failure.
- *   Even half-breast states don't happen in principle. The reservation name will be excluded from the next copy of the register.
- *   (The heir will be replaced by a new manifest).
+ * The resume-artifacts.json manifest records file paths and hashes. Build it
+ * inside the staging directory and publish the completed directory with one
+ * rename. Failure cleans staging without changing any published reports. Later
+ * resumes exclude the old manifest and generate a new one.
  */
 
 import { randomUUID, webcrypto } from 'node:crypto';
@@ -49,11 +39,8 @@ import { classifyResumeReportConsumerKey } from './resume-report-consumer.js';
 
 const log = createLogger('resume-report-snapshot');
 
-// Reports/ directly below the reservation name single source: core/ modes/ restored-names.ts.
-// The next step is to use the "reports" tool.
-// The reservation name is output agreement / report-write /
-// The official report will be rejected at all borders of Rizzova / doctor.
-// (compatible with the unreservedness of the absence of the impossible.)
+// The report contract, writer, resolver and doctor reserve this manifest name.
+// Skip the old manifest when copying a snapshot for the next resume.
 export { RESUME_ARTIFACTS_FILE_NAME } from '../../models/reserved-report-names.js';
 import {
   classifyReportRelativePath,
@@ -97,7 +84,7 @@ export interface ResumeReportSnapshotManifest {
 }
 
 export interface InheritResumeReportSnapshotOptions {
-  /** .takt/ runs directory run cwd) * / */
+  /** Project directory used to locate .takt/runs when no runs directory is supplied. */
   readonly cwd: string;
   /** Central execution may own the runs directory outside project cwd. */
   readonly runsDirectory?: string;
@@ -406,8 +393,7 @@ async function inspectSnapshotSource<T>(operation: () => Promise<T>): Promise<T>
 }
 
 /**
- * source reports/  stagingDir Recursive copying manifest Make an entry.
- * Untraceablely track the smllink non-files, and so on, and so forth, and then record the list of exceptions.
+ * Copy reports recursively into staging and record regular files and skipped entries in the manifest.
  */
 async function copyReportsTree(
   sourceRootSnapshot: PrivateDirectoryReadSnapshot,
@@ -500,14 +486,9 @@ export function readResumeReportSnapshotManifest(
 }
 
 /**
- * inherit the source run report / as target run reports /.
- *
- * Steps: test → Recursion + manifest into temporary directory* in temporary space
- * Creates ports/remem-artifacts.son, reserved name.
- * The idea of rollbacks is that public operations are assembled in a single rename.
- * Not present: clean writing when rename is not available
- * There's no way to touch the open state. Even if the cleaning itself fails, there's no way to reach the public.
- * Unchanged.
+ * Copy the source run's reports into the target run. Validate the paths and
+ * finish both the reports and the manifest in staging before publishing them
+ * with one rename. A failure only cleans staging.
  */
 export async function inheritResumeReportSnapshot(
   options: InheritResumeReportSnapshotOptions,
@@ -554,8 +535,7 @@ export async function inheritResumeReportSnapshot(
         `Resume report snapshot: source run "${sourceRunSlug}" is not a directory`,
       );
     }
-    // If the source report/ path itself is symlink, the external directory will be whole
-    // The path itself will be rejected by platform before searching for its contents.
+    // Reject a symlink at the source reports directory before traversing it.
     const sourceReportsStat = await inspectSnapshotSource(() => lstatOrUndefinedAsync(sourcePaths.reportsAbs));
     if (sourceReportsStat === undefined) {
       throw new ResumeReportSnapshotSourceError(
@@ -578,11 +558,8 @@ export async function inheritResumeReportSnapshot(
     await assertDirectoryChain(trustedRoot, targetPaths.runRootAbs, 'target run path');
     const stagingPrefix = join(targetPaths.runRootAbs, `${RESUME_REPORT_STAGING_PREFIX}${process.pid}-${randomUUID()}-`);
     let stagingRootAbs: string | undefined;
-    // So, if you want to copy the content, you have to print it out, and it's published in a single name.
-    // After completing both the manifest signs of reserved reports, return it.
-    // The path to failure is just to clean the loop, and there is no action to touch the public state.
-    // We're going to have to do something about it.
-    // It doesn’t happen in principle.
+    // Finish copying reports and writing the manifest before the single publish
+    // rename. A failure only cleans staging and leaves published reports alone.
     let completed = false;
     try {
       stagingRootAbs = await mkdtemp(stagingPrefix);
@@ -604,9 +581,7 @@ export async function inheritResumeReportSnapshot(
           references: consumer.references.filter((reference) => copiedFilePaths.has(reference.path)),
         })),
       }, targetRunSlug);
-      // (manifest is a reserved name for tagd resales)
-      // This function is called "display of an empty directory."
-      // The window itself disappears.
+      // Even an empty source produces a staged directory containing a manifest.
       const manifestPath = join(stagingRootAbs, RESUME_ARTIFACTS_FILE_NAME);
       await writePrivateFileWithModeAsync(manifestPath, JSON.stringify(manifest, null, 2), PRIVATE_FILE_MODE);
 

@@ -8,7 +8,7 @@ export interface WatchLoop extends DaemonResources {
   drain(): Promise<void>;
 }
 
-/** Book the next time only after the observation is completed.watch The continuous notification is 1 Let’s play. */
+/** Schedule the next pass after observation finishes. Coalesce consecutive file notifications into one pass. */
 export function startWatchLoop(
   intervalMs: number | (() => number),
   observe: (signal: AbortSignal) => Promise<void>,

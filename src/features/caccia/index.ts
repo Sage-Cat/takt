@@ -421,7 +421,7 @@ async function executeCacciaWorkflow(
     try {
       report = parseCacciaWorkflowReport(readFileSync(join(reportDirectory, CACCIA_REPORT_FILE_NAME), 'utf8'));
     } catch {
-      // Do not replace running exception with report reading error.
+      // Preserve the execution error if reading the report also fails.
       throw error;
     }
     try {

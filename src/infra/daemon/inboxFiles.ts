@@ -1,6 +1,6 @@
 import { readPrivateFile } from './privateFile.js';
 
-// The text and response will take care of the event meta data with the maximum number of JSON escapes of the 128 characters per text response.
+// Allow event metadata and two 128 Ki-character fields with up to six bytes per JSON escape.
 const MAX_INBOX_BYTES = 2 * 1024 * 1024;
 
 export async function readInboxJson(path: string): Promise<unknown> {

@@ -1,4 +1,4 @@
-/** Now scope,exact snapshot,The order of the route from the last parent. Candidates evaluate delays. */
+/** Evaluate candidates lazily in order: current scope, exact snapshot, then parent scopes from nearest to the run root. */
 export function findReportInScopes<T>(
   current: () => T | undefined,
   snapshot: () => T | undefined,

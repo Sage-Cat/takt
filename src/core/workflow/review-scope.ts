@@ -1,35 +1,25 @@
 /**
- * Task Foreviews for Tasks
+ * Determine and present the files that a task review should cover.
  *
- * # Work tree calculation from)
+ * For a working tree, include committed changes from the base commit to HEAD,
+ * staged and unstaged changes including deletions, and untracked files that are
+ * not ignored. Include tracked submodule paths conservatively because reliably
+ * checking whether the submodule contents are dirty is unsafe here.
  *
- * The next summation. When the review runs, changes to the branch already will be made.
- * The distance from HEAD to HEAD is empty for the committed structure.
- * If you don't include it, you can't see any changes from the receipt.
- * Workflow and bench checks which the agent himself commits
- * It'll happen in a re-review of the auto-demanded clones.
- * - base commit. HERAD commit change
- * - The index taged difference and unstagd variance of working tree.)
- * - Excluded after file predefined)
- * - Locked submodule passable dirty because it cannot be determined safely.)
+ * A review may run after changes have already been committed, such as during a
+ * branch review, after an agent or benchmark checkpoint commit, or after worktree
+ * auto-commit. In those cases, the committed range keeps the task changes visible.
  *
- * This work tree calculation is shared to determine the consistent range of the preview subject.
+ * When preparing reviewer instructions for a pull request, use its explicit
+ * base and cumulative diff, plus uncommitted and untracked changes from the
+ * working tree. An inferred branch base can include unrelated changes from
+ * merging the base branch. Use HEAD when no head diff ref is available or when
+ * already on the pull request's head branch. Otherwise, use the recorded head
+ * diff ref, subject to the detached or alternate-branch handling below.
  *
- * # PR Scope-instance extension)
- *
- * prContext In the execution that has PR  diff range `base...head` and uncommitted changes
- * So we're going to show you a sum set of untraceable files.
- * Use the clear base bases of PR, as they include changes on the base side that have been brought in at the sync.
- * If you don't have diff ref, then you have the current HEST, if you have a specified number.
- * Others headDiffRef Use it.`--pr`
- * It's a stream that says, "Take in the PR review comment and fix."
- * The work tree will be changed. And the headDiffRef will only show up after commitment.
- * So let's go ahead and do that.
- * The correction loop will give the victim the pre-correction shape.
- *
- * This calculation is just an extension of the injection to the relief instructions.
- * We're going to have to go back to "prContext" to see how to record the work tree for cwd.
- * I don't include the unspoiled P.P. path.
+ * During `--pr` runs, a revision and its re-review can happen before auto-commit.
+ * Including working tree changes lets the reviewer see the revision. Snapshots
+ * describe the local working tree and exclude unmaterialized pull request paths.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -54,22 +44,22 @@ import { excludeProgressNotesPaths } from './progress-notes.js';
 
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
 
-/** The upper limit to prevent the prompt hypertrophy. The excess is omitted by specifying the number of remaining items. */
+/** Cap the path list in the prompt and report the number of omitted paths. */
 export const REVIEW_SCOPE_MAX_LISTED_PATHS = 200;
 
 const DETACHED_HEAD_BRANCH = 'HEAD';
 const MISSING_REF_EXIT_STATUS = 1;
 
 export type ReviewScopeBaseRange =
-  /** cwd  git Not a repository. */
+  /** The working directory is outside a Git repository. */
   | { readonly kind: 'not_a_git_repository' }
-  /** The base commitment has been established, including changes made from there to HEAD. */
+  /** Include committed changes from the resolved base commit to HEAD. */
   | { readonly kind: 'branch_base'; readonly baseCommit: string }
-  /** current branch base The branch itself. There is no task-derived commit range. */
+  /** HEAD is on the base branch, so there is no task commit range. */
   | { readonly kind: 'base_branch_head' }
-  /** Commits are still 1 An endless repository. */
+  /** The repository has no commits yet. */
   | { readonly kind: 'no_commits' }
-  /** base I couldn’t specify the commited changes. */
+  /** The base could not be resolved. Omit the committed range. */
   | { readonly kind: 'unresolved'; readonly reason: string };
 
 export interface ReviewScopeDiffRange {
@@ -82,9 +72,9 @@ export type ReviewScopeSource =
   | {
     readonly kind: 'pull_request';
     readonly prNumber: number;
-    /** Local materialize He did PR  diff range.Not yet materialize Okay undefined. */
+    /** The locally available pull request diff range, when present. */
     readonly diffRange?: ReviewScopeDiffRange;
-    /** Uncommitted Changes and Untracked Files paths How did you contribute? */
+    /** Whether uncommitted or untracked files contributed to the path list. */
     readonly includesWorkingTree: boolean;
     readonly baseRange: ReviewScopeBaseRange;
   };
@@ -94,7 +84,7 @@ export type TaskReviewScope =
   | {
     readonly kind: 'collected';
     readonly repositoryRoot: string;
-    /** Deduplication/Sorted repository relative path. */
+    /** Sorted, deduplicated paths relative to the repository root. */
     readonly paths: readonly string[];
     readonly source: ReviewScopeSource;
     /** Alternate index resolved relative to the original caller, if set. */
@@ -138,13 +128,12 @@ export interface TaskReviewScopeInput {
   readonly cwd: string;
   /** Only this run's progress notes are excluded, not other reports or runs. */
   readonly reportDir?: string;
-  /** I solved it once on the border. */
+  /** The base range resolved once at the run boundary. */
   readonly baseRange: ReviewScopeBaseRange;
-  /** PR Only the origin execution is set.PR targets cumulative differences and uncommitted changes and untracked. */
+  /** For pull request runs, include their cumulative diff and local changes. */
   readonly prContext?: PullRequestContext;
   /**
-   * I've read in the same moment an infusion to share the abandoned.
-   * I'm going to pass the source of Inventory and changedPaths to get the same read.
+   * A shared read of untracked paths keeps the snapshot inventory and changed paths consistent.
    */
   readonly untracked?: readonly string[];
 }
@@ -159,8 +148,7 @@ function runGit(cwd: string, args: string[], env: NodeJS.ProcessEnv): Buffer {
 }
 
 /**
- * Returns the end code for the git. spawn failed, uninstalled installations) will be sent out without going through a word.
- * It's another fact that "I couldn't execute the command" and "Got returned false" is another fact.
+ * Return the Git exit status. Propagate spawn errors separately from nonzero command statuses.
  */
 function gitExitStatus(cwd: string, args: string[], env: NodeJS.ProcessEnv): number {
   try {
@@ -220,9 +208,7 @@ function sortedUnique(paths: readonly string[]): string[] {
 type AncestryCheck = 'ancestor' | 'not_ancestor' | 'undetermined';
 
 /**
- * The 0th of 1 is due to object loss, such as 128) is treated as "undetermined."
- * The base narrowing is optimization, and it's not worth stopping the execution here.
- * The entire base solution fail-fastref test continues.
+ * Treat statuses other than 0 and 1 as undetermined, such as when a Git object is missing. This ancestry check only narrows the base and leaves fail-fast ref and HEAD validation intact.
  */
 function checkAncestry(cwd: string, ancestor: string, descendant: string, env: NodeJS.ProcessEnv): AncestryCheck {
   const status = gitExitStatus(cwd, ['merge-base', '--is-ancestor', ancestor, descendant], env);
@@ -233,21 +219,18 @@ function checkAncestry(cwd: string, ancestor: string, descendant: string, env: N
 }
 
 /**
- * We're going to have to make sure that we're not missing anything.
- * The rest is guaranteed to be a common ancestor with HEAD.
- * Select amerge-base. Choose it by ancestor relations, not by commitment date or date.
+ * Prefer the reflog fork point only when the merge base is its ancestor. Otherwise, use the merge base, which is a common ancestor of HEAD. Choose by ancestry, independent of commit timestamps.
  */
 function pickNarrowerBase(cwd: string, reflogBase: string, mergeBase: string, env: NodeJS.ProcessEnv): string {
   return checkAncestry(cwd, mergeBase, reflogBase, env) === 'ancestor' ? reflogBase : mergeBase;
 }
 
 /**
- * Choose ref, which is your face-base partner.
- * If you have a clone that deletes the "origine" request, then it's a priority, otherwise it's detected.
- * This candidate column will be needed because there is no base branch locally.
- * The stored base of the new task will be used directly ahead of this candidate search.
- * We're going to have to close the existing branch to make sure it doesn't exist.
- * (In that case, to reflog, if it is not, put it as a constraint on unresolvated dcs.)
+ * Prefer the base ref materialized by TAKT. Fall back to the detected default
+ * branch. A resumed clone may have neither, especially when the original remote
+ * was removed. In that case, use the reflog fork point if available. A missing
+ * fork point leaves the base unresolved. A saved task base takes precedence over
+ * this search.
  */
 function resolveBaseRefCandidate(
   cwd: string,
@@ -273,8 +256,8 @@ function resolveMergeBaseCommit(
     const commit = resolveMergeBase(cwd, baseRef, branch, env);
     return commit.length === 0 ? undefined : commit;
   } catch (cause) {
-    // The history is independent of the common ancestor.
-    // The failure will be sent out without breaking down here.
+    // Git merge-base exits nonzero when the histories have no common ancestor.
+    // Propagate spawn errors separately.
     if (typeof (cause as { status?: unknown }).status !== 'number') {
       throw cause;
     }
@@ -283,13 +266,11 @@ function resolveMergeBaseCommit(
 }
 
 /**
- * We're going to have to figure out how to do that.
- * Run and hold (createTaskReviewScopeResolver).
+ * Resolve the base range by scanning refs and computing a merge base. Cache stable results at the run boundary.
  */
 export function resolveReviewScopeBaseRange(cwd: string): ReviewScopeBaseRange {
-  // spawnSync I’m sorry git ”There’s no room.”cwd It’s the same when there’s no ”no.” ENOENT return.
-  // If you're not familiar with this, you're not going to have to do it.
-  // (Do not destroy the fact that you could not send it to non-a_git_repository.)
+  // A missing Git executable and a missing cwd both produce ENOENT.
+  // Check cwd first so a Git spawn failure still reaches the caller.
   if (!isExistingDirectory(cwd)) {
     return { kind: 'not_a_git_repository' };
   }
@@ -332,7 +313,7 @@ export function resolveReviewScopeBaseRange(cwd: string): ReviewScopeBaseRange {
   if (reflogBase !== undefined) {
     return { kind: 'branch_base', baseCommit: reflogBase };
   }
-  // Only if you can check the creation records will you handle the pre-committed existing ones.
+  // Recognize existing clones from before the task commit only when their creation record is available.
   try {
     const entries = runGit(cwd, ['reflog', 'show', '--format=%H%x00%gs', toLocalBranchRef(branch)], env)
       .toString('utf8').trimEnd().split('\n');
@@ -423,7 +404,7 @@ function materializedDiffRange(
   prContext: PullRequestContext,
   env: NodeJS.ProcessEnv,
 ): ReviewScopeDiffRange | undefined {
-  // In --skip-git, we'll also subject you to detached HEAD and the changes you committed to another name branch.
+  // Include fixes committed on detached HEAD or on a different branch in --skip-git mode.
   const baseDiffRef = prContext.baseDiffRef ?? resolvePullRequestBaseBranchRef(cwd, prContext.baseBranch, env);
   const effectiveHeadDiffRef = getCurrentBranch(cwd, env) === prContext.headBranch
     ? 'HEAD' : prContext.headDiffRef ?? 'HEAD';
@@ -442,8 +423,7 @@ function materializedDiffRange(
 }
 
 /**
- * The volume difference in PR, and the sum of unsubscribed and untraceable files.
- * `--pr` is a flow with modification, so the changes made in the same execution are included.
+ * Combine the cumulative pull request diff with local uncommitted and untracked changes from the current run.
  */
 function collectPullRequestScope(
   cwd: string,
@@ -483,7 +463,7 @@ function collectPullRequestScope(
   };
 }
 
-/** Resolved base receives and calculates the set of files to be changed. */
+/** Collect the changed paths using an already resolved base range. */
 export function collectTaskReviewScope(input: TaskReviewScopeInput): TaskReviewScope {
   if (input.baseRange.kind === 'not_a_git_repository') {
     return { kind: 'not_a_git_repository' };
@@ -518,8 +498,7 @@ function isStableBaseRange(baseRange: ReviewScopeBaseRange): boolean {
 }
 
 /**
- * The solution to this problem that we're going to make on the run boundary is not going to work during the run.
- * The work tree works, so I'll read it again every time.
+ * Cache stable base ranges by working directory. Read the working tree again for each review.
  */
 export function createTaskReviewScopeResolver(deps: {
   readonly getCwd: () => string;
@@ -612,8 +591,7 @@ function buildScopeVars(scope: TaskReviewScope | undefined): ReviewScopeTemplate
 }
 
 /**
- * Build the text of {review_scope}.
- * (If you can't get a scope, you won't get an empty letter that resolves the fact.)
+ * Render {review_scope}, including an explicit notice when the scope is unavailable.
  */
 export function renderTaskReviewScope(
   scope: TaskReviewScope | undefined,

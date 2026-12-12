@@ -1,18 +1,18 @@
 import type { ManagedProcess } from '../../shared/utils/spawn.js';
 
-/** A/C/D/E is specified B The lock command process queries are always respected. */
+/** A/C/D/E specify these options. B honors them for lock, command, and process queries. */
 export interface IoOptions {
   signal: AbortSignal;
   timeoutMs: number;
 }
 
-/** B is implemented, C/D is used. */
+/** B implements this for C/D. The lock stays held until the promise settles. A release failure also rejects it. */
 export interface AsyncLock {
-  // Multiple acquisitions are proposed by local-extreme →ts. share Git is common directory/ref unit.
+  // Acquire locks in this order: project goal execution, goal, then tasks. Scope shared Git locks to the common directory and ref.
   exclusive<T>(path: string, action: () => Promise<T>, options: IoOptions): Promise<T>;
 }
 
-/** C/E It’s not just about how we make it. It’s about how we make it B  shell Asynchronously starts without any intervention. */
+/** C/E prepare the command. B starts it asynchronously without a shell. */
 export interface CommandRequest {
   executable: string;
   args: readonly string[];
@@ -25,7 +25,7 @@ export interface CommandRunRequest extends CommandRequest {
   input?: string;
 }
 
-/** B return after the end confirmation,C/E is used to distinguish the reason and output omitted. */
+/** B returns after confirming exit. C/E distinguish the exit reason from output truncation. */
 export interface CommandResult {
   code: number | null;
   signal: NodeJS.Signals | null;
@@ -34,30 +34,30 @@ export interface CommandResult {
   truncated: boolean;
 }
 
-/** B is implemented C/E  git·gh·ps Runs it. Explosives and dates after the child ends reject . */
+/** B implements this for C/E to run git, gh, and ps. Cancellation or timeout rejects after the child exits. */
 export interface CommandPort {
   run(request: CommandRunRequest, options: IoOptions): Promise<CommandResult>;
 }
 
-/** Persisted process identity used to detect PID reuse. */
+/** B/C persist the process identity. E uses it to detect PID reuse. */
 export interface ProcessOwner {
   pid: number;
   startTime: string | null;
 }
 
-/** B So let’s look at this E  unknown  dead to distinguish. */
+/** B observes the process state. E distinguishes unknown from dead. */
 export type ProcessObservation =
   | { kind: 'alive'; owner: ProcessOwner }
   | { kind: 'dead' }
   | { kind: 'unknown'; reason: string };
 
-/** B to create after startup C  owner Save and A  process check the end of the */
+/** B creates this after launch. C persists the owner, and A checks that the process exits. */
 export interface LaunchedProcess {
   owner: ProcessOwner;
   process: ManagedProcess;
 }
 
-/** B implements it, C runs it, E uses it for a live or dead interview. */
+/** B implements this for C to launch runs and E to check liveness. The launch deadline covers startup. The signal covers the child's lifetime. */
 export interface ProcessPort {
   inspect(owner: ProcessOwner, options: IoOptions): Promise<ProcessObservation>;
   launch(request: CommandRequest, options: IoOptions): Promise<LaunchedProcess>;

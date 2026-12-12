@@ -32,9 +32,7 @@ export const DEFAULT_PROVIDER_PERMISSION_PROFILES: ProviderPermissionProfiles = 
 };
 
 /**
- * So let's go ahead and do that.
- * If we replace it with a whole list of unwritten providers, we're going to solve it as an overwrite?
- * I'm going to show you how to do this.
+ * Overlay user-defined permission profiles by provider so providers omitted from the configuration keep their default permissions.
  */
 export function mergeGlobalPermissionProfiles(
   userProfiles: ProviderPermissionProfiles | undefined,

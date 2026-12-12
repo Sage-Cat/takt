@@ -11,7 +11,7 @@ export interface RunWatchTarget extends WatchTarget {
   running: boolean;
 }
 
-/** It’s possible autoRun The solution is done by the business side, and the viewer only observes the small results. */
+/** Application logic resolves feasibility and autoRun. The watcher observes only the result. */
 export interface LaunchWatchTarget extends WatchTarget {
   repositoryDirectory: string;
   autoRun: boolean;
@@ -36,7 +36,7 @@ export class WatchChecks {
     for (const key of this.failures.keys()) if (!keys.has(key)) this.failures.delete(key);
   }
 
-  /** unknown will not be treated with abnormality even if it returns to normal. */
+  /** An unknown result confirms neither recovery nor failure. */
   async check(target: WatchTarget, action: () => Promise<void>): Promise<void> {
     const key = JSON.stringify([target.targetId, target.generation]);
     const failureTarget = { ...target, targetId: `${this.scope}-${watchKey(target, 'watch_failed')}` };

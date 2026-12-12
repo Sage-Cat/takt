@@ -66,7 +66,7 @@ export async function* conversationProjection(routing: DaemonRouting, files: Dae
         .map((kind) => [kind, configuration.manager?.notifications?.[kind] ?? global.manager?.notifications?.[kind] ?? true])) as Record<'question' | 'awaiting_merge' | 'completed' | 'progress' | 'blocked' | 'custom', boolean>;
       const root = join(directory, '.takt', 'goals');
       reading = join(directory, '.takt', TASKS_FILE_NAME);
-      // If you can't confirm the finish task, treat it as a traditional merge wait.
+      // If the finish task cannot be verified, keep waiting for a human merge.
       let tasks: readonly WatchTask[] = [];
       try { tasks = await readWatchTasks(directory); }
       catch (error) {
@@ -79,7 +79,7 @@ export async function* conversationProjection(routing: DaemonRouting, files: Dae
         let goal;
         try { goal = await files.goal(reading); }
         catch (error) {
-          // The goal removed after the list is treated as something that is not read failure.
+          // Treat a goal deleted after listing as absent.
           if (isMissing(error)) continue;
           throw error;
         }

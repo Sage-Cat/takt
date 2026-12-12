@@ -154,7 +154,7 @@ export async function createDaemonSlackPorts(options: {
       if (director !== undefined) await director.port.notifications.deliver(batch);
     },
   };
-  // The changes in the request will be delivered from the watcher/ store owner. - Do not scan the business store with a watch.
+  // The watcher or persistence owner delivers inquiry changes. No timer polls the application store.
   const delivery: ConversationDelivery = {
     async deliver(id, output, version) {
       const results = await Promise.all([...ports.values()].map(({ port }) => port.delivery.deliver(id, output, version)));

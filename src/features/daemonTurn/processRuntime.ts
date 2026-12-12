@@ -151,7 +151,7 @@ export function createTurnProcessRuntime(input: {
                   const delivery = progressCompletion.then(async () => {
                     if (!controller.signal.aborted && progressAvailable) await send({ ...envelope(), kind: 'turn_progress', turn: current.turn, message });
                   });
-                  // Even if the void generator callback is used, the end notice waits for all delivery.
+                  // Wait for all deliveries before sending the completion notification, even if the provider callback returns void.
                   progressCompletion = delivery.catch(() => { progressAvailable = false; });
                   return progressCompletion;
                 } });
@@ -178,7 +178,7 @@ export function createTurnProcessRuntime(input: {
       }
     },
     async disconnect(): Promise<void> { await shutdown(); },
-    /** IPC After the notification has expired, the notification will not be sent, so you can wait for the submission and finish it. */
+    /** Release pending sends before exiting because their completion callbacks cannot arrive after IPC disconnects. */
     async transportClosed(): Promise<void> {
       sender.close(new Error('Turn transport disconnected'));
       rejectRequests(new Error('Turn transport disconnected'));

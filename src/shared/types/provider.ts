@@ -37,10 +37,10 @@ export interface StreamInitEventData {
 }
 
 /**
- * We're going to have to do a little bit more of this.
- * The name of the tool you want to use. It's the collection system that the engine requires at outputSchema.
- * It's not the agent's tool use.
- * Don’t deny.
+ * Tool name used by providers such as OpenCode to represent native structured output
+ * as a synthetic tool call. This collects output requested by the engine via outputSchema.
+ * The tool policy must allow this collection mechanism even when agent tool use
+ * is disabled.
  */
 export const PROVIDER_NATIVE_STRUCTURED_OUTPUT_TOOL_NAME = 'StructuredOutput';
 

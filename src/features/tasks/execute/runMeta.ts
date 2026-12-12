@@ -1,8 +1,7 @@
 /**
- * RunMobile Data Control Module
+ * RunMeta manages workflow run metadata.
  *
- * So let's go ahead and do that.
- * It's my duty to write to.takt/runs/{slug}/meta.json.
+ * Write the run's task, workflow, status, and timestamps to .takt/runs/{slug}/meta.json.
  */
 
 import { writeFileAtomic, ensureDir } from '../../../infra/config/index.js';
@@ -28,7 +27,7 @@ import {
 export interface RunMetaManagerOptions {
   readonly startTime?: string;
   readonly traceDiscovery?: WorkflowTraceDiscovery;
-  /** resume-artifacts.json(Inheritance manifest)relative path to.SSOT  manifest Side. */
+  /** Relative path to resume-artifacts.json, the authoritative record of inherited artifacts. */
   readonly resumeArtifactsRel?: string;
   readonly operationJournalRunSlug?: string;
   readonly operationClaimToken?: string;

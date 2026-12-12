@@ -299,8 +299,7 @@ export interface StepExecutorDeps {
 }
 
 /**
- * We're not going to run the program. We're not going to run it.
- * StepExpressor and Supporter share this same value.
+ * The run loop, step executor and provider share these values, resolved before an agent step runs.
  */
 export interface PreparedNormalStepExecution {
   readonly executableStep: AgentWorkflowStep;
@@ -1300,16 +1299,12 @@ export class StepExecutor {
   }
 
   /**
-   * Combining step without running loops
-   *  The normal step is step: step:
-   * via events parallel / team_leader  recordDelegatedAgentUsage By way
-   * And that’s what’s going on executeAgent Direct call is both routes
-   * Instead, it was the blind spot of the token collection.
+   * Record usage for synthetic steps that call executeAgent directly. Normal
+   * steps use step:complete events. Parallel and team leader steps use
+   * recordDelegatedAgentUsage.
    *
-   * `attemptProviderInfo` that call actually used provider/model.
-   * If you're running a program like this, you're going to have to do something like this.
-   * If you don't give it to me, I'm going to increase the trial run on failback as priory.
-   * If you have a single call, you can skip it and use step resolution.
+   * Pass the provider and model used by the actual attempt when a fallback
+   * changes them. Otherwise use the step's resolved provider and model.
    */
   recordSynthesizedAgentUsage(
     step: WorkflowStep,
@@ -1635,9 +1630,8 @@ export class StepExecutor {
       transaction,
     );
     const reportDir = resolveReportDirectory(this.deps.getCwd(), this.deps.getReportDir());
-    // The namespace for workingflow_call is {report: X}
-    // Read-only fallback route from runPaths in engine
-    // (I'll give you a positive answer on the Rizzoba side.)
+    // Pass the run report root explicitly. Child workflows use it for read-only
+    // fallback to reports in parent namespaces.
     const reportsRootDir = this.deps.getRunPaths().reportsRootAbs;
     const readableResumeOutputs = new Set(
       this.deps.isResumedReportInputStep?.(step, stepIteration) === true

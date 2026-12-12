@@ -32,7 +32,7 @@ export function createSkillPermissionHandler(
         leaveInputWait();
       }
     });
-    // The failure of input processing returns the call, and the waiting line of subsequent requests continues.
+    // Return input errors to the caller and advance the queue of pending requests.
     pending = operation.then(() => undefined, () => undefined);
 
     return new Promise<boolean>((resolve, reject) => {

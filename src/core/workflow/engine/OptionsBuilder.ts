@@ -116,12 +116,10 @@ export class OptionsBuilder {
   }
 
   /**
-   * Resolve the profile/ model to be used. Layer staep / persona / lecturing /
-   * We're going to have to do this in the interpreter, and we're going to do this in the interpreter.
-   * It's going to make a lot of sense, but it's not going to work.
-   * Steps to pass runtime.providerInfo the completion is not triggered, because
-   * It's not going to go through the router. It's going to go through the router.
-   * drops to the default.
+   * Resolve the provider and model for execution. If configuration leaves the
+   * provider unspecified, apply the auto-routing rules and then its strategy
+   * default. A provider already selected by the runtime router takes precedence.
+   * Synthetic steps that bypass the router still receive the default.
    */
   resolveStepProviderModel(step: WorkflowStep, runtime?: RuntimeStepResolution): StepProviderInfo {
     const resolved = this.resolveStepProviderModelBeforeAutoRouting(step, runtime);
@@ -144,10 +142,9 @@ export class OptionsBuilder {
   }
 
   /**
-   * An input solution to an auto-routing router.
-   * The undetermined provier returns an undefined − leave no room for the router.)
-   * If you want to use it for execution, resolveStepProviderModel Use — Click here
-   * If used in the running path, auto_routing will remain unsolved when working.
+   * Resolve only the input to the auto-routing router. With auto-routing enabled,
+   * leave an unspecified provider for the router to select. Use
+   * resolveStepProviderModel when resolving a step for execution.
    */
   resolveStepProviderModelBeforeAutoRouting(
     step: WorkflowStep,
@@ -542,9 +539,9 @@ export class OptionsBuilder {
   }
 
   /**
-   * The base options for the report / status field.
-   * So we're going to build a new function called the MCP.
-   * Take over the same solved server set as Pasele 1.
+   * Build the base options for the report and status phases. Each phase sets
+   * its structured output and tool restrictions separately. All phases retain
+   * the resolved MCP servers from phase 1.
    */
   private buildReadonlyPhaseBaseOptions(
     step: WorkflowStep,
@@ -785,9 +782,8 @@ export class OptionsBuilder {
   /**
    * Build RunAgentOptions for the resumed report phase (Phase 2).
    *
-   * step  `structured_output`  Phase 1 for transition detection,report phase
-   * It's not a product. If you pass outputSchema here, the profiler will still skim.
-   * Returns the correct JSON, and the text will be report file.
+   * The step's structured output drives phase 1 transitions. Passing its schema
+   * to phase 2 would cause the provider to write JSON as the report body.
    */
   buildResumeOptions(
     step: WorkflowStep,

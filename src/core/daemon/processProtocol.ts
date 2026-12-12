@@ -15,8 +15,8 @@ import type { ConversationChange, ConversationTurnState, TurnIdentity, TurnOutco
 
 export const TURN_PROTOCOL_VERSION = 1;
 /**
- * Time to ask for shutdown and then wait for the turndown process to end.
- * After this time, parents will do the process group SIGKIL. The child will end at the same time, so they won't leave their children even if they fall first.
+ * How long to wait for the turn process to exit after requesting shutdown.
+ * The parent sends SIGKILL to the process group after this interval. The child also exits on its own after the interval if the parent has already stopped.
  */
 export const TURN_SHUTDOWN_GRACE_MS = 5_000;
 export { MAX_PROCESS_PROGRESS_BYTES };
@@ -154,7 +154,7 @@ const childMessage = z.discriminatedUnion('kind', [
 export type DaemonProcessMessage = z.infer<typeof daemonMessage>;
 export type TurnProcessMessage = z.infer<typeof childMessage>;
 
-/** Node IPC use both for sending and receiving.JSON Functions lost in signal Reject such values as and a cycle reference that will not end the scan. */
+/** Shared by the Node IPC sender and receiver. Reject values JSON would lose, such as functions and signals, and reject cycles. */
 function assertJsonData(value: unknown): void {
   const ancestors = new Set<object>();
   const work: Array<{ value: unknown; exit: boolean }> = [{ value, exit: false }];

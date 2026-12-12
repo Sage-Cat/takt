@@ -5,9 +5,9 @@ export type PathPlatform = 'win32' | 'posix';
 
 export interface ParsedCanonicalPath {
   readonly platform: PathPlatform;
-  /** Normalized route identifiers (POSIX: '/', Windows Drive: 'C:', Windows UNC: '\\\\host\\share') */
+  /** Normalized root identifier for POSIX, Windows drive paths, or Windows UNC paths. */
   readonly rootKey: string;
-  /** Path segments under routes (not case conversion) */
+  /** Path segments below the root, preserving case. */
   readonly segments: readonly string[];
 }
 
@@ -34,7 +34,7 @@ export function defaultPathPlatform(): PathPlatform {
   return process.platform === 'win32' || path.sep === '\\' ? 'win32' : 'posix';
 }
 
-/** The real solution to the OS is the only entrance to GetFieldPathBeyHandleW */
+/** The sole entry point for OS path resolution, including GetFinalPathNameByHandleW on Windows. */
 export function realpathNative(targetPath: string): string {
   return typeof realpathSync.native === 'function'
     ? realpathSync.native(targetPath)
@@ -43,7 +43,7 @@ export function realpathNative(targetPath: string): string {
 
 interface AbsolutePathShape {
   readonly rootKey: string;
-  /** The route that keeps the original notation when passing to the real path solution (maintaining the large and smallest drive letter). */
+  /** Root component in its original form, including the case of a drive letter. */
   readonly rootText: string;
   readonly segments: readonly string[];
 }
@@ -134,8 +134,8 @@ export function isMissingLikePathError(error: unknown): boolean {
 }
 
 /**
- * The real solution to the OS is to form an absolute regularized path through realpathSync. natal / fs/ proms. realpath.
- * The device namespace returns null.
+ * Parse a normalized absolute path resolved by realpathSync.native or fs/promises.realpath.
+ * Return null for malformed, relative, or non-normalized paths, and for device namespaces.
  */
 export function parseCanonicalPath(
   canonicalPath: string,
@@ -176,8 +176,8 @@ export function isSameCanonicalPath(
 }
 
 /**
- * Even the oldest ancestors who exist follow their parents, solve the OS, and combine the remaining unintended segment with a test.
- * If the ancestor doesn't exist at all or if the spare segment is invalid, return).
+ * Walk to the deepest existing ancestor, resolve it through the OS, and validate the missing segments before appending them.
+ * Return null if no ancestor exists or the remaining segments are invalid.
  */
 export function canonicalizePathWithExistingAncestor(
   targetPath: string,

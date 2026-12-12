@@ -94,7 +94,7 @@ function proposalFields(summary: ManagerGoalSummary) {
   ];
 }
 
-// Since a conversation with workspace can include a repository outside the permission route, test the registration address separately from cwd.
+// A workspace conversation can include repositories outside the allowed roots, so validate the registration target separately from cwd.
 async function readAllowedPendingProposal(owner: ProposalOwner, allowedProjectRoot: string | undefined) {
   const store = new ConversationStateStore(await resolveDaemonConfigDirectory(getGlobalConfigDir()));
   const pending = (await store.read(owner.conversationId))?.record.proposals[0] ?? null;

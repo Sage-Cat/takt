@@ -106,7 +106,7 @@ export function ensureRootBranchReady(
   }
 }
 
-/** Relay splash: Do not change check-out banch that transfers closed HEAD via root repo. * / */
+/** Relay push sends the clone's HEAD to origin through the root repository without changing the checked-out branch. */
 export function pushWorktreeToOrigin(worktreePath: string, projectDir: string, branch: string): void {
   materializeCloneHeadToRootBranch(worktreePath, projectDir, branch);
   relayPushCloneToOrigin(worktreePath, projectDir, branch);

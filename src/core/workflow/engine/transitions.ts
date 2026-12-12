@@ -49,7 +49,7 @@ export function determineNextStepByRules(
 
 /**
  * Extract user-facing prompt from blocked response.
- * Looks for Common Patents like "needed information," "Questions:," etc.
+ * Recognize headings such as “Required information,” “Question,” and “Reason.”
  */
 export function extractBlockedPrompt(content: string): string {
   // Try to extract specific question/info needed

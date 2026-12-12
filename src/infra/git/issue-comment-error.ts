@@ -10,12 +10,12 @@ const ISSUE_COMMENT_FAILURE_REASONS = {
   remoteService: 'remote service error',
 } as const;
 
-// The stderr will be treated as a diagnostic input and will provide an upper limit on how much the failure process is calculated so that it doesn't depend on the overall input without limit.
+// Bound diagnostic input so parsing failures have a fixed processing cost.
 const ISSUE_COMMENT_ERROR_MAX_LENGTH = 16_384;
 
 const ISSUE_COMMENT_STATUS_CODES = new Set(['401', '403', '404', '500', '502', '503', '504']);
 
-// The gh/ gab's failure message is a implementation of English assumptions and is a general fallback except English.
+// Classify known English gh and glab errors and use a generic fallback for other output.
 const AUTHENTICATION_MESSAGE_PATTERN = /\b(?:authentication(?: required| failed)?|unauthorized|not authenticated|bad credentials|invalid token|login required)\b/i;
 const PERMISSION_MESSAGE_PATTERN = /\b(?:forbidden|permission denied|access denied)\b/i;
 const ISSUE_NOT_FOUND_MESSAGE_PATTERN = /\b(?:not found|does not exist|could not resolve to an issue)\b/i;

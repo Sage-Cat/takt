@@ -676,29 +676,24 @@ function applyFacetDirectives(
 
 export interface ResolveRefToContentWithSourceOptions {
   /**
-   * So we're going to have to do something like this.
-   * If run at boundaries that do not allow final fallbacks to be made to Behe facet name, true.
-   * true When,context === undefined AND bare ref(`isResourcePath(ref)` false·
-   * `isScopeRef(ref)` false) section map·candidate dirs None of them could be resolved
-   * In case, the last fallback with the "ref" name is "contend" will be "skip" and return "undefined."
-   * The source of the call deals with undefined as fail-fast. The existing general call is not specified and has always been followed.
-   * Keep the final fallback.
+   * Disable the final literal fallback when a context-free bare facet name
+   * cannot be resolved through the section map or candidate directories.
+   * Facet pools treat undefined as an error. Other callers keep the default
+   * fallback and can use the reference itself as content.
    */
   readonly strictBareName?: boolean;
   /**
-   * So we're going to go through all of the links.
-   * Set in the source of the call that needs to be tested to stay in the specified root.
-   * `resolveResourceContentWithSource`  read Previous `assertPathSegmentsAreSafe`
-   * Then do border checks. If not specified, maintain traditional border checking operations.
+   * The caller can require a resolved facet path to stay inside a root.
+   * resolveResourceContentWithSource checks the path before reading it.
+   * Omitting this option preserves the ordinary path checks.
    */
   readonly trustedRoot?: string;
   /**
-   * If the .md pass reference cannot be resolved by a file, return an undefined
-   * I'll give you an exception.
-   * Set to prevent traffic in the text as a literal string.
+   * Throw if a Markdown path cannot be resolved. Facet pools use this option
+   * to prevent a missing path from appearing as literal instruction text.
    */
   readonly requireFile?: boolean;
-  /** selector instruction  path-like resource Allowed facet root to limit. */
+  /** Restrict selector instruction paths to the permitted facet root. */
   readonly selectorInstruction?: boolean;
   /** Validates policy directives independently of how the facet file was located. */
   readonly machineCheckContext?: MachineCheckDirectiveContext;

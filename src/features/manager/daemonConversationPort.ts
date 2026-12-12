@@ -13,7 +13,7 @@ import { SnapshotChanges } from './snapshotChanges.js';
 import { requireProposal, proposalOperationError } from './conversationProposals.js';
 import { managerImageDirectory, type ManagerImageAttachments } from './imageAttachments.js';
 
-/** Resolve your shipping address routing Information and Business Store Don’t read. */
+/** Resolve destinations from registered routing information without reading the application store. */
 export function createDaemonConversationInput(options: {
   ingress: DaemonIngress;
   configDirectory: string;
@@ -72,7 +72,7 @@ export function createDaemonConversationInput(options: {
     if (projected === undefined) throw new Error('Conversation snapshot was not captured');
     return projected;
   };
-  // Just like main, the current process that is being sent to a closed and reconnected screen will be sent only once on FIFO with the same connection.
+  // For new and reconnecting clients, send the current activity once after the read, in FIFO order on the same connection, as in the main client.
   const replayActivityAfterRead = (attachmentId: string, attachment: { input: ConversationOpen; delivery: ConversationDelivery; activitySequence?: number },
     snapshot: Pick<ConversationSnapshot, 'operationId' | 'generation'>, read: SnapshotRead): SnapshotRead => {
     let cancelled = false;
@@ -196,7 +196,7 @@ export function createDaemonConversationInput(options: {
           const cwd = await managerImageDirectory(attachment.input.assignment, options.configDirectory);
           admission = await options.images.accept(cwd, id, request.attachmentId, command.text, ids, accept);
         } else {
-          // Keep the input order of the same screen. The wait to save will not stop testing the next text input.
+          // Preserve input order on the same screen while validating the next text input during a save.
           const accepted = accept();
           finishValidation();
           admission = await accepted;
@@ -240,7 +240,7 @@ export function createDaemonConversationInput(options: {
       } else if (output.kind === 'result' && activities.get(id)?.output.operationId === output.operationId) activities.delete(id);
       const recipients = [...attachments.values()].filter(({ input }) => input.conversationId === id);
       if (output.kind === 'snapshot') {
-        // Like main, I'll re-read the number of objects I'm waiting for through the "datcher" page. Only the disperter knows how many are waiting.
+        // As in the main client, reread through the dispatcher for each recipient. The dispatcher owns the pending count.
         output.read.cancel();
         await Promise.all(recipients.map(async (attachment) => {
           let delivered: Promise<unknown> = Promise.resolve();

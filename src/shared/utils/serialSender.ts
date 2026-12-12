@@ -7,8 +7,8 @@ interface PendingSend<T> {
 }
 
 /**
- * Composes sending to one connection. Wait for callback to complete the previous writing and then write the next.
- * The call is to wait until it's finished sending itself.
+ * Serialize sends to one connection. Start each write after the previous callback completes.
+ * Each caller waits for its own send to finish.
  */
 export class SerialSender<T> {
   private readonly waiting: Array<PendingSend<T>> = [];
@@ -25,7 +25,7 @@ export class SerialSender<T> {
     });
   }
 
-  /** Free the sender while writing and waiting at the time of cutting and closing. */
+  /** On disconnect or shutdown, release callers with active or queued writes. */
   close(error: Error): void {
     this.closed ??= error;
     const released = [...(this.writing === undefined ? [] : [this.writing]), ...this.waiting.splice(0)];
@@ -37,7 +37,7 @@ export class SerialSender<T> {
     const pending = this.waiting.shift();
     this.writing = pending;
     if (pending === undefined) return;
-    // After closing and second notice of completion, you won't start writing next.
+    // Ignore repeated write callbacks or callbacks received after close.
     const done = (error: unknown): void => {
       if (this.writing !== pending) return;
       if (error === null) pending.resolve();

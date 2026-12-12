@@ -221,9 +221,9 @@ export function tagRoutingEntryIdentity(
 }
 
 /**
- * When multiple tags match at the same priority, determine if they point to the same assignment.
- * The age 0 assignment and creation's selection are open to share the same decision.
- * If it's a separate implementation, then the other one will shut up and resolve the input with last-wins.
+ * Check whether equally ranked matching tags identify the same assignment.
+ * Initial routing and promotion share this check so they reject the same
+ * ambiguous combinations.
  */
 export function assertTagMatchesAgree(
   matches: readonly { tag: string; identity: string }[],

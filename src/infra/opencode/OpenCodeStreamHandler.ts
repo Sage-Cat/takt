@@ -167,9 +167,9 @@ export type OpenCodeStreamEvent =
 
 /** Volume/memory limits applied to a single attempt's stream tracking. */
 export interface OpenCodeStreamLimits {
-  /** Maximum visible text cumulative bytes. */
+  /** Maximum cumulative size of visible text in bytes. */
   textByteLimit: number;
-  /** reasoning Maximum byte. */
+  /** Maximum cumulative size of reasoning text in bytes. */
   reasoningByteLimit: number;
   /** Bound the number of tracked part and tool IDs. */
   idLimit: number;
@@ -193,25 +193,24 @@ export interface StreamTrackingState {
   exhausted: boolean;
 }
 
-// The only thing this guard protects is the "Operation Flood without Content."
-// If you're running, you're going to have to run faster than the speed limit.
-// We're going to have to put the ball in a position where it doesn't have to be in a position where it doesn't have to be in a position where it has to be in a position where it has to be in a position where it has to be measured.
-// This guard will break in, and obedience will turn over.
+// This guard handles floods of events that carry no content. The text and reasoning
+// byte limits handle excessive content. Keep the event limit high enough that the
+// byte limits, which are based on measured workloads, take effect first.
 //
-// In fact, it's about 100,000 characters per preview:
-// A successful review has reached 8,816 / 9,622 events.
-// So let's look at some examples.
-// We can reach 130,000 to 360,000 events.
+// Successful ollama-cloud/deepseek-v4-flash reviews with roughly 100,000 reasoning
+// characters emitted 8,816 and 9,662 events, close to the old limit of 10,000.
+// At roughly one event per 11 characters, a run near the 4 MiB reasoning limit
+// can emit 130,000 to 360,000 events.
 //
-// Even this value can be detected within minutes, since the event flood is thousands of seconds per second.
-// Normal generation won't reach because it's adjusted to token generation speed. The guard is integer.
-// It's not going to increase memory costs if you increase the limit because you only keep it.
+// Floods produce thousands of events per second, so the counter can detect them
+// within minutes. Normal output is limited by token generation speed. Raising
+// the limit adds no memory cost because the guard stores only a counter.
 export const OPENCODE_STREAM_EVENT_LIMIT = 500_000;
 export const OPENCODE_STREAM_ID_LIMIT = 8_192;
-// A sound implementation of text 65.5KB / reasons 28.4KBc c.13/3.5.
-// This limit is not a degeneration detector but a back-up stop at any rate
-// So we're going to put it over one digit away from the actual measurements.
-// You shouldn't put an upper bound on the same scale as the actual measurements of the normal system.
+// Healthy implementation runs produced 65.5 KB of text in 13 minutes and 28.4 KB
+// of reasoning in 3.5 minutes. This limit stops clearly anomalous output volumes.
+// Keep it at least an order of magnitude above measured workloads. The previous
+// 64 KiB limit interrupted normal runs.
 export const OPENCODE_STREAM_TEXT_BYTE_LIMIT = 1024 * 1024;
 export const OPENCODE_STREAM_REASONING_BYTE_LIMIT = 4 * 1024 * 1024;
 export const OPENCODE_STREAM_TRACKING_LIMIT_MESSAGE = 'OpenCode stream tracking limit exceeded';
@@ -222,9 +221,9 @@ function resolveLimitEnvInt(name: string, fallback: number): number {
 }
 
 /**
- * We'll evaluate it on the call.
- * Unv > configsynv is a temporary overwritten and operational adjustment for testing and testing).
- * The maximum capacity limit cannot be cut by the profile file.
+ * Resolve limits on each call. Temporary environment overrides take precedence
+ * over settings from provider_options in config or the persona. Guard profiles
+ * cannot disable these limits because they bound resource usage.
  */
 export function resolveOpenCodeStreamLimits(
   guards?: { textByteLimit?: number; reasoningByteLimit?: number },
@@ -405,7 +404,7 @@ function emitCommittedResponse(onStream: StreamCallback | undefined, state: Stre
   }
 }
 
-/** text/thinking  part The boundary is not confirmed, and the body boundary of tool events etc flush . */
+  /** Flush text and reasoning at a content boundary, such as a tool event. A new part alone does not flush. */
 export function writeSensitiveText(
   state: StreamTrackingState, kind: 'text' | 'thinking', partId: string, text: string, onStream: StreamCallback | undefined,
 ): void {
@@ -594,7 +593,7 @@ function handleToolPartUpdated(
   state: StreamTrackingState,
 ): boolean {
   state.sensitiveSources.collect(toolPart.state.input);
-  // Writeing is being generated. Input in v2.started does not have a real argument and will be determined by the subsequent running.
+  // A v2 input.started event has no arguments. The subsequent running event provides them.
   if (toolPart.state.status === 'pending') return true;
 
   const toolId = toolPart.callID || toolPart.id;

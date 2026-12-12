@@ -164,7 +164,7 @@ export interface ProviderStreamContext {
 }
 
 export interface DelegatedAgentUsageContext extends ProviderStreamContext {
-  /** 'normal' It calls directly to the synthetic step outside the running loop. */
+  /** The 'normal' kind covers direct synthetic step calls outside the run loop. */
   readonly stepType: 'parallel' | 'team_leader' | 'normal';
 }
 
@@ -661,9 +661,9 @@ export interface WorkflowEngineOptions extends PrMergeOptions {
   personaProviders?: Record<string, PersonaProviderEntry>;
   /** Provider routing by raw persona key, workflow step tag, and workflow step name */
   providerRouting?: ProviderRoutingConfig;
-  /** runtime.yaml `provider.targets.internal_agents` Resolved seat. */
+  /** Internal agent seats resolved from runtime.yaml provider.targets.internal_agents. */
   internalAgentSeats?: InternalAgentSeats;
-  /** runtime.yaml Resolved from companion Run environment per. */
+  /** Execution environments resolved from runtime.yaml for each companion. */
   companionEnabled?: boolean;
   companionReviewMode?: CompanionReviewMode;
   companionFixPolicy?: CompanionFixPolicy;

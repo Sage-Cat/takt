@@ -18,7 +18,7 @@ interface ActiveTool {
   outputCount: number;
 }
 
-/** manager The mask and consolidation for the mask are completed here, and only the final expression is passed downstream. */
+/** Redact and aggregate the Manager's output here, then pass only the finalized form downstream. */
 export class ToolTurn {
   private readonly active = new Map<string, ActiveTool>();
   private readonly completed: ToolActivityEntry[] = [];

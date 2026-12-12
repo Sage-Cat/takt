@@ -9,7 +9,7 @@ export interface WatchRecord {
   accepted: boolean;
 }
 
-/** Durable atomic storage. A read returns the most recent committed write. */
+/** Connect to B's asynchronous storage. Writes are atomic and durable. Reads return the last committed write. */
 export interface WatchRecordStore {
   read(key: string): Promise<WatchRecord | undefined>;
   write(key: string, record: WatchRecord): Promise<void>;
@@ -26,7 +26,7 @@ export function watchKey(target: WatchTarget, kind: WatchObservation['kind']): s
   return createHash('sha256').update(JSON.stringify(identity)).digest('hex');
 }
 
-/** The call to the same key is a sequence of observation loops. The input itself is saved before the reception and the same even if the response loss is lost ID Resend. */
+/** The loop serializes calls for a key. Persist the input before admission and resend the same ID if a response is lost. */
 export class WatchObservations {
   constructor(
     private readonly records: WatchRecordStore,
@@ -64,7 +64,7 @@ export class WatchObservations {
     await this.records.write(key, { ...record, accepted: true });
   }
 
-  /** settled The goal (the goal that the true object has completed and stopped) will not be known for the first time and will only be recorded in state. */
+  /** When a completed or canceled goal is first seen, record its settled state without sending a notification. */
   async changed(target: WatchTarget, observation: Extract<WatchObservation, { kind: 'director_state_changed' }>, settled = false): Promise<void> {
     const key = createHash('sha256').update(JSON.stringify([target.conversationId, target.targetId, observation.kind])).digest('hex');
     let record = await this.records.read(key);

@@ -39,7 +39,7 @@ async function readRegularFile(path: string, read: (file: FileHandle, size: numb
 
 export class PrivateFileCapacityError extends Error {}
 
-/** Read from the same descriptor after confirming the size. The file in the index does not keep exceeding the limit. */
+/** Read through the same descriptor used to check size, enforcing the limit as the file grows. */
 export async function readPrivateFile(path: string, maxBytes: number): Promise<Buffer | undefined> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) throw new Error('Invalid file capacity');
   return readRegularFile(path, async (file, initialSize) => {
@@ -57,12 +57,12 @@ export async function readPrivateFile(path: string, maxBytes: number): Promise<B
   });
 }
 
-/** Read the entire file saved as a business data without denying the size. */
+/** Read the complete saved record without a size limit. */
 export async function readEntirePrivateFile(path: string): Promise<Buffer | undefined> {
   return readRegularFile(path, (file) => file.readFile());
 }
 
-/** Completed JSONL Add records. The first file is created by the owner only to read. */
+/** Append complete JSONL records and create new files with owner-only permissions. */
 export async function appendPrivateFile(path: string, content: string): Promise<void> {
   const file = await open(path, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0), 0o600);
   try {

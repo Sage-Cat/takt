@@ -257,7 +257,7 @@ export async function tellTaktRun(
   }
 }
 
-/** A thin delegation to a single-point. Only internal calls that do not affect the starting root are allowed as usual. */
+/** Delegate to the shared scope check. Internal calls without a startup root retain unrestricted access. */
 export function isPathAllowedByMcpRoot(target: string, allowedProjectRoot: string | undefined): boolean {
   if (allowedProjectRoot === undefined) {
     return true;

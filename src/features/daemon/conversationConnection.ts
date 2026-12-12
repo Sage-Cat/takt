@@ -98,8 +98,8 @@ export function attachConversationConnection(socket: Socket, service: Conversati
     });
   };
   const beginRead = (read: SnapshotRead, replaceable: boolean, timing?: IpcRequestTiming): void => {
-    // In response transferId Notify me read don’t throw away because the client waits.
-    // It's packed with deliver and hasn't started sending it yet. Just throw away the read. We'll calculate the difference as we start sending it, so we can't just send it in order.
+    // Keep reads whose transfer ID was sent in a response because the client is waiting for them.
+    // Drop only queued deliveries that have not started sending. Sending in order keeps the baseline for each diff consistent.
     if (replaceable) {
       for (let index = queue.length - 1; index >= 0; index--) {
         const stale = queue[index]!;
@@ -144,7 +144,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
           started = true;
         }
       } });
-      // Return it to FIFO instead of the delivery complete. Slow connections will be cut at the existing capacity.
+      // Acknowledge once the FIFO accepts the item. Disconnect slow clients at the existing queue limit.
       return Promise.resolve(socket.destroyed ? { kind: 'unavailable', reason: 'disconnected' } : { kind: 'delivered' });
     },
   };
@@ -163,7 +163,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
           const resolved = await port.resolve(request.params.assignment);
           if (JSON.stringify(request.params.binding) !== JSON.stringify(resolved.binding)
             || JSON.stringify(request.params.speaker) !== JSON.stringify(resolved.speaker)) throw new ConversationError('invalid_input');
-          // The response will be delivered ahead of the reading that it informs us.
+          // Deliver the response before the read it announces.
           const opened = await service.open(request.params, port.delivery, (read, attachmentId) => {
             owned.set(attachmentId, resolved.assignment.kind);
             finishInitializing();
@@ -231,7 +231,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
     if (request.method === 'hello') {
       if (authenticated || !timingSafeEqual(Buffer.from(capability, 'hex'), Buffer.from(request.params.capability, 'hex'))) { fail(); return; }
       authenticated = true;
-      // Reading and the first attachment will continue in the same connection's life.
+      // Keep readiness and the first attachment on the same connection.
       awaitingOpen = true;
       onInitializingChange(1);
       const timing = startTiming(request, dispatchStartedAt);

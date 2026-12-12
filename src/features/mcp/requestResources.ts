@@ -42,7 +42,7 @@ export class McpSessionRequests implements McpRequestScope {
     private readonly prepare: PrepareMcpRequests) {
     server.server.setNotificationHandler(CancelledNotificationSchema, ({ params }) => {
       const entry = params.requestId === undefined ? undefined : this.requests.get(params.requestId);
-      // The SDK default cancellation is to omit the response and wait for the other results of JSONatch to be completed.
+      // The SDK normally omits the response when cancelled, leaving the JSON batch waiting for its other results.
       if (entry !== undefined && !entry.settled && entry.method !== 'initialize') {
         entry.controller.abort(new Error('MCP request cancelled'));
       }
@@ -73,7 +73,7 @@ export class McpSessionRequests implements McpRequestScope {
         batch = [];
         this.batches.set(scope, batch);
         const messages = batch;
-        // The same HTTP match that SDK will sync with and prepare before the handler starts.
+        // Group requests from the same HTTP batch before handlers start, since the SDK dispatches them synchronously.
         queueMicrotask(() => { void this.dispatch(scope, messages, forward, transport); });
       }
       batch.push({ request: message, extra });

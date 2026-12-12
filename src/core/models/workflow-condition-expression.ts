@@ -271,9 +271,9 @@ export function parseAggregateConditionExpression(value: string): AggregateCondi
 }
 
 /**
- * Respectfully divide by top level logic.
- * The empty section is held by broken settings. The word wording is called.
- * The only implementation that parse / normalize / evaluate will share the same talkise.
+ * Split on top-level logical separators while respecting parentheses, quotes, and escapes.
+ * Preserve empty clauses so the caller can detect invalid configuration.
+ * Parsing, normalization, and evaluation share this tokenizer.
  */
 export function splitTopLevelClauses(expression: string, separator: '||' | '&&'): string[] {
   const parts: string[] = [];
@@ -314,8 +314,8 @@ export function splitTopLevelClausesOrThrow(
 }
 
 /**
- * We're going to test whether the expression is in the form of the expression or the parentheses balance.
- * (The connection is not a single when condition).
+ * Check for a single when(expression) with balanced parentheses.
+ * An expression such as when(A) && when(B) contains two when clauses.
  */
 export function isWhenConditionExpression(value: string): boolean {
   const trimmed = value.trim();
@@ -326,7 +326,7 @@ export function isWhenConditionExpression(value: string): boolean {
   return closing === trimmed.length - 1;
 }
 
-/** when(<Expressions>) Remove the inside.when Inputs other than the format are immediately failed as a violation of the contract of the caller. */
+/** Extract the body of when(expression). Reject any other input as a caller contract violation. */
 export function unwrapWhenConditionExpression(value: string): string {
   const trimmed = value.trim();
   if (!isWhenConditionExpression(trimmed)) {

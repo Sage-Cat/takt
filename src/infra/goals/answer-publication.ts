@@ -14,7 +14,7 @@ function withAnswerPublicationPending(goal: Goal, questionId: string, pending: b
   };
 }
 
-/** If the response is not written to the receiving box, the mark remains,daemon Notify me pendingInquiryAnswers.ts  publishPendingGoalAnswers). */
+/** Keep the pending marker after an inbox write fails so publishPendingGoalAnswers can retry. */
 export async function answerGoalQuestionForPublication(cwd: string, goalId: string, questionId: string,
   answer: string | GoalAnswerInput, source: GoalAnswer['source'], onSaved: () => void, answeredBy: GoalQuestionRoute): Promise<GoalAnswer> {
   const saved = await new GoalStore(cwd).update(goalId,

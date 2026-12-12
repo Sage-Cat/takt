@@ -38,7 +38,7 @@ type HeadlessRateLimitOutcome = {
 };
 
 function selectRateLimitOutcome(error: ExecError): HeadlessRateLimitOutcome | undefined {
-  // Setout is stream-json event unit, Stderr looks for notifications in one line (#1674).
+  // Read stdout notices from stream-json events and stderr notices from complete lines (#1674).
   const streamMarkerText = findRateLimitNoticeInStdout(error.stdout)
     ?? findRateLimitMarkerNoticeLine(error.stderr);
   if (streamMarkerText) {
@@ -46,7 +46,7 @@ function selectRateLimitOutcome(error: ExecError): HeadlessRateLimitOutcome | un
   }
 
   const parsed = aggregateResultFromStdout(error.stdout ?? '');
-  // Do not mix the structure stdout 'tool output and success text with the cause of the failure.
+  // Keep tool output and successful response text out of failure classification.
   const candidates = [error.stderr, parsed.hasResult && !parsed.success ? parsed.error : undefined,
     parseValidJsonLines(error.stdout ?? '').length === 0 ? error.stdout : undefined,
     typeof error.code !== 'number' ? getErrorMessage(error) : undefined];

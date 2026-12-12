@@ -664,8 +664,8 @@ export class WorkflowCallRunner {
         ['call'],
       );
     }
-    // If you're not sure what to do with it, you're not going to have to worry about it.
-    // It's not from the file, so there's no future ahead.
+    // A provider selected by rate-limit fallback did not come from the resolved
+    // profile and therefore does not inherit that profile’s promotion target.
     const childProviderModel: WorkflowCallProviderModel = runtime.fallback
       ? {
           provider: runtimeProviderInfo.provider,

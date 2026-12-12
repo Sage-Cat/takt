@@ -1,6 +1,6 @@
 import { sanitizeTerminalStreamText } from './text.js';
 
-/** The body of the control column is not retained. Not completed OSC but read each received character only once. */
+/** Discard control sequence payloads. Scan each arriving character once even if an OSC sequence remains incomplete. */
 export class TerminalTextStream {
   private state: 'text' | 'escape' | 'csi' | 'osc' | 'oscEscape' = 'text';
 

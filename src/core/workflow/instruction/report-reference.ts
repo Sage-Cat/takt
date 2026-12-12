@@ -22,7 +22,7 @@ export interface ExtractedReportReference {
   readonly reference: string;
 }
 
-/** doctor static analysis of the current version and history. */
+/** Extract current and historical report references for workflow doctor. */
 export function extractReportReferenceEntries(text: string | undefined): ExtractedReportReference[] {
   if (!text) {
     return [];
@@ -43,17 +43,14 @@ export interface ResolveReportReferenceContext {
   /** Referenced step name (for error messages) */
   readonly stepName: string;
   /**
-   * So we're going to have to make sure that we're not going to get into this problem.
-   * not).workflow_call Child`reports/subworkflows/<segment>/`
-   * As long as reportDir is named, read-only fallback to parent product
-   * Used for solutions.
+   * The engine supplies the run's report root explicitly. A child workflow with
+   * its own report namespace can use it to read reports from parent namespaces.
    */
   readonly reportsRootDir?: string;
-  /** Regiment snapsshot solved by the original run coordinates. */
+  /** Consumer key used to look up the saved mapping for the original run. */
   readonly resumeReportConsumerKey?: string;
   /**
-   * There are no epsilon previews for existence.
-   * The context only). Contamination testing always works.
+   * Skip existence checks only for previews without a run. Always verify path containment.
    */
   readonly validateExistence?: boolean;
   /** Observe the exact file selected after current, resume, and ancestor lookup. */
@@ -61,10 +58,9 @@ export interface ResolveReportReferenceContext {
 }
 
 /**
- * Scope of solution results.`parent-run-readonly`  workflow_call Parents run
- * If you're looking at the results, you're going to write a sentence called '*read-only reference'.
- * (phase 2 / writeReportFile)Always with your namespace, not through this risolva
- * Parental reports are never written to report to reportDir.
+ * The parent-run-readonly scope lets child workflows read parent reports.
+ * Report generation uses the current workflow's own report directory and does
+ * not write through this resolver.
  */
 export type ResolvedReportReferenceScope =
   | 'step'
@@ -82,7 +78,7 @@ export interface ResolvedReportReferencePath {
   readonly scope: Exclude<ResolvedReportReferenceScope, 'missing'>;
 }
 
-/** Sub-Workflow namespace directory name run-paths.ts versus structures. */
+/** Directory for child workflow report namespaces. Keep it aligned with run-paths.ts. */
 const SUBWORKFLOWS_NAMESPACE_DIR = 'subworkflows';
 
 /** Derive the run slug from the absolute report directory. */
@@ -200,7 +196,7 @@ function assertContained(reportDir: string, reference: string, stepName: string)
   return targetAbs;
 }
 
-/** workflow_call Validate the namespace structure, and from the last parent reports root I will explain. */
+/** Validate the child workflow namespace and return its parents in order up to the run report root. */
 function getParentWorkflowReportDirs(reportDir: string, reportsRootDir: string): string[] {
   const rootAbs = resolve(reportsRootDir);
   const dirAbs = resolve(reportDir);

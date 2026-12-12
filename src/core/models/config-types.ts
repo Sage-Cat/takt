@@ -82,13 +82,13 @@ export type ProviderRoutingEntry = PersonaProviderEntry;
  * priority as step-level settings, below CLI and environment overrides and above provider routing.
  */
 export interface InternalAgentSeats {
-  /** `selector`: Dynamic facet / Dynamic parallel The selector. */
+  /** Resolves the agent that selects dynamic facets and parallel steps. */
   selector?: ProviderRoutingEntry;
-  /** `assistant`: I’m an assistant in interactive mode. */
+  /** Runs the interactive assistant. */
   assistant?: ProviderRoutingEntry;
-  /** `loop-judge`: loop_monitors Determination of the */
+  /** Evaluates loop_monitors conditions. */
   loopJudge?: ProviderRoutingEntry;
-  /** `review-completion-judge`: completion-retry episode Netability judgment function. */
+  /** Judges review coverage during a completion retry. */
   completionRetryJudge?: ProviderRoutingEntry;
 }
 

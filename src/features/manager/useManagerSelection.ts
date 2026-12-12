@@ -25,7 +25,7 @@ function goalOperations(goal: ManagerDisplayGoal): GoalOperation[] {
   return [goal.executionStatus === 'active' ? 'pause' : 'resume', 'abort'];
 }
 
-/** The goal that’s finished is put behind you as a candidate to delete. */
+/** List active goals first, followed by finished goals eligible for deletion. */
 function goalCandidates(goals: readonly ManagerDisplayGoal[]): ManagerDisplayGoal[] {
   return [...goals.filter((goal) => !isGoalFinished(goal)), ...goals.filter(isGoalFinished)];
 }

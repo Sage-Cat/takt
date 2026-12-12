@@ -32,7 +32,7 @@ const receiptChange = z.object({
 }).strict().refine((value) => value.session !== undefined || value.proposal !== undefined || value.approvals !== undefined || value.registrationRecovery !== undefined
   || value.interruptedMessageDigest !== undefined);
 const receipt = z.union([
-  // Existing receipt will read in the form that holds the interruption statement as it is.
+  // Existing receipts can still carry the original interrupted text.
   z.object({ turn: StoredTurnSchema, change: ConversationChangeSchema, version }).strict(),
   z.object({ turn: StoredTurnSchema, change: receiptChange, version }).strict(),
 ]);
@@ -104,7 +104,7 @@ export class ConversationStateStore {
           if (parsed.success) receipts.push(parsed.data);
           else receipts.length = 0;
         }
-        // Keep a compatible record later than a record based on an old idea, and cross-check the re-appropriate application of saved results.
+        // Retain the compatible record and verify that the saved result can be reapplied.
         state = metadata.parse({ version: saved.version, receipts });
       }
     }
@@ -143,7 +143,7 @@ export class ConversationStateStore {
     for (const line of lines) {
       if (line.trim() === '') continue;
       let raw: unknown;
-      // Like the main session's JSON readings, the expired JSON line will skip.
+      // Skip truncated JSON lines, as in the main session reader.
       try { raw = JSON.parse(line) as unknown; }
       catch { continue; }
       const parsed = completedToolRecord.safeParse(raw);
@@ -168,7 +168,7 @@ export class ConversationStateStore {
     const result = entry.result === undefined ? undefined : limitToolOutput(entry.result, SAVED_TOOL_OUTPUT_BYTES);
     const record = completedToolRecord.parse({ kind: 'completed', entry: { ...entry, output, ...(result === undefined ? {} : { result }) } });
     await ensurePrivateDirectory(this.toolHistoryDirectory);
-    // Even if the previous review failed on the way out, the new record won't be connected to the same line.
+    // Start a new line even if the previous append was incomplete.
     await appendPrivateFile(this.toolHistoryPath(turn.conversationId), `\n${JSON.stringify(record)}\n`);
   }
 
@@ -232,7 +232,7 @@ export class ConversationStateStore {
           }
           return committed = { kind: 'state_saved', version: previous.version, duplicate: true };
         }
-        // When the time is right, I'll re-put the cleanups in the saving version that wasn't reached the child after the call.
+        // Apply cancellation cleanup to the saved revision that the child did not receive.
         if (rebaseInterrupted && change.expectedVersion < stored.metadata.version) change.expectedVersion = stored.metadata.version;
         if (change.expectedVersion !== stored.metadata.version) return { kind: 'error', code: 'version_conflict', message: 'Conversation version changed' };
         const interruptedMessage = appendInterrupted && stored.record.interruptedMessage != null && change.interruptedMessage != null
@@ -253,7 +253,7 @@ export class ConversationStateStore {
         if (!checked.success) return { kind: 'error', code: 'forbidden', message: 'Conversation change violates saved assignment or proposal' };
         const nextVersion = stored.metadata.version + 1;
         if (!Number.isSafeInteger(nextVersion)) throw new Error('Conversation version exhausted');
-        // Since the interruption text has been stored in a conversation record, receipt only preserves the digester.
+        // The conversation holds the interrupted text. Keep only its digest in the receipt.
         const savedChange = receiptChangeFor(change);
         const receipts = [...stored.metadata.receipts, { turn: identity, change: savedChange, version: nextVersion }].slice(-MAX_RECEIPTS);
         while (receipts.length > 1 && Buffer.byteLength(JSON.stringify(receipts)) > MAX_RECEIPT_BYTES) receipts.shift();
@@ -262,7 +262,7 @@ export class ConversationStateStore {
         return committed = { kind: 'state_saved', version: nextVersion, duplicate: false };
       }, { signal, timeoutMs: 5000 });
     } catch (error) {
-      // The release has been completed and will not be restored to the unconfirmed by the subsequent elimination.
+      // A later cancellation must not roll back a save that has already been published.
       if (committed !== undefined && signal.aborted && error === signal.reason) return committed;
       throw error;
     }

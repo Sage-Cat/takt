@@ -24,7 +24,7 @@ export function createTurnQueues(): TurnQueues {
     },
     confirm(eventId) { get(eventId).state = 'queued'; },
     peekNext(canStart) {
-      // Even the words of a saving and impossible person can't get past another person.
+      // Other events remain behind human messages that are being saved or cannot run yet.
       const waitingHumans = human.filter((entry) => entry.state !== 'running');
       const waitingOthers = other.filter((entry) => entry.state === 'saving' || entry.state === 'queued');
       const waitingEvents = waitingOthers.filter(({ event }) => event.event.kind !== 'patrol');

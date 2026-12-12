@@ -11,12 +11,8 @@ function isUnavailableToolErrorMessage(message: string): boolean {
 }
 
 /**
- * The result of the unavailableToolToopDector fire.
- *
- * We're going to return the error string. We're going to return the error string.
- * I'm going to guess which tool I fired with with.
- * I'm going to show you how to do this.
- * I'll try to do it without regular expressions.
+ * A loop detection carries the tool name separately from the error message so
+ * recovery can distinguish StructuredOutput from other tools directly.
  */
 export interface UnavailableToolLoopDetection {
   readonly tool: string;
@@ -59,12 +55,12 @@ export class UnavailableToolLoopDetector {
 const INVALID_ARGUMENT_ERROR_PATTERNS = [
   'invalid arguments',
   'schemaerror',
-  // OpenCode plays the required missing arguments before the skima test.
-  // (Information by this sentence: qwen called read 219 consecutive times without filePath.)
+  // OpenCode reports missing required arguments before schema validation.
+  // One observed run called read 219 times in a row without filePath.
   'is missing or invalid',
 ];
 
-// The error argument may also occur in normal trial and error, so it will relax the threshold than unavailable.
+// Allow more invalid-argument retries because ordinary trial and error can produce this response.
 const REPEATED_INVALID_ARGUMENT_THRESHOLD = 4;
 
 function isInvalidArgumentErrorMessage(message: string): boolean {
@@ -73,10 +69,8 @@ function isInvalidArgumentErrorMessage(message: string): boolean {
 }
 
 /**
- * The detector for the loop that keeps calling real tools with broken arguments.
- * UnavailableToolToopDector brother:
- * This will cut off "a series of error arguments to the same tool."
- * In fact, a weak model has been running for more than ten minutes in this state.
+ * Stop repeated argument validation errors from calls to the same available tool.
+ * A model was observed repeating such a call for more than ten minutes.
  */
 export class InvalidToolArgumentLoopDetector {
   private consecutiveInvalidArgumentErrors = 0;
@@ -115,6 +109,5 @@ export class InvalidToolArgumentLoopDetector {
   }
 }
 
-// We're going to go through all of the errors that we've seen before.
-// Tool-Gardd.ts progress detection found plus absolute cost limit
-// V3-r4 reality: killing runn by miscategorizing a successful productive run as an empty run.
+// The progress-aware burst guard and hard cost limit replaced the old cumulative
+// error cap of 25, which could interrupt a productive run with repeated successes.

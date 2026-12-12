@@ -5,15 +5,13 @@ import type { PermissionMode } from '../models/types.js';
 import { internalAgentSeatOverride } from './internal-agent-seat.js';
 
 /**
- * It's a little bit more complicated than that.
- * persona Draw with this key instead of the name`personaDisplayName` is the name of the display used for the session key
- * (It doesn't have a role to play with a router key.)
+ * Use a fixed routing key for the loop judge. The persona display name remains available for presentation and session keys.
  */
 export const LOOP_JUDGE_ROUTING_KEY = 'loop-judge';
 
 const LOOP_JUDGE_STEP_PREFIX = '_loop_judge_';
 
-/** The name of the judge step that will be created when it is executed. */
+/** Use the same synthetic judge step name for validation and execution so step-based routing agrees. */
 export function loopJudgeStepName(cycle: readonly string[]): string {
   return `${LOOP_JUDGE_STEP_PREFIX}${cycle.join('_')}`;
 }
@@ -23,12 +21,9 @@ export function isLoopJudgeStepName(name: string): boolean {
 }
 
 /**
- * The custom to burn into the judge step.
- *
- * providerOptions not included here.provider Default until providerOptions not to make
- * We're not going to have to do that. We're not going to do that.
- * “The shape is different in the executable step.runtime.yaml  seat options  internalProviderOptions
- * It's not going to be easy.
+ * Provider and model fields for the synthetic judge step.
+ * Provider options depend on the resolved provider. The engine stores options
+ * from the runtime seat separately in internalProviderOptions.
  */
 export interface LoopJudgeProviderFields {
   provider?: ProviderType;
@@ -40,14 +35,9 @@ export interface LoopJudgeProviderFields {
 }
 
 /**
- * Select the profile / model for the judge step.
- *
- * I'm going to use the word "regular" to describe the meaning of the word "regular."
- * If not, the normal solution to the judge step
- * work.
- *
- * Let's see if we can figure out how to do this.
- * The production will converge here in one place.
+ * Resolve the provider and model fields shared by validation and execution.
+ * Apply the runtime.yaml loop-judge seat as an explicit step assignment when
+ * present. Otherwise, use normal judge resolution with the triggering step as fallback.
  */
 export function loopJudgeProviderFields(
   seats: InternalAgentSeats | undefined,

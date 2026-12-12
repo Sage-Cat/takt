@@ -11,7 +11,7 @@ interface NormalizeClaudeTerminalResponseInput {
   agentName: string;
   sessionId: string;
   assistantText: string;
-  /** Last assistant Entry text.Use for matching the response body and notification text, and when omitted assistantText Use the whole */
+  /** Use the final assistant entry for notice detection, or assistantText if it is absent. */
   lastAssistantText?: string;
   events?: ClaudeTerminalEvent[];
   outputSchema?: Record<string, unknown>;

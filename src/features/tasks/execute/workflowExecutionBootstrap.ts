@@ -422,12 +422,12 @@ export async function createWorkflowExecutionBootstrap(
     ensureWorktreeTaktRuntimeProtection(cwd);
   }
 
-  // We're going to have to return the value of the resource.
-  // Use different run slug. If you do not inherit the report/ old run, {report: X}
-  // Because the reference breaks up, the bootstap should be a single border to prevent leakage. Order: run slag
-  // Decision → Cleaning and Complete Records
-  // The first step if you can't inherit it.
-  // We will fail before we start and give the exception to the existing run-task end process.
+  // Requeue, retry, and instruct use a new run slug, with or without attachments.
+  // Inherit the source run's reports/ here so {report:X} references still resolve.
+  // Choose the slug, clean up and record completion, validate target safety,
+  // validate the source, create the snapshot, and save the manifest. Then create
+  // RunMetaManager and initialize logs and the engine. If inheritance fails, pass
+  // the error to the existing run and task cleanup before the first step starts.
   const {
     sourceRunSlug,
     publishedResumeSource,
@@ -542,9 +542,8 @@ export async function createWorkflowExecutionBootstrap(
       : { resumeSource: publishedResumeSource }),
     options: {
       ...(traceDiscovery ? { traceDiscovery } : {}),
-      // Keep only references to the manifest file list and the SSO of hash in the mail.
-      // Manifest has reserved name release inside the reportshot to single name
-      // to aggregate).
+      // Keep only the manifest reference in meta.json. The manifest owns the file list and hashes.
+      // Reserve its name inside the reports snapshot so one rename publishes both.
       ...(resumeArtifactsManifest
         ? { resumeArtifactsRel: `${runPaths.reportsRel}/${RESUME_ARTIFACTS_FILE_NAME}` }
         : {}),

@@ -86,7 +86,7 @@ interface PreviewProviderResolution extends ProviderModelResolutionContext {
   providerOptionsSource: ReturnType<typeof resolveProviderOptionsWithTrace>['source'];
   providerOptionsOriginResolver: ReturnType<typeof resolveProviderOptionsWithTrace>['originResolver'];
   profileScopedProviderOptions: boolean;
-  /** runtime.yaml internal_agents Resolved seat.Let the display of a synthetic roll match the time of execution. */
+  /** Resolved runtime.yaml internal agent assignments for matching preview and execution. */
   internalAgentSeats: InternalAgentSeats | undefined;
   companionEnabled: boolean;
   companionReviewMode: ReturnType<typeof resolveAuxiliaryRuntimeEnvironment>['companionReviewMode'];

@@ -564,8 +564,8 @@ export function normalizeStepFromRaw(
     completionRetry,
   };
 
-  // (parallel parent capbiles replaces the declaration of sub-step by itself.)
-  // If you don't give it to your parents, even though they're declaring read-only, an undeclared child will fall to workflow and expand.
+  // Parallel steps inherit the parent's capabilities unless they declare their
+  // own. Falling back to workflow defaults could widen a read-only parent.
   const subStepWorkflowDefinitions = effectiveCapabilityOptions === undefined
     ? workflowDefinitions
     : { ...workflowDefinitions, capabilityOptions: effectiveCapabilityOptions };

@@ -8,10 +8,10 @@ import type { GoalExecutionOrigin, GoalQuestion, GoalTaskResult } from '../../in
 import type { ConversationCommand } from '../../features/manager/conversationPort.js';
 import type { AssistantCliOverrides } from '../config/provider-resolution.js';
 
-/** F to verify the input and make D is used as a conversation operation. */
+/** F validates input and creates the event. D uses it as a conversation operation. */
 export type HumanCommand = Exclude<ConversationCommand, { kind: 'abort_turn' | 'answer_question' }>;
 
-/** C/E So let’s go through the code C/D is used to match the same execution. */
+/** C/E create this from the execution result. C/D use it to identify the same execution. */
 export interface TaskRef {
   repositoryDirectory: string;
   goalId: string;
@@ -33,7 +33,7 @@ export const DirectorInquiryReminderEventSchema = z.object({
 
 export type DirectorInquiryReminderEvent = z.infer<typeof DirectorInquiryReminderEventSchema>;
 
-/** E makes it from evidence, C/D rechecks the state and handles it. */
+/** E creates this from evidence. C/D recheck the state before acting. An unknown state does not establish that the process exited. */
 export type WatchObservation = {
   targetId: string;
   generation: string;
@@ -48,12 +48,12 @@ export type WatchObservation = {
   | z.infer<typeof DirectorStateObservationSchema>
 );
 
-/** F/C/E It’s not just about how we make it. It’s about how we make it A to determine the priority,D is used in the context of the conversation. */
+/** F/C/E create the event, A assigns its priority, and D handles it in the same conversation. */
 export type TurnEvent =
   | EpicEvent
   | WaitCommandCompleted
   | ManagerResultEvent
-  // Fix connections to statements. session profile/ model does not replace the overwrite.
+  // Capture connection-specific overrides with each message. The session provider and model are defaults.
   | { kind: 'human_command'; command: HumanCommand; speaker: ConversationActor; agentOverrides?: AssistantCliOverrides }
   | { kind: 'inquiry_answer'; command: Extract<ConversationCommand, { kind: 'answer_question' }> }
   | { kind: 'task_completed' | 'task_failed'; task: TaskRef; result: GoalTaskResult }
@@ -84,12 +84,12 @@ export function eventGoalReference(event: TurnEvent): { repositoryDirectory: str
   }
 }
 
-/** F It’s not just about how we make it. It’s about how we make it A will be delivered to the current execution without a queue. */
+/** F creates the event. A bypasses the queue and delivers it only to the current execution. */
 export type ControlEvent =
   | { kind: 'interrupt'; conversationId: string; operationId: string; generation: number }
   | { kind: 'stop' };
 
-/** F/C/E It’s not just about how we make it. It’s about how we make it A/B is used for reception and deduplication eventId is fixed even if file reloading. */
+/** F/C/E create the event. A/B use it for admission and deduplication. Inbox event IDs survive file reloads. */
 export interface EventInput {
   eventId: string;
   requestId: string;
@@ -99,17 +99,17 @@ export interface EventInput {
   event: TurnEvent;
 }
 
-/** A First await Before harvesting B to save,C/D That’s what you do.sequence  daemon Single-tuning increase throughout. */
+/** A assigns a sequence before its first await. B persists it and C/D execute the event. Sequence numbers increase across the whole daemon. */
 export interface AcceptedEvent extends EventInput {
   operationId: string;
   acceptedSequence: number;
   lane: 'human' | 'other';
 }
 
-/** Created after persistence. Used to confirm the operation was accepted. */
+/** A creates this after persistence. F/C/E use it to confirm admission. */
 export type Admission =
   | { kind: 'accepted'; eventId: string; operationId: string; acceptedSequence: number; queuedMessageCount?: number; terminalReplay?: true }
   | { kind: 'rejected'; reason: 'capacity' | 'storage' | 'stopping' | 'request_conflict' | 'verification_pending' };
 
-/** A It’s not just about how we make it. It’s about how we make it F Shows the matching and stop completion of the interrupted object. */
+/** A creates this. F shows which target matched and whether it stopped. */
 export type ControlReceipt = { kind: 'interrupted' | 'ignored' | 'stopped' };

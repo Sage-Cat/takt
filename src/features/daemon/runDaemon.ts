@@ -50,7 +50,7 @@ import { createWorkerServer } from '../../infra/worker-pool/remoteTransport.js';
 
 class DaemonCleanupError extends AggregateError {}
 
-/** Ownership and signals are owned by a dedicated process entrance, which centralizes the life of the parts. */
+/** The dedicated process entry point owns process ownership and signals. This function coordinates component lifetimes. */
 export async function startDaemon(options: {
   configDirectory: string;
   owner: DaemonOwner;
@@ -168,7 +168,7 @@ export async function startDaemon(options: {
         const failures: unknown[] = [];
         const commandsClosed = waitCommands.close();
         const hasWaitWork = waitCommands.hasWork;
-        // Shutdown does not deliver the wait will stop the turn ahead of an unrepaired state update.
+        // Shutdown without wait delivery interrupts the turn before unacknowledged state updates.
         const stopped = hasWaitWork ? undefined : dispatcher.control({ kind: 'stop' })
           .catch((error: unknown) => { failures.push(error); });
         try { await commandsClosed; } catch (error) { failures.push(error); }
@@ -311,13 +311,13 @@ export async function startDaemon(options: {
       && input.attachmentCount === 0 && tasks?.activeTaskCount === 0
       && (remoteWorkers?.connectionCount ?? 0) === 0
       && ipc?.initializingCount === 0 && !dispatcher.hasPendingEvents && !waitCommands.hasWork;
-    // The delay of the startup to connect to the same 500 ms as the old daemon.
+    // Give the launcher the same 500 ms connection window as the old daemon.
     const idleAfter = Date.now() + 500;
     idleCheck = startWatchLoop(500, async () => {
       if (Date.now() < idleAfter || !idle()) return;
       const attachmentGeneration = input.attachmentGeneration;
       await watchers?.drain();
-      // If there is a connection during confirmation, even if it has been cut, the contents may have changed.
+      // A connection during this check could update saved state even if it has since disconnected.
       if (!await watchSource.hasWork(files) && !await preparedNotices.hasUnprocessedNotice() && idle() && input.attachmentGeneration === attachmentGeneration) void close().catch(reportDaemonError);
     }, reportDaemonError);
     ready = true;

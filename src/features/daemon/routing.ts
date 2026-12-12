@@ -38,7 +38,7 @@ export class DaemonRouting {
     const routes = await this.routes();
     if (selected.kind === 'workspace') {
       if (!routes.some((route) => route.workspaceId === selected.workspaceId)) {
-        // Empty workingspace is also a valid conversation with the directory/ TUI.
+        // Empty workspaces are valid conversation targets for the Director and TUI.
         await this.workspace(selected.workspaceId);
       }
       return selected;

@@ -61,7 +61,7 @@ export class ToolActivityHistory {
     } else {
       const candidates = this.items.filter((entry) => entry.status === 'running'
         && sameContext(entry.context, event.toolActivity));
-      // The result without ID corresponds only to one candidate.
+      // Match a result without an ID only when there is exactly one candidate.
       targets = candidates.length === 1 ? candidates
         : [this.add(event.type === 'tool_output' ? event.data.tool : 'Tool', undefined, event.toolActivity)];
     }

@@ -15,7 +15,7 @@ if (process.env.NODE_ENV === undefined) {
     requireFromInk('react-reconciler/constants.js');
     requireFromInk('scheduler');
 
-    // Recoler dependencies will be loaded when a fax call is made.
+    // Load the reconciler's dependencies when calling its factory.
     const requireFromReconciler = createRequire(requireFromInk.resolve('react-reconciler'));
     requireFromReconciler('react');
     requireFromReconciler('scheduler');

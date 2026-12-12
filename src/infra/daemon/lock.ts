@@ -31,7 +31,7 @@ async function waitWithSignal<T>(pending: Promise<T>, signal: AbortSignal): Prom
 }
 
 function getProcessOwner(options: IoOptions): ReturnType<typeof readProcessOwner> {
-  // Share calls will make each lock wait independent of canceling.
+  // A caller can cancel its own lock wait without cancelling the shared lookup.
   processOwner ??= readProcessOwner(process.pid, { signal: new AbortController().signal, timeoutMs: options.timeoutMs })
     .catch((error: unknown) => { processOwner = undefined; throw error; });
   return processOwner;
@@ -94,7 +94,7 @@ async function recover(path: string, selfStartTime: string | undefined, options:
     const metadata = await stat(path).catch((error: unknown) => { if (hasCode(error, 'ENOENT')) return undefined; throw error; });
     if (metadata === undefined || Date.now() - metadata.mtimeMs <= STALE_MS) return;
   }
-  // Local collaboration lock. The competition between rechecking and removing allows.
+  // The local cooperative lock can race between rechecking and removal.
   try { await removeUnchanged(path, content); } catch (error) { if (!hasCode(error, 'ENOENT')) throw error; }
 }
 

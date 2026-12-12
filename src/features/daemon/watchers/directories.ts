@@ -13,7 +13,7 @@ export interface DirectoryWatchTarget extends WatchTarget {
   kind: 'inbox' | 'projects' | 'workspaces';
 }
 
-/** Share WatchObservation Limited observation results to be passed to the assembly side because there is no type of file change. */
+/** Pass a limited observation to setup because the shared WatchObservation does not encode file change kinds. */
 export interface WatchFileChange {
   target: DirectoryWatchTarget;
   path: string;
@@ -96,7 +96,7 @@ export function startDirectoryWatcher(dependencies: {
     for (const [path, previous] of known) {
       if (files.has(path)) continue;
       signal.throwIfAborted();
-      // Deletion of surveillance by registry is distinguished from the removal of the receiver itself.
+      // Distinguish an unregistered target from a deleted inbox.
       if (targets.some((target) => target.targetId === previous.target.targetId)) {
         const generation = createHash('sha256').update(`${previous.generation}:removed`).digest('hex');
         await dependencies.changed({ target: previous.target, generation, path, value: null, removed: true });

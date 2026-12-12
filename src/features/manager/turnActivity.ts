@@ -124,7 +124,7 @@ export function createTurnActivityReporter(report: (activity: ConversationActivi
   return { onStream, flush, redactOutput, finishOutputs, finishTextBlock, discard() { discard(); outputs.clear(); } };
 }
 
-/** Body, tool events,activity to inform the order.daemon But... activity to be broken by the same tool input. */
+/** Send text that precedes the tool call, then tool events, then activity. This lets the daemon redact the activity using the tool's input values. */
 export function reportTurnStream(raw: StreamEvent, identify: (event: ToolActivityEvent) => ToolActivityEvent,
   reporter: ReturnType<typeof createTurnActivityReporter>, input: Pick<ManagerTurnInput, 'abortSignal' | 'onProviderOutput' | 'onToolEvent'>): StreamEvent {
   const safe = redactExecutionValue(raw);

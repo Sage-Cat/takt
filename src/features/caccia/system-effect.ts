@@ -171,7 +171,7 @@ export async function cacciaEffect(
     }
     const latest = await provider.fetchPrDetails(prNumber, options.projectCwd, options.abortSignal);
     assertPrIdentity(context, latest);
-    // Since the result of finishing with the first standby doesn't have a splash, you can verify the start hash and make up for it.
+    // A run that ends after its first wait has no push. Verify the initial HEAD to cover that case.
     if (result.headSha === undefined && result.skipReason !== 'initial_review_unavailable') {
       throw new Error('Caccia result is missing its head SHA');
     }

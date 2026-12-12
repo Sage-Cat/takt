@@ -18,7 +18,7 @@ export async function resolveOpenCodeManagerCloneDirectories(
         if (directory !== parse(directory).root && statSync(directory).isDirectory()
           && await isOpenCodeManagerCloneOwned(repository, task)) directories.add(directory);
       } catch (error) {
-        // Removed clones will be removed from their permissions and other I/O errors will be transmitted.
+        // Omit deleted clones from the allowlist and propagate other I/O errors.
         if (!(error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR'))) throw error;
       }
     }

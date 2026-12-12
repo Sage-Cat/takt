@@ -75,9 +75,9 @@ export interface ClaudeSessionRef {
 export interface FindClaudeSessionOptions {
   cwd: string;
   sessionId: string;
-  /** Compatible.timeoutMs The absolute deadline for use only when not directly used. */
+  /** Absolute deadline for direct callers that omit timeoutMs. */
   deadlineAt?: number;
-  /** transcript The limit of the time that there is no change. Update every change. */
+  /** Maximum idle time. Reset when the transcript changes. */
   timeoutMs?: number;
   pollIntervalMs: number;
   abortSignal?: AbortSignal;
@@ -88,9 +88,9 @@ export interface WaitForClaudeResponseOptions {
   session: ClaudeSessionRef;
   baseline: ClaudeTranscriptBaseline;
   cwd: string;
-  /** Compatible.timeoutMs The absolute deadline for use only when not directly used. */
+  /** Absolute deadline for direct callers that omit timeoutMs. */
   deadlineAt?: number;
-  /** transcript The limit of the time that there is no change. Update every change. */
+  /** Maximum idle time. Reset when the transcript changes. */
   timeoutMs?: number;
   pollIntervalMs: number;
   abortSignal?: AbortSignal;
@@ -123,7 +123,7 @@ export interface ClaudeTerminalCallOptions {
   bypassPermissions?: boolean;
   backend?: ClaudeTerminalBackendName;
   callTimeoutMs?: number;
-  /** Compatible.callTimeoutMs If not specified, use only. */
+  /** Legacy timeout used when callTimeoutMs is unspecified. */
   timeoutMs?: number;
   keepSession?: boolean;
   transcriptPollIntervalMs?: number;

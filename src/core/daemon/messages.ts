@@ -21,7 +21,7 @@ export interface ConversationSession {
   agentOverrides?: AssistantCliOverrides;
 }
 
-/** version is a conditional preservation version. of the proposal revision I think that I will be independent. */
+/** The conditional-save version advances independently of the proposal revision. */
 export interface ConversationTurnState {
   version: number;
   assignment: ConversationAssignment;
@@ -34,7 +34,7 @@ export interface ConversationTurnState {
   interruptedImageAttachmentIds?: string[];
 }
 
-/** Same as operationId Re-reflecting can be done by verifying the version. */
+/** A repeated operation ID returns the stored result before checking the version. */
 export interface ConversationChange {
   operationId: string;
   expectedVersion: number;
@@ -47,7 +47,7 @@ export interface ConversationChange {
 }
 
 export interface TurnStart {
-  // C  event.event per word agentOverrides Pass to the touch panel and setting solution.
+  // C passes the per-message overrides on event.event into preparation and settings resolution.
   event: AcceptedEvent;
   turn: TurnIdentity;
   state: ConversationTurnState;
@@ -59,11 +59,11 @@ export type TurnOutcome =
   | { kind: 'completed'; result: OperationResult; change?: ConversationChange;
       proposalEvent?: { proposals: ConversationRecord['proposals']; message: string } }
   | { kind: 'failed'; message: string; change?: ConversationChange }
-  // In addition to the session update and decommission reservation established by the current turn-off, it will still be reflected after the break.
-  // The change of complete/ failed return turn and the other generation's notifications will not reflect.
+  // Apply session updates and release approval reservations finalized by this turn's interrupt, even after it stops.
+  // Ignore completed or failed changes from the interrupted turn and notifications from other turns or generations.
   | { kind: 'interrupted'; message?: string; change?: ConversationChange };
 
-/** saveResult → apply → markSettled.Only this value is reflected when restoring. */
+/** Persist the result, apply it, and mark it settled in that order. Replay only this value on recovery. */
 export interface TurnResult extends TurnIdentity {
   event: AcceptedEvent;
   outcome: TurnOutcome;
@@ -79,7 +79,7 @@ export interface InquiryNotice {
   question: GoalQuestion;
 }
 
-/** items generates delays. Read the turn start turnState Get cancel . */
+/** Build items lazily. The turn-start read gets turnState and then cancels the read. */
 export interface ConversationSnapshot extends SnapshotRead {
   items: AsyncIterable<SnapshotItem & { recordedAt?: string }>;
   queuedMessageCount?: number;

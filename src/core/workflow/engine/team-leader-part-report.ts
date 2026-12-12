@@ -8,10 +8,8 @@ import { resolvePartErrorDetail } from './team-leader-common.js';
 import { safeSegment } from './team-leader-artifacts.js';
 
 /**
- * The maximum number of characters in the summary of the part running result.
- * It's called the "Integrity" and it's called "Integrity," and it's called "Integrity."
- * Imposing reality based on over-extended measurements of 262,144 models to a report file.
- * I'll get rid of all the sentences and give the leader only about 2,000 characters.
+ * Cap the part result summary included in leader feedback. Full reports stay
+ * on disk. This avoids overflowing the leader's context as iterations accumulate.
  */
 export const TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS = 2000;
 
@@ -68,9 +66,8 @@ function buildTeamLeaderPartResultReportContent(result: PartResult): string {
 }
 
 /**
- * The part running results will become globalized for feedback.
- * TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS
- * If there's a follow-up, put a line on the end that shows the fraction.
+ * Truncate the result to TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS and append
+ * an omission notice when there is more content.
  */
 export function summarizePartResultForFeedback(fullContent: string): string {
   const maxChars = TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS;

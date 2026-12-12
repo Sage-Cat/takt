@@ -6,12 +6,11 @@ export interface OpenCodeToolRejection {
 }
 
 /**
- * Check fields where downsided / guard will touch unreservedly.
+ * Validate fields used by the tool ledger and guards.
  *
- * sessionID And I said, ”Well, what do you mean?” string”Only request. Event side
- * `properties.sessionID`)It’s only on paper payload If you drop it, the tool call is
- * It's not observed as in-light, it's not observed as in-light.
- * becomes heavier breaking. The key when missing is call Inside callID That’s why I’m here.
+ * Accept a missing part-level session ID because some events carry it only
+ * in properties.sessionID. Dropping those calls would cause false idle
+ * timeouts and missed tool outcomes. Within a call, callID identifies the part.
  */
 function isOpenCodeToolPart(part: object): part is OpenCodeToolPart {
   const candidate = part as Partial<OpenCodeToolPart>;
@@ -25,7 +24,7 @@ function isOpenCodeToolPart(part: object): part is OpenCodeToolPart {
 
 export function readOpenCodeToolPart(event: OpenCodeStreamEvent): OpenCodeToolPart | undefined {
   if (event.type !== 'message.part.updated') return undefined;
-  // Properties / part is a value from the proviser, so it doesn't fall even if the model doesn't match.
+  // Validate the provider payload before reading properties or the tool part.
   const properties: unknown = event.properties;
   if (typeof properties !== 'object' || properties === null) return undefined;
   const part: unknown = (properties as { part?: unknown }).part;
@@ -34,10 +33,10 @@ export function readOpenCodeToolPart(event: OpenCodeStreamEvent): OpenCodeToolPa
 }
 
 /**
- * The unique key to the tool call. It's used for different effects, so it can't be loosed on either side.
- * We're not going to do that. We're not going to do that.
- * Accessed transfers are added
- * If wrong, use it for cutting off healthy executions or for stopping idol detection.
+ * Identify a tool call consistently across events. ToolOutcomeLedger uses this
+ * key to deduplicate terminal events, and IdleTimeoutGuard uses it to track
+ * calls in flight. A mismatched key can double-count outcomes, interrupt
+ * a healthy call, or suppress idle detection.
  */
 export function openCodeToolCallKey(toolPart: OpenCodeToolPart): string {
   return `${toolPart.sessionID}\0${toolPart.callID || toolPart.id}`;

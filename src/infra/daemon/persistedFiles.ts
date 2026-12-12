@@ -15,7 +15,7 @@ import { hasCode, readPrivateFile, writePrivateFile } from './privateFile.js';
 import { readInboxJson } from './inboxFiles.js';
 
 const MAX_PROJECTION_BYTES = 256 * 1024;
-// The service schema value reaches the sync of run, so we only check the storage format here.
+// Validate the storage format here. Importing the domain schema also loads synchronous run readers.
 const tasksFile = z.object({ tasks: z.array(z.record(z.string(), z.unknown())) }).strict();
 const common = { goalId: GoalIdSchema, createdAt: z.iso.datetime() };
 const inboxEvent = z.discriminatedUnion('kind', [
@@ -31,7 +31,7 @@ const workspaceRepositories = z.object({ id: z.uuid(), repositoryDirectories: z.
 
 export type DaemonInquiryOwner = Extract<ConversationAssignment, { kind: 'workspace' | 'repository' }>;
 
-/** Limited to small readings of existing formats. Large goals/tasks Not used for all analysis. */
+/** Read small legacy records without parsing the complete goal or task collection. */
 export class DaemonPersistedFiles {
   constructor(private readonly configDirectory: string) {}
 
@@ -81,7 +81,7 @@ export class DaemonPersistedFiles {
     }, { signal: new AbortController().signal, timeoutMs: 5000 });
   }
 
-  // Take the same two lock files as GoalStreau.update. json. lock and goal-exaction. lock in the same order.
+  // Acquire goal.json.lock and goal-execution.lock in the same order as GoalStore.update.
   private async updateGoal(repositoryDirectory: string, goalId: string, transform: (goal: Goal) => Goal, options: IoOptions): Promise<Goal> {
     const path = this.goalPath(repositoryDirectory, goalId);
     const lock = new FileAsyncLock();
@@ -131,7 +131,7 @@ export class DaemonPersistedFiles {
 
   async saveGoalAnswer(repositoryDirectory: string, goalId: string, questionId: string,
     answer: z.infer<typeof GoalAnswerSchema>): Promise<void> {
-    // saveManagerEvent Same as the answer to the canceled goal manager Notify me of updates
+    // Like saveManagerEvent, suppress Manager notifications for answers on cancelled goals.
     if ((await this.readStoredGoal(this.goalPath(repositoryDirectory, goalId), goalId)).executionStatus === 'aborted') return;
     await this.saveAnswerEvent(repositoryDirectory, { kind: 'answer', goalId, questionId, answer });
   }
@@ -144,7 +144,7 @@ export class DaemonPersistedFiles {
     }, { signal: new AbortController().signal, timeoutMs: 5000 });
   }
 
-  // The file name and location of the receiving box saveManagerEvent the same format.
+  // Use the same inbox path and filename format as saveManagerEvent.
   private async saveAnswerEvent(repositoryDirectory: string, input: Omit<Extract<z.input<typeof inboxEvent>, { kind: 'answer' }>, 'createdAt'>): Promise<void> {
     const event = inboxEvent.parse({ ...input, createdAt: new Date().toISOString() });
     const name = `${event.createdAt.replaceAll(':', '-')}-${process.hrtime.bigint().toString().padStart(20, '0')}-${randomUUID()}.json`;

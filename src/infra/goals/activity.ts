@@ -18,7 +18,7 @@ export function isGoalAwaitingHumanMerge(goal: Pick<Goal, 'id' | 'status'>, task
   if (goal.status !== 'awaiting_merge') return false;
   const mergeTasks = tasks.filter((task) => task.goal_id === goal.id && task.merge_task === true);
   if (mergeTasks.some((task) => task.status === 'pending' || task.status === 'running')) return false;
-  // The finish task will be added to the end of tasks. yaml using array order.
+  // Finishing tasks are appended to tasks.yaml, so use their array order.
   const lastStatus = mergeTasks.at(-1)?.status;
   return lastStatus !== 'failed' && lastStatus !== 'exceeded' && lastStatus !== 'pr_failed';
 }

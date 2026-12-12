@@ -7,7 +7,7 @@ export interface WaitCommandExit extends ManagedProcessExit {
   readonly stopped?: WaitCommandStop;
 }
 export interface WaitCommandProcess {
-  // In the failure of the stop process, you will not set it down and wait until the process you own is finished.
+  // After a stop failure, keep waiting for the owned process group to exit.
   wait(): Promise<WaitCommandExit>;
   stop(reason: WaitCommandStop): Promise<void>;
 }
@@ -30,15 +30,15 @@ export function startWaitCommand(command: string, cwd: string, env: NodeJS.Proce
   let stopped: WaitCommandStop | undefined;
   let termination: Promise<void> | undefined;
   const stop = (reason: WaitCommandStop): Promise<void> => termination ??= (async () => {
-    // The demand for the missing group ends naturally. Only a successful stop will be reflected in the result.
+    // Treat requests for an already vanished group as natural exit. Record a stop only when it succeeds.
     if (await terminatePosixProcessTree(managed.child.pid)) stopped = reason;
   })().finally(() => { termination = undefined; });
   return {
     async wait() {
       const exit = await managed.wait();
-      // Close is owned until the group is wiped out, since it doesn't wait for the redirected offspring.
+      // close may skip descendants with redirected streams. Retain ownership until the group exits.
       while (true) {
-        // The stop fails return to the call to stop, and the wait continues to possess the offspring.
+        // Report stop failures to the caller. The wait process still owns the descendants.
         if (termination !== undefined) {
           await termination.catch(() => {});
           continue;
@@ -46,7 +46,7 @@ export function startWaitCommand(command: string, cwd: string, env: NodeJS.Proce
         try {
           if (managed.child.pid === undefined || !isProcessGroupRunning(managed.child.pid)) return { ...exit, stopped };
         } catch (error) {
-          // Unobserved is not evidence of annihilation. We own a group until we can try to stop it or confirm it.
+          // Failed observation does not establish that the group exited. Retain ownership until stop succeeds or exit is confirmed.
           collect(Buffer.from(`\nProcess group monitoring failed: ${String(error)}`));
           await stop('cancelled').catch((stopError: unknown) => {
             collect(Buffer.from(`\nProcess group stop failed: ${String(stopError)}`));

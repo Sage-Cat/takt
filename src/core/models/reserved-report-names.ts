@@ -1,11 +1,11 @@
 /**
- * Reports/ Reservation filenames below.
+ * Reserved filenames at the root of reports/.
  *
- * This is the title of the title of the project.
- * It's an internal file that's placed inside, and it can collide with the product namespace of Workflow.
- * Zedu test-report-writer on the full border output agreement.
- * And I said, "Well, I'm not going to do that," and I said, "I'm going to do that."
- * Avoid an accident that "unintendedly dependent on internal formats" means that the results will disappear quietly with unconditioned exception.
+ * The resume manifest, resume-artifacts.json, is internal to report snapshots.
+ * Its path shares the workflow artifact namespace.
+ * Reject the reserved name during output contract validation, report writing,
+ * report reference resolution, and doctor checks. This protects artifacts from
+ * being omitted on resume and prevents implicit reliance on an internal format.
  */
 
 import { findUnicode17UnassignedCodePoint } from '../../shared/utils/unicode-17-assigned-repertoire.js';
@@ -35,8 +35,8 @@ export type ReportRelativePathClassification =
   | { readonly kind: 'invalid'; readonly normalizedPath: string; readonly reason: string };
 
 /**
- * Useable path categories, usually on all borders of report.
- * The input is trim/ localize, and doesn't rewrite it to another name, and reject noncanonical expressions.
+ * Classify portable paths for ordinary reports at every input boundary.
+ * Reject noncanonical input without trimming or normalizing it to a different name.
  */
 export function classifyReportRelativePath(path: string): ReportRelativePathClassification {
   if (!path.isWellFormed()) {
@@ -82,7 +82,7 @@ export function classifyReportRelativePath(path: string): ReportRelativePathClas
   return { kind: 'public', normalizedPath: path, portableIdentity };
 }
 
-/** Common error messages for refusal of reservation names (use the main word for each boundary). */
+/** Shared reserved-name error text. Each caller supplies the subject. */
 function reservedReportFileNameMessage(name: string): string {
   return `"${name}" is a reserved internal file name reserved for the internal resume snapshot manifest (${RESUME_ARTIFACTS_FILE_NAME}); choose a different report name`;
 }

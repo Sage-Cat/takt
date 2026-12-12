@@ -41,7 +41,7 @@ const exitAfter = (cleanup: Promise<void>): void => {
     groupSignaled = true;
     if (process.listenerCount('SIGTERM') === 0) process.on('SIGTERM', () => {});
     try { process.kill(-process.pid, 'SIGTERM'); } catch { /* not a leader */ }
-    // Node will retrieve the child while waiting for the natural end. If the forgotten handle remains, it will be cut off.
+    // Let Node reap the child on normal exit, with a timeout for open handles.
     setTimeout(() => process.exit(), CHILD_REAP_GRACE_MS).unref();
   };
   const deadline = setTimeout(() => {

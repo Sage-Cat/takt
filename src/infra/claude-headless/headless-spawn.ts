@@ -179,8 +179,8 @@ export function runHeadlessCli(
         return;
       }
       stderr += text;
-      // Since stderr is not a stream-json, only sees a line with a whole line as a rate license note.
-      // The last line cut on the way will be closed at close time.
+      // Detect rate limits only when a complete stderr line matches the notice.
+      // Process an unterminated final line when the stream closes.
       stderrLineBuffer += text;
       const stderrLines = stderrLineBuffer.split('\n');
       stderrLineBuffer = stderrLines.pop() ?? '';
@@ -198,8 +198,8 @@ export function runHeadlessCli(
       // attached until close): keep trimming lineBuffer, but deliver no more events.
       if (settled) return;
 
-      // The report is determined by the organized stream-json event unit.
-      // In the volume stdout partial match, even strings in tool_result will stop CLI (#1674).
+      // Inspect each structured event. Searching accumulated stdout can
+      // misclassify a rate-limit notice quoted in tool output (#1674).
       for (const line of parts) {
         if (tryExtractRateLimitNoticeFromStreamJsonLine(line) !== undefined) {
           rejectWithRateLimit();
@@ -237,7 +237,7 @@ export function runHeadlessCli(
       }
     };
 
-    // To avoid breaking the multibyte character notifications divided by the Chank border, decoding it on the stream side.
+    // Decode UTF-8 at the stream so characters split across chunks stay intact.
     child.stdout?.setEncoding('utf8');
     child.stderr?.setEncoding('utf8');
 
@@ -280,7 +280,7 @@ export function runHeadlessCli(
       if (settled) {
         return;
       }
-      // If the final line of stderr that ended without a new line is a notification, we will judge it here only once.
+      // Check an unterminated final stderr line once, after the stream closes.
       if (isRateLimitMarkerNotice(stderrLineBuffer)) {
         rejectWithRateLimit();
         return;

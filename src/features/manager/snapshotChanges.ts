@@ -13,7 +13,7 @@ export function orderSnapshotItems(items: ReadonlyMap<string, SnapshotDisplayIte
   const ordered = [...items.values()].sort((left, right) => {
     if (left.kind === 'epic' && right.kind === 'epic') return left.epic.workspaceId.localeCompare(right.epic.workspaceId) || left.epic.id.localeCompare(right.epic.id);
     if (left.kind === 'goal' && right.kind === 'goal') {
-      // In the uncompleted difference, retain old repository items that have been removed from assignation.
+      // Keep previous items from repositories removed from the assignment until the update completes.
       return (repositories.get(left.goal.repositoryDirectory) ?? Infinity) - (repositories.get(right.goal.repositoryDirectory) ?? Infinity)
         || left.goal.id.localeCompare(right.goal.id);
     }
@@ -40,7 +40,7 @@ export function orderSnapshotItems(items: ReadonlyMap<string, SnapshotDisplayIte
     ...placeTurnResults(conversation, ordered)];
 }
 
-/** The result is to put the turn statement and the tool behind the tool. */
+/** Place each result after its turn's messages and tools. For turns with neither, place the result before messages accepted later. */
 function placeTurnResults(conversation: readonly SnapshotDisplayItem[], ordered: readonly SnapshotDisplayItem[]): SnapshotDisplayItem[] {
   const results = new Map(ordered.flatMap((item) => item.kind === 'turn_result' ? [[item.operationId, item] as const] : []));
   const lastTurnItems = new Map<string, number>();
@@ -106,7 +106,7 @@ export class SnapshotChanges {
     return {
       ...metadata, mode,
       items: (async function* (): AsyncGenerator<SnapshotItem> {
-        // Compare it with the criteria for starting to send rather than at the same point. To include the completion of read in the same connection.
+        // Compare against the state when sending starts to account for reads that already finished on the same connection.
         const baseline = mode === 'initial' ? undefined : currentBaseline();
         for await (const item of source) {
           const key = snapshotItemKey(item);

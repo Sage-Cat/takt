@@ -64,7 +64,7 @@ interface Shutdown {
   errors: unknown[];
 }
 
-/** Fruits adapter And that’s what we’re trying to do runDaemon Do it on the side. */
+/** runDaemon creates and connects the production adapters. */
 export async function createDaemonDispatcher(dependencies: DispatcherDependencies): Promise<DaemonDispatcher> {
   const dispatcher = new DaemonDispatcher(dependencies);
   const restored = await dependencies.store.restore();
@@ -150,14 +150,14 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     return response.reply.promise;
   }
 
-  /** Assembling will notify the recovery of storage. It will not be used for retry of the model. */
+  /** The daemon setup reports storage recovery. Model retries are independent. */
   retryStorage(): Promise<void> {
     const response = reply<void>();
     this.send({ kind: 'retry_storage', reply: response });
     return response.promise;
   }
 
-  /** Wait only for reception, state reading, and storage, and running provider Don’t wait to complete. */
+  /** Wait for admission, state reads, and persistence. Provider execution continues asynchronously. */
   drain(): Promise<void> {
     const response = reply<void>();
     this.send({ kind: 'drain', reply: response });
@@ -175,11 +175,11 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
         effects.push(...this.reduce(next));
       }
     } finally { this.processing = false; }
-    // Recursion by external calls will be accepted after the sync state transition is over.
+    // External calls can reenter once the synchronous state transition ends.
     for (const run of effects) void run().then((completed) => this.send(completed));
   }
 
-  /** So let’s say I have a function here dispatcher Change the state. */
+  /** Only this function and its synchronous callees can update the dispatcher state. */
   private reduce(notice: DispatcherNotice): DispatcherEffect[] {
     const effects: DispatcherEffect[] = [];
     switch (notice.kind) {
@@ -553,7 +553,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
       this.finish(active, outcome, effects);
     } else if (active.interruption !== undefined || active.event.event.kind === 'patrol'
       && (typeof message.message === 'string' || message.message.kind === 'turn_text')) {
-      // The perimeter only shows the results of the completion and does not leave the results of the later stop.
+      // Patrol shows completed results only. An interrupted turn leaves no partial result.
       response.resolve();
     } else {
       const id = ++this.nextId;
@@ -624,7 +624,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
       && event.kind === 'human_command' && event.command.kind === 'message'
       && (event.command.text.trim() !== '/verify' || active.turn.conversationId === conversationId({ kind: 'daemon' }))) {
       outcome = { ...outcome, change: {
-        // Even without the results of the child's changes, I'll put them back in the latest version when saving the text and image references.
+        // Adopt the latest version when saving text and image references, even if the child returns no changes.
         operationId: active.turn.operationId, expectedVersion: 0, ...outcome.change,
         interruptedMessage: event.command.text,
         ...(event.command.imageAttachmentIds === undefined ? {} : { interruptedImageAttachmentIds: event.command.imageAttachmentIds }),
@@ -644,7 +644,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     const attempt = ++active.saveAttempt;
     const { turn, event } = active;
     effects.push(effect(async () => {
-      // Even if the start saving response is lost, the failure results will be saved after the same generation has been established.
+      // If the response to saving the start is lost, confirm the same generation before saving the failure.
       await this.dependencies.store.markStarted(event.eventId, turn);
       await this.dependencies.store.saveResult(event.eventId, result);
     }, (completion) => ({ kind: 'result_saved', turn, attempt, result: completion })));
@@ -682,7 +682,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
           this.ancillary(() => this.dependencies.conversations.deliverSettledResult?.(result), effects);
         }
         if (result.outcome.kind === 'deferred') {
-          // When you start, return in the same order as when you start, and do not run until next start while you stop.
+          // Restore startup entries in queued order. Once shutdown begins, defer execution until the next launch.
           if (active.interruption === 'restart') this.queues.confirm(event.eventId);
           else this.queues.defer(event.eventId);
         }
@@ -690,7 +690,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
           this.queues.remove(event.eventId);
           if (event.event.kind === 'goal_resumed') this.queues.resumeGoal(event.event);
           if (event.event.kind === 'human_command' && event.event.command.kind === 'abort_goal') {
-            // Reread the results that have been suspended and end up in a normal storage path.
+            // Reread the canceled result and settle it through the normal persistence path.
             this.queues.resumeGoal({ conversationId: event.conversationId, goalId: event.event.command.goalId });
           }
           this.forgetAdmission(event);
@@ -771,7 +771,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     const stop = this.shutdown;
     if (stop?.phase !== 'draining' || this.busy() || [...this.active.values()].some((active) => active.requests.size > 0)) return;
     stop.phase = 'replies';
-    // We solved the problem and received an answer for the end and then closed the communication.
+    // Let callers receive the accepted and shutdown responses before closing communication.
     effects.push(effect(() => undefined, () => ({ kind: 'shutdown_drained' })));
   }
 }

@@ -109,7 +109,7 @@ export function createDirectorSlackConversationPort(options: {
       const [currentId, output, version] = args;
       if (output.kind === 'pending') return { kind: 'delivered' };
       if (output.kind !== 'result') return port.delivery.deliver(...args);
-      // Even the results that arrive before completion correspond to the destination of the operation.
+      // Route early results to the operation's reply destination even before submit returns.
       await admission;
       if (currentId !== id || version.operationId !== output.operationId || output.operationId !== operationId) return { kind: 'delivered' };
       const target = targets.get(output.operationId);

@@ -82,9 +82,9 @@ const CODEX_RETRYABLE_ERROR_PATTERNS = [
   'at capacity',
   ...CODEX_RECONNECT_ERROR_PATTERNS,
 ];
-// OpenAI safety filters are sent out in the form "The Complete Turn Is Denied"
-// Uncompromising obstinacy is caused by a rule review without being on the engine. error.
-// Only cross-check if the text is short so that you do not miss a long response just to quote a rejection sentence.
+// A refusal can arrive as the entire body of a completed turn, without an
+// AgentResponse.error. Limit detection to short responses so quoting a
+// refusal inside an otherwise valid answer does not trigger it.
 const CODEX_SAFETY_REFUSAL_PATTERNS = [
   'flagged for possible cybersecurity risk',
   'trusted access for cyber',
@@ -697,11 +697,10 @@ export class CodexClient {
         }
 
         const structuredOutput = parseStructuredOutput(completedAnswer, !!options.outputSchema);
-        // The pureured response, starting with JSON or Fence, is not rejected if you quote a rejection statement.
-        // The response that starts with a rejection sentence, even if JSON continues after that, doesn't fit in with this exception.
-        // The decision is based solely on the last agent message as well as the connection, and we don't see any previous progress notes.
-        // We're not going to be able to do that, but we might miss the denial that follows the long preamble, and in that case, we're just going to fall into the wrong rule, which is not going to happen, and we're going to have a normal response.
-        // It's safer on the side than on the side of a false detection error that is mistakenly rejected and turned out to be dry.
+        // Examine the final agent message, ignoring earlier progress notes.
+        // A valid structured response may quote a refusal. If it starts with
+        // prose, a trailing JSON block does not make it a structured response.
+        // An ambiguous response follows the existing rule-mismatch path.
         const looksLikePureStructuredOutput = structuredOutput !== undefined
           && (finalAnswer.startsWith('{') || finalAnswer.startsWith('```'));
         const refusalDetected = !looksLikePureStructuredOutput && isCodexSafetyRefusal(finalAnswer);
@@ -709,9 +708,8 @@ export class CodexClient {
           if (!options.callerManagedSession && !stoppedForCompaction && refusalRetryCount < CODEX_REFUSAL_MAX_RETRIES) {
             refusalRetryCount += 1;
             log.info('Retrying Codex call after safety-filter refusal', { agentType, attempt, refusalRetryCount });
-            // If this call starts a session,
-            // We'll start over in the new session. The existing session passed from the call source
-            // We need to retry in the same session instead of discarding it because it's necessary to continue the post-perpetuation phase.
+            // Start a fresh session only if this call created the session.
+            // Retain a caller-supplied session for subsequent phases.
             threadId = options.sessionId;
             await waitForRateLimitRetry(refusalRetryCount, options.abortSignal);
             continue;
