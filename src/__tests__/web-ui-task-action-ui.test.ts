@@ -112,12 +112,12 @@ describe('Web UI task action presentation helpers', () => {
       selectedOptionId: undefined,
       finalizationState: 'active' as const,
     };
-    expect(taskActionGoState(unavailable, '相談を確定 /go')).toEqual({
+    expect(taskActionGoState(unavailable, 'Finalize the conversation /go')).toEqual({
       goCommand: true,
       canSubmit: false,
       reasonKey: 'app.retryOptionRequired',
     });
-    expect(taskActionGoState(unavailable, '続けて確認')).toEqual({
+    expect(taskActionGoState(unavailable, 'Continue the review')).toEqual({
       goCommand: false,
       canSubmit: true,
     });
@@ -144,7 +144,7 @@ describe('Web UI task action presentation helpers', () => {
       action: 'instruct',
       canFinalizeRetry: true,
       finalizationState: 'accepted',
-    }, '追加の相談')).toEqual({
+    }, 'Additional discussion')).toEqual({
       goCommand: false,
       canSubmit: false,
       reasonKey: 'app.taskActionAccepted',
@@ -162,7 +162,7 @@ describe('Web UI task action presentation helpers', () => {
       action: 'instruct',
       canFinalizeRetry: true,
       finalizationState: 'finalizing',
-    }, '追加の相談')).toEqual({
+    }, 'Additional discussion')).toEqual({
       goCommand: false,
       canSubmit: false,
       reasonKey: 'app.taskActionFinalizing',
@@ -199,7 +199,7 @@ describe('Web UI task action presentation helpers', () => {
       canSubmit: false,
       reasonKey: 'app.taskActionReviewRequired',
     });
-    expect(taskActionGoState(reviewed, '追加修正')).toEqual({
+    expect(taskActionGoState(reviewed, 'Further revisions')).toEqual({
       goCommand: false,
       canSubmit: false,
       reasonKey: 'app.taskActionReviewRequired',

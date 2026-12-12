@@ -645,12 +645,7 @@ describe('Web UI execution model', () => {
 
     expect(isBuiltinWorkflowRef(ref)).toBe(true);
     expect(shortBuiltinDigest(ref)).toBe('aaaaaaaa');
-    for (const locale of ['ja', 'en'] as const) {
-      const label = workflowDisplayName(ref, locale);
-      expect(label).toContain('aaaaaaaa');
-      expect(label).not.toContain(ref);
-    }
-    expect(workflowDisplayName(ref, 'ja')).not.toBe(workflowDisplayName(ref, 'en'));
+    expect(workflowDisplayName(ref)).toBe('Builtin workflow · aaaaaaaa');
 
     const trace = buildExecutionTrace(
       { workflow: ref, status: 'running' },
@@ -666,9 +661,6 @@ describe('Web UI execution model', () => {
           occurrence: 1,
         }],
       }],
-      undefined,
-      undefined,
-      'en',
     );
 
     expect(trace.nodes[0]).toMatchObject({
@@ -703,13 +695,13 @@ describe('Web UI execution model', () => {
 
   it('keeps IDs injective for localized and punctuation-heavy names', () => {
     expect(encodeIdPart('a/b')).not.toBe(encodeIdPart('a?b'));
-    expect(encodeIdPart('レビュー')).not.toBe(encodeIdPart('review'));
+    expect(encodeIdPart('révision')).not.toBe(encodeIdPart('review'));
     const trace = buildExecutionTrace(
       { workflow: 'default', status: 'running' },
       [
         { type: 'step_start', step: 'a?b' },
         { type: 'step_start', step: 'a/b' },
-        { type: 'step_start', step: 'レビュー' },
+        { type: 'step_start', step: 'révision' },
       ],
     );
 
@@ -1613,10 +1605,10 @@ describe('Web UI execution model', () => {
         fact.children[1]?.textContent,
       ]);
       expect(factValues).toEqual(expect.arrayContaining([
-        ['結果', 'RESULT 2'],
-        ['一致した条件', 'REVISE'],
-        ['遷移先', 'review'],
-        ['STEP実行先', 'codex / gpt-test'],
+        ['Result', 'RESULT 2'],
+        ['Matched condition', 'REVISE'],
+        ['Transition', 'review'],
+        ['STEP execution target', 'codex / gpt-test'],
       ]));
       expect(inspector.querySelector('.inspector-iteration-output-content')?.textContent)
         .toBe('approved output');
@@ -3867,9 +3859,6 @@ describe('Web UI execution model', () => {
           childWorkflow: ref,
           callInstance: '1',
         }],
-        undefined,
-        undefined,
-        'en',
       );
       const section = renderExecutionMap(trace, {
         liveIndicator: new FakeDomNode('span'),
@@ -3879,7 +3868,7 @@ describe('Web UI execution model', () => {
       });
 
       expect(section.querySelectorAll('.execution-step')).toHaveLength(0);
-      expect(trace.calls[0]?.displayChildWorkflow).toBe(workflowDisplayName(`builtin:sha256:${'b'.repeat(64)}`, 'en'));
+      expect(trace.calls[0]?.displayChildWorkflow).toBe(workflowDisplayName(`builtin:sha256:${'b'.repeat(64)}`));
       expect(section.querySelectorAll('.execution-call-connector')).toHaveLength(0);
       expect(section.querySelectorAll('.execution-step')).toHaveLength(0);
     } finally {
