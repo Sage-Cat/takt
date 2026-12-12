@@ -134,7 +134,7 @@ export class GoalStore {
     withFileLock(`${filePath}.lock`, () => withGoalExecutionLock(this.cwd, () => {
       beforeDelete(this.getSync(id));
       ensurePrivateDirectory(dirname(removed));
-      // 中身を消す途中で失敗しても一覧に半端なディレクトリを残さないよう、一覧の外へ一度で移してから消す。
+      // If you fail on your way out of the contents, you'll have to move outside the list at once so that you don't leave half the directory in the list.
       renameSync(dirname(filePath), removed);
     }));
     try {

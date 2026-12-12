@@ -86,7 +86,7 @@ interface PreviewProviderResolution extends ProviderModelResolutionContext {
   providerOptionsSource: ReturnType<typeof resolveProviderOptionsWithTrace>['source'];
   providerOptionsOriginResolver: ReturnType<typeof resolveProviderOptionsWithTrace>['originResolver'];
   profileScopedProviderOptions: boolean;
-  /** runtime.yaml internal_agents の解決済み seat。合成ロールの表示を実行時と一致させる。 */
+  /** runtime.yaml internal_agents Resolved seat.Let the display of a synthetic roll match the time of execution. */
   internalAgentSeats: InternalAgentSeats | undefined;
   companionEnabled: boolean;
   companionReviewMode: ReturnType<typeof resolveAuxiliaryRuntimeEnvironment>['companionReviewMode'];

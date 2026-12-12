@@ -137,8 +137,8 @@ export class ExactRepeatStreakGuard implements OpenCodeGuard {
   private streak = 0;
   private recoveryFailure: ToolGuardRecoverableFailure | undefined;
 
-  // エラー反復は ConsecutiveErrorsGuard(tool_error_burst)が先に拾う。
-  // 本ガードの矯正対象は成功結果の反復が主対象。
+  // The error repetition is picked up first by ConservativesGoldardTool_error_burst.
+  // The target of this guard's correction is primarily the repetition of success results.
   constructor(private readonly limit: number) {}
 
   start(scope: OpenCodeGuardLifecycleScope): void {

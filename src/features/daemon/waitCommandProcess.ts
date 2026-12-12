@@ -7,7 +7,7 @@ export interface WaitCommandExit extends ManagedProcessExit {
   readonly stopped?: WaitCommandStop;
 }
 export interface WaitCommandProcess {
-  // 停止処理の失敗では settle せず、所有するプロセス群の終了まで待つ。
+  // In the failure of the stop process, you will not set it down and wait until the process you own is finished.
   wait(): Promise<WaitCommandExit>;
   stop(reason: WaitCommandStop): Promise<void>;
 }
@@ -30,15 +30,15 @@ export function startWaitCommand(command: string, cwd: string, env: NodeJS.Proce
   let stopped: WaitCommandStop | undefined;
   let termination: Promise<void> | undefined;
   const stop = (reason: WaitCommandStop): Promise<void> => termination ??= (async () => {
-    // 消滅済みグループへの要求は自然終了。成功した停止だけを結果へ反映する。
+    // The demand for the missing group ends naturally. Only a successful stop will be reflected in the result.
     if (await terminatePosixProcessTree(managed.child.pid)) stopped = reason;
   })().finally(() => { termination = undefined; });
   return {
     async wait() {
       const exit = await managed.wait();
-      // close はリダイレクト済みの子孫を待たないため、グループ消滅まで所有する。
+      // Close is owned until the group is wiped out, since it doesn't wait for the redirected offspring.
       while (true) {
-        // 停止失敗は stop の呼び出し元へ返し、wait は子孫の所有を続ける。
+        // The stop fails return to the call to stop, and the wait continues to possess the offspring.
         if (termination !== undefined) {
           await termination.catch(() => {});
           continue;
@@ -46,7 +46,7 @@ export function startWaitCommand(command: string, cwd: string, env: NodeJS.Proce
         try {
           if (managed.child.pid === undefined || !isProcessGroupRunning(managed.child.pid)) return { ...exit, stopped };
         } catch (error) {
-          // 監視不能は消滅の証拠ではない。停止を試み、確認できるまでグループを所有する。
+          // Unobserved is not evidence of annihilation. We own a group until we can try to stop it or confirm it.
           collect(Buffer.from(`\nProcess group monitoring failed: ${String(error)}`));
           await stop('cancelled').catch((stopError: unknown) => {
             collect(Buffer.from(`\nProcess group stop failed: ${String(stopError)}`));

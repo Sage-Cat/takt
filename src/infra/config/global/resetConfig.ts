@@ -22,8 +22,8 @@ function detectConfigLanguage(configPath: string): Language {
   }
   const language = parsed?.language;
   if (language === undefined) return DEFAULT_LANGUAGE;
-  if (language === 'ja' || language === 'en') return language;
-  throw new Error(`Invalid language in ${configPath}: ${String(language)} (expected: ja | en)`);
+  if (language === 'ja' || language === 'en') return DEFAULT_LANGUAGE;
+  throw new Error(`Invalid language in ${configPath}: ${String(language)} (expected an English or legacy language setting)`);
 }
 
 function formatTimestamp(date: Date): string {

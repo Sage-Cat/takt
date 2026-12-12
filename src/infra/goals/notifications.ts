@@ -63,7 +63,7 @@ function firstParagraph(text: string): string {
 }
 
 function firstParagraphSentences(text: string, language: Language): Intl.Segments {
-  const prose = text.replace(/^[\t ]*(?:\d+[.)]|[-+*•・])[\t ]+/gmu, '');
+  const prose = text.replace(/^[\t ]*(?:\d+[.)]|[-+*•·])[\t ]+/gmu, '');
   return new Intl.Segmenter(language, { granularity: 'sentence' }).segment(firstParagraph(prose));
 }
 
@@ -86,7 +86,7 @@ export function formatIntegratedWorkNotification(purpose: string, language: Lang
 }
 
 function slackHeading(label: string, project: string, title: string): string {
-  return `*Manager｜${label} · ${project} · ${shortenText(singleLine(title), OBJECTIVE_LIMIT)}*`;
+  return `*Manager|${label} · ${project} · ${shortenText(singleLine(title), OBJECTIVE_LIMIT)}*`;
 }
 
 function formatSlackQuestion(question: GoalQuestion, language: Language, project: string, goal?: Pick<Goal, 'objective' | 'pullRequest'>): string {

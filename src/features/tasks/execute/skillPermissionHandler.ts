@@ -32,7 +32,7 @@ export function createSkillPermissionHandler(
         leaveInputWait();
       }
     });
-    // 入力処理の失敗は呼び出し元へ返し、後続要求の待機列は進める。
+    // The failure of input processing returns the call, and the waiting line of subsequent requests continues.
     pending = operation.then(() => undefined, () => undefined);
 
     return new Promise<boolean>((resolve, reject) => {

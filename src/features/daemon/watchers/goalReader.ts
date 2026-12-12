@@ -10,7 +10,7 @@ export type WatchReadRequest = { id: number } & WatchReadOperation;
 type WatchReadResult = { kind: 'goal'; goal: WatchGoal };
 export type WatchReadReply = { id: number } & (({ ok: true } & WatchReadResult) | { ok: false; message: string; code?: 'ENOENT' });
 
-/** daemon ごとに1ワーカー、未完了の依頼は最大32件に制限する。 */
+/** daemon Every time 1 Worker, unfinished request max 32 Restrictions on the subject. */
 export class WatchGoalReader {
   private worker: Worker | undefined;
   private readonly pending = new Map<number, { resolve: (result: WatchReadResult) => void; reject: (error: unknown) => void }>();
@@ -39,7 +39,7 @@ export class WatchGoalReader {
         if (request === undefined) return;
         this.pending.delete(reply.id);
         if (reply.ok) request.resolve(reply);
-        // ワーカーの境界でエラーの型が落ちるため、ゴールが無いことだけは code で呼び出し側へ伝える。
+        // The error pattern will fall on the operator's border, so the only thing that doesn't have a goal is code to tell the call side.
         else request.reject(Object.assign(new Error(reply.message), reply.code === undefined ? {} : { code: reply.code }));
         if (this.pending.size === 0) worker.unref();
       });

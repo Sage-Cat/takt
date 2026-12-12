@@ -27,7 +27,7 @@ function resolveFormalSpecSettingLayers(projectDir: string): FormalSpecSettingLa
   return {
     projectSetting: projectConfig.assistant?.formalSpec,
     globalSetting: globalConfig.assistant?.formalSpec,
-    lang: (projectConfig.language ?? globalConfig.language) === 'ja' ? 'ja' : 'en',
+    lang: 'en',
   };
 }
 

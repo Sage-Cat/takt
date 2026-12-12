@@ -109,10 +109,8 @@ function requireFollowupTaskStructuredOutput(value: Record<string, unknown>): Fo
   return output;
 }
 
-function renderFollowupTaskMarkdown(output: FollowupTaskStructuredOutput, language: Language | undefined): string {
-  const headings = language === 'ja'
-    ? { summary: '概要', goals: '目的', acceptanceCriteria: '受け入れ条件' }
-    : { summary: 'Summary', goals: 'Goals', acceptanceCriteria: 'Acceptance Criteria' };
+function renderFollowupTaskMarkdown(output: FollowupTaskStructuredOutput, _language: Language | undefined): string {
+  const headings = ({ summary: 'Summary', goals: 'Goals', acceptanceCriteria: 'Acceptance Criteria' });
   return [
     `## ${headings.summary}`,
     output.summary,

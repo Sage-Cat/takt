@@ -778,7 +778,7 @@ export class AgentRunner {
   /**
    * Prepare the provider MCP adapter when the resolved MCP server set is
    * non-empty, or when runtime MCP mode is active with an empty set for
-   * Claude系 providers so `strictMcpConfig`/`--strict-mcp-config` suppresses
+   * Claude System providers so `strictMcpConfig`/`--strict-mcp-config` suppresses
    * ambient MCP config (order.md:152,160,166,172). Runs `validate`
    * (fail-fast on unsupported transports) then `prepare` (materialize
    * provider-specific config / temp files). Returns `undefined` when MCP is

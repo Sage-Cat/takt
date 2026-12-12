@@ -75,26 +75,26 @@ export interface PersonaProviderEntry {
 export type ProviderRoutingEntry = PersonaProviderEntry;
 
 /**
- * runtime.yaml `provider.targets.internal_agents` の seat 割り当て（解決済み）。
+ * runtime.yaml `provider.targets.internal_agents`  seat Assignment (resolved).
  *
- * seat はエンジンが自前で合成するエージェント（ワークフローの step として書けない
- * 役職）の宛先を runtime 側から名指しするための口である。`targets.personas` が
- * 人間定義 persona の表示名照合であるのに対し、ここは固定のロールキーで引く。
+ * This is not a good idea. This is a good idea.
+ * Position) runtime It is a mouth to name from the side.`targets.personas`
+ * The human definition is the name of the persona, whereas this is a fixed roll key.
  *
- * すべて **オプショナル**。未指定の seat は従来どおりの既定解決
- * （persona routing → project → global → provider 既定）に落ちる。
- * 指定された seat だけが合成ステップへ焼き込まれ、
- * step 直指定と同じ層（CLI/環境変数の明示 override より下、`provider_routing` より上）
- * で効く。
+ * *Objective*. Unspecified set is the standard solution.
+ * It's going to fall to global →provider.
+ * It's a very simple process.
+ * step Same layer as direct specification CLI/Explanation of environment variables override More`provider_routing` More)
+ * Contact Us
  */
 export interface InternalAgentSeats {
-  /** `selector`: 動的 facet / 動的 parallel のセレクタ。 */
+  /** `selector`: Dynamic facet / Dynamic parallel The selector. */
   selector?: ProviderRoutingEntry;
-  /** `assistant`: 対話モードのアシスタント。 */
+  /** `assistant`: I’m an assistant in interactive mode. */
   assistant?: ProviderRoutingEntry;
-  /** `loop-judge`: loop_monitors の判定役。 */
+  /** `loop-judge`: loop_monitors Determination of the */
   loopJudge?: ProviderRoutingEntry;
-  /** `review-completion-judge`: completion-retry episode の網羅性判定役。 */
+  /** `review-completion-judge`: completion-retry episode Netability judgment function. */
   completionRetryJudge?: ProviderRoutingEntry;
 }
 

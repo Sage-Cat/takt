@@ -14,7 +14,7 @@ const SECTION_TEXT_LIMIT = 2900;
 const VISIBLE_OPTION_LIMIT = 40;
 
 export function parseSlackInquiryReply(text: string): { kind: 'discussion' | 'answer'; text: string } {
-  const prefix = /^(?:相談\s*[:：]|discuss\s*:)/iu.exec(text.trimStart());
+  const prefix = /^(?:\u76f8\u8ac7\s*[:\uff1a]|discuss\s*:)/iu.exec(text.trimStart());
   return prefix === null
     ? { kind: 'answer', text }
     : { kind: 'discussion', text: text.trimStart().slice(prefix[0].length).trim() };
@@ -29,7 +29,7 @@ export function slackInquiryHeading(target: QuestionTarget, question: GoalQuesti
   const stage = question.status === 'pending' ? question.recipient : question.status;
   const status = stage === 'human' && question.kind === 'operation_request' ? 'operation' : stage;
   const title = formatInquirySummary(question.body);
-  return `${source}｜${getLabel(`manager.slack.inquiryStatus.${status}`, language)} · ${questionProject(target)} · ${title}`;
+  return `${source}|${getLabel(`manager.slack.inquiryStatus.${status}`, language)} · ${questionProject(target)} · ${title}`;
 }
 
 export function buildSlackInquiry(target: PendingQuestion, language: 'ja' | 'en', blockId: string, source: SlackInquirySource) {

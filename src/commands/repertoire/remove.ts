@@ -65,7 +65,7 @@ export async function repertoireRemoveCommand(scope: string): Promise<void> {
     categoriesFiles: [getWorkflowCategoriesPath(process.cwd())],
   });
   if (refs.length > 0) {
-    info(`⚠ 以下のファイルが ${sanitizeTerminalText(scope)} を参照しています:`);
+    info(`⚠ The following files ${sanitizeTerminalText(scope)} See here:`);
     for (const ref of refs) {
       info(`  ${sanitizeTerminalText(ref.filePath)}`);
     }
@@ -74,9 +74,9 @@ export async function repertoireRemoveCommand(scope: string): Promise<void> {
   const ownerDir = join(repertoireDir, `@${owner}`);
   const removeOwnerDir = shouldRemoveOwnerDir(ownerDir, repo);
 
-  const confirmed = await confirm(`${sanitizeTerminalText(scope)} を削除しますか？`, false);
+  const confirmed = await confirm(`${sanitizeTerminalText(scope)} How to remove?`, false);
   if (!confirmed) {
-    info('キャンセルしました');
+    info('Canceled');
     return;
   }
 
@@ -87,5 +87,5 @@ export async function repertoireRemoveCommand(scope: string): Promise<void> {
     rmSync(ownerDir, { recursive: true, force: true });
   }
 
-  success(`${sanitizeTerminalText(scope)} を削除しました`);
+  success(`${sanitizeTerminalText(scope)} Removed`);
 }

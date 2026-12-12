@@ -57,7 +57,7 @@ function collectBranchDiffSection(
       { cwd, encoding: 'utf-8', stdio: 'pipe' },
     ).trim();
     return diffStat
-      ? [`## 現在の変更内容（${baseBranchLabel}からの差分）`, '```', diffStat, '```']
+      ? [`## Current changes relative to ${baseBranchLabel}`, '```', diffStat, '```']
       : [];
   } catch (err) {
     if (requirePrDiff) {
@@ -84,7 +84,7 @@ function collectBranchCommitSection(
       { cwd, encoding: 'utf-8', stdio: 'pipe' },
     ).trim();
     return commitLog
-      ? ['', '## コミット履歴', '```', commitLog, '```']
+      ? ['', '## Commit History', '```', commitLog, '```']
       : [];
   } catch (err) {
     if (requirePrDiff) {

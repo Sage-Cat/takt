@@ -578,10 +578,10 @@ export class WorkflowCallExecutor {
       this.deps.updateMaxSteps(this.deps.sharedRuntime.maxSteps);
     }
     this.deps.state.iteration = childState.iteration;
-    // direct 子は親の session 全体を initialSessions として継承する。したがって
-    // 子の最終 map は、この workflow_call 後の親 session の正しい状態である。
-    // 子実行中に onSessionUpdate が外部永続化を済ませているため、ここでは親 state
-    // だけを置換し、同じ更新を callback へ重複通知しない。
+    // direct Parents session The whole thing initialSessions inherited as. Thus
+    // The child's final map is the correct state of the parent session after this workflow.
+    // While running the child, onSessionUpdate because of external persistence, parent here state
+    // Just replace it and don't report the same update to the callback duplicate.
     this.deps.state.personaSessions.clear();
     for (const [sessionKey, sessionId] of childState.personaSessions) {
       this.deps.state.personaSessions.set(sessionKey, sessionId);

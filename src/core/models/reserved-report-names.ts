@@ -1,11 +1,11 @@
 /**
- * reports/ 直下の予約ファイル名。
+ * Reports/ Reservation filenames below.
  *
- * resume の継承 manifest（resume-artifacts.json）は reports スナップショットの
- * 内側に置かれる内部ファイルであり、workflow の成果物名前空間と衝突し得る。
- * 予約名を全境界（出力契約の Zod 検証・report-writer・{report:X} リゾルバ・
- * doctor）で拒否し、「同名レポートを持つ run を resume するとスナップショットの
- * 無条件除外で成果物が黙って消える」「内部形式へ意図せず依存する」事故を防ぐ。
+ * This is the title of the title of the project.
+ * It's an internal file that's placed inside, and it can collide with the product namespace of Workflow.
+ * Zedu test-report-writer on the full border output agreement.
+ * And I said, "Well, I'm not going to do that," and I said, "I'm going to do that."
+ * Avoid an accident that "unintendedly dependent on internal formats" means that the results will disappear quietly with unconditioned exception.
  */
 
 import { findUnicode17UnassignedCodePoint } from '../../shared/utils/unicode-17-assigned-repertoire.js';
@@ -35,8 +35,8 @@ export type ReportRelativePathClassification =
   | { readonly kind: 'invalid'; readonly normalizedPath: string; readonly reason: string };
 
 /**
- * 通常reportの全境界で使うportable path分類。
- * 入力を trim/normalize して別の名前へ書き換えず、非canonical表現は拒否する。
+ * Useable path categories, usually on all borders of report.
+ * The input is trim/ localize, and doesn't rewrite it to another name, and reject noncanonical expressions.
  */
 export function classifyReportRelativePath(path: string): ReportRelativePathClassification {
   if (!path.isWellFormed()) {
@@ -82,7 +82,7 @@ export function classifyReportRelativePath(path: string): ReportRelativePathClas
   return { kind: 'public', normalizedPath: path, portableIdentity };
 }
 
-/** 予約名拒否の共通エラーメッセージ（境界ごとの主語を付けて使う）。 */
+/** Common error messages for refusal of reservation names (use the main word for each boundary). */
 function reservedReportFileNameMessage(name: string): string {
   return `"${name}" is a reserved internal file name reserved for the internal resume snapshot manifest (${RESUME_ARTIFACTS_FILE_NAME}); choose a different report name`;
 }

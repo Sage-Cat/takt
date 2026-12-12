@@ -183,7 +183,7 @@ async function probeSkills() {
   writeFileSync(projectConfigPath, '{}');
   fixturePaths.push(projectConfigPath, userConfigPath);
   const contents = fixturePaths.map((path) => readFileSync(path, 'utf8'));
-  const quoted = '例: <available_skills><skill>sample</skill></available_skills>';
+  const quoted = 'Examples: <available_skills><skill>sample</skill></available_skills>';
   writeFileSync(join(workspace, 'AGENTS.md'), `PROBE_ORDINARY_INSTRUCTION\n${quoted}\n`);
   for (const [name, allowedTools] of [['skill_off', undefined], ['skill_off_review', ['Read']], ['skill_off_report', []]]) {
     await call(name, { allowedTools });

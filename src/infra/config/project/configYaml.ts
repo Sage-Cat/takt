@@ -49,9 +49,9 @@ export function parseProjectConfigYaml(content: string) {
   const error = document.errors[0];
   if (error !== undefined) {
     const line = error.linePos?.[0]?.line;
-    throw new Error(line === undefined ? 'YAML の構文を確認してください。' : `YAML の ${line} 行目付近に構文エラーがあります。`);
+    throw new Error(line === undefined ? 'YAML syntax error.' : `YAML syntax error near line ${line}.`);
   }
-  if (document.contents !== null && !isMap(document.contents)) throw new Error('YAML の最上位には設定項目を並べてください。');
+  if (document.contents !== null && !isMap(document.contents)) throw new Error('YAML must be a mapping at the top level.');
   return document;
 }
 

@@ -77,7 +77,7 @@ export async function repertoireAddCommand(spec: string): Promise<void> {
     });
   } catch {
     throw new Error(
-      '`gh` CLI がインストールされていません。https://cli.github.com からインストールしてください',
+      '`gh` CLI not installed.https://cli.github.com Install from',
     );
   }
 
@@ -105,7 +105,7 @@ export async function repertoireAddCommand(spec: string): Promise<void> {
   try {
     mkdirSync(tmpExtractDir, { recursive: true });
 
-    info(`📦 ${displayOwner}/${displayRepo} @${displayRef} をダウンロード中...`);
+    info(`📦 ${displayOwner}/${displayRepo} @${displayRef} Download Now...`);
     const tarballBuffer = execGhBinary([
       'api',
       `/repos/${owner}/${repo}/tarball/${ref}`,
@@ -141,7 +141,7 @@ export async function repertoireAddCommand(spec: string): Promise<void> {
       validateMinVersion(config.takt.min_version);
       if (!isVersionCompatible(config.takt.min_version, TAKT_VERSION)) {
         throw new Error(
-          `このパッケージは TAKT ${config.takt.min_version} 以降が必要です（現在: ${TAKT_VERSION}）`,
+          `This package is TAKT ${config.takt.min_version} necessary (current): ${TAKT_VERSION})`,
         );
       }
     }
@@ -282,22 +282,22 @@ export async function repertoireAddCommand(spec: string): Promise<void> {
     }
     info('');
 
-    const confirmed = await confirm('インストールしますか？', false);
+    const confirmed = await confirm('How to install?', false);
     if (!confirmed) {
-      info('キャンセルしました');
+      info('Canceled');
       return;
     }
 
     const packageDir = getRepertoirePackageDir(owner, repo);
 
     if (existsSync(packageDir)) {
-      info(`⚠ パッケージ @${displayOwner}/${displayRepo} は既にインストールされています`);
+      info(`⚠ Packages @${displayOwner}/${displayRepo} is already installed`);
       const overwrite = await confirm(
-        '上書きしますか？',
+        'Overwrite?',
         false,
       );
       if (!overwrite) {
-        info('キャンセルしました');
+        info('Canceled');
         return;
       }
     }
@@ -324,7 +324,7 @@ export async function repertoireAddCommand(spec: string): Promise<void> {
       },
     });
 
-    success(`✅ ${displayOwner}/${displayRepo} @${displayRef} をインストールしました`);
+    success(`✅ ${displayOwner}/${displayRepo} @${displayRef} Installed`);
   } finally {
     if (existsSync(tmpBase)) rmSync(tmpBase, { recursive: true, force: true });
   }

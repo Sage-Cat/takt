@@ -221,9 +221,9 @@ export function tagRoutingEntryIdentity(
 }
 
 /**
- * 同一優先度で複数の tag が一致したとき、それらが同じ割り当てを指しているかを判定する。
- * stage 0 の割り当てと promotion の ladder 選択が同じ判定を共有するために公開している。
- * 別実装にすると、片方が fail-fast する入力をもう片方が黙って last-wins で解決する。
+ * When multiple tags match at the same priority, determine if they point to the same assignment.
+ * The age 0 assignment and creation's selection are open to share the same decision.
+ * If it's a separate implementation, then the other one will shut up and resolve the input with last-wins.
  */
 export function assertTagMatchesAgree(
   matches: readonly { tag: string; identity: string }[],

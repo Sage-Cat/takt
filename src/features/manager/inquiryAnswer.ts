@@ -25,14 +25,12 @@ export function questionProject(target: QuestionTarget): string {
 }
 
 /** Conversation turns need the full stored identity even when multiple projects share a display name. */
-export function questionDiscussionMessage(target: PendingQuestion, text: string, lang: 'ja' | 'en'): string {
+export function questionDiscussionMessage(target: PendingQuestion, text: string, _lang: 'ja' | 'en'): string {
   const identity = target.goalId === null ? target.owner : {
     goalId: target.goalId, repositoryDirectory: target.repositoryDirectory,
   };
   const context = { ...identity, questionId: target.question.id };
-  const instruction = lang === 'ja'
-    ? '次の質問について相談します。保存された質問を参照して説明してください。この相談では質問に回答したり、選択肢を実行したりしないでください。'
-    : 'Discuss the question below. Refer to the saved question and explain it. Do not record an answer or carry out an option during this discussion.';
+  const instruction = 'Discuss the question below. Refer to the saved question and explain it. Do not record an answer or carry out an option during this discussion.';
   return `${instruction}
 ${JSON.stringify(context)}
 

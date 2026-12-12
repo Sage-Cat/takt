@@ -42,7 +42,7 @@ export class StreamStatus {
   }
 
   flush(): void {
-    // ログの履歴は保持し、終了した表示期間のツールだけを次の状態選択から外す。
+    // The log history will be preserved, and only the tool for the finished display will be selected from the next state.
     this.firstToolIndex = this.activity?.history.entries().length ?? 0;
     this.clear();
   }

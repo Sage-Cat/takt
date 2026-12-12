@@ -86,7 +86,7 @@ export class DaemonConversations implements ConversationOwner {
   private ordered<T>(id: string, action: () => Promise<T>): Promise<T> {
     const previous = this.operations.get(id) ?? Promise.resolve();
     const result = previous.then(action);
-    // 失敗は呼出側へ返す。後続の読取・保存は失敗した操作の終了後にも実行できる。
+    // Failures can be returned to the calling side. The subsequent reading and saving can be executed after the failed operation is finished.
     const completed = result.then(() => {}, () => {});
     this.operations.set(id, completed);
     void completed.then(() => {
@@ -103,7 +103,7 @@ export class DaemonConversations implements ConversationOwner {
     });
   }
 
-  /** 送る read は配送の合図で、port は使わない。受け手ごとの読取は port が dispatcher を通して行う（main と同じ）。 */
+  /** Send read is a signal for delivery, does not use port. */
   refresh(id: string): Promise<void> {
     return this.ordered(id, async () => {
       const read = await this.captureSnapshot(id, false);
@@ -116,7 +116,7 @@ export class DaemonConversations implements ConversationOwner {
       const saved = await this.notifications.save(notice, signal, duplicate);
       if (saved) {
         const current = await this.store.read(id);
-        // director の通知は、会話が初めて開かれるより先に保存されることもある。
+        // The notification of the directory may be stored before the conversation is opened for the first time.
         void this.send(id, { kind: 'notice', id: notice.id, message: notice.message, directorNotice: directorNoticeAttribution(notice) },
           this.version(id, current?.state.revision ?? 0, notice.turnOperationId ?? null));
       }
@@ -270,7 +270,7 @@ export class DaemonConversations implements ConversationOwner {
       }
       const current = await this.store.read(turn.conversationId);
       if (current === undefined) throw new Error('Missing progress conversation');
-      // FIFO への投入は同じ区間内で呼ぶ。TUI の配送応答はソケット書込を待たない。
+      // I'll call your application to FIFO within the same section. The TUI delivery response doesn't wait for sockets to come in.
       const delivery = Promise.all(outputs.map((output) => this.deliver(turn.conversationId, output,
         this.version(turn.conversationId, current.state.revision, turn.operationId), signal))).then(() => {});
       return { delivery };
@@ -291,7 +291,7 @@ export class DaemonConversations implements ConversationOwner {
         const read = await this.captureSnapshot(notice.conversationId, false);
         outputs.push({ output: { kind: 'snapshot', read }, version: read });
       }
-      // snapshot の配送は同じ会話を読み直すため、直列化区間の外で完了を待つ。
+      // The delivery of Snapshot waits to be completed outside the column section to re-read the same conversation.
       const delivery = Promise.allSettled(outputs.map(({ output, version }) => this.deliver(notice.conversationId, output, version)))
         .then((results) => {
           const failed = results.find(result => result.status === 'rejected');
@@ -399,7 +399,7 @@ export class DaemonConversations implements ConversationOwner {
         for (const item of items) {
           if (item.kind === 'tool_history' && item.history.operationId === saved.operationId) item.acceptedSequence = saved.acceptedSequence;
         }
-        // 切断時に受け取れなかった削除結果は、会話の本文を消した後も操作 ID で復元する。
+        // The delete results that could not be received on the disconnect will still be restored by the Operation ID after the conversation has been erased.
         if (cleared !== undefined && saved.acceptedSequence < cleared.acceptedSequence && !directorGoalDeletion) continue;
         if (saved.message !== undefined) items.push({ kind: 'user_message', ...saved, message: saved.message });
         if (outcome !== undefined && outcome.kind !== 'deferred') {

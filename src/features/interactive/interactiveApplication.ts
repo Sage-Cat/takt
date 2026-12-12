@@ -40,7 +40,7 @@ export function buildConversationSummaryPrompt(
     hasSession,
     lang,
     hasSession ? resumedSessionNote : '',
-    lang === 'ja' ? '会話' : 'Conversation',
+    'Conversation',
     context?.workflowContext,
     context?.sourceContext,
     promptContext,

@@ -20,14 +20,12 @@ export async function runManager(input: { cwd: string; agentOverrides?: Assistan
   const resolution = await resolveManagerStartup(input.cwd, globalConfigDirectory);
   let context;
   if (resolution.kind === 'selection') {
-    const lang = resolveConfigValue(input.cwd, 'language');
     if (resolution.workspaces.length === 0) {
-      process.stdout.write(lang === 'ja' ? 'workspace がありません。Git リポジトリで takt manager を起動し、担当の追加を依頼してください。\n'
-        : 'No workspaces. Start takt manager in a Git repository and ask it to add another repository.\n');
+      process.stdout.write('No workspaces. Start takt manager in a Git repository and ask it to add another repository.\n');
       return;
     }
     const workspaceId = await selectOption(
-      lang === 'ja' ? '担当する workspace を選んでください' : 'Select a workspace',
+      'Select a workspace',
       resolution.workspaces.map((workspace) => ({
         value: workspace.id,
         label: `${toSingleLineText(workspace.name)} (${workspace.repositoryDirectories.length})`,

@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 const CANCELLED_OUTPUT = '__TAKT_DIRECTORY_PICKER_CANCELLED__';
 const PICK_DIRECTORY_SCRIPT = `
 try
-  set selectedFolder to choose folder with prompt "TAKTの実行ディレクトリを選択"
+  set selectedFolder to choose folder with prompt "Select the TAKT working directory"
   return POSIX path of selectedFolder
 on error number -128
   return "${CANCELLED_OUTPUT}"

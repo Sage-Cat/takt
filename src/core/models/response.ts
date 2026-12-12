@@ -88,8 +88,8 @@ export interface AgentResponse {
   /** Number of provider-level retry attempts performed before this response */
   retryCount?: number;
   /**
-   * Provider 内部のデバッグスナップショット（例: OpenCode の tool health
-   * メトリクス）。閾値校正・調査用の観測データであり、制御フローには使わない。
+   * Programmer's internal Deggsshot example: OpenCode tool Health
+   * It's the observation data for the correction and investigation of the school, and it won't be used in control flow.
    */
   debugInfo?: Record<string, unknown>;
 }

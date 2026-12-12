@@ -11,9 +11,9 @@ type RawWorkflowWideRule = string | {
   readonly position?: 'before_instruction';
 };
 
-const REQUIRED_OUTPUT_HEADING = /(?:必須出力（見出しを含める）|Required Output \(include (?:the )?headings\))/i;
+const REQUIRED_OUTPUT_HEADING = /(?:\u5fc5\u9808\u51fa\u529b\uff08\u898b\u51fa\u3057\u3092\u542b\u3081\u308b\uff09|Required Output \(include (?:the )?headings\))/i;
 const MARKDOWN_HEADING_LINE = /^\s*#{1,6}\s*(.+)$/;
-const REQUIRED_OUTPUT_SECTION_TITLE = /^(?:必須出力|Required Outputs?)(?:\s|$|[（(：:])/i;
+const REQUIRED_OUTPUT_SECTION_TITLE = /^(?:\u5fc5\u9808\u51fa\u529b|Required Outputs?)(?:\s|$|[\uff08(\uff1a:])/i;
 
 function containsRequiredOutputSection(content: string): boolean {
   return content.split(/\r?\n/).some((line) => {

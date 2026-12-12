@@ -72,7 +72,7 @@ export async function integrateGoalTask(
   await assertReviewedGoalSha(cwd, sourceBranch, expectedSha, signal);
   await synchronizeGoalBranch(cwd, goal.branch, signal);
   const targetSha = await resolveGoalBranchSha(cwd, goal.branch, signal);
-  // 成果取り込みは内容一致だけで省略せず、厳密な到達性を維持する。
+  // The results take place not only by the content agreement but also by strict reachability.
   if (await isGoalCommitIncluded(cwd, expectedSha, targetSha, signal)) {
     return { status: 'merged', sha: targetSha, sourceBranch, expectedSha, targetBranch: goal.branch, goal,
       ...cleanupIntegratedTaskClone(cwd, taskName, sourceBranch, preserveWorktree) };
@@ -290,7 +290,7 @@ export async function reopenGoal(
     if (current.integrationBranch !== goal.integrationBranch) {
       throw new Error('Goal integration branch changed during the reopen check. Use takt_check_goal_completion.');
     }
-    // 保存ロックを保持したまま、ロック待機中の対象ブランチ更新も確認する。
+    // Keep the storage locked and check the target branch update while you are locked.
     const currentTargetSha = current.pullRequest === undefined
       ? resolveGoalBranchShaSync(cwd, current.integrationBranch, env)
       : resolveGoalRemoteBranchShaSync(cwd, current.integrationBranch, env);

@@ -45,27 +45,25 @@ function renderBeforeReportGates(step: WorkflowStep, cwd: string): string {
   return checks?.length ? JSON.stringify(checks, null, 2) : '';
 }
 
-export function renderGoalSpecificationNotice(paths: readonly string[] | undefined, language: Language): string {
+export function renderGoalSpecificationNotice(paths: readonly string[] | undefined, _language: Language): string {
   if (!paths?.length) return '';
-  const label = language === 'ja' ? 'ゴールの保存仕様' : 'Saved goal specifications';
+  const label = 'Saved goal specifications';
   return `- ${label}: ${paths.map((path) => `\`${path}\``).join(', ')}`;
 }
 
 export function prepareReferenceContent(
   content: string,
   sourcePath: string | undefined,
-  language: Language,
+  _language: Language,
 ): string {
   if (content.length <= CONTEXT_MAX_CHARS) return content;
 
-  const omittedMarker = language === 'ja' ? '...（以下省略）...' : '...TRUNCATED...';
+  const omittedMarker = '...TRUNCATED...';
   const lines = [`${content.slice(0, CONTEXT_MAX_CHARS)}\n${omittedMarker}`];
   if (sourcePath) {
     lines.push(
       '',
-      language === 'ja'
-        ? `表示は途中までです。判断前に次のファイルを先頭から末尾まで確認してください: ${sourcePath}`
-        : `This display is truncated. Read the following file from beginning to end before deciding: ${sourcePath}`,
+      (`This display is truncated. Read the following file from beginning to end before deciding: ${sourcePath}`),
     );
   }
   return lines.join('\n');
@@ -75,7 +73,7 @@ export function preparePreviousResponseContent(
   content: string,
   sourcePath: string | undefined,
   preserveFullContent: boolean,
-  language: Language = 'en',
+  _language: Language = 'en',
 ): string {
   const prepared = preserveFullContent
     ? { content, truncated: false }
@@ -84,9 +82,7 @@ export function preparePreviousResponseContent(
   if (prepared.truncated && sourcePath) {
     lines.push(
       '',
-      language === 'ja'
-        ? `以前の応答は途中までです。必要な内容は次のファイルで確認してください: ${sourcePath}`
-        : `The prior response is truncated. Read the missing content from this file: ${sourcePath}`,
+      (`The prior response is truncated. Read the missing content from this file: ${sourcePath}`),
     );
   }
   return lines.join('\n');
@@ -212,29 +208,28 @@ export class InstructionBuilder {
       : [
           this.appendCompanionInstruction(prepared.text),
           '',
-          language === 'ja' ? '## 宣言された成果物入力' : '## Declared report inputs',
+          '## Declared report inputs',
           unreferencedDeclaredReports.map((report) =>
             `### ${report.producer === undefined ? report.reference : `${report.producer}: ${report.reference}`}${report.kind === 'history' ? ' (history)' : ''}\n${report.content}`,
           ).join('\n\n'),
         ].join('\n');
     const unavailable = (this.context.declaredReportInputs ?? []).flatMap((input) => input.unavailable ?? []);
     const reportInstructionsWithUnavailable = unavailable.length === 0 ? reportInstructions : [
-      reportInstructions, '', language === 'ja' ? '## 未供給の成果物入力' : '## Unavailable declared report inputs',
-      ...unavailable.map((entry) => `- ${entry.producer}: ${entry.names.join(', ')}; ${language === 'ja' ? 'producer未実行、固定版と実行IDは未供給' : 'producer has not run; fixed version and execution ID not supplied'}`),
+      reportInstructions, '', '## Unavailable declared report inputs',
+      ...unavailable.map((entry) => `- ${entry.producer}: ${entry.names.join(', ')}; ${'producer has not run; fixed version and execution ID not supplied'}`),
     ].join('\n');
     const currentExecutions = declaredReports.flatMap((report) => report.execution === undefined ? [] : [
       `- ${report.producer}: ${report.reference}; execution=${report.execution.id}; order=${report.execution.order}; completion_order=${report.execution.completionOrder ?? 'unavailable'}; producer execution=${report.origin?.id ?? 'unavailable'}; producer start=${report.origin?.order ?? 'unavailable'}; producer completion=${report.origin?.completionOrder ?? 'unavailable'}; ${report.path === undefined ? 'path=unavailable' : `path=\`${report.path}\``}`,
     ]);
     const legacyVersions = declaredReports.flatMap((report) => report.legacyPublicBody !== true ? [] : [
-      `- ${report.producer}: ${report.reference}; ${language === 'ja'
-        ? '元の完了実行の固定版と実行IDは未供給' : 'Original completed execution version and ID not supplied'}; ${report.path === undefined
-        ? (language === 'ja' ? '今回のsnapshotなし' : 'no snapshot for this call')
-        : `${language === 'ja' ? '今回作成したsnapshot' : 'snapshot created for this call'}=\`${report.path}\``}`,
+      `- ${report.producer}: ${report.reference}; ${'Original completed execution version and ID not supplied'}; ${report.path === undefined
+        ? ('no snapshot for this call')
+        : `${'snapshot created for this call'}=\`${report.path}\``}`,
     ]);
     const instructions = [
       reportInstructionsWithUnavailable,
-      ...(currentExecutions.length === 0 ? [] : ['', language === 'ja' ? '## 現在レポートの実行記録' : '## Current report executions', ...currentExecutions]),
-      ...(legacyVersions.length === 0 ? [] : ['', language === 'ja' ? '## 旧runの成果物の版情報' : '## Legacy report version status', ...legacyVersions]),
+      ...(currentExecutions.length === 0 ? [] : ['', '## Current report executions', ...currentExecutions]),
+      ...(legacyVersions.length === 0 ? [] : ['', '## Legacy report version status', ...legacyVersions]),
     ].join('\n');
     const reportPreparation = this.step.outputContracts?.flatMap((entry) => {
       if (!isOutputContractItem(entry)) return [];
@@ -424,7 +419,7 @@ export function renderReportContext(
 export function renderReportOutputInstruction(
   step: WorkflowStep,
   context: InstructionContext,
-  language: Language,
+  _language: Language,
 ): string {
   if (!step.outputContracts || step.outputContracts.length === 0 || !context.reportDir) return '';
 
@@ -435,14 +430,7 @@ export function renderReportOutputInstruction(
   let createRule: string;
   let overwriteRule: string;
 
-  if (language === 'ja') {
-    heading = isMulti
-      ? '**レポート出力:** Report Files 用の本文を回答してください。'
-      : '**レポート出力:** `Report File` 用の本文を回答してください。';
-    saveRule = '- TAKT があなたの回答本文をレポートファイルに保存します。自分でファイルを書き込まないでください。';
-    createRule = '- ファイルが存在しない場合: TAKT が新規作成します';
-    overwriteRule = '- ファイルが存在する場合: TAKT が既存内容を `logs/reports-history/` に退避し、最新内容で上書きします';
-  } else {
+  {
     heading = isMulti
       ? '**Report output:** Respond with content for the `Report Files` specified above.'
       : '**Report output:** Respond with content for the `Report File` specified above.';

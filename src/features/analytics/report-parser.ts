@@ -70,7 +70,7 @@ export function parseFindingsFromReport(reportContent: string): ParsedFinding[] 
 }
 
 export function extractDecisionFromReport(reportContent: string): FindingDecision | null {
-  const resultMatch = reportContent.match(/^##\s+(?:結果|Result)\s*:\s*(\w+)/m);
+  const resultMatch = reportContent.match(/^##\s+(?:\u7d50\u679c|Result)\s*:\s*(\w+)/m);
   const decision = resultMatch?.[1];
   if (!decision) return null;
   return decision.toUpperCase() === 'REJECT' ? 'reject' : 'approve';
@@ -97,7 +97,7 @@ function detectColumnIndices(headerRow: string): TableColumnIndices {
   const findingId = cells.findIndex((c) => c.toLowerCase() === 'finding_id');
   const category = cells.findIndex((c) => {
     const lower = c.toLowerCase();
-    return lower === 'category' || lower === 'カテゴリ';
+    return lower === 'category' || lower === '\u30ab\u30c6\u30b4\u30ea';
   });
   return { findingId, category };
 }

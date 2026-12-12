@@ -70,7 +70,7 @@ export function withdrawTaktGoalQuestion(input: z.infer<typeof withdrawGoalQuest
   }, 'Goal question withdrawal failed', 'withdraw_question');
 }
 
-// errorResult は permission denied を含む文言を丸ごと置き換えるため、回答済みの説明が消えないよう言い換える。
+// errorResult  permission denied In order to replace all sentences, the answered explanation will disappear.
 function publicationError(error: unknown): Error {
   const cause = safeExternalErrorMessage(error);
   const detail = cause === 'permission denied' ? 'permission error' : cause;

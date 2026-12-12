@@ -138,11 +138,11 @@ export function isIssueReference(task: string): boolean {
 }
 
 const REVIEW_THREAD_POLICY = [
-  '以下のレビューコメントは review thread state ごとに分類されています。',
-  'Active Review Threads を主な修正対象にしてください。',
-  'Outdated But Unresolved Review Threads は、現在のコードにまだ当てはまるか確認し、当てはまらなければスキップ理由を明記してください。',
-  'Resolved / Outdated のコメントは原則として修正対象にせず、現在のコードに同じ問題が明確に残っている場合のみ報告してください。',
-  '各コメントについて、対応したか、スキップしたか、理由を最後に要約してください。',
+  'Review comments are grouped by thread status.',
+  'Focus fixes on Active Review Threads.',
+  'For Outdated But Unresolved Review Threads, check whether the issue still applies. If it no longer applies, explain why you skipped it.',
+  'Report a resolved or outdated comment only when the same problem clearly remains in the current code.',
+  'Summarize each comment at the end. Explain whether you addressed it or skipped it, and why.',
 ];
 
 function formatPrReviewComment(review: PrReviewComment, transformBody: (body: string) => string): string {

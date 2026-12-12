@@ -25,17 +25,17 @@ export function setExecutionRuntimeProviderConfiguration(configuration: Resolved
 
 const taskRuntimeAssignments = new AsyncLocalStorage<string | undefined>();
 
-/** action の実行中だけ、タスクの runtime assignment を設定する。undefined なら何も設定しない。 */
+/** action Tasks only during execution runtime assignment Set.undefined Don’t set anything. */
 export function withTaskRuntimeAssignment<T>(runtimeAssignment: string | undefined, action: () => T): T {
   return runtimeAssignment === undefined ? action() : taskRuntimeAssignments.run(runtimeAssignment, action);
 }
 
-/** 保存時は、割り当て未指定の場合も保存対象のタスクのスコープに切り替える。 */
+/** When saving, switch to the scope of the task to be saved even if the assignment is not specified. */
 export function withTaskSaveRuntimeAssignment<T>(runtimeAssignment: string | undefined, action: () => T): T {
   return taskRuntimeAssignments.run(runtimeAssignment, action);
 }
 
-/** CLI の指定とは独立に、保存する割り当てを実際に選択できることを確認する。 */
+/** CLI Make sure that you can actually select an assignment to save independently. */
 export function validateTaskRuntimeAssignmentForSave(projectCwd: string, runtimeAssignment: string | undefined): void {
   if (runtimeAssignment === undefined) return;
   resolveRuntimeProviderFileWithOrigins({
@@ -86,7 +86,7 @@ export function getInvocationRuntimeAssignment(): string | undefined {
   return invocation?.runtimeAssignment ?? taskRuntimeAssignments.getStore();
 }
 
-/** `--runtime-assignment` で起動時に指定された assignment。タスクごとの値は含まない。 */
+/** `--runtime-assignment` specified at startup assignment.No value per task. */
 export function getInvocationRuntimeAssignmentOverride(): string | undefined {
   return invocation?.runtimeAssignment;
 }
@@ -121,7 +121,7 @@ export function resolveInvocationRuntimeProviderFileWithOrigins(
     });
     invocation.resolvedFiles.set(key, resolved);
   }
-  // Consumer の変更が同じ起動の別 resolver へ漏れないようにする。
+  // I'll keep the changes made in the Consul's defense from leaking to another registry with the same start.
   return structuredClone(resolved);
 }
 

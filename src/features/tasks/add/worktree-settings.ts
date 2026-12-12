@@ -89,7 +89,7 @@ export async function promptWorktreeSettings(
   if (currentBranch && currentBranch !== 'main' && currentBranch !== 'master') {
     const safeCurrentBranch = sanitizeTerminalText(currentBranch);
     const useCurrentAsBase = await askForConfirmation(
-      `現在のブランチ: ${safeCurrentBranch}\nBase branch として ${safeCurrentBranch} を使いますか？`,
+      `Current branch: ${safeCurrentBranch}\nBase branch Let’s go ${safeCurrentBranch} Do you use it?`,
       true,
       allowCancel,
     );

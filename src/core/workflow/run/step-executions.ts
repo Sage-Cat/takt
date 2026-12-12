@@ -6,7 +6,7 @@ export const RunStepExecutionsSchema = z.array(z.object({ identity: z.string().r
   workflow: z.string().min(1), step: z.string().min(1), count: z.number().int().positive() }).strict());
 export type RunStepExecution = z.infer<typeof RunStepExecutionsSchema>[number];
 
-/** 呼出箇所は区別し、同じ箇所からの子の再実行は同じ段階へ集計する。 */
+/** The calls are distinguished, and the reruns of children from the same location are counted at the same level. */
 export function runStepIdentity(stack: readonly Pick<WorkflowResumePointEntry, 'workflow' | 'workflow_ref' | 'step'>[],
   workflow: string, step: string): Omit<RunStepExecution, 'count'> {
   const leaf = stack.at(-1);

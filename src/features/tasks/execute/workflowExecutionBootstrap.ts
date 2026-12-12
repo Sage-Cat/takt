@@ -422,12 +422,12 @@ export async function createWorkflowExecutionBootstrap(
     ensureWorktreeTaktRuntimeProtection(cwd);
   }
 
-  // resume（requeue / retry / instruct、attachment 有無を問わず）は source と
-  // 異なる run slug を使う。旧 run の reports/ を継承しないと {report:X}
-  // 参照が壊れるため、bootstrap を一元境界にして配線漏れを防ぐ。順序: run slug
-  // 決定 → 清掃・完了記録 → target 安全検証 → source 検証 → snapshot 作成 → manifest 保存
-  // → RunMetaManager 作成 → logs/engine 初期化。継承不能なら最初の step の
-  // 開始前に失敗させ、既存の run・task 終端処理へ例外を渡す。
+  // We're going to have to return the value of the resource.
+  // Use different run slug. If you do not inherit the report/ old run, {report: X}
+  // Because the reference breaks up, the bootstap should be a single border to prevent leakage. Order: run slag
+  // Decision → Cleaning and Complete Records
+  // The first step if you can't inherit it.
+  // We will fail before we start and give the exception to the existing run-task end process.
   const {
     sourceRunSlug,
     publishedResumeSource,
@@ -542,9 +542,9 @@ export async function createWorkflowExecutionBootstrap(
       : { resumeSource: publishedResumeSource }),
     options: {
       ...(traceDiscovery ? { traceDiscovery } : {}),
-      // manifest（ファイル一覧と hash の SSOT）への参照のみを meta.json に残す。
-      // manifest は reports スナップショットの内側の予約名（公開を単一 rename に
-      // 集約するため）。
+      // Keep only references to the manifest file list and the SSO of hash in the mail.
+      // Manifest has reserved name release inside the reportshot to single name
+      // to aggregate).
       ...(resumeArtifactsManifest
         ? { resumeArtifactsRel: `${runPaths.reportsRel}/${RESUME_ARTIFACTS_FILE_NAME}` }
         : {}),

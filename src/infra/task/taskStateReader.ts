@@ -8,7 +8,7 @@ import { RemoteAssignmentSchema } from '../../core/worker-pool/remoteProtocol.js
 
 export const TASKS_FILE_NAME = 'tasks.yaml';
 
-// 業務側の巨大な schema 依存は持ち込まず、観測に使う列だけを検証する。
+// There is no such thing as a huge schema dependence on the business side, but only the columns used for the observation will be verified.
 const WatchTaskSchema = z.object({
   name: z.string().min(1), status: z.enum(['pending', 'running', 'completed', 'failed', 'exceeded', 'pr_failed']),
   goal_id: z.uuid().optional(), run_slug: z.string().min(1).optional(), execution_id: z.string().min(1).optional(),

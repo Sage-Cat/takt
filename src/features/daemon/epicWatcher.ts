@@ -13,7 +13,7 @@ export function startEpicWatcher(conversations: DaemonConversations, ingress: Pi
     for (const assignment of await conversations.routing.assignments()) {
       if (assignment.kind !== 'workspace') continue;
       try {
-        // 後方の破損を検出するまでイベントを公開しない。
+        // We won't release the event until we detect the back damage.
         const validation = files.list(assignment.workspaceId);
         while (!(await validation.next()).done) signal.throwIfAborted();
         signal.throwIfAborted();

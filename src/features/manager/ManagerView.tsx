@@ -51,7 +51,7 @@ import { formatUnconfirmedIssue } from './registrationIssueOutcome.js';
 const MANAGER_COMMANDS = [{ command: MAKE_GOAL_COMMAND, labelKey: 'manager.makeGoalDescription' },
   { command: '/verify', labelKey: 'interactive.commands.verify' }, { command: CLEAR_COMMAND, labelKey: 'manager.clearDescription' }];
 const MIN_STATUS_HEADING_WIDTH = 12;
-/** 画面とスクロールバックを消し、カーソルを左上へ戻す。 */
+/** Turn off the screen and scrollback, and turn the cursor back to the top left. */
 const CLEAR_TERMINAL = '\x1b[2J\x1b[3J\x1b[H';
 
 const DEFAULT_MANAGER_REFRESH_INTERVAL_MS = 500;
@@ -63,7 +63,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
   cwd: string; lang: 'en' | 'ja';
   client: Pick<ConversationIpcClient, 'getSnapshot' | 'subscribe' | 'onOutput' | 'submit' | 'refresh' | 'close' | 'prepareImage' | 'getImageDirectory'>;
   onExit: () => void; initialDiagnostics: readonly string[];
-  /** 接続中の定期 refresh の間隔（ミリ秒）。設定 manager.refresh_interval_ms と環境変数 TAKT_MANAGER_REFRESH_INTERVAL_MS で変更できる。操作直後の refresh は待たずに即時に行う。 */
+  /** Polling interval in milliseconds while connected. Set via manager.refresh_interval_ms or TAKT_MANAGER_REFRESH_INTERVAL_MS. Operations trigger an immediate refresh. */
   refreshIntervalMs?: number;
 }): ReactElement {
   const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot);
@@ -113,7 +113,6 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
   }, [stdout]);
   const contentWidth = Math.max(1, (columns ?? 80) - 6);
   const bodyWidth = Math.max(1, (columns ?? 80) - 4);
-  const ja = lang === 'ja';
   const isRegistering = (current = client.getSnapshot()): boolean => {
     const proposal = proposalOperation.current;
     return current.state?.running?.kind === 'verify_summary_quint' || proposal !== null &&
@@ -255,17 +254,16 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
     }
     if (snapshot.readStatus === 'complete') selection.refresh(display);
   }, [snapshot.items, snapshot.readStatus, snapshot.error]);
-  /** 結果を会話ログへ一度だけ積む。ライブの配送とスナップショットからの復元で同じ表示にする。 */
+  /** Append each result once per conversation, whether it arrives live or through a snapshot. */
   const appendResult = (result: OperationResult, operationId: string, goal?: ManagerGoalConfirmationTarget['goal']): void => {
     if (proposalOperation.current?.operationId === operationId) finishProposalOperation();
     if (displayedResults.current.has(operationId)) return;
     displayedResults.current.add(operationId);
-    // 保存済みの結果がライブより先に届いても消すように、表示の入口で判定する。
+    // Handle a clear request here even if the saved result arrives before the live result.
     const cleared = clearOperation.current === operationId && result.kind === 'notice' && mounted.current;
     if (cleared) {
-      // Static は書き出した行を端末に残し、何件目まで書いたかも覚えている。配列を空にするだけでは
-      // 前の会話が画面に残り、続く通知も書かれないため、端末を消してから Static を作り直す。
-      // 消去は新しい Static が書き出す前に済ませる必要があるので、描画後の Effect ではなくここで行う。
+      // Ink Static preserves emitted rows and remembers how many it has written.
+      // Clear the terminal and recreate Static before it renders the next transcript.
       if (stdout.isTTY) write(CLEAR_TERMINAL);
       setEntries([]);
       setTranscriptGeneration((generation) => generation + 1);
@@ -285,7 +283,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
     if (result.kind === 'error' && result.answerSaved) append(getLabel('manager.conversation.answer_saved', lang));
   };
   const showResult = (result: OperationResult, operationId: string): void => {
-    // 保存済みの結果がスナップショットから先に表示されていても、ライブの結果を受けた後処理は省かない。
+    // Run live result handling even if the snapshot already displayed that result.
     if (handledResults.current.has(operationId)) return;
     handledResults.current.add(operationId);
     const goalOperation = goalOperations.current.get(operationId);
@@ -330,7 +328,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
             for (const entry of item.history.history.entries) appendTool(entry);
           } else if (item.kind === 'turn_result') {
             const proposal = proposalOperation.current;
-            // /clear は同じ会話の人の操作を追い越さず、完了すると古い結果が履歴から省かれる。
+            // / clear doesn't go past the operations of the same person in the same conversation, and when finished, old results will be omitted from the history.
             if (proposal?.acceptedSequence !== undefined && proposal.conversationId === current.state?.conversationId
               && item.acceptedSequence > proposal.acceptedSequence && item.result.kind === 'notice'
               && current.items.some((message) => message.kind === 'user_message' && message.operationId === item.operationId
@@ -434,7 +432,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
     const current = retry ? target : goals.find((goal) => goal.id === target.id && isGoalSelectionCandidate(kind, goal));
     if (current === undefined) {
       append(getLabel('manager.selectionChanged', lang));
-      // 確認の途中で対象が消えたら、確認を閉じないと通常の入力に戻れない。
+      // Close the confirmation so the user can return to the composer if its target disappears.
       if (confirmed) { setAbortTarget(null); resetChoice(); }
       return;
     }
@@ -585,7 +583,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
   const baseLabel = activityLabel ?? (state?.queuedMessageCount
     ? getLabel('manager.conversation.waiting', lang, { count: String(state.queuedMessageCount) })
     : summarizing ? getLabel('manager.summaryWorking', lang)
-    : running?.kind === 'turn' || running?.kind === 'verify_summary_quint' ? getLabel('tui.ui.thinking', lang) : ja ? '処理中' : 'Working');
+    : running?.kind === 'turn' || running?.kind === 'verify_summary_quint' ? getLabel('tui.ui.thinking', lang) : 'Working');
   const elapsed = clock.current === null ? undefined
     : formatElapsedTime(Math.max(0, Math.floor((Date.now() - (running?.startedAt ?? clock.current.startedAt)) / 1000)));
   const displayedActivity = elapsed === undefined ? baseLabel
@@ -618,7 +616,7 @@ export function ManagerView({ cwd, lang, client, initialDiagnostics, onExit, ass
     })}</Text>}
     <PromptInput text={visibleEditor.text} cursor={visibleEditor.cursor} contentWidth={contentWidth}
       placeholder={discussion !== null ? getLabel('manager.discussionPlaceholder', lang)
-        : answerTarget === null ? (ja ? 'ゴールを相談してください' : 'Discuss your goal') : getLabel('manager.answerPrompt', lang)}
+        : answerTarget === null ? 'Discuss your goal' : getLabel('manager.answerPrompt', lang)}
       hint={inputHint} showHint={false}
       maxVisibleRows={epicsOpen ? epicPromptRows : undefined}
       completions={conversationInput ? slashCompletion.completions : []}

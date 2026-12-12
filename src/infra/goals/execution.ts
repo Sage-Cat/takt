@@ -6,7 +6,7 @@ import { deleteGoalEvents, saveManagerEvent } from './events.js';
 
 export async function setGoalExecutionStatus(
   cwd: string, goalId: string, executionStatus: Goal['executionStatus'], signal: AbortSignal,
-  // 発信元を持たない呼び出しは、人の操作として扱わない。
+  // Calls that don't have a source don't act as an operation.
   origin?: GoalExecutionOrigin,
 ): Promise<Goal> {
   GoalIdSchema.parse(goalId);

@@ -15,7 +15,7 @@ import { connectConversationIpc } from './conversationReadiness.js';
 import type { Socket } from 'node:net';
 
 const PROCESS_WAIT_MS = 5_000;
-// 子の終了猶予（5秒）に加え、強制終了・保存・watcher/IPC の後片付けを待つ。
+// In addition to the child's exit respite (five seconds), we wait for the forced kill, save, watcher/ IPC to clean up.
 const STOP_WAIT_MS = 30_000;
 const PROCESS_POLL_MS = 50;
 const log = createLogger('daemon');
@@ -27,8 +27,8 @@ function daemonEnvironment(): NodeJS.ProcessEnv {
 }
 
 /**
- * daemon が起動時に記録した実パスと、呼出し側のパスが今指している実体を比べる。
- * 記録側は解決し直さない。起動後にその場所が別の配置へのリンクに置き換わると、古い daemon を新しい配置と取り違えるため。
+ * The actual path that Daemon recorded on startup compares with the reality that the call-off path now points to.
+ * The record side won't fix it. If the location is replaced by a link to another position after the start, it will mistook the old daemon for a new position.
  */
 async function isCurrentInstallation(owner: DaemonOwner, cliPath: string): Promise<boolean> {
   if (owner.version !== packageVersion) return false;
@@ -166,7 +166,7 @@ async function startDaemon(directory: string, cliPath: string, mode: 'managed' |
   throw new Error('Daemon startup was not confirmed; see the global logs directory');
 }
 
-/** 手動起動も daemon 専用入口に入り、端末・シグナル・終了状態を引き継ぐ。 */
+/** Manual startups will also enter the private entrance and take over terminal signal closing. */
 export async function runDaemonForeground(resident: boolean): Promise<void> {
   const child = spawn(process.execPath, [daemonEntryPath(), ...(resident ? ['--resident'] : [])], { stdio: 'inherit', shell: false, env: daemonEnvironment() });
   const forward = (signal: NodeJS.Signals): void => { child.kill(signal); };

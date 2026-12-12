@@ -1,7 +1,7 @@
 /**
  * Task display utilities
  *
- * UI/表示に関する関数を分離
+ * Dissociate UI/ View Functions
  */
 
 import chalk from 'chalk';
@@ -9,27 +9,27 @@ import { header, info, divider } from '../../shared/ui/index.js';
 import type { TaskRunner } from './runner.js';
 
 /**
- * タスク一覧を表示
+ * Show Tasks List
  */
 export function showTaskList(runner: TaskRunner): void {
   const tasks = runner.listTasks();
 
   console.log();
   divider('=', 60);
-  header('TAKT タスク一覧');
+  header('TAKT Task List');
   divider('=', 60);
-  console.log(chalk.gray(`タスクファイル: ${runner.getTasksFilePath()}`));
+  console.log(chalk.gray(`Task File: ${runner.getTasksFilePath()}`));
   divider('-', 60);
 
   if (tasks.length === 0) {
     console.log();
-    info('実行待ちのタスクはありません。');
-    console.log(chalk.gray(`\nタスクファイル: ${runner.getTasksFilePath()} を確認してください。`));
-    console.log(chalk.gray('takt add でタスクを追加できます。'));
+    info('There is no task to wait for execution.');
+    console.log(chalk.gray(`\n Task File: ${runner.getTasksFilePath()} Please check.`));
+    console.log(chalk.gray('takt add You can add tasks.'));
     return;
   }
 
-  console.log(chalk.green(`\n${tasks.length} 個のタスクがあります:\n`));
+  console.log(chalk.green(`\n${tasks.length} There is a task:\n`));
 
   for (let i = 0; i < tasks.length; i++) {
     const task = tasks[i];
@@ -58,8 +58,8 @@ export function showTaskList(runner: TaskRunner): void {
 
   console.log();
   divider('=', 60);
-  console.log(chalk.yellow.bold('使用方法:'));
-  console.log(chalk.gray('  /add-task           タスクを追加'));
-  console.log(chalk.gray('  /task run           次のタスクを実行'));
-  console.log(chalk.gray('  /task run <name>    指定したタスクを実行'));
+  console.log(chalk.yellow.bold('How to use:'));
+  console.log(chalk.gray('  /add-task           Add tasks'));
+  console.log(chalk.gray('  /task run           execute the following tasks:'));
+  console.log(chalk.gray('  /task run <name>    Perform a specified task'));
 }

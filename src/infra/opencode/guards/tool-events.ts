@@ -6,12 +6,12 @@ export interface OpenCodeToolRejection {
 }
 
 /**
- * 下流（ledger / guard）が無条件に触るフィールドを検証する。
+ * Check fields where downsided / guard will touch unreservedly.
  *
- * sessionID は「あれば string」までしか要求しない。イベント側（
- * `properties.sessionID`）にしか載らない payload を落とすと、ツール呼び出しが
- * in-flight として観測されなくなり、アイドル誤爆や outcome の取りこぼしという
- * より重い壊れ方になる。欠けている場合のキーは call 内で callID により一意。
+ * sessionID And I said, ”Well, what do you mean?” string”Only request. Event side
+ * `properties.sessionID`)It’s only on paper payload If you drop it, the tool call is
+ * It's not observed as in-light, it's not observed as in-light.
+ * becomes heavier breaking. The key when missing is call Inside callID That’s why I’m here.
  */
 function isOpenCodeToolPart(part: object): part is OpenCodeToolPart {
   const candidate = part as Partial<OpenCodeToolPart>;
@@ -25,7 +25,7 @@ function isOpenCodeToolPart(part: object): part is OpenCodeToolPart {
 
 export function readOpenCodeToolPart(event: OpenCodeStreamEvent): OpenCodeToolPart | undefined {
   if (event.type !== 'message.part.updated') return undefined;
-  // properties / part は provider から来る値なので、型に合わない payload でも落ちない。
+  // Properties / part is a value from the proviser, so it doesn't fall even if the model doesn't match.
   const properties: unknown = event.properties;
   if (typeof properties !== 'object' || properties === null) return undefined;
   const part: unknown = (properties as { part?: unknown }).part;
@@ -34,10 +34,10 @@ export function readOpenCodeToolPart(event: OpenCodeStreamEvent): OpenCodeToolPa
 }
 
 /**
- * ツール呼び出しの同一性キー。用途で影響度が違うので、片方の都合で緩めない。
- * ToolOutcomeLedger では terminal の重複排除（誤れば outcome の二重計上）、
- * 認証済み transport が追加する IdleTimeoutGuard では安全装置を止める判断
- * （誤れば健全な実行の切断、またはアイドル検知の停止）に使う。
+ * The unique key to the tool call. It's used for different effects, so it can't be loosed on either side.
+ * We're not going to do that. We're not going to do that.
+ * Accessed transfers are added
+ * If wrong, use it for cutting off healthy executions or for stopping idol detection.
  */
 export function openCodeToolCallKey(toolPart: OpenCodeToolPart): string {
   return `${toolPart.sessionID}\0${toolPart.callID || toolPart.id}`;

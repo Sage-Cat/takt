@@ -67,10 +67,10 @@ export function collectTaskWorktreeSummary(
   const files = [...new Set(collectStatusFiles(status))];
   const sections: string[] = [];
 
-  addSection(sections, 'コミット済み変更', committedDiff);
-  addSection(sections, 'ステージ済み変更', stagedDiff);
-  addSection(sections, '未ステージ変更', unstagedDiff);
-  addSection(sections, '作業ツリーの状態', status);
+  addSection(sections, 'Commitd Changes', committedDiff);
+  addSection(sections, 'Staged Changes', stagedDiff);
+  addSection(sections, 'Unstage change', unstagedDiff);
+  addSection(sections, 'Work tree status', status);
 
   return {
     files,

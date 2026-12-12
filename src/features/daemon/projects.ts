@@ -55,10 +55,10 @@ async function readWorkspaceProjectRegistration(projectsDirectory: string, direc
   try {
     if (!(await lstat(join(projectsDirectory, name))).isFile()) return undefined;
   } catch {
-    // 登録の読取診断は先行するproject走査で報告済み。欠落や非通常ファイルは登録として扱わない。
+    // Registration reviews have been reported on in previous profiles. Missing or irregular files are not handled as registration.
     return undefined;
   }
-  // 同じ登録の再読で診断を重複させず、可用性だけを再確認する。
+  // Reread the same registration without duplicates of the diagnosis, but only recheck its validity.
   return readProjectRegistration(projectsDirectory, name, undefined);
 }
 

@@ -38,7 +38,7 @@ const SAFE_LABEL_CATEGORY_ALIASES: Record<string, string> = {
   testing: 'testing',
   ui: 'ux',
   ux: 'ux',
-  '品質改善': 'quality',
+  '\u54c1\u8cea\u6539\u5584': 'quality',
 };
 
 interface IssueOverlapMetadata {

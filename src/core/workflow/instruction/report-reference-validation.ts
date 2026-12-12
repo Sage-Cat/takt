@@ -57,11 +57,11 @@ function buildRoutingEdges(workflow: WorkflowConfig, stepNames: Set<string>): Ma
     }
   }
   for (const monitor of workflow.loopMonitors ?? []) {
-    // judge は cycle が threshold 回完走した後にしか発火しない。cycle の
-    // 途中ステップからエッジを張ると「cycle 後半の producer を通らない偽の
-    // 早期経路」が生まれ dominator 判定が偽陽性になる（boundary requirement）。
-    // cycle 最後のステップからのみ張る — 最後のステップの AVAIL には
-    // cycle 前半の成果物が通常の rules エッジ経由で伝播している。
+    // Judge only fires after sieve is finished.
+    // We're going to have to make sure that we're not making a mistake.
+    // The early path is born. The dominator will be false positive.
+    // The AVAIL of the last step is only from the last step.
+    // The results of the first part of the cycle are transmitted through normal rule edges.
     const lastCycleStep = monitor.cycle[monitor.cycle.length - 1];
     if (lastCycleStep === undefined) {
       continue;
@@ -85,7 +85,7 @@ function collectContractReportNames(step: WorkflowStep, into: Set<string>, guara
   } else if (parallel.fixed.length > 0) {
     participants = parallel.fixed;
   } else {
-    // 空の実効参加者は実行時に拒否されるため、単独 pool は必ず選ばれる。
+    // Since an empty active attendee is rejected at run time, the single pus is always chosen.
     participants = parallel.pool.length === 1 ? parallel.pool : [];
   }
   for (const subStep of participants) {

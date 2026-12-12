@@ -31,7 +31,7 @@ async function waitWithSignal<T>(pending: Promise<T>, signal: AbortSignal): Prom
 }
 
 function getProcessOwner(options: IoOptions): ReturnType<typeof readProcessOwner> {
-  // 共有の照会は、個々のロック待機のキャンセルから独立させる。
+  // Share calls will make each lock wait independent of canceling.
   processOwner ??= readProcessOwner(process.pid, { signal: new AbortController().signal, timeoutMs: options.timeoutMs })
     .catch((error: unknown) => { processOwner = undefined; throw error; });
   return processOwner;
@@ -94,7 +94,7 @@ async function recover(path: string, selfStartTime: string | undefined, options:
     const metadata = await stat(path).catch((error: unknown) => { if (hasCode(error, 'ENOENT')) return undefined; throw error; });
     if (metadata === undefined || Date.now() - metadata.mtimeMs <= STALE_MS) return;
   }
-  // ローカルの協調ロック。再確認と削除の間の競合は許容する。
+  // Local collaboration lock. The competition between rechecking and removing allows.
   try { await removeUnchanged(path, content); } catch (error) { if (!hasCode(error, 'ENOENT')) throw error; }
 }
 

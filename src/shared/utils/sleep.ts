@@ -8,10 +8,10 @@ const log = createLogger('sleep');
 let caffeinateStarted = false;
 
 /**
- * takt実行中のmacOSスリープを防止する。
- * -d: ディスプレイスリープ防止（App Nap によるプロセス凍結を回避）
- * -i: アイドルスリープ防止
- * -s: システムスリープ防止（AC電源接続時のみ有効、蓋閉じでも動作継続）
+ * To prevent the macaOS sleep during the tapt run.
+ * -d: Avoid process freezing by display sleep
+ * I'm not going to be able to see you again.
+ * -s: System sleeper prevention. AC power connection only works and still works on lid closing)
  */
 export function preventSleep(): void {
   if (caffeinateStarted) {
@@ -41,7 +41,7 @@ export function preventSleep(): void {
 }
 
 /**
- * テスト用: caffeinateStarted フラグをリセットする
+ * Test: caffeinateStarted Reset flag
  */
 export function resetPreventSleepState(): void {
   caffeinateStarted = false;

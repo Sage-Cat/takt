@@ -61,7 +61,7 @@ export class ToolActivityHistory {
     } else {
       const candidates = this.items.filter((entry) => entry.status === 'running'
         && sameContext(entry.context, event.toolActivity));
-      // IDのない結果は候補が1件のときだけ対応付ける。
+      // The result without ID corresponds only to one candidate.
       targets = candidates.length === 1 ? candidates
         : [this.add(event.type === 'tool_output' ? event.data.tool : 'Tool', undefined, event.toolActivity)];
     }

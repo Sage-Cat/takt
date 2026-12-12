@@ -49,10 +49,10 @@ export function buildWrappedSystemPrompt(
       templateVars.workflowTree = context.tree;
       templateVars.currentStep = assignment.stepName;
       templateVars.assignment = [
-        `- ${language === 'ja' ? 'ステップ' : 'Step'}: ${stepName}`,
+        `- ${'Step'}: ${stepName}`,
         `- Step Iteration: ${assignment.stepIteration}`,
         `- Iteration: ${assignment.iteration}/${assignment.maxSteps}`,
-        `- ${language === 'ja' ? 'フェーズ' : 'Phase'}: ${phaseName(options.executionPhase, language)}`,
+        `- ${'Phase'}: ${phaseName(options.executionPhase, language)}`,
       ].join('\n');
       templateVars.hasRules = context.rules.length > 0;
       templateVars.rules = context.rules;

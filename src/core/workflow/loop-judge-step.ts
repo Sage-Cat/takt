@@ -5,15 +5,15 @@ import type { PermissionMode } from '../models/types.js';
 import { internalAgentSeatOverride } from './internal-agent-seat.js';
 
 /**
- * loop monitor の判定役が provider routing で使う固定 persona キー。judge に設定された
- * persona 名ではなくこのキーで引く（`personaDisplayName` はセッションキー等に使う表示名で、
- * ルーティング専用のキーとは役割が違う）。
+ * It's a little bit more complicated than that.
+ * persona Draw with this key instead of the name`personaDisplayName` is the name of the display used for the session key
+ * (It doesn't have a role to play with a router key.)
  */
 export const LOOP_JUDGE_ROUTING_KEY = 'loop-judge';
 
 const LOOP_JUDGE_STEP_PREFIX = '_loop_judge_';
 
-/** 実行時に合成される judge ステップ名。検証と実行で同じ名前を使う（routing が step 名で引けるため）。 */
+/** The name of the judge step that will be created when it is executed. */
 export function loopJudgeStepName(cycle: readonly string[]): string {
   return `${LOOP_JUDGE_STEP_PREFIX}${cycle.join('_')}`;
 }
@@ -23,12 +23,12 @@ export function isLoopJudgeStepName(name: string): boolean {
 }
 
 /**
- * judge ステップへ焼き込む provider/model 指定。
+ * The custom to burn into the judge step.
  *
- * providerOptions はここに含めない。provider が決まるまで既定 providerOptions を作れず、
- * 検証は provider/model しか見ないため、両者を混ぜると「検証用の下書きステップ」と
- * 「実行用のステップ」で形が食い違う。runtime.yaml の seat options は internalProviderOptions
- * として engine-owned step にだけ保持する。
+ * providerOptions not included here.provider Default until providerOptions not to make
+ * We're not going to have to do that. We're not going to do that.
+ * “The shape is different in the executable step.runtime.yaml  seat options  internalProviderOptions
+ * It's not going to be easy.
  */
 export interface LoopJudgeProviderFields {
   provider?: ProviderType;
@@ -40,14 +40,14 @@ export interface LoopJudgeProviderFields {
 }
 
 /**
- * judge ステップの provider/model 指定を決める。
+ * Select the profile / model for the judge step.
  *
- * runtime.yaml の `internal_agents['loop-judge']` seat があればそれを engine-owned step
- * 直指定として焼き込み、無ければ judge ステップの通常解決 → トリガー元へのフォールバック
- * が働く。
+ * I'm going to use the word "regular" to describe the meaning of the word "regular."
+ * If not, the normal solution to the judge step
+ * work.
  *
- * 検証（WorkflowValidator）と実行（LoopMonitorJudgeRunner）が同じ判定を通るよう、
- * 生成はここ1箇所に集約する。
+ * Let's see if we can figure out how to do this.
+ * The production will converge here in one place.
  */
 export function loopJudgeProviderFields(
   seats: InternalAgentSeats | undefined,

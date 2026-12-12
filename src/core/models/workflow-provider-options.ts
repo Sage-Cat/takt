@@ -21,7 +21,7 @@ export interface McpHttpServerConfig {
 export type McpServerConfig = McpStdioServerConfig | McpSseServerConfig | McpHttpServerConfig;
 
 export interface ProviderGuardOptions {
-  /** プロバイダイベントが届かない時間の上限 (ms)。既定 60 分。 */
+  /** Limits of time that no provider event arrives (ms).Default 60 Min. */
   callTimeoutMs?: number;
 }
 
@@ -68,25 +68,25 @@ export const OPENCODE_GUARD_PROFILES = ['standard', 'minimal'] as const;
 export type OpenCodeGuardProfile = (typeof OPENCODE_GUARD_PROFILES)[number];
 
 /**
- * OpenCode 実行ガード設定。
- * profile が切るのはヒューリスティック検出（連続エラー・burst・cycle budget・
- * 連続完全一致反復）のみ。無応答期限・有界資源（容量・イベント数・追跡ID数）・
- * 機密リダクションの fail-closed・厳密検出（edit conflict / unavailable / invalid
- * + correction）は minimal でも常時有効。idle watchdog は認証済み transport
- * の拡張として明示的に追加する場合だけ利用する。
+ * OpenCode Runner Configuration.
+ * It's not going to work. It's not going to work.
+ * It's just a series of constants.
+ * Send-closed strict detection of classified transactions
+ * +reaction is always valid.
+ * Use only if you want to add it clearly as an extension.
  */
 export interface OpenCodeGuardOptions {
-  /** standard（既定）= 全ガード有効。minimal = ヒューリスティック検出のみ無効。 */
+  /** standard(Default= All guards are valid.minimal = Only the heuristic detection is disabled. */
   profile?: OpenCodeGuardProfile;
-  /** 解決済みモデル文字列に対する先勝ちの `*` ワイルドカードプロファイル。 */
+  /** Pre-surpassed model profile against solved model strings. */
   modelProfiles?: Record<string, OpenCodeGuardProfile>;
-  /** プロバイダイベントが届かない時間の上限 (ms)。60,000〜86,400,000 の整数。0 不可。既定 3,600,000。 */
+  /** The limit of time when the provider event is not reached. */
   callTimeoutMs?: number;
-  /** 構造イベント数上限。既定 500,000。 */
+  /** The maximum number of structural events. */
   eventLimit?: number;
-  /** 可視テキスト累計バイト上限。既定 1MiB。 */
+  /** Maximum visible text cumulative bytes. Default 1MiB. */
   textByteLimit?: number;
-  /** reasoning 累計バイト上限。既定 4MiB。 */
+  /** reasoning Maximum byte. Default 4MiB. */
   reasoningByteLimit?: number;
 }
 
@@ -126,9 +126,9 @@ export interface ClaudeSandboxSettings {
 }
 
 export interface ClaudePermissionsOptions {
-  /** Claude に渡す permissions.deny の規則。 */
+  /** Claude Pass to permissions.deny Regulations. */
   deny?: string[];
-  /** true のとき、~/.claude/settings.json の permissions.deny から Read( で始まる規則を取り込む。 */
+  /** When true, take in a rule starting with Rind from ~/.clude/ sets. json's permissions. homey. * */
   importUserReadDeny?: boolean;
 }
 
@@ -149,7 +149,7 @@ export interface ClaudeProviderOptions {
 export interface ClaudeTerminalProviderOptions {
   backend?: 'tmux';
   guards?: ProviderGuardOptions;
-  /** 旧設定。guards.callTimeoutMs が未指定の場合だけ無応答上限として使う。 */
+  /** Old setting.guards.callTimeoutMs If not specified, it is used as a response limit. */
   timeoutMs?: number;
   keepSession?: boolean;
   transcriptPollIntervalMs?: number;

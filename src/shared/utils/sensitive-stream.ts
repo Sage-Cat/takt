@@ -17,11 +17,11 @@ function maskingRanges(text: string, values: BoundedSensitiveValues): SensitiveR
 }
 
 export interface SensitiveTextStreamRedactor {
-  /** 渡された秘密値と、出力の中で見つかった秘密値。 */
+  /** The secret value passed and the secret value found in the output. */
   readonly sensitiveValues: BoundedSensitiveValues;
   write(text: string, source: unknown, substringValues?: readonly string[]): string;
   flush(source: unknown, substringValues?: readonly string[]): string;
-  /** まだ確定していない末尾を、マスクして返す。 */
+  /** I'm going to show you how this works. I'm going to show you how it works. */
   preview(source: unknown, substringValues?: readonly string[]): string;
 }
 
@@ -31,7 +31,7 @@ export interface SensitiveTextCommit {
 }
 
 function pendingSensitiveValueRanges(text: string): SensitiveRange[] {
-  // ストリーム用にキーや区切りの検出規則を複製しない。'@' は、まだ '@' が届いていない URL の認証情報を保留するため。
+  // Do not replicate keys and separation rules for streams. '@' is to hold back authentication information for URLs that have not yet arrived '@'.
   return ['', '"', "'", '\\"', '@'].flatMap((quote) =>
     sensitiveTextRanges(text + 'x' + quote, new Set())
       .filter((range) => range.end > text.length)
@@ -47,9 +47,9 @@ function knownValuePrefixSuffixRanges(text: string, values: ReadonlySet<string>)
   return ranges;
 }
 
-// text の末尾と一致する、value の真の接頭辞のうち最も長いものの長さ。
-// 接頭辞を長い順に endsWith で試すと、長い値（パスワード全体など）で値の長さの2乗になるので、
-// KMP の失敗関数で value の先頭と text の末尾を1回ずつ読む。
+// The length of the true prefix for value matches the end of text.
+// Prefix in long order endsWith long (password whole, etc)2 I’m riding
+// The KMP failure function reads the beginning of value and the end of text once.
 function longestValuePrefixAtEnd(text: string, value: string): number {
   const limit = Math.min(value.length - 1, text.length);
   if (limit <= 0) return 0;
@@ -137,8 +137,8 @@ export class SensitiveTextStreamBuffer {
     this.sensitiveValues.collect(source);
     if (this.pemLabel !== undefined && this.pending.length > MAX_PENDING_SENSITIVE_LINE_LENGTH) return REDACTED_VALUE;
     const text = this.pending;
-    // 左端で切れた秘密値も漏らさないため、保留中の文字列全体をマスクしてから切る。
-    // previewだけの発見を、確定済みの候補へ持ち越さない。
+    // To keep the secret value cut at the left end, I mask the entire string on hold before cutting it.
+    // I can't make sure that I've found only a preview.
     const values = createBoundedSensitiveValues();
     values.collect(this.sensitiveValues);
     const ranges = [

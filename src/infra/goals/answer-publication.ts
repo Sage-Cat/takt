@@ -14,7 +14,7 @@ function withAnswerPublicationPending(goal: Goal, questionId: string, pending: b
   };
 }
 
-/** 回答を受信箱へ書けなかった場合も印が残り、daemon が知らせ直す（pendingInquiryAnswers.ts の publishPendingGoalAnswers）。 */
+/** If the response is not written to the receiving box, the mark remains,daemon Notify me pendingInquiryAnswers.ts  publishPendingGoalAnswers). */
 export async function answerGoalQuestionForPublication(cwd: string, goalId: string, questionId: string,
   answer: string | GoalAnswerInput, source: GoalAnswer['source'], onSaved: () => void, answeredBy: GoalQuestionRoute): Promise<GoalAnswer> {
   const saved = await new GoalStore(cwd).update(goalId,

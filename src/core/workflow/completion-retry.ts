@@ -116,16 +116,6 @@ export function buildCompletionRetryJudgePrompt(input: {
     code_evidence: input.evidence,
     review_result: input.reviewResponse,
   }, null, 2);
-  if (input.language === 'ja') {
-    return {
-      systemPrompt: 'あなたはレビューの確認範囲を判定する読み取り専用の判定者です。変更要求とレビューで求められた確認を、コード上の証拠とレビュー結果が満たしているかだけを判定します。',
-      instruction: [
-        'change_request と review_requirements で確認を求められた対象だけを、code_evidence と review_result に照合してください。同じ原因と観測可能な条件に関係する定義、生成、変換、検証、利用、再試行、永続化、復元、最終出力のうち、実在する経路を確認します。要求されていない別問題の探索を不足として返してはいけません。code_evidence.references は関連する場所を示す情報であり、ファイル本文の証拠ではありません。priorGapPaths は本文未確認の補助経路、omissions は収集できなかった範囲です。証拠や要求を補作してはいけません。',
-        'complete が true なら missing_paths は空にしてください。不足がある場合は、未確認の実在経路と理由を missing_paths に返してください。',
-        payload,
-      ].join('\n\n'),
-    };
-  }
   return {
     systemPrompt: 'You are a read-only judge of review coverage. Decide only whether the code evidence and review result satisfy the checks required by the change request and review requirements.',
     instruction: [
@@ -154,11 +144,9 @@ export function buildCompletionRetryInstruction(input: {
 
 export function formatCompletionRetryDiagnostic(
   diagnostic: CompletionRetryDiagnostic,
-  language: Language | undefined,
+  _language: Language | undefined,
 ): string {
-  const heading = language === 'ja'
-    ? 'レビュー確認範囲の未完了診断'
-    : 'Incomplete review-coverage diagnostic';
+  const heading = 'Incomplete review-coverage diagnostic';
   return [
     `## ${heading}`,
     `- kind: ${diagnostic.kind}`,

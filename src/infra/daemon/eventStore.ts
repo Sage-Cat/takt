@@ -117,7 +117,7 @@ export class FileEventStore implements EventStore, ConversationTurns {
     if (savedAssignment === undefined || savedAssignment.kind === 'daemon') return saved;
     const repositories = savedAssignment.kind === 'repository' ? [savedAssignment.repositoryDirectory]
       : await this.files.readWorkspaceRepositories(savedAssignment.workspaceId);
-    // 保存済み assignment は探索候補であり、現在の配送先を保証しない。
+    // Preserved assignation is a search candidate and does not guarantee current delivery.
     for (const repository of repositories) {
       let inboxDirectory: string;
       try {
@@ -125,7 +125,7 @@ export class FileEventStore implements EventStore, ConversationTurns {
         inboxDirectory = await this.files.inboxDirectory(repository);
       } catch (error) { if (hasCode(error, 'ENOENT')) continue; throw error; }
       const expected = `standalone-answer-${createHash('sha256').update(JSON.stringify([inboxDirectory, answer.questionId])).digest('hex')}`;
-      // 旧 inbox の createdAt は回答日時とは別に採番される。
+      // Old inbox  createdAt is assigned separately from the response date.
       if (saved.eventId === expected) return { ...saved, event: { ...saved.event, inquiryAnswer: answer } };
     }
     return saved;
@@ -160,7 +160,7 @@ export class FileEventStore implements EventStore, ConversationTurns {
   }
 
   private cacheSettledDirectorTurn(path: string, record: EventRecord): ConversationTurn | undefined {
-    // 他のストアが更新する登録進捗は履歴に含まれず、settled の結果は確定後に変わらない。
+    // The registration progress that other stores are going to update is not included in their history, and the results of settred remain the same after certainty.
     if (record.event.conversationId !== directorId || record.state !== 'settled') return undefined;
     const turn = toConversationTurn(record);
     this.settledDirectorTurns.set(path, turn);
@@ -406,7 +406,7 @@ export class FileEventStore implements EventStore, ConversationTurns {
   }
 
   async accept(input: AcceptedEvent): ReturnType<EventStore['accept']> {
-    // 呼出し元が await 中に変更しても、受付内容は変えない。
+    // Even if the source of the call is changed to a wait, the receipt will not change.
     const event = AcceptedEventSchema.parse(JSON.parse(JSON.stringify(input)) as unknown);
     const webEventId = webOperationEventIdFromRequest(event.requestId);
     if (webEventId !== undefined) {
@@ -447,7 +447,7 @@ export class FileEventStore implements EventStore, ConversationTurns {
       }
       if (event.event.kind === 'director_message' && event.event.registration !== undefined
         && !isDeepStrictEqual(stored.event.event, event.event)) throw new Error('Conflicting approved director proposal');
-      // 廃止した待機・実行中イベントを duplicate 経由で再びキューへ戻さない。
+      // We won't go back to queue when we're done waiting and running through duplicate.
       const state = isRetiredWatchEvent(stored.event) && stored.state !== 'settling' ? 'settled' : stored.state;
       return { kind: 'duplicate', event: stored.event, state };
     }

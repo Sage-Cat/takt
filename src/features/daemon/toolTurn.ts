@@ -18,7 +18,7 @@ interface ActiveTool {
   outputCount: number;
 }
 
-/** manager 向けのマスクと集約はここで完了し、下流には確定した表現だけを渡す。 */
+/** manager The mask and consolidation for the mask are completed here, and only the final expression is passed downstream. */
 export class ToolTurn {
   private readonly active = new Map<string, ActiveTool>();
   private readonly completed: ToolActivityEntry[] = [];

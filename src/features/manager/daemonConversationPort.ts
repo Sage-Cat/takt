@@ -13,7 +13,7 @@ import { SnapshotChanges } from './snapshotChanges.js';
 import { requireProposal, proposalOperationError } from './conversationProposals.js';
 import { managerImageDirectory, type ManagerImageAttachments } from './imageAttachments.js';
 
-/** 配送先の解決は登録済みの routing 情報で行い、業務 Store を読まない。 */
+/** Resolve your shipping address routing Information and Business Store Don’t read. */
 export function createDaemonConversationInput(options: {
   ingress: DaemonIngress;
   configDirectory: string;
@@ -72,7 +72,7 @@ export function createDaemonConversationInput(options: {
     if (projected === undefined) throw new Error('Conversation snapshot was not captured');
     return projected;
   };
-  // main と同じく、途中接続・再接続した画面へ、読取を送り終えた時点の現在の activity を、同じ接続の FIFO で一度だけ送る。
+  // Just like main, the current process that is being sent to a closed and reconnected screen will be sent only once on FIFO with the same connection.
   const replayActivityAfterRead = (attachmentId: string, attachment: { input: ConversationOpen; delivery: ConversationDelivery; activitySequence?: number },
     snapshot: Pick<ConversationSnapshot, 'operationId' | 'generation'>, read: SnapshotRead): SnapshotRead => {
     let cancelled = false;
@@ -196,7 +196,7 @@ export function createDaemonConversationInput(options: {
           const cwd = await managerImageDirectory(attachment.input.assignment, options.configDirectory);
           admission = await options.images.accept(cwd, id, request.attachmentId, command.text, ids, accept);
         } else {
-          // 同じ画面の入力順を保つ。保存の完了待ちは、次のテキスト入力の検証を止めない。
+          // Keep the input order of the same screen. The wait to save will not stop testing the next text input.
           const accepted = accept();
           finishValidation();
           admission = await accepted;
@@ -240,7 +240,7 @@ export function createDaemonConversationInput(options: {
       } else if (output.kind === 'result' && activities.get(id)?.output.operationId === output.operationId) activities.delete(id);
       const recipients = [...attachments.values()].filter(({ input }) => input.conversationId === id);
       if (output.kind === 'snapshot') {
-        // main と同じく、受け手ごとに dispatcher を通して読み直す。待ち件数は dispatcher だけが知っている。
+        // Like main, I'll re-read the number of objects I'm waiting for through the "datcher" page. Only the disperter knows how many are waiting.
         output.read.cancel();
         await Promise.all(recipients.map(async (attachment) => {
           let delivered: Promise<unknown> = Promise.resolve();

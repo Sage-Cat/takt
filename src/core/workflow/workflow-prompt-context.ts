@@ -8,8 +8,7 @@ type StepPath = readonly (string | number)[];
 type WorkflowStepRoute = readonly StepPath[];
 
 interface WorkflowTreeRow {
-  readonly ja: string;
-  readonly en: string;
+  readonly text: string;
   readonly route?: WorkflowStepRoute;
 }
 
@@ -17,8 +16,7 @@ function treeRow(depth: number, name: string, description: string | undefined, w
   const prefix = `${'  '.repeat(depth)}- ${name}`;
   const suffix = description ? `: ${description}` : '';
   return {
-    ja: `${prefix}${workflow ? '（ワークフロー）' : ''}${optional ? '（実行時に選ばれたときだけ動く）' : ''}${suffix}`,
-    en: `${prefix}${workflow ? ' (workflow)' : ''}${optional ? ' (runs only when selected at runtime)' : ''}${suffix}`,
+    text: `${prefix}${workflow ? ' (workflow)' : ''}${optional ? ' (runs only when selected at runtime)' : ''}${suffix}`,
     route,
   };
 }
@@ -113,14 +111,14 @@ export function buildWorkflowPromptTree(
   return { root: workflow(config, 0, []), rows };
 }
 
-export function renderWorkflowPromptTree(tree: WorkflowPromptTree, current: WorkflowStepRoute, language: Language): string {
+export function renderWorkflowPromptTree(tree: WorkflowPromptTree, current: WorkflowStepRoute, _language: Language): string {
   let marked = 0;
   const currentKey = JSON.stringify(current);
   const result = tree.rows.map((row) => {
     const isCurrent = row.route !== undefined && JSON.stringify(row.route) === currentKey;
     if (isCurrent) marked++;
-    const marker = isCurrent ? (language === 'ja' ? ' ← 現在' : ' ← current') : '';
-    return `${row[language]}${marker}`;
+    const marker = isCurrent ? ' ← current' : '';
+    return `${row.text}${marker}`;
   }).join('\n');
   if (marked !== 1) throw new Error('Workflow prompt tree must mark exactly one current step');
   return result;

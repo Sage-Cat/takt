@@ -17,8 +17,8 @@ import { prepareDirectorImages, type DirectorImageDelivery } from './director-im
 const IDLE_MS = 60_000;
 const READ_TIMEOUT_MS = 10_000;
 const MAX_CLIENTS = 8;
-const CONNECTION_FAILED = 'daemon に接続できません。daemon の稼働状況と Web UI との互換性を確認してから再試行してください。';
-const LEGACY_BUSY = { kind: 'error', code: 'conversation_busy', message: '応答が終わってから送信してください。' } satisfies Submission;
+const CONNECTION_FAILED = 'Could not connect to the daemon. Check that it is running and compatible with the Web UI, then try again.';
+const LEGACY_BUSY = { kind: 'error', code: 'conversation_busy', message: 'Wait for the current reply to finish before sending.' } satisfies Submission;
 
 function hasPendingTurn(state: ConversationState): boolean {
   return state.running !== null || (state.queuedMessageCount ?? 0) > 0;
@@ -59,7 +59,7 @@ export class DirectorConversations {
       if (imageDelivery?.kind === 'replay') return client.submit(imageDelivery.command, undefined, webOperation);
       if (request.kind === 'message' && imageDelivery?.kind === 'prepare') {
         try { request = await prepareDirectorImages(client, request, imageDelivery.images); }
-        catch { return { kind: 'error', code: 'unavailable_attachment', message: '画像を準備できませんでした。' }; }
+        catch { return { kind: 'error', code: 'unavailable_attachment', message: 'Could not prepare the image.' }; }
       }
       return client.submit(
         (request.kind === 'message' || request.kind === 'verify_summary_quint') && client.features?.inheritAgentOverrides === true
@@ -69,53 +69,53 @@ export class DirectorConversations {
       const { client } = entry;
       if (command.kind === 'message' && command.requestProposalBatch === true && client.features?.directorProposalBatch !== true) {
         return { kind: 'error', code: 'unsupported_proposal_batch',
-          message: '接続中の daemon はゴール案の一括作成に対応していません。' } satisfies Submission;
+          message: 'The connected daemon does not support creating goal proposals in batches.' } satisfies Submission;
       }
       if (webOperation !== undefined && client.features?.webOperationIds !== true) {
-        return { kind: 'error', code: 'unsupported_web_operation', message: 'この daemon では送信の受付を照会できません。' } satisfies Submission;
+        return { kind: 'error', code: 'unsupported_web_operation', message: 'The connected daemon cannot look up submission status.' } satisfies Submission;
       }
       if (command.kind === 'message' && command.proposalReference !== undefined && imageDelivery?.kind !== 'replay') {
         if (client.features?.proposalDiscussion !== true) {
           return { kind: 'error', code: 'unsupported_proposal_discussion',
-            message: '接続中の daemon では登録案を指定して相談できません。' } satisfies Submission;
+            message: 'The connected daemon does not support discussing a specific proposal.' } satisfies Submission;
         }
         const snapshot = await this.readAfterPending(entry);
-        if (snapshot.readStatus !== 'complete') throw new Error('送信前に会話の状態を取得できませんでした。');
+        if (snapshot.readStatus !== 'complete') throw new Error('Could not read the conversation state before sending.');
         const { proposalId, revision } = command.proposalReference;
         const proposal = this.confirmAssignment(snapshot, id).proposals.find((entry) =>
           entry.proposalId === proposalId && entry.revision === revision);
         if (proposal === undefined) {
-          return { kind: 'error', code: 'stale_summary', message: '登録案が変更されました。' } satisfies Submission;
+          return { kind: 'error', code: 'stale_summary', message: 'The proposal changed.' } satisfies Submission;
         }
-        const title = attachmentTitle(proposalHeader(proposal).title, '登録案');
+        const title = attachmentTitle(proposalHeader(proposal).title, 'Proposal');
         return send(client, { ...command, text: messageWithAttachment(command.text, { kind: 'proposal', id: proposalId, revision, title },
-          { instruction: 'この登録案について相談します。' }) });
+          { instruction: 'I would like to discuss this proposal.' }) });
       }
       if (command.kind === 'delete_director_goal' && client.features?.directorGoalDeletion !== true) {
         return { kind: 'error', code: 'unsupported_goal_deletion',
-          message: '接続中の daemon では Web からゴールを削除できません。' } satisfies Submission;
+          message: 'The connected daemon cannot delete goals from the Web UI.' } satisfies Submission;
       }
       if (command.kind === 'verify_summary_quint' && client.features?.quintProposalVerification !== true) {
         return { kind: 'error', code: 'unsupported_proposal_verification',
-          message: 'この daemon はゴール案のQuint検証に対応していません。' } satisfies Submission;
+          message: 'The connected daemon does not support Quint verification of goal proposals.' } satisfies Submission;
       }
       if (command.kind === 'approve_summary' && command.createIssue !== undefined && client.features?.proposalIssueChoice !== true) {
         return { kind: 'error', code: 'unsupported_proposal_issue_choice',
-          message: 'この daemon は追跡用 Issue の作成選択に対応していません。' } satisfies Submission;
+          message: 'The connected daemon does not support choosing whether to create a tracking issue.' } satisfies Submission;
       }
       if (command.kind !== 'message' || client.features?.inheritAgentOverrides === true) {
         const state = this.confirmAssignment(await this.waitForRead(client, 'assignment'), id);
         if (state.legacyProposalProtocol && (command.kind === 'approve_summary' || command.kind === 'dismiss_summary'
           || command.kind === 'pause_goal' || command.kind === 'resume_goal')) {
           return { kind: 'error', code: 'unsupported_goal_operation',
-            message: 'この daemon からは Web でゴールの状態を変更できません。' } satisfies Submission;
+            message: 'The connected daemon cannot change goal status from the Web UI.' } satisfies Submission;
         }
         return send(client, command);
       }
 
       // Older daemons only receive provider/model overrides through the open request.
       const snapshot = await this.readAfterPending(entry);
-      if (snapshot.readStatus !== 'complete') throw new Error('送信前に会話の状態を取得できませんでした。');
+      if (snapshot.readStatus !== 'complete') throw new Error('Could not read the conversation state before sending.');
       if (hasPendingTurn(this.confirmAssignment(snapshot, id))) return LEGACY_BUSY;
       const directory = await resolveDaemonConfigDirectory(this.configDirectory);
       const overrides = (await new ConversationStateStore(directory).read(id))?.state.session.agentOverrides;

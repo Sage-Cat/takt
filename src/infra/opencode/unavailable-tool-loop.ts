@@ -11,12 +11,12 @@ function isUnavailableToolErrorMessage(message: string): boolean {
 }
 
 /**
- * UnavailableToolLoopDetector の発火結果。
+ * The result of the unavailableToolToopDector fire.
  *
- * エラー文字列だけを返すと、受け側（client.ts の recovery 判定）が
- * 「どのツールで発火したか」を文字列の再パースで推測する羽目になる。
- * ツール名を型で運び、recovery の対象判定（StructuredOutput か一般ツールか）を
- * 正規表現なしで行えるようにする。
+ * We're going to return the error string. We're going to return the error string.
+ * I'm going to guess which tool I fired with with.
+ * I'm going to show you how to do this.
+ * I'll try to do it without regular expressions.
  */
 export interface UnavailableToolLoopDetection {
   readonly tool: string;
@@ -59,12 +59,12 @@ export class UnavailableToolLoopDetector {
 const INVALID_ARGUMENT_ERROR_PATTERNS = [
   'invalid arguments',
   'schemaerror',
-  // OpenCode は必須引数の欠落をスキーマ検証の手前で弾き、SchemaError ではなく
-  // この文言で返す（実測: qwen が read を filePath 無しで 219 回連続で呼んだ）。
+  // OpenCode plays the required missing arguments before the skima test.
+  // (Information by this sentence: qwen called read 219 consecutive times without filePath.)
   'is missing or invalid',
 ];
 
-// 引数エラーは正常な試行錯誤でも起きるため、unavailable より閾値を緩くする。
+// The error argument may also occur in normal trial and error, so it will relax the threshold than unavailable.
 const REPEATED_INVALID_ARGUMENT_THRESHOLD = 4;
 
 function isInvalidArgumentErrorMessage(message: string): boolean {
@@ -73,10 +73,10 @@ function isInvalidArgumentErrorMessage(message: string): boolean {
 }
 
 /**
- * 実在するツールを壊れた引数で呼び続けるループの検出器。
- * UnavailableToolLoopDetector の兄弟: あちらは「存在しないツール」、
- * こちらは「同一ツールへの引数バリデーションエラーの連発」を打ち切る。
- * 実測では弱いモデルがこの状態で10分以上もがき続けた。
+ * The detector for the loop that keeps calling real tools with broken arguments.
+ * UnavailableToolToopDector brother:
+ * This will cut off "a series of error arguments to the same tool."
+ * In fact, a weak model has been running for more than ten minutes in this state.
  */
 export class InvalidToolArgumentLoopDetector {
   private consecutiveInvalidArgumentErrors = 0;
@@ -115,6 +115,6 @@ export class InvalidToolArgumentLoopDetector {
   }
 }
 
-// 旧 ToolErrorBudgetDetector（1コール内エラー総数の単純累積、既定25）は
-// tool-guard.ts の進捗感知型 burst 検出 + 絶対コスト上限に置き換えられた
-// （v3-r4 実測: 成功を挟む生産的走行を空転と誤分類して run を殺していた）。
+// We're going to go through all of the errors that we've seen before.
+// Tool-Gardd.ts progress detection found plus absolute cost limit
+// V3-r4 reality: killing runn by miscategorizing a successful productive run as an empty run.

@@ -480,7 +480,7 @@ async function executeTaskAndCompleteWithDetailsInScope(
     const completedAt = new Date().toISOString();
     const saveFailure = (failure: unknown): TaskCompletionResult => {
       if (failure instanceof GoalPausedError && !workflowStarted) {
-        // 準備中の識別子を再試行元の run として保存しない。
+        // Do not save the prepared identifier as a retry run.
         taskForPersistence = { ...taskForPersistence, runSlug: undefined };
       }
       if (failure instanceof TaskStoppedError) taskStopError = failure;

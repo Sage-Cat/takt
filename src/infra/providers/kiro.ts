@@ -42,10 +42,10 @@ function toKiroOptions(options: ProviderCallOptions, systemPrompt?: string): Kir
 export class KiroProvider implements Provider {
   readonly supportsStructuredOutput = false;
   readonly supportsNativeImageInput = false;
-  // kiro-cli には MCP 設定を実行時に注入する CLI フラグが無い。V3 は cwd の
-  // `.kiro` 配下の MCP 設定を読み込むが、takt が任意の MCP 設定を実行時指定する
-  // 手段は依然ないため、runtime MCP 割り当ては非対応と宣言する。
-  // 対話モードは MCP 利用不可の通知を出して継続し、workflow の割り当ては fail-fast する。
+  // Kiro-client doesn't have a CLI flag to inject the MCP configuration at run time.
+  // `.kiro` Contact Us MCP read the settings,takt Any time MCP Specify when setting is executed
+  // Since there are still no means available, I will declare the runtime MCP assignment irrelevant.
+  // Communication mode continues to issue unavailable notifications to the MCP, and the assignment of serviceflow will be sent-to-ast.
   readonly supportedMcpTransports: ReadonlySet<'stdio' | 'sse' | 'http'> = new Set();
 
   getRuntimeInstructions(_allowedTools?: string[]): string | null {

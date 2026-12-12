@@ -62,8 +62,8 @@ const EMPTY_RUN_SESSION_VARS = {
   runLiveIntervention: '',
 };
 
-function retrySubjectLabel(kind: RetryContext['subject']['kind'], lang: 'en' | 'ja'): string {
-  return kind === 'run' ? 'Run' : lang === 'ja' ? 'ブランチ' : 'Branch';
+function retrySubjectLabel(kind: RetryContext['subject']['kind'], _lang: 'en' | 'ja'): string {
+  return kind === 'run' ? 'Run' : 'Branch';
 }
 
 function retryTemplateVars(
@@ -210,9 +210,7 @@ export function createRetryConversationPlan(
     modelCheckTimeoutSeconds: formalSpecConfiguration.modelCheckTimeoutSeconds,
     allowedTools: RETRY_TOOLS,
     transformPrompt: (message, sourceContext) => prependSourceContext(lang, message, sourceContext),
-    introMessage: lang === 'ja'
-      ? `## リトライ: ${displayTaskName}\n\n${retrySubjectLabel(context.subject.kind, lang)}: ${displaySubjectValue}\n\n${getLabel('retry.ui.intro', lang)}`
-      : `## Retry: ${displayTaskName}\n\n${retrySubjectLabel(context.subject.kind, lang)}: ${displaySubjectValue}\n\n${getLabel('retry.ui.intro', lang)}`,
+    introMessage: (`## Retry: ${displayTaskName}\n\n${retrySubjectLabel(context.subject.kind, lang)}: ${displaySubjectValue}\n\n${getLabel('retry.ui.intro', lang)}`),
     previousOrderContent: context.previousOrderContent ?? undefined,
     enableRetryCommand: true,
     formalSpecInitialContext: canonicalOrderContent,

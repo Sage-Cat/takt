@@ -102,26 +102,13 @@ function buildTimeoutContinuationPart(
 ): PartDefinition {
   return {
     id: continuationId,
-    title: language === 'ja' ? 'タイムアウト後の継続実装' : 'Timeout continuation',
+    title: 'Timeout continuation',
     instruction: buildTimeoutContinuationInstruction(timedOutPartIds, language),
   };
 }
 
-function buildTimeoutContinuationInstruction(timedOutPartIds: string[], language?: Language): string {
+function buildTimeoutContinuationInstruction(timedOutPartIds: string[], _language?: Language): string {
   const idList = timedOutPartIds.join(', ');
-  if (language === 'ja') {
-    return [
-      'タイムアウトした part の継続作業を行ってください。',
-      '',
-      `対象 part: ${idList}`,
-      '',
-      '- 既存差分を破壊しない',
-      '- タイムアウトした part の結果と現在の作業ツリーを確認する',
-      '- 完了済みの作業はやり直さず、未完了作業だけを引き継ぐ',
-      '- 実装に必要な最小範囲だけを変更する',
-      '- 重い全体検証は、必要な場合のみ最終確認として実行する',
-    ].join('\n');
-  }
 
   return [
     'Continue the work from the timed-out part.',
@@ -136,14 +123,10 @@ function buildTimeoutContinuationInstruction(timedOutPartIds: string[], language
   ].join('\n');
 }
 
-function buildTimeoutContinuationReason(language?: Language): string {
-  return language === 'ja'
-    ? 'part_timeout 後に feedback が失敗したため、既存差分を引き継ぐ継続 part を作成します。'
-    : 'Feedback failed after part_timeout, so create a continuation part that preserves existing changes.';
+function buildTimeoutContinuationReason(_language?: Language): string {
+  return 'Feedback failed after part_timeout, so create a continuation part that preserves existing changes.';
 }
 
-function buildTimeoutContinuationDoneReason(language?: Language): string {
-  return language === 'ja'
-    ? 'timeout 継続 part は既に実行済みのため、追加計画を終了します。'
-    : 'The timeout continuation part has already run, so finish planning.';
+function buildTimeoutContinuationDoneReason(_language?: Language): string {
+  return 'The timeout continuation part has already run, so finish planning.';
 }

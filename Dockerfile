@@ -1,23 +1,23 @@
-# TAKT - Docker環境
-# 他の環境でビルド・テストが動作するかを確認するため
+# TAKT - Docker Environment
+# So let's see if we can do that.
 
 FROM node:24-alpine
 
 WORKDIR /app
 
-# コンテナ内のファイルはすべて node ユーザーが持つようにする
+# All files in the container should be kept by the node user
 RUN chown node:node /app
 USER node
 
-# 依存関係のインストール（キャッシュ活用のため先にコピー）
+# & Copy Dependencies first to use the cache
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci
 
-# ソースコードをコピー
+# Copy source code
 COPY --chown=node:node . .
 
-# ビルド
+# Build
 RUN npm run build
 
-# テスト実行
+# Test execution
 CMD ["npm", "run", "test"]

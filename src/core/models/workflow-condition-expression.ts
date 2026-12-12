@@ -271,9 +271,9 @@ export function parseAggregateConditionExpression(value: string): AggregateCondi
 }
 
 /**
- * 括弧・引用符（エスケープ含む）を尊重してトップレベルの論理区切りで分割する。
- * 空節は保持する（壊れた設定の fail-fast 判定は呼び出し側の責務）。
- * parse / normalize / evaluate が同一のトークナイズを共有するための唯一の実装。
+ * Respectfully divide by top level logic.
+ * The empty section is held by broken settings. The word wording is called.
+ * The only implementation that parse / normalize / evaluate will share the same talkise.
  */
 export function splitTopLevelClauses(expression: string, separator: '||' | '&&'): string[] {
   const parts: string[] = [];
@@ -298,7 +298,7 @@ export function splitTopLevelClauses(expression: string, separator: '||' | '&&')
   return parts;
 }
 
-/** 分割して空節があれば fail-fast する（subject はエラー文の主語）。 */
+/** If there is an empty section divided fail-fast I’ll do it subject is the main word of the error statement). */
 export function splitTopLevelClausesOrThrow(
   expression: string,
   separator: '||' | '&&',
@@ -314,8 +314,8 @@ export function splitTopLevelClausesOrThrow(
 }
 
 /**
- * when(<式>) 形式か（括弧バランスで判定。when(A) && when(B) のような
- * 連結は単一の when 条件ではない）。
+ * We're going to test whether the expression is in the form of the expression or the parentheses balance.
+ * (The connection is not a single when condition).
  */
 export function isWhenConditionExpression(value: string): boolean {
   const trimmed = value.trim();
@@ -326,7 +326,7 @@ export function isWhenConditionExpression(value: string): boolean {
   return closing === trimmed.length - 1;
 }
 
-/** when(<式>) の内側を取り出す。when 形式以外の入力は呼び出し側の契約違反として即座に失敗させる。 */
+/** when(<Expressions>) Remove the inside.when Inputs other than the format are immediately failed as a violation of the contract of the caller. */
 export function unwrapWhenConditionExpression(value: string): string {
   const trimmed = value.trim();
   if (!isWhenConditionExpression(trimmed)) {

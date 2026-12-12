@@ -31,16 +31,16 @@ function stage(name: ContextWindowStage['name'], size: number, percent: number):
 
 export function estimateContextTokens(text: string): number {
   let ascii = 0;
-  let cjk = 0;
+  let wideScript = 0;
   let other = 0;
   for (const character of text) {
     const code = character.codePointAt(0)!;
     if (code < 0x80) ascii++;
     else if ((code >= 0x2e80 && code <= 0x9fff) || (code >= 0xac00 && code <= 0xd7af)
-      || (code >= 0xff00 && code <= 0xffef)) cjk++;
+      || (code >= 0xff00 && code <= 0xffef)) wideScript++;
     else other++;
   }
-  return Math.ceil(ascii / 4 + cjk * 0.75 + other / 2);
+  return Math.ceil(ascii / 4 + wideScript * 0.75 + other / 2);
 }
 
 export function estimateRequiredContextTokens(texts: readonly string[]): { fixedTokens: number; requiredTokens: number } {

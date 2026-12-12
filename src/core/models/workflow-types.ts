@@ -98,17 +98,17 @@ export type WorkflowMaxSteps = number | 'infinite';
 export interface WorkflowStructuredOutput {
   schemaRef: string;
   /**
-   * provider-facing schema（native structured output の生成拘束に使う）。
-   * OpenAI/Codex 系の strict 様式（全 properties が required、optional
-   * プロパティ禁止）を満たす形を保つこと。provider へはこちらだけを渡す。
+   * (uses in production restraints of raw output.)
+   * OpenAI/ Codex system string style
+   * Maintaining a form that satisfies (No Properties). We'll give it to the Provider alone.
    */
   schema: Record<string, unknown>;
   /**
-   * post-hoc 検証専用の寛容版 schema（任意）。schema が生成を拘束しない
-   * formless/劣化経路（providerSupportsStructuredOutput === false の provider や
-   * プロンプト埋め込み fallback）の出力検証にはこちらを使う。未指定なら
-   * `schema` で検証する。provider へ渡してはならない（strict 様式に違反し、
-   * native 経路では生成前に schema 自体が拒否される）。
+   * Prest-hoc only-per-permit forgiveness plate. - schema will not hold the generation.
+   * formless/Deterioration Path providerSupportsStructuredOutput === false  provider Hey
+   * Use this to verify the output of the prompt embedded particleback. If not specified,
+   * `schema` I’ll check it out.provider Send to strict in violation of the style
+   * In the natural channel, the symma itself will be rejected before it is created.
    */
   validationSchema?: Record<string, unknown>;
 }
@@ -116,11 +116,11 @@ export interface WorkflowStructuredOutput {
 export interface OutputContractItem {
   name: string;
   format: string;
-  /** 解決前の format 参照名（facet ref）。 */
+  /** Before Solution format Reference Name facet ref). */
   formatRef?: string;
   useJudge?: boolean;
   order?: string;
-  /** 解決前の order 参照名（facet ref）。 */
+  /** Before Solution order Reference Name facet ref). */
   orderRef?: string;
 }
 

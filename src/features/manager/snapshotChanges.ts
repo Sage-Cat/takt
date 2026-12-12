@@ -13,7 +13,7 @@ export function orderSnapshotItems(items: ReadonlyMap<string, SnapshotDisplayIte
   const ordered = [...items.values()].sort((left, right) => {
     if (left.kind === 'epic' && right.kind === 'epic') return left.epic.workspaceId.localeCompare(right.epic.workspaceId) || left.epic.id.localeCompare(right.epic.id);
     if (left.kind === 'goal' && right.kind === 'goal') {
-      // 未完了の差分では、assignmentから外れたリポジトリの旧項目も保持する。
+      // In the uncompleted difference, retain old repository items that have been removed from assignation.
       return (repositories.get(left.goal.repositoryDirectory) ?? Infinity) - (repositories.get(right.goal.repositoryDirectory) ?? Infinity)
         || left.goal.id.localeCompare(right.goal.id);
     }
@@ -40,7 +40,7 @@ export function orderSnapshotItems(items: ReadonlyMap<string, SnapshotDisplayIte
     ...placeTurnResults(conversation, ordered)];
 }
 
-/** 結果はそのターンの発言とツールの後に置く。どちらもないターンは、受付順で後の発言より前に置く。 */
+/** The result is to put the turn statement and the tool behind the tool. */
 function placeTurnResults(conversation: readonly SnapshotDisplayItem[], ordered: readonly SnapshotDisplayItem[]): SnapshotDisplayItem[] {
   const results = new Map(ordered.flatMap((item) => item.kind === 'turn_result' ? [[item.operationId, item] as const] : []));
   const lastTurnItems = new Map<string, number>();
@@ -106,7 +106,7 @@ export class SnapshotChanges {
     return {
       ...metadata, mode,
       items: (async function* (): AsyncGenerator<SnapshotItem> {
-        // 積んだ時点ではなく送り始める時点の基準と比べる。同じ接続で先に送っていた read の完了を基準に含めるため。
+        // Compare it with the criteria for starting to send rather than at the same point. To include the completion of read in the same connection.
         const baseline = mode === 'initial' ? undefined : currentBaseline();
         for await (const item of source) {
           const key = snapshotItemKey(item);

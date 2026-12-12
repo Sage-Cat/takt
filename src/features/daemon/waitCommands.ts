@@ -49,7 +49,7 @@ function redactOutputTail(output: Buffer, patterns: readonly Buffer[]): string {
   return Buffer.concat(parts).toString('utf8');
 }
 
-/** 登録と子プロセスの寿命は daemon が所有し、ターン終了から独立させる。 */
+/** Registration and child process life daemon It is owned and independent from the end of the turn. */
 export class DaemonWaitCommands {
   private readonly running = new Map<string, RunningCommand>();
   private readonly pending = new Map<string, EventInput>();
@@ -73,7 +73,7 @@ export class DaemonWaitCommands {
     }
     signal.throwIfAborted();
     if (this.closed) throw new Error('Wait commands are closed');
-    // 初回配送中は両方の Map に残るため、同じ登録 ID は1件として数える。
+    // The same registration ID is counted as 1 because it stays on both maps during the first delivery.
     const registrations = new Set([...this.running.keys(), ...this.pending.keys()]);
     if (registrations.size >= this.dependencies.maxRegistrations) {
       throw new Error(`Wait command capacity reached (${this.dependencies.maxRegistrations} running or awaiting completion delivery); retry after completions are delivered`);
@@ -96,7 +96,7 @@ export class DaemonWaitCommands {
         const goal = await this.dependencies.goals.read(entry.repositoryDirectory, entry.input.goalId);
         if (goal.executionStatus === 'paused' || goal.executionStatus === 'aborted') void this.stop(entry, 'cancelled');
       } catch (error) {
-        // 削除されたゴールを指す完了イベントは会話のターンが AI に渡さずに捨てるため、待ちを続けずに止める。
+        // The finished event, pointing to the deleted goal, will not continue to wait until the conversation turns to AI without giving it away.
         if (isMissing(error)) void this.stop(entry, 'cancelled');
         else this.dependencies.onError(error);
       }
@@ -135,7 +135,7 @@ export class DaemonWaitCommands {
         secrets.push(...[env.GH_TOKEN, env.GITHUB_TOKEN].filter((value): value is string => value !== undefined && value.length > 0));
         patterns = [...new Set(secrets.filter((value) => value.length > 0).flatMap((value) =>
           [value, JSON.stringify(value).slice(1, -1), encodeURIComponent(value)]))].map((value) => Buffer.from(value));
-        // 末尾窓の先頭をまたぐ秘密値を照合できる分だけ、前方の文脈を保持する。
+        // Keep the context in front of you as long as you can match the secret values that cross the front of the tail window.
         capacity += patterns.reduce((maximum, pattern) => Math.max(maximum, pattern.length - 1), 0);
         const managed = entry.managed = startWaitCommand(entry.input.command, entry.input.cwd, env, collect);
         timer = setTimeout(() => this.stop(entry, 'timed_out'), entry.input.timeoutSeconds * 1000);
@@ -186,7 +186,7 @@ export class DaemonWaitCommands {
       while (true) {
         signal.throwIfAborted();
         if (await this.stop(entry, 'cancelled')) break;
-        // 一時的な停止失敗で所有権を手放さず、再試行の間も wait は子孫を監視する。
+        // In a temporary halt, he will not give up his ownership, and during the retry, wait will monitor his offspring.
         await delay(100, undefined, { signal });
       }
       await entry.completion;

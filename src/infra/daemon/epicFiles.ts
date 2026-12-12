@@ -5,7 +5,7 @@ import { EpicIdSchema, EpicSchema, type EpicView } from '../epics/schema.js';
 import { epicView, finishEpic } from '../epics/state.js';
 import { hasCode, readPrivateFile } from './privateFile.js';
 
-/** 読取中に祖先が差し替わった場合も、結果を公開しない。 */
+/** Even if the ancestor changed during reading, the result will not be published. */
 export class DaemonEpicFiles {
   private readonly activeStatus = new Map<string, Map<string, { stamp: string; active: boolean }>>();
 
@@ -31,7 +31,7 @@ export class DaemonEpicFiles {
   async get(workspaceId: string, epicId: string): Promise<EpicView> {
     const paths = this.paths(workspaceId, epicId);
     const before = await this.directories(paths);
-    // 保存側と同じ Buffer の上限を使い、Epic 独自の容量制限を加えない。
+    // Use the same Buffer upper limit as the Saver, and do not add your own capacity limit.
     const content = await readPrivateFile(join(paths.at(-1)!, 'epic.json'), bufferConstants.MAX_LENGTH);
     if (content === undefined) throw new Error(`Epic file disappeared: ${epicId}`);
     const after = await this.directories(paths);
@@ -45,7 +45,7 @@ export class DaemonEpicFiles {
   async *list(workspaceId: string): AsyncGenerator<EpicView> {
     const paths = this.paths(workspaceId);
     let before: string[];
-    // 新規 workspace には epics ディレクトリがまだ存在しない。
+    // The new workspace does not yet contain the pageics directory.
     try { before = await this.directories(paths); }
     catch (error) {
       if (hasCode(error, 'ENOENT')) {

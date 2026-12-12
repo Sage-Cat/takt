@@ -4,7 +4,7 @@ const syncFs = Object.keys(fs).filter((name) => name.endsWith('Sync'));
 const syncProcess = ['spawnSync', 'execFileSync', 'execSync'];
 const modulePattern = '/^(node:)?(fs|child_process|module)$/';
 
-/** 同じ規則を 通常 ESLint の override と棚卸し・規則テストが使う。 */
+/** The same rules Normal ESLint  override We use inventory and rule tests. */
 export const daemonRules = {
   '@typescript-eslint/no-restricted-imports': ['error', {
     paths: [

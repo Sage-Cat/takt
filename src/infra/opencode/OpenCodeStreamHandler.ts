@@ -167,11 +167,11 @@ export type OpenCodeStreamEvent =
 
 /** Volume/memory limits applied to a single attempt's stream tracking. */
 export interface OpenCodeStreamLimits {
-  /** 可視テキスト累計バイト上限。 */
+  /** Maximum visible text cumulative bytes. */
   textByteLimit: number;
-  /** reasoning 累計バイト上限。 */
+  /** reasoning Maximum byte. */
   reasoningByteLimit: number;
-  /** 追跡する part/tool ID 数の上限（メモリ有界化）。 */
+  /** I’ll track him down part/tool ID Maximum number of memory. */
   idLimit: number;
 }
 
@@ -193,25 +193,25 @@ export interface StreamTrackingState {
   exhausted: boolean;
 }
 
-// このガードが守るのは「コンテンツを伴わないイベント洪水」だけ。コンテンツを伴う
-// 暴走は text/reasoning の容量上限が受け持つ。よって上限は、容量上限より先に
-// binding しない位置に置く — さもないと実測を根拠に決めた容量上限の手前で
-// このガードが割り込み、主従が逆転する。
+// The only thing this guard protects is the "Operation Flood without Content."
+// If you're running, you're going to have to run faster than the speed limit.
+// We're going to have to put the ball in a position where it doesn't have to be in a position where it doesn't have to be in a position where it has to be in a position where it has to be in a position where it has to be measured.
+// This guard will break in, and obedience will turn over.
 //
-// 実測（ollama-cloud/deepseek-v4-flash、レビュー1本あたり reasoning 約10万字）:
-// 成功したレビューでもイベント数が 8,816 / 9,662 に達した（旧上限 10,000 を誤爆）。
-// 約11文字あたり1イベントの比率から、reasoning 上限 4MiB 相当の生成は
-// 13万〜36万イベントに達しうる。
+// In fact, it's about 100,000 characters per preview:
+// A successful review has reached 8,816 / 9,622 events.
+// So let's look at some examples.
+// We can reach 130,000 to 360,000 events.
 //
-// イベント洪水は毎秒数千の規模なので、この値でも数分以内に検出できる。一方、
-// 正常な生成はトークン生成速度に律速されるため到達しない。ガードは整数カウンタ
-// だけを保持するので、上限を上げてもメモリコストは増えない。
+// Even this value can be detected within minutes, since the event flood is thousands of seconds per second.
+// Normal generation won't reach because it's adjusted to token generation speed. The guard is integer.
+// It's not going to increase memory costs if you increase the limit because you only keep it.
 export const OPENCODE_STREAM_EVENT_LIMIT = 500_000;
 export const OPENCODE_STREAM_ID_LIMIT = 8_192;
-// 健全な implement 実行の実測は text 65.5KB / reasoning 28.4KB（13分・3.5分）。
-// この上限は劣化検出器ではなく「どう考えても異常な量」を止めるバックストップ
-// なので、実測から1桁以上離した値に置く。誤爆した旧値 64KiB の反省を維持する
-// こと — 正常系の実測と同じ桁に上限を置いてはならない。
+// A sound implementation of text 65.5KB / reasons 28.4KBc c.13/3.5.
+// This limit is not a degeneration detector but a back-up stop at any rate
+// So we're going to put it over one digit away from the actual measurements.
+// You shouldn't put an upper bound on the same scale as the actual measurements of the normal system.
 export const OPENCODE_STREAM_TEXT_BYTE_LIMIT = 1024 * 1024;
 export const OPENCODE_STREAM_REASONING_BYTE_LIMIT = 4 * 1024 * 1024;
 export const OPENCODE_STREAM_TRACKING_LIMIT_MESSAGE = 'OpenCode stream tracking limit exceeded';
@@ -222,9 +222,9 @@ function resolveLimitEnvInt(name: string, fallback: number): number {
 }
 
 /**
- * 呼び出し時に評価する。優先順位は既存 provider_options 機構と同じで
- * env > config（env は実験・テスト用の一時上書き、運用調整は config/persona）。
- * 容量上限は profile では切れない（有界資源層）。
+ * We'll evaluate it on the call.
+ * Unv > configsynv is a temporary overwritten and operational adjustment for testing and testing).
+ * The maximum capacity limit cannot be cut by the profile file.
  */
 export function resolveOpenCodeStreamLimits(
   guards?: { textByteLimit?: number; reasoningByteLimit?: number },
@@ -405,7 +405,7 @@ function emitCommittedResponse(onStream: StreamCallback | undefined, state: Stre
   }
 }
 
-/** text/thinking の part 境界だけでは確定せず、ツールイベントなどの本文境界で flush する。 */
+/** text/thinking  part The boundary is not confirmed, and the body boundary of tool events etc flush . */
 export function writeSensitiveText(
   state: StreamTrackingState, kind: 'text' | 'thinking', partId: string, text: string, onStream: StreamCallback | undefined,
 ): void {
@@ -594,7 +594,7 @@ function handleToolPartUpdated(
   state: StreamTrackingState,
 ): boolean {
   state.sensitiveSources.collect(toolPart.state.input);
-  // pending は入力生成中。v2 の input.started には実引数がなく、後続の running で確定する。
+  // Writeing is being generated. Input in v2.started does not have a real argument and will be determined by the subsequent running.
   if (toolPart.state.status === 'pending') return true;
 
   const toolId = toolPart.callID || toolPart.id;

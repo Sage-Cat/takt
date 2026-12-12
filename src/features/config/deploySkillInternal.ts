@@ -40,11 +40,11 @@ export async function deploySkillInternal(options: DeploySkillOptions): Promise<
   if (skillExists) {
     info(options.existingInstallMessage);
     const overwrite = await confirm(
-      '既存のスキルファイルをすべて削除し、最新版に置き換えます。続行しますか？',
+      'Replace the installed skill files with the latest version?',
       false,
     );
     if (!overwrite) {
-      info('キャンセルしました。');
+      info('Canceled');
       return;
     }
     blankLine();
@@ -79,11 +79,11 @@ export async function deploySkillInternal(options: DeploySkillOptions): Promise<
 
   blankLine();
   if (copiedFiles.length === 0) {
-    info('デプロイするファイルがありませんでした。');
+    info('No skill files to install.');
     return;
   }
 
-  success(`${copiedFiles.length} ファイルをデプロイしました。`);
+  success(`Installed skill files: ${copiedFiles.length}.`);
   blankLine();
 
   const skillBase = join(homedir(), options.skillRootDir);
@@ -105,34 +105,34 @@ export async function deploySkillInternal(options: DeploySkillOptions): Promise<
   const outputContractFiles = copiedFiles.filter((filePath) => filePath.includes('/facets/output-contracts/'));
 
   if (skillFiles.length > 0) {
-    info(`  スキル:        ${skillFiles.length} ファイル`);
+    info(`  Skills: ${skillFiles.length}`);
     for (const filePath of skillFiles) {
       info(`    ${relative(skillBase, filePath)}`);
     }
   }
   if (options.showReferencesSummary && referenceFiles.length > 0) {
-    info(`  参照資料:      ${referenceFiles.length} ファイル`);
+    info(`  References: ${referenceFiles.length}`);
   }
   if (options.showAgentsSummary && agentFiles.length > 0) {
-    info(`  エージェント設定: ${agentFiles.length} ファイル`);
+    info(`  Agent settings: ${agentFiles.length}`);
   }
   if (workflowFiles.length > 0) {
-    info(`  ワークフロー:  ${workflowFiles.length} ファイル`);
+    info(`  Workflows: ${workflowFiles.length}`);
   }
   if (personaFiles.length > 0) {
-    info(`  ペルソナ:      ${personaFiles.length} ファイル`);
+    info(`  Personas: ${personaFiles.length}`);
   }
   if (policyFiles.length > 0) {
-    info(`  ポリシー:      ${policyFiles.length} ファイル`);
+    info(`  Policies: ${policyFiles.length}`);
   }
   if (instructionFiles.length > 0) {
-    info(`  インストラクション: ${instructionFiles.length} ファイル`);
+    info(`  Instructions: ${instructionFiles.length}`);
   }
   if (knowledgeFiles.length > 0) {
-    info(`  ナレッジ:      ${knowledgeFiles.length} ファイル`);
+    info(`  Knowledge files: ${knowledgeFiles.length}`);
   }
   if (outputContractFiles.length > 0) {
-    info(`  出力契約:      ${outputContractFiles.length} ファイル`);
+    info(`  Output contracts: ${outputContractFiles.length}`);
   }
 
   blankLine();

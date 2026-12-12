@@ -44,7 +44,7 @@ function toRomajiSafely(text: string): string {
 }
 
 /**
- * Convert Japanese text to romaji slug.
+ * Transliterate a task title into a slug.
  */
 function toRomajiSlug(text: string): string {
   const romaji = toRomajiSafely(text);

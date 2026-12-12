@@ -25,8 +25,8 @@ export function resolveWorkflowMcpReferences(
   }
   const resolved: Record<string, McpServerConfig> = {};
   refs.forEach((name, index) => {
-    // 自前プロパティに限定する。素の索引では `toString` 等が `Object.prototype` 経由で
-    // 解決され、関数が MCP サーバー定義として通ってしまう。
+    // limits to your own property. In the left side of the element `toString` So let’s see `Object.prototype` By way
+    // It will be solved, and the function will pass as a MCP server definition.
     const definition = definitions !== undefined && Object.hasOwn(definitions, name)
       ? definitions[name]
       : undefined;

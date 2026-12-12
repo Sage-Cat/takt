@@ -58,7 +58,7 @@ export type ClaudeTerminalEvent =
 export interface ClaudeTerminalTranscript {
   sessionId: string;
   assistantText: string;
-  /** 最後の assistant エントリの text。rate limit 通知文は単独エントリで届くため、これだけを照合する */
+  /** The last assistant entry. A standalone rate-limit notice matches only this entry. */
   lastAssistantText?: string;
   events: ClaudeTerminalEvent[];
 }
@@ -75,9 +75,9 @@ export interface ClaudeSessionRef {
 export interface FindClaudeSessionOptions {
   cwd: string;
   sessionId: string;
-  /** 互換用。timeoutMs がない直接利用時だけ使う絶対期限。 */
+  /** Compatible.timeoutMs The absolute deadline for use only when not directly used. */
   deadlineAt?: number;
-  /** transcript に変化がない時間の上限。変化するたびに更新する。 */
+  /** transcript The limit of the time that there is no change. Update every change. */
   timeoutMs?: number;
   pollIntervalMs: number;
   abortSignal?: AbortSignal;
@@ -88,9 +88,9 @@ export interface WaitForClaudeResponseOptions {
   session: ClaudeSessionRef;
   baseline: ClaudeTranscriptBaseline;
   cwd: string;
-  /** 互換用。timeoutMs がない直接利用時だけ使う絶対期限。 */
+  /** Compatible.timeoutMs The absolute deadline for use only when not directly used. */
   deadlineAt?: number;
-  /** transcript に変化がない時間の上限。変化するたびに更新する。 */
+  /** transcript The limit of the time that there is no change. Update every change. */
   timeoutMs?: number;
   pollIntervalMs: number;
   abortSignal?: AbortSignal;
@@ -123,7 +123,7 @@ export interface ClaudeTerminalCallOptions {
   bypassPermissions?: boolean;
   backend?: ClaudeTerminalBackendName;
   callTimeoutMs?: number;
-  /** 互換用。callTimeoutMs が未指定の場合だけ使う。 */
+  /** Compatible.callTimeoutMs If not specified, use only. */
   timeoutMs?: number;
   keepSession?: boolean;
   transcriptPollIntervalMs?: number;

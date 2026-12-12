@@ -431,7 +431,7 @@ export class TaskLifecycleService {
         try {
           retryMetadata = this.readTerminalRetryMetadata(task);
         } catch (error) {
-          // 補助情報の読込失敗で回復を止めず、保存済みの再試行情報を保持する。
+          // The reading of auxiliary information will not stop recovery, but will preserve saved retry information.
           retryMetadata = { preserveExisting: true };
           this.onWarning?.(sanitizeSensitiveText(`Cannot read retry metadata for interrupted task ${task.name}: ${getErrorMessage(error)}`));
         }

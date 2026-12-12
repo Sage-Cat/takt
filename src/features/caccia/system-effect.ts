@@ -171,7 +171,7 @@ export async function cacciaEffect(
     }
     const latest = await provider.fetchPrDetails(prNumber, options.projectCwd, options.abortSignal);
     assertPrIdentity(context, latest);
-    // 初回待機だけで終了した結果にはpushがないため、開始時のheadを検証して補う。
+    // Since the result of finishing with the first standby doesn't have a splash, you can verify the start hash and make up for it.
     if (result.headSha === undefined && result.skipReason !== 'initial_review_unavailable') {
       throw new Error('Caccia result is missing its head SHA');
     }
@@ -220,6 +220,6 @@ export async function cacciaEffect(
       unresolvedCount: result.unresolvedCount, skipReason: result.skipReason ?? null, reason: result.reason ?? null };
   } catch (error) {
     log.error('Caccia effect failed', { prNumber, error: getErrorMessage(error) });
-    return { success: false, failed: true, error: error instanceof CacciaWorkflowError ? error.message : safeExternalErrorMessage(error).replaceAll('@', '＠') };
+    return { success: false, failed: true, error: error instanceof CacciaWorkflowError ? error.message : safeExternalErrorMessage(error).replaceAll('@', '\uff20') };
   }
 }

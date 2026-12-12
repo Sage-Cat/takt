@@ -16,9 +16,9 @@ export function truncateForLabel(text: string, maxLength: number): string {
 /**
  * Format a date string for display in selector options.
  */
-export function formatDateForSelector(dateStr: string, lang: 'en' | 'ja'): string {
+export function formatDateForSelector(dateStr: string, _lang: 'en' | 'ja'): string {
   const date = new Date(dateStr);
-  return date.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', {
+  return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',

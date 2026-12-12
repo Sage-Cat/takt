@@ -39,41 +39,41 @@ export async function readDashboardSettings(directory: string, projectDirectory:
       finally { invalidateGlobalConfigCache(); }
     });
     return { concurrency, inputConcurrency: value };
-  } catch (cause) { throw new DashboardSettingsError(422, '.takt/config.yaml から並行実行数を読み込めませんでした。', { cause }); }
+  } catch (cause) { throw new DashboardSettingsError(422, 'Could not read concurrency from .takt/config.yaml.', { cause }); }
 }
 
 export async function saveDashboardSettings(directory: string, projectDirectory: string, input: unknown) {
   const settings = settingsSchema.safeParse(input);
-  if (!settings.success) throw new DashboardSettingsError(400, '並行実行数には 1〜10 の整数を指定してください。');
+  if (!settings.success) throw new DashboardSettingsError(400, 'Enter an integer between 1 and 10 for concurrency.');
   try { return { concurrency: await saveProjectConcurrency(projectDirectory, settings.data.concurrency, join(directory, 'web-ui'), AbortSignal.timeout(5_000)) }; }
-  catch (cause) { throw new DashboardSettingsError(422, '.takt/config.yaml に並行実行数を保存できませんでした。', { cause }); }
+  catch (cause) { throw new DashboardSettingsError(422, 'Could not save concurrency to .takt/config.yaml.', { cause }); }
 }
 
 export async function readDashboardProjectYaml(projectDirectory: string) {
   try { return await readProjectConfigYaml(projectDirectory); }
-  catch (cause) { throw new DashboardSettingsError(422, '.takt/config.yaml を開けませんでした。', { cause }); }
+  catch (cause) { throw new DashboardSettingsError(422, 'Could not open .takt/config.yaml.', { cause }); }
 }
 
 export async function saveDashboardProjectYaml(directory: string, projectDirectory: string, input: unknown) {
   const edit = yamlEditSchema.safeParse(input);
-  if (!edit.success) throw new DashboardSettingsError(400, 'YAML と読み込み時のリビジョンが必要です。');
+  if (!edit.success) throw new DashboardSettingsError(400, 'The YAML and its loaded revision are required.');
   const { content, revision } = edit.data;
   if (Buffer.byteLength(content, 'utf8') > MAX_PROJECT_CONFIG_YAML_BYTES) {
-    throw new DashboardSettingsError(413, 'YAML は 256 KiB まで保存できます。');
+    throw new DashboardSettingsError(413, 'The YAML must be 256 KiB or smaller.');
   }
   let value: Record<string, unknown>;
   try {
     const document = parseProjectConfigYaml(content);
     value = document.toJS() ?? {};
   } catch (cause) {
-    const message = cause instanceof Error && cause.message.startsWith('YAML の') ? cause.message : 'YAML の構造を確認してください。';
+    const message = cause instanceof Error && cause.message.startsWith('YAML ') ? cause.message : 'Check the YAML structure.';
     throw new DashboardSettingsError(422, message, { cause });
   }
   const validation = ProjectConfigSchema.safeParse(omitDeprecatedAssistantGherkin(value).config);
   if (!validation.success) {
     const issue = validation.error.issues[0];
     const field = issue?.path.filter((part) => typeof part !== 'symbol').join('.');
-    throw new DashboardSettingsError(422, field ? `YAML の ${field} の値を確認してください。` : 'YAML の設定項目を確認してください。');
+    throw new DashboardSettingsError(422, field ? `Check the YAML value for ${field}.` : 'Check the YAML settings.');
   }
   try {
     return await updateProjectConfigYaml(projectDirectory, join(directory, 'web-ui'), AbortSignal.timeout(5_000), (current) => {
@@ -82,9 +82,9 @@ export async function saveDashboardProjectYaml(directory: string, projectDirecto
     });
   } catch (cause) {
     if (cause instanceof ProjectConfigYamlConflict) {
-      throw new DashboardSettingsError(409, '開いたあとにファイルが変更されました。読み直してから保存してください。', { cause });
+      throw new DashboardSettingsError(409, 'The file changed since it was opened. Reload it before saving.', { cause });
     }
-    throw new DashboardSettingsError(422, '.takt/config.yaml を保存できませんでした。', { cause });
+    throw new DashboardSettingsError(422, 'Could not save .takt/config.yaml.', { cause });
   }
 }
 
@@ -97,15 +97,15 @@ export async function restartDashboardDaemon(directory: string): Promise<{ resta
   try {
     await client.connect();
     const current = client.features?.restartGeneration;
-    if (current === undefined) throw new DashboardSettingsError(409, '接続中の daemon では Web からの再起動を利用できません。');
+    if (current === undefined) throw new DashboardSettingsError(409, 'The connected daemon cannot be restarted from the Web UI.');
     generation = current;
     const result = await client.restartDaemon();
     if (result.kind === 'busy') {
-      throw new DashboardSettingsError(409, 'run または会話を処理しています。作業が落ち着いてから再試行してください。');
+      throw new DashboardSettingsError(409, 'A run or conversation is in progress. Try again when it finishes.');
     }
   } catch (cause) {
     if (cause instanceof DashboardSettingsError) throw cause;
-    throw new DashboardSettingsError(503, 'daemon の再起動を受け付けたか確認できませんでした。', { cause });
+    throw new DashboardSettingsError(503, 'Could not confirm that the daemon accepted the restart.', { cause });
   } finally { client.close(); }
 
   const deadline = Date.now() + 30_000;
@@ -119,5 +119,5 @@ export async function restartDashboardDaemon(directory: string): Promise<{ resta
     }
     await delay(150);
   }
-  throw new DashboardSettingsError(503, 'daemon の再接続を確認できませんでした。');
+  throw new DashboardSettingsError(503, 'Could not confirm reconnection to the daemon.');
 }

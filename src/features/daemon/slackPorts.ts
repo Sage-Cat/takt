@@ -154,7 +154,7 @@ export async function createDaemonSlackPorts(options: {
       if (director !== undefined) await director.port.notifications.deliver(batch);
     },
   };
-  // 問い合わせの変化は watcher/保存所有者から配送する。時計で業務 Store を走査しない。
+  // The changes in the request will be delivered from the watcher/ store owner. - Do not scan the business store with a watch.
   const delivery: ConversationDelivery = {
     async deliver(id, output, version) {
       const results = await Promise.all([...ports.values()].map(({ port }) => port.delivery.deliver(id, output, version)));

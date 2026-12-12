@@ -15,17 +15,17 @@ export type AcpPromptIntent =
     };
 
 const ISSUE_AND_ENQUEUE_PHRASES = [
-  'issueを作ってタスクに積んで',
-  'issueを作ってタスクに積む',
-  'issue作ってタスクに積んで',
-  'issue を作ってタスクに積んで',
-  'issue を作ってタスクに積む',
-  'github issueを作ってタスクに積んで',
-  'github issueを作ってタスクに積む',
-  'github issue を作ってタスクに積んで',
-  'github issue を作ってタスクに積む',
-  'issueを作ってpending taskにして',
-  'issue を作って pending task にして',
+  'issue\u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'issue\u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3080',
+  'issue\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'issue \u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'issue \u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3080',
+  'github issue\u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'github issue\u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3080',
+  'github issue \u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'github issue \u3092\u4f5c\u3063\u3066\u30bf\u30b9\u30af\u306b\u7a4d\u3080',
+  'issue\u3092\u4f5c\u3063\u3066pending task\u306b\u3057\u3066',
+  'issue \u3092\u4f5c\u3063\u3066 pending task \u306b\u3057\u3066',
   'create issue and enqueue',
   'create an issue and enqueue',
   'create a github issue and enqueue',
@@ -34,12 +34,12 @@ const ISSUE_AND_ENQUEUE_PHRASES = [
 ];
 
 const ENQUEUE_PHRASES = [
-  'タスクに積んで',
-  'pending task にして',
-  'pending taskにして',
-  '後で takt run する',
-  'worktree で実行できるように積んで',
-  'worktreeで実行できるように積んで',
+  '\u30bf\u30b9\u30af\u306b\u7a4d\u3093\u3067',
+  'pending task \u306b\u3057\u3066',
+  'pending task\u306b\u3057\u3066',
+  '\u5f8c\u3067 takt run \u3059\u308b',
+  'worktree \u3067\u5b9f\u884c\u3067\u304d\u308b\u3088\u3046\u306b\u7a4d\u3093\u3067',
+  'worktree\u3067\u5b9f\u884c\u3067\u304d\u308b\u3088\u3046\u306b\u7a4d\u3093\u3067',
   'enqueue',
   'make it a pending task',
 ];
@@ -48,20 +48,20 @@ const TASK_QUEUE_COMMANDS = /\b(?:put|add|make|queue)\b/g;
 const MAX_TASK_QUEUE_COMMAND_DISTANCE = 80;
 
 const DIRECT_PHRASES = [
-  'そのまま実行して',
-  '今すぐ実行して',
-  'すぐ実行して',
-  '直接実行して',
+  '\u305d\u306e\u307e\u307e\u5b9f\u884c\u3057\u3066',
+  '\u4eca\u3059\u3050\u5b9f\u884c\u3057\u3066',
+  '\u3059\u3050\u5b9f\u884c\u3057\u3066',
+  '\u76f4\u63a5\u5b9f\u884c\u3057\u3066',
   'run it now',
   'execute now',
   'direct execution',
 ];
 
 const NEGATION_AFTER_PHRASE = [
-  'ではなく',
-  'じゃなく',
-  'ではない',
-  'じゃない',
+  '\u3067\u306f\u306a\u304f',
+  '\u3058\u3083\u306a\u304f',
+  '\u3067\u306f\u306a\u3044',
+  '\u3058\u3083\u306a\u3044',
 ];
 
 const NEGATION_BEFORE_PHRASE = [
@@ -71,35 +71,35 @@ const NEGATION_BEFORE_PHRASE = [
 ];
 
 const INSTRUCTION_QUESTION_SUFFIXES = [
-  'いいか',
-  'よいか',
-  '良いか',
-  'べきか',
-  'かどうか',
-  'か相談',
+  '\u3044\u3044\u304b',
+  '\u3088\u3044\u304b',
+  '\u826f\u3044\u304b',
+  '\u3079\u304d\u304b',
+  '\u304b\u3069\u3046\u304b',
+  '\u304b\u76f8\u8ac7',
 ];
 
 const DIRECT_COMMAND_SUFFIXES = [
-  '。',
-  '！',
+  '\u3002',
+  '\uff01',
   '!',
   '.',
-  'ください',
-  '下さい',
-  'ほしい',
-  '欲しい',
-  'お願いします',
+  '\u304f\u3060\u3055\u3044',
+  '\u4e0b\u3055\u3044',
+  '\u307b\u3057\u3044',
+  '\u6b32\u3057\u3044',
+  '\u304a\u9858\u3044\u3057\u307e\u3059',
 ];
 
 const INSTRUCTION_END_MARKERS = [
-  '。',
-  '！',
+  '\u3002',
+  '\uff01',
   '!',
   '.',
 ];
 
 const INDIRECT_INSTRUCTION_CONTEXTS = [
-  '相談',
+  '\u76f8\u8ac7',
   'should i ',
   'about ',
 ];
@@ -149,7 +149,7 @@ function isNegatedPhrase(text: string, match: PhraseMatch): boolean {
 
 function isAdvisoryInstructionPhrase(text: string, match: PhraseMatch): boolean {
   const normalized = text.toLocaleLowerCase();
-  if (normalized.includes('?') || normalized.includes('？')) {
+  if (normalized.includes('?') || normalized.includes('\uff1f')) {
     return true;
   }
 
@@ -162,7 +162,7 @@ function isAdvisoryInstructionPhrase(text: string, match: PhraseMatch): boolean 
   if (INSTRUCTION_QUESTION_SUFFIXES.some((suffix) => after.startsWith(suffix))) {
     return true;
   }
-  return after.includes('相談')
+  return after.includes('\u76f8\u8ac7')
     && !INSTRUCTION_END_MARKERS.some((marker) => after.startsWith(marker));
 }
 

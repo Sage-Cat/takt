@@ -4,7 +4,7 @@ export interface RunPaths {
   readonly slug: string;
   readonly runRootRel: string;
   readonly reportsRel: string;
-  /** namespace（workflow_call の子）を除いた run の reports ルート。 */
+  /** Run ports route, except for namespacekflow_call. * / */
   readonly reportsRootRel: string;
   readonly contextRel: string;
   readonly contextTaskRel: string;

@@ -1,7 +1,7 @@
 /**
- * Session logger — NDJSON ログ書き出し専用モジュール
+ * Session logger nJSON Log Write-only Module
  *
- * WorkflowEngine のイベントを受け取り、NDJSON セッションログへ追記する責務を担う。
+ * I have the obligation to receive a Workflow Engine event and register it in the NJSON session log.
  */
 
 import {

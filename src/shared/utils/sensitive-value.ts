@@ -17,11 +17,11 @@ export interface SensitiveValues {
 }
 
 /**
- * 予算は「検査した量」ではなく「保持している機密候補」に課金する。
- * Write/Edit 本文などの非機密の大きな入力でも、候補を増やさず継続できる。
- * 上限を超えた候補は追跡しない。サイズを秘密値の根拠にして全出力を伏せない。
- * 1 つの入力の検査上限（バイト・ノード数）は走査コストのためのもので、超えた入力も
- * それまでに集めた候補を追加し、以後の入力の追跡は止めない。
+ * The budget is charged not with the "expected amount" but with the "secret candidates held."
+ * Even large non-disclosure inputs, such as the Write/Edit text, can continue without increasing candidates.
+ * A candidate above the limit won't follow. Don't drop the full output based on a secret value.
+ * So let's take a look at how this works.
+ * Add the candidates you've gathered before, and don't stop tracking the input after that.
  */
 export class BoundedSensitiveValues {
   readonly values = new Set<string>();

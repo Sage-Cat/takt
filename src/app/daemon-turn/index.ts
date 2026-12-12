@@ -41,7 +41,7 @@ const exitAfter = (cleanup: Promise<void>): void => {
     groupSignaled = true;
     if (process.listenerCount('SIGTERM') === 0) process.on('SIGTERM', () => {});
     try { process.kill(-process.pid, 'SIGTERM'); } catch { /* not a leader */ }
-    // 自然終了を待つ間に Node が子を回収する。閉じ忘れたハンドルが残る場合は打ち切る。
+    // Node will retrieve the child while waiting for the natural end. If the forgotten handle remains, it will be cut off.
     setTimeout(() => process.exit(), CHILD_REAP_GRACE_MS).unref();
   };
   const deadline = setTimeout(() => {

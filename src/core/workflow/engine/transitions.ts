@@ -49,15 +49,19 @@ export function determineNextStepByRules(
 
 /**
  * Extract user-facing prompt from blocked response.
- * Looks for common patterns like "必要な情報:", "質問:", etc.
+ * Looks for Common Patents like "needed information," "Questions:," etc.
  */
 export function extractBlockedPrompt(content: string): string {
   // Try to extract specific question/info needed
   const patterns = [
-    /必要な情報[:：]\s*(.+?)(?:\n|$)/i,
-    /質問[:：]\s*(.+?)(?:\n|$)/i,
-    /理由[:：]\s*(.+?)(?:\n|$)/i,
-    /確認[:：]\s*(.+?)(?:\n|$)/i,
+    /(?:Required information|Information needed)[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /Question[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /Reason[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /Confirmation[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /\u5fc5\u8981\u306a\u60c5\u5831[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /\u8cea\u554f[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /\u7406\u7531[:\uff1a]\s*(.+?)(?:\n|$)/i,
+    /\u78ba\u8a8d[:\uff1a]\s*(.+?)(?:\n|$)/i,
   ];
 
   for (const pattern of patterns) {

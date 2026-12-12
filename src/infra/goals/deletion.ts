@@ -35,12 +35,12 @@ export async function deleteFinishedGoal(
     await removeFromAssignment();
     return;
   }
-  // リポジトリをワークスペースから外す処理と同じく Epic を先にロックする。
-  // Epic 参照はロックを取った後に全ワークスペースを確認する。
+  // Lock Epic first, just like removing the repository from workspace.
+  // Epic reference will check all workspace after taking the lock.
   await withWorkspaceEpicLock(globalConfigDirectory, managerWorkspaceId, removeFromAssignment);
 }
 
-// ワークスペースから外したリポジトリのゴールも、元のワークスペースの完了・中止したエピックが参照し続ける。
+// The goal of the repository that has been removed from the workspace is continued to be seen by the finished and stopped version of the original workspace.
 async function assertNoWorkspaceEpicReferences(globalConfigDirectory: string, goal: EpicMember): Promise<void> {
   for (const workspace of await readWorkspaceRegistry(globalConfigDirectory)) {
     await assertGoalHasNoEpicReferences({ globalConfigDirectory, workspaceId: workspace.id }, goal);
@@ -53,7 +53,7 @@ async function deleteGoalRecords(cwd: string, goalId: string, options: GoalDelet
     if (!isGoalFinished(goal)) throw new Error('Only a completed or aborted goal can be deleted');
     options?.validateGoal?.(goal);
     new TaskRunner(cwd).deleteFinishedGoalTasks(goalId);
-    // ゴールのディレクトリより先に消し、途中で失敗してもゴールが残って削除をやり直せるようにする。
+    // Explosive the goal directory ahead of it, allowing the goal to be left over and the delete to start over even if it fails on the way.
     deleteGoalEvents(cwd, goalId);
   });
 }

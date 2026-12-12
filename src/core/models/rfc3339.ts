@@ -105,7 +105,7 @@ function parseTimestamp(timestamp: string): ParsedRfc3339Timestamp {
   };
 }
 
-/** RFC 3339 のうるう秒を含む実経過時間計算用の単調タイムライン値。 */
+/** RFC 3339 A single-tuned timeline value for real-time calculations, including leap seconds. */
 export function rfc3339TimelineMilliseconds(timestamp: string): number {
   return parseTimestamp(timestamp).timelineMilliseconds;
 }

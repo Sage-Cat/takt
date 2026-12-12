@@ -11,7 +11,7 @@ export class ToolActivityDisplayStore {
   private value: ShownToolActivity = { display: new ToolActivityDisplay('silent', false, () => {}, false, true), ready: false };
   private readonly listeners = new Set<() => void>();
   private detach: (() => void) | undefined;
-  /** 表示中のターン。idle になっても、次のターンが始まるまで直前のターンを表示する（main と同じ）。 */
+  /** Turns in display.idle to show the last turn until the next turn starts main same). */
   private shown: string | undefined;
   private initialReadComplete = false;
 

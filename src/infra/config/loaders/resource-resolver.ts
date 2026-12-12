@@ -676,29 +676,29 @@ function applyFacetDirectives(
 
 export interface ResolveRefToContentWithSourceOptions {
   /**
-   * 当該呼出が facet pool の自己完結解決（context === undefined）のように
-   * bare facet name への最終フォールバックを許可しない境界で実行されている場合 true。
-   * true のとき、context === undefined かつ bare ref（`isResourcePath(ref)` false・
-   * `isScopeRef(ref)` false）が section map・candidate dirs のいずれでも解決できなかった
-   * 場合は、ref 名を content とする最終フォールバックを skip し undefined を返す。
-   * 呼出元は undefined を fail-fast として扱う。既存の汎用呼出元は未指定で従来通り
-   * 最終フォールバックを維持する。
+   * So we're going to have to do something like this.
+   * If run at boundaries that do not allow final fallbacks to be made to Behe facet name, true.
+   * true When,context === undefined AND bare ref(`isResourcePath(ref)` false·
+   * `isScopeRef(ref)` false) section map·candidate dirs None of them could be resolved
+   * In case, the last fallback with the "ref" name is "contend" will be "skip" and return "undefined."
+   * The source of the call deals with undefined as fail-fast. The existing general call is not specified and has always been followed.
+   * Keep the final fallback.
    */
   readonly strictBareName?: boolean;
   /**
-   * external facet pool 境界など、facet ファイル解決後に resolved パスが
-   * 指定 root に留まることを検証する必要がある呼出元で指定する。
-   * `resolveResourceContentWithSource` が read 前に `assertPathSegmentsAreSafe`
-   * で境界チェックを行う。未指定の場合は従来通りの境界チェック動作を維持する。
+   * So we're going to go through all of the links.
+   * Set in the source of the call that needs to be tested to stay in the specified root.
+   * `resolveResourceContentWithSource`  read Previous `assertPathSegmentsAreSafe`
+   * Then do border checks. If not specified, maintain traditional border checking operations.
    */
   readonly trustedRoot?: string;
   /**
-   * true のとき、.md パス参照がファイルに解決できない場合は undefined を返さず
-   * fail-fast で例外を投げる。facet pool の候補参照など、存在しない .md が
-   * リテラル文字列として本文に混入するのを防ぐために指定する。
+   * If the .md pass reference cannot be resolved by a file, return an undefined
+   * I'll give you an exception.
+   * Set to prevent traffic in the text as a literal string.
    */
   readonly requireFile?: boolean;
-  /** selector instruction の path-like resource を許可 facet root に限定する。 */
+  /** selector instruction  path-like resource Allowed facet root to limit. */
   readonly selectorInstruction?: boolean;
   /** Validates policy directives independently of how the facet file was located. */
   readonly machineCheckContext?: MachineCheckDirectiveContext;

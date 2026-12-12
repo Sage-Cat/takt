@@ -116,15 +116,15 @@ function resolvePreviewProviderResolution(
 }
 
 /**
- * レビュー範囲はプレビュー実行ごとに1度だけ解決する。ステップ・並列サブステップごとに
- * 再解決すると、同じプレビュー出力の中で提示される範囲がずれ得る。
+ * The review range only resolves once per preview run.
+ * Re-solved, the range presented in the same preview output will change.
  *
- * `takt prompt` は診断ツールであり、レビュー範囲はプレビュー対象の一部でしかない。
- * git が使えない、リポジトリが壊れている、パスが非 UTF-8 といった理由で範囲を
- * 解決できなくても、プロンプト本体のプレビューは見せる価値がある。そのため
- * ここだけ例外を診断値へ変換する。**この変換は preview 経路限定** であり、
- * 実行時（WorkflowEngineSetup 経由）のスコープ解決は fail-fast のまま変えない。
- * 範囲が undefined のとき `{review_scope}` は「算出していません」に解決する。
+ * The review range is only part of the preview.
+ * Degrees because the git is not available, the repository is broken, and the path is notUTF-8
+ * Even if you can't solve it, the prompt body preview is worth showing.
+ * I'm going to convert the exception here to the diagnostic value.
+ * The scope solution to the problem (through "Worry EngineStup") will not be changed with fail-fast.
+ * Range undefined It was `{review_scope}` ”I haven’t figured it out” will be resolved.
  */
 function resolvePreviewReviewScope(cwd: string): TaskReviewScope | undefined {
   try {
@@ -153,8 +153,8 @@ function buildInstructionContext(
     projectCwd: cwd,
     userInputs: [],
     reportDir: step.outputContracts && step.outputContracts.length > 0 ? '.takt/runs/preview/reports' : undefined,
-    // プレビューは実 run を持たないため {report:X} の存在検証を無効化する
-    // （containment 検証は維持される）。
+    // Preview does not have run, so {report: X} does not exist
+    // (Continization will continue.)
     validateReportReferences: false,
     language,
     reviewScope,

@@ -1,4 +1,4 @@
-/** 現在 scope、exact snapshot、直近の親からルートの順。候補は遅延評価する。 */
+/** Now scope,exact snapshot,The order of the route from the last parent. Candidates evaluate delays. */
 export function findReportInScopes<T>(
   current: () => T | undefined,
   snapshot: () => T | undefined,

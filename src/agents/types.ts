@@ -72,7 +72,7 @@ export interface RunAgentOptions {
   /**
    * Runtime MCP assignment section (runtime-v1). When set, runtime MCP mode
    * is active and the runner boundary resolves whether to invoke the provider
-   * MCP adapter even for an empty server set (e.g. Claude系 providers emit
+   * MCP even for an empty server set (e. g. Claude systems extensions limit)
    * `strictMcpConfig`/`--strict-mcp-config` to suppress ambient MCP config,
    * order.md:160,166,172). When unset, legacy mode applies and an empty
    * server set skips adapter preparation entirely (order.md:152).

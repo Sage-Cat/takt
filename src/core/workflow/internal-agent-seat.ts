@@ -6,11 +6,11 @@ import type { PermissionMode } from '../models/types.js';
 export type { InternalAgentSeats };
 
 /**
- * runtime.yaml の internal_agents seat を合成ステップへ焼き込む形。
+ * Runtime. yaml internal_asats set in a synthetic step.
  *
- * `providerSpecified` / `modelSpecified` を立てることで、resolveStepProviderModel は
- * これを step 直指定（PROVIDER_MODEL_SOURCE_PRIORITY の step）として扱う。CLI/環境変数の
- * 明示 override だけがこれより上に立ち、`provider_routing` 以下の層は効かなくなる。
+ * `providerSpecified` / `modelSpecified` by making resolveStepProviderModel
+ * I'm going to use this as a function of theta one and theta one and theta one.
+ * Clear override only stands above,`provider_routing` The following layers will not work.
  */
 export interface InternalAgentSeatOverride {
   provider: ProviderType;
@@ -22,16 +22,16 @@ export interface InternalAgentSeatOverride {
 }
 
 /**
- * seat が provider を持つときだけ上書きを返す。持たない（seat 未指定、または pool 等で
- * provider が確定しない）場合は undefined を返し、呼び出し側は既定解決へ落とす。
+ * Returns the overwrite only if set has a profiler. ?????????
+ * If (provider doesn't know) return undefined, and the call will drop to a fixed solution.
  *
- * seat 指定は常にオプショナルであり、「未指定 = 既定解決」がこのモジュールの契約である。
+ * The set is always an alternative, and "unspecified =" is the contract for this module.
  *
- * `modelSpecified` は model の有無にかかわらず立てる。provider だけを差し替えて model の
- * 解決を下位層へ残すと、別 provider 向けの model（persona routing 等）が混ざった
- * provider/model の組が出来上がるため。runtime.yaml の profile 経由の seat は provider と
- * model を対で持つのが通常なので、model 無しの枝を通るのは主にプログラム的な組み立て
- * （テストや将来の別ソース）である。
+ * `modelSpecified`  model Stand with or without.provider Just replace model
+ * We're not going to do that. We're not going to do that.
+ * The subt via runtime. yamml is called "provier" and the subt by "provier" and "model"
+ * It's usually a combination of model and model.
+ * It's a test or other source for the future.
  */
 export function internalAgentSeatOverride(
   seat: ProviderRoutingEntry | undefined,

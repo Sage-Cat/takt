@@ -195,7 +195,7 @@ export function createSlackConversationPort(options: {
         targets.set(submission.operationId, { endpoint, attachmentId, conversationId: resolved.conversationId, makeGoal,
           ...(command.kind === 'verify_summary_quint' ? { verification: { proposalId: command.proposalId, revision: command.revision } } : {}) });
         attachmentId = undefined;
-        await options.client.postThreadMessage(endpoint, options.language === 'ja' ? '受け付けて保存しました。' : 'Accepted and saved.');
+        await options.client.postThreadMessage(endpoint, 'Accepted and saved.');
       } else {
         const message = escapeSlackMentions(submission.message);
         await options.client.postThreadMessage(endpoint, message);

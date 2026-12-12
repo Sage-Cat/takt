@@ -17,7 +17,7 @@ function buildRetryTaskSpecContent(taskContent: string, retryNote: string): stri
   return [
     taskContent.trimEnd(),
     '',
-    '## 追加指示',
+    '## Additional instructions',
     '',
     retryNote,
   ].join('\n');

@@ -7,11 +7,11 @@ import {
 import { RuntimeAssignmentSelectionError } from '../../../infra/config/runtime-provider/loader.js';
 
 /**
- * タスク自身の runtime_assignment が runtime.yaml から消えているときだけ、選択エラーの文面を返す。
+ * Only if the task itself runtime_assignion has disappeared from runtime. yaml, return the text of the selection error.
  *
- * goal の判定は呼び出し側が行う。provider.defaults.assignment や provider.directories の
- * 参照不正は別文面・別経路のため判定しない。`--runtime-assignment` 起動時はタスク名が解決に
- * 使われないため判定しない（invocation 側の既存優先順位に従う）。
+ * So, let's go back to the question of whether we're going to make a decision about whether or not we're going to make a decision.
+ * Reference fraud is not judged for separate sentences and separate routes.`--runtime-assignment` Task name is solved when starting
+ * We don't use it so we don't judge it by its existing priorities.
  */
 export function runtimeAssignmentUnavailableReason(
   cwd: string,

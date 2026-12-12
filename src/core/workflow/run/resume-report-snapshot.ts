@@ -1,28 +1,28 @@
 /**
- * Resume 時の run artifact（reports/）継承 — manifest 付きスナップショット。
+ * It's the only way to get to the top of your head.
  *
- * resume は新しい run slug/dir を作るが、{report:X} は現 run の reportDir への
- * 単純パス置換のため、abort 前に旧 run が生成したレポートを引き継がないと
- * producer 実行後の resume で consumer の参照が必ず壊れる（v3-r4 の resume
- * 境界バグ）。ここでは旧 run の workflow 成果物全体を新 run の reports/
- * として原子的に継承する。writer の lock・履歴を保持する
- * `.takt-report-internal/` は実行記録と固定版だけを継承し、lockや旧writer履歴は除外する。
+ * Regement creates a new run slug/dir, while {report: X} is currently running to reportDir
+ * If you don't take over the report created by the old run before you have to take over the report for simple path replacement
+ * Residents after prodcer execution always break reference to consumer
+ * (Farth Bug) Here you can use the old run's workflow whole report/ new run
+ * So it's going to inherit atomicly.
+ * `.takt-report-internal/` inherits only the execution record and the fixed version,lock Oh, my God writer I’ll rule out my history.
  *
- * 重要なポイント:
- * - workflow成果物の選択コピーはしない。静的解析では workflow_call / loop
- *   judge / 動的 facet の参照を把握しきれないため、内部名前空間を除く全体を
- *   コピーする。
- * - 祖先探索・fallback はしない。常に source_run_slug の直接の親のみ。
- * - 配下の symlink・非通常ファイルは記録して除外し、run 外 path は拒否。target reports/ が既に非空なら
- *   fail-fast。失敗時は一時成果物を除去し、半端な reports/ を公開しない。
- * - 公開 workflow 成果物のファイル一覧と hash の SSOT は manifest
- *   （resume-artifacts.json）。meta.json からは manifest への参照のみ。
- * - **公開は単一 rename に集約する（atomic publication requirement）**: manifest は staged
- *   reports の内側（reports/resume-artifacts.json、予約名）に置き、一時領域で
- *   全部完成させてから reports の rename 1回だけで公開する。ロールバックという
- *   概念が存在しないため、並行 resume の勝者破壊もロールバック失敗による
- *   中途半端な状態も原理的に起きない。予約名は次回 resume のコピーから除外する
- *   （継承 manifest は新 manifest に置き換わる）。
+ * Important Points:
+ * - We don't make copies of the workflow product selection.
+ *   I'm going to show you a couple of examples.
+ *   Copy.
+ * - It's not an ancestor-search function. - Always only a direct parent of the source run-slug.
+ * - I'll record and exclude your smllink non-normal files, and run outside path is denied.
+ *   Error-first. If failed, remove temporary results and do not release semi-reports/.
+ * - Public workoff file list and SSOT for hash
+ *   (repe-artifacts. json). Meta. json only refers to manifest.
+ * - * Public collection to a single name **
+ *   We're going to go through all of these. We're going to go through all of them.
+ *   I'm going to do it all in one second.
+ *   The idea doesn't exist, so the destruction of parallel resemble is due to a rollback failure.
+ *   Even half-breast states don't happen in principle. The reservation name will be excluded from the next copy of the register.
+ *   (The heir will be replaced by a new manifest).
  */
 
 import { randomUUID, webcrypto } from 'node:crypto';
@@ -49,11 +49,11 @@ import { classifyResumeReportConsumerKey } from './resume-report-consumer.js';
 
 const log = createLogger('resume-report-snapshot');
 
-// reports/ 直下の予約名（単一情報源は core/models/reserved-report-names.ts）。
-// 継承 manifest はスナップショットの一部として reports 内に置かれ、次回 resume
-// のスナップショットコピーからは除外される。予約名は出力契約 / report-writer /
-// {report:X} リゾルバ / doctor の全境界で拒否されるため、正当な同名レポートは
-// 存在し得ない（除外の無条件性と整合する）。
+// Reports/ directly below the reservation name single source: core/ modes/ restored-names.ts.
+// The next step is to use the "reports" tool.
+// The reservation name is output agreement / report-write /
+// The official report will be rejected at all borders of Rizzova / doctor.
+// (compatible with the unreservedness of the absence of the impossible.)
 export { RESUME_ARTIFACTS_FILE_NAME } from '../../models/reserved-report-names.js';
 import {
   classifyReportRelativePath,
@@ -64,7 +64,7 @@ import {
 } from '../../models/reserved-report-names.js';
 
 export interface ResumeReportSnapshotFileEntry {
-  /** reports/ からの相対パス（POSIX 区切り） */
+  /** reports/ relative path from (POSIX Delimiter */
   readonly path: string;
   readonly size: number;
   readonly sha256: string;
@@ -97,7 +97,7 @@ export interface ResumeReportSnapshotManifest {
 }
 
 export interface InheritResumeReportSnapshotOptions {
-  /** .takt/runs が存在するディレクトリ（実行 cwd） */
+  /** .takt/ runs directory run cwd) * / */
   readonly cwd: string;
   /** Central execution may own the runs directory outside project cwd. */
   readonly runsDirectory?: string;
@@ -406,8 +406,8 @@ async function inspectSnapshotSource<T>(operation: () => Promise<T>): Promise<T>
 }
 
 /**
- * source reports/ を stagingDir へ再帰コピーしつつ manifest エントリを作る。
- * symlink・非通常ファイル（fifo 等）は追跡せず、除外一覧へ記録する。
+ * source reports/  stagingDir Recursive copying manifest Make an entry.
+ * Untraceablely track the smllink non-files, and so on, and so forth, and then record the list of exceptions.
  */
 async function copyReportsTree(
   sourceRootSnapshot: PrivateDirectoryReadSnapshot,
@@ -500,14 +500,14 @@ export function readResumeReportSnapshotManifest(
 }
 
 /**
- * source run の reports/ を target run の reports/ として継承する。
+ * inherit the source run report / as target run reports /.
  *
- * 手順: 検証 → 一時ディレクトリへ再帰コピー + manifest を一時領域の**内側**に
- * 生成（reports/resume-artifacts.json、予約名）→ reports の rename **1回だけ**で
- * 公開。公開操作が単一 rename に集約されているため、ロールバックという概念が
- * 存在しない: rename 失敗（並行敗者の宛先既存を含む）時は staging を掃除する
- * だけで、公開済み状態に触る操作が一切ない。掃除自体が失敗しても公開物は
- * 不変のまま。
+ * Steps: test → Recursion + manifest into temporary directory* in temporary space
+ * Creates ports/remem-artifacts.son, reserved name.
+ * The idea of rollbacks is that public operations are assembled in a single rename.
+ * Not present: clean writing when rename is not available
+ * There's no way to touch the open state. Even if the cleaning itself fails, there's no way to reach the public.
+ * Unchanged.
  */
 export async function inheritResumeReportSnapshot(
   options: InheritResumeReportSnapshotOptions,
@@ -554,8 +554,8 @@ export async function inheritResumeReportSnapshot(
         `Resume report snapshot: source run "${sourceRunSlug}" is not a directory`,
       );
     }
-    // source の reports/ パス自体が symlink の場合、外部ディレクトリを丸ごと
-    // コピーしてしまう（boundary requirement）。中身の走査前にパス自体を lstat で拒否する。
+    // If the source report/ path itself is symlink, the external directory will be whole
+    // The path itself will be rejected by platform before searching for its contents.
     const sourceReportsStat = await inspectSnapshotSource(() => lstatOrUndefinedAsync(sourcePaths.reportsAbs));
     if (sourceReportsStat === undefined) {
       throw new ResumeReportSnapshotSourceError(
@@ -578,11 +578,11 @@ export async function inheritResumeReportSnapshot(
     await assertDirectoryChain(trustedRoot, targetPaths.runRootAbs, 'target run path');
     const stagingPrefix = join(targetPaths.runRootAbs, `${RESUME_REPORT_STAGING_PREFIX}${process.pid}-${randomUUID()}-`);
     let stagingRootAbs: string | undefined;
-    // 公開は単一 rename に集約する（atomic publication requirement）。一時領域で reports コピーと
-    // manifest（staged reports の内側の予約名）の両方を完成させてから rename する。
-    // 失敗経路は staging の掃除のみで、公開済み状態に触る操作は存在しない —
-    // 並行 resume の勝者破壊も、ロールバック失敗による中途半端な状態も
-    // 原理的に起きない。
+    // So, if you want to copy the content, you have to print it out, and it's published in a single name.
+    // After completing both the manifest signs of reserved reports, return it.
+    // The path to failure is just to clean the loop, and there is no action to touch the public state.
+    // We're going to have to do something about it.
+    // It doesn’t happen in principle.
     let completed = false;
     try {
       stagingRootAbs = await mkdtemp(stagingPrefix);
@@ -604,9 +604,9 @@ export async function inheritResumeReportSnapshot(
           references: consumer.references.filter((reference) => copiedFilePaths.has(reference.path)),
         })),
       }, targetRunSlug);
-      // manifest は staged reports の内側（予約名）— 空 source でも staged
-      // reports は manifest 1ファイルを含むため、「空ディレクトリの公開」という
-      // 窓自体が消える。
+      // (manifest is a reserved name for tagd resales)
+      // This function is called "display of an empty directory."
+      // The window itself disappears.
       const manifestPath = join(stagingRootAbs, RESUME_ARTIFACTS_FILE_NAME);
       await writePrivateFileWithModeAsync(manifestPath, JSON.stringify(manifest, null, 2), PRIVATE_FILE_MODE);
 

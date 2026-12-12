@@ -10,11 +10,11 @@ export async function repertoireListCommand(): Promise<void> {
   const packages = listPackages(getRepertoireDir());
 
   if (packages.length === 0) {
-    info('インストール済みパッケージはありません');
+    info('No installed packages');
     return;
   }
 
-  info('📦 インストール済みパッケージ:');
+  info('📦 Installed Package:');
   for (const pkg of packages) {
     const desc = pkg.description ? `  ${pkg.description}` : '';
     info(`  ${pkg.scope}${desc}  (${pkg.ref} ${pkg.commit})`);

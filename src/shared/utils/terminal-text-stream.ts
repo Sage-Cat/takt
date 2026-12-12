@@ -1,6 +1,6 @@
 import { sanitizeTerminalStreamText } from './text.js';
 
-/** 制御列の本文は保持しない。未完了の OSC が続いても、受信した各文字を一度だけ読む。 */
+/** The body of the control column is not retained. Not completed OSC but read each received character only once. */
 export class TerminalTextStream {
   private state: 'text' | 'escape' | 'csi' | 'osc' | 'oscEscape' = 'text';
 

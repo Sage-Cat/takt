@@ -111,7 +111,7 @@ export function attachmentTitle(text: string, fallback: string): string {
 }
 
 function titleOfGoal(goal: DirectorGoal['goal']): string {
-  return attachmentTitle(goal.title ?? deriveGoalTitle(goal.objective), 'ゴール');
+  return attachmentTitle(goal.title ?? deriveGoalTitle(goal.objective), 'Goal');
 }
 
 export function goalMessage(item: DirectorGoal, text: string): string {
@@ -218,7 +218,7 @@ function noticeOrder(left: AgentLogEvent, right: AgentLogEvent): number {
 export function conversationLog(snapshot: ConversationClientSnapshot): AgentLog & { events: AgentLogEvent[] } {
   const running = snapshot.state?.running;
   const activities: AgentLogEvent[] = running == null ? [] : [
-    { type: '応答中', message: '', timestamp: running.startedAt === undefined ? undefined : new Date(running.startedAt).toISOString() },
+    { type: 'Responding', message: '', timestamp: running.startedAt === undefined ? undefined : new Date(running.startedAt).toISOString() },
   ];
   const notices: AgentLogEvent[] = [];
   const addMessage = (type: string, message: string): void => {
@@ -228,7 +228,7 @@ export function conversationLog(snapshot: ConversationClientSnapshot): AgentLog 
     const item = snapshot.items[index]!;
     if (item.kind === 'display_event') {
       if (item.event.message === '') continue;
-      const notice = { type: '通知', message: item.event.message, timestamp: item.directorNotificationRecordedAt };
+      const notice = { type: 'Notification', message: item.event.message, timestamp: item.directorNotificationRecordedAt };
       const position = notices.findIndex((current) => noticeOrder(notice, current) > 0);
       if (position !== -1) {
         notices.splice(position, 0, notice);
@@ -237,13 +237,13 @@ export function conversationLog(snapshot: ConversationClientSnapshot): AgentLog 
       continue;
     }
     if (activities.length === AGENT_LOG_LIMIT) continue;
-    if (item.kind === 'user_message') addMessage('あなた', displayedConversationMessage(item.message).text);
-    else if (item.kind === 'turn_result') addMessage(item.result.kind === 'reply' ? '応答' : '処理結果', resultText(item));
+    if (item.kind === 'user_message') addMessage('You', displayedConversationMessage(item.message).text);
+    else if (item.kind === 'turn_result') addMessage(item.result.kind === 'reply' ? 'Reply' : 'Result', resultText(item));
     else if (item.kind === 'tool_history') {
       const entries = item.history.history.entries;
       for (let toolIndex = entries.length - 1; toolIndex >= 0 && activities.length < AGENT_LOG_LIMIT; toolIndex--) {
         const tool = entries[toolIndex]!;
-        activities.push({ type: 'ツール', message: tool.tool, status: tool.status,
+        activities.push({ type: 'Tool', message: tool.tool, status: tool.status,
           timestamp: tool.completedAt === undefined ? undefined : new Date(tool.completedAt).toISOString() });
       }
     }
@@ -311,7 +311,7 @@ function historyMessage(message: string, goals: readonly DirectorGoal[]): Pick<H
     if (owner !== undefined) attachment = { kind: 'goal', id: dashboardId(snapshotItemKey(owner)), title: titleOfGoal(owner.goal) };
   }
   return { text: sanitizeSensitiveText(parsed.text), ...(attachment === undefined ? {} : { attachment: {
-    ...attachment, title: attachmentTitle(attachment.title, '参照'),
+    ...attachment, title: attachmentTitle(attachment.title, 'Reference'),
   } }) };
 }
 

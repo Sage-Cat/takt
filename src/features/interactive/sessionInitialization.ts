@@ -1,5 +1,4 @@
 import {
-  resolveConfigValues,
   resolveNonWorkflowProviderModel,
   resolveNonWorkflowProviderOptions,
 } from '../../infra/config/index.js';
@@ -25,8 +24,7 @@ export function initializeSession(
   personaName: string,
   assistantCliOverrides?: AssistantCliOverrides,
 ): SessionContext {
-  const { language } = resolveConfigValues(cwd, ['language']);
-  const lang = language === 'ja' ? 'ja' : 'en';
+  const lang = 'en';
   const usesAssistantProvider = ['interactive', 'grill-me-interactive', 'instruct', 'retry'].includes(personaName)
     || (personaName === 'persona-interactive' && assistantCliOverrides !== undefined);
   const resolved = usesAssistantProvider

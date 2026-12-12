@@ -75,11 +75,11 @@ export interface RetryDisplayContext {
 type RetrySelectAction = (task: string, lang: 'en' | 'ja') => Promise<PostSummaryAction | null>;
 type RetrySelectActionFactory = (ui: InstructUIText) => RetrySelectAction;
 
-function formatRetrySubjectLabel(kind: RetrySubjectKind, lang: 'en' | 'ja'): string {
+function formatRetrySubjectLabel(kind: RetrySubjectKind, _lang: 'en' | 'ja'): string {
   if (kind === 'run') {
     return 'Run';
   }
-  return lang === 'ja' ? 'ブランチ' : 'Branch';
+  return 'Branch';
 }
 
 export function buildRetryTemplateVars(ctx: RetryContext, lang: 'en' | 'ja'): Record<string, string | boolean> {

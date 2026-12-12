@@ -28,7 +28,7 @@ export interface PatrolRecordStore {
   write(repositoryDirectory: string, lastQueued: number): Promise<void>;
 }
 
-/** 前回受付時刻を保存・復元し、停止中に過ぎた周期はまとめて再生しない。 */
+/** Saves and restores the last time of registration and does not play the cycle after stopping. */
 export function startManagerPatrols(dependencies: {
   targets(): Promise<readonly ManagerPatrolTarget[]>;
   goals(repositoryDirectory: string): Promise<readonly string[]>;
@@ -89,7 +89,7 @@ export function startManagerPatrols(dependencies: {
         schedule.due = schedule.lastQueued === undefined ? dependencies.now() : schedule.lastQueued + interval;
       }
     }
-    // 同じ workspace のリポジトリが同時に期限を迎えても、毎回同じ一つを優先しない。
+    // If the same workspace repository comes to an end at the same time, it doesn't take the same priority every time.
     const ordered = [...targets].sort((left, right) => (schedules.get(patrolKey(left))!.lastQueued ?? 0)
       - (schedules.get(patrolKey(right))!.lastQueued ?? 0));
     for (const target of ordered) {
@@ -97,7 +97,7 @@ export function startManagerPatrols(dependencies: {
       const schedule = schedules.get(patrolKey(target))!;
       const interval = schedule.interval;
       if (dependencies.now() < schedule.due) continue;
-      // 実行中・待機中の見回りがあれば、その周期は飛ばす。
+      // If there is a running or waiting tour, the cycle will fly.
       schedule.due = dependencies.now() + interval;
       if (dependencies.pending(target.conversationId)) continue;
       const goalIds = target.repositoryDirectory === undefined ? [] : await dependencies.goals(target.repositoryDirectory);

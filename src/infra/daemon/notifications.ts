@@ -41,7 +41,7 @@ export const managerResultNotificationId = (operationId: string): string => `${M
 export function managerResultOperationId(notificationId: string): string | undefined {
   return notificationId.startsWith(MANAGER_RESULT_PREFIX) ? notificationId.slice(MANAGER_RESULT_PREFIX.length) : undefined;
 }
-/** 索引に保持する通知の合計サイズの上限。超えた分は保持せず、走査のたびに読み直す。 */
+/** The maximum limit of the total size of the notification to be held on this website. It does not hold the excess amount, so please read it every time you scan. */
 const MAX_CACHED_NOTIFICATION_BYTES = 16 * 1024 * 1024;
 const fileIdentity = (info: BigIntStats): string =>
   `${info.dev}:${info.ino}:${info.mtimeNs}:${info.ctimeNs}:${info.size}`;
@@ -55,11 +55,11 @@ export class ManagerResultNotificationConflictError extends Error {
 export class DaemonNotifications {
   private readonly directory: string;
   private readonly lock = new FileAsyncLock();
-  /** ディレクトリの stamp が変わらない間は、読み込み済みの通知を使い回す。 */
+  /** directory stamp Use read notifications to rotate while not changing. */
   private readonly index: { stamp: string | undefined; directoryId: string | undefined; values: Map<string, StoredNotice & { bytes: number; identity: string }>; cachedBytes: number; complete: boolean } = { stamp: undefined, directoryId: undefined, values: new Map(), cachedBytes: 0, complete: false };
-  /** 走査同士が索引を同時に書き換えないよう、refresh() の実行を直列化するための待ち行列。 */
+  /** A waiting matrix for the execution of the index, so that each one of the scans does not rewrite the index at the same time. */
   private pending = Promise.resolve();
-  /** save() が書き込むたびに進む。走査の開始後に進んでいたら、その走査は stamp を記録しない。 */
+  /** save() will proceed each time you write. After the start of the scan, the scan will stamp Don’t give up. */
   private generation = 0;
   constructor(directory: string) {
     this.directory = join(directory, 'director-notifications');
@@ -133,7 +133,7 @@ export class DaemonNotifications {
     return value;
   }
 
-  /** 索引と待ち行列を使わず、保存済みの通知をディレクトリから直接読み取る。save() の重複確認専用。 */
+  /** Read the saved notifications directly from the directory, without the hash and queue.save() for duplicate confirmation only. */
   private async *storedNotifications(): AsyncGenerator<Notification> {
     await ensurePrivateDirectory(this.directory);
     for await (const entry of await opendir(this.directory)) {
@@ -168,16 +168,16 @@ export class DaemonNotifications {
     const info = await stat(this.directory);
     const stamp = JSON.stringify([info.dev, info.ino, info.mtimeMs]);
     if (stamp === this.index.stamp && this.index.complete) {
-      // 保持済みの通知も、走査と同じファイル名順で返す。
-      // 返す途中で保存が索引を書き換えても壊れないよう、値そのものを先に確定させる。
+      // The stored notifications are returned in the same file name order as the scan.
+      // If saving doesn't break the index on the way back, we'll make sure the value itself is determined.
       const entries = [...this.index.values.entries()].sort(([left], [right]) => left.localeCompare(right));
       for (const [, entry] of entries) yield entry;
       return;
     }
     const directoryId = JSON.stringify([info.dev, info.ino, info.birthtimeMs]);
     if (directoryId !== this.index.directoryId) {
-      // ディレクトリが作り直されると、同じ名前のファイルでも中身は別物になるため、読み込み済みの通知は使い回せない。
-      // inode が再利用されても作り直しを検出できるよう、識別子には作成時刻も含める。
+      // When the directory is re-created, files with the same name will be different, so you can't use read notifications.
+      // The identifier also includes creation time.
       this.index.values.clear();
       this.index.cachedBytes = 0;
       this.index.directoryId = directoryId;
@@ -186,7 +186,7 @@ export class DaemonNotifications {
     for await (const entry of await opendir(this.directory)) {
       if (entry.name.endsWith('.json')) names.push(entry.name);
     }
-    // ファイル名順に読み取ることで、列挙順や索引の挿入順に並びが左右されなくなる。
+    // Reading in order of filenames does not affect the sequence of columns and index inserts.
     names.sort((left, right) => left.localeCompare(right));
     let complete = true;
     for (const name of names) {
@@ -201,7 +201,7 @@ export class DaemonNotifications {
       if (info === undefined || content === undefined) throw new Error('Notification disappeared during read');
       const value = this.parseNotice(content);
       if (name !== `${key(value.id)}.json` && name !== `${z.uuid().parse(value.id)}.json`) throw new Error('Notification identity mismatch');
-      // 走査の開始後に保存が完了していたら、保存した値は索引へ反映済みのため、読み取り中の内容で上書きしない。
+      // If saving has been completed after the start of the scan, the saved value has already been passed to the index, so do not overwrite it with what you are reading.
       if (generation !== this.generation || !this.retain(name, value, content.length, info)) complete = false;
       yield { value, recordedAt: info.recordedAt, savedAtNanoseconds: info.savedAtNanoseconds };
     }
@@ -227,7 +227,7 @@ export class DaemonNotifications {
     return { identity: fileIdentity(info), recordedAt: info.mtime.toISOString(), savedAtNanoseconds: info.mtimeNs };
   }
 
-  /** 保持済みの合計サイズが上限を超える場合は保持せず、保持できたら true を返す。 */
+  /** If the total size of the retained size exceeds the limit, it will not be retained, and if it is held true return. */
   private retain(name: string, value: Notification, bytes: number, metadata: NoticeMetadata): boolean {
     const existing = this.index.values.get(name);
     if (existing !== undefined) {

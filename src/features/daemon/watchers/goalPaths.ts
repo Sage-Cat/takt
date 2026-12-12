@@ -2,7 +2,7 @@ import { lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GoalIdSchema } from '../../../infra/goals/schema.js';
 
-/** 登録済みリポジトリの外へ goal の一覧・読取が逸れないようにする。 */
+/** Outside the registered repository goal to prevent reading and listing. */
 export async function watchGoalDirectory(cwd: string, goalId?: string): Promise<string> {
   const parts = ['.takt', 'goals'];
   if (goalId !== undefined) parts.push(GoalIdSchema.parse(goalId));

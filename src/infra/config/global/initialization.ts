@@ -1,14 +1,13 @@
 /**
  * Initialization module for first-time setup
  *
- * Handles language selection and initial config.yaml creation.
+ * Creates the initial config.yaml and provider settings.
  * Builtin agents/workflows are loaded via fallback from builtins/
  * and no longer copied to ~/.takt/ on setup.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Language } from '../../../core/models/index.js';
 import { DEFAULT_LANGUAGE } from '../../../shared/constants.js';
 import { promptInput, selectOptionWithDefault } from '../../../shared/prompt/index.js';
 import type { ProviderType } from '../../../shared/types/provider.js';
@@ -33,32 +32,8 @@ type InitialSetupProvider = Exclude<ProviderType, 'mock'>;
  * Check if initial setup is needed.
  * Returns true if config.yaml doesn't exist yet.
  */
-export function needsLanguageSetup(): boolean {
+export function needsInitialSetup(): boolean {
   return !existsSync(getGlobalConfigPath());
-}
-
-/**
- * Prompt user to select language for resources.
- * Returns 'en' for English (default), 'ja' for Japanese.
- * Exits process if cancelled (initial setup is required).
- */
-export async function promptLanguageSelection(): Promise<Language> {
-  const options: { label: string; value: Language }[] = [
-    { label: 'English', value: 'en' },
-    { label: '日本語 (Japanese)', value: 'ja' },
-  ];
-
-  const result = await selectOptionWithDefault(
-    'Select language for default agents and workflows / デフォルトのエージェントとワークフローの言語を選択してください:',
-    options,
-    DEFAULT_LANGUAGE
-  );
-
-  if (result === null) {
-    process.exit(0);
-  }
-
-  return result;
 }
 
 /**
@@ -84,7 +59,7 @@ export async function promptProviderSelection(): Promise<InitialSetupProvider> {
   ];
 
   const result = await selectOptionWithDefault(
-    'Select provider / プロバイダーを選択してください:',
+    'Select provider:',
     options,
     'claude-sdk'
   );
@@ -112,10 +87,10 @@ export async function promptModelSelection(provider: InitialSetupProvider): Prom
     label: model,
     value: model,
   }));
-  options.push({ label: 'Custom model / モデルを直接入力', value: CUSTOM_MODEL_VALUE });
+  options.push({ label: 'Custom model', value: CUSTOM_MODEL_VALUE });
 
   const selected = await selectOptionWithDefault(
-    'Select model / モデルを選択してください:',
+    'Select model:',
     options,
     candidates[0] ?? CUSTOM_MODEL_VALUE
   );
@@ -149,8 +124,8 @@ export interface InitGlobalDirsOptions {
 }
 
 /**
- * Initialize global takt directory structure with language selection.
- * On first run, creates config.yaml from language template.
+ * Initialize the global TAKT directory structure.
+ * On first run, creates config.yaml from the bundled template.
  * Agents/workflows are NOT copied — they are loaded via builtin fallback.
  *
  * In non-interactive mode (pipeline mode or no TTY), skips prompts
@@ -162,7 +137,7 @@ export async function initGlobalDirs(options?: InitGlobalDirsOptions): Promise<v
   // Existing environments (config.yaml already present) keep legacy provider resolution and
   // only get an inactive runtime.yaml; fresh environments generate an active runtime.yaml from
   // the first-run selection (issue #1136).
-  const isExistingEnvironment = !needsLanguageSetup();
+  const isExistingEnvironment = !needsInitialSetup();
   let selection: RuntimeProviderSelection | undefined;
 
   if (!isExistingEnvironment) {
@@ -174,17 +149,15 @@ export async function initGlobalDirs(options?: InitGlobalDirsOptions): Promise<v
       return;
     }
 
-    const lang = await promptLanguageSelection();
     const provider = await promptProviderSelection();
     const model = await promptModelSelection(provider);
 
-    // The language template already carries `language: <lang>`, so copying it fully persists the
-    // language. We deliberately do NOT run a load→save cycle on the global config here: the global
+    // Copy the bundled config without a load-save cycle. The global
     // config load injects a default `provider: claude-sdk`, and saving it would leave a legacy provider
     // signal in config.yaml that conflicts with the active runtime.yaml on the next override-free
     // run. The provider/model selection is the sole source of truth in runtime.yaml
     // `profiles.default` (issue #1136).
-    copyLanguageConfigYaml(lang);
+    copyDefaultConfigYaml();
 
     selection = { provider, model };
   }
@@ -196,9 +169,9 @@ export async function initGlobalDirs(options?: InitGlobalDirsOptions): Promise<v
   });
 }
 
-/** Copy config.yaml from language resources to ~/.takt/ (if not already present) */
-function copyLanguageConfigYaml(lang: Language): void {
-  const langDir = getLanguageResourcesDir(lang);
+/** Copy the bundled config.yaml to ~/.takt/ (if not already present) */
+function copyDefaultConfigYaml(): void {
+  const langDir = getLanguageResourcesDir(DEFAULT_LANGUAGE);
   const srcPath = join(langDir, 'config.yaml');
   const destPath = getGlobalConfigPath();
   if (existsSync(srcPath) && !existsSync(destPath)) {

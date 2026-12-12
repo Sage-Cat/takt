@@ -1,6 +1,6 @@
 import { deleteManagerEvent, readManagerEvents } from '../../infra/goals/events.js';
 
-/** ゴール単位の旧 patrol は、新しいリポジトリ単位の予定へ持ち越さない。 */
+/** Old Goal Unit patrol does not carry over to the new repository. */
 export function retirePendingPatrols(repositoryDirectory: string): number {
   let retired = 0;
   for (const saved of readManagerEvents(repositoryDirectory)) {

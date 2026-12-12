@@ -1,6 +1,6 @@
 import { readPrivateFile } from './privateFile.js';
 
-// 本文・回答各128 Ki文字のJSONエスケープ（最大6倍）とイベントメタデータを収める。
+// The text and response will take care of the event meta data with the maximum number of JSON escapes of the 128 characters per text response.
 const MAX_INBOX_BYTES = 2 * 1024 * 1024;
 
 export async function readInboxJson(path: string): Promise<unknown> {

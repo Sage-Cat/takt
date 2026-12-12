@@ -142,8 +142,7 @@ export function runHeadlessCli(
 
     let stderrLineBuffer = '';
 
-    // setEncoding('utf8') 後の 'data' は string だが、Node の型は Buffer | string のまま。
-    // ストリームを差し替えるテストやラッパーが Buffer を流す場合に備えて文字列化を一本化する。
+    // After setEncoding('utf8'), Node emits strings. Tests and stream wrappers may still supply buffers.
     const toUtf8Text = (chunk: Buffer | string): string =>
       (typeof chunk === 'string' ? chunk : chunk.toString('utf-8'));
 
@@ -180,8 +179,8 @@ export function runHeadlessCli(
         return;
       }
       stderr += text;
-      // stderr は stream-json ではないので、1 行全体が rate limit 通知文になっている行だけを見る。
-      // 改行で確定した行だけを判定し、途中で切れた最終行は close 時にまとめて見る。
+      // Since stderr is not a stream-json, only sees a line with a whole line as a rate license note.
+      // The last line cut on the way will be closed at close time.
       stderrLineBuffer += text;
       const stderrLines = stderrLineBuffer.split('\n');
       stderrLineBuffer = stderrLines.pop() ?? '';
@@ -199,8 +198,8 @@ export function runHeadlessCli(
       // attached until close): keep trimming lineBuffer, but deliver no more events.
       if (settled) return;
 
-      // rate limit 通知は構造化された stream-json イベント単位で判定する。
-      // 累積 stdout の部分一致では tool_result 内の文字列でも CLI を止めてしまう (#1674)。
+      // The report is determined by the organized stream-json event unit.
+      // In the volume stdout partial match, even strings in tool_result will stop CLI (#1674).
       for (const line of parts) {
         if (tryExtractRateLimitNoticeFromStreamJsonLine(line) !== undefined) {
           rejectWithRateLimit();
@@ -238,7 +237,7 @@ export function runHeadlessCli(
       }
     };
 
-    // チャンク境界で分割されたマルチバイト文字（通知文の ’ など）を壊さないよう、ストリーム側で UTF-8 デコードする。
+    // To avoid breaking the multibyte character notifications divided by the Chank border, decoding it on the stream side.
     child.stdout?.setEncoding('utf8');
     child.stderr?.setEncoding('utf8');
 
@@ -281,7 +280,7 @@ export function runHeadlessCli(
       if (settled) {
         return;
       }
-      // 改行なしで終わった stderr の最終行が通知文なら、ここで一度だけ判定する。
+      // If the final line of stderr that ended without a new line is a notification, we will judge it here only once.
       if (isRateLimitMarkerNotice(stderrLineBuffer)) {
         rejectWithRateLimit();
         return;

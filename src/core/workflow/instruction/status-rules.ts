@@ -29,14 +29,14 @@ export interface StatusRulesComponents {
 export function generateStatusRulesComponents(
   stepName: string,
   candidates: SemanticRuleCandidate[],
-  language: Language,
+  _language: Language,
 ): StatusRulesComponents {
   const tag = stepName.toUpperCase();
 
   // Build criteria table rows
   const headerNum = '#';
-  const headerCondition = language === 'ja' ? '状況' : 'Condition';
-  const headerTag = language === 'ja' ? 'タグ' : 'Tag';
+  const headerCondition = 'Condition';
+  const headerTag = 'Tag';
 
   const tableLines = [
     `| ${headerNum} | ${headerCondition} | ${headerTag} |`,
@@ -48,9 +48,7 @@ export function generateStatusRulesComponents(
   const criteriaTable = tableLines.join('\n');
 
   // Build output list
-  const outputInstruction = language === 'ja'
-    ? '判定に対応するタグを出力してください:'
-    : 'Output the tag corresponding to your decision:';
+  const outputInstruction = 'Output the tag corresponding to your decision:';
 
   const outputLines = [
     outputInstruction,
@@ -67,9 +65,7 @@ export function generateStatusRulesComponents(
   let appendixContent = '';
 
   if (hasAppendix) {
-    const appendixInstructionTemplate = language === 'ja'
-      ? '`[{tag}]` を出力する場合、以下を追記してください:'
-      : 'When outputting `[{tag}]`, append the following:';
+    const appendixInstructionTemplate = 'When outputting `[{tag}]`, append the following:';
 
     const appendixBlocks: string[] = [];
     for (const [index, candidate] of candidates.entries()) {

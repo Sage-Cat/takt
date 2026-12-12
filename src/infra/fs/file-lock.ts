@@ -166,8 +166,8 @@ function recoverStaleLock(
   }
   if (!canRemoveStale) return 'unrecovered';
   reclaimStaleTemporaryFiles(lockPath, snapshot);
-  // 死んだ持ち主の回収と新しい取得が、再確認と削除の間で重なる窓は残る。
-  // ローカルのツールとしてこの窓を受け入れ、保護を保証するテストは削除した。
+  // The window between reconfirming and removing the dead owner and getting a new one remains.
+  // I removed the test to accept this window as a local tool and guarantee protection.
   return unlinkSnapshot(lockPath, snapshot) ? 'removed' : 'changed';
 }
 

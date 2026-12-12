@@ -11,12 +11,12 @@ const MARKDOWN_HEADING_PATTERN = /^#{1,3}\s+\S/;
 const MARKDOWN_TITLE_DECORATION_PREFIX_PATTERN =
   /^(?:(?:#{1,6}\s+)|(?:[-*+]\s+\[[ xX]\]\s+)|(?:[-*+]\s+))+/;
 const PROHIBITED_TITLE_PATTERNS: readonly RegExp[] = [
-  /^#{1,6}\s*タスク指示書\s*$/,
-  /^タスク指示書\s*$/i,
+  /^#{1,6}\s*\u30bf\u30b9\u30af\u6307\u793a\u66f8\s*$/,
+  /^\u30bf\u30b9\u30af\u6307\u793a\u66f8\s*$/i,
   /^#{1,6}\s*Task\s+(Order|Spec(?:ification)?)\s*$/i,
   /^Task\s+(Order|Spec(?:ification)?)\s*$/i,
   /^(Summary|Goals|Acceptance Criteria)$/i,
-  /^(概要|目的|受け入れ条件)$/,
+  /^(\u6982\u8981|\u76ee\u7684|\u53d7\u3051\u5165\u308c\u6761\u4ef6)$/,
 ];
 
 type StructuredTitleFallbackReason = 'missing' | 'too_short' | 'prohibited_title';

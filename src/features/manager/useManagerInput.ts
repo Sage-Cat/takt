@@ -137,7 +137,7 @@ export function useManagerInput({
     if (answerTarget === null && (discussion === null || slashCompletion.active) && slashCompletion.handleInput(key, (text) => {
       editDraft(replaceEditorText(editorRef.current, text));
     })) return;
-    // Ink は本文と同じチャンクに入った CR/LF を Enter と分類しない。
+    // Ink doesn't class the CCR/LF in the same sentence as Enter.
     const trailingEnter = !key.return && !(key.shift || key.meta)
       && editKey?.kind === 'insert' && /[\r\n]$/u.test(input);
     if (trailingEnter) insertText(input.replace(/(?:\r\n|\r|\n)$/u, ''));

@@ -79,7 +79,7 @@ export function readWorkflowCatalog(projectDirectory: string): WebWorkflowCatalo
         ? []
         : [{
             id: 'all',
-            label: 'すべて',
+            label: 'All',
             workflows: [...allWorkflows.keys()].map((id) =>
               workflowOption(id, allWorkflows, undefined) as WebWorkflowOption),
           }],

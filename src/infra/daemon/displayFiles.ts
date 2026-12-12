@@ -9,7 +9,7 @@ export async function readDisplayFile(path: string): Promise<unknown> {
   return JSON.parse(content.toString('utf8')) as unknown;
 }
 
-/** 更新を毎回照合し、既存の画面更新で同じ履歴を繰り返し解析しない。 */
+/** Do not repeat the same history with existing screen updates. */
 export class DaemonDisplayFiles {
   private readonly goals = new Map<string, { stamp: string; bytes: number; value: Goal }>();
   private bytes = 0;

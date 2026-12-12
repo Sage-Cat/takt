@@ -1,8 +1,8 @@
 /**
- * AnalyticsEmitter — analytics イベント発行専用モジュール
+ * By default, this module is used to produce events.
  *
- * WorkflowEngine のイベントを受け取り、analytics イベントへ変換して書き出す責務を担う。
- * NDJSON ログや UI 出力は担当しない。
+ * I have the obligation to receive the WorldWake Engine event and convert it into analytics event and write it down.
+ * I don't care about the NJSON log or UI output.
  */
 
 import { readFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ export class AnalyticsEmitter {
     this.routingRunId = routingRunId ?? randomUUID();
   }
 
-  /** step:complete 時に StepResultEvent と FixAction/Rebuttal を発行する */
+  /** ep: issue StepresultEvent and FileAction/ Remal at completion */
   onStepComplete(
     step: WorkflowStep,
     response: AgentResponse,
@@ -182,7 +182,7 @@ export class AnalyticsEmitter {
     writeAnalyticsEvent(event);
   }
 
-  /** step:report 時に ReviewFindingEvent を発行する */
+  /** issue Reviewfinding Envent at stp: report time * / */
   onStepReport(
     step: WorkflowStep,
     filePath: string,

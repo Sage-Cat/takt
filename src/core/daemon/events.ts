@@ -8,10 +8,10 @@ import type { GoalExecutionOrigin, GoalQuestion, GoalTaskResult } from '../../in
 import type { ConversationCommand } from '../../features/manager/conversationPort.js';
 import type { AssistantCliOverrides } from '../config/provider-resolution.js';
 
-/** F が入力を検証して作り、D が会話操作として使う。 */
+/** F to verify the input and make D is used as a conversation operation. */
 export type HumanCommand = Exclude<ConversationCommand, { kind: 'abort_turn' | 'answer_question' }>;
 
-/** C/E が実行結果から作り、C/D が同じ実行の照合に使う。 */
+/** C/E So let’s go through the code C/D is used to match the same execution. */
 export interface TaskRef {
   repositoryDirectory: string;
   goalId: string;
@@ -33,7 +33,7 @@ export const DirectorInquiryReminderEventSchema = z.object({
 
 export type DirectorInquiryReminderEvent = z.infer<typeof DirectorInquiryReminderEventSchema>;
 
-/** E が証拠から作り、C/D が状態を再確認して扱う。unknown を死亡とみなさない。 */
+/** E makes it from evidence, C/D rechecks the state and handles it. */
 export type WatchObservation = {
   targetId: string;
   generation: string;
@@ -48,12 +48,12 @@ export type WatchObservation = {
   | z.infer<typeof DirectorStateObservationSchema>
 );
 
-/** F/C/E が作り、A が優先度を決め、D が同じ会話の文脈で処理する。 */
+/** F/C/E It’s not just about how we make it. It’s about how we make it A to determine the priority,D is used in the context of the conversation. */
 export type TurnEvent =
   | EpicEvent
   | WaitCommandCompleted
   | ManagerResultEvent
-  // 接続ごとの指定を発言に固定する。session の provider/model は上書き指定の代用にしない。
+  // Fix connections to statements. session profile/ model does not replace the overwrite.
   | { kind: 'human_command'; command: HumanCommand; speaker: ConversationActor; agentOverrides?: AssistantCliOverrides }
   | { kind: 'inquiry_answer'; command: Extract<ConversationCommand, { kind: 'answer_question' }> }
   | { kind: 'task_completed' | 'task_failed'; task: TaskRef; result: GoalTaskResult }
@@ -84,12 +84,12 @@ export function eventGoalReference(event: TurnEvent): { repositoryDirectory: str
   }
 }
 
-/** F が作り、A がキューを経由せず現在の実行だけへ配送する。 */
+/** F It’s not just about how we make it. It’s about how we make it A will be delivered to the current execution without a queue. */
 export type ControlEvent =
   | { kind: 'interrupt'; conversationId: string; operationId: string; generation: number }
   | { kind: 'stop' };
 
-/** F/C/E が作り、A/B が受付と重複排除に使う。受け箱の eventId はファイル再読込でも固定。 */
+/** F/C/E It’s not just about how we make it. It’s about how we make it A/B is used for reception and deduplication eventId is fixed even if file reloading. */
 export interface EventInput {
   eventId: string;
   requestId: string;
@@ -99,17 +99,17 @@ export interface EventInput {
   event: TurnEvent;
 }
 
-/** A が最初の await 前に採番し、B が保存、C/D が実行する。sequence は daemon 全体で単調増加。 */
+/** A First await Before harvesting B to save,C/D That’s what you do.sequence  daemon Single-tuning increase throughout. */
 export interface AcceptedEvent extends EventInput {
   operationId: string;
   acceptedSequence: number;
   lane: 'human' | 'other';
 }
 
-/** A が永続化後に作り、F/C/E が業務上の受付確認に使う。 */
+/** A We’re going to create a new version of it F/C/E is used to confirm the reception on the business. */
 export type Admission =
   | { kind: 'accepted'; eventId: string; operationId: string; acceptedSequence: number; queuedMessageCount?: number; terminalReplay?: true }
   | { kind: 'rejected'; reason: 'capacity' | 'storage' | 'stopping' | 'request_conflict' | 'verification_pending' };
 
-/** A が作り、F が中断対象の一致と停止完了を表示する。 */
+/** A It’s not just about how we make it. It’s about how we make it F Shows the matching and stop completion of the interrupted object. */
 export type ControlReceipt = { kind: 'interrupted' | 'ignored' | 'stopped' };

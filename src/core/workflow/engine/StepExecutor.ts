@@ -250,7 +250,7 @@ export interface StepExecutorDeps {
   readonly executionModel: WorkflowEngineOptions['model'];
   readonly internalAgentSeats?: import('../../models/config-types.js').InternalAgentSeats;
   readonly emitEvent: (event: string, ...args: unknown[]) => void;
-  /** 実行ループ外の合成ステップの LLM 呼び出しを usage-events へ記録する。 */
+  /** We’re going to have to figure out how to do that LLM Call usage-events Contact Us */
   readonly recordSynthesizedAgentUsage: (
     stepName: string,
     providerInfo: StepProviderInfo,
@@ -299,8 +299,8 @@ export interface StepExecutorDeps {
 }
 
 /**
- * 通常 agent ステップを実行前に確定した結果。RunLoop の観測イベント、
- * StepExecutor、provider がこの同じ値を共有する。
+ * We're not going to run the program. We're not going to run it.
+ * StepExpressor and Supporter share this same value.
  */
 export interface PreparedNormalStepExecution {
   readonly executableStep: AgentWorkflowStep;
@@ -1300,16 +1300,16 @@ export class StepExecutor {
   }
 
   /**
-   * 実行ループを通らない合成ステップ
-   * の LLM 呼び出しを usage-events へ記録する。通常ステップは step:complete
-   * イベント経由、parallel / team_leader は recordDelegatedAgentUsage 経由で
-   * 記録されるが、合成ステップの executeAgent 直呼びはどちらの経路にも
-   * 乗らず、トークン集計の死角になっていた。
+   * Combining step without running loops
+   *  The normal step is step: step:
+   * via events parallel / team_leader  recordDelegatedAgentUsage By way
+   * And that’s what’s going on executeAgent Direct call is both routes
+   * Instead, it was the blind spot of the token collection.
    *
-   * `attemptProviderInfo` は、その呼び出しが実際に使った provider/model。
-   * report phase の fallback のように attempt ごとに provider が変わる経路では
-   * これを渡さないと、fallback で走った試行を primary として計上してしまう。
-   * 単発呼び出しでは省略でき、ステップ解決結果を使う。
+   * `attemptProviderInfo` that call actually used provider/model.
+   * If you're running a program like this, you're going to have to do something like this.
+   * If you don't give it to me, I'm going to increase the trial run on failback as priory.
+   * If you have a single call, you can skip it and use step resolution.
    */
   recordSynthesizedAgentUsage(
     step: WorkflowStep,
@@ -1635,9 +1635,9 @@ export class StepExecutor {
       transaction,
     );
     const reportDir = resolveReportDirectory(this.deps.getCwd(), this.deps.getReportDir());
-    // workflow_call の子（subworkflows 名前空間）の {report:X} が親成果物へ
-    // read-only フォールバックするための reports ルート。engine の runPaths から
-    // 明示的に渡す（リゾルバ側でパス文字列から推測しない）。
+    // The namespace for workingflow_call is {report: X}
+    // Read-only fallback route from runPaths in engine
+    // (I'll give you a positive answer on the Rizzoba side.)
     const reportsRootDir = this.deps.getRunPaths().reportsRootAbs;
     const readableResumeOutputs = new Set(
       this.deps.isResumedReportInputStep?.(step, stepIteration) === true

@@ -448,7 +448,7 @@ program
         : 'TAKT Web UI is not running');
       return;
     }
-    warn('TAKT Web UI は実験的機能です。予告なく仕様が変更されることがあります。');
+    warn('TAKT Web UI is experimental and may change without notice.');
     if (action === 'restart') {
       const { origin } = await restartWebUi({ port: opts.port });
       info(`TAKT Web UI restarted: ${origin}`);

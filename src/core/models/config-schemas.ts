@@ -13,7 +13,7 @@ import { PrListWhereRawSchema } from './workflow-system-schemas.js';
 import {
   AnalyticsConfigSchema,
   AutoRoutingSchema,
-  LanguageSchema,
+  InterfaceLanguageSchema,
   LoggingConfigSchema,
   ObservabilityConfigSchema,
   StepProviderOptionsSchema,
@@ -201,7 +201,7 @@ const ProjectConfigObjectBaseSchema = z.object({
     // Node.js timers clamp delays above 2^31 - 1 to 1ms, so larger values are rejected.
     refresh_interval_ms: z.number().int().positive().max(2_147_483_647).optional(),
   }).strict().optional(),
-  language: LanguageSchema.optional(),
+  language: InterfaceLanguageSchema.optional(),
   provider: ProviderReferenceSchema.optional(),
   model: z.string().optional(),
   auto_routing: AutoRoutingSchema.optional(),
@@ -281,7 +281,7 @@ export const ProjectConfigSchema = ProjectConfigObjectSchema;
 const GlobalOnlyConfigSchema = z.object({
   daemon: DaemonConfigSchema.optional(),
   director: z.object({ slack: DirectorSlackConfigSchema.optional(), patrol_interval: z.unknown().optional() }).strict().optional(),
-  language: LanguageSchema.optional().default(DEFAULT_LANGUAGE),
+  language: InterfaceLanguageSchema.optional().default(DEFAULT_LANGUAGE),
   logging: LoggingConfigSchema.optional(),
   worktree_dir: z.string().optional(),
   disabled_builtins: z.array(z.string()).optional().default([]),

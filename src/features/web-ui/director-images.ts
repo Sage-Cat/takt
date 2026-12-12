@@ -15,13 +15,13 @@ export function decodeDirectorImages(encoded: readonly string[]): PastedImage[] 
   let size = 0;
   return encoded.map((value) => {
     const bytes = Buffer.from(value, 'base64');
-    if (bytes.toString('base64') !== value) throw new Error('画像データを読み取れません。');
+    if (bytes.toString('base64') !== value) throw new Error('Could not read the image data.');
     size += bytes.byteLength;
-    if (size > MAX_INLINE_IMAGE_BYTES) throw new Error('添付する画像は合計10 MiB以内にしてください。');
+    if (size > MAX_INLINE_IMAGE_BYTES) throw new Error('Keep image attachments within 10 MiB in total.');
     try {
       return validatePastedImage(bytes);
     } catch {
-      throw new Error('PNG、JPEG、GIF、WebPの画像を貼り付けてください。');
+      throw new Error('Paste a PNG, JPEG, GIF, or WebP image.');
     }
   });
 }

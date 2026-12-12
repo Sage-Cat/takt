@@ -5,9 +5,9 @@ export type PathPlatform = 'win32' | 'posix';
 
 export interface ParsedCanonicalPath {
   readonly platform: PathPlatform;
-  /** 正規化済みのルート識別子（POSIX: '/', Windows Drive: 'C:', Windows UNC: '\\\\host\\share'） */
+  /** Normalized route identifiers (POSIX: '/', Windows Drive: 'C:', Windows UNC: '\\\\host\\share') */
   readonly rootKey: string;
-  /** ルート配下のパスセグメント（ケース変換しない） */
+  /** Path segments under routes (not case conversion) */
   readonly segments: readonly string[];
 }
 
@@ -34,7 +34,7 @@ export function defaultPathPlatform(): PathPlatform {
   return process.platform === 'win32' || path.sep === '\\' ? 'win32' : 'posix';
 }
 
-/** OS の実体解決（Windows では GetFinalPathNameByHandleW）を行う唯一の入口。 */
+/** The real solution to the OS is the only entrance to GetFieldPathBeyHandleW */
 export function realpathNative(targetPath: string): string {
   return typeof realpathSync.native === 'function'
     ? realpathSync.native(targetPath)
@@ -43,7 +43,7 @@ export function realpathNative(targetPath: string): string {
 
 interface AbsolutePathShape {
   readonly rootKey: string;
-  /** 実パス解決へ渡すときに元の表記を保つルート部（ドライブレターの大小を維持する）。 */
+  /** The route that keeps the original notation when passing to the real path solution (maintaining the large and smallest drive letter). */
   readonly rootText: string;
   readonly segments: readonly string[];
 }
@@ -134,8 +134,8 @@ export function isMissingLikePathError(error: unknown): boolean {
 }
 
 /**
- * OS の実体解決（realpathSync.native / fs/promises.realpath）を経た正規化済み絶対パスを構造化する。
- * 不正形式・非絶対・未正規化（'.' / '..' 残存）・デバイス名前空間は null を返す。
+ * The real solution to the OS is to form an absolute regularized path through realpathSync. natal / fs/ proms. realpath.
+ * The device namespace returns null.
  */
 export function parseCanonicalPath(
   canonicalPath: string,
@@ -176,8 +176,8 @@ export function isSameCanonicalPath(
 }
 
 /**
- * 存在する最長の祖先まで親を辿って OS 実体解決し、残余の未作成セグメントを検証付きで結合する。
- * 祖先が一切存在しない場合や残余セグメントが不正な場合は null（範囲外）を返す。
+ * Even the oldest ancestors who exist follow their parents, solve the OS, and combine the remaining unintended segment with a test.
+ * If the ancestor doesn't exist at all or if the spare segment is invalid, return).
  */
 export function canonicalizePathWithExistingAncestor(
   targetPath: string,

@@ -95,9 +95,9 @@ export class ReportInstructionBuilder {
       reportDir: this.context.reportDir,
       language,
       reviewScope: this.context.reviewScope,
-      // phase 2 は「これから書く」フェーズ。契約テンプレート内の {report:X} が
-      // 自分自身（未作成）を指す構成を存在検証で落とさない。consumer 保護
-      // （実行前の欠落検出）は phase 1 のインストラクション側で行われる。
+      // "I'm going to write "for you."
+      // Don't drop the structure that points to yourself.
+      // Pre-run missing) will be done on the installation side of php. 1.
       validateReportReferences: false,
     };
 
@@ -143,7 +143,7 @@ export class ReportInstructionBuilder {
       reportContext,
       lastResponse: this.context.lastResponse?.trim()
         ? this.context.lastResponse
-        : language === 'ja' ? '今回の作業フェーズの回答を取得できませんでした。' : 'The response from the current work phase could not be retrieved.',
+        : 'The response from the current work phase could not be retrieved.',
       hasPhase1ExecutionLog: this.context.phase1ExecutionLog !== undefined,
       phase1ExecutionLogPath: this.context.phase1ExecutionLog?.path ?? '',
       phase1ExecutionLogBytes: String(this.context.phase1ExecutionLog?.byteSize ?? 0),

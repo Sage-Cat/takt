@@ -8,15 +8,15 @@ import { resolvePartErrorDetail } from './team-leader-common.js';
 import { safeSegment } from './team-leader-artifacts.js';
 
 /**
- * part 実行結果の feedback に載せる要約の最大文字数。
- * 3イテレーション目でリーダープロンプトが 288,890 トークンに積み上がり
- * モデル上限 262,144 を超過した実測に基づく有界化。レポートファイルへ
- * 全文を退避し、リーダーへは先頭約 2,000 文字だけ渡す。
+ * The maximum number of characters in the summary of the part running result.
+ * It's called the "Integrity" and it's called "Integrity," and it's called "Integrity."
+ * Imposing reality based on over-extended measurements of 262,144 models to a report file.
+ * I'll get rid of all the sentences and give the leader only about 2,000 characters.
  */
 export const TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS = 2000;
 
 export interface TeamLeaderPartReportPath {
-  /** ファイルシステム上の絶対パス */
+  /** absolute path on the file system */
   readonly absolutePath: string;
 }
 
@@ -68,9 +68,9 @@ function buildTeamLeaderPartResultReportContent(result: PartResult): string {
 }
 
 /**
- * part 実行結果全文を feedback 用に有界化する。
- * 先頭を TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS 文字で切り、
- * 続きがある場合は末尾に省略断片を示す1行を付ける。
+ * The part running results will become globalized for feedback.
+ * TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS
+ * If there's a follow-up, put a line on the end that shows the fraction.
  */
 export function summarizePartResultForFeedback(fullContent: string): string {
   const maxChars = TEAM_LEADER_FEEDBACK_SUMMARY_MAX_CHARS;

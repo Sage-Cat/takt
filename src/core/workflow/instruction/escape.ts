@@ -87,8 +87,8 @@ export function prepareTemplatePlaceholders(
     escapeTemplateChars(userInputsStr),
   );
 
-  // Replace {review_scope}. 本文は renderTaskReviewScope 側でエスケープ済みなので
-  // ここでは再エスケープしない。
+  // Replace {review_scope}. Contact Us renderTaskReviewScope Escaped on the side
+  // We won't be able to escape here.
   result = result.replace(
     /\{review_scope\}/g,
     () => renderTaskReviewScope(context.reviewScope, context.language ?? 'en'),
@@ -100,9 +100,9 @@ export function prepareTemplatePlaceholders(
   }
 
   // Replace {report:filename} with the verified report content.
-  // 単純な文字列連結ではなく専用リゾルバを通す: containment / 存在 /
-  // 通常ファイルを検証する。現 run で見つからない場合は resume snapshot の
-  // 元 run 座標を引き、それでも無ければ平易な欠落文へ置換して実行を続ける。
+  // Through single-regular stream instead of a simple string connection: contain / exists /
+  // Check normally files. If not found in the current run, return Snapshot
+  // Pulling the original run coordinates, otherwise replace them with easy missing sentences and continue running.
   if (context.reportDir) {
     const reportDir = context.reportDir;
     result = result.replace(/\{(report|report_history):([^}]+)\}/g, (_match, kind: string, filename: string) => {

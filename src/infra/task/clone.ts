@@ -41,7 +41,7 @@ import { resolveGeneratedBranch, resolveGeneratedBranchAbortable } from './clone
 
 export type { WorktreeOptions, WorktreeResult };
 
-/** clone清掃時の配置と削除失敗の扱い。 */
+/** clone Handling of placement and removal failure during cleaning. */
 export interface CloneCleanupOptions {
   readonly worktreeBaseDirectory?: string;
   readonly metadataDirectory?: string;

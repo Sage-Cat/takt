@@ -149,7 +149,7 @@ interface WorkflowRunLoopDeps {
     machineCheckEntry?: MachineCheckEntry,
   ) => PreparedStepInstruction;
   buildPhase1Instruction: (step: WorkflowStep, instruction: string, runtime?: RuntimeStepResolution) => string;
-  /** Engine が通常 agent ステップに渡す、実行前に一度だけ確定した入力。 */
+  /** Engine but usually agent Pass to the step, enter once and only once before execution. */
   prepareNormalStepExecution: (
     step: WorkflowStep,
     stepIteration: number,
@@ -158,7 +158,7 @@ interface WorkflowRunLoopDeps {
   ) => Promise<PreparedNormalStepExecution | undefined>;
   resolveStepProviderModel: (step: WorkflowStep, runtime?: RuntimeStepResolution) => StepProviderInfo;
   buildWorkflowMeta?: (step: WorkflowStep, runtime?: RuntimeStepResolution) => import('../../../agents/types.js').WorkflowMeta;
-  /** auto-routing ルーター・promotion 評価への入力専用（補完前の解決）。 */
+  /** auto-routing Routers promotion Only for input to evaluation (pre-completion solution). */
   resolveStepProviderModelBeforeAutoRouting: (
     step: WorkflowStep,
     runtime?: RuntimeStepResolution,

@@ -18,13 +18,13 @@ async function sourceFiles(directory) {
   return groups.flat();
 }
 
-/** daemon が管理する子プロセス入口。値 import の除外には使わない。 */
+/** daemon child process inlet managed by the value import not to use. */
 export const daemonProcessBoundaries = Object.freeze([
   Object.freeze({ entry: 'src/app/daemon-turn/index.ts', owner: 'C', protocol: 'src/core/daemon/processProtocol.ts' }),
   Object.freeze({ entry: 'src/app/worker-pool-project/index.ts', owner: 'worker-pool', protocol: 'src/core/worker-pool/projectProtocol.ts' }),
 ]);
 
-/** 起動・利用側の lifecycle/readiness/client は、値依存から到達した場合だけ含む。 */
+/** Start and use lifecycle/readiness/client is only included when the value is reached. */
 export async function daemonEntries(root) {
   return (await sourceFiles(join(root, 'src'))).filter((file) => {
     const path = relative(root, file).replaceAll('\\', '/');
@@ -34,7 +34,7 @@ export async function daemonEntries(root) {
   });
 }
 
-/** 値 import、再 export、literal dynamic import、自前 worker entry を推移的に追う。 */
+/** The value is unported, reexpouted, complete dynamic description, self-worker entry. */
 export async function daemonReachability({ root, entries }) {
   const compilerOptions = { moduleResolution: ts.ModuleResolutionKind.NodeNext, module: ts.ModuleKind.NodeNext, allowJs: true, resolveJsonModule: true };
   const files = new Set();
@@ -139,7 +139,7 @@ export async function daemonReachability({ root, entries }) {
   return { files: [...files].map((file) => relative(root, file).replaceAll('\\', '/')).sort(), issues, boundaries };
 }
 
-/** 棚卸し CLI。通常 lint も同じ到達解析を実行し、解析課題で失敗する。 */
+/** Reservoir CLI.Normal lint We’ll run the same analysis and fail on the analysis problem. */
 async function main() {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const graph = await daemonReachability({ root, entries: await daemonEntries(root) });

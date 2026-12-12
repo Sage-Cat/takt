@@ -15,7 +15,7 @@ export const ManagerEventSchema = z.discriminatedUnion('kind', [
   z.object({ ...common, kind: z.literal('pr_failed'), expectedSha: z.string(), reason: z.string() }).strict(),
   z.object({ ...common, kind: z.literal('registered') }).strict(),
   z.object({ ...common, kind: z.literal('resumed'), origin: GoalExecutionOriginSchema.optional() }).strict(),
-  // 旧受け箱の読取専用。新しい見回りは daemon の TurnEvent として受け付ける。
+  // The old bookbox is read-only. A new inspection will be accepted as Tern Envent in Daemon.
   z.object({ ...common, kind: z.literal('patrol') }).strict(),
 ]);
 export type ManagerEvent = z.infer<typeof ManagerEventSchema>;
@@ -49,7 +49,7 @@ export function readManagerEvents(cwd: string): SavedManagerEvent[] {
   });
 }
 
-// 列挙と読取の間に、処理済みイベントを別の処理が削除することがある。
+// Sometimes another process removes the processed event between the list and the reading.
 function readListedEvent(filePath: string): string | undefined {
   try {
     return readFileSync(filePath, 'utf8');

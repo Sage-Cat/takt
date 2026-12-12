@@ -95,10 +95,10 @@ const TAKT_AGENT_REPORT = 'takt-report';
 const TAKT_AGENT_READ = 'takt-read';
 
 /**
- * イベントが属するセッション ID を取り出す。イベントバスはサーバ全体で
- * 共有されるため、無音検出のリセットは「自セッションの進捗」だけに
- * 反応させる必要がある（LSP・ファイルウォッチャ・兄弟セッションの
- * イベントでリセットすると、生成が死んでいても永遠にハングする）。
+ * Remove session ID of which event belongs. The event bus is the entire server.
+ * It's a very simple thing to do.
+ * We need to react to the LSP File Watch brothers' sessions.
+ * (When reset at the event, the generation will hang forever, even if it is dead.)
  */
 function extractEventSessionId(event: OpenCodeStreamEvent): string | undefined {
   const props = event.properties as Record<string, unknown> | undefined;
@@ -150,20 +150,20 @@ function selectTaktAgent(options: OpenCodeCallOptions): string {
 const log = createLogger('opencode-sdk');
 
 /**
- * OpenCode がツール呼び出しを拒否したときの、ツール名とエラー文を取り出す。
+ * When OpenCode refuses tool calls, remove the tool name and error sentence.
  *
- * OpenCode は2種類の拒否を `invalid` という擬似ツールの **status: 'completed'**
- * として返す。存在しないツール名（`Model tried to call unavailable tool 'run'`）と、
- * 実在ツールの引数不備（`Required argument 'filePath' is missing or invalid`）。
+ * OpenCode 2 Types of rejection `invalid` The pseudo tool **status: 'completed'**
+ * I'm going to use the name of the tool that doesn't exist
+ * A native tool reported invalid arguments: `Required argument 'filePath' is missing or invalid`).
  *
- * 3 つの検出器はどれも status === 'error' でしか観測しないため、拒否がまるごと
- * 死角に入る。実測: qwen が implement で 195 回連続して invalid を踏み、
- * ループ検出も引数不正検出もエラー予算も一度も発火せず、cycle budget を
- * 焼き切って abort した。しかも invalid は completed なので「ツールが成功した」
- * として空転の計数までリセットしていた。
+ * So, we're going to have to make sure that all three detectors don't see the state = = 'error'
+ * Enter a blind spot.
+ * We're not going to fire any of these errors.
+ * I burned it down, and then invalid was complete, so the tool was successful.
+ * As a result, he resets to the number of blanks.
  *
- * 本来呼ぼうとしたツール名は state.input.tool に入っている。検出器は連続性と
- * 総量で判断するので、1〜2 回の空振り（モデルが自力で直す場合）では発火しない。
+ * The original tool name we're going to call is in state. input.tool.
+ * I judge by total volume, so I won't fire on one or two flying models on my own.
  */
 const OPENCODE_STREAM_ABORTED_MESSAGE = 'OpenCode execution aborted';
 const OPENCODE_PENDING_PART_DELTA_LIMIT_PROTOCOL_FAILURE =
@@ -245,19 +245,19 @@ export async function getOpenCodeSessionSnapshot(
 
 export type OpenCodeSessionMessages = NonNullable<Awaited<ReturnType<OpencodeClient['session']['messages']>>['data']>;
 
-/** レート制限を示す HTTP ステータス。プロバイダは 429 を返す。 */
+/** Show Rate Limits HTTP status. The provider is 429 return. */
 const RATE_LIMIT_STATUS_CODE = 429;
 
 /**
- * 検死 RPC の上限。検死自体がハングして再度の無限待ちを招かないようにする。
- * 呼び出し時に評価する（テストで env から上書きできるようにする）。
+ * An autopsy at the upper limit of RPC. Let's not let the autopsy itself hang and expect another endless wait.
+ * (In a test to evaluate on a call, allow you to overwrite from env.)
  */
 function resolvePostmortemTimeoutMs(): number {
   const fromEnv = Number(process.env.TAKT_OPENCODE_POSTMORTEM_TIMEOUT_MS);
   return fromEnv > 0 ? fromEnv : 5000;
 }
 
-/** statusCode は数値でも文字列でも来うるため正規化する。 */
+/** statusCode is normalized because it can come with a number or a string. */
 function extractStatusCode(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') {
     return undefined;
@@ -275,15 +275,15 @@ function extractStatusCode(error: unknown): number | undefined {
 }
 
 /**
- * 直近の assistant メッセージのエラーを検死し、レート制限ならその内容を返す。
+ * An ansistant message error is diagnosed last time and returns its contents if you have a rate limit.
  *
- * OpenCode サーバはプロバイダの 429 を内部リトライで握り、イベントバスへ
- * session.error を流さない。認証済み transport が追加する無音ウォッチドッグで
- * セッションを停止した場合に、ここで死因を確かめる。
+ * OpenCode server holds 429 providers in internal retry and takes them to event bus
+ * session. error do not release. In silent watchdog added by certified transfer
+ * If the session is stopped, we'll check the cause of death here.
  *
- * 判定するのは「最新の assistant メッセージ」だけに限る。sessionId は phase や
- * resume で再利用されるため、過去の assistant に残る古い 429 を今回の死因と
- * 誤認しないようにする。
+ * ”The latest” to determine assistant Only message.sessionId  phase Hey
+ * I'm going to use the old 429 that I left behind in the past to re-use the cause of death.
+ * Do not misunderstand.
  */
 async function postmortemRateLimitError(
   client: OpencodeClient,
@@ -305,7 +305,7 @@ async function postmortemRateLimitError(
     messages = result.data;
   } catch (error) {
     if (abortSignal.aborted) throw error;
-    // 検死そのものの失敗（RPC エラー・ハング）で本来のエラーを覆い隠さない。
+    // The autopsy itself failed with the RPC error hang.
     log.debug('Rate limit postmortem could not read session messages', {
       sessionID,
       error: sanitizeSensitiveText(getErrorMessage(error)),
@@ -313,9 +313,9 @@ async function postmortemRateLimitError(
     return undefined;
   }
 
-  // 末尾が assistant でないなら、今回のターンの応答はまだ作られていない。
-  // ここで過去へ遡ると、セッション再利用時に前回ターンの 429 を今回の死因と
-  // 誤認する（[前回 assistant 429, 今回 user prompt] のまま無音停止する形）。
+  // If the end isn't an ansistant, then this turnover hasn't been made yet.
+  // So let's go back to the past and say that the previous turn of 429 is the cause of death.
+  // Last time, an ansistant 429, this time without noise.
   const latestInfo = messages[messages.length - 1]?.info;
   if (latestInfo?.role !== 'assistant') {
     return undefined;
@@ -395,7 +395,7 @@ function registerSharedServerExitCleanup(): void {
   sharedServerExitCleanupRegistered = true;
 }
 
-/** 要約は本文量に比例して伸びるため、対話 RPC より長く待つ。 */
+/** The summary grows in proportion to the amount of text, so we wait longer than the interactive RPC. */
 async function withTimeout<T>(
   operation: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
@@ -995,8 +995,8 @@ export class OpenCodeAttemptRunner {
   let attemptCleanupError: AggregateError | undefined;
   let rateLimitClass: RateLimitClass = 'NotRateLimit';
   let toolExecutionObserved = false;
-  // tool-loop correction attempt は直前の attempt のセッションを再開する
-  // （同一セッション内で1回だけの是正指示 — tool-guard.ts 参照）。
+  // tool-loop connection att resumes the previous session
+  // One correction within the same session.
   const pendingToolGuardCorrection = callState.toolGuardRecovery.pendingCorrection;
   if (pendingToolGuardCorrection !== undefined) {
     callState.toolGuardRecovery = clearToolGuardPendingCorrection(callState.toolGuardRecovery);
@@ -1300,11 +1300,11 @@ export class OpenCodeAttemptRunner {
     const basePromptText = options.outputSchema === undefined
       ? prompt
       : buildStructuredJsonSchemaInstruction(prompt, options.outputSchema, options.language ?? 'en');
-    // tool-guard recovery の attempt:
-    // - correction: 同一セッション再開なので元プロンプトは再送しない
-    //   （セッションに文脈がある）。是正指示だけを送る。
-    // - fresh session: workspace の
-    //   途中成果・上書き禁止・再読込を明記した前置文で元プロンプトを包む。
+    // tool-guidd recoupert:
+    // The original prompt will not be rescinded because it is the same session.
+    //   I'll send only direct instructions.
+    // - Freesh session:
+    //   The original prompt will be wrapped in an indentation that contains the results, permissions, and read-instruments.
     const promptText = pendingToolGuardCorrection !== undefined
       ? pendingToolGuardCorrection.prompt
       : callState.toolGuardRecovery.freshSessionUsed && callState.toolGuardRecovery.freshReason !== undefined
@@ -1345,10 +1345,10 @@ export class OpenCodeAttemptRunner {
     let success = true;
     let capturedStructuredOutput: Record<string, unknown> | undefined;
     let failureMessage = '';
-    // UnavailableToolLoopDetector が閾値到達で発火した際に、その呼び出しが
-    // 狙っていたツール名を残す。stale StructuredOutput recovery の対象判定
-    // （呼ばれたツールが正確に StructuredOutput か）と、一般 unavailable-tool
-    // recovery の対象判定（StructuredOutput 以外か）の両方に使う。
+    // We're going to have to use this call to make sure that it doesn't fire.
+    // Leave the tool name you were targeting.
+    // So we're going to go through a couple of examples of how to do this.
+    // Use it in both cases.
     let unavailableLoopServerTools: readonly string[] | undefined;
     let toolGuardFailure: ToolGuardRecoverableFailure | undefined;
     let idleConfirmed = false;
@@ -1363,8 +1363,8 @@ export class OpenCodeAttemptRunner {
         guardSuite.policy.streamLimits.textByteLimit,
         guardSuite.policy.streamLimits.reasoningByteLimit,
       ),
-      // delta は構造イベント数に入らないが、未確定中はイベント全体を保持する。
-      // 構造イベントと同じ上限なら、payload のバイト上限とは別に要素 overhead も抑えられる。
+      // Deta doesn't count the number of structural events, but preserves the whole event while it is still unconfirmed.
+      // If you have the same upper bound as a structural event, you can also suppress the element overhead as well as the upper byte limit of the payload.
       pendingPartDeltaCountLimit: guardSuite.policy.streamEventLimit,
       pendingPartDeltaLimitReason: guardSuite.policy.streamLimits.reasoningByteLimit
         >= guardSuite.policy.streamLimits.textByteLimit
@@ -1394,9 +1394,9 @@ export class OpenCodeAttemptRunner {
       return true;
     };
 
-    // for-await 単体だと、タイマーが abort してもイベントが来るまで
-    // 待ちから戻らない（SDK が signal を尊重しない場合は永久待機）。
-    // イテレータと abort をレースさせ、タイマー発火で必ず脱出する。
+    // So let's go back to our browser and see what we can do.
+    // (If SDK doesn't respect signar, hold on forever)
+    // Run the emeritator and absort, and be sure to get out of there in timer fire.
     const streamIterator = (stream as AsyncIterable<unknown>)[Symbol.asyncIterator]();
     const streamAborted = new Promise<never>((_, reject) => {
       streamAbortController.signal.addEventListener('abort', () => {
@@ -1408,7 +1408,7 @@ export class OpenCodeAttemptRunner {
         reject(new Error(message));
       }, { once: true });
     });
-    streamAborted.catch(() => { /* race の敗者側での未処理拒否を防ぐ */ });
+    streamAborted.catch(() => { /* race prevent unprocessed refusal on the loser side */ });
 
     let streamConsumptionError: unknown;
     const normalizedEventQueue: OpenCodeStreamEvent[] = [];
@@ -1427,11 +1427,11 @@ export class OpenCodeAttemptRunner {
         if (iteration.done) break;
         const rawEvent = iteration.value as OpenCodeStreamEvent;
 
-        // active session への帰属を確認できないイベントは処理しない。
-        // サーバプールは同一モデルで共有されるため（並列レビュー等）、
-        // 兄弟セッションの text/tool 更新を通すと content と検出器が
-        // 汚染される。帰属不明のイベントも状態変更や無音検出の延命には
-        // 使わない。
+        // I'm not going to handle events where I can't confirm my return to active session.
+        // So, I'm going to show you a couple of examples of how this works.
+        // We're going to go through the text/vaol update in our brother session.
+        // Even unaccounted events will be contaminated.
+        // Not used.
         const eventSessionId = extractEventSessionId(rawEvent);
         if (eventSessionId !== activeSessionId) {
           continue;
@@ -1506,18 +1506,18 @@ export class OpenCodeAttemptRunner {
           textContentParts.clear();
           const toolPart = part as OpenCodeToolPart;
           const rejection = extractOpenCodeToolRejection(toolPart);
-          // onStream（→ provider event logging 有効時は *-provider-events.jsonl
-          // へ永続化される）にも raw エラー文を流さない。マスク済みの
-          // コピーを downstream へ渡す（onStream はライブ表示専用ではなく
-          // 永続化経路を含む）。
+          // onStream(→ provider event logging When enabled *-provider-events.jsonl
+          // It doesn't even work on the raw error statement. It's masked.
+          // Copy downstream Pass to ()onStream not for live display
+          // (including persistent route).
           let partForDownstream: OpenCodePart = part;
           if (rejection !== undefined) {
-            // 失敗したツール呼び出しの引数を残す。エラー文だけでは
-            // モデルが何をどう間違えたか（スキーマ違反の該当欄、
-            // 幻覚パス、ツール本文の不一致）を後から特定できない。
-            // input/error は無加工では機密情報が残り得るためマスクする。
-            // エラー文は先に共通sanitizerが定義するツール本文の実値を除去し、
-            // 以後 downstream にはマスク済みの文字列だけを流す。
+            // Leave the argument for the failed tool call. Error sentences alone
+            // I'm going to give you a couple of examples.
+            // I can't later identify the hallucinogenic path, the tool body conflict).
+            // Input/ error masks to retain classified information without processing.
+            // We're going to have to do something about this. We're going to have to do something about this.
+            // Since then downstream only contains masked strings.
             const maskedError = sanitizeSensitiveTextWithKnownValues(
               maskOpenCodeToolContentInText(rejection.error, toolPart.tool, toolPart.state.input),
               toolPart.state.input,
@@ -1984,9 +1984,9 @@ export class OpenCodeAttemptRunner {
           ...(attempt > 1 ? { retryCount: attempt - 1 } : {}),
         };
       }
-      // 認証済み transport の無音タイムアウトで止めた場合、死因はサーバが握った
-      // 429 かもしれない。
-      // メッセージ文字列だけでは判別できないため、セッションを検死する。
+      // The server caught the cause of death if it was stopped with a certified transfer silent timeout
+      // 429 Comment
+      // The message string cannot be identified by itself, so the session will be examined.
       if (
         abortCause === 'timeout'
         && rateLimitClass === 'NotRateLimit'
@@ -2003,8 +2003,8 @@ export class OpenCodeAttemptRunner {
         throwIfCallAborted();
         throwIfServerInvalidated();
         if (rateLimitMessage !== undefined) {
-          // プロバイダ由来の生エラー文はリクエスト内容やアカウント情報を
-          // 含みうるため、分類済みの事実だけを永続化する。
+          // We're going to have to do something about this.
+          // That's why it's so important.
           log.warn('OpenCode stream stalled on a provider rate limit', {
             sessionId: activeSessionId,
             model: options.model,
@@ -2065,10 +2065,10 @@ export class OpenCodeAttemptRunner {
         }
       }
 
-      // ガード発火（absolute_cost_limit / recovery 消費後の再発）は決定的な
-      // ループ失敗であり transient ではない — retriable 判定に流さず即失敗する。
-      // needs_fix / plan への自動迂回はしない（インフラ障害とレビュー判断を
-      // 混同しない。
+      // So, we're going to go back to the beginning of this video.
+      // It's a loop failure, not a transfer.
+      // So let's take a look at what's going on.
+      // It doesn’t confuse me.
       const retriable = toolGuardFailure === undefined
         && this.isRetriableError(message, abortCause);
       if (!options.callerManagedSession && compactionStop === undefined && retriable && attempt < OPENCODE_RETRY_MAX_ATTEMPTS) {
@@ -2095,8 +2095,8 @@ export class OpenCodeAttemptRunner {
         });
       }
 
-      // 観測: 閾値校正の材料として tool health を構造化して残す
-      // （debug ログ + AgentResponse.debugInfo）。
+      // Observation: Leave tool Health as a formula for the value correction.
+      // (debug log + agentresponse.debugInfo).
       const failureToolHealth = guardSuite.stats();
       log.debug('OpenCode tool health at failure', { agentType, ...failureToolHealth });
       throwIfCallAborted();
@@ -2127,18 +2127,18 @@ export class OpenCodeAttemptRunner {
       });
     }
 
-    // 下の debug ログに出す JSON の解析エラーには応答の一部が入るため、応答の中で見つかった秘密値もここで伏せる対象に加える。
+    // The analysis error for JSON in the bug log below will include part of the response, and the secret values found in the response will also be added here to the subject.
     state.sensitiveSources.collect(state.responseBuffer.sensitiveValues);
     const trimmed = content.trim();
 
-    // format 要求時に structured がイベントで捕捉できなかった場合は、
-    // 応答全体のJSON object、または従来のfenced JSONを採取する（検証は下流で行う）。
+    // If the format is not captured at the event,
+    // (The whole response JSON object, or the conventional fensed JSON, will be checked downstream.)
     if (capturedStructuredOutput === undefined && options.outputSchema !== undefined) {
       try {
         capturedStructuredOutput = parseStructuredOutputObject(trimmed);
       } catch (fallbackError) {
-        // フォールバック採取の失敗は握りつぶすが、調査用に痕跡は残す
-        // （下流の検証と是正リトライに委ねる）。
+        // The fallback failure is clenched, but the trail remains for research.
+        // I'll leave it to you to test the lower flow and correct correction.
         log.debug('Structured output fallback extraction failed', {
           agentType,
           error: sanitizeAttemptError(getErrorMessage(fallbackError)),
@@ -2146,8 +2146,8 @@ export class OpenCodeAttemptRunner {
       }
     }
 
-    // 観測: 成功時も tool health を残す（v3-r4 のような「生産的だが edit 税を
-    // 払っている」走行の分布を校正データとして採取するため）。
+    // So, I'm going to do a little bit of an analysis of the income tax.
+    // (To sample the distribution of the "paying" line as a school's official data.)
     const successToolHealth = guardSuite.stats();
     if (successToolHealth.totalErrors > 0) {
       log.debug('OpenCode tool health at success', { agentType, ...successToolHealth });
@@ -2283,7 +2283,7 @@ export class OpenCodeAttemptRunner {
   }
     })();
 
-    // lease を譲渡する前に、最後の invalidation 確認と観測可能な結果を確定する。
+    // Before handing over the drop, determine the last invalidation and observable results.
     const callAbortError = options.abortSignal?.aborted
       ? new Error(guardSuite.getCallFailure()?.verdict.reason ?? OPENCODE_STREAM_ABORTED_MESSAGE)
       : undefined;

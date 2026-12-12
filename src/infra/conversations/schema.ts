@@ -8,9 +8,9 @@ import { PROVIDER_TYPES } from '../../shared/types/provider.js';
 const nonempty = z.string().min(1);
 const repository = nonempty.refine(isAbsolute);
 const revision = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-// 連続投稿を受け止めつつ、逐次ターンの滞留と保存ごとの検証・書き直し量を制限する。
+// Taking a series of posts, I limit the testing and rewriting of each saver as a result of a loss-back delay.
 export const MAX_PENDING_MESSAGES = 32;
-// 1件の長さは無制限なので、本文・付随情報・JSONのエスケープを含む保存量も制限する。
+// Since the length of each subject is unlimited, it also restricts the amount of storage that includes the escape of the text, sub-information information and JSON.
 export const MAX_PENDING_MESSAGES_BYTES = 1024 * 1024;
 export const ConversationIdSchema = z.string().regex(/^(manager|director)-[a-f0-9]{64}$/);
 export const ManagerConversationAssignmentSchema = z.discriminatedUnion('kind', [
@@ -89,8 +89,8 @@ export const ConversationRecordSchema = z.object({
   proposals: ProposalsSchema, approvals: z.array(ApprovalSchema),
   registrationRecovery: RegistrationRecoverySchema.optional(),
   running: RunningOperationSchema.nullable(),
-  // #1948 の保存済みキューを引き継ぐため、永続化フィールド名を維持する。
-  // 上限導入前の既受付分も復元して処理するため、容量制限は新規受付に適用する。
+  // To take over the saved queue of #1948, maintain the permanent name of the field.
+  // The capacity limit applies to the new receiver.
   directorMessages: z.array(PendingMessageSchema).optional(),
 }).strict().superRefine((record, ctx) => {
   const issue = (path: string, message: string): void => { ctx.addIssue({ code: 'custom', path: [path], message }); };

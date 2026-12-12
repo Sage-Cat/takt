@@ -11,7 +11,7 @@ interface NormalizeClaudeTerminalResponseInput {
   agentName: string;
   sessionId: string;
   assistantText: string;
-  /** 最後の assistant エントリの text。応答本文と通知文の照合に使い、省略時は assistantText 全体を使う */
+  /** Last assistant Entry text.Use for matching the response body and notification text, and when omitted assistantText Use the whole */
   lastAssistantText?: string;
   events?: ClaudeTerminalEvent[];
   outputSchema?: Record<string, unknown>;
@@ -116,9 +116,9 @@ function createRateLimitedResponse(
 export function normalizeClaudeTerminalResponse(input: NormalizeClaudeTerminalResponseInput): AgentResponse {
   emitToolUseEvents(input.onStream, input.events);
 
-  // assistantText は全エントリを結合した文字列。それより前のエントリは作業中のテキスト（進捗メモや経過説明）で、
-  // 結果は最後のエントリにある。通知文も単独の assistant エントリで届くため、通常の応答の後に通知が来た
-  // ケースを取り逃がさないよう最後のエントリだけを照合する (#1674)。
+  // assistantText We’re going to have to write a string with all the entries in it
+  // The result is in the last entry.
+  // Check only the last entry so you don't miss the case.
   const finalText = input.lastAssistantText ?? input.assistantText;
   const rateLimitSource = resolveRateLimitTextSource(finalText);
   if (rateLimitSource) {

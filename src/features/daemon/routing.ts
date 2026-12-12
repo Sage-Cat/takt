@@ -38,7 +38,7 @@ export class DaemonRouting {
     const routes = await this.routes();
     if (selected.kind === 'workspace') {
       if (!routes.some((route) => route.workspaceId === selected.workspaceId)) {
-        // 空の workspace も director/TUI の有効な会話先。
+        // Empty workingspace is also a valid conversation with the directory/ TUI.
         await this.workspace(selected.workspaceId);
       }
       return selected;

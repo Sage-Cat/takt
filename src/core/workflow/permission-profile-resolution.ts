@@ -32,9 +32,9 @@ export const DEFAULT_PROVIDER_PERMISSION_PROFILES: ProviderPermissionProfiles = 
 };
 
 /**
- * ユーザー定義のグローバルプロファイルを、デフォルト表へのプロバイダ単位の
- * 上書きとして解決する。?? で丸ごと置き換えると、書かれていないプロバイダの
- * 既定権限が黙って消える（edit: true のステップが readonly ツールで走る実障害）。
+ * So let's go ahead and do that.
+ * If we replace it with a whole list of unwritten providers, we're going to solve it as an overwrite?
+ * I'm going to show you how to do this.
  */
 export function mergeGlobalPermissionProfiles(
   userProfiles: ProviderPermissionProfiles | undefined,

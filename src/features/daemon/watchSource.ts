@@ -27,7 +27,7 @@ import { isGoalFinished, isGoalPatrolCandidate } from '../../infra/goals/activit
 
 const digest = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-/** 保存ファイルから観測対象を組み立てる。 */
+/** Assemble the object of observation from the save file. */
 export class FileDaemonWatchSource implements DaemonWatchSource {
   async close(): Promise<void> { await this.goalReader.close(); }
   private readonly inquiriesSeen = new Map<string, string>();
@@ -59,7 +59,7 @@ export class FileDaemonWatchSource implements DaemonWatchSource {
       }, this.goalReader)) {
         if (!isGoalFinished(goal)) return true;
       }
-      // 読取失敗ではゴールの終了を確認できないため、daemon を維持する。
+      // Keep daemon because reading failure does not confirm the finish of the goal.
       if (goalReadFailed) return true;
       if ((await listWatchEntries(await files.inboxDirectory(project.repositoryDirectory))).some((entry) => entry.isFile() && entry.name.endsWith('.json'))) return true;
       try {
@@ -127,7 +127,7 @@ export class FileDaemonWatchSource implements DaemonWatchSource {
 
   async patrolGoalIds(repositoryDirectory: string): Promise<readonly string[]> {
     const ids: string[] = [];
-    // 仕上げタスクを確認できない場合は、従来どおり人のマージ待ちとして扱う。
+    // If you can't confirm the finish task, treat it as a traditional merge wait.
     let tasks: readonly WatchTask[] = [];
     try { tasks = await readWatchTasks(repositoryDirectory); }
     catch (error) { this.onError(error); }

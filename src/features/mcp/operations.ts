@@ -257,7 +257,7 @@ export async function tellTaktRun(
   }
 }
 
-/** 単一関所への薄い委譲。起動根を渡さない内部呼出しだけは従来どおり全許可とする。 */
+/** A thin delegation to a single-point. Only internal calls that do not affect the starting root are allowed as usual. */
 export function isPathAllowedByMcpRoot(target: string, allowedProjectRoot: string | undefined): boolean {
   if (allowedProjectRoot === undefined) {
     return true;

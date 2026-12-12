@@ -46,8 +46,7 @@ export {
 } from './resetConfig.js';
 
 export {
-  needsLanguageSetup,
-  promptLanguageSelection,
+  needsInitialSetup,
   promptProviderSelection,
   initGlobalDirs,
   initProjectDirs,

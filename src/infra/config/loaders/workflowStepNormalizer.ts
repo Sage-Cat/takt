@@ -564,8 +564,8 @@ export function normalizeStepFromRaw(
     completionRetry,
   };
 
-  // parallel 親の capabilities は sub-step の既定になる（sub-step 自身の宣言が置換する）。
-  // 渡さないと、親が readonly を宣言していても無宣言の子が workflow 既定へ落ちて広くなる。
+  // (parallel parent capbiles replaces the declaration of sub-step by itself.)
+  // If you don't give it to your parents, even though they're declaring read-only, an undeclared child will fall to workflow and expand.
   const subStepWorkflowDefinitions = effectiveCapabilityOptions === undefined
     ? workflowDefinitions
     : { ...workflowDefinitions, capabilityOptions: effectiveCapabilityOptions };

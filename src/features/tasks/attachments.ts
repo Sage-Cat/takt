@@ -48,7 +48,7 @@ export function buildTaskOrderContent(
   return [
     normalizedTaskContent.trimEnd(),
     '',
-    '## 添付画像',
+    '## Attached Images',
     '',
     ...attachmentLines,
   ].join('\n');

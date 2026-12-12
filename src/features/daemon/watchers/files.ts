@@ -8,7 +8,7 @@ export function isMissing(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'ENOENT';
 }
 
-/** 上限を超えたファイルは全体を取得・解析せず、観測不能として返す。 */
+/** The file exceeding the upper limit is not acquired or analyzed, and it is not observable. */
 export async function readSmallText(path: string): Promise<string> {
   const file = await open(path, 'r');
   try {

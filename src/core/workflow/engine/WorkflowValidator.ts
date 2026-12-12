@@ -502,10 +502,10 @@ export function validateWorkflowConfig(config: WorkflowConfig, options: Workflow
       tagConflictPolicy: options.providerRoutingTagConflictPolicy,
       personaProviders: options.personaProviders,
     });
-    // 実行時（LoopMonitorJudgeRunner）と同じ優先順位で検証するため、judge ステップ自身の
-    // 通常解決（provider_routing.* / persona_providers.loop-judge を含む）も同じ
-    // resolveStepProviderModel で取ってから合成する。routing キーは実行時に生成される
-    // judge ステップ（_loop_judge_<cycle> / providerRoutingPersonaKey: 'loop-judge'）と揃える。
+    // We're going to have to look at this in a different way.
+    // The same is true for regular solution provider_routing. * / personala_providers.loop-judge)
+    // resolveStepProviderModel Then I’ll do it.routing The key is generated at runtime
+    // judge Steps_loop_judge_<cycle> / providerRoutingPersonaKey: 'loop-judge')Contact Us
     const judgeStepProviderInfo = resolveStepProviderModel({
       step: {
         name: loopJudgeStepName(monitor.cycle),

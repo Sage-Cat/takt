@@ -7,8 +7,8 @@ interface PendingSend<T> {
 }
 
 /**
- * 1 つの接続への送信を直列化する。前の書き込みの完了 callback を待ってから次を書き込み、
- * 呼び出し元は自分の送信が完了するまで待つ。
+ * Composes sending to one connection. Wait for callback to complete the previous writing and then write the next.
+ * The call is to wait until it's finished sending itself.
  */
 export class SerialSender<T> {
   private readonly waiting: Array<PendingSend<T>> = [];
@@ -25,7 +25,7 @@ export class SerialSender<T> {
     });
   }
 
-  /** 切断・終了時に、書き込み中と待機中の送り手を解放する。 */
+  /** Free the sender while writing and waiting at the time of cutting and closing. */
   close(error: Error): void {
     this.closed ??= error;
     const released = [...(this.writing === undefined ? [] : [this.writing]), ...this.waiting.splice(0)];
@@ -37,7 +37,7 @@ export class SerialSender<T> {
     const pending = this.waiting.shift();
     this.writing = pending;
     if (pending === undefined) return;
-    // 閉じた後や二度目に届いた完了通知では、次の書き込みを始めない。
+    // After closing and second notice of completion, you won't start writing next.
     const done = (error: unknown): void => {
       if (this.writing !== pending) return;
       if (error === null) pending.resolve();

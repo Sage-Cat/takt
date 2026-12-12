@@ -490,9 +490,9 @@ function collectKiroStructuredEvents(
     return;
   }
 
-  // ACP payload (`--output-format stream-json`) の終端イベント。最終テキストは
-  // `data.finalText` に入る。truncated のときは欠落があるので、チャンクを繋いだ
-  // assistantText 側を使わせるため terminalContent は設定しない。
+  // The final event of the ACP payload.
+  // `data.finalText` Contact Us truncated When there is a missing, it connects the chunks
+  // assistantText To use the side terminalContent not set.
   if (kind === 'runfinished') {
     const finalText = firstNonEmptyString([data?.finalText, data?.final_text]);
     if (finalText !== undefined && data?.finalTextTruncated !== true) {
@@ -510,10 +510,10 @@ function collectKiroStructuredEvents(
     return;
   }
 
-  // ACP sessionUpdate の本文チャンクは `data.update.content.text` に入るが、
-  // 収集対象は `sessionUpdate: 'agent_message_chunk'` のみ。tool_call_update 等の
-  // 他 update 種別にも text ブロックがあり得るため、判別なしに辿るとツール由来の
-  // テキストが assistantText に混入する。
+  // ACP sessionUpdate The body of the chunk is `data.update.content.text` Contact Us
+  // Collected `sessionUpdate: 'agent_message_chunk'` Only.tool_call_update etc
+  // It's also possible to have text blocks in separate species.
+  // Text assistantText It’s mixed up.
   const update = toRecord(record.update);
   if (update !== undefined) {
     const updateKind = normalizedEventKind(update.sessionUpdate);

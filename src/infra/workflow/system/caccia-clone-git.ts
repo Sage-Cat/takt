@@ -31,7 +31,7 @@ export async function createCacciaCloneGitOperations(options: CacciaCloneGitOpti
       async push(refspec, onPushSucceeded) {
         let firstFailure: unknown;
         const env = await buildSafeGitEnvironment(options.cwd, options);
-        // git push origin と同じく、通常の拒否後も残りのpush先を試行する。
+        // Try the rest of the push destination after a normal refusal, like a git push origin.
         for (const url of options.headRepositoryPushUrls) {
           options.abortSignal?.throwIfAborted();
           try {

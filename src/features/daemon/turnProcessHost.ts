@@ -51,7 +51,7 @@ export function createTurnProcessHost(input: {
     entry.requests.clear();
   };
   const send = (entry: ChildEntry, message: DaemonProcessMessage): Promise<void> => entry.sender.send(message);
-  /** 送信に失敗した子は、以後のメッセージを受け取れる保証がないため終了させる。 */
+  /** If a child fails to send a message, let him finish because there is no guarantee that he will receive the message behind him. */
   const deliver = (entry: ChildEntry, message: DaemonProcessMessage, failure: string): void => {
     report(send(entry, message).catch((error: unknown) => {
       input.onError(error);

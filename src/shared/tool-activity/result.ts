@@ -11,7 +11,7 @@ interface ToolResult {
   parsed?: unknown;
 }
 
-// 分割されたANSI列は、次のチャンクで確定するまで文字列処理へ渡さない。
+// The split ANSI sequence will not be passed to string processing until it is determined by the next crane.
 export function stableToolResultPrefix(raw: string): string {
   // eslint-disable-next-line no-control-regex
   const incompleteEscape = /\x1b(?:\[[0-?]*[ -/]*|\][^\x07\x1b]*(?:\x1b)?|)(?![\s\S])/u.exec(raw);

@@ -64,7 +64,7 @@ interface Shutdown {
   errors: unknown[];
 }
 
-/** 実 adapter の生成・結線は runDaemon 側で行う。 */
+/** Fruits adapter And that’s what we’re trying to do runDaemon Do it on the side. */
 export async function createDaemonDispatcher(dependencies: DispatcherDependencies): Promise<DaemonDispatcher> {
   const dispatcher = new DaemonDispatcher(dependencies);
   const restored = await dependencies.store.restore();
@@ -150,14 +150,14 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     return response.reply.promise;
   }
 
-  /** 組立側が保存の回復を通知する。モデルの再試行には使わない。 */
+  /** Assembling will notify the recovery of storage. It will not be used for retry of the model. */
   retryStorage(): Promise<void> {
     const response = reply<void>();
     this.send({ kind: 'retry_storage', reply: response });
     return response.promise;
   }
 
-  /** 受付・状態読取・保存だけを待ち、実行中 provider の完了は待たない。 */
+  /** Wait only for reception, state reading, and storage, and running provider Don’t wait to complete. */
   drain(): Promise<void> {
     const response = reply<void>();
     this.send({ kind: 'drain', reply: response });
@@ -175,11 +175,11 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
         effects.push(...this.reduce(next));
       }
     } finally { this.processing = false; }
-    // 外部呼出しによる再入は、同期の状態遷移が終わってから受け付ける。
+    // Recursion by external calls will be accepted after the sync state transition is over.
     for (const run of effects) void run().then((completed) => this.send(completed));
   }
 
-  /** この関数と、ここから同期的に呼ぶ関数だけが dispatcher の状態を変更する。 */
+  /** So let’s say I have a function here dispatcher Change the state. */
   private reduce(notice: DispatcherNotice): DispatcherEffect[] {
     const effects: DispatcherEffect[] = [];
     switch (notice.kind) {
@@ -553,7 +553,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
       this.finish(active, outcome, effects);
     } else if (active.interruption !== undefined || active.event.event.kind === 'patrol'
       && (typeof message.message === 'string' || message.message.kind === 'turn_text')) {
-      // 見回りは完了結果だけを表示し、後から中断したターンの途中結果を残さない。
+      // The perimeter only shows the results of the completion and does not leave the results of the later stop.
       response.resolve();
     } else {
       const id = ++this.nextId;
@@ -624,7 +624,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
       && event.kind === 'human_command' && event.command.kind === 'message'
       && (event.command.text.trim() !== '/verify' || active.turn.conversationId === conversationId({ kind: 'daemon' }))) {
       outcome = { ...outcome, change: {
-        // 子の変更結果がなくても、本文と画像参照を保存時に最新の版へ載せ直す。
+        // Even without the results of the child's changes, I'll put them back in the latest version when saving the text and image references.
         operationId: active.turn.operationId, expectedVersion: 0, ...outcome.change,
         interruptedMessage: event.command.text,
         ...(event.command.imageAttachmentIds === undefined ? {} : { interruptedImageAttachmentIds: event.command.imageAttachmentIds }),
@@ -644,7 +644,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     const attempt = ++active.saveAttempt;
     const { turn, event } = active;
     effects.push(effect(async () => {
-      // 開始保存の応答が失われても、同じ世代を確定してから失敗結果を保存する。
+      // Even if the start saving response is lost, the failure results will be saved after the same generation has been established.
       await this.dependencies.store.markStarted(event.eventId, turn);
       await this.dependencies.store.saveResult(event.eventId, result);
     }, (completion) => ({ kind: 'result_saved', turn, attempt, result: completion })));
@@ -682,7 +682,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
           this.ancillary(() => this.dependencies.conversations.deliverSettledResult?.(result), effects);
         }
         if (result.outcome.kind === 'deferred') {
-          // 起動時は queued と同じ順序で戻し、停止中は次の起動まで実行しない。
+          // When you start, return in the same order as when you start, and do not run until next start while you stop.
           if (active.interruption === 'restart') this.queues.confirm(event.eventId);
           else this.queues.defer(event.eventId);
         }
@@ -690,7 +690,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
           this.queues.remove(event.eventId);
           if (event.event.kind === 'goal_resumed') this.queues.resumeGoal(event.event);
           if (event.event.kind === 'human_command' && event.event.command.kind === 'abort_goal') {
-            // 中止済みの結果も再読取し、通常の保存経路で終端化する。
+            // Reread the results that have been suspended and end up in a normal storage path.
             this.queues.resumeGoal({ conversationId: event.conversationId, goalId: event.event.command.goalId });
           }
           this.forgetAdmission(event);
@@ -771,7 +771,7 @@ export class DaemonDispatcher implements DaemonIngress, DaemonBus {
     const stop = this.shutdown;
     if (stop?.phase !== 'draining' || this.busy() || [...this.active.values()].some((active) => active.requests.size > 0)) return;
     stop.phase = 'replies';
-    // 解決した accepted/終了の返答を呼出側が受け取ってから、通信を閉じる。
+    // We solved the problem and received an answer for the end and then closed the communication.
     effects.push(effect(() => undefined, () => ({ kind: 'shutdown_drained' })));
   }
 }

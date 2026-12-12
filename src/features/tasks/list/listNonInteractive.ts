@@ -43,7 +43,7 @@ function isValidAction(action: string): action is Exclude<ListAction, 'delete'> 
 function printNonInteractiveList(tasks: TaskListItem[], format?: string): void {
   const outputFormat = format ?? 'text';
   if (outputFormat === 'json') {
-    // stdout に直接出力（JSON パース用途のため UI ヘルパーを経由しない）
+    // (not via UI helper for direct use in stdout)
     console.log(JSON.stringify({
       tasks: tasks.map(serializeTaskListItemForJson),
     }, null, 2));

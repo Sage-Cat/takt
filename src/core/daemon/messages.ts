@@ -21,7 +21,7 @@ export interface ConversationSession {
   agentOverrides?: AssistantCliOverrides;
 }
 
-/** version は条件付き保存の版。提案の revision とは独立して増える。 */
+/** version is a conditional preservation version. of the proposal revision I think that I will be independent. */
 export interface ConversationTurnState {
   version: number;
   assignment: ConversationAssignment;
@@ -34,7 +34,7 @@ export interface ConversationTurnState {
   interruptedImageAttachmentIds?: string[];
 }
 
-/** 同じ operationId の再反映は、版の検証より先に保存済みの結果を返す。 */
+/** Same as operationId Re-reflecting can be done by verifying the version. */
 export interface ConversationChange {
   operationId: string;
   expectedVersion: number;
@@ -47,7 +47,7 @@ export interface ConversationChange {
 }
 
 export interface TurnStart {
-  // C は event.event の発言ごとの agentOverrides を準備・設定解決へ渡す。
+  // C  event.event per word agentOverrides Pass to the touch panel and setting solution.
   event: AcceptedEvent;
   turn: TurnIdentity;
   state: ConversationTurnState;
@@ -59,11 +59,11 @@ export type TurnOutcome =
   | { kind: 'completed'; result: OperationResult; change?: ConversationChange;
       proposalEvent?: { proposals: ConversationRecord['proposals']; message: string } }
   | { kind: 'failed'; message: string; change?: ConversationChange }
-  // 現ターンの中断処理で確定した session 更新・承認予約の解除等。中断後も反映する。
-  // 中断済みターンの completed/failed の change と、別ターン・世代の通知は反映しない。
+  // In addition to the session update and decommission reservation established by the current turn-off, it will still be reflected after the break.
+  // The change of complete/ failed return turn and the other generation's notifications will not reflect.
   | { kind: 'interrupted'; message?: string; change?: ConversationChange };
 
-/** saveResult → apply → markSettled。復元時もこの値だけを再反映する。 */
+/** saveResult → apply → markSettled.Only this value is reflected when restoring. */
 export interface TurnResult extends TurnIdentity {
   event: AcceptedEvent;
   outcome: TurnOutcome;
@@ -79,7 +79,7 @@ export interface InquiryNotice {
   question: GoalQuestion;
 }
 
-/** items は遅延生成する。ターン開始の読取は turnState を取得して cancel する。 */
+/** items generates delays. Read the turn start turnState Get cancel . */
 export interface ConversationSnapshot extends SnapshotRead {
   items: AsyncIterable<SnapshotItem & { recordedAt?: string }>;
   queuedMessageCount?: number;

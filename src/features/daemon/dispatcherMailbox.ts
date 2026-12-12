@@ -42,7 +42,7 @@ export type DispatcherNotice =
   | { kind: 'retry_storage' | 'drain'; reply: Reply<void> }
   | { kind: 'effect_completed'; id: number; result: Completion<void> };
 
-/** 副作用は状態を捕捉せず、完了値だけをメールボックスへ返す。 */
+/** Side effects do not catch the state, and only the complete value can be added to the mailbox. */
 export type DispatcherEffect = () => Promise<DispatcherNotice>;
 
 export function effect<T>(action: () => T | Promise<T>, complete: (result: Completion<T>) => DispatcherNotice): DispatcherEffect {

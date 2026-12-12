@@ -76,14 +76,14 @@ function resolveCallTimeoutMs(configured: number | undefined): number {
 }
 
 /**
- * 数値上限の不正値契約は入力経路で意図的に異なる。
+ * The illegal value agreement with the upper limit of the number is deliberately different from the input path.
  *
- * - `guards.*`（YAML / `TAKT_PROVIDER_OPTIONS_*` 由来）は宣言された設定なので
- *   fail-fast で reject する。設定ミスを黙って既定値へ落とすと、利用者は
- *   自分の指定が効いていないことに気づけない。
- * - `TAKT_OPENCODE_*`（resolvePositiveEnvInt）は実験・テスト用のアドホックな
- *   上書きなので、不正値は無視して既定値へ fallback する。全ての兄弟 env
- *   （cycle budget / tool guard 各値）と揃えた挙動。
+ * We're going to have to do something about this.
+ *   Recurse with mail-fast. If the configuration error has been silenced and dropped to a fixed value, then the user will return to the user.
+ *   I can't notice that my definition isn't working.
+ * - `TAKT_OPENCODE_*`(resolvePositiveEnvInt)ad hoc for experiments and testing
+ *   Because it's overwritten, it ignores the invalid value and then goes to the set value.
+ *   This is the first time I'm going to show you how to do this.
  */
 function assertPositiveLimit(name: string, value: number | undefined): void {
   if (value !== undefined && (!Number.isInteger(value) || value <= 0)) {

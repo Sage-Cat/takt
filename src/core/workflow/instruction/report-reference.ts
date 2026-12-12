@@ -1,15 +1,15 @@
 /**
- * {report:X} 参照の構文解釈と実行時解決。
+ * Interpretation of references and running time resolution.
  *
- * 従来は reportDir との単純な文字列連結（存在チェックなし）だったため、
- * resume 境界（producer 実行後に resume を挟むと旧 run の reports/ が
- * 引き継がれない）で consumer の参照が黙って壊れ、エージェントが実在しない
- * パスを探して詰んでいた（v3-r4）。ここでは path containment / 存在 /
- * 通常ファイル（symlink 拒否）を検証する。欠落は実行を止めず、明示的な
- * 欠落文に置換する。
+ * Previously reportDir because it was a simple string linkage (no existence check),
+ * If you want to run this function, you can use the "regement" function to do the same thing.
+ * We can't take over. We can't take over.
+ * I was looking for a path, and I was searching for a path, v3-r4.
+ * Check the file, usually ssymlink rejection.
+ * I’ll replace it with a missing sentence.
  *
- * doctor の静的解析（{report:X} / {report_history:X} 抽出）もこの parser を共用し、
- * 静的解析と実行時の構文解釈を揃える。
+ * We're going to have to use this parser to make sure that we're not doing this.
+ * I'm going to give you a static analysis and an interpreter for the execution.
  */
 
 import { lstatSync, realpathSync, type Stats } from 'node:fs';
@@ -29,7 +29,7 @@ export interface ExtractedReportReference {
   readonly reference: string;
 }
 
-/** doctor の静的解析で現在版と履歴の参照を区別して抽出する。 */
+/** doctor static analysis of the current version and history. */
 export function extractReportReferenceEntries(text: string | undefined): ExtractedReportReference[] {
   if (!text) {
     return [];
@@ -47,20 +47,20 @@ export function extractReportReferences(text: string | undefined): string[] {
 }
 
 export interface ResolveReportReferenceContext {
-  /** 参照しているステップ名（エラーメッセージ用） */
+  /** Referenced step name (for error messages) */
   readonly stepName: string;
   /**
-   * run の reports ルート（engine から明示的に渡す — パス文字列からの推測は
-   * しない）。workflow_call の子（`reports/subworkflows/<segment>/` の
-   * 名前空間付き reportDir）に限り、親成果物への read-only フォールバック
-   * 解決に使う。
+   * So we're going to have to make sure that we're not going to get into this problem.
+   * not).workflow_call Child`reports/subworkflows/<segment>/`
+   * As long as reportDir is named, read-only fallback to parent product
+   * Used for solutions.
    */
   readonly reportsRootDir?: string;
-  /** 元 run 座標で解決済みの resume snapshot 対応を引く論理 consumer key。 */
+  /** Regiment snapsshot solved by the original run coordinates. */
   readonly resumeReportConsumerKey?: string;
   /**
-   * 存在検証を無効化する（`takt prompt` のプレビューなど、実 run が存在しない
-   * 文脈のみ）。containment 検証は常に行う。
+   * There are no epsilon previews for existence.
+   * The context only). Contamination testing always works.
    */
   readonly validateExistence?: boolean;
   /** Observe the exact file selected after current, resume, and ancestor lookup. */
@@ -68,10 +68,10 @@ export interface ResolveReportReferenceContext {
 }
 
 /**
- * 解決結果のスコープ。`parent-run-readonly` は workflow_call の子が親 run の
- * 成果物を参照した場合で、**読み取り専用参照**である — レポートの書き込み
- * （phase 2 / writeReportFile）はこのリゾルバを通らず、常に自分の名前空間付き
- * reportDir へ書くため、親レポートが書き込み対象になることはない。
+ * Scope of solution results.`parent-run-readonly`  workflow_call Parents run
+ * If you're looking at the results, you're going to write a sentence called '*read-only reference'.
+ * (phase 2 / writeReportFile)Always with your namespace, not through this risolva
+ * Parental reports are never written to report to reportDir.
  */
 export type ResolvedReportReferenceScope =
   | 'step'
@@ -89,10 +89,10 @@ export interface ResolvedReportReferencePath {
   readonly scope: Exclude<ResolvedReportReferenceScope, 'missing'>;
 }
 
-/** サブワークフロー名前空間のディレクトリ名（run-paths.ts の構造と対）。 */
+/** Sub-Workflow namespace directory name run-paths.ts versus structures. */
 const SUBWORKFLOWS_NAMESPACE_DIR = 'subworkflows';
 
-/** reportDir の絶対パスから run slug を導出する。 */
+/** reportDir from absolute path run slug I’m going to draw it out. */
 function deriveRunInfoFromReportDir(
   reportDir: string,
   reportsRootDir?: string,
@@ -128,14 +128,10 @@ function deriveRunInfoFromReportDir(
 }
 
 export function formatMissingReportReference(reference: string): string {
-  return `（参照先の報告 ${reference} はこの run に存在しない）`;
+  return `(Report ${reference} does not exist for this run)`;
 }
 
-/**
- * 実在する通常ファイルかどうか。symlink は lstat で **リンク自体を拒否**する
- * （statSync はリンク先を追うため、reportDir 外を指す symlink の参照を
- * 受理してしまう — boundary requirement）。
- */
+/** Treat missing path components as absent reports. */
 function isMissingPathError(error: unknown): boolean {
   const code = (error as NodeJS.ErrnoException).code;
   return code === 'ENOENT' || code === 'ENOTDIR';
@@ -211,7 +207,7 @@ function assertContained(reportDir: string, reference: string, stepName: string)
   return targetAbs;
 }
 
-/** workflow_call の名前空間構造を検証し、直近の親から reports root までを返す。 */
+/** workflow_call Validate the namespace structure, and from the last parent reports root I will explain. */
 function getParentWorkflowReportDirs(reportDir: string, reportsRootDir: string): string[] {
   const rootAbs = resolve(reportsRootDir);
   const dirAbs = resolve(reportDir);
@@ -292,15 +288,15 @@ function resolveExistingReportReference(
 }
 
 /**
- * {report:X} を実パスへ解決する。containment / 存在 / 通常ファイル
- * （symlink 拒否）を検証する。無いファイルだけは欠落文に置換する。
- * `path` は従来と同じ `${dir}/${reference}` 形式（プロンプト本文の互換性維持）。
+ * Resolve {report: X} to a real path.
+ * Check (symlink rejection). Only files that aren't missing will be replaced with missing sentences.
+ * `path` is the same as `${dir}/${reference}` Format (prompt body compatibility).
  *
- * 探索順は、現在の workflow 名前空間、resume snapshot の consumer exact mapping、
- * 直近の親 workflow から run の reports ルート。親候補は
- * `context.reportsRootDir` から構造検証した名前空間だけを使う。その場合 `scope` は
- * `parent-run-readonly` — 親成果物の読み取り専用参照であり、書き込みは常に自分の
- * reportDir に対して行われる。
+ * The search order is the current workingflow name space, and resame snapsshot
+ * The last parent to run is running ports route.
+ * `context.reportsRootDir` Use only the structure-tested name space `scope`
+ * `parent-run-readonly` — It’s not just a reference. It’s a read-only reference to the parent product
+ * It's done for reportDir.
  */
 export function resolveReportReferenceDetailed(
   reportDir: string,

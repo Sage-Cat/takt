@@ -881,6 +881,9 @@ export const TelemetryConfigSchema = z.object({
 /** Language setting schema */
 export const LanguageSchema = z.enum(['en', 'ja']);
 
+/** Older settings remain readable. Interactive output always uses English. */
+export const InterfaceLanguageSchema = LanguageSchema.transform(() => 'en' as const);
+
 /** Pipeline execution config schema */
 export const PipelineConfigSchema = z.object({
   default_branch_prefix: z.string().optional(),

@@ -416,7 +416,7 @@ function buildConversation(
     ...request,
     intro: taskActionContext === undefined
       ? withMcpUnavailableNotice(plan.strategy)
-      : `${taskActionContext.action === 'retry' ? '## 既存タスクのリトライ' : '## 既存タスクへの指示'}\n\n${plan.strategy.introMessage}`,
+      : `${taskActionContext.action === 'retry' ? '## Retry an existing task' : '## Instruct an existing task'}\n\n${plan.strategy.introMessage}`,
     provider: plan.ctx.providerType,
     ...(plan.ctx.model === undefined ? {} : { model: plan.ctx.model }),
     ...(taskActionContext === undefined

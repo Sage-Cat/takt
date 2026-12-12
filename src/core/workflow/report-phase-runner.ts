@@ -63,7 +63,7 @@ export interface ReportAttemptIdentity {
   readonly providerInfo: StepProviderInfo;
   readonly sessionKey: string;
   readonly sessionId: string | undefined;
-  /** Phase 2 の実試行に渡した capability-sensitive options の完全なスナップショット。 */
+  /** Phase 2 passed to the actual trial capability-sensitive options Full snapshot. */
   readonly agentOptions: Readonly<RunAgentOptions>;
 }
 
@@ -91,7 +91,7 @@ export class ReportPhaseGenerationError extends Error {
  * Phase 2: Report output.
  * Resumes the agent session with readonly tools to request report content.
  * Each report file is generated individually in a loop.
- * レポート本文は plain text として扱う。
+ * The report body is treated as plaintext.
  */
 export async function runReportPhase(
   step: WorkflowStep,

@@ -8,7 +8,7 @@ export interface WatchLoop extends DaemonResources {
   drain(): Promise<void>;
 }
 
-/** 観測完了後にだけ次回を予約する。watch の連続通知は1回にまとめる。 */
+/** Book the next time only after the observation is completed.watch The continuous notification is 1 Let’s play. */
 export function startWatchLoop(
   intervalMs: number | (() => number),
   observe: (signal: AbortSignal) => Promise<void>,

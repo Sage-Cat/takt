@@ -217,11 +217,11 @@ export function tryExtractToolResultFromStreamJsonLine(line: string): StreamJson
 }
 
 /**
- * stream-json の 1 行から Claude CLI の rate limit 通知を取り出す。
+ * Remove the Claude CLI license from a line of stream-json.
  *
- * 見るのは assistant イベントの text 全体と、result イベントの `result` / `errors[]` の
- * 各要素だけ。tool_result（user イベント）や JSON 以外の行は見ない。ファイル内容や
- * 引用に同じ語が含まれていても rate limit と誤検知しないため (#1674)。
+ * See it assistant Events text The whole thing result Events `result` / `errors[]`
+ * I don't see anything but the contents of a file, or the contents of a file.
+ * Because the quote contains the same word but does not miss the mark. (#1674).
  */
 export function tryExtractRateLimitNoticeFromStreamJsonLine(line: string): string | undefined {
   const root = toRecord(parseStreamJsonLine(line));

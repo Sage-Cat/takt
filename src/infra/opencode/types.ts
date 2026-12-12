@@ -308,7 +308,7 @@ const OPEN_CODE_TOOL_IDS_BY_PERMISSION: Record<Exclude<OpenCodePermissionKey, 't
   question: ['question'],
 };
 
-/** 全プロンプトで明示するツール ID の完全集合（固着リーク防止の契約） */
+/** The full prompt will reveal a full set of tool-ids (covenant decompression agreement) */
 export const OPEN_CODE_MANAGED_TOOL_IDS = Object.freeze([
   'task',
   ...new Set(Object.values(OPEN_CODE_TOOL_IDS_BY_PERMISSION).flat()),

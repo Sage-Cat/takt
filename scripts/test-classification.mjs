@@ -551,8 +551,8 @@ export const serialGitTestFiles = Object.freeze([
   'src/__tests__/caccia-published-pr.integration.test.ts',
   'src/__tests__/companion-diff-runtime.integration.test.ts',
   'src/__tests__/it-list-filtered-delete.test.ts',
-  // 2026-08-09: ラウンド9で遷移表→実 WorkflowEngine シナリオへ置換した結果、Git fixture+filesystem I/O の重量級になった(#1264 shard 飽和の主因)。
-  // 2026-08-09: heavy 並列スライスで birpc onTaskUpdate 期限超過が CI 2コアランナーで2連続再現(#1264)。filesystem+fsync 負荷の実測干渉のため serial へ。
+  // 2026-08-09: Round 9 replaces the actual Workflow Engine scenario, leading to the weight of Git fixture+filesystem I/ O's .
+  // 2026-08-09: heavy Linear slice birpc onTaskUpdate Overtime CI 2 Core Runner 2 Repeated(#1264).filesystem+fsync We’re going to have to do that. We’re going to do that serial Hey.
   'src/__tests__/it-operation-journal-store.test.ts',
   // Spawns full runAllTasks engine runs (real child processes); on 2-core CI
   // runners it blocked a parallel worker past the 60s RPC deadline in two

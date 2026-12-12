@@ -363,7 +363,7 @@ function findRateLimitMessage(
   output: Pick<CopilotExecError, 'stdout' | 'stderr'>,
   stderrFallback = true,
 ): { message: string; classification: RateLimitClass } | undefined {
-  // 複数の session.error がある場合は使い切りを優先する（429 の後に 402 が来ても再試行しない）
+  // If you have multiple session. error, do not retry if 402 comes after 429.
   let transient: { message: string; classification: RateLimitClass } | undefined;
   for (const line of parseValidJsonLines(output.stdout ?? '')) {
     const root = toRecord(line);
@@ -373,7 +373,7 @@ function findRateLimitMessage(
     const data = extractCopilotEventData(root);
     const message = firstNonEmptyString([data.message]);
     const detail = [message, output.stderr].filter((value) => value !== undefined).join('\n');
-    // 月間クォータ切れ（402）は再試行しても回復しないため、構造化フィールドだけで使い切りと判定する
+    // We're going to have to retry the quarter of the month.
     const isQuotaExhausted = data.statusCode === 402 || data.statusCode === '402'
       || data.errorType === 'quota' || data.errorCode === 'quota_exceeded';
     const classification = isQuotaExhausted

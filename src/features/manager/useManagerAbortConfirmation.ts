@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import type { Key } from 'ink';
 import type { ManagerDisplayGoal } from './savedEvents.js';
 
-/** 取り消せないゴール操作（中止・削除）の確認対象。 */
+/** To confirm the goal operation (cancellation/delete) that cannot be canceled. */
 export type ManagerGoalConfirmationTarget = { goal: ManagerDisplayGoal; retry: boolean; kind: 'abort' | 'delete' };
 
 export function useManagerAbortConfirmation({ selected, setApprove, resetChoice }: {

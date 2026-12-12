@@ -50,7 +50,7 @@ import { createWorkerServer } from '../../infra/worker-pool/remoteTransport.js';
 
 class DaemonCleanupError extends AggregateError {}
 
-/** 所有権とシグナルは専用プロセス入口が所有し、ここでは部品の寿命を一元化する。 */
+/** Ownership and signals are owned by a dedicated process entrance, which centralizes the life of the parts. */
 export async function startDaemon(options: {
   configDirectory: string;
   owner: DaemonOwner;
@@ -168,7 +168,7 @@ export async function startDaemon(options: {
         const failures: unknown[] = [];
         const commandsClosed = waitCommands.close();
         const hasWaitWork = waitCommands.hasWork;
-        // wait の配送がない shutdown は、未返答の状態更新より先にターンを中断する。
+        // Shutdown does not deliver the wait will stop the turn ahead of an unrepaired state update.
         const stopped = hasWaitWork ? undefined : dispatcher.control({ kind: 'stop' })
           .catch((error: unknown) => { failures.push(error); });
         try { await commandsClosed; } catch (error) { failures.push(error); }
@@ -311,13 +311,13 @@ export async function startDaemon(options: {
       && input.attachmentCount === 0 && tasks?.activeTaskCount === 0
       && (remoteWorkers?.connectionCount ?? 0) === 0
       && ipc?.initializingCount === 0 && !dispatcher.hasPendingEvents && !waitCommands.hasWork;
-    // 起動元が接続する猶予は旧 daemon と同じ500msにする。
+    // The delay of the startup to connect to the same 500 ms as the old daemon.
     const idleAfter = Date.now() + 500;
     idleCheck = startWatchLoop(500, async () => {
       if (Date.now() < idleAfter || !idle()) return;
       const attachmentGeneration = input.attachmentGeneration;
       await watchers?.drain();
-      // 確認中に接続が成立すると、切断済みでも保存内容が変わっている可能性がある。
+      // If there is a connection during confirmation, even if it has been cut, the contents may have changed.
       if (!await watchSource.hasWork(files) && !await preparedNotices.hasUnprocessedNotice() && idle() && input.attachmentGeneration === attachmentGeneration) void close().catch(reportDaemonError);
     }, reportDaemonError);
     ready = true;

@@ -176,7 +176,7 @@ export async function startEpicVerification(input: unknown) {
 export async function recordEpicVerificationResult(input: unknown) {
   const request = EpicResultInputSchema.parse(input);
   return withEpic(request, async (store, epic) => {
-    // 入力の不一致による拒否では、対象の同期も含め保存状態を変えない。
+    // Denials of input by incompatibility do not change the storage state, including the sync with the object.
     const candidate = applyEpicVerificationResult(epic, request.result);
     if (epic.status === 'aborted') return epicView(store.save(candidate));
     const current = await synchronizeTargets(store, epic, await requireWorkspaceForEpicUpdate(request, epic), 'Member completion targets changed before result registration');
@@ -211,7 +211,7 @@ export async function assertRepositoryHasNoActiveEpics(owner: EpicOwner, reposit
   if (references.length > 0) throw new Error(`Repository is referenced by active Epics: ${references.map(({ id }) => id).join(', ')}. Remove the member reference, complete or abort the Epic first.`);
 }
 
-// 完了・中止したエピックも、表示のたびにメンバーのゴールを読むため、状態を問わず断る。
+// Even when finished and canceled, they are turned down to read the members' goals every time they are displayed.
 export async function assertGoalHasNoEpicReferences(owner: EpicOwner, goal: EpicMember): Promise<void> {
   const epics = await listEpics(owner);
   const references = epics.filter((epic) => [...epic.members, ...epic.targets]

@@ -1,9 +1,9 @@
 /**
- * AbortHandler — abortSignal 監視と割り込み処理専用モジュール
+ * AbortHandler — abortSignal Monitoring and Interrupting Module
  *
- * 外部 abortSignal（並列実行モード）または ShutdownManager（シングル実行モード）の
- * どちらかを使い、エンジンの中断処理を担う。
- * EPIPE エラーの抑制も担当する。
+ * Outward abortSignal(Parallel execution mode) or ShutdownManager(Single run mode)
+ * Use either of these and take care of the engine.
+ * I'm also in charge of controlling the EPI error.
  */
 
 import { interruptAllQueries } from '../../../infra/claude/query-manager.js';
@@ -12,16 +12,16 @@ import { forceExitAfterOpenCodeCleanup } from './forceShutdown.js';
 import type { WorkflowEngine } from '../../../core/workflow/engine/WorkflowEngine.js';
 
 export interface AbortHandlerOptions {
-  /** 外部から渡された AbortSignal（並列実行モード） */
+  /** Passed from the outside AbortSignal(Parallel Running Mode) */
   externalSignal?: AbortSignal;
-  /** 外部 signal とは独立した、単独実行での SIGINT の担当。 */
+  /** Outward signal independent, independent SIGINT Contact Us */
   handleSigint?: boolean;
-  /** 外部シグナルがない場合に使う内部中断制御 */
+  /** Internal interruption control used when there is no external signal */
   internalController: {
     readonly signal: AbortSignal;
     abort(reason?: unknown): void;
   };
-  /** 中断時に呼び出す WorkflowEngine インスタンス（遅延参照） */
+  /** Call on stop */
   getEngine: () => WorkflowEngine | null;
 }
 
@@ -36,8 +36,8 @@ export class AbortHandler {
   }
 
   /**
-   * 中断ハンドラをインストールする。
-   * エンジン生成後に呼ぶこと。
+   * Install the intercept handler.
+   * Call after engine generation.
    */
   install(): void {
     const { externalSignal, internalController, getEngine } = this.options;
@@ -60,7 +60,7 @@ export class AbortHandler {
     };
 
     if (externalSignal) {
-      // 並列実行モード: 外部シグナルへ委譲
+      // Linear running mode: delegate to external signal.
       this.onAbortSignal = () => {
         prepareAbort(externalSignal.reason);
       };
@@ -71,7 +71,7 @@ export class AbortHandler {
       }
     }
     if (this.options.handleSigint ?? externalSignal === undefined) {
-      // シングル実行モード: SIGINT を自前でハンドリング
+      // Single running mode: Handing SIGENT in person.
       this.shutdownManager = new ShutdownManager({
         callbacks: {
           onGraceful: () => {
@@ -87,8 +87,8 @@ export class AbortHandler {
   }
 
   /**
-   * ハンドラをクリーンアップする。
-   * finally ブロックで必ず呼ぶこと。
+   * Clean up the handler.
+   * It's really important that you call it in the final block.
    */
   cleanup(): void {
     this.shutdownManager?.cleanup();

@@ -1,35 +1,35 @@
 /**
- * タスクのレビュースコープ（このタスクの変更対象ファイル集合）の算出と提示。
+ * Task Foreviews for Tasks
  *
- * ## 作業ツリー計算（cwd 由来）
+ * # Work tree calculation from)
  *
- * 次の和集合である。レビューが走る時点でタスクの変更が既にブランチへ
- * コミット済みの構成では HEAD との差分が空になり、コミット済み範囲を
- * 含めないとレビュアーから変更が見えない。これはブランチレビュー、
- * エージェント自身がコミットするワークフロー、ベンチのチェックポイント
- * コミット、worktree クローンの自動コミット後の再レビューで発生する。
- * - base コミット..HEAD のコミット済み変更
- * - index の staged 差分と working tree の unstaged 差分（削除を含む）
- * - untracked ファイル（ignored を除く）
- * - tracked submodule のパス（子の dirty 判定を安全に行えないため保守的に含める）
+ * The next summation. When the review runs, changes to the branch already will be made.
+ * The distance from HEAD to HEAD is empty for the committed structure.
+ * If you don't include it, you can't see any changes from the receipt.
+ * Workflow and bench checks which the agent himself commits
+ * It'll happen in a re-review of the auto-demanded clones.
+ * - base commit. HERAD commit change
+ * - The index taged difference and unstagd variance of working tree.)
+ * - Excluded after file predefined)
+ * - Locked submodule passable dirty because it cannot be determined safely.)
  *
- * この作業ツリー計算はレビュー対象の一貫した範囲を決めるために共有する。
+ * This work tree calculation is shared to determine the consistent range of the preview subject.
  *
- * ## PR スコープ（指示注入側だけの拡張）
+ * # PR Scope-instance extension)
  *
- * prContext を持つ実行では、PR の diff range `base...head` と未コミット変更・
- * 未追跡ファイルの和集合を提示する。推定 base からのコミット済み変更を足すと、
- * 同期で取り込んだ base 側の変更まで含まれるため、PR の明示 base を使う。
- * diff ref がなければ現在の HEAD、指定があれば PR の head ブランチ上では現在の HEAD、
- * それ以外では headDiffRef を使う。`--pr` は
- * 「PR のレビューコメントを取り込んで修正する」フローであり、同じ実行の中で
- * 作業ツリーが変更される。かつ headDiffRef はコミット済みしか映さず
- * auto-commit はワークフロー完了後なので、PR diff range だけでは
- * 修正→再レビューのループでレビュアーが修正前の姿を渡される。
+ * prContext In the execution that has PR  diff range `base...head` and uncommitted changes
+ * So we're going to show you a sum set of untraceable files.
+ * Use the clear base bases of PR, as they include changes on the base side that have been brought in at the sync.
+ * If you don't have diff ref, then you have the current HEST, if you have a specified number.
+ * Others headDiffRef Use it.`--pr`
+ * It's a stream that says, "Take in the PR review comment and fix."
+ * The work tree will be changed. And the headDiffRef will only show up after commitment.
+ * So let's go ahead and do that.
+ * The correction loop will give the victim the pre-correction shape.
  *
- * この計算はレビュアー指示への注入だけの拡張である。snapshot.ts は
- * cwd の作業ツリーを記録するため prContext を受け取らず、ローカルに
- * materialize されていない PR 側のパスは含めない。
+ * This calculation is just an extension of the injection to the relief instructions.
+ * We're going to have to go back to "prContext" to see how to record the work tree for cwd.
+ * I don't include the unspoiled P.P. path.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -54,22 +54,22 @@ import { excludeProgressNotesPaths } from './progress-notes.js';
 
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
 
-/** プロンプト肥大を防ぐ表示上限。超過分は残件数を明示して省略する。 */
+/** The upper limit to prevent the prompt hypertrophy. The excess is omitted by specifying the number of remaining items. */
 export const REVIEW_SCOPE_MAX_LISTED_PATHS = 200;
 
 const DETACHED_HEAD_BRANCH = 'HEAD';
 const MISSING_REF_EXIT_STATUS = 1;
 
 export type ReviewScopeBaseRange =
-  /** cwd が git リポジトリではない。 */
+  /** cwd  git Not a repository. */
   | { readonly kind: 'not_a_git_repository' }
-  /** base コミットが確定し、そこから HEAD までのコミット済み変更を含む。 */
+  /** The base commitment has been established, including changes made from there to HEAD. */
   | { readonly kind: 'branch_base'; readonly baseCommit: string }
-  /** 現在のブランチが base ブランチそのもの。タスク由来のコミット範囲は存在しない。 */
+  /** current branch base The branch itself. There is no task-derived commit range. */
   | { readonly kind: 'base_branch_head' }
-  /** コミットがまだ1つもないリポジトリ。 */
+  /** Commits are still 1 An endless repository. */
   | { readonly kind: 'no_commits' }
-  /** base を特定できなかった。コミット済み変更は一覧に含まれない。 */
+  /** base I couldn’t specify the commited changes. */
   | { readonly kind: 'unresolved'; readonly reason: string };
 
 export interface ReviewScopeDiffRange {
@@ -82,9 +82,9 @@ export type ReviewScopeSource =
   | {
     readonly kind: 'pull_request';
     readonly prNumber: number;
-    /** ローカルに materialize された PR の diff range。未 materialize なら undefined。 */
+    /** Local materialize He did PR  diff range.Not yet materialize Okay undefined. */
     readonly diffRange?: ReviewScopeDiffRange;
-    /** 未コミット変更・未追跡ファイルが paths へ寄与したか。 */
+    /** Uncommitted Changes and Untracked Files paths How did you contribute? */
     readonly includesWorkingTree: boolean;
     readonly baseRange: ReviewScopeBaseRange;
   };
@@ -94,7 +94,7 @@ export type TaskReviewScope =
   | {
     readonly kind: 'collected';
     readonly repositoryRoot: string;
-    /** 重複排除・ソート済みのリポジトリ相対パス。 */
+    /** Deduplication/Sorted repository relative path. */
     readonly paths: readonly string[];
     readonly source: ReviewScopeSource;
     /** Alternate index resolved relative to the original caller, if set. */
@@ -138,13 +138,13 @@ export interface TaskReviewScopeInput {
   readonly cwd: string;
   /** Only this run's progress notes are excluded, not other reports or runs. */
   readonly reportDir?: string;
-  /** 境界で一度だけ解決した base。 */
+  /** I solved it once on the border. */
   readonly baseRange: ReviewScopeBaseRange;
-  /** PR 由来の実行のみ設定される。PR の累積差分と未コミット変更・未追跡を対象とする。 */
+  /** PR Only the origin execution is set.PR targets cumulative differences and uncommitted changes and untracked. */
   readonly prContext?: PullRequestContext;
   /**
-   * 同一瞬間に読んだ untracked を共有するための注入口。snapshot.ts は
-   * inventory と changedPaths の由来を同じ読み取りへ揃えるために渡す。
+   * I've read in the same moment an infusion to share the abandoned.
+   * I'm going to pass the source of Inventory and changedPaths to get the same read.
    */
   readonly untracked?: readonly string[];
 }
@@ -159,8 +159,8 @@ function runGit(cwd: string, args: string[], env: NodeJS.ProcessEnv): Buffer {
 }
 
 /**
- * git の終了コードを返す。spawn 失敗（git 未インストール等）は述語へ潰さず送出する。
- * 「コマンドを実行できなかった」と「git が false を返した」は別の事実である。
+ * Returns the end code for the git. spawn failed, uninstalled installations) will be sent out without going through a word.
+ * It's another fact that "I couldn't execute the command" and "Got returned false" is another fact.
  */
 function gitExitStatus(cwd: string, args: string[], env: NodeJS.ProcessEnv): number {
   try {
@@ -220,9 +220,9 @@ function sortedUnique(paths: readonly string[]): string[] {
 type AncestryCheck = 'ancestor' | 'not_ancestor' | 'undetermined';
 
 /**
- * 0 / 1 以外（オブジェクト喪失による 128 など）は「判定不能」として扱う。
- * base の絞り込みは最適化であり、ここで実行を止める価値はない。
- * base 解決全体の fail-fast（ref 検証・HEAD 検証）はそのまま維持している。
+ * The 0th of 1 is due to object loss, such as 128) is treated as "undetermined."
+ * The base narrowing is optimization, and it's not worth stopping the execution here.
+ * The entire base solution fail-fastref test continues.
  */
 function checkAncestry(cwd: string, ancestor: string, descendant: string, env: NodeJS.ProcessEnv): AncestryCheck {
   const status = gitExitStatus(cwd, ['merge-base', '--is-ancestor', ancestor, descendant], env);
@@ -233,21 +233,21 @@ function checkAncestry(cwd: string, ancestor: string, descendant: string, env: N
 }
 
 /**
- * 両方が取れたときは、merge-base が reflog の分岐点の祖先と確認できる場合だけ
- * reflog の分岐点を採る。それ以外は、HEAD との共通祖先であることが保証されている
- * merge-base を採る。コミット日時の前後ではなく、祖先関係で選択する。
+ * We're going to have to make sure that we're not missing anything.
+ * The rest is guaranteed to be a common ancestor with HEAD.
+ * Select amerge-base. Choose it by ancestor relations, not by commitment date or date.
  */
 function pickNarrowerBase(cwd: string, reflogBase: string, mergeBase: string, env: NodeJS.ProcessEnv): string {
   return checkAncestry(cwd, mergeBase, reflogBase, env) === 'ancestor' ? reflogBase : mergeBase;
 }
 
 /**
- * merge-base の相手となる ref を選ぶ。TAKT がクローンへ materialize した base ref を
- * 優先し、無ければ検出した default branch を使う。origin remote を削除したクローンでは
- * ローカルに base ブランチが残らないため、この候補列が必要になる。
- * 新規タスクの保存済み基点は、この候補探索より先に直接使用する。
- * 既存ブランチをそのまま clone する resume 経路では候補が存在しないことがあり、
- * その場合は reflog へ、それも無ければ unresolved になる（docs に制約として記載）。
+ * Choose ref, which is your face-base partner.
+ * If you have a clone that deletes the "origine" request, then it's a priority, otherwise it's detected.
+ * This candidate column will be needed because there is no base branch locally.
+ * The stored base of the new task will be used directly ahead of this candidate search.
+ * We're going to have to close the existing branch to make sure it doesn't exist.
+ * (In that case, to reflog, if it is not, put it as a constraint on unresolvated dcs.)
  */
 function resolveBaseRefCandidate(
   cwd: string,
@@ -273,8 +273,8 @@ function resolveMergeBaseCommit(
     const commit = resolveMergeBase(cwd, baseRef, branch, env);
     return commit.length === 0 ? undefined : commit;
   } catch (cause) {
-    // 共通祖先が無い（履歴が独立している）と merge-base は非ゼロ終了する。
-    // spawn 失敗はここでも潰さず送出する。
+    // The history is independent of the common ancestor.
+    // The failure will be sent out without breaking down here.
     if (typeof (cause as { status?: unknown }).status !== 'number') {
       throw cause;
     }
@@ -283,13 +283,13 @@ function resolveMergeBaseCommit(
 }
 
 /**
- * base の解決。ref 候補の列挙と merge-base 計算を伴うため、ラン境界で一度だけ
- * 実行して保持する（createTaskReviewScopeResolver）。
+ * We're going to have to figure out how to do that.
+ * Run and hold (createTaskReviewScopeResolver).
  */
 export function resolveReviewScopeBaseRange(cwd: string): ReviewScopeBaseRange {
-  // spawnSync は「git が無い」場合も「cwd が無い」場合も同じ ENOENT を返す。
-  // 存在しないディレクトリを先に弾いておくことで、残る ENOENT を git 未導入として
-  // 送出できる（実行できなかった事実を not_a_git_repository へ潰さない）。
+  // spawnSync I’m sorry git ”There’s no room.”cwd It’s the same when there’s no ”no.” ENOENT return.
+  // If you're not familiar with this, you're not going to have to do it.
+  // (Do not destroy the fact that you could not send it to non-a_git_repository.)
   if (!isExistingDirectory(cwd)) {
     return { kind: 'not_a_git_repository' };
   }
@@ -332,7 +332,7 @@ export function resolveReviewScopeBaseRange(cwd: string): ReviewScopeBaseRange {
   if (reflogBase !== undefined) {
     return { kind: 'branch_base', baseCommit: reflogBase };
   }
-  // 作成記録を確認できる場合だけ、コミット前の既存cloneを扱う。
+  // Only if you can check the creation records will you handle the pre-committed existing ones.
   try {
     const entries = runGit(cwd, ['reflog', 'show', '--format=%H%x00%gs', toLocalBranchRef(branch)], env)
       .toString('utf8').trimEnd().split('\n');
@@ -423,7 +423,7 @@ function materializedDiffRange(
   prContext: PullRequestContext,
   env: NodeJS.ProcessEnv,
 ): ReviewScopeDiffRange | undefined {
-  // --skip-git では detached HEAD や別名ブランチにコミットした修正も対象にする。
+  // In --skip-git, we'll also subject you to detached HEAD and the changes you committed to another name branch.
   const baseDiffRef = prContext.baseDiffRef ?? resolvePullRequestBaseBranchRef(cwd, prContext.baseBranch, env);
   const effectiveHeadDiffRef = getCurrentBranch(cwd, env) === prContext.headBranch
     ? 'HEAD' : prContext.headDiffRef ?? 'HEAD';
@@ -442,8 +442,8 @@ function materializedDiffRange(
 }
 
 /**
- * PR の累積差分と、未コミット変更・未追跡ファイルの和集合。
- * `--pr` は修正を伴うフローなので、同じ実行で作られた変更も対象に含める。
+ * The volume difference in PR, and the sum of unsubscribed and untraceable files.
+ * `--pr` is a flow with modification, so the changes made in the same execution are included.
  */
 function collectPullRequestScope(
   cwd: string,
@@ -483,7 +483,7 @@ function collectPullRequestScope(
   };
 }
 
-/** 解決済みの base を受け取り、変更対象ファイル集合を算出する。 */
+/** Resolved base receives and calculates the set of files to be changed. */
 export function collectTaskReviewScope(input: TaskReviewScopeInput): TaskReviewScope {
   if (input.baseRange.kind === 'not_a_git_repository') {
     return { kind: 'not_a_git_repository' };
@@ -510,21 +510,21 @@ export function collectTaskReviewScope(input: TaskReviewScopeInput): TaskReviewS
 }
 
 /**
- * ラン中に別の kind へ遷移し得る base はキャッシュしない。
- * `no_commits` は初コミットで `branch_base` / `base_branch_head` へ、
- * `not_a_git_repository` は `git init` や worktree 生成で、
- * `base_branch_head` はブランチ切り替えで変わる。特に `no_commits` を
- * 保持すると初コミット後にトラッキング済み変更が恒久的に見えなくなる。
- * `branch_base`（分岐点は動かない）と `unresolved`（手がかりが無い状態は
- * ラン中に回復しない）だけを保持し、ref 走査の再実行を避ける。
+ * The base doesn't cache any transfer to another kind during the run.
+ * `no_commits` First commit `branch_base` / `base_branch_head` Hey
+ * `not_a_git_repository`  `git init` Hey worktree It’s a very simple process. It’s very simple
+ * `base_branch_head` Change from branch to branch. - Especially `no_commits`
+ * If you hold it, you will never see the tracking changes made after your first commitment.
+ * `branch_base`(And then I said, ”Well, I don’t want to do that.” `unresolved`(The state of clue is
+ * Keep only (which won't recover during the run) and avoid ref searching again.
  */
 function isStableBaseRange(baseRange: ReviewScopeBaseRange): boolean {
   return baseRange.kind === 'branch_base' || baseRange.kind === 'unresolved';
 }
 
 /**
- * ラン境界で作る解決器。分岐点はラン中に動かないので cwd ごとに保持し、
- * 作業ツリーは動くので毎回読み直す。
+ * The solution to this problem that we're going to make on the run boundary is not going to work during the run.
+ * The work tree works, so I'll read it again every time.
  */
 export function createTaskReviewScopeResolver(deps: {
   readonly getCwd: () => string;
@@ -617,8 +617,8 @@ function buildScopeVars(scope: TaskReviewScope | undefined): ReviewScopeTemplate
 }
 
 /**
- * {review_scope} の本文を組み立てる。
- * スコープが得られない場合も、その事実を述べる文言に解決する（空文字にしない）。
+ * Build the text of {review_scope}.
+ * (If you can't get a scope, you won't get an empty letter that resolves the fact.)
  */
 export function renderTaskReviewScope(
   scope: TaskReviewScope | undefined,

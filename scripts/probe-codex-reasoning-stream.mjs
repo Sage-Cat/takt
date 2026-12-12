@@ -25,7 +25,7 @@ function usageText() {
     '  node scripts/probe-codex-reasoning-stream.mjs \\',
     '    --model gpt-5.6-luna --effort xhigh \\',
     '    --config \'{"model_reasoning_summary":"auto"}\' \\',
-    '    --prompt \'長い推論を必要とする検証を実行する\' \\',
+    '    --prompt \'Perform validation that requires long reasoning\' \\',
     '    --output .takt/probes/luna-xhigh-auto.jsonl',
   ].join('\n');
 }

@@ -73,7 +73,7 @@ export async function startLocalMcpConnection(createServer: (request: IncomingMe
   };
   const listener = createHttpServer((req, res) => {
     void responses.handle(res, () => handleRequest(req, res)).catch(() => {
-      // SDK や通信例外に含まれ得る認証情報を応答へ渡さない。
+      // Do not pass the authentication information that can be contained in SDK or communication exceptions to the response.
       if (res.destroyed) return;
       if (!res.headersSent) res.writeHead(500);
       res.end();

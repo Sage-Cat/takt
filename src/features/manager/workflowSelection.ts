@@ -7,23 +7,17 @@ export interface ManagerWorkflow {
   usageDescription?: string;
 }
 
-const defaultWorkflows = {
-  ja: [
-    { default: '複数の責務や利用経路にまたがり、複数の観点からのレビューや裁定が必要な開発。' },
-    { simple: '影響範囲が限られ、対象を絞ったテストと一人のレビュアーで確認できる機能追加や修正。' },
-  ],
-  en: [
-    { default: 'Development across responsibilities or user flows that needs multiple review perspectives or adjudication.' },
-    { simple: 'Features and fixes with bounded impact that focused tests and one reviewer can cover.' },
-  ],
-} satisfies Record<'ja' | 'en', ManagerWorkflowsConfig>;
+const defaultWorkflows: ManagerWorkflowsConfig = [
+  { default: 'Development across responsibilities or user flows that needs multiple review perspectives or adjudication.' },
+  { simple: 'Features and fixes with bounded impact that focused tests and one reviewer can cover.' },
+];
 
 export function resolveManagerWorkflowSelection(
   cwd: string,
   config: { workflows?: ManagerWorkflowsConfig },
-  language: 'ja' | 'en',
+  _language: 'ja' | 'en',
 ): { workflows?: ManagerWorkflow[]; missingWorkflows: string[] } {
-  const configured = config.workflows ?? defaultWorkflows[language];
+  const configured = config.workflows ?? defaultWorkflows;
   const entries = new Map<string, string | undefined>();
   for (const entry of configured === 'all' ? [] : configured) {
     if (typeof entry === 'string') entries.set(entry, undefined);

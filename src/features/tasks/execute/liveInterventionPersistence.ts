@@ -35,7 +35,7 @@ export function persistDeliveredLiveInstructions(
         }
         fs.appendFileSync(
           descriptor,
-          `\n\n## 追加の指示\n\ninstructionId: ${instructionId}\n受信時刻: ${issuedAt}\n\n${content}\n`,
+          `\n\n## Additional instructions\n\ninstructionId: ${instructionId}\n Time: ${issuedAt}\n\n${content}\n`,
           'utf-8',
         );
       } finally {

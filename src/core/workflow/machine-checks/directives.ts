@@ -7,7 +7,7 @@ const MARKER_LINE = new RegExp(
   `^[ \\t]*\\{\\{machine_check:(${CHECK_ID})\\}\\}[ \\t]*(?=\\r?$)`,
   'gm',
 );
-const REVIEW_HEADINGS = ['### Machine check coordination: ', '### 機械検査連携: '];
+const REVIEW_HEADINGS = ['### Machine check coordination: ', '### \u6a5f\u68b0\u691c\u67fb\u9023\u643a: '];
 
 export function hasMachineCheckDirectives(content: string): boolean {
   return content.includes(MARKER_PREFIX);

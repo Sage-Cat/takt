@@ -12,12 +12,12 @@ import {
 } from '../../../shared/utils/pathBoundary.js';
 
 /**
- * takt-mcp の許可範囲の単一関所。
+ * a single function with the permission range of the takt-mmp.
  *
- * 起動根と cwd などの包含と同一性をこの一実装だけで判定する。
- * OS の実体解決は Windows では GetFinalPathNameByHandleW を呼ぶ
- * realpathSync.native（fs/promises.realpath と同一の native 実装）に統一し、
- * 比較は path.win32.relative を使わずセグメント単位の厳密比較で行う。
+ * This one implementation alone will determine the same as the contents of the start root and cwd.
+ * The real solution to OS is called GetFieldPath
+ * We're going to have to add a new variable to the variable "realpathSync."
+ * Compare is done in strict segmental comparison without path.win32.Relative.
  */
 
 export type McpPathScopeViolationReason = 'invalid_path' | 'outside_root' | 'not_found';
@@ -59,9 +59,9 @@ function isEnoent(error: unknown): boolean {
 }
 
 /**
- * 実体解決の前に、明らかな不正形式だけを診断する。'.' や '..' を含むパスは
- * 実体解決に渡してよい（実在パスの表記ゆれを許可するため）。未作成残余の
- * '.' / '..' は canonicalizePathWithExistingAncestor が拒否する。
+ * Before a real solution is resolved, only a clear form of the problem.
+ * You can pass on the actual solution to the actual path in order to allow it to be written.
+ * '.' / '..'  canonicalizePathWithExistingAncestor Default
  */
 function hasInvalidInputForm(targetPath: string, platform: PathPlatform): boolean {
   if (targetPath.length === 0 || hasInvalidPathCharacter(targetPath, platform)) return true;

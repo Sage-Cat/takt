@@ -39,11 +39,11 @@ export type {
 } from './interactive-summary-types.js';
 export { BASE_SUMMARY_ACTIONS } from './interactive-summary-types.js';
 
-function formatPreviewMetadata(p: StepPreview, lang: TaskHistoryLocale): string[] {
-  const sessionKeyLabel = lang === 'ja' ? 'セッションキー' : 'Session key';
-  const userInputLabel = lang === 'ja' ? 'ユーザー入力' : 'User input';
-  const parallelLabel = lang === 'ja' ? '並列サブステップ' : 'Parallel substeps';
-  const requiredLabel = lang === 'ja' ? '必要' : 'required';
+function formatPreviewMetadata(p: StepPreview, _lang: TaskHistoryLocale): string[] {
+  const sessionKeyLabel = 'Session key';
+  const userInputLabel = 'User input';
+  const parallelLabel = 'Parallel substeps';
+  const requiredLabel = 'required';
   const lines: string[] = [];
 
   if (p.sessionKey) {
@@ -61,20 +61,20 @@ function formatPreviewMetadata(p: StepPreview, lang: TaskHistoryLocale): string[
 /** Render step capabilities while distinguishing provider-default tools from an explicitly empty list. */
 function formatStepPreview(p: StepPreview, label: string, lang: TaskHistoryLocale): string {
   const toolsStr = p.allowedTools === undefined
-    ? (lang === 'ja' ? '未指定（provider標準）' : 'Unspecified (provider defaults)')
+    ? ('Unspecified (provider defaults)')
     : p.allowedTools.length > 0
       ? p.allowedTools.join(', ')
-      : (lang === 'ja' ? 'なし' : 'None');
+      : ('None');
   const editStr = p.canEdit
-    ? (lang === 'ja' ? '可' : 'Yes')
-    : (lang === 'ja' ? '不可' : 'No');
-  const personaLabel = lang === 'ja' ? 'ペルソナ' : 'Persona';
-  const instructionLabel = lang === 'ja' ? 'インストラクション' : 'Instruction';
-  const toolsLabel = lang === 'ja' ? 'ツール' : 'Tools';
-  const editLabel = lang === 'ja' ? '編集' : 'Edit';
-  const providerLabel = lang === 'ja' ? 'プロバイダー' : 'Provider';
-  const providerSourceLabel = lang === 'ja' ? 'プロバイダー解決元' : 'Provider source';
-  const permissionLabel = lang === 'ja' ? '権限' : 'Permission';
+    ? ('Yes')
+    : ('No');
+  const personaLabel = 'Persona';
+  const instructionLabel = 'Instruction';
+  const toolsLabel = 'Tools';
+  const editLabel = 'Edit';
+  const providerLabel = 'Provider';
+  const providerSourceLabel = 'Provider source';
+  const permissionLabel = 'Permission';
 
   const lines = [
     `### ${label}. ${p.name} (${p.personaDisplayName})`,
@@ -98,9 +98,9 @@ function formatStepPreview(p: StepPreview, label: string, lang: TaskHistoryLocal
   lines.push(`**${toolsLabel}:** ${toolsStr}`, `**${editLabel}:** ${editStr}`);
 
   if (p.dynamicFacets) {
-    const poolLabel = lang === 'ja' ? '動的ファセットプール' : 'Dynamic facet pool';
-    const candidatesLabel = lang === 'ja' ? '候補' : 'Candidates';
-    const poolSourceLabel = lang === 'ja' ? 'ソース' : 'Source';
+    const poolLabel = 'Dynamic facet pool';
+    const candidatesLabel = 'Candidates';
+    const poolSourceLabel = 'Source';
     const candidateIds = p.dynamicFacets.candidates.map((c) => c.id).join(', ');
     lines.push(
       `**${poolLabel}:** ${p.dynamicFacets.pool}`,
@@ -130,12 +130,12 @@ function normalizeDateTime(value: string): string {
   return value.trim() === '' ? 'N/A' : value;
 }
 
-function normalizeTaskStatus(status: TaskHistorySummaryItem['status'], lang: TaskHistoryLocale): string {
+function normalizeTaskStatus(status: TaskHistorySummaryItem['status'], _lang: TaskHistoryLocale): string {
   return status === 'completed'
-    ? (lang === 'ja' ? '完了' : 'completed')
+    ? ('completed')
     : status === 'failed'
-      ? (lang === 'ja' ? '失敗' : 'failed')
-      : (lang === 'ja' ? '中断' : 'interrupted');
+      ? ('failed')
+      : ('interrupted');
 }
 
 export function normalizeTaskHistorySummary(
@@ -153,14 +153,14 @@ export function normalizeTaskHistorySummary(
 function formatTaskHistoryItem(item: TaskHistorySummaryItem, lang: TaskHistoryLocale): string {
   const statusLabel = normalizeTaskStatus(item.status, lang);
   const failureSummaryLine = item.failureSummary
-    ? `${lang === 'ja' ? '  - 失敗要約' : '  - Failure summary'}: ${item.failureSummary}\n`
+    ? `${'  - Failure summary'}: ${item.failureSummary}\n`
     : '';
   const lines = [
-    `- ${lang === 'ja' ? '実行ID' : 'Worktree ID'}: ${item.worktreeId}`,
-    `  - ${lang === 'ja' ? 'ステータス' : 'Status'}: ${statusLabel}`,
-    `  - ${lang === 'ja' ? '開始/終了' : 'Start/End'}: ${item.startedAt} / ${item.completedAt}`,
-    `  - ${lang === 'ja' ? '最終結果' : 'Final result'}: ${item.finalResult}`,
-    `  - ${lang === 'ja' ? 'ログ参照' : 'Log key'}: ${item.logKey}`,
+    `- ${'Worktree ID'}: ${item.worktreeId}`,
+    `  - ${'Status'}: ${statusLabel}`,
+    `  - ${'Start/End'}: ${item.startedAt} / ${item.completedAt}`,
+    `  - ${'Final result'}: ${item.finalResult}`,
+    `  - ${'Log key'}: ${item.logKey}`,
     failureSummaryLine,
   ];
   return lines.join('\n').replace(/\n+$/, '');
@@ -172,9 +172,7 @@ export function formatTaskHistorySummary(taskHistory: TaskHistorySummaryItem[], 
   }
 
   const normalizedTaskHistory = normalizeTaskHistorySummary(taskHistory, lang);
-  const heading = lang === 'ja'
-    ? '## 実行履歴'
-    : '## Task execution history';
+  const heading = '## Task execution history';
   const details = normalizedTaskHistory.map((item) => formatTaskHistoryItem(item, lang)).join('\n\n');
   return `${heading}\n${details}`;
 }
@@ -233,7 +231,7 @@ export function buildSummaryPrompt(
   const hasPreview = !!workflowContext?.stepPreviews?.length;
   const summaryStepDetails =
     hasPreview && workflowContext?.stepPreviews
-      ? `\n### ${lang === 'ja' ? '処理するエージェント' : 'Processing Agents'}\n${formatStepPreviews(workflowContext.stepPreviews, lang)}`
+      ? `\n### ${'Processing Agents'}\n${formatStepPreviews(workflowContext.stepPreviews, lang)}`
       : '';
   const summaryTaskHistory = workflowContext?.taskHistory?.length
     ? formatTaskHistorySummary(workflowContext.taskHistory, lang)
@@ -375,9 +373,7 @@ export function selectPostSummaryAction(
  */
 export function buildReplayHint(lang: 'en' | 'ja', hasPreviousOrder: boolean): string {
   if (!hasPreviousOrder) return '';
-  return lang === 'ja'
-    ? ', /replay（前回の指示書を再投入）'
-    : ', /replay (resubmit previous order)';
+  return ', /replay (resubmit previous order)';
 }
 
 /**

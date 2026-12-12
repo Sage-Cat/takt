@@ -14,64 +14,64 @@ type ReportContract = 'supervisor-validation' | 'review-decision' | 'supervisor-
 
 const REPORT_SECTION_NAMES = {
   supervisorValidationRequirements: [
-    '要件充足チェック',
+    '\u8981\u4ef6\u5145\u8db3\u30c1\u30a7\u30c3\u30af',
     'Requirements Fulfillment Check',
     'Requirement Fulfillment Check',
   ],
   supervisorValidationFindings: [
-    '前段 finding の再評価',
-    '前段の指摘の再評価',
+    '\u524d\u6bb5 finding \u306e\u518d\u8a55\u4fa1',
+    '\u524d\u6bb5\u306e\u6307\u6458\u306e\u518d\u8a55\u4fa1',
     'Re-evaluation of Prior Findings',
   ],
   reviewDecisionRequirements: [
-    '要件の判定根拠',
-    '要件との照合',
+    '\u8981\u4ef6\u306e\u5224\u5b9a\u6839\u62e0',
+    '\u8981\u4ef6\u3068\u306e\u7167\u5408',
     'Requirement Decision Grounds',
     'Requirement Check',
   ],
   reviewDecisionFindings: [
-    '指摘ごとの裁定',
-    '指摘ごとの判断',
+    '\u6307\u6458\u3054\u3068\u306e\u88c1\u5b9a',
+    '\u6307\u6458\u3054\u3068\u306e\u5224\u65ad',
     'Finding Dispositions',
     'Decision for Each Finding',
   ],
   reviewDecisionInheritedProblems: [
-    '引き継いだ問題の状態',
+    '\u5f15\u304d\u7d99\u3044\u3060\u554f\u984c\u306e\u72b6\u614b',
     'Inherited Problem Status',
   ],
   reviewDecisionHistory: [
-    '判定の要約',
+    '\u5224\u5b9a\u306e\u8981\u7d04',
     'Decision Summary',
-    '修正する問題',
+    '\u4fee\u6b63\u3059\u308b\u554f\u984c',
     'Problems to Repair',
-    '修正の経過',
+    '\u4fee\u6b63\u306e\u7d4c\u904e',
     'Repair History',
-    '固定版の参照先',
+    '\u56fa\u5b9a\u7248\u306e\u53c2\u7167\u5148',
     'Fixed-Version References',
   ],
   supervisorSummaryRequirements: [
-    '要件充足',
+    '\u8981\u4ef6\u5145\u8db3',
     'Requirement Fulfillment',
   ],
   supervisorSummaryFindings: [
-    '前段 finding',
+    '\u524d\u6bb5 finding',
     'Preceding Findings',
   ],
   reviewHistory: [
-    'レビュー履歴',
+    '\u30ec\u30d3\u30e5\u30fc\u5c65\u6b74',
     'Review History',
-    '前段 finding の再評価',
-    '前段の指摘の再評価',
+    '\u524d\u6bb5 finding \u306e\u518d\u8a55\u4fa1',
+    '\u524d\u6bb5\u306e\u6307\u6458\u306e\u518d\u8a55\u4fa1',
     'Re-evaluation of Prior Findings',
   ],
   unverified: [
-    '判定不能の理由（BLOCKED の場合）',
-    '判定不能の理由',
-    '判定不能',
-    '未解決の前提',
-    '外部確認待ち',
-    '外部確認待ち（BLOCKED の場合）',
-    '環境上確認不能',
+    '\u5224\u5b9a\u4e0d\u80fd\u306e\u7406\u7531\uff08BLOCKED \u306e\u5834\u5408\uff09',
+    '\u5224\u5b9a\u4e0d\u80fd\u306e\u7406\u7531',
+    '\u5224\u5b9a\u4e0d\u80fd',
+    '\u672a\u89e3\u6c7a\u306e\u524d\u63d0',
+    '\u5916\u90e8\u78ba\u8a8d\u5f85\u3061',
+    '\u5916\u90e8\u78ba\u8a8d\u5f85\u3061\uff08BLOCKED \u306e\u5834\u5408\uff09',
+    '\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd',
     'Reason the Decision Cannot Be Made (when BLOCKED)',
     'Reason the Decision Cannot Be Made',
     'Unresolved Premises',
@@ -113,8 +113,8 @@ const REPORT_SECTIONS: Record<ReportContract, ReportSections> = {
   },
 };
 
-const FULFILLED_STATUS = /^(?:充足|fulfilled|satisfied)$/i;
-const UNRESOLVED_STATUS = /(?:未解決|未解消|未確認|未対応|修正する|今回の修正対象にする|同じ問題へ統合|環境上確認不能|外部確認待ち|unresolved|open|actionable|unverified|repair|merge into same problem|cannot verify in this environment|awaiting external confirmation)/i;
+const FULFILLED_STATUS = /^(?:\u5145\u8db3|fulfilled|satisfied)$/i;
+const UNRESOLVED_STATUS = /(?:\u672a\u89e3\u6c7a|\u672a\u89e3\u6d88|\u672a\u78ba\u8a8d|\u672a\u5bfe\u5fdc|\u4fee\u6b63\u3059\u308b|\u4eca\u56de\u306e\u4fee\u6b63\u5bfe\u8c61\u306b\u3059\u308b|\u540c\u3058\u554f\u984c\u3078\u7d71\u5408|\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd|\u5916\u90e8\u78ba\u8a8d\u5f85\u3061|unresolved|open|actionable|unverified|repair|merge into same problem|cannot verify in this environment|awaiting external confirmation)/i;
 
 interface FenceMarker {
   readonly character: '`' | '~';
@@ -234,11 +234,11 @@ function cleanCell(value: string | undefined): string {
 
 function fulfilledRequirements(lines: readonly string[]): string[] {
   const rows = parseTableRows(lines);
-  const headerIndex = findHeaderIndex(rows, /要件|requirement|subject|対象/i);
+  const headerIndex = findHeaderIndex(rows, /\u8981\u4ef6|requirement|subject|\u5bfe\u8c61/i);
   if (headerIndex >= 0) {
     const header = rows[headerIndex]!;
-    const requirementColumn = findColumn(header, /要件|requirement|subject|対象/i);
-    const statusColumn = findColumn(header, /充足|status|状態/i);
+    const requirementColumn = findColumn(header, /\u8981\u4ef6|requirement|subject|\u5bfe\u8c61/i);
+    const statusColumn = findColumn(header, /\u5145\u8db3|status|\u72b6\u614b/i);
     if (requirementColumn >= 0 && statusColumn >= 0) {
       return rows
         .slice(headerIndex + 1)
@@ -251,17 +251,17 @@ function fulfilledRequirements(lines: readonly string[]): string[] {
   return lines
     .map((line) => line.trim())
     .filter((line) => line.length > 0 && !line.startsWith('|'))
-    .filter((line) => /(?:^|[-:：])\s*(?:充足|fulfilled|satisfied)(?:\s|$)/i.test(line))
+    .filter((line) => /(?:^|[-:\uff1a])\s*(?:\u5145\u8db3|fulfilled|satisfied)(?:\s|$)/i.test(line))
     .map((line) => line.replace(/^[-*]\s*/, '').trim());
 }
 
 function unresolvedFindingCount(lines: readonly string[]): number {
   const rows = parseTableRows(lines);
-  const headerIndex = findHeaderIndex(rows, /finding|解消状態|resolution|status|状態|disposition|裁定|今回の扱い|treatment/i);
+  const headerIndex = findHeaderIndex(rows, /finding|\u89e3\u6d88\u72b6\u614b|resolution|status|\u72b6\u614b|disposition|\u88c1\u5b9a|\u4eca\u56de\u306e\u6271\u3044|treatment/i);
   if (headerIndex >= 0) {
     const statusColumn = findColumn(
       rows[headerIndex]!,
-      /解消状態|resolution|status|状態|disposition|裁定|今回の扱い|treatment/i,
+      /\u89e3\u6d88\u72b6\u614b|resolution|status|\u72b6\u614b|disposition|\u88c1\u5b9a|\u4eca\u56de\u306e\u6271\u3044|treatment/i,
     );
     if (statusColumn >= 0) {
       return rows
@@ -284,7 +284,7 @@ function meaningfulLines(lines: readonly string[]): string[] {
 }
 
 function isNoItemsStatement(line: string): boolean {
-  return /^[-*]?\s*(?:なし|該当なし|none)(?:\s*[。.!]|\s*$)/i.test(line.trim());
+  return /^[-*]?\s*(?:\u306a\u3057|\u8a72\u5f53\u306a\u3057|none)(?:\s*[\u3002.!]|\s*$)/i.test(line.trim());
 }
 
 function hasTableWithColumns(
@@ -307,8 +307,8 @@ function isParseableReport(report: RunReportForSummary, contract: ReportContract
   if (contract === 'review-decision') {
     const inheritedProblems = sectionContent(report.content, REPORT_SECTION_NAMES.reviewDecisionInheritedProblems);
     if (
-      hasTableWithColumns(inheritedProblems, /問題ID|problem id/i, /現在の状態|current status/i)
-      || hasTableWithColumns(findings, /finding/i, /裁定|disposition|今回の扱い|treatment/i)
+      hasTableWithColumns(inheritedProblems, /\u554f\u984cID|problem id/i, /\u73fe\u5728\u306e\u72b6\u614b|current status/i)
+      || hasTableWithColumns(findings, /finding/i, /\u88c1\u5b9a|disposition|\u4eca\u56de\u306e\u6271\u3044|treatment/i)
     ) {
       return true;
     }
@@ -317,8 +317,8 @@ function isParseableReport(report: RunReportForSummary, contract: ReportContract
   if (contract === 'review-decision' || contract === 'supervisor-validation') {
     return hasTableWithColumns(
       requirements,
-      /要件|requirement|subject|対象/i,
-      /充足|status|状態/i,
+      /\u8981\u4ef6|requirement|subject|\u5bfe\u8c61/i,
+      /\u5145\u8db3|status|\u72b6\u614b/i,
     );
   }
 
@@ -418,7 +418,7 @@ export function summarizeRunReports(
   const reviewHistory = sectionContent(report.content, sections.reviewHistory);
   const unverifiedGates = sectionContent(report.content, sections.unverified);
   const resultHeadings = [...getHeadings(report.content)]
-    .filter((heading) => /^(?:結果|Result):\s*\S/i.test(heading));
+    .filter((heading) => /^(?:\u7d50\u679c|Result):\s*\S/i.test(heading));
 
   return {
     fulfilledRequirements: fulfilledRequirements(requirements),
@@ -434,16 +434,16 @@ export function summarizeRunReports(
 
 export function formatRunReportSummary(summary: RunReportSummary): string {
   const sections = [
-    '## 最終裁定サマリー',
-    '### 充足要件',
-    ...(summary.fulfilledRequirements.length > 0 ? summary.fulfilledRequirements : ['記録なし']),
-    `### 未解決 finding: ${summary.unresolvedFindingCount}件`,
-    '### レビュー履歴',
-    ...(summary.reviewHistory.length > 0 ? summary.reviewHistory : ['記録なし']),
+    '## \u6700\u7d42\u88c1\u5b9a\u30b5\u30de\u30ea\u30fc',
+    '### \u5145\u8db3\u8981\u4ef6',
+    ...(summary.fulfilledRequirements.length > 0 ? summary.fulfilledRequirements : ['\u8a18\u9332\u306a\u3057']),
+    `### \u672a\u89e3\u6c7a finding: ${summary.unresolvedFindingCount}\u4ef6`,
+    '### \u30ec\u30d3\u30e5\u30fc\u5c65\u6b74',
+    ...(summary.reviewHistory.length > 0 ? summary.reviewHistory : ['\u8a18\u9332\u306a\u3057']),
   ];
 
   if (summary.unverifiedGates.length > 0) {
-    sections.push('### 未実証ゲート', ...summary.unverifiedGates);
+    sections.push('### \u672a\u5b9f\u8a3c\u30b2\u30fc\u30c8', ...summary.unverifiedGates);
   }
 
   return sections.join('\n');

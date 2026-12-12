@@ -150,7 +150,7 @@ function resolveResumePoint(
         const childWorkflow = resolveWorkflowCallTarget(parentWorkflow, step, projectDir, projectDir);
         return childWorkflow?.subworkflow?.callable === true ? childWorkflow : null;
       } catch {
-        // 開始位置選択で元のstackを解決し、呼び先の診断を通知する。
+        // Start position selection solves the original stack and informs you of the destination diagnosis.
         return null;
       }
     },

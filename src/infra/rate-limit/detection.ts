@@ -28,7 +28,7 @@ const RATE_LIMIT_EXHAUSTED_PATTERNS = [
 
 export type RateLimitClass = 'NotRateLimit' | 'Transient' | 'Exhausted';
 
-// 失敗として確定した入力専用。成功本文には通知全文の判定を使う。
+// The failed input only. The success statement uses a full notification decision.
 export function classifyRateLimitError(text: string | undefined, statusCode?: number | string): RateLimitClass {
   if (text && RATE_LIMIT_EXHAUSTED_PATTERNS.some((pattern) => pattern.test(text))) {
     return 'Exhausted';
@@ -39,11 +39,11 @@ export function classifyRateLimitError(text: string | undefined, statusCode?: nu
   return 'NotRateLimit';
 }
 
-// Claude CLI が rate limit 到達を assistant text や result 本文として返すときの通知文。
-// 通知は単独の 1 行メッセージとして届くので、本文全体がその形をしているときだけ一致させる。
-// 部分一致にすると、ファイル内容や tool 出力、エージェントの引用（例: この定義を含む diff）
-// に同じ語が現れただけで rate limit と誤検知する (#1674)。
-// 後続は CLI が実際に付ける形（`· resets <時刻>` / `. Please retry later.` / `: resets <時刻>`）だけを許す。
+// The notification when Claude CLI returns its arrival as an extant text or a result text.
+// The notice will be delivered as a single line of message, so it will match only when the entire sentence is of that shape.
+// If part match, file contents, tool output, agent quote example: diff, including this definition)
+// Just because the same word appears in the same word doesn't mean it's wrong.
+// Please allow only retr.
 const RATE_LIMIT_STREAM_MARKER_PATTERNS = [
   /^(?:you['’]re )?out of extra usage(?:\s*[·.]\s*(?:resets?\b[^\n]*|please retry later\.?))?$/i,
   /^usage_limit_exceeded(?::\s*resets?\b[^\n]*)?$/i,
@@ -127,8 +127,8 @@ function matchesRateLimitNotice(pattern: RegExp, text: string): boolean {
 }
 
 /**
- * text 全体が Claude CLI の rate limit 通知文かどうか。
- * 通知が本文の一部に含まれているだけでは一致しない。
+ * Whether the entire text is a Claude CLI's Lat limit notification.
+ * It doesn't match just because the notification is in part of the sentence.
  */
 export function isRateLimitMarkerNotice(text: string | undefined): boolean {
   if (!text) {
@@ -142,7 +142,7 @@ export function isRateLimitMarkerNotice(text: string | undefined): boolean {
 }
 
 /**
- * 複数行テキスト（CLI の stderr 等）から、1 行全体が rate limit 通知文になっている行を返す。
+ * Multi-line text (as the multi-line text CLI stderr) and the whole line returns the entire line as a Lat Limit notification.
  */
 export function findRateLimitMarkerNoticeLine(text: string | undefined): string | undefined {
   if (!text) {

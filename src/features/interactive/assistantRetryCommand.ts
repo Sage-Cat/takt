@@ -591,9 +591,7 @@ async function resolveExceededStart(
     }>((option) => {
       const selected = resolveTaskRetryStartOption(workflowConfig, startOptions, option.id);
       const continuing = selected.selection.kind === 'resume';
-      const operationLabel = options.lang === 'ja'
-        ? continuing ? '継続' : '再実行'
-        : continuing ? 'Continue' : 'Restart';
+      const operationLabel = (continuing ? 'Continue' : 'Restart');
       const position = selected.selection.kind === 'restart' && selected.selection.restartPoint.stack.length > 1
         ? formatTaskRetryPath(selected.selection.restartPoint.stack.flatMap((entry) => [entry.workflow, entry.step]))
         : selected.label;
@@ -620,7 +618,7 @@ async function resolveExceededStart(
         id: savedPositionId,
         path: formatTaskRetryPath([workflowConfig.name, savedStep!]),
         headings: undefined,
-        label: `${options.lang === 'ja' ? '継続' : 'Continue'}: ${savedLabel}`,
+        label: `${'Continue'}: ${savedLabel}`,
         description: undefined,
         operation: { kind: 'saved' },
       });

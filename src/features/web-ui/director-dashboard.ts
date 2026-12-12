@@ -51,7 +51,7 @@ export class DirectorDashboardError extends Error {
 
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
-  if (!parsed.success) throw new DirectorDashboardError(400, '入力を確認してください。');
+  if (!parsed.success) throw new DirectorDashboardError(400, 'Check your input.');
   return parsed.data;
 }
 
@@ -82,7 +82,7 @@ export class DirectorDashboard {
       },
     });
     if (parsed.target === undefined && parsed.before !== undefined) {
-      throw new DirectorDashboardError(400, '会話を指定してください。');
+      throw new DirectorDashboardError(400, 'Select a conversation.');
     }
     const snapshot = await this.conversations.read(director);
     const inventory = await this.inventoryWithStandalone(snapshot);
@@ -120,12 +120,12 @@ export class DirectorDashboard {
     const { command, images } = parse(directorImageRequest, value);
     const input = parse(directorImageCommand, command);
     if (Buffer.byteLength(JSON.stringify(command)) > DIRECTOR_COMMAND_BYTE_LIMIT) {
-      throw new DirectorDashboardError(413, '送信に使えるサイズを超えています。文章を短くしてください。');
+      throw new DirectorDashboardError(413, 'The message is too long. Shorten it and try again.');
     }
     let decoded: PastedImage[];
     try { decoded = decodeDirectorImages(images); }
     catch (error) {
-      throw new DirectorDashboardError(400, error instanceof Error ? error.message : '画像データを読み取れません。');
+      throw new DirectorDashboardError(400, error instanceof Error ? error.message : 'Could not read the image data.');
     }
     return this.sendCommand(input, decoded);
   }
@@ -183,35 +183,35 @@ export class DirectorDashboard {
     await this.verifyAssignment(assignment);
     if (input.kind === 'delete-goal') {
       if (!snapshot.directorGoalDeletion || !snapshot.webOperationIds) {
-        throw new DirectorDashboardError(409, '接続中の daemon では Web からゴールを削除できません。');
+        throw new DirectorDashboardError(409, 'The connected daemon cannot delete goals from the Web UI.');
       }
-      if (webOperation === undefined) throw new DirectorDashboardError(400, '削除操作の識別子が必要です。');
-      if (snapshot.readStatus !== 'complete') throw new DirectorDashboardError(409, 'ゴール一覧を確認できません。');
+      if (webOperation === undefined) throw new DirectorDashboardError(400, 'A deletion operation ID is required.');
+      if (snapshot.readStatus !== 'complete') throw new DirectorDashboardError(409, 'Could not verify the goal list.');
       const selected = inventory.goals.find((item) => dashboardId(snapshotItemKey(item)) === input.goal);
-      if (selected === undefined) throw new DirectorDashboardError(404, 'ゴールを確認できません。');
+      if (selected === undefined) throw new DirectorDashboardError(404, 'Could not find the goal.');
       const { managerId, goal: { repositoryDirectory, id: goalId } } = selected;
       const goal = await this.verifyGoal(this.assignment(inventory, managerId), repositoryDirectory, goalId);
       if (!isGoalFinished(goal) || goalDeletionVersion(managerId, repositoryDirectory, goal) !== input.confirmation) {
-        throw new DirectorDashboardError(409, 'ゴールの情報が変わりました。内容を確認し直してください。');
+        throw new DirectorDashboardError(409, 'The goal details changed. Review them and try again.');
       }
       return this.accept(director, { kind: 'delete_director_goal', target: { managerId, repositoryDirectory, goalId },
         confirmation: input.confirmation }, webOperation);
     }
     if (input.kind === 'goal-execution') {
       const selected = inventory.goals.find((item) => dashboardId(snapshotItemKey(item)) === input.goal);
-      if (selected === undefined) throw new DirectorDashboardError(404, 'ゴールを確認できません。');
+      if (selected === undefined) throw new DirectorDashboardError(404, 'Could not find the goal.');
       const manager = this.assignment(inventory, selected.managerId);
       const { repositoryDirectory, id } = selected.goal;
       const goal = await this.verifyGoal(manager, repositoryDirectory, id);
       if (isGoalFinished(goal) || goal.executionStatus !== (input.action === 'pause' ? 'active' : 'paused')) {
-        throw new DirectorDashboardError(409, 'ゴールの状態が変更されました。');
+        throw new DirectorDashboardError(409, 'The goal status changed.');
       }
       return this.accept(manager, { kind: input.action === 'pause' ? 'pause_goal' : 'resume_goal', goalId: id, repositoryDirectory }, webOperation);
     }
     if (input.kind === 'interrupt-response') {
       const response = interruptibleResponse(await this.conversations.read(assignment));
       if (response?.operationId !== input.operationId || response.generation !== input.generation) {
-        throw new DirectorDashboardError(409, '中断対象の応答は現在実行されていません。');
+        throw new DirectorDashboardError(409, 'The response to interrupt is no longer running.');
       }
       return this.accept(assignment, { kind: 'abort_turn', operationId: input.operationId, generation: input.generation });
     }
@@ -220,7 +220,7 @@ export class DirectorDashboard {
       if (input.goal !== undefined) {
         const selected = inventory.goals.find((item) => dashboardId(snapshotItemKey(item)) === input.goal);
         if (selected === undefined || input.target !== DIRECTOR_ID && input.target !== selected.managerId) {
-          throw new DirectorDashboardError(409, 'ゴールと会話相手の組み合わせを確認してください。');
+          throw new DirectorDashboardError(409, 'Check that the goal matches the conversation.');
         }
         const manager = this.assignment(inventory, selected.managerId);
         const goal = await this.verifyGoal(manager, selected.goal.repositoryDirectory, selected.goal.id);
@@ -242,16 +242,16 @@ export class DirectorDashboard {
       inquiryInventory = await this.inventoryWithStandalone(await this.conversations.read(director, 'fresh'));
       selected = inquiryInventory.inquiries.find(matchesInquiry);
     }
-    if (selected === undefined) throw new DirectorDashboardError(409, 'この問い合わせは現在回答できません。');
+    if (selected === undefined) throw new DirectorDashboardError(409, 'This inquiry cannot be answered right now.');
     const { target, question } = selected.inquiry;
     const current = target.goalId === null
       ? await this.readStandalone(inquiryInventory, target.owner, question.id)
       : await this.readGoalInquiry(inquiryInventory, target.repositoryDirectory, target.goalId, question.id);
     if (current === undefined || !isPendingHumanQuestion(current)) {
-      throw new DirectorDashboardError(409, 'この問い合わせは現在回答できません。');
+      throw new DirectorDashboardError(409, 'This inquiry cannot be answered right now.');
     }
     if (current.kind === 'operation_request' ? input.report === undefined : input.report !== undefined || input.text === undefined) {
-      throw new DirectorDashboardError(400, '問い合わせに対応する回答を入力してください。');
+      throw new DirectorDashboardError(400, 'Enter an answer to the inquiry.');
     }
     return this.accept(target.goalId === null ? target.owner : director, {
       kind: 'answer_question', target, questionId: question.id,
@@ -263,12 +263,12 @@ export class DirectorDashboard {
     const directory = await resolveDaemonConfigDirectory(this.configDirectory);
     const notice = await new DaemonNotifications(directory).read(id);
     if (notice === undefined || (notice.conversationId ?? conversationId(director)) !== conversationId(director)) {
-      throw new DirectorDashboardError(404, '仕上げ通知を確認できません。');
+      throw new DirectorDashboardError(404, 'Could not find the completion notice.');
     }
     const { heading, recordedAt, detail, pullRequest } = preparedNoticeDisplay(notice);
-    if (pullRequest === undefined) throw new DirectorDashboardError(409, '通知の対象PRを確認できません。');
-    return messageWithAttachment(text, { kind: 'notice', id, title: attachmentTitle(heading, '仕上げ通知') }, {
-      instruction: '保存済みの仕上げ通知を参照して回答してください。',
+    if (pullRequest === undefined) throw new DirectorDashboardError(409, 'Could not find the pull request for this notice.');
+    return messageWithAttachment(text, { kind: 'notice', id, title: attachmentTitle(heading, 'Completion notice') }, {
+      instruction: 'Use the saved completion notice when responding.',
       recordedAt,
       pullRequest: pullRequest.url,
       notice: truncateUtf8(detail, 8 * 1024).value,
@@ -288,7 +288,7 @@ export class DirectorDashboard {
     const acceptedTarget = accepted.conversationId === conversationId(director) ? DIRECTOR_ID : accepted.conversationId;
     if (target !== undefined && target !== acceptedTarget || expected !== undefined && webOperationRequestId(expected) !== accepted.requestId) {
       if (expected === undefined) return undefined;
-      throw new DirectorDashboardError(409, '送信識別子は別の操作に使用されています。');
+      throw new DirectorDashboardError(409, 'The submission ID is already in use by another operation.');
     }
     const { owner, routing } = await this.operationOwner(directory, acceptedTarget);
     const { event } = accepted;
@@ -318,7 +318,7 @@ export class DirectorDashboard {
     const directory = await resolveDaemonConfigDirectory(this.configDirectory);
     const { owner, routing } = await this.operationOwner(directory, target);
     const operation = await new FileEventStore(routing.directory).readDashboardOperationResult(conversationId(owner), id, eventId);
-    if (operation === undefined) throw new DirectorDashboardError(404, '処理結果を確認できません。');
+    if (operation === undefined) throw new DirectorDashboardError(404, 'Could not find the operation result.');
     if (operation.goalExecution !== undefined) {
       await this.verifyGoal(owner, operation.goalExecution.repositoryDirectory, operation.goalExecution.goalId);
     }
@@ -326,9 +326,9 @@ export class DirectorDashboard {
     const result = operationResultOf(operation.outcome);
     if (operation.inquiry !== undefined && !('answerSaved' in result && result.answerSaved === true)) {
       const state = await this.inquiryAnswerState(routing, owner, operation.inquiry);
-      if (state === 'saved') return { status: 'saved', message: '回答は保存されています。' };
-      if (state === 'unconfirmed') return { status: 'unconfirmed', message: '回答の保存を確認できませんでした。' };
-      return { status: 'failed', message: result.kind === 'error' ? sanitizeSensitiveText(result.message) : '回答を保存できませんでした。' };
+      if (state === 'saved') return { status: 'saved', message: 'The answer was saved.' };
+      if (state === 'unconfirmed') return { status: 'unconfirmed', message: 'Could not confirm that the answer was saved.' };
+      return { status: 'failed', message: result.kind === 'error' ? sanitizeSensitiveText(result.message) : 'Could not save the answer.' };
     }
     const failed = result.kind === 'error' && result.answerSaved !== true || result.kind === 'answer_saved' && !result.answerSaved;
     const message = result.kind === 'goal_registered' ? registrationIssueMessage(result) : result.message;
@@ -338,7 +338,7 @@ export class DirectorDashboard {
   private async operationOwner(directory: string, target: string) {
     const owner = target === DIRECTOR_ID ? director : (await new ConversationStateStore(directory).read(target))?.state.assignment;
     if (owner === undefined || target !== DIRECTOR_ID && (owner.kind === 'daemon' || conversationId(owner) !== target)) {
-      throw new DirectorDashboardError(404, '処理結果を確認できません。');
+      throw new DirectorDashboardError(404, 'Could not find the operation result.');
     }
     return { owner, routing: await this.verifyAssignment(owner) };
   }
@@ -382,7 +382,7 @@ export class DirectorDashboard {
   async log(params: URLSearchParams) {
     const task = params.get('task');
     const agent = params.get('agent');
-    if ((task === null) === (agent === null)) throw new DirectorDashboardError(400, 'ログの対象を一つ選んでください。');
+    if ((task === null) === (agent === null)) throw new DirectorDashboardError(400, 'Select one log target.');
     const snapshot = await this.conversations.read(director);
     if (agent === DIRECTOR_ID) return conversationLog(snapshot);
     const inventory = directorInventory(snapshot);
@@ -423,7 +423,7 @@ export class DirectorDashboard {
       if (queued.requestId !== webOperationRequestId(webOperation) || queued.conversationId !== conversationId(assignment)
         || queued.event.kind !== 'human_command' || queued.event.command.kind !== 'message'
         || !queued.event.command.imageAttachmentIds?.length) {
-        throw new DirectorDashboardError(409, '送信識別子は別の操作に使用されています。');
+        throw new DirectorDashboardError(409, 'The submission ID is already in use by another operation.');
       }
       return queued.event.command;
     };
@@ -445,17 +445,17 @@ export class DirectorDashboard {
       : this.conversations.submit(assignment, request, webOperation);
     const submission = await submitted.catch((error: unknown) => {
       if (request.kind === 'verify_summary_quint' && error instanceof Error && error.cause === 'verification_pending') {
-        throw new DirectorDashboardError(409, 'この版のQuint検証はすでに受け付けています。');
+        throw new DirectorDashboardError(409, 'Quint verification for this revision has already been accepted.');
       }
       throw error;
     });
     if (submission.kind === 'error' && submission.code === 'storage_error' && webOperation !== undefined) {
-      throw new DirectorDashboardError(503, '処理の受付を確認できません。');
+      throw new DirectorDashboardError(503, 'Could not confirm that the operation was accepted.');
     }
     if (submission.kind === 'error') throw new DirectorDashboardError(409, submission.code === 'request_conflict'
-      ? '送信識別子は別の操作に使用されています。' : sanitizeSensitiveText(submission.message));
+      ? 'The submission ID is already in use by another operation.' : sanitizeSensitiveText(submission.message));
     if (request.kind === 'message' || request.kind === 'abort_turn') return { operationId: submission.operationId };
-    if (submission.eventId === undefined) throw new DirectorDashboardError(503, '処理の受付を確認できません。');
+    if (submission.eventId === undefined) throw new DirectorDashboardError(503, 'Could not confirm that the operation was accepted.');
     return { operationId: submission.operationId, eventId: submission.eventId, status: 'pending',
       target: assignment.kind === 'daemon' ? DIRECTOR_ID : conversationId(assignment),
     };
@@ -463,7 +463,7 @@ export class DirectorDashboard {
 
   private assignment(inventory: ReturnType<typeof directorInventory>, id: string) {
     const manager = inventory.managers.find((candidate) => conversationId(candidate) === id);
-    if (manager === undefined) throw new DirectorDashboardError(404, '担当 Manager を確認できません。');
+    if (manager === undefined) throw new DirectorDashboardError(404, 'Could not find the assigned Manager.');
     return managerIdentity(manager);
   }
 
@@ -473,7 +473,7 @@ export class DirectorDashboard {
     if (assignment.kind === 'daemon') return routing;
     const id = conversationId(assignment);
     if (!await routing.permits(assignment, id) || await new DirectorManagerStateStore(directory).isFired(id)) {
-      throw new DirectorDashboardError(409, '担当 Manager が変更されました。');
+      throw new DirectorDashboardError(409, 'The assigned Manager changed.');
     }
     return routing;
   }
@@ -482,10 +482,10 @@ export class DirectorDashboard {
     const routing = await this.verifyAssignment(assignment);
     const project = { kind: 'repository', repositoryDirectory: directory } as const;
     if (!await routing.permits(project, conversationId(assignment))) {
-      throw new DirectorDashboardError(409, 'ゴールの担当が変更されました。');
+      throw new DirectorDashboardError(409, 'The goal was reassigned.');
     }
     const record = new GoalStore(directory).find(goalId);
-    if (record === undefined) throw new DirectorDashboardError(404, 'ゴールを確認できません。');
+    if (record === undefined) throw new DirectorDashboardError(404, 'Could not find the goal.');
     return record;
   }
 
@@ -497,7 +497,7 @@ export class DirectorDashboard {
 
   private async readGoalInquiry(inventory: ReturnType<typeof directorInventory>, directory: string, goalId: string, questionId: string) {
     const goal = inventory.goals.find(({ goal }) => goal.id === goalId && goal.repositoryDirectory === directory);
-    if (goal === undefined) throw new DirectorDashboardError(404, 'ゴールを確認できません。');
+    if (goal === undefined) throw new DirectorDashboardError(404, 'Could not find the goal.');
     const record = await this.verifyGoal(this.assignment(inventory, goal.managerId), directory, goalId);
     if (isGoalFinished(record)) return undefined;
     return record.questions?.find(({ id }) => id === questionId);

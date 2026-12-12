@@ -55,11 +55,11 @@ export function buildTaskPullRequestBody(options: TaskPullRequestBodyOptions): s
   if (options.reportSummary) {
     sections.push(formatRunReportSummary(options.reportSummary));
     if (options.taskKind === 'failed' && options.reportSummary.unverifiedGates.length > 0) {
-      sections.push('後続ゲートは PR CI で実行します。');
+      sections.push('Continued Gate PR CI I’ll run it with you.');
     }
   }
   if (options.worktreeSummary.length > 0) {
-    sections.push('## 作業ツリー差分', options.worktreeSummary);
+    sections.push('## Work Tree Differential', options.worktreeSummary);
   }
   return sections.join('\n\n');
 }
@@ -78,13 +78,13 @@ function displayPreview(
 ): void {
   const files = worktreeSummary.files.length > 0
     ? worktreeSummary.files.map(sanitizeTerminalText).join('\n')
-    : '(コミット済み変更のみ)';
+    : '(Only commit changes)';
   if (existingPrNumber !== undefined) {
-    info(`PR #${existingPrNumber} 更新プレビュー\nブランチ: ${sanitizeTerminalText(branch)}\nコミット対象ファイル:\n${files}`);
+    info(`PR #${existingPrNumber} Update Preview\n Brunch: ${sanitizeTerminalText(branch)}\n Commit target file:\n${files}`);
     return;
   }
   const previewBody = body.split('\n').map(sanitizeTerminalText).join('\n');
-  info(`PR 作成プレビュー\nブランチ: ${sanitizeTerminalText(branch)}\nコミット対象ファイル:\n${files}\n\n本文:\n${previewBody}`);
+  info(`PR Preview\n Brunch: ${sanitizeTerminalText(branch)}\n Commit target file:\n${files}\n\n Text:\n${previewBody}`);
 }
 
 async function publishExistingPrMergeTask(
@@ -128,7 +128,7 @@ async function publishExistingPrMergeTask(
   assertSavedPrMergeIdentity(data, latest, prNumber);
   if (latest.headSha !== pushedHeadSha) throw new Error('Pull request head changed during publication');
 
-  success(`既存の PR #${prNumber} を更新しました。`);
+  success(`Existing PR #${prNumber} Updated.`);
   return true;
 }
 
@@ -137,7 +137,7 @@ export async function createPullRequestForTask(
   task: TaskListItem,
 ): Promise<boolean> {
   if (!task.branch) {
-    error(`PR 作成を中止しました: タスク ${sanitizeTerminalText(task.name)} にブランチが設定されていません。`);
+    error(`PR Canceled: Task ${sanitizeTerminalText(task.name)} not set the branch.`);
     return false;
   }
   if (!validateWorktreeTarget(task, 'PR creation')) {
@@ -155,7 +155,7 @@ export async function createPullRequestForTask(
   try {
     const currentBranch = getCurrentBranch(worktreePath);
     if (currentBranch === 'HEAD' || currentBranch !== branch) {
-      error(`PR 作成を中止しました: worktree の現在ブランチ (${currentBranch}) と対象ブランチ (${branch}) が一致しません。`);
+      error(`PR Canceled: worktree current branch (${currentBranch}) and target branches (${branch}) not matched.`);
       return false;
     }
     if (mergeTask) {
@@ -185,13 +185,13 @@ export async function createPullRequestForTask(
       worktreeSummary: worktreeSummary.text,
     });
   } catch (err) {
-    error(`PR 作成を中止しました: 準備に失敗しました: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR Canceled: Failed to prepare: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
   displayPreview(branch, worktreeSummary, body, mergeTask ? task.data!.pr_number : undefined);
   const confirmed = await confirmWithCancel(
-    `${mergeTask ? '既存の PR を更新しますか' : 'PR を作成しますか'}: ${sanitizeTerminalText(task.name)}?`, false);
+    `${mergeTask ? 'Existing PR How to update' : 'PR How to create'}: ${sanitizeTerminalText(task.name)}?`, false);
   if (confirmed.kind === 'cancelled' || !confirmed.value) {
     return false;
   }
@@ -205,7 +205,7 @@ export async function createPullRequestForTask(
       autoCommitOptions,
     );
   } catch (err) {
-    error(`PR 作成を中止しました: コミットに失敗しました: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR Canceled: Commit failed: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
@@ -215,7 +215,7 @@ export async function createPullRequestForTask(
         projectDir, { ...task, worktreePath, branch }, mergeDetails!, mergeBaseRepositoryUrl!, autoCommitOptions,
       );
     } catch (err) {
-      error(`PR の更新に失敗しました: ${sanitizeTerminalText(getErrorMessage(err))}`);
+      error(`PR Failed to update: ${sanitizeTerminalText(getErrorMessage(err))}`);
       return false;
     }
   }
@@ -223,7 +223,7 @@ export async function createPullRequestForTask(
   try {
     publishTaskBranch(worktreePath, projectDir, branch);
   } catch (err) {
-    error(`PR 作成を中止しました: ブランチの公開に失敗しました: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR Canceled: failed to publish a branch: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
@@ -240,17 +240,17 @@ export async function createPullRequestForTask(
   }, projectDir);
 
   if (!result.success) {
-    error(`PR 作成に失敗しました: ${result.error}`);
+    error(`PR failed to create: ${result.error}`);
     return false;
   }
 
-  success(existingPr ? `既存の PR を使用します: ${result.url}` : `PR を作成しました: ${result.url}`);
+  success(existingPr ? `Existing PR Use: ${result.url}` : `PR Created: ${result.url}`);
 
   if (task.kind === 'pr_failed') {
     try {
       new TaskRunner(projectDir).completePublishedTask(task.name, result.url);
     } catch (err) {
-      error(`PR は公開済みですが、タスク ${sanitizeTerminalText(task.name)} を completed として保存できませんでした: ${sanitizeTerminalText(getErrorMessage(err))}\ntakt list で状態を確認し、pr_failed の場合は Create PR で再試行してください。既存の PR を再利用します。`);
+      error(`PR has been published, but tasks ${sanitizeTerminalText(task.name)}  completed can not be saved as: ${sanitizeTerminalText(getErrorMessage(err))}\ntakt list check the state,pr_failed In the case Create PR try again. Existing PR Reuse`);
       return false;
     }
   }

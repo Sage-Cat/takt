@@ -39,7 +39,7 @@ async function readRegularFile(path: string, read: (file: FileHandle, size: numb
 
 export class PrivateFileCapacityError extends Error {}
 
-/** サイズ確認後に同じ記述子から読む。増大中のファイルも上限を越えて保持しない。 */
+/** Read from the same descriptor after confirming the size. The file in the index does not keep exceeding the limit. */
 export async function readPrivateFile(path: string, maxBytes: number): Promise<Buffer | undefined> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) throw new Error('Invalid file capacity');
   return readRegularFile(path, async (file, initialSize) => {
@@ -57,12 +57,12 @@ export async function readPrivateFile(path: string, maxBytes: number): Promise<B
   });
 }
 
-/** 業務データとして保存したファイルを、大きさで拒否せず全体を読む。 */
+/** Read the entire file saved as a business data without denying the size. */
 export async function readEntirePrivateFile(path: string): Promise<Buffer | undefined> {
   return readRegularFile(path, (file) => file.readFile());
 }
 
-/** 完了したJSONL記録を追記する。初回のファイルは所有者だけが読める権限で作る。 */
+/** Completed JSONL Add records. The first file is created by the owner only to read. */
 export async function appendPrivateFile(path: string, content: string): Promise<void> {
   const file = await open(path, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | (constants.O_NOFOLLOW ?? 0), 0o600);
   try {

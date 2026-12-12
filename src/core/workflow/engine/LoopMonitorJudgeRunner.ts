@@ -53,7 +53,7 @@ interface LoopMonitorJudgeRunnerDeps {
   ) => void;
   emitCollectedReports: () => void;
   resetCycleDetector: () => void;
-  /** runtime.yaml internal_agents の解決済み seat。`loop-judge` seat だけを消費する。 */
+  /** runtime.yaml internal_agents Resolved seat.`loop-judge` seat consume only. */
   internalAgentSeats?: InternalAgentSeats;
 }
 
@@ -124,10 +124,10 @@ export class LoopMonitorJudgeRunner {
         );
 
         if (response.status !== 'done') {
-          // 監視は衛生装置であり、判定役自身の障害（プロバイダエラー等）で
-          // 走行本体を落とさない。介入しなかった場合の自然な遷移で続行する。
-          // リセットしないと次のサイクル末尾ステップ完了のたびに壊れた判定役を
-          // 呼び直すため、成功時と同様に検出状態をリセットする。
+          // (Laughter)
+          // We won't drop the car. We will continue with natural transitions in case we don't intervene.
+          // If you don't reset, the final step of the next cycle will be broken.
+          // In order to call again, reset the detection state as well as on success.
           log.warn('Loop monitor judge did not produce a decision; continuing with the natural transition', {
             cycle: monitor.cycle,
             status: response.status,
@@ -177,20 +177,20 @@ export class LoopMonitorJudgeRunner {
   }
 
   /**
-   * 判定役（judge）の provider/model を決める。
+   * I'm going to set up a test for you.
    *
-   * 優先順位は (1) judge ステップの通常解決で得られる provider_routing.* や
-   * persona_providers.loop-judge、(2) どちらも無い場合だけ
-   * トリガー元（ループを踏んだステップ）の解決済み provider/model（rate-limit フォールバック
-   * 後の値を含む）。
+   * We're going to do a lot of different things.
+   * We're going to have to go through each of these cases and see if there's any of them.
+   * Solved step in the trigger root loop
+   * (including the following values).
    *
-   * (3) を既定の挙動にしてしまうと「実装した本人が自分のループの健全性を判定する」ことになり
-   * 監視が機能しない（実測: coder の qwen3-coder-next が 4 回とも「健全」と判定し、56 周・
-   * 9 時間走り続けた）。そのため runtime を渡さずに judge ステップ単体の通常解決を先に取り、
-   * そこに明示指定が無かった場合だけトリガー元へフォールバックする。
+   * If you've got 3 in the loop, you've got 3 in the loop, and 3 in the loop.
+   * Inspection that the monitor does not work: Qwen3-coder- next will be identified four times as "sound" and will cover 56 times...
+   * So instead of running through the runtime, we're going to solve the normal solution of the judge step first, and then we're going to run nine hours.
+   * Only fall back to the trigger if there isn't a clear specified there.
    *
-   * judge ステップ自体の通常解決とトリガー元の解決を分離し、最後に共通 resolver で
-   * 優先順位を決める。
+   * And then I'll use the "Judge" tool to separate the normal solution of the judge step and the solution from the trigger source
+   * Determine priority.
    */
   private resolveJudgeRuntime(
     monitor: LoopMonitorConfig,
@@ -216,22 +216,6 @@ export class LoopMonitorJudgeRunner {
     const rulesDesc = monitor.judge.rules
       .map((rule) => `- ${formatWorkflowRuleCondition(rule.condition)} → ${rule.next}`)
       .join('\n');
-
-    if (this.deps.language === 'ja') {
-      return [
-        `ステップのサイクル [${cycleNames}] が ${cycleCount} 回繰り返されました。`,
-        '',
-        'このループが健全（進捗がある）か、非生産的（同じ問題を繰り返している）かを判断してください。',
-        '',
-        '**判断の選択肢:**',
-        rulesDesc,
-        '',
-        '**判断基準:**',
-        '- 各サイクルで新しい問題が発見・修正されているか',
-        '- 同じ指摘が繰り返されていないか',
-        '- 全体的な進捗があるか',
-      ].join('\n');
-    }
 
     return [
       `The step cycle [${cycleNames}] has repeated ${cycleCount} times.`,

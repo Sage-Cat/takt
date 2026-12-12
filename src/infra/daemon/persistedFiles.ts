@@ -15,7 +15,7 @@ import { hasCode, readPrivateFile, writePrivateFile } from './privateFile.js';
 import { readInboxJson } from './inboxFiles.js';
 
 const MAX_PROJECTION_BYTES = 256 * 1024;
-// 業務 schema の値 import は run の同期読取まで到達するため、ここでは保存形式だけを検証する。
+// The service schema value reaches the sync of run, so we only check the storage format here.
 const tasksFile = z.object({ tasks: z.array(z.record(z.string(), z.unknown())) }).strict();
 const common = { goalId: GoalIdSchema, createdAt: z.iso.datetime() };
 const inboxEvent = z.discriminatedUnion('kind', [
@@ -31,7 +31,7 @@ const workspaceRepositories = z.object({ id: z.uuid(), repositoryDirectories: z.
 
 export type DaemonInquiryOwner = Extract<ConversationAssignment, { kind: 'workspace' | 'repository' }>;
 
-/** 既存形式を小さい読取に限定。大きい goals/tasks の全件解析には使わない。 */
+/** Limited to small readings of existing formats. Large goals/tasks Not used for all analysis. */
 export class DaemonPersistedFiles {
   constructor(private readonly configDirectory: string) {}
 
@@ -81,7 +81,7 @@ export class DaemonPersistedFiles {
     }, { signal: new AbortController().signal, timeoutMs: 5000 });
   }
 
-  // GoalStore.update と同じ 2 つのロックファイル（goal.json.lock と goal-execution.lock）を同じ順で取る。
+  // Take the same two lock files as GoalStreau.update. json. lock and goal-exaction. lock in the same order.
   private async updateGoal(repositoryDirectory: string, goalId: string, transform: (goal: Goal) => Goal, options: IoOptions): Promise<Goal> {
     const path = this.goalPath(repositoryDirectory, goalId);
     const lock = new FileAsyncLock();
@@ -131,7 +131,7 @@ export class DaemonPersistedFiles {
 
   async saveGoalAnswer(repositoryDirectory: string, goalId: string, questionId: string,
     answer: z.infer<typeof GoalAnswerSchema>): Promise<void> {
-    // saveManagerEvent と同じく、中止済みのゴールの回答は manager へ知らせない。
+    // saveManagerEvent Same as the answer to the canceled goal manager Notify me of updates
     if ((await this.readStoredGoal(this.goalPath(repositoryDirectory, goalId), goalId)).executionStatus === 'aborted') return;
     await this.saveAnswerEvent(repositoryDirectory, { kind: 'answer', goalId, questionId, answer });
   }
@@ -144,7 +144,7 @@ export class DaemonPersistedFiles {
     }, { signal: new AbortController().signal, timeoutMs: 5000 });
   }
 
-  // 受信箱のファイル名と置き場所は saveManagerEvent と同じ形式にそろえる。
+  // The file name and location of the receiving box saveManagerEvent the same format.
   private async saveAnswerEvent(repositoryDirectory: string, input: Omit<Extract<z.input<typeof inboxEvent>, { kind: 'answer' }>, 'createdAt'>): Promise<void> {
     const event = inboxEvent.parse({ ...input, createdAt: new Date().toISOString() });
     const name = `${event.createdAt.replaceAll(':', '-')}-${process.hrtime.bigint().toString().padStart(20, '0')}-${randomUUID()}.json`;

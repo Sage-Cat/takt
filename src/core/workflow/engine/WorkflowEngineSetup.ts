@@ -243,7 +243,7 @@ export function createWorkflowEngineServices(params: WorkflowEngineSetupParams):
     params.getCurrentWorkflowStack,
     stepAbortSignalContext.recordActivity,
   );
-  // base の解決は ref 走査を伴うため、ラン境界で一度だけ解決して保持する。
+  // Since the base solution involves a ref scan, only once will be solved and maintained at the run boundary.
   const getReviewScope = createTaskReviewScopeResolver({
     getCwd: params.getCwd,
     getPrContext: () => params.options.prContext,
@@ -305,9 +305,7 @@ export function createWorkflowEngineServices(params: WorkflowEngineSetupParams):
           maxSteps: params.getMaxSteps(),
         },
         rules: (step.rules ?? []).map((rule) => {
-          const target = rule.next ?? (language === 'ja'
-            ? `${location.workflowName} を終えて ${rule.returnValue} を返す`
-            : `finish ${location.workflowName} and return ${rule.returnValue}`);
+          const target = rule.next ?? ((`finish ${location.workflowName} and return ${rule.returnValue}`));
           return `- ${formatWorkflowRuleCondition(rule.condition)} → ${target}`;
         }).join('\n'),
       };

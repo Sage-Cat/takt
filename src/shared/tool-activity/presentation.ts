@@ -57,7 +57,7 @@ function action(tool: string): string {
   }
 }
 
-/** 表示する結果のテキストと、結果や入力ラベルのマスクに使う秘密値。 */
+/** The text of the result to be displayed and the secret value used for the mask of the result and the input label. */
 export interface ToolActivityResultView {
   text: string;
   sensitiveValues: BoundedSensitiveValues;

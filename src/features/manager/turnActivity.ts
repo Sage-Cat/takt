@@ -124,7 +124,7 @@ export function createTurnActivityReporter(report: (activity: ConversationActivi
   return { onStream, flush, redactOutput, finishOutputs, finishTextBlock, discard() { discard(); outputs.clear(); } };
 }
 
-/** 通常ツールの開始より前の本文、ツールのイベント、activity の順に知らせる。daemon がその activity を、同じツールの入力の値で伏せられるようにする。 */
+/** Body, tool events,activity to inform the order.daemon But... activity to be broken by the same tool input. */
 export function reportTurnStream(raw: StreamEvent, identify: (event: ToolActivityEvent) => ToolActivityEvent,
   reporter: ReturnType<typeof createTurnActivityReporter>, input: Pick<ManagerTurnInput, 'abortSignal' | 'onProviderOutput' | 'onToolEvent'>): StreamEvent {
   const safe = redactExecutionValue(raw);

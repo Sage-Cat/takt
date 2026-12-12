@@ -16,7 +16,7 @@ const sequence = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const task = z.object({ repositoryDirectory: z.string(), goalId: id, taskName: z.string(), runSlug: id.optional(), executionId: id.optional() }).strict();
 const observed = { targetId: id, generation: id, observedAt: z.iso.datetime() };
 const repositoryGoal = { repositoryDirectory: z.string(), goalId: id };
-// 廃止した観測は保存データの読み飛ばしにだけ使い、新規受付には戻さない。
+// The abandoned observation only uses it to skip saved data and does not return to the new receiver.
 const retiredWatchEvent = z.object({
   event: z.object({ kind: z.literal('watch_observation'), observation: z.object({
     kind: z.enum(['run_too_long', 'run_step_repeated', 'run_log_stalled', 'inquiry_stalled', 'goal_stalled', 'goal_pr_retry']),
@@ -76,7 +76,7 @@ const legacyStandaloneAnswer = z.object({
     text: 'A person answered a standalone inquiry.',
     inquiryAnswer: { questionId: saved.questionId, answer: saved.answer } },
 }));
-// 旧イベントは不透明な保存値として扱い、索引と結果の確定にだけ渡す。新規受付・ターン実行には使わない。
+// The old event will be treated as an opaque saving value and will only be passed on to indexes and results. It will not be used for the new reception turnout.
 const retiredProposalEvent = EventInputSchema.omit({ event: true }).extend({
   operationId: id, acceptedSequence: sequence, lane: z.enum(['human', 'other']),
   event: z.union([
@@ -97,7 +97,7 @@ export function isLegacyDirectorRegistration(input: unknown): boolean {
   return parsed.success && parsed.data.event.kind === 'director_message';
 }
 const storedAcceptedEvent = z.union([AcceptedEventSchema, legacyStandaloneAnswer, retiredAcceptedEvent, retiredProposalEvent]) as z.ZodType<AcceptedEvent>;
-// 保存済みの許可回答だけを正規化し、新しいコマンドの受付スキーマには許可文を戻さない。
+// Regularize only saved permission answers and do not return the permissions to the receiving scheme for the new command.
 const storedAnswer = z.object({
   kind: z.literal('inquiry_answer'),
   command: z.object({ kind: z.literal('answer_question'), permission: z.unknown().optional() }).passthrough(),
@@ -123,7 +123,7 @@ function normalizeStoredWorkspaceAnswer(saved: AcceptedEvent): AcceptedEvent {
   const { event } = saved;
   const answer = storedDirectorAnswer(saved);
   if (answer === undefined || event.kind !== 'director_message') return saved;
-  // 旧 publish_workspace_inquiry_answer の採番と配送先が一致する保存イベントだけを移行する。
+  // Only save events that match the discount and delivery of the old pre-puish_words space_inquiry_swander.
   const questionSuffix = `-${answer.questionId}`;
   if (!saved.eventId.endsWith(questionSuffix)) return saved;
   const workspaceId = z.uuid().safeParse(saved.eventId.slice('workspace-answer-'.length, -questionSuffix.length));
@@ -172,7 +172,7 @@ const outcome = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('failed'), message: text, change: ConversationChangeSchema.optional() }).strict(),
   z.object({ kind: z.literal('interrupted'), message: text.optional(), change: ConversationChangeSchema.optional() }).strict(),
 ]);
-// 廃止イベントの確定は許すが、書込検証では旧回答の移行を行わない。
+// The decision to determine an end event is allowed, but the transfer of an old response will not be made in writing.
 const writableEvent = z.union([AcceptedEventSchema, retiredAcceptedEvent, retiredProposalEvent]) as z.ZodType<AcceptedEvent>;
 const turnResult = z.object({ ...StoredTurnSchema.shape, event: writableEvent, outcome }).strict();
 export const TurnResultSchema: z.ZodType<TurnResult> = turnResult;
@@ -182,7 +182,7 @@ const legacyConversationChange = z.object({
 export function normalizeStoredConversationChange(input: unknown): unknown {
   const legacy = legacyConversationChange.safeParse(input);
   if (!legacy.success || !(legacy.data.proposal !== undefined || 'approval' in legacy.data)) return input;
-  // 旧案に依存する項目だけを除き、同じターンの session・中断本文は復元する。
+  // Except for items that depend only on old ideas, the session and interruption statements of the same turn will be restored.
   const savedChange: Record<string, unknown> = { ...legacy.data };
   delete savedChange.proposal;
   delete savedChange.approval;

@@ -116,7 +116,7 @@ export class ConversationIpcClient {
     }
     const result = await this.request('submit', { attachmentId: this.attachmentId, speaker: this.resolved.speaker, command, ...(webOperation === undefined ? {} : { webOperation }) }, (value) => {
       const submission = submissionSchema.parse(value);
-      // 後続の result が同じ socket chunk に入っていても、先に要求と対応付ける。
+      // Even if the following results are in the same socket square, they will respond to your request first.
       if (submission.kind === 'accepted') onAccepted?.(submission.operationId, submission.acceptedSequence);
       return submission;
     });

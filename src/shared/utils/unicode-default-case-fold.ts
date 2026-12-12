@@ -5,7 +5,7 @@ interface CaseFoldRange {
   readonly delta: number;
 }
 
-// Unicode 17.0 CaseFolding.txt の C+F を、等差 range と例外 mapping に圧縮した共有固定表。
+// Unicode 17.0 common and full case folding, stored as ranges and exceptions.
 const CASE_FOLD_RANGE_DATA = `
 41,5a,1,20;c0,d6,1,20;d8,de,1,20;100,12e,2,1;132,136,2,1;139,147,2,1;14a,176,2,1;179,17d,2,1;182,184,2,1;189,18a,1,cd
 1a0,1a4,2,1;1b1,1b2,1,d9;1b3,1b5,2,1;1cb,1db,2,1;1de,1ee,2,1;1f2,1f4,2,1;1f8,21e,2,1;222,232,2,1;246,24e,2,1;370,372,2,1
@@ -77,8 +77,8 @@ function buildCaseFoldMappings(): ReadonlyMap<number, string> {
 const CASE_FOLD_MAPPINGS = buildCaseFoldMappings();
 
 /**
- * Unicode 17.0 Default Case Folding（CaseFolding.txt の C+F、Turkic T は除外）
- * を NFC の前後に適用し、portable identity の正規形を1つに固定する。
+ * Apply Unicode 17.0 default case folding (the common and full mappings)
+ * between NFC normalization passes to produce a stable portable identity.
  */
 export function unicodeDefaultCaseFoldNfc(value: string): string {
   return [...value.normalize('NFC')]

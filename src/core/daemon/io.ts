@@ -1,18 +1,18 @@
 import type { ManagedProcess } from '../../shared/utils/spawn.js';
 
-/** A/C/D/E が指定し、B のロック・コマンド・プロセス照会が必ず尊重する。 */
+/** A/C/D/E is specified B The lock command process queries are always respected. */
 export interface IoOptions {
   signal: AbortSignal;
   timeoutMs: number;
 }
 
-/** B が実装、C/D が利用。Promise 完了まで保持し、解放失敗も reject する。 */
+/** B is implemented, C/D is used. */
 export interface AsyncLock {
-  // 複数取得は project goal-execution → goal → tasks。共有 Git は共通 directory/ref 単位。
+  // Multiple acquisitions are proposed by local-extreme →ts. share Git is common directory/ref unit.
   exclusive<T>(path: string, action: () => Promise<T>, options: IoOptions): Promise<T>;
 }
 
-/** C/E が作り、B が shell を介さず非同期起動する。 */
+/** C/E It’s not just about how we make it. It’s about how we make it B  shell Asynchronously starts without any intervention. */
 export interface CommandRequest {
   executable: string;
   args: readonly string[];
@@ -25,7 +25,7 @@ export interface CommandRunRequest extends CommandRequest {
   input?: string;
 }
 
-/** B が終了確認後に返し、C/E が終了理由と出力省略を区別する。 */
+/** B return after the end confirmation,C/E is used to distinguish the reason and output omitted. */
 export interface CommandResult {
   code: number | null;
   signal: NodeJS.Signals | null;
@@ -34,30 +34,30 @@ export interface CommandResult {
   truncated: boolean;
 }
 
-/** B が実装し、C/E が git・gh・ps を実行する。取消・期限は子の終了確認後に reject する。 */
+/** B is implemented C/E  git·gh·ps Runs it. Explosives and dates after the child ends reject . */
 export interface CommandPort {
   run(request: CommandRunRequest, options: IoOptions): Promise<CommandResult>;
 }
 
-/** B/C が保存し、E が PID の再利用を識別する。 */
+/** B/C And that’s what I’m going to do E  PID Identify reuse. */
 export interface ProcessOwner {
   pid: number;
   startTime: string | null;
 }
 
-/** B が観測し、E が unknown と dead を区別する。 */
+/** B So let’s look at this E  unknown  dead to distinguish. */
 export type ProcessObservation =
   | { kind: 'alive'; owner: ProcessOwner }
   | { kind: 'dead' }
   | { kind: 'unknown'; reason: string };
 
-/** B が起動後に作り、C が owner を保存し、A が process の終了を確認する。 */
+/** B to create after startup C  owner Save and A  process check the end of the */
 export interface LaunchedProcess {
   owner: ProcessOwner;
   process: ManagedProcess;
 }
 
-/** B が実装し、C が run 起動、E が生死照会に使う。launch の期限は起動まで、signal は子の寿命に適用する。 */
+/** B implements it, C runs it, E uses it for a live or dead interview. */
 export interface ProcessPort {
   inspect(owner: ProcessOwner, options: IoOptions): Promise<ProcessObservation>;
   launch(request: CommandRequest, options: IoOptions): Promise<LaunchedProcess>;

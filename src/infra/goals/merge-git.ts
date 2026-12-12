@@ -64,7 +64,7 @@ export async function mergeGoalBranch(
     try {
       await rm(temporary, { recursive: true, force: true });
     } catch (error) {
-      // cleanup の失敗で、保存・返却する Git の結果を失わないようにする。
+      // Don't lose the result of the Git to save and return in the failure of cleanup.
       log.warn('Failed to remove temporary goal merge directory', { path: temporary, error: String(error) });
     }
   }

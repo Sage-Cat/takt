@@ -5,7 +5,7 @@ export const SAVED_TOOL_OUTPUT_BYTES = 64 * 1024;
 export const LIVE_TOOL_OUTPUT_LIMIT = 10_000;
 const OMITTED = '\n[output truncated; more available]\n';
 
-/** 容量超過でも実行は継続し、診断に必要な先頭と最新の末尾を残す。 */
+/** Even if the capacity is exceeded, it will continue to execute and leave the current end of the first and last for diagnosis. */
 export function limitToolOutput(text: string, limit: number): string {
   if (Buffer.byteLength(text) <= limit) return text;
   const available = limit - Buffer.byteLength(OMITTED);

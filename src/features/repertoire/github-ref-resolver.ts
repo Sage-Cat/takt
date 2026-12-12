@@ -33,7 +33,7 @@ export function resolveRef(
   ]).trim();
 
   if (!defaultBranch) {
-    throw new Error(`デフォルトブランチを取得できませんでした: ${owner}/${repo}`);
+    throw new Error(`I couldn’t get the default branch: ${owner}/${repo}`);
   }
 
   return defaultBranch;

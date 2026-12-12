@@ -1,8 +1,8 @@
 /**
- * iterationLimitHandler — イテレーション上限到達時、およびユーザー入力のインタラクション処理
+ * iterationLimitHandler — Interaction processing of user inputs at the time of iteration upper limit
  *
- * ユーザーに続行/停止を確認し、追加イテレーション数を返す。
- * ユーザー入力待ちハンドラも提供する。
+ * See continue/ stop the user and return the number of entries.
+ * We also provide a waiting handler for user input.
  */
 
 import type { IterationLimitRequest, UserInputRequest } from '../../../core/workflow/index.js';
@@ -53,7 +53,7 @@ export function createIterationLimitHandler(
 }
 
 /**
- * ユーザー入力ハンドラを作成する（interactiveUserInput が有効な場合のみ使用）。
+ * Create a user input handler interactiveUserInput used only when enabled.
  */
 export function createUserInputHandler(
   out: OutputFns,

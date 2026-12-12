@@ -38,7 +38,7 @@ type HeadlessRateLimitOutcome = {
 };
 
 function selectRateLimitOutcome(error: ExecError): HeadlessRateLimitOutcome | undefined {
-  // stdout は stream-json のイベント単位、stderr は 1 行単位で通知文を探す (#1674)。
+  // Setout is stream-json event unit, Stderr looks for notifications in one line (#1674).
   const streamMarkerText = findRateLimitNoticeInStdout(error.stdout)
     ?? findRateLimitMarkerNoticeLine(error.stderr);
   if (streamMarkerText) {
@@ -46,7 +46,7 @@ function selectRateLimitOutcome(error: ExecError): HeadlessRateLimitOutcome | un
   }
 
   const parsed = aggregateResultFromStdout(error.stdout ?? '');
-  // 構造化stdoutのtool出力・成功本文を失敗原因へ混ぜない。
+  // Do not mix the structure stdout 'tool output and success text with the cause of the failure.
   const candidates = [error.stderr, parsed.hasResult && !parsed.success ? parsed.error : undefined,
     parseValidJsonLines(error.stdout ?? '').length === 0 ? error.stdout : undefined,
     typeof error.code !== 'number' ? getErrorMessage(error) : undefined];

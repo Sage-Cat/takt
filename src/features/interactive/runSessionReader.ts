@@ -26,7 +26,7 @@ const MAX_RUNS = 10;
 
 const MAX_CONTENT_LENGTH = 500;
 export const MAX_RUN_REPORT_BYTES = 256 * 1024;
-// 二つの一覧を同時に返し、JSONの再エスケープとmetadataの余地を残す。
+// Return two lists at the same time, leaving JSON resuscitation and margins.
 const RUN_READ_LIST_BYTES = 12 * 1024;
 
 const UNTRUSTED_RUN_ARTIFACT_NOTICE = [

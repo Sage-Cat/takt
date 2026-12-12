@@ -24,7 +24,7 @@ export function createTurnQueues(): TurnQueues {
     },
     confirm(eventId) { get(eventId).state = 'queued'; },
     peekNext(canStart) {
-      // 保存中・実行不能の人の発言も、other に追い越させない。
+      // Even the words of a saving and impossible person can't get past another person.
       const waitingHumans = human.filter((entry) => entry.state !== 'running');
       const waitingOthers = other.filter((entry) => entry.state === 'saving' || entry.state === 'queued');
       const waitingEvents = waitingOthers.filter(({ event }) => event.event.kind !== 'patrol');

@@ -6,7 +6,7 @@ import { hasCode, readPrivateFile } from '../../infra/daemon/privateFile.js';
 import { envVarNameFromPath, GLOBAL_ENV_SPECS, parseEnvValue, setNestedConfigValue, type EnvValueType } from '../../infra/config/env/config-env-overrides.js';
 import { isDebugLoggingConfigured } from '../../infra/config/debugLogging.js';
 import { DaemonConfigSchema } from '../../core/models/daemon-config-schema.js';
-import { LoggingConfigSchema } from '../../core/models/schema-base.js';
+import { InterfaceLanguageSchema, LoggingConfigSchema } from '../../core/models/schema-base.js';
 import { DirectorSlackConfigSchema, GlobalManagerSlackConfigSchema, ProjectManagerSlackConfigSchema } from '../../core/models/config-schemas.js';
 import { getErrorMessage } from '../../shared/utils/error.js';
 
@@ -17,7 +17,7 @@ const debugEnvSpecs = GLOBAL_ENV_SPECS.filter(({ path }) =>
   path === 'logging' || path === 'logging.debug' || path === 'logging.trace' || path === 'logging.level');
 const config = z.object({
   daemon: DaemonConfigSchema.optional(),
-  language: z.enum(['ja', 'en']).optional(),
+  language: InterfaceLanguageSchema.optional(),
   logging,
   manager: z.object({ auto_run: z.boolean().optional(), notifications: z.partialRecord(z.enum(['question', 'awaiting_merge', 'completed', 'progress', 'blocked', 'custom']), z.boolean()).optional(), patrol_interval: z.number().int().positive().optional() }).passthrough().optional(),
   director: z.object({ slack: DirectorSlackConfigSchema.optional(), patrol_interval: z.unknown().optional() }).strict().optional(),
@@ -38,7 +38,7 @@ async function throwIfBrokenDaemonConfigurationSymlink(path: string, wasSymlink:
   throw new Error(message, { cause });
 }
 
-/** 通信・観測に使う列だけを読む。実行用の設定解決はターン子が所有する。 */
+/** Read only the settings used by the daemon. Turn processes resolve their own execution configuration. */
 async function readConfiguration<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
   const entry = await lstat(path).catch((error: unknown) => {
     if (hasCode(error, 'ENOENT')) return undefined;

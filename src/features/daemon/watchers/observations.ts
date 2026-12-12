@@ -9,7 +9,7 @@ export interface WatchRecord {
   accepted: boolean;
 }
 
-/** B の非同期保存へ接続する。write は原子的・永続的に完了し、read は最後の write を返す。 */
+/** B connect to asynchronous storage.write We’re going to have to do something about this read Last write return. */
 export interface WatchRecordStore {
   read(key: string): Promise<WatchRecord | undefined>;
   write(key: string, record: WatchRecord): Promise<void>;
@@ -26,7 +26,7 @@ export function watchKey(target: WatchTarget, kind: WatchObservation['kind']): s
   return createHash('sha256').update(JSON.stringify(identity)).digest('hex');
 }
 
-/** 同じキーへの呼出しは観測ループが直列化する。受付前に入力自体を保存し、応答喪失でも同じ ID を再送する。 */
+/** The call to the same key is a sequence of observation loops. The input itself is saved before the reception and the same even if the response loss is lost ID Resend. */
 export class WatchObservations {
   constructor(
     private readonly records: WatchRecordStore,
@@ -64,7 +64,7 @@ export class WatchObservations {
     await this.records.write(key, { ...record, accepted: true });
   }
 
-  /** settled が真の対象（完了・中止したゴール）は、初めて見たときは知らせず、状態だけ記録する。 */
+  /** settled The goal (the goal that the true object has completed and stopped) will not be known for the first time and will only be recorded in state. */
   async changed(target: WatchTarget, observation: Extract<WatchObservation, { kind: 'director_state_changed' }>, settled = false): Promise<void> {
     const key = createHash('sha256').update(JSON.stringify([target.conversationId, target.targetId, observation.kind])).digest('hex');
     let record = await this.records.read(key);

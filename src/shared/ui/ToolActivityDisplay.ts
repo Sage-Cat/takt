@@ -22,16 +22,16 @@ interface StreamOutputState {
   omissionPrinted: boolean;
   headerTool: string;
   consumed: number;
-  /** 実行中の flush で仮に表示した、まだ確定していない末尾。 */
+  /** Running flush I’ve not yet confirmed it. */
   previewed: string;
 }
 
-/** 実行中の一覧と詳細では、仮の表示の末尾で伏せた部分（書きかけの値や既知の値の先頭部分）を出さずに保留する。 */
+/** In the list and details of running, hold the part that was broken at the end of the temporary display (written or known) without leaving it. */
 function withoutHeldTail(preview: string): string {
   return preview.endsWith(REDACTED_VALUE) ? preview.slice(0, -REDACTED_VALUE.length) : preview;
 }
 
-/** 追記だけの端末出力で、仮に印字した末尾が確定した文字列と食い違っても、印字済みの部分を印字し直さない。 */
+/** Even if the terminal of the printed terminal is confirmed and edible, the printed part will not be printed again in the terminal output only of the addition. */
 function unprinted(printed: string, text: string): string {
   let shared = 0;
   while (shared < printed.length && printed[shared] === text[shared]) shared++;
@@ -50,7 +50,7 @@ export class ToolActivityDisplay {
   private readonly streams = new Map<string, StreamOutputState>();
   private readonly completed = new Map<string, ToolActivityEntry['status']>();
   private readonly displayedResults = new Map<string, { text: string; bytes: number; lines: number; truncated: boolean }>();
-  /** 通常TUIの未マスク出力は、分割された秘密値を確定前に表示しない。 */
+  /** Normal TUI The unmask output does not show the split secret value before determining it. */
   private readonly runningResults = new Map<string, RunningToolResult>();
   private readonly previews = new Map<string, string>();
 
@@ -93,7 +93,7 @@ export class ToolActivityDisplay {
     this.updateResult(entry);
   }
 
-  /** daemon の確定済み出力には、通常TUI向けの再マスクを適用しない。 */
+  /** daemon the output is normally TUI Do not apply remask for. */
   private updateResult(entry: ToolActivityEntry): void {
     if (entry.status !== 'running') {
       this.runningResults.delete(entry.key);
@@ -120,14 +120,14 @@ export class ToolActivityDisplay {
     if (entry.status !== 'running') return toolActivityResultView(entry);
     if (this.committedOutput) {
       const result = classifyToolResult(entry.output + (this.previews.get(entry.key) ?? ''));
-      // 読み切れていない JSON は、完了して分類できるまで表示しない（main と同じ）。
+      // Unread JSON is like a custom that will not be displayed until it is finished and classified.)
       return { text: result.kind !== 'text' ? '' : result.text, sensitiveValues: createBoundedSensitiveValues() };
     }
     const preview = this.runningResult(entry).preview(entry);
     return { ...preview, text: withoutHeldTail(preview.text) };
   }
 
-  /** 秘密値を伏せたツール名。保持している結果の秘密値を使い、出力全体を処理し直さない。 */
+  /** A tool name that deflates the secret value. Use the secret value of the result to reprocess the entire output. */
   toolLabel(entry: ToolActivityEntry): string {
     return projectLabel(entry.tool, this.resultView(entry).sensitiveValues);
   }
@@ -181,7 +181,7 @@ export class ToolActivityDisplay {
     this.drain(state, false);
   }
 
-  /** flush で仮に表示した部分は、確定したときに表示し直さない。 */
+  /** flush If the display is not displayed, it will not be displayed again when it is confirmed. */
   private unpreviewed(state: StreamOutputState, committed: string): string {
     if (state.previewed === '' || committed === '') return committed;
     const previewed = state.previewed;
@@ -237,7 +237,7 @@ export class ToolActivityDisplay {
     const written = state.redactor.write(text.slice(state.consumed), source);
     state.consumed = text.length;
     if (entry.status === 'running') {
-      // 改行の来ていない行は確定させず、マスクした仮の表示だけを出す。
+      // We don't know the line that's not coming, but we'll only show the masked masks.
       state.pending += this.unpreviewed(state, written);
       const preview = state.redactor.preview(source);
       state.pending += unprinted(state.previewed, preview);

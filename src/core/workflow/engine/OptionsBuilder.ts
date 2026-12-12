@@ -116,12 +116,12 @@ export class OptionsBuilder {
   }
 
   /**
-   * 実行に使う provider/model の解決。構成レイヤー（step / persona / routing /
-   * config）で provider が決まらない agent ステップは、auto_routing の
-   * rules → strategy デフォルトへ決定的に補完する。実行ループの AI ルーターを
-   * 通るステップは runtime.providerInfo が優先されるため補完は発動せず、
-   * ルーターを通らない合成ステップもこの共通経路で
-   * デフォルトまで落ちる。
+   * Resolve the profile/ model to be used. Layer staep / persona / lecturing /
+   * We're going to have to do this in the interpreter, and we're going to do this in the interpreter.
+   * It's going to make a lot of sense, but it's not going to work.
+   * Steps to pass runtime.providerInfo the completion is not triggered, because
+   * It's not going to go through the router. It's going to go through the router.
+   * drops to the default.
    */
   resolveStepProviderModel(step: WorkflowStep, runtime?: RuntimeStepResolution): StepProviderInfo {
     const resolved = this.resolveStepProviderModelBeforeAutoRouting(step, runtime);
@@ -144,10 +144,10 @@ export class OptionsBuilder {
   }
 
   /**
-   * auto-routing ルーターへの入力専用の解決。auto_routing 有効時、構成レイヤーで
-   * 決まらない provider は undefined のまま返す（= ルーターが決める余地を残す）。
-   * 実行に使う値が欲しい場合は resolveStepProviderModel を使うこと — こちらを
-   * 実行経路で使うと auto_routing 有効時に provider 未解決のまま進んでしまう。
+   * An input solution to an auto-routing router.
+   * The undetermined provier returns an undefined − leave no room for the router.)
+   * If you want to use it for execution, resolveStepProviderModel Use — Click here
+   * If used in the running path, auto_routing will remain unsolved when working.
    */
   resolveStepProviderModelBeforeAutoRouting(
     step: WorkflowStep,
@@ -542,9 +542,9 @@ export class OptionsBuilder {
   }
 
   /**
-   * report / status phase 用の base options。structured output と tool 制約は
-   * phase ごとに組み立てるが、MCP は phase をまたぐ agent execution の一部なので
-   * Phase 1 と同じ解決済み server set を引き継ぐ。
+   * The base options for the report / status field.
+   * So we're going to build a new function called the MCP.
+   * Take over the same solved server set as Pasele 1.
    */
   private buildReadonlyPhaseBaseOptions(
     step: WorkflowStep,
@@ -785,9 +785,9 @@ export class OptionsBuilder {
   /**
    * Build RunAgentOptions for the resumed report phase (Phase 2).
    *
-   * step の `structured_output` は Phase 1 の遷移判定用であって、report phase の
-   * 成果物ではない。ここで outputSchema を渡すと provider が Phase 2 でもスキーマ
-   * どおりの JSON を返し、その本文がそのまま report file になる。
+   * step  `structured_output`  Phase 1 for transition detection,report phase
+   * It's not a product. If you pass outputSchema here, the profiler will still skim.
+   * Returns the correct JSON, and the text will be report file.
    */
   buildResumeOptions(
     step: WorkflowStep,

@@ -41,7 +41,7 @@ export function questionSummary(question: GoalQuestion) {
 }
 
 export function goalSummary(goal: Goal, pullRequestState?: GoalPullRequestState) {
-  // 巡回では状態・完成手順を先に返し、未回答質問と最近の作業記録を少数残す。
+  // In the circuit, we return state and completion procedures first, leaving a few unanswered questions and a recent work record.
   const questions = goal.questions ?? [];
   const pending = questions.filter((question) => question.status === 'pending');
   return {

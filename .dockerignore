@@ -1,42 +1,42 @@
-# 依存関係（コンテナ内で再インストール）
+# Reinstall in dependencies container)
 node_modules/
 
-# ビルド成果物（コンテナ内で再ビルド）
+# Rebuild in the built product container.
 dist/
 
-# Git関連
+# Git Associations
 .git/
 .gitignore
 
-# IDE設定
+# IDE Settings
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# OS生成ファイル
+# OS Generating File
 .DS_Store
 Thumbs.db
 
-# ログ
+# Log
 *.log
 npm-debug.log*
 
-# テストカバレッジ
+# Test Coverage
 coverage/
 
-# 環境変数（秘匿情報）
+# Environment variables (secret information)
 .env
 .env.local
 .env.*.local
 
-# TAKT設定（ユーザーデータ）
+# (TAKT configuration user data)
 .takt/
 
-# Claude設定
+# Claude Settings
 .claude/
 
-# Docker関連（自己参照を避ける）
+# (Docker association avoid self reference)
 Dockerfile
 docker-compose.yml
 .dockerignore

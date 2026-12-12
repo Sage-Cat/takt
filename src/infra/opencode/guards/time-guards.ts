@@ -14,8 +14,8 @@ export function describeOpenCodeIdleTimeout(timeoutMs: number): string {
   return `OpenCode stream timed out after ${Math.round(timeoutMs / 60000)} minutes of inactivity`;
 }
 
-// 正当な長時間 tool を通常の無応答として切らず、終端イベント欠落だけを
-// 有界にする。既存の call timeout を基準にすることで、別設定の解決経路を増やさない。
+// We're not going to do that. We're going to do that.
+// Make it a reality. By using existing calls timeout, you will not increase the solution of your separate settings.
 class InFlightToolTracker {
   readonly #startedAtByKey = new Map<string, number>();
 
@@ -158,15 +158,15 @@ export class IdleTimeoutGuard implements OpenCodeGuard {
   private arm(): void {
     if (this.onVerdict === undefined) return;
     this.disarm();
-    // 長時間のツール呼び出しの間、OpenCode は
-    // tool_use から tool_result までイベントを1つも流さない。この無音を
-    // アイドルと判定すると健全な実行を切ってしまうため、in-flight のツール
-    // 呼び出しが1つでもある間はアイドル計測をしない。
+    // So let's go ahead and do that.
+    // We don't want any events from tool_use to to tool_result.
+    // In-flight tool, which will cut through healthy execution when identified as an idol
+    // Don't measure the idle while there's even one call.
     const staleDeadline = this.earliestStaleDeadline();
     if (staleDeadline !== undefined) {
-      // ただし terminal イベントを取りこぼすと in-flight が残り続ける。無音が
-      // 続くと arm() も呼ばれないので、stale 期限にタイマーを置いて自力で
-      // 除去し、劣化を有界にする（永久停止させない）。
+      // But if you take out the terminal event, the in-light will continue.
+      // (Laughter)
+      // (Don't remove it and stop its degeneration.)
       this.timeoutId = this.schedule(() => {
         this.inFlightTools.pruneStale(this.staleAfterMs);
         this.arm();

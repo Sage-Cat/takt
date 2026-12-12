@@ -664,8 +664,8 @@ export class WorkflowCallRunner {
         ['call'],
       );
     }
-    // rate-limit fallback で provider が差し替わった場合、その provider は
-    // profile 由来ではないので格上げ先も引き継がない。
+    // If you're not sure what to do with it, you're not going to have to worry about it.
+    // It's not from the file, so there's no future ahead.
     const childProviderModel: WorkflowCallProviderModel = runtime.fallback
       ? {
           provider: runtimeProviderInfo.provider,

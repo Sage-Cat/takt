@@ -25,7 +25,7 @@ function goalOperations(goal: ManagerDisplayGoal): GoalOperation[] {
   return [goal.executionStatus === 'active' ? 'pause' : 'resume', 'abort'];
 }
 
-/** 進行中のゴールを先に並べ、終わったゴールは削除の候補として後ろに置く。 */
+/** The goal that’s finished is put behind you as a candidate to delete. */
 function goalCandidates(goals: readonly ManagerDisplayGoal[]): ManagerDisplayGoal[] {
   return [...goals.filter((goal) => !isGoalFinished(goal)), ...goals.filter(isGoalFinished)];
 }

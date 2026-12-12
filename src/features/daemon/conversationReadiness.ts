@@ -28,7 +28,7 @@ export async function isConversationIpcReady(configDirectory: string, owner: Dae
   return true;
 }
 
-/** 認証済みの接続を一時停止して返す。呼出し元が受信処理の登録と解放を所有する。 */
+/** The call will possess the registration and release of the receiving process. */
 export async function connectConversationIpc(configDirectory: string, owner: DaemonOwner, mode?: 'director'): Promise<Socket | undefined> {
   let state: DaemonIpcState | undefined;
   try { state = await readDaemonIpcState(configDirectory); }
@@ -38,7 +38,7 @@ export async function connectConversationIpc(configDirectory: string, owner: Dae
   const requestId = mode === 'director' ? DIRECTOR_HELLO_ID : 'readiness';
   return new Promise((resolve) => {
     const socket = createConnection(state.endpoint);
-    // 引き継ぎ待ちに error が発生しても未処理例外にせず、接続を閉じる。
+    // Even if there is an error waiting for an inheritance, it doesn't happen without an unprocessed exception and closes the connection.
     socket.on('error', () => socket.destroy());
     let finished = false;
     const finish = (ready: boolean): void => {

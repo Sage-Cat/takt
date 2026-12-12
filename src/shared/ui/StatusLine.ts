@@ -120,7 +120,7 @@ class StatusLineImpl {
     }
     return {
       update: (nextMessage) => {
-        // 全体stopで無効になった表示元は、次のrunへ状態を持ち込まない。
+        // The source of the display disabled at the global stop will not bring the next run.
         if (!this.activities.has(key)) return;
         this.activities.set(key, nextMessage);
       },
@@ -160,7 +160,7 @@ class StatusLineImpl {
         if (output.includes('\n')) {
           const lastNewline = output.lastIndexOf('\n');
           this.outputLineOpen = hasVisibleContent(output.slice(lastNewline + 1));
-          // 即時の基底表示を保ち、活動状態はイベント処理後のタイマーで描く。
+          // Keep an immediate bottom view, and the active state is drawn by the timer after the event.
           if (this.options.renderImmediately === true && this.activities.size === 0) this.render();
         } else if (hasVisibleContent(output)) {
           this.outputLineOpen = true;

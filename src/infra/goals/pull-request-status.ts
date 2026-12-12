@@ -24,7 +24,7 @@ export async function readGoalPullRequestStatus(
   } catch (error) {
     if (error instanceof GithubAccountUnavailableError) throw error;
     signal?.throwIfAborted();
-    // PRを確認できない場合も、完成確認では従来の内容比較を使う。
+    // Even if you can't see PR, use conventional content comparison for completion confirmation.
     return { status: 'unavailable' };
   }
 }

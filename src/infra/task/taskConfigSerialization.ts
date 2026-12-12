@@ -45,8 +45,8 @@ export function normalizeTaskConfig(input: unknown): unknown {
 
   const exceededMax = resolveExceededMaxValue(record);
   const resumePoint = resolveResumePointValue(record);
-  // v0.55.1 までの serializeTaskConfig が start_step を start_movement という
-  // キー名で書き出していたため、既存の tasks.yaml を読めるようにする。
+  // v0.55.1 Until serializeTaskConfig  start_step  start_movement I’m sorry
+  // Since it was written with a key name, let's make sure we can read existing tasks. yaml.
   const legacyStartStep = getStringField(record, 'start_movement');
 
   const next: Record<string, unknown> = { ...record };

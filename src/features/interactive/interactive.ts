@@ -47,8 +47,8 @@ export interface InteractiveUIText extends InteractiveSummaryUIText {
   pasteImageUnavailable: string;
 }
 
-export function resolveLanguage(lang?: Language): 'en' | 'ja' {
-  return lang === 'ja' ? 'ja' : 'en';
+export function resolveLanguage(_lang?: Language): 'en' | 'ja' {
+  return 'en';
 }
 
 export { DEFAULT_INTERACTIVE_TOOLS } from './interactiveApplication.js';

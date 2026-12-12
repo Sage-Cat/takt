@@ -289,7 +289,7 @@ export async function listTasks(
       const task = tasks[idx];
       if (!task) continue;
       const config = resolveConfigValues(cwd, ['language', 'interactivePreviewSteps']);
-      const lang = config.language === 'ja' ? 'ja' : 'en';
+      const lang = 'en';
       const taskAction = await showRunningTaskAndPromptAction(task, lang);
       if (taskAction === 'interactive' && task.runSlug !== undefined) {
         try {

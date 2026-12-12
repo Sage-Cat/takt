@@ -1,21 +1,21 @@
-# TAKT - Docker Compose設定
-# 使い方:
-#   ビルド: docker compose build
-#   テスト: docker compose run --rm test
+# TAKT - Docker Compose Settings
+# How to use:
+#   Build:
+#   Test:
 #   lint:   docker compose run --rm lint
 
 services:
-  # テスト実行
+  # Test execution
   test:
     build: .
     command: npm run test
 
-  # Lint実行
+  # Lint Run
   lint:
     build: .
     command: npm run lint
 
-  # ビルドのみ（テストをスキップ）
+  # Only skip the built test
   build:
     build: .
     command: npm run build

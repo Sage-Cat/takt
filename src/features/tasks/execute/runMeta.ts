@@ -1,8 +1,8 @@
 /**
- * RunMeta — 実行メタデータの管理モジュール
+ * RunMobile Data Control Module
  *
- * ランのメタデータ（task, workflow, status, 開始・終了時刻など）を
- * .takt/runs/{slug}/meta.json へ書き出す責務を担う。
+ * So let's go ahead and do that.
+ * It's my duty to write to.takt/runs/{slug}/meta.json.
  */
 
 import { writeFileAtomic, ensureDir } from '../../../infra/config/index.js';
@@ -28,7 +28,7 @@ import {
 export interface RunMetaManagerOptions {
   readonly startTime?: string;
   readonly traceDiscovery?: WorkflowTraceDiscovery;
-  /** resume-artifacts.json（継承 manifest）への相対パス。SSOT は manifest 側。 */
+  /** resume-artifacts.json(Inheritance manifest)relative path to.SSOT  manifest Side. */
   readonly resumeArtifactsRel?: string;
   readonly operationJournalRunSlug?: string;
   readonly operationClaimToken?: string;

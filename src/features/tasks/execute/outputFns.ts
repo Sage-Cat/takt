@@ -1,8 +1,8 @@
 /**
- * OutputFns — UI 出力ファサード
+ * OutputFons  all UI Output Fad
  *
- * TaskPrefixWriter が有効なとき（並列実行モード）はそちら経由で出力し、
- * 無効なとき（シングル実行モード）は shared/ui のモジュール関数に委譲する。
+ * I'm going to show you how to do this.
+ * Invalid when single run mode is delegated to a module for shared/ ui.
  */
 
 import { ToolActivityDisplay, resolveToolActivityDisplayMode } from '../../../shared/ui/ToolActivityDisplay.js';
@@ -78,7 +78,7 @@ export function createOutputFns(
 }
 
 /**
- * TaskPrefixWriter 経由でストリームイベントを行バッファリング出力するハンドラを作成する。
+ * Create a handler to use to buffer stream events by means of a search Prefix Writer.
  */
 export function createPrefixedStreamHandler(
   writer: TaskPrefixWriter,

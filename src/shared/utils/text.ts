@@ -2,7 +2,7 @@
  * Text display width utilities
  *
  * Pure functions for calculating and truncating text based on
- * terminal display width, with full-width (CJK) character support.
+ * terminal display width, with support for full-width characters.
  */
 
 import stringWidth from 'string-width';

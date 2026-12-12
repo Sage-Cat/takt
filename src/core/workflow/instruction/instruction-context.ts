@@ -50,15 +50,15 @@ export interface InstructionContext {
   /** Report directory path */
   reportDir?: string;
   /**
-   * run の reports ルート（namespace なし）。workflow_call の子の {report:X} が
-   * 親成果物へ read-only フォールバックするために engine から明示的に渡す。
+   * If you want to know how to do this, you can do this by using the function run.
+   * I'm going to give it to you clearly from the genine to read-only fallback to the parent product.
    */
   reportsRootDir?: string;
-  /** Resume snapshot 上の元 run 座標を引くための論理 consumer key。 */
+  /** The logical constructor key for subtracting the original run coordinates above *. */
   resumeReportConsumerKey?: string;
   /**
-   * {report:X} の存在検証を無効化する（`takt prompt` プレビューなど実 run が
-   * 存在しない文脈のみ）。既定は検証あり。
+   * We're going to have to do this in a couple of different ways.
+   * (A context that doesn't exist only). The established condition is verified.
    */
   validateReportReferences?: boolean;
   /** Language for metadata rendering. Defaults to 'en'. */
@@ -110,17 +110,11 @@ export interface InstructionContext {
  * Returns a localized string describing the edit permission for this step.
  * Returns empty string when edit is undefined (no explicit permission).
  */
-export function buildEditRule(edit: boolean | undefined, language: Language): string {
+export function buildEditRule(edit: boolean | undefined, _language: Language): string {
   if (edit === true) {
-    if (language === 'ja') {
-      return '**このステップでは編集が許可されています。** ユーザーの要求に応じて、ファイルの作成・変更・削除を行ってください。';
-    }
     return '**Editing is ENABLED for this step.** You may create, modify, and delete files as needed to fulfill the user\'s request.';
   }
   if (edit === false) {
-    if (language === 'ja') {
-      return '**このステップでは編集が禁止されています。** プロジェクトのソースファイルを作成・変更・削除しないでください。コードの読み取り・検索のみ行ってください。レポート出力は後のフェーズで自動的に行われます。';
-    }
     return '**Editing is DISABLED for this step.** Do NOT create, modify, or delete any project source files. You may only read and search code. Report output will be handled automatically in a later phase.';
   }
   return '';
@@ -129,16 +123,16 @@ export function buildEditRule(edit: boolean | undefined, language: Language): st
 type GitRulePhase = 'phase1' | 'phase2';
 
 /**
- * git 操作の禁止ルール。文面は src/shared/prompts/{en,ja}/parts/git_rules.md にある。
+ * The rule against git operation. The text is in src/ shared/ promps /{en, ja}/ parses/ git_rules. md.
  *
- * phase1 だけに載る「index の状態を根拠に指摘を立てるな」は、隣の「git add を実行するな」
- * が**行為**の禁止でしかなく、指摘を立てる**判断**を禁じていなかったために足した（#1012）。
- * TAKT が stage/commit を管理する実行では、実際にステージするのはワークフロー成功後の
- * stageAndCommit() だけなので、「未追跡だからコミットせよ」という指摘はそれ自身が
- * ブロックしている成功に依存し、coder には構造的に閉じられない。
+ * So we're going to have to do this in a way that's not going to work.
+ * But it's only a ban on *action* and it's not a point to start ** because you didn't forbid the decision*.
+ * And I'm going to show you how this works.
+ * stageAndCommit() So, the pointer that ”because it is untracked, you can commit” is itself
+ * Depending on the success you're blocking, you can't really close the coder.
  *
- * 禁止は index の状態に限る。.gitignore の誤設定や意図しない削除など、git の状態が
- * 正当な証拠になる場合まで潰さない。
+ * Forbidden is only the state of index.
+ * I won't crush it until it's a legitimate evidence.
  */
 export function buildGitRules(
   allowGitCommit: boolean | undefined,

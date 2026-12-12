@@ -4,36 +4,36 @@ import type { DaemonStateRequest, DaemonStateReply } from './processProtocol.js'
 import type { ConversationSnapshot, RuntimeMessage, TurnIdentity, TurnOutcome, TurnResult, TurnStart } from './messages.js';
 import type { ConversationProgress } from '../../shared/types/conversation-activity.js';
 
-/** A′ が提供し、D/C/E が受付・制御に使う。invalid な入力の検証は adapter が担う。 */
+/** Ata provides and is used by D/C/E for receiving and controlling. */
 export interface DaemonIngress {
   accept(input: EventInput): Promise<Admission>;
   control(event: ControlEvent): Promise<ControlReceipt>;
-  /** ツール履歴・発言・ターンの結果は、画面に送る読取（toolHistory: true）だけに含める。 */
+  /** The result of the tool history, speech, and turn is sent to the screen (read)toolHistory: true)Include only. */
   snapshot(conversationId: string, request?: { toolHistory: boolean; capture?: (snapshot: ConversationSnapshot) => void }): Promise<ConversationSnapshot>;
 }
 
-/** A が B に保存させ、再起動時に A が未終了分だけ復元する。running は人の入力を中断し、other を再配信する。 */
+/** A  B Save and restart A restores only for unfinished.running and interrupt human input other Resupplying the issue. */
 export type StoredEvent =
   | { state: 'queued'; event: AcceptedEvent }
   | { state: 'running'; event: AcceptedEvent; turn: TurnIdentity }
   | { state: 'settling'; event: AcceptedEvent; result: TurnResult };
 
-/** B が実装し、A が使う。各更新は atomic・冪等。重複キーは eventId、conversationId/requestId、またはWeb操作ID。 */
+/** B is implemented A use. Each update atomic- Both. - The duplicate key eventId,conversationId/requestId,or Web Action ID. */
 export interface EventStore {
-  // 発言ごとの agentOverrides を含むイベント全体を保存し、restore/duplicate でも保持する。
-  // 失敗時は保存途中のイベントも破棄し、復元で実行しない。
+  // Per word agentOverrides Save the entire event, including restore/duplicate But keep.
+  // In case of failure, even saved events will not be destroyed or restored.
   accept(event: AcceptedEvent): Promise<
     { kind: 'stored' } | { kind: 'duplicate'; event: AcceptedEvent; state: 'queued' | 'running' | 'settling' | 'settled' }
   >;
   markStarted(eventId: string, turn: TurnIdentity): Promise<void>;
-  // apply の前に結果を durable にし、再起動時も provider を呼び直さない。
+  // The result will be negative before the application, and will not be called back when it is restarted.
   saveResult(eventId: string, result: TurnResult): Promise<void>;
-  // deferred はターンだけを終え、元イベントを queued に戻す。
+  // Deferred ends only the turn and returns the original event to the skipped.
   markSettled(eventId: string, result: TurnResult): Promise<void>;
   restore(): Promise<{ lastAcceptedSequence: number; pending: AsyncIterable<StoredEvent> }>;
 }
 
-/** A のキュー実装を dispatcher が使う。add は保存前の順序予約、confirm は永続化完了。pending は保留以外の未終了分（実行中も含む）。 */
+/** A I’m going to use the queue implementation dispatcher I’m using it.add pre-save order,confirm is complete.pending is not pending (including running). */
 export interface TurnQueues {
   add(event: AcceptedEvent): void;
   confirm(eventId: string): void;
@@ -46,12 +46,12 @@ export interface TurnQueues {
 }
 
 export interface ConversationTurns {
-  // outcome は確定（settled）したターンだけに付ける。確定前の結果は apply が配送するため、読取が先回りして表示させない。
+  // Outcome only applies to fixed turns. Predetermined results are delivered by application, so the review cannot be put forward.
   readTurns(conversationId: string): Promise<readonly { operationId: string; message?: string; acceptedSequence: number; pending: boolean;
     outcome?: TurnOutcome; directorGoalDeletion?: true; suppressProposalNotice?: true }[]>;
 }
 
-/** daemon の保存所有者。apply は turn と change.operationId で冪等にする。 */
+/** daemon the owner.apply  turn  change.operationId idemic */
 export interface ConversationOwner {
   begin(turn: TurnIdentity, event: TurnEvent): Promise<void>;
   inquiry(notice: import('./messages.js').InquiryNotice): Promise<void>;
@@ -61,36 +61,36 @@ export interface ConversationOwner {
   snapshot(conversationId: string, request: { toolHistory: boolean; capture?: (snapshot: ConversationSnapshot) => void }): Promise<ConversationSnapshot>;
 }
 
-/** C が実装し、A′ が開始・中断を送る。start は待たず、終了は必ず bus.post(turn_finished) で通知する。 */
+/** C is implemented A′ to start and stop.start Don’t wait, and don’t wait bus.post(turn_finished) to notify. */
 export interface TurnRunner {
   start(input: TurnStart, signal: AbortSignal): void;
   resultCommitted(turn: TurnIdentity): void;
   interrupt(turn: TurnIdentity): void;
-  // IPC の通知だけでなく、所有する実プロセスの終了と全ターンの終了通知まで待つ。
+  // Not only do IPC notifications wait for the end of the real process and the end of the whole turn.
   close(): Promise<void>;
 }
 
-/** B/D が実装。対象・世代・期待版・操作 ID を検証し、業務判断は行わない。
- * 保存確定前に signal を再確認し、取消時も副作用と後始末が終了してから Promise を完了する。
- * 取消より先に確定した保存は成功を返してよい。dispatcher は全要求の完了後に結果を反映する。
+/** B/ D is implemented. The object, generation, expectation, operation IDs are verified and no business judgments are made.
+ * Re-check the signall before saving, and remove it after the side effects and post-existing are over and complete the promise.
+ * The saving established prior to the elimination can return success. The dipper reflects the results after all requests are completed.
  */
 export interface DaemonStateOwner {
   handle(turn: TurnIdentity, request: DaemonStateRequest, signal: AbortSignal,
     context?: ManagerResultEvent | { kind: 'human_instruction'; occurredAt: string } | { kind: 'human_approval'; proposalId: string; revision: number; createIssue?: true }): Promise<DaemonStateReply>;
 }
 
-/** 進捗・終了と、daemon が所有する限定状態の操作だけを受ける。 */
+/** We’ve got progress, we’ve got finish daemon Only the operation of the limited state owned. */
 export interface DaemonBus {
   post(message: RuntimeMessage): Promise<void>;
   request(turn: TurnIdentity, request: DaemonStateRequest, signal: AbortSignal): Promise<DaemonStateReply>;
 }
 
-/** 監視・通信の終了確認。ターン子は TurnRunner だけが所有する。 */
+/** Check the end of the monitoring and communication. Turnover TurnRunner Only owned. */
 export interface DaemonResources {
   close(): Promise<void>;
 }
 
-/** A が保存失敗を作り、組立側がログと保存回復後の retryStorage 呼出しに使う。 */
+/** A We’re going to have to do this in the next couple of videos retryStorage Used for calling. */
 export interface DispatchFailure {
   phase: 'accept' | 'start' | 'settle' | 'progress';
   event: AcceptedEvent;

@@ -7,7 +7,7 @@ import { startWatchLoop, WATCH_INTERVALS, type WatchLoop } from './loop.js';
 import { WatchObservations, type WatchRecordStore, type WatchTarget } from './observations.js';
 import { observePullRequest, type PullRequestWatchTarget } from './pullRequests.js';
 
-/** 観測対象を取得する。1回の観測件数はループ側で区切る。 */
+/** Get the observation object.1 The number of observations is divided by the loop side. */
 export interface DaemonWatchSource {
   runs(): Promise<readonly RunWatchTarget[]>;
   run(targetId: string): Promise<RunWatchTarget | undefined>;
@@ -22,7 +22,7 @@ export interface DaemonWatchers extends DaemonResources {
   drain(): Promise<void>;
 }
 
-/** runDaemon の最終組立から開始し、DaemonResources.close で全観測・受付の完了を待つ。 */
+/** runDaemon start from the final assembly,DaemonResources.close wait for all observations and receptions to complete. */
 export function startDaemonWatchers(dependencies: {
   configDirectory: string;
   source: DaemonWatchSource;

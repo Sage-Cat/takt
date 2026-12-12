@@ -41,13 +41,11 @@ export interface InjectedReport {
 
 export const CURRENT_REPORT_BODY_LIMIT = 8_000;
 
-export function renderCurrentReport(report: InjectedReport, language: Language = 'en'): string {
+export function renderCurrentReport(report: InjectedReport, _language: Language = 'en'): string {
   if (report.content.length <= CURRENT_REPORT_BODY_LIMIT) return report.content;
   if (report.path === undefined) throw new Error(`A fixed version is required to truncate report "${report.reference}"`);
   if (report.legacyPublicBody) {
-    const notice = language === 'ja'
-      ? `今回作成したsnapshot: \`${report.path}\`。元の完了実行の固定版と実行IDは未供給`
-      : `snapshot created for this call: \`${report.path}\`. Original completed execution version and ID not supplied`;
+    const notice = (`snapshot created for this call: \`${report.path}\`. Original completed execution version and ID not supplied`);
     return `${report.content.slice(0, CURRENT_REPORT_BODY_LIMIT)}\n\n[${notice}]`;
   }
   return `${report.content.slice(0, CURRENT_REPORT_BODY_LIMIT)}\n\n[Report truncated; full version: \`${report.path}\`]`;

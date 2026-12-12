@@ -1,25 +1,25 @@
 # tools/
 
-TAKT の開発・運用に使うツールです。
+TAKT This is a tool used for development and operation.
 
 ## token-usage.sh
 
-ワークフロー実行のトークン使用量を集計・表示します。
+Counts and shows the amount of token use used for workflow executions.
 
 ```bash
-./tools/token-usage.sh              # 直近10件（mock除外）
-./tools/token-usage.sh --top 20     # 直近20件
-./tools/token-usage.sh --csv        # CSV出力
-./tools/token-usage.sh --all        # mock/0トークンのランも含む
-./tools/token-usage.sh /path/to/dir # 指定ディレクトリをスキャン
+./tools/token-usage.sh              # Close 10 Subjects mock(Exclude)
+./tools/token-usage.sh --top 20     # Close 20 Subject
+./tools/token-usage.sh --csv        # CSV Output
+./tools/token-usage.sh --all        # mock/0 We're going to have to have a string that's going to contain the token run
+./tools/token-usage.sh /path/to/dir # Scan the specified directory
 ```
 
-デフォルトでは `../takt-worktrees/` と `.takt/runs/` の両方を調べます。
-使用量を記録するには、`~/.takt/config.yaml` またはプロジェクトの `.takt/config.yaml` で `observability.enabled: true` と `observability.usage_events_phase: true` を設定してください。
+By default `../takt-worktrees/`  `.takt/runs/` Check both.
+To calculate the usage amount,`~/.takt/config.yaml` or project `.takt/config.yaml`  `observability.enabled: true`  `observability.usage_events_phase: true` Please set.
 
-CSV 出力には `persona` と `tags` の列が含まれます。`tags` は `|` で連結し、`persona` または `tags` が異なる記録は別の行に集計します。
+CSV Output `persona`  `tags` include columns.`tags`  `|` It's going to be the same thing`persona` or `tags` but different records are aggregated to another line.
 
-出力例:
+Output Example:
 
 ```
 ============================================================================
@@ -37,4 +37,4 @@ CSV 出力には `persona` と `tags` の列が含まれます。`tags` は `|` 
       ...
 ```
 
-依存: `node`, `jq`
+Dependency: `node`, `jq`

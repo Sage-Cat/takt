@@ -98,8 +98,8 @@ export function attachConversationConnection(socket: Socket, service: Conversati
     });
   };
   const beginRead = (read: SnapshotRead, replaceable: boolean, timing?: IpcRequestTiming): void => {
-    // 応答で transferId を知らせた read は、クライアントが待つので捨てない。
-    // deliver で積まれ、まだ送り始めていない read だけを捨てる。差分は送り始めた時点で計算するので、順に送れば基準はずれない。
+    // In response transferId Notify me read don’t throw away because the client waits.
+    // It's packed with deliver and hasn't started sending it yet. Just throw away the read. We'll calculate the difference as we start sending it, so we can't just send it in order.
     if (replaceable) {
       for (let index = queue.length - 1; index >= 0; index--) {
         const stale = queue[index]!;
@@ -144,7 +144,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
           started = true;
         }
       } });
-      // 配送完了ではなく FIFO への受入で返す。遅い接続は既存の容量で切断する。
+      // Return it to FIFO instead of the delivery complete. Slow connections will be cut at the existing capacity.
       return Promise.resolve(socket.destroyed ? { kind: 'unavailable', reason: 'disconnected' } : { kind: 'delivered' });
     },
   };
@@ -163,7 +163,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
           const resolved = await port.resolve(request.params.assignment);
           if (JSON.stringify(request.params.binding) !== JSON.stringify(resolved.binding)
             || JSON.stringify(request.params.speaker) !== JSON.stringify(resolved.speaker)) throw new ConversationError('invalid_input');
-          // 応答は、それが知らせる read より先に届ける。
+          // The response will be delivered ahead of the reading that it informs us.
           const opened = await service.open(request.params, port.delivery, (read, attachmentId) => {
             owned.set(attachmentId, resolved.assignment.kind);
             finishInitializing();
@@ -231,7 +231,7 @@ export function attachConversationConnection(socket: Socket, service: Conversati
     if (request.method === 'hello') {
       if (authenticated || !timingSafeEqual(Buffer.from(capability, 'hex'), Buffer.from(request.params.capability, 'hex'))) { fail(); return; }
       authenticated = true;
-      // readiness と最初の attachment を、同じ接続の寿命で連続させる。
+      // Reading and the first attachment will continue in the same connection's life.
       awaitingOpen = true;
       onInitializingChange(1);
       const timing = startTiming(request, dispatchStartedAt);
