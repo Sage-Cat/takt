@@ -154,7 +154,7 @@ describe('task list confirmation to menu routes', () => {
       const startMark = terminal.mark();
       const { run, task } = startList(kind);
       const actionMark = await openAction(kind, 2, startMark);
-      await terminal.waitForPrompt('PR How to create: menu-task?', actionMark);
+      await terminal.waitForPrompt('Create a PR for menu-task?', actionMark);
       const confirmationMark = terminal.mark();
       await terminal.send(answer);
       await terminal.waitForPrompt('List Tasks', confirmationMark);
