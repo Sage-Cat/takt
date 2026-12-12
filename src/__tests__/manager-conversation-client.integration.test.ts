@@ -170,7 +170,7 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
   const app = view === 'Director'
     ? render(createElement(DirectorView, { client, startedAt: Date.now(), lang: 'en', onExit() {} }))
     : await snapshotView();
-  const author = view === 'Director' ? 'Director|' : '';
+  const author = view === 'Director' ? 'Director\uFF5C' : '';
   const chunks = () => outputs.mock.calls.flatMap(([output]) => output.kind === 'turn_text' ? [output.message as string] : []);
   try {
     expect(await client.submit({ kind: 'message', text: 'Show complete progress' })).toMatchObject({ kind: 'accepted' });
@@ -196,8 +196,8 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
     finish.resolve(); await fixture.settled();
     await waitFor(() => {
       const frame = stripAnsi(app.lastFrame()!).replace(/\s/gu, '');
-      expect(frame).toContain(`●${author}Confirmed C`);
-      expect(frame.match(/Confirmed C/gu)).toHaveLength(1);
+      expect(frame).toContain(`●${author}ConfirmedC`);
+      expect(frame.match(/ConfirmedC/gu)).toHaveLength(1);
       expect(frame).not.toContain('Hide');
     });
     expect(chunks().join('')).toBe(expected);
@@ -766,7 +766,7 @@ it.each(['clipboard', 'split OSC'] as const)('keeps %s image delivery on the sam
   calls.mockImplementation(async (prompt, options) => {
     const number = calls.mock.calls.length;
     const path = join(root, '.takt', 'manager-images', conversationId(assignment), 'attachments', `image-${number}.png`);
-    expect(prompt).toContain(`Previous\n[Image #${number}]${gesture === 'split OSC' ? 'End' : ''}After`);
+    expect(prompt).toContain(`Previous\n[Image #${number}]${gesture === 'split OSC' ? ' End' : ''} After`);
     expect(prompt).toContain(path);
     expect(options.imageAttachments).toBeUndefined();
     expect(readFileSync(path)).toEqual(png);
@@ -793,7 +793,7 @@ it.each(['clipboard', 'split OSC'] as const)('keeps %s image delivery on the sam
       app.stdin.write('\x1b]'); app.stdin.write(payload.slice(0, 20)); app.stdin.write(payload.slice(20));
       app.stdin.write('\x07 End');
     }
-    await waitFor(() => expect(app.lastFrame()).toContain(`[Image #${number}]${gesture === 'split OSC' ? 'End' : ''}After`));
+    await waitFor(() => expect(app.lastFrame()).toContain(`[Image #${number}]${gesture === 'split OSC' ? ' End' : ''} After`));
     expect(prepare).toHaveBeenCalledTimes(number);
     expect(prepare.mock.calls[number - 1]![0]).toContain(join(root, '.takt', 'tmp', 'images'));
     app.stdin.write('\r');

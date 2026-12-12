@@ -170,15 +170,15 @@ describe('manager summary transcript and terminal height', () => {
       const hint = async () => (await context.viewport()).split('\n').find((row) => /Tools:|Tool history:/u.test(row));
       await waitFor(async () => {
         expect(await hint()).toContain('Ctrl+O');
-        expect(await hint()).toContain(lang === 'ja' ? 'Expand' : 'expand');
+        expect(await hint()).toContain('expand');
       });
       context.stdin.write('\x0f');
       await waitFor(async () => {
         expect(await hint()).toContain('Ctrl+O');
-        expect(await hint()).toContain(lang === 'ja' ? 'Folding' : 'collapse');
+        expect(await hint()).toContain('collapse');
       });
       context.stdin.write('\x0f');
-      await waitFor(async () => expect(await hint()).toContain(lang === 'ja' ? 'Expand' : 'expand'));
+      await waitFor(async () => expect(await hint()).toContain('expand'));
       context.stdin.write('\x14');
       await waitFor(async () => expect(await context.viewport()).toContain(getLabel('manager.epics.listTitle', lang)));
       expect(context.client.submit).not.toHaveBeenCalled();
@@ -543,7 +543,7 @@ describe('manager summary transcript and terminal height', () => {
       expect(entries).toHaveLength(1);
       const content = entries[0]!.content;
       for (const value of summaryValues(summary)) expect(content.split(value)).toHaveLength(2);
-      const sections = lang === 'ja' ? ['Out of range', 'Acceptance criteria', 'Work Constraint'] : ['Out of scope', 'Acceptance criteria', 'Work constraints'];
+      const sections = ['Out of scope', 'Acceptance criteria', 'Work constraints'];
       for (const section of sections) expect(content).toContain(section);
       const { history } = proposalDisplay(await context.text(), lang);
       for (const value of summaryValues(summary)) expect(history.split(value)).toHaveLength(2);
@@ -682,8 +682,8 @@ describe('manager polling and answer cancellation', () => {
 
   const prompt = () => vi.mocked(PromptInput).mock.calls.at(-1)![0];
   const transcript = () => vi.mocked(TranscriptView).mock.calls.at(-1)![0].entries;
-  const answerDialogs = () => boxes(app!.lastFrame()!).filter((box) => box.includes('The end of the body')
-    && /Free text|Enter your answer|Free Description|Please enter the answer/u.test(box));
+  const answerDialogs = () => boxes(app!.lastFrame()!).filter((box) => box.replace(/[│\s]+/gu, '').includes('Theendofthebody')
+    && /Free text|Enter your answer/u.test(box));
 
   async function openAnswer(): Promise<void> {
     app!.stdin.write('\x12');
@@ -882,9 +882,9 @@ describe('manager polling and answer cancellation', () => {
     for (const goal of goals) expect((await store.get(goal.id)).workLog.slice(0, 30)).toEqual(goal.workLog);
   });
 
-  const countLine = (lang: 'ja' | 'en'): string => {
+  const countLine = (): string => {
     const rows = app!.lastFrame()!.split('\n')
-      .filter((row) => (lang === 'ja' ? /\| In progress/u : /\| (?:in progress|ongoing|active)/iu).test(row));
+      .filter((row) => /\| Ongoing /u.test(row));
     expect(rows).toHaveLength(1);
     return rows[0]!;
   };
@@ -897,9 +897,9 @@ describe('manager polling and answer cancellation', () => {
       .create({ body: 'Contact without goal' });
     await mount(lang, undefined, []);
     await waitFor(() => {
-      const line = countLine(lang);
-      expect(line).toMatch(lang === 'ja' ? /In progress\s*2/u : /(?:in progress|ongoing|active)\s*:?\s*2/iu);
-      expect(line).toMatch(lang === 'ja' ? /not answered\s*4/u : /(?:pending|unanswered)\s*:?\s*4/iu);
+      const line = countLine();
+      expect(line).toMatch(/Ongoing 2/iu);
+      expect(line).toMatch(/Pending 4/iu);
       expect(app!.lastFrame()!.split('\n').at(-1)).toBe(line);
       expect(line).not.toMatch(/\^|Enter|Esc|Ctrl/u);
     });
@@ -908,10 +908,9 @@ describe('manager polling and answer cancellation', () => {
   it.each(['ja', 'en'] as const)('keeps zero counts on the bottom status line without key guidance in %s', async (lang) => {
     await mount(lang, undefined, []);
     await waitFor(() => {
-      expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*0.*not answered\s*0/u
-        : /(?:in progress|ongoing|active)\s*:?\s*0.*(?:pending|unanswered)\s*:?\s*0/iu);
-      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(countLine(lang));
-      expect(countLine(lang)).not.toMatch(/\^|Enter|Esc|Ctrl/u);
+      expect(countLine()).toMatch(/Ongoing 0.*Pending 0/iu);
+      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(countLine());
+      expect(countLine()).not.toMatch(/\^|Enter|Esc|Ctrl/u);
     });
   });
 
@@ -921,8 +920,8 @@ describe('manager polling and answer cancellation', () => {
     app!.stdout.emit('resize');
     await waitFor(() => {
       const rows = app!.lastFrame()!.split('\n');
-      expect(rows.at(-1)).toBe(`Officer: ${basename(cwd)} | In progress 0 / Waiting for Merge 0 / not answered 0`);
-      expect(rows.slice(0, -1).join('\n')).not.toMatch(/Officer:|In progress/u);
+      expect(rows.at(-1)).toBe(`Assignment: ${basename(cwd)} | Ongoing 0 / Awaiting merge 0 / Pending 0`);
+      expect(rows.slice(0, -1).join('\n')).not.toMatch(/Assignment:|Ongoing/u);
       expect(rows.join('')).not.toContain(cwd);
       for (const row of rows) {
         expect(row).not.toMatch(/^manager\s*—/u);
@@ -935,7 +934,7 @@ describe('manager polling and answer cancellation', () => {
     for (const directory of directories.slice(1)) mkdirSync(directory);
     await mount('ja', { kind: 'workspace', workspaceId: randomUUID(), name: 'For work workspace', repositoryDirectories: directories }, []);
     await waitFor(() => {
-      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(`Officer: ${basename(cwd)} Other 2 Subject | In progress 0 / Waiting for Merge 0 / not answered 0`);
+      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(`Assignment: ${basename(cwd)} + 2 more | Ongoing 0 / Awaiting merge 0 / Pending 0`);
     });
   });
 
@@ -949,13 +948,17 @@ describe('manager polling and answer cancellation', () => {
       await waitFor(() => {
         const rows = app!.lastFrame()!.split('\n');
         const status = rows.at(-1)!;
-        expect(status).toMatch(/^Officer: Development-0-/u);
-        expect(status).toContain(' | In progress 0 / Waiting for Merge 0 / not answered 0');
+        const heading = `Assignment: ${name}${count > 1 ? ' + 2 more' : ''}`;
+        const counts = ' | Ongoing 0 / Awaiting merge 0 / Pending 0';
+        expect(status).toMatch(/^Assignment: Develo/u);
+        expect(status.endsWith(counts)).toBe(true);
         expect(stringWidth(status)).toBeLessThanOrEqual(80);
-        if (name === 'Development-0-Work') {
-          expect(status).toBe(`Officer: ${name}${count > 1 ? ' Other 2 Subject' : ''} | In progress 0 / Waiting for Merge 0 / not answered 0`);
-        } else expect(status).toContain('…');
-        expect(rows.slice(0, -1).join('\n')).not.toMatch(/Officer:|In progress/u);
+        if (stringWidth(heading + counts) <= 80) {
+          expect(status).toBe(heading + counts);
+        } else {
+          expect(status).toContain('…');
+        }
+        expect(rows.slice(0, -1).join('\n')).not.toMatch(/Assignment:|Ongoing/u);
       });
       app!.unmount();
     }
@@ -973,7 +976,7 @@ describe('manager polling and answer cancellation', () => {
     checkHeading();
     await waitFor(() => {
       expect(read).toHaveBeenCalled();
-      expect(app!.lastFrame()).not.toContain(lang === 'ja' ? 'Contact Us' : 'Working');
+      expect(app!.lastFrame()).not.toContain('Working');
       checkHeading();
     });
   });
@@ -998,7 +1001,7 @@ describe('manager polling and answer cancellation', () => {
         const details = getLabel('manager.counts', 'ja', { goals: '0', awaiting: '0', questions: '0' });
         expect(rows.slice(-statusRows)).toEqual(columns === 40 ? [heading, details] : [`${heading} | ${details}`]);
         const beforeInput = rows.slice(0, rows.map((row) => row.startsWith('╭')).lastIndexOf(true)).join('');
-        expect(beforeInput).not.toMatch(/Officer:|In progress/u);
+        expect(beforeInput).not.toMatch(/Assignment:|Ongoing/u);
       });
     });
   });
@@ -1033,8 +1036,7 @@ describe('manager polling and answer cancellation', () => {
       questions: index === 2 ? [question({ body: 'Please contact us if you have any questions' })] : [],
     });
     await mount(lang);
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*1/u
-      : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*1/iu));
+    await waitFor(() => expect(countLine()).toMatch(/Ongoing 1.*Pending 1/iu));
     const rows = app!.lastFrame()!.split('\n');
     for (const row of rows) {
       for (const name of names) expect(row).not.toContain(name);
@@ -1049,15 +1051,12 @@ describe('manager polling and answer cancellation', () => {
   it.each(['ja', 'en'] as const)('refreshes counts after status and inquiry changes in the same %s screen', async (lang) => {
     const saved = await store.create({ ...goalRecord(), questions: [question({})] });
     await mount(lang);
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*1/u
-      : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*1/iu));
+    await waitFor(() => expect(countLine()).toMatch(/Ongoing 1.*Pending 1/iu));
     await store.update(saved.id, (goal) => ({ ...goal, executionStatus: 'paused',
       questions: [...goal.questions!, question({ id: nextQuestionId })] }));
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*2/u
-      : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*2/iu));
+    await waitFor(() => expect(countLine()).toMatch(/Ongoing 1.*Pending 2/iu));
     await store.update(saved.id, (goal) => ({ ...goal, executionStatus: 'aborted' }));
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*0.*not answered\s*2/u
-      : /(?:in progress|ongoing|active)\s*:?\s*0.*(?:pending|unanswered)\s*:?\s*2/iu));
+    await waitFor(() => expect(countLine()).toMatch(/Ongoing 0.*Pending 2/iu));
   });
 
   it.each(['ja', 'en'] as const)('hides patrol and ordinary records while preserving their full saved contents in %s', async (lang) => {
@@ -1097,11 +1096,11 @@ describe('manager polling and answer cancellation', () => {
           const rows = contentRows(selectedBox).filter((row) => row.includes(shortName));
           expect(rows).toHaveLength(1);
           expect(rows[0]).toMatch(command === 'answer'
-            ? (lang === 'ja' ? /Question/u : /question/iu)
-            : (lang === 'ja' ? /Run|Pause|Close/u : /active|paused/iu));
+            ? /question/iu
+            : /active|paused/iu);
         }
         if (columns === 40) {
-          const prefix = command === 'goal' ? `${saved.id.slice(0, 8)} · ` : lang === 'ja' ? 'Question' : 'Question';
+          const prefix = command === 'goal' ? `${saved.id.slice(0, 8)} · ` : 'Question';
           const rows = contentRows(selectedBox).filter((row) => row.startsWith(prefix));
           expect(rows).toHaveLength(1);
           if (command === 'goal') {
@@ -1129,14 +1128,14 @@ describe('manager polling and answer cancellation', () => {
     const file = join(cwd, '.takt', 'goals', saved.id, 'goal.json');
     const before = readFileSync(file, 'utf8');
     await mount(lang);
-    await waitFor(() => expect(countLine(lang)).toBeDefined());
+    await waitFor(() => expect(countLine()).toBeDefined());
     const initialFrame = app!.lastFrame()!;
     await openAnswer();
     const detail = answerDialogs()[0]!;
     const visible = detail.replace(/[│\s]+/gu, '');
     expect(visible).toContain(body.replace(/\s+/gu, ''));
     for (const option of saved.questions![0]!.options!) expect(detail).toContain(option);
-    expect(detail).toContain(lang === 'ja' ? 'Promising' : 'Recommendation');
+    expect(detail).toContain('Recommendation');
     expect(detail).toContain(saved.questions![0]!.recommendation);
     expect(initialFrame).not.toContain('The end of the body');
     expect(readFileSync(file, 'utf8')).toBe(before);
@@ -1146,7 +1145,7 @@ describe('manager polling and answer cancellation', () => {
   it.each([false, true])('keeps the prompt and answer target when another inquiry arrives with an open dialog=%s', async (open) => {
     const saved = await store.create({ ...goalRecord(), questions: [question({})] });
     const { read, answerQuestion } = await mount('en');
-    await waitFor(() => expect(countLine('en')).toBeDefined());
+    await waitFor(() => expect(countLine()).toBeDefined());
     if (open) await openAnswer();
     app!.stdin.write('unsent draft');
     await waitFor(() => expect(prompt().text).toBe('unsent draft'));
@@ -1156,7 +1155,7 @@ describe('manager polling and answer cancellation', () => {
     await store.update(saved.id, (goal) => ({ ...goal, questions: [...goal.questions!, question({ id: nextQuestionId, body: 'Contact Us' })] }));
     await waitFor(() => {
       expect(read.mock.calls.length).toBeGreaterThan(polls);
-      expect(countLine('en')).toMatch(/(?:pending|unanswered)\s*:?\s*2/iu);
+      expect(countLine()).toMatch(/Pending 2/iu);
       expect(prompt()).toMatchObject({ ...before, text: 'unsent draft' });
       const dialogs = answerDialogs();
       expect(dialogs).toHaveLength(open ? 1 : 0);
@@ -1171,7 +1170,7 @@ describe('manager polling and answer cancellation', () => {
     const file = join(cwd, '.takt', 'goals', saved.id, 'goal.json');
     const before = readFileSync(file, 'utf8');
     const { read, answerQuestion } = await mount('en');
-    await waitFor(() => expect(countLine('en')).toBeDefined());
+    await waitFor(() => expect(countLine()).toBeDefined());
     await openAnswer();
     app!.stdin.write('\x1b[27u');
     await waitFor(() => expect(answerDialogs()).toEqual([]));
@@ -1183,7 +1182,7 @@ describe('manager polling and answer cancellation', () => {
     expect((await readManagerTestDisplay(cwd, 'en')).questions).toEqual([
       { goalId: saved.id, repositoryDirectory: cwd, objective: saved.objective, question: saved.questions![0] },
     ]);
-    expect(countLine('en')).toMatch(/(?:pending|unanswered)\s*:?\s*1/iu);
+    expect(countLine()).toMatch(/Pending 1/iu);
     expect(prompt()).toMatchObject({ disabled: true, placeholder: 'Discuss your goal' });
     const list = boxes(app!.lastFrame()!).find((box) => box.includes(getLabel('manager.selectionTitles.answer', 'en')));
     expect(list).toBeDefined();
