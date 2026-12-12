@@ -57,7 +57,7 @@ function git(args) {
 
 function readCandidate(path) {
   const parts = path.split('/');
-  if (!/^builtins\/(ja|en)\/(facets\/.+\.md|(workflows|steps)\/[^/]+\.yaml|workflows\/rules\/[^/]+\.md)$/.test(path)
+  if (!/^builtins\/(en)\/(facets\/.+\.md|(workflows|steps)\/[^/]+\.yaml|workflows\/rules\/[^/]+\.md)$/.test(path)
     || parts.some((part) => part === '..' || part === '.' || part === '')) {
     throw new Error(`Not a builtin facet, workflow or step: ${path}`);
   }
@@ -215,7 +215,7 @@ async function main() {
     : manifest.runs.some((run) => run.code !== 0 || !run.resultExists) ? 1 : 0;
 }
 
-// シンボリックリンク経由で起動しても直接実行と分かるよう、両方を実体のパスにそろえて比べる
+// Compare both to the actual path so that it can be directly executed even if it is launched via a symbolic link
 if (process.argv[1]
   && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]))) {
   main().catch((error) => {

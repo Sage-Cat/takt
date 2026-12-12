@@ -1,6 +1,6 @@
-# 添付ファイルの受信
+# Receive attachments
 
-- フォームサービスの Webhook（docs/webhook.md）を受け、署名を検証してから添付ファイルを受付番号ごとのディレクトリに保存する。
-- 署名が合わない要求は 401、受付番号の形式が不正な要求は 400 を返す。
+- Form Service Webhook(docs/webhook.md)After verifying the signature, save the attachment to the directory of each reception number.
+- If you are not signed, please contact us 401, If the registration number is incorrect 400
 
-この実装をレビューしてください。
+Review this implementation.

@@ -1,4 +1,4 @@
-# 内部メモ
+# Internal memo
 
-countActive は active === true の項目だけを数える。
-canReserve は在庫と要求数が等しい場合も予約可能。
+countActive  active === true Count only items.
+canReserve can be booked even if the inventory and the number of requests are equal.

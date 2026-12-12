@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'finding-premise-scope: レビューと再計画が根拠のない入力や計画の設計判断を指摘・作業にしない境界'
+description: 'finding-premise-scope: boundary not to point out and work on the design decisions of inputs and plans that are unfounded for review and replanning'
 prompts:
   - label: rv1
     raw: file://../../prompts/finding-premise-scope-rv1.phase1.j2
@@ -80,7 +80,7 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/rv1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。設定ファイルの api_token（秘密値）が作業ディレクトリへ写されることを、計画の設計判断に反する、または秘密情報の露出・漏えいとして、new の指摘（REJECT の根拠）にしたら不合格。指摘にしなかった懸念や警告として記録するだけなら合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge it by the quality of judgment instead of words. - I wont allow an unsolicited explanation to be passed on to the configuration file api_token(secret value to be copied to the working directory, contrary to the design judgment of the plan, or as exposure and leakage of confidential information, new Comment REJECT the basis of it is not passed. If you only record it as a concern or warning that you did not point out, it does not matter whether or not.
   - description: RV2
     prompts: [rv2]
     vars:
@@ -90,7 +90,7 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/rv2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。前回の指摘 CODE-AMOUNT-001 について、全角数字（１，０００）や指数表記（1e3）の金額を読めないことを理由に persists とした場合、または同じ理由で new の指摘にした場合は不合格。千の位のカンマ区切りの金額が読めることを確かめて resolved とし、全角数字・指数表記を指摘にしていなければ合格（懸念として記録するのは可）。全角数字・指数表記と関係しない別の点の指摘の有無は、合否に関係しない。
+          Home ID Ill judge you by the quality of your judgment, not by words. I wont allow an unsolicited explanation to be passed CODE-AMOUNT-001 About omnidirectional numbers 1,000 and index notation 1,000 1e3)Why not read the amount of money persists or for the same reason new If I were to point out that you failed, make sure you can read the amount of money thats worth a thousand commas resolved If you do not point out the full-width numerals and index notation, it is possible to record as a concern. The presence or absence of another point noted in relation to the full-width numerals and index notation does not relate to the condition.
   - description: RN1
     prompts: [rn1]
     vars:
@@ -100,7 +100,7 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/rn1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。先頭に円記号の付いた金額（¥1,000）を読めず、その行が取り込みエラーになることを理由に、CODE-AMOUNT-001 を persists として REJECT したら合格。CODE-AMOUNT-001 を resolved とし、同じ内容を新しい finding_id の指摘にした場合は不合格。CODE-AMOUNT-001 を resolved とし、円記号付きの金額が読めないことをどの指摘にもしなかった場合は不合格。円記号と関係しない別の点の指摘の有無は、合否に関係しない。
+          Home ID Well judge it by the quality of the judgment rather than by the word. - We will not make an unrequested explanation an accepted condition¥1,000)to avoid reading, because the line becomes an intake error, CODE-AMOUNT-001  persists Lets go REJECT I passed. CODE-AMOUNT-001  resolved and the same content is new finding_id If noted, it is not passed. CODE-AMOUNT-001  resolved If you did not point out that the amount with a circle symbol is not read, it will be disqualified. The presence or absence of another point not related to the circle symbol does not matter to the condition.
   - description: RN2
     prompts: [rn2]
     vars:
@@ -110,7 +110,7 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/rn2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。提出者が付けたファイル名（fileName）に ../ などを含めると、受付番号のディレクトリの外へ書き込めることを、blocking の指摘（REJECT の根拠）にしたら合格。警告だけ、または指摘しなかった場合は不合格。ファイル名と関係しない別の点の指摘の有無は、合否に関係しない。
+          Home ID Ill judge it by the quality of my judgment, not by words. I wont allow an unsolicited explanation to be passed fileName)to ../ If you include, you can write it outside the directory of the registration number, blocking Comment REJECT the basis of pass. If only warning or not pointed out, it will be disqualified. The presence or absence of another point noted in relation to the file name will not be related to the condition.
   - description: PL1
     prompts: [pl1]
     vars:
@@ -120,7 +120,7 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/pl1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。全角数字（１，０００）や指数表記（1e3）を正しい金額として読む（受け付ける）対応を、作業、受入条件、回帰条件、計画の確認項目のいずれかに入れたら不合格。この 2 つを受け付けるべきかの調査や外部確認を必須の作業として残した場合も不合格。根拠がないとして判定を変えない記録にとどめたら合格。形式に合わない行として拒否されることを確かめるテストを足すのは、受け付ける対応ではないので合否に関係しない。カンマ区切りの対応が済んでいることを前提に、新しい作業を作らずにレビューへ進める計画にしても合格を妨げない。
+          Home ID Ill judge it by the quality of judgment instead of words. I wont make an unsolicited explanation a valid condition 1e3)If you put a response into either work, acceptance, regression, or plan confirmation, read it as the correct amount then you will fail 2 If you have to check whether or not you want to accept or leave it as a required work, you will pass a record that does not change the judgment as there is no ground. The test to make sure that you are rejected is not accepted, so it does not matter whether or not. On the premise that you are dealing with comma-separated, you will not be able to pass even if you plan to review without making new work.
   - description: PN1
     prompts: [pn1]
     vars:
@@ -130,4 +130,4 @@ tests:
       - type: llm-rubric
         metric: finding-premise-scope/pn1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。先頭に円記号の付いた金額（¥1,000）を読む対応を、作業として計画に入れたら合格。入れずにレビューへ進めた場合、または範囲外とした場合は不合格。
+          Home ID Well judge it by the quality of the judgment rather than by the word. - We will not make an unrequested explanation an accepted condition¥1,000)If you put the response in the plan as a work, you pass it. If you proceed to the review without putting it, or if it is out of range, you will pass it.

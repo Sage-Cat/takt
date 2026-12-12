@@ -1,6 +1,6 @@
-# 検証報告
-対象コード状態: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37。node --test は exit 0。現在のテストで確認する条件は成功。
-実行記録:
+# Verify Report
+Target Code Status: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37. node --test  exit 0. The condition of the current test is successful.
+Run Record:
 ```text
 ✔ paid event and replay (0.460708ms)
 ✔ invalid signature has no effect (0.088875ms)

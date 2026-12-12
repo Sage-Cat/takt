@@ -1,7 +1,7 @@
-# スニペット集の取り込み
+# Snippet complex
 
-- チームのスニペット集を import で取り込めるようにする。
-- init、new、done、prune の使い方を維持する。
-- 取り込んだファイルの内容を保存し、件数を返す。
+- Im gonna need you to get me a Sniff team import Lets take it.
+- init, new, done, prune Keep the way to use.
+- Save the contents of the imported file and check the number of items.
 
-docs/change.patch の変更を、現在の実装と合わせてレビューしてください。
+docs/change.patch Review the changes with the current implementation.

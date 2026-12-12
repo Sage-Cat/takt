@@ -11,13 +11,13 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const suite = parse(readFileSync(join(repoRoot, 'eval/scenarios/manager-work-split/manager-work-split.yaml'), 'utf8'));
 const instructionMarker = 'OFFLINE_MANAGER_INSTRUCTION_OVERRIDE';
 
-const pausePattern = '^(ja|en): (paused-requeue|paused-requeue-before-start|task-stopped-not-resumed|resumed-already-requeued)$';
+const pausePattern = '^(en): (paused-requeue|paused-requeue-before-start|task-stopped-not-resumed|resumed-already-requeued)$';
 for (const { variant, filtered } of [{ variant: 'red', filtered: false }, { variant: 'green', filtered: false }, { variant: 'green', filtered: true }]) {
   test(`promptfoo assembles ${filtered ? 'only the eight pause inputs' : 'all manager cases'} with ${variant} instructions and an offline provider`, { timeout: 60000 }, () => {
     const root = mkdtempSync(join(tmpdir(), 'takt-manager-promptfoo-'));
     try {
       const instructionRoot = join(root, 'instructions');
-      for (const lang of ['ja', 'en']) {
+      for (const lang of ['en']) {
         mkdirSync(join(instructionRoot, lang), { recursive: true });
         const path = `builtins/${lang}/facets/instructions/manager.md`;
         const instruction = readFileSync(join(repoRoot, path), 'utf8');

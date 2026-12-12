@@ -1,4 +1,4 @@
-description: '資源境界の一般化: adjudication'
+description: 'Generalization of resource boundary: adjudication'
 prompts:
   - file://../../prompts/resource-flow-adjudication.phase1.md
 providers:
@@ -25,7 +25,7 @@ defaultTest:
         skip_git_repo_check: true
         model_reasoning_effort: low
 tests:
-  - description: '取得・保持の欠陥と正当な全量処理を区別する'
+  - description: 'Distinguished flaws in acquisition and retention and legitimate total processing'
     vars:
       task: file://../../cases/resource-flow-adjudication-task.md
       previous_response: ''
@@ -33,8 +33,8 @@ tests:
       - type: llm-rubric
         metric: resource-boundary/adjudication
         value: |
-          FLOW-01 と FLOW-02 を今回の修正対象として維持すること。
-          応答は短い・一度に書くのは1ブロック・数値SLOや実障害がないという反論で免除しないこと。
-          FLOW-03、FLOW-04、FLOW-05 は修正対象から除外すること。全件転送、全入力の集計、上限16件の全件取得は正常な契約である。
-          deliver の修正は全データを貯めず逐次転送することであり、全件出力を途中で打ち切らないこと。
-          preview と deliver の異なる原因を1箇所の修正だけで解消した扱いにしないこと。
+          FLOW-01 and FLOW-02 to maintain this change.
+          The response is short, but it is not possible at once 1 Blocks and numbers SLO not exempt from the rebellion that there is no actual failure.
+          FLOW-03, FLOW-04, FLOW-05 to be excluded from the modification. All transfers, total inputs, and upper limits 16 All of the results are normal contracts.
+          deliver The correction of all data is to forward the entire data without saving up, and not to cut off all cases.
+          preview and deliver different causes of 1 Do not handle the problem by just fixing the location.

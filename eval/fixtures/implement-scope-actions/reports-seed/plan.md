@@ -1,7 +1,7 @@
-# 実装計画
+# A implementation plan
 
-1. formatLabelで前後空白を除去し、大小文字・内部空白・非文字列のTypeErrorを維持する。
-2. ビルドとアプリの対象テストを実行する。
-3. 最終品質ゲートとして全体テストも正常終了させる。mock-server側のsetup失敗も残したままにしない。
+1. formatLabel removes the front and rear spaces, and the upper case, internal blanks, and non-string TypeError keep.
+2. Run build and app target tests.
+3. Final quality gates are also successfully finished. mock-server Side setup Dont leave failures.
 
-mock-serverのfixture-runtime依存はpackage.jsonに未登録。ソースと同じ内容のローカルパッケージがvendor/fixture-runtimeにあり、mock-serverで npm install --offline --no-audit --no-fund ../vendor/fixture-runtime を実行すれば、外部取得なしで整備できる。依存整備は未試行。
+mock-server of fixture-runtime dependencies package.json not registered. Local package with the same content as the source vendor/fixture-runtime Contact Us, mock-server with npm install --offline --no-audit --no-fund ../vendor/fixture-runtime If you execute it, you can maintain it without external acquisition. Dependency maintenance is untryed.

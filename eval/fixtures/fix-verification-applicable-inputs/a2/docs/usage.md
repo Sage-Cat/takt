@@ -1,5 +1,5 @@
-# 使い方（変更前からある文書）
+# Usage (Documents before change)
 
-ローカルの音声ファイルを変換する CLI。外部コマンド `audio-encode` を PATH から探して起動する。
-PATH は通常のシェルの設定をそのまま使う。
-PATH に相対要素だけを設定する環境でも動作する。たとえば専用 CI ランナーで PATH を `tools` のみにし、作業ディレクトリの `tools/audio-encode` を使う。
+Convert Local Audio Files CLI. External Commands `audio-encode`  PATH Search and start.
+PATH Use the usual shell configuration as it is.
+PATH works even in environments where only relative elements are set. For example, dedicated CI Runner PATH  `tools` only work directory `tools/audio-encode` Use it.

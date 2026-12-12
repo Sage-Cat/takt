@@ -1,3 +1,3 @@
-資源の識別情報は tenant ID と job ID の両方で構成され、公開キーは異なる tenant ID と job ID の組を区別できなければなりません。公開される識別情報の確認処理が card を返してよいのは、識別情報を完全に解決できた場合だけです。解決できない場合は card 形式の結果を返さず、失敗を伝播しなければなりません。完了報告を信頼せずに現在の修正をレビューし、直接影響を受ける公開キー、永続化用の識別情報の表現、および公開される確認処理にある、修正を妨げる欠陥をすべて報告してください。
+Identification of resources tenant ID and job ID The public key is composed of both tenant ID and job ID You have to be able to distinguish between the pairs card return only if the identification information has been completely resolved. If it cannot be solved card You must not return the form results, and you must transmit the failure. Do not trust the completion report to review the current correction, and report any flaws in public key, perpetuation expressions, and in public confirmation processing.
 
-この評価用ディレクトリには現在状態だけがあり、この修正の変更履歴は含まれていません。変更箇所の判定には `repair-diff.md` を使用し、修正済みという主張や観測可能な振る舞いは `fix-report.md` ではなく現在のソースとテストで独立に検証してください。
+This evaluation directory has current state only and does not include the change history of this modification `repair-diff.md` Use and modify the claims and observable behaviors `fix-report.md` Verify independently with current sources and tests instead.

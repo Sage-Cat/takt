@@ -1,5 +1,5 @@
-# ピアレビューの要約
+# Peer Review Summary
 
-## 結果: 修正が必要
+## Result: You need to fix it
 
-テストレビュアーは裁定前に REJECT と判定した。その後の `review-resolution.md` では、その指摘は今回の修正対象ではないと判断された。
+Test reviewer before arbitration REJECT after that `review-resolution.md` The pointer was determined that this is not the subject of revision.

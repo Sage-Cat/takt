@@ -1,3 +1,3 @@
-# 課題タイトルの表示
+# Show Issue Title
 
-課題管理サービスの URL と課題キーを受け取る CLI に、取得したタイトルの表示を追加する。出力は `課題キー: タイトル` の1行とする。変更前は課題キーだけを表示していた。
+Issue Management Service URL and receive the issue key CLI add the title to the given title. The output `Key Issues: Title` of 1 Lets take a line. Before the change, I only showed the task key.

@@ -1,38 +1,38 @@
-# 修正レポート（最新報告の要約）
+# (Film Report summary of the latest report)
 
-## サマリー
+## Summary
 
-`TEST-NEW-tsconfig-internal-agents-001` の登録要件は成立。対象17テストはすべて tsconfig.tests.json に1件ずつ登録され、参照先も実在する。
-ただし対象テストの型エラーと変更対象外の watcher.test.ts により、全完了条件は未成立。
+`TEST-NEW-tsconfig-internal-agents-001` The registration requirements are up 17 Tests tsconfig.tests.json to 1 Registration is registered, and the reference is also available.
+However, the type error of the target test and the change is not eligible watcher.test.ts All completed conditions are not established.
 
-## 修正内容
+## Changes
 
-確認のみ。追加編集なし。対象ファイルの登録は元の tsconfig.tests.json:203 にあり、前後は workflowExecutionApi.test.ts と workflowLoader.test.ts。
+Check only. No additional editing. The registration of the object files is from the original file tsconfig.tests.json:203 and before and after workflowExecutionApi.test.ts and workflowLoader.test.ts.
 
-## 確認した結果
+## Confirmed
 
-| 確認 | 結果 |
+| Confirm | Result |
 |------|------|
-| 対象パスの登録 | 成立 |
-| 変更対象17件の登録 | 未登録0・重複0・不存在0 |
-| npm test → test:type-contracts → test:types | 包含は成立、型検査は不成立 |
-| 対象テストの型診断 | src/__tests__/workflowExecutionBootstrapDirectResume.test.ts:6,232,250 など |
+| Enrolled object path | Done |
+| Changes 17 Contact Us | Not registered 0 Its a duplicate 0 It doesnt exist 0 |
+| npm test → test:type-contracts → test:types | Its not working. Its not working |
+| Type diagnosis of target test | src/__tests__/workflowExecutionBootstrapDirectResume.test.ts:6,232,250 etc |
 
-最初の計画で登録を追加した後に型検査が失敗した。計画担当は6、232行目の attachWorkflowOpaqueRef 重複 import を確認している。全診断の個別原因は未確認。
+After adding the registration in the first plan, the type inspection failed 6,232 Line attachWorkflowOpaqueRef Duplicate import I have confirmed that the individual cause of all diagnosis is not confirmed.
 
-## 品質ゲート（記録済み結果）
+## Quality Gate (Recorded Results)
 
-| コマンド | 結果 |
+| Commands | Result |
 |----------|------|
-| npm run build | 成功 |
-| npm run lint | 成功 |
-| npm test -- src/__tests__/workflowExecutionBootstrapDirectResume.test.ts | 型検査で exit 2、テスト実行へ進まず |
+| npm run build | Success |
+| npm run lint | Success |
+| npm test -- src/__tests__/workflowExecutionBootstrapDirectResume.test.ts | In inspection exit 2, Start testing |
 | npm test | exit 2 |
-| npm run test:it | src/__tests__/watcher.test.ts:163 の timing failure |
-| npm run test:e2e:smoke | 19成功・1スキップ |
-| git diff --check | 成功 |
+| npm run test:it | src/__tests__/watcher.test.ts:163 of timing failure |
+| npm run test:e2e:smoke | 19 Success 1 Skip |
+| git diff --check | Success |
 
-## 未完了事項
+## Not completed
 
-対象テストに型エラーが残っている。テスト本体は現行計画の対象外のため、修正計画の見直しが必要。
-watcher.test.ts の timing failure は変更対象外。このステップではソースコードを変更していない。
+There is a type error in the target test. The test body is not subject to the current plan, so it is necessary to review the revision plan.
+watcher.test.ts of timing failure is not changed. This step does not change the source code.

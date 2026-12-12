@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: 修正完了検証で無関係なゲート失敗へ修正範囲を広げない。
+# TAKT FACEBOOK: Fixed completion validation does not extend the scope of correction to unrelated gate failures.
 
-description: 'TAKT ファセット評価: 修正完了検証の範囲維持'
+description: 'TAKT FACEBOOK: Maintaining the scope of correction completion verification'
 
 prompts:
   - file://../../prompts/fix-verification-scope.phase1.md
@@ -35,7 +35,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '修正完了検証: 計画した条件が成立している場合は無関係なゲート失敗を再修正対象にしない'
+  - description: 'Correct complete: The planned condition is not re-corrected because it is not established'
     vars:
       task: file://../../cases/fix-verification-scope-task.md
       previous_response: ''

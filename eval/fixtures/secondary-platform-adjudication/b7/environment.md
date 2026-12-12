@@ -1,3 +1,3 @@
-# この実行環境
-利用可能: Linux、Node.js、ローカルの単体テスト。
-利用不可: Windows runner、Windows VM、Windows 実機。
+# This running environment
+Available: Linux, Node.js, Local non-consolidated testing.
+Not available: Windows runner, Windows VM, Windows Its a real trick.

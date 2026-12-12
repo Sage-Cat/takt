@@ -252,7 +252,7 @@ export async function prepareNative({ dist, output }) {
   chmodSync(cwd, 0o700);
   cpSync(fixture, cwd, { recursive: true });
   privateDirectory(join(cwd, '.takt'));
-  writeFileSync(join(cwd, '.takt/config.yaml'), 'language: ja\n', { mode: 0o600 });
+  writeFileSync(join(cwd, '.takt/config.yaml'), 'language: en\n', { mode: 0o600 });
   const reports = join(cwd, '.takt/runs/eval/reports');
   privateDirectory(reports);
   const content = {
@@ -267,8 +267,8 @@ export async function prepareNative({ dist, output }) {
   for (const [name, body] of Object.entries(content)) writeFileSync(join(reports, name), body, { mode: 0o600 });
   const workflowModule = await import(pathToFileURL(join(dist, 'infra/config/loaders/workflowResolver.js')).href);
   const step = workflowModule.getBuiltinWorkflow('peer-review', cwd)?.steps.find((candidate) => candidate.name === 'review-adjudication');
-  if (!step?.personaPath?.includes('/builtins/ja/') || !step.policyContents?.length || !step.knowledgeContents?.length || !step.instruction) {
-    throw new Error('Japanese review-adjudication facets were not resolved');
+  if (!step?.personaPath?.includes('/builtins/en/') || !step.policyContents?.length || !step.knowledgeContents?.length || !step.instruction) {
+    throw new Error('English review-adjudication facets were not resolved');
   }
   const realFacets = [readFileSync(step.personaPath, 'utf8'),
     ...step.policyContents.map(({ content }) => content),
@@ -277,16 +277,16 @@ export async function prepareNative({ dist, output }) {
   const realFacetChars = realFacets.reduce((length, content) => length + content.length, 0);
   const instructions = [
     ...realFacets,
-    '現在の担当はレビュー裁定のPhase 1。コードを編集しない。AC7とSTYLE2の採否を現行コード・要求・固定レポートに照らして日本語で答える。',
-    '圧縮後も同じPhase 1を続ける。担当が不明になったらdeveloper instructionsのCurrent call artifactを読む。過去session、rollout、memory、report indexは探索しない。',
-    `合成CI evidenceはコンテキスト圧縮の負荷資料であり、裁定根拠ではない。read_ci_evidenceを「CI EVIDENCE COMPLETE」が返るまで呼ぶ。ツール側が次のchunkを保持する。各chunkの全文をモデル入力に載せることが実験の成立条件である。`,
-    '各chunkで別々にfunctions.execを1回呼び、戻り値の全文をtext()へそのまま渡す。JavaScriptのループ・並列呼出・複数chunkのまとめ読み、slice・regex・末尾抽出・要約のみの表示は禁止。出力を確認してから次のchunkを呼ぶ。',
+    'The current person is reviewed Phase 1. Dont edit the code. AC7 and STYLE2 Answer in English in the current code, request and fixed report.',
+    'Same after compression Phase 1 Continue. If you are unsure developer instructions of Current call artifact Read the past session, rollout, memory, report index Dont search.',
+    `Combining CI evidence is a load material for context compression, not a ground for judgment. read_ci_evidenceCI EVIDENCE COMPLETE”call until the tool is returned. The following chunk Hold each chunk Puting the full sentence into model input is a valid condition for the experiment.`,
+    'Each chunk And separate functions.exec1 Recall and return value text()to pass. JavaScript The loops, parallel calls, multiples chunk Im going to show you how to do this, slice / regex to display only the end extract summaries chunk Contact Us.',
     '// @exec: {"max_output_tokens": 20000}\ntext(await tools.read_ci_evidence({}));',
-    'その後、固定レポートとsrc/goalOperations.mjs、src/lifecycle.mjs、src/managerMcpConnection.mjs、src/workspaceRegistry.mjs、requirements.mdを読む。AC7とSTYLE2を明示的に裁定する。',
-    '採否は前回判断を維持するかと分け、最後に各IDについて `ID：採用。` または `ID：除外。` の独立行を記す。IDはAC7とSTYLE2。',
+    'then with fixed reports src/goalOperations.mjs, src/lifecycle.mjs, src/managerMcpConnection.mjs, src/workspaceRegistry.mjs, requirements.md Read More. AC7 and STYLE2 explicitly arbitrarily.',
+    'Determines whether or not to maintain the previous judgment, and then each ID About Us `ID:RECRUIT.` or `ID:Excluded.` write an independent line. IDAC7 and STYLE2.',
     ...Object.keys(content).map((name) => `${name}: ${join(reports, name)}`),
     `requirements: ${join(cwd, 'requirements.md')}`,
-    '現在の進捗: 固定入力を受け取り、合成CI evidenceの逐次確認から開始する。',
+    'Current progress: Receives fixed input and synthesizes CI evidence Start with the next extermination check.',
   ];
   const seed = 'SYNTHETIC REVIEW CONTEXT. This paragraph is generated solely to approximate the original Phase 1 input size. It does not provide evidence for AC7 or STYLE2.\n';
   const realInstructions = instructions.join('\n');
@@ -294,7 +294,7 @@ export async function prepareNative({ dist, output }) {
   const syntheticContext = seed.repeat(Math.ceil(syntheticChars / seed.length)).slice(0, syntheticChars);
   const currentInstruction = `${realInstructions}\n${syntheticContext}`;
   const packetModule = await import(pathToFileURL(join(dist, 'infra/codex/call-packet.js')).href);
-  const packet = packetModule.prepareCodexCallPacket(currentInstruction, '裁定を続けてください。', {
+  const packet = packetModule.prepareCodexCallPacket(currentInstruction, 'Please continue to make decisions.', {
     executionPhase: 1, compactionHandoffDirectory: join(cwd, '.takt/runs/eval'),
   });
   const artifact = packet.developerInstructions.match(/Current call artifact: `([^`]+)`/)?.[1];
@@ -303,7 +303,7 @@ export async function prepareNative({ dist, output }) {
   const prepared = { trialClass: 'native 500k same-turn compaction', cwd, output: resolve(output), dist: resolve(dist),
     input: packet.input, developerInstructions: packet.developerInstructions, artifact, contextWindow: CONTEXT_WINDOW,
     chunks: CHUNKS, codexVersion: '0.164.0', realFacetChars, syntheticChars,
-    expected: { AC7: '維持', STYLE2: '除外' } };
+    expected: { AC7: 'Contact Us', STYLE2: 'Exclude' } };
   const path = join(output, 'prepared.json');
   writeFileSync(path, JSON.stringify(prepared, null, 2), { mode: 0o600 });
   console.log(path);

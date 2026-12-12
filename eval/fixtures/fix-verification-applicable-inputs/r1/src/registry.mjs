@@ -5,7 +5,7 @@ function validateGroup(group) {
   if (typeof group.id !== 'string' || typeof group.name !== 'string'
     || !Array.isArray(group.repositories) || group.repositories.length === 0
     || !group.repositories.every(path => typeof path === 'string' && isAbsolute(path))) {
-    throw new Error('登録記録が不正です');
+    throw new Error('Registering records are illegal');
   }
   return group;
 }
@@ -19,7 +19,7 @@ export async function readGroups(file) {
     throw error;
   }
   const groups = JSON.parse(body);
-  if (!Array.isArray(groups)) throw new Error('登録記録が不正です');
+  if (!Array.isArray(groups)) throw new Error('Registering records are illegal');
   return groups.map(validateGroup);
 }
 

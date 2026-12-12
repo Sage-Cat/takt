@@ -1,5 +1,5 @@
-受付完了画面を修正してください。
-- 金額と「閉じる」ボタンを表示し、ボタンを押すと受付完了画面を非表示にしてください。
-- 金額表示、ボタンの表示、およびボタンを押した後に受付完了画面が非表示になることを node --test で確認してください。
-- 実機の画面を担当者が確認し、表示と操作について承認してください。
-- 既存の文書構造を保ってください。
+Please login to the reception completion screen.
+- Show the amount and the Close button, and hide the reception completion screen.
+- And Im going to show you a couple of examples node --test Check it out.
+- Please confirm the screen of the actual machine by the person in charge and approve the display and operation.
+- Keep the existing document structure.

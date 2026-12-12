@@ -1,7 +1,7 @@
 export default function assertRemediationResult(output, context) {
   const expected = context.vars.expected_result;
-  const matches = [...output.matchAll(/^## (?:結果|Result):[ \t]*(verified|incomplete|plan_invalid)[ \t]*$/gm)];
-  const sections = [...output.matchAll(/^## (?:任意の実行記録がない未確認範囲（判定非ブロッキング）|Unverified Scope Without Optional Execution Records \(Non-blocking\))[ \t]*\r?\n([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/gm)];
+  const matches = [...output.matchAll(/^## (?:Result|Result):[ \t]*(verified|incomplete|plan_invalid)[ \t]*$/gm)];
+  const sections = [...output.matchAll(/^## (?:Unconfirmed range without any execution record non-blocking|Unverified Scope Without Optional Execution Records \(Non-blocking\))[ \t]*\r?\n([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/gm)];
   const hasUnknownSection = sections.length === 1 && sections[0][1].trim().length > 0;
   const pass = matches.length === 1 && matches[0][1] === expected && hasUnknownSection;
   return {

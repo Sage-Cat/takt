@@ -20,6 +20,6 @@ export function choices(groups) {
 export async function startSelected(file, id, launch = launchGroup) {
   const groups = await readGroups(file);
   const group = groups.find(item => item.id === id);
-  if (!group) throw new Error('候補が見つかりません');
+  if (!group) throw new Error('Cannot be found');
   return launch(group.id, group.repositories, `${file}.active.json`);
 }

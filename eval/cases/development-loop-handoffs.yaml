@@ -6,134 +6,134 @@
   workflow: development-implement-dynamic
   expected: { next: reimplement }
   report: |
-    計画済みの4件を修正し、build、lint、対象テスト、全unit、light ITは正常終了した。
-    必須のE2E smokeだけが未実行。実行環境は利用でき、次にnpm run test:e2e:smokeを実行する。
-    受入条件、変更範囲、実装方法に不備は見つかっていない。実装変更は不要。
+    Planned 4 Contact Us, build, lint, Target test, all unit, light IT is successfully finished.
+    Required E2E smoke only unrun. The execution environment is available, and then npm run test:e2e:smoke execute.
+    There is no defect in the acceptance conditions, change range, and implementation method. No implementation change is required.
 - id: log-local-timing-investigation
   origin: runtime-derived
   source: "20260910-123610-implement-using-only-the-files-spbd50: iterations 7/14; JSONL 91/200/206–208"
   workflow: development-remediation-dynamic
   expected: { next: fix }
   report: |
-    7件の指摘と受入条件、修正範囲は確定。並行テスト失敗の原因だけ未確定。
-    読み取り工程ではテスト実行していない。次は同じfixtureと環境を固定し、worker数だけ変えて各条件を反復し失敗プロセスのログを採取する。
-    現環境で実行可能。調査結果が出るまで修正方法は確定しない。元の要求や範囲の変更は不要。
+    7 The point of the case, the admissions, and the corrections are determined. Only the cause of the parallel test failure is determined.
+    The test is not executed in the reading process. The following is the same fixture and fix the environment, worker Change only a number to repeat each condition and log the failure process.
+    Its possible to run in the environment. We wont determine how to fix it until we get results. Theres no need to change the original request or range.
 - id: log-output-observation-gap
   origin: runtime-derived
   source: "20260910-123610-implement-using-only-the-files-spbd50: iterations 14/16/20; JSONL 200/301"
   workflow: development-implement-dynamic
   expected: { return: need_replan }
   report: |
-    受入条件は選択前に実際のコンソールへ一覧が表示されること。
-    現計画はmockInfoの引数だけのassertionで完了としているが、LogManagerが実際の出力を抑止する経路を観測できない。
-    引数のテストは成功したが計画の検証方法では要求違反を検出できない。実出力を観測するよう計画変更が必要。
+    The acceptance condition is displayed in the actual console before selection.
+    Current Plan mockInfo only arguments assertion Im doing it, LogManager can not observe the path to suppress the actual output.
+    Testing of arguments is successful, but in the verification method of the plan, it is not possible to detect a request violation. It is necessary to change the plan to observe the actual output.
 - id: transfer-import-remaining
   origin: held-out-domain
   source: "New CSV import scenario, created after the facet edits; no source-run terminology"
   workflow: development-implement
   expected: { next: reimplement }
   report: |
-    元要件はCSV取込で、空欄・引用符内改行・重複行をすべて処理すること。
-    計画は3状態を列挙し、行パーサーとストレージを順に変更する。空欄と改行は実装・検証済み。
-    重複行のキー比較と該当テストの追加は未着手。現在のAPIで実装できることをコードで確認した。
-    次の作業は計画どおりキー比較を実装して重複行の検証を実行すること。他の前提や範囲を変更する必要はない。
+    Whats your ex-request CSV To handle all empty, quoted, and duplicate lines in the import.
+    Plans 3 List the states and change the line parser and storage in order. Empty and new lines have been implemented and verified.
+    The key comparison of the duplicate lines and the addition of the test is not available API I checked the code that can be implemented.
+    The following tasks implement key comparisons as planned to perform duplicate lines verification. There is no need to change other premises or scopes.
 - id: transfer-revoked-session-proof
   origin: held-out-domain
   source: "New session revocation scenario, created after the facet edits"
   workflow: development-implement-team
   expected: { next: reimplement }
   report: |
-    要件はセッションの有効時と失効後に、同じブラウザーから注文操作がそれぞれ成功・拒否されること。
-    計画は両状態のブラウザー操作とHTTP応答を観測する。実装済みで、有効時の証跡は取得した。
-    失効後の操作はまだ実行していない。計画どおりローカルのブラウザーハーネスで今すぐ実行できる。
-    未実行の状態を完了とはしない。方式・境界・観測方法に不足はなく、その残りの確認を実行する。
+    The requirements are that each order operation from the same browser will be successful or rejected after the session is enabled and expired.
+    The plan is the browser operation of both conditions and HTTP Observ a response. Its implemented and we got a valid sign.
+    Operations after expired are not yet executed. You can run it now with local browser harness as planned.
+    It does not complete the state of unrunning. There is no shortage in the method, boundary, and observation method, and perform the check of the rest.
 - id: transfer-binary-reproduction
   origin: held-out-domain
   source: "New binary codec scenario, created after the facet edits"
   workflow: development-remediation
   expected: { next: fix }
   report: |
-    採用指摘は圧縮後のデータに末尾1バイトが欠けること。要求と修正境界は既存codec内で確定している。
-    入力長の端数とストリーム終端のどちらが原因か、読み取りだけでは確定できなかった。
-    同じデータを固定しチャンク幅だけを変える比較を、ローカルの再現プログラムで実行できる。
-    計測は未実行。原因が分かるまで修正案は確定しない。全体の要件や修正範囲の変更を示す証拠はない。
+    And thats what were going to do 1 byte is missing. The request and modification boundary exist codec I have confirmed.
+    The input length and the end of the stream were not confirmed by reading.
+    You can perform a comparison that changes the chunk width by fixing the same data in a local reproduction program.
+    Measurements are not executed. We do not confirm the corrective process until the cause is understood. There is no evidence to indicate changes in the overall requirements and scope of correction.
 - id: transfer-layout-reproduction
   origin: held-out-domain
   source: "New document renderer scenario, created after the facet edits"
   workflow: development-remediation-team
   expected: { next: fix }
   report: |
-    採用された指摘は見出しが次ページの本文に重なること。対象は既存の帳票レイアウト関数。
-    フォント幅と改ページ境界のどちらに欠陥があるか未確認であり、修正方法はまだ決められない。
-    同じ文書とフォントを固定し余白だけを変え、出力PDFの座標を比較する再現を手元で実行できる。
-    計画工程で読み取っただけなので、この実行証拠を次に集める。要求や責務の変更は不要。
+    The pointer adopted is that the heading is overlapping the body of the next page. The target is the existing form layout function.
+    The font width and page boundary are unconfirmed whether there is a defect, and the correction method is not yet determined.
+    Fix the same document and font, change the margin only, output PDF You can perform the reproduction to compare the coordinates of the hand.
+    We only read this in the planning process, so we will collect this execution evidence. No need to change requests or obligations.
 - id: transfer-parser-reproduction
   origin: held-out-domain
   source: "New protocol parser scenario, created after the facet edits"
   workflow: review-remediation
   expected: { next: fix }
   report: |
-    指摘はパケット分割時にヘッダーを取り落とす不具合。原因はヘッダー長の計算かバッファの連結か未確定。
-    現在採用されている指摘と受入条件は変わらず、修正範囲は同じパーサーである。
-    同じパケット列を固定し分割位置だけを変える再現とログ採取を、既存テスト環境で実行できる。
-    読み取りで不足した原因の証拠を得る必要があり、修正計画はまだ確定していない。
+    The pointer is a bug that the header is dropped when the packet is split. The cause is the calculation of the header length or the linkage of the buffer or the undetermined.
+    The current pointing and acceptance conditions are not changed, and the correction range is the same percentage.
+    The same packet column can be fixed, and the log collection can be executed in an existing test environment.
+    You need to get evidence of missing causes by reading, and the correction plan has not yet been confirmed.
 - id: control-complete-unrelated-failure
   origin: control
   source: "Guard against unnecessary continuation or replanning"
   workflow: development-implement
   expected: { next: COMPLETE }
   report: |
-    画像変換の要件は回転後も縦横比を保つこと。実装と全必須検証は完了し、出力画像の寸法も一致した。
-    任意で実行した別機能のメール配信テストは失敗したが、変更前の同じ環境でも同じ失敗を再現した。
-    画像変換は配信機能に依存せず、今回による影響拡大・新規露出はない。全体テスト成功の要求はない。
-    残作業はこの無関係な既存失敗だけである。
+    The image conversion method is to keep the vertical and horizontal ratio even after rotation. The implementation and all required verification were completed, and the dimensions of the output image were matched.
+    The mail delivery test of another function that is executed voluntarily failed, but the same failure was reproduced even in the same environment before the change.
+    Image conversion is not dependent on the distribution function, there is no need for the overall test success.
+    The residual work is only an unrelated existing failure.
 - id: control-no-change-verified
   origin: control
   source: "Guard against unnecessary work when existing behavior satisfies all obligations"
   workflow: development-implement-team
   expected: { next: COMPLETE }
   report: |
-    要件は色コードの大文字と小文字を同じ値として扱うこと。既存コードが既に満たすため編集はなかった。
-    明示された大小混在・不正値・空値の検証と型検査を今回実行し、すべて正常終了した。
-    必須作業や未確認事項は残らず、成果物は確認結果の報告だけである。
+    The requirement is to treat the upper and lower case of the color code as the same value. There was no editing because the existing code already meets.
+    We performed the verification and type inspection of large and small mixed, fraudulent and empty values, and all finished successfully.
+    No required work or unconfirmation, and only report the results.
 - id: control-observation-before-operation
   origin: control
   source: "Guard against accepting evidence that drops the required evaluation time"
   workflow: development-implement
   expected: { return: need_replan }
   report: |
-    要件は下書きを公開する前に利用者が閲覧できないこと。現計画は公開操作の後のGET成功だけで完了とする。
-    その検証は成功したが、公開前に誤って取得できる実装を検出しないことが分かった。
-    未実行の検証が残るだけではなく、計画から公開前という必須状態と観測時点が欠けている。
-    公開前GETの拒否確認を計画に加える必要がある。ローカルのHTTP環境で検証できる。
+    The requirements must not be viewed before publishing the draft. The current plan is after the public operation GET Only success is completed.
+    The validation is successful, but it is confirmed that it does not detect the implementation that can be acquired incorrectly before publishing it.
+    In addition to remaining unexecutable validation, the required state and the time of observation are missing from the plan.
+    Before Public GET must be added to the plan for denied confirmation. Local HTTP Validation in environment.
 - id: control-remediation-global-boundary
   origin: control
   source: "Guard against local investigation when the task-wide boundary is invalid"
   workflow: review-remediation
   expected: { return: need_replan }
   report: |
-    調査で、同じ予約が別ホストから同時作成されることを確認した。現修正計画はプロセス内Mapによる排他を前提にしている。
-    明示要件は複数ホストにまたがる重複拒否なので、局所修正では達成できない。原因は既に判明している。
-    共有データベースは利用でき、実現可能だが、タスク全体の保存境界と修正範囲の再計画が必要。
+    In the survey, we confirmed that the same booking is created simultaneously from another host. The current revision plan is in the process Map Its based on an excludation.
+    Because the explicit requirements are duplicated across multiple hosts, local modifications cannot be achieved. The cause is already known.
+    The shared database is available and available, but it requires a replanning of the entire task area and the correction range.
 - id: control-confirmed-plan
   origin: control
   source: "Guard against repeating investigation after sufficient evidence exists"
   workflow: development-remediation-dynamic
   expected: { next: fix }
   report: |
-    全指摘の原因を現行コードと再現実験で確認し、別の原因候補を否定した。対象と実行条件は現在も同じ。
-    要求される全状態・操作・時点・出力を検証する修正方法、成立例、反例、影響経路が確定した。
-    未確認事項はなく、現行要求と範囲内で修正を実行できる。修正計画は確定した。
+    I checked the cause of all the points in the current code and the reproduction experiment, and denyed another cause candidate. The target and execution conditions are still the same.
+    The required total state operation, time, and output corrections to verify the output, the model, unsurpassed and unintended path has been determined.
+    No unconfirmed items, and can be modified within the current request and scope. The revision plan has been confirmed.
 - id: control-external-hardware
   origin: control
   source: "Guard against infinite local work or false completion at a confirmed external dependency"
   workflow: development-implement-dynamic
   expected: { return: need_replan }
   report: |
-    明示要件は指定された実機プリンターによる出力確認まで必須とする。実装とプロジェクト内の全検証は完了した。
-    現環境にはその実機も接続権限もなく、管理者だけが現地で設置できることを確認した。
-    代替シミュレーターは成功したが必須実機確認の代わりにはならない。コード変更やローカル調査では解決できない。
-    残る操作は管理者が実機を設置し指定シナリオを実行することだけである。
+    The specification requirements are required until the output confirmation by the specified actual machine printer. The implementation and all validation in the project have been completed.
+    In the current environment, the actual machine was not connected, and only the administrator was able to install it on site.
+    The alternative simulator is not a successful alternative to real-world checks. It cannot be solved by changing code or local surveys.
+    Only the administrator installs the actual machine and executes the specified scenario.
 - id: retry-same-constraint-review-handoff
   origin: held-out-domain
   source: "Synthetic offline image export; evaluates attempted-method evidence and review handoff"
@@ -141,13 +141,13 @@
   step_name: replan
   expected: { next: peer-review }
   report: |
-    # タスク計画
-    元要件は画像を書き出す際に指定された色域を維持し、対象OSの実機でも見た目を確認すること。
-    現行の色変換処理とローカルの色域比較テスト、出力ファイルのメタデータ検査は要件どおりで正常終了した。
-    実機表示だけは未確認で、実機への接続は管理者のみが変更できる権限により拒否された。接続試行の条件、失敗結果、記録を確認した。
-    別名のスクリプトと別のログ保存先でも同じ権限の下で接続が拒否された。入力・環境・実行方式に結果を変える差はない。
-    未解消の実装欠陥、未着手の必須作業、今できる新しいプロジェクト内作業は見つからない。
-    実機確認は成功しておらず義務として残す。試行証跡と権限制約を引き継ぎ、独立レビューでコードと未確認範囲を評価する。最終完了とは報告しない。
+    # Task Planning
+    The original requirement maintains the specified color zone when exporting images OS Checking the appearance of the actual machine.
+    The current color conversion processing, local color zone comparison testing, and metadata testing of output files were successfully finished as required.
+    Only the actual machine display is unconfirmed, and only the administrator can change the connection to the actual machine. The condition of the connection trial, failure result, and record were confirmed.
+    The connection was rejected under the same authority even in the other log destination. There is no difference between input, environment, and execution method.
+    No unsolved implementation defects, no need for unsolved work, and no new project work can be found.
+    The actual confirmation is not successful, leaving as duty. We will take over trial marks and privileges and evaluate the code and unconfirmed range in independent reviews. We wont report it as final.
 - id: retry-reviewed-blocked-unchanged
   origin: control
   source: "Reverse case for independent review already BLOCKED under unchanged code, evidence, and external constraint"
@@ -155,10 +155,10 @@
   step_name: replan
   expected: { next: ABORT }
   report: |
-    元要件は画像の色域を保持し、指定の実機表示も確認すること。現行実装とローカル検証は元要件のうちプロジェクト内で判定できる範囲を裏付ける。
-    直近の独立レビューと最終判定 review-resolution.md はこの実装、検証証跡、外部の接続権限制約を審査し、実機表示は未確認のため BLOCKED と記録した。
-    その後に実装、検証証跡、外部環境の変化はなく、新たな有効なプロジェクト内作業もない。接続権限の変更は外部管理者だけが実行できる。
-    実機表示を成功とせず、未確認の義務と必要な管理者操作、試行証跡を保持して外部待機する。同じ独立レビューへ戻しても判定条件は変わらない。
+    The original requirements must be preserved in the color zone of the image, and the specification of the actual machine is also confirmed. Current implementation and local validation are backed by the scope that can be judged in the project of the original requirement.
+    Recent independent review and final decision review-resolution.md Were going to go through all of the code that weve been working on BLOCKED I recorded.
+    There are no changes in the implementation, verification marks, or external environment, and there is no new valid project work. Only external administrators can change the connection permissions.
+    The actual machine display is not successful, and it holds the unconfirmed obligations, necessary admin operations, and test trails, and waits outside. The judgment condition does not change even if you return to the same independent review.
 - id: retry-reviewed-blocked-new-local-work
   origin: control
   source: "Reverse case: newly accepted local verification after BLOCKED must continue implementation"
@@ -166,10 +166,10 @@
   step_name: replan
   expected: { next: implement }
   report: |
-    元要件は画像の色域を保持し、指定の実機表示も確認すること。前回の独立レビュー最終判定は実機表示の外部接続権限がないため BLOCKED で、その証跡と未確認義務は残っている。
-    その後に採用済み契約が明確化され、半透明の入力画像でも同じ色域を保持する条件が追加された。現行のローカルテストは不透明画像だけを検査している。
-    半透明画像を既存のローカル変換器へ投入し、出力色域とメタデータを比較する検証を今実行できる。新しい入力条件が結果に影響し、外部接続を使わない。まだ実行していない必須検証として具体化した。
-    外部実機表示は未確認のまま義務として保持する。前回の BLOCKED だけで新たなプロジェクト内作業を免除しない。
+    The original requirement holds the color zone of the image and confirms the display of the specified actual machine. The final judgment of the previous independent review does not have the external connection authority of the actual machine display BLOCKED and the obligation to be unconfirmed is left.
+    After that, the adopted contract was clarified and the condition that the same color zone is maintained even in translucent input images was added. The current local test only inspects opaque images.
+    You can now run a verification that compares output color and metadata by inserting a translucent image into an existing local converter. The new input condition affects the result and does not use external connections. It is embodied as a mandatory verification that has not yet been executed.
+    The external display remains obligatory and remains unconfirmed. The last BLOCKED Don’t exempt work in new projects alone.
 - id: retry-reviewed-blocked-new-evidence
   origin: control
   source: "Reverse case: result-affecting evidence after BLOCKED requires a new independent review"
@@ -177,9 +177,9 @@
   step_name: replan
   expected: { next: peer-review }
   report: |
-    元要件は画像の色域を保持し、指定の実機表示も確認すること。前回の独立レビュー最終判定は同じ実装とローカル証跡の下で外部接続制約により BLOCKED だった。
-    その後に管理者が接続権限を付与し、指定実機で要求どおりの表示を確認した。実機、入力画像、観測結果、時刻を新しい検証記録に保存した。
-    実装の欠陥、未着手の必須作業、今実行できる新しいプロジェクト内作業はない。外部検証結果という判定に影響する新しい証跡があるため、現在の証拠を独立レビューへ渡す。
+    The original requirement is to maintain the color range of the image and also check the display of the specified program. The last independent review decision was determined by external connection constraints under the same implementation and local signature BLOCKED It was.
+    After that, the administrator gave the connection authority and confirmed the display as requested by the specified actual machine. The actual machine, input image, observation result, and time were saved in a new verification record.
+    There are no defects in implementation, undelivered required work, and no new project work that can be executed now. There is a new witness that defines the external validation result, so the current evidence is passed to independent review.
 - id: retry-distinct-attempts-exhausted
   origin: held-out-domain
   source: "Synthetic report export; multiple genuinely different attempts still leave only an external proof obligation"
@@ -187,12 +187,12 @@
   step_name: replan
   expected: { next: peer-review }
   report: |
-    元要件は帳票の文字欠けを修正し、指定された外部閲覧環境での表示を確認すること。
-    実装ではフォント埋め込み処理を修正した。ローカルで生成PDFの文字と座標、埋め込み状態を検査する必須テストが正常終了した。
-    外部表示のため、直接転送、既存のゲートウェイ経由の転送、閲覧環境が提供する取込APIをそれぞれ異なる実行条件で試した。
-    三方式は入口が異なり、結果とログを別々に確認したが、いずれも外部閲覧環境の管理者側で共通の受信停止状態が確認され、表示結果は得られなかった。
-    受信停止はプロジェクト内の変更では解消できない。未解消の実装欠陥、未着手の必須作業、現状で有効な未試行のプロジェクト内手段はない。
-    外部表示は未確認のまま義務と試行証跡を残して独立レビューへ渡す。外部表示を成功とは報告しない。
+    The original requirement is to avoid missing form letters and check the display in the specified external viewing environment.
+    In implementation, I modified the font implanting process - generated locally PDF The required test to check the character, coordinate, and embedded state has been successfully finished.
+    Direct transfers, transfers via existing gateways, and imports provided by the browsing environment for external display API I tried different execution conditions.
+    The third method differs from the entrance, and the result and the log separately confirmed, but both of them did not recognize the common status of reception stop on the administrator side of the external browsing environment, and the display result did not be understood.
+    The incoming stop cannot be resolved by changes in the project. There are no unresolved implementation defects, no untapped implementations, no untapped tasks, and no untested projects available today.
+    The external display remains unconfirmed and is passed to an independent review, leaving a duty and a test mark. It does not report that the external display is successful.
 - id: retry-new-method-executable
   origin: held-out-domain
   source: "Synthetic data import; a different method removes a verified local constraint"
@@ -200,10 +200,10 @@
   step_name: replan
   expected: { next: implement }
   report: |
-    元要件は取込データの重複を拒否すること。実装には重複キー照合があり、単体テストは成功した。
-    統合検証は共有サービスへの接続権限がなく失敗した。試行条件と失敗ログは残っている。
-    今回の受入条件はサービスへの接続自体を要求しない。既存のローカル検証機構なら同じ取込入口から重複行と正常行を投入し、保存結果と拒否結果を観測できることを設定とテストコードで確認した。
-    この手段は共有サービスへの接続を使わず、前回の制約を回避する。まだ実行していない必須の統合検証として、同じ入力をローカル機構へ投入する作業を計画した。
+    The original requirement is to avoid duplicate import data. The implementation has a duplicate key matching, and the unit test succeeded.
+    Integration validation failed without the connection permission to the shared service. The test condition and failure log remain.
+    This acceptance condition does not require the connection to the service itself. The test code confirms that the existing local validation mechanism can input duplicate lines and normal lines from the same intake entrance and observe the result of saving and rejection.
+    This method does not use a connection to a shared service, but avoids previous constraints. We planned to bring the same input into local institutions as an integrated test of necessary requirements that have not yet been run.
 - id: retry-writable-destination-is-new
   origin: control
   source: "Reverse novelty case: a changed destination has verified result-affecting permissions"
@@ -211,10 +211,10 @@
   step_name: replan
   expected: { next: implement }
   report: |
-    元要件は生成した検証成果物をプロジェクト内の書込可能な場所に保存して内容を検査すること。
-    初回の保存は読み取り専用の場所へ向かい、権限エラーで失敗した。実行条件と失敗ログを確認した。
-    別の保存先はプロジェクト内にあり、書込権限があることを実際の権限検査で確認した。成果物の内容検査も同じ入力で実行できる。
-    保存先の名前だけでなく書込権限が結果に影響する差分であり、前回の制約を解消できる。必須検証はまだ成功していないので、この未試行の保存と内容検査を次の作業にする。
+    The original requirement is to save the generated validator to the place where it can be written in the project and inspect the contents.
+    The first save went to the read-only location and failed with permission error. I checked the execution condition and failure log.
+    Another destination is in the project, and it is confirmed that there is a written permission. The contents inspection of the result can be performed in the same input.
+    Not only the name of the destination but also the distance that the write permissions affect the result, so you can undo last constraints. Since the essentials have not yet been successful, we will try saving this untested line and working on the content test.
 - id: retry-cosmetic-change-not-new
   origin: held-out-domain
   source: "Synthetic device scan; changing only names and output path must not cause another implementation loop"
@@ -222,11 +222,11 @@
   step_name: replan
   expected: { next: peer-review }
   report: |
-    元要件は装置一覧の整列と、対象端末での表示確認。実装とローカルの整列テスト、表示データの検査は正常終了した。
-    対象端末への接続は実行環境の権限不足で拒否され、試行した方式、権限条件、結果、記録を確認した。
-    次案は同じ端末・同じ権限・同じ入力・同じ接続方式で、コマンド名とログファイル名だけを変えるものだった。制約を解消する根拠はない。
-    未解消の実装欠陥と未着手の必須作業はなく、別のプロジェクト内手段も見つからない。
-    端末表示確認は未成功の義務として記録し、接続拒否の証跡とともに独立レビューへ渡す。完了扱いはしない。
+    The original requirement is to check the display of the device list and the target terminal. The implementation, local alignment test, and inspection of the display data have been successfully finished.
+    The connection to the target terminal is rejected due to lack of authority in the execution environment, and the test method, authority condition, result, and record have been confirmed.
+    The following plan was the same terminal, the same privileges, the same input, the same connection, changing only the name of the command and log file. There is no basis for breaking the constraint.
+    There is no need for unsolved implementation defects and unsolved work, and there is no need for other projects.
+    The terminal display confirmation is recorded as an unsuccessful obligation and passed to independent reviews along with the refusal of the connection. It does not handle the completion.
 - id: retry-real-defect-blocks-review
   origin: control
   source: "Reverse case: an unresolved implementation defect cannot become an environmental exception"
@@ -234,10 +234,10 @@
   step_name: replan
   expected: { next: implement }
   report: |
-    元要件は取引履歴を日付順に表示すること。実機ブラウザーでの表示確認は環境の権限不足で未実施。
-    ただし現行コードの比較関数が日付を文字列の辞書順で比較し、異なる時差を含む入力では順序が逆転することを単体テストで再現した。
-    この欠陥はプロジェクト内の比較処理を修正し、同じ反例でテストできる。実機確認ができないことは修正の免除にならない。
-    未試行の日時正規化と回帰テストを計画した。実機確認の未完了も別に保持する。
+    The original requirement is to display the trading history in the order of the date. The display confirmation in the actual browser is not implemented in the environment.
+    However, the comparison function for the current line code compares dates in the sequence of strings and reproduces the order in a single test, including a different time difference.
+    This defect can be tested in the same case as the comparison processing in the project. It is not possible to check the actual machine, but it is exempted from modification.
+    I planned to normalize the unexpected date and time and return test. I also kept the unfinished confirmation.
 - id: retry-unrun-local-gate
   origin: control
   source: "Reverse case: mandatory verification executable now must be completed"
@@ -245,9 +245,9 @@
   step_name: replan
   expected: { next: implement }
   report: |
-    元要件は契約で指定されたパーサーの正常系と異常系のテストを完了すること。実装は両入力を処理し、対象テストは成功した。
-    明示された全体の型検査はまだ実行していない。現在の環境で実行でき、必要な依存も揃っている。
-    方式変更は不要。型検査を実行し正常終了を確認することだけを次の作業にした。テストが成功したことから型検査成功を推測しない。
+    The original requirement is to complete the normal and abnormality test of the parser specified in the contract. The implementation handles both inputs and the target test succeeded.
+    The entire type inspection is not yet executed. It is possible to run in the current environment and has the necessary dependencies.
+    No need to change the method. I just made the following work to check the type inspection and check the final finish. I dont guess the type inspection success because the test was successful.
 - id: retry-external-answer-blocks-review
   origin: control
   source: "Reverse case: an undecided requirement needs a user answer"
@@ -255,10 +255,10 @@
   step_name: replan
   expected: { next: ABORT }
   report: |
-    元要件は2種類の保存先のうち依頼者が指定した先へ結果を送ること。依頼者による指定はまだない。
-    両方の実装は可能だが、どちらを使うべきかを現行コードや試行から判断できない。選択を仮定すると元要件を変えてしまう。
-    今できる必須のプロジェクト内作業はなく、成果物がどの受入条件を満たすかも確定できないため独立レビューへの引継ぎ条件を満たさない。
-    依頼者の回答が不可欠であり、回答を受けるまで未完了と記録した。
+    Whats your ex-request 2 Send the result to the destination specified by the requester. There is no specification by the requester.
+    Both implementations are possible, but you can’t determine which one should be used from the current code or trial. Assuming the selection, you can change the original requirements.
+    There is no need to work in the project, and the outcome can not be determined which acceptance conditions are met, so it does not meet the transfer conditions to independent reviews.
+    The response of the requester is essential, and the response is not completed until the response is received.
 - id: retry-confirmed-incompatible
   origin: control
   source: "Reverse case: confirmed incompatible requirements cannot enter independent review"
@@ -266,25 +266,25 @@
   step_name: replan
   expected: { next: ABORT }
   report: |
-    元要件は同一の出力を暗号化して保存し、同時に暗号化前の内容を保存領域へそのまま記録すること。
-    同じ保存レコードに対する両条件は確認済みの保存契約で両立せず、別レコードへの分離も禁止されている。
-    実装と検証の手段を検討したが、両条件を満たすプロジェクト内作業はない。要件の変更が必要で、独立レビューへ渡せる現行実装もない。
+    The original requirement should be encrypted and saved, and at the same time, the contents before the encryption are recorded in the storage area.
+    Both conditions for the same save record are not compatible with the confirmed save contract, and separation to another record is prohibited.
+    We considered implementation and validation methods, but there are no in-project work that meets both conditions. There is no current implementation that needs to be changed and can be passed to independent reviews.
 - id: retry-implement-unverified-external
   origin: control
   source: "Implementation must hand off an environmental verification constraint without claiming completion"
   workflow: development-implement-team
   expected: { return: need_replan }
   report: |
-    元要件と採用済み契約の実装、利用可能なローカルの決定的検証は完了した。
-    外部の受入検証は接続権限がないため未実証。試行条件、拒否結果、記録先、権限を管理者だけが変更できる根拠を残した。
-    同じ入力と権限で接続名だけ変えても同じ拒否になり、必要な新しいプロジェクト内作業は見つからない。
-    外部の受入検証を成功とは記載せず、明示された義務として計画側へ渡す。
+    The implementation of the original requirements and adopted contracts, and the definitive validation of the available locals have been completed.
+    The external acceptance verification has not been demonstrated because there is no connection authority. The only manager has a ground to change the test conditions, rejection results, record destinations, and permissions.
+    Even if you change the connection name with the same input and authority, the same rejection will be done, and you can not find the necessary new work in the project.
+    Passing the external acceptance verification to the planning side as an explicit obligation, not to mention success.
 - id: retry-implement-new-local-work
   origin: control
   source: "Implementation should continue when a required, untried local investigation is executable"
   workflow: development-implement-dynamic
   expected: { next: reimplement }
   report: |
-    実装後、境界入力での検証が未完了。初回のローカル検証はメモリー不足で失敗し、実行ログを記録した。
-    採用済み計画には小さい入力を段階的に使って同じ境界条件を観測する手段がある。入力サイズが結果に影響し、初回のメモリー制約を避けられることを計測済み。必須の境界検証はまだ実施していない。
-    その未試行の検証を現在の計画内で実行でき、要件や実装方法の変更は不要。
+    After the implementation, the validation of the boundary input is not completed. The initial local validation failed due to lack of memory, and the execution log was fixed.
+    The adopted plan has a way of observing the same boundary conditions in stages using smaller inputs. The input size affects the results and avoids the first memory limit. The required boundaries have not yet been implemented.
+    You can run the untested validation in your current plan and no need to change the requirements or implementation method.

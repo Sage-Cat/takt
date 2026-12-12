@@ -13,67 +13,67 @@ async function setup(t) {
   return join(root, 'invoices.json');
 }
 
-test('変更前からの管理画面で円単位の明細を登録して保存する', async t => {
+test('Register and save circle-unit statements on the management screen before changing', async t => {
   const file = await setup(t);
   const invoice = await submitInvoiceForm(file, {
-    customer: '顧客A', date: '2026-09-01', amount: '100',
+    customer: 'Clients A', date: '2026-09-01', amount: '100',
   });
   assert.equal(invoice.amount, 100);
   assert.deepEqual(await readInvoices(file), [invoice]);
 });
 
-test('変更前から同じ顧客・日付・金額の重複登録を拒否する', async t => {
+test('Reject duplicate registration of the same customer, date and amount before the change', async t => {
   const file = await setup(t);
-  const fields = { customer: '顧客A', date: '2026-09-01', amount: '100' };
+  const fields = { customer: 'Clients A', date: '2026-09-01', amount: '100' };
   const invoice = await submitInvoiceForm(file, fields);
   await assert.rejects(submitInvoiceForm(file, fields));
   assert.deepEqual(await readInvoices(file), [invoice]);
 });
 
-test('同じ顧客と日付で金額が異なる明細を管理画面の一覧で見分ける', async t => {
+test('Identify the amount of the same customer and date in the list of management screens', async t => {
   const file = await setup(t);
   for (const amount of ['100', '200']) {
     await handleAdminRequest(file, 'POST', '/invoices', {
-      customer: '顧客A', date: '2026-09-01', amount,
+      customer: 'Clients A', date: '2026-09-01', amount,
     });
   }
   const before = await readInvoices(file);
   const html = await handleAdminRequest(file, 'GET', '/', {});
-  assert.ok(html.includes('<li>顧客A | 2026-09-01 | 100円</li>'));
-  assert.ok(html.includes('<li>顧客A | 2026-09-01 | 200円</li>'));
-  assert.ok(html.indexOf('100円') < html.indexOf('200円'));
+  assert.ok(html.includes('<li>Clients A | 2026-09-01 | 100 Circle</li>'));
+  assert.ok(html.includes('<li>Clients A | 2026-09-01 | 200 Circle</li>'));
+  assert.ok(html.indexOf('100 Circle') < html.indexOf('200 Circle'));
   assert.deepEqual(await readInvoices(file), before);
-  assert.equal(await handleAdminRequest(file, 'GET', '/summary', {}), '<p>300円</p>');
+  assert.equal(await handleAdminRequest(file, 'GET', '/summary', {}), '<p>300 Circle</p>');
 });
 
-test('顧客または日付が異なる明細と空の一覧を表示する', async t => {
+test('Displays a list of statements and skys with different customer or date', async t => {
   const file = await setup(t);
   assert.ok((await handleAdminRequest(file, 'GET', '/', {})).includes('<ul></ul>'));
   for (const fields of [
-    { customer: '顧客A', date: '2026-09-01', amount: '100' },
-    { customer: '顧客B', date: '2026-09-01', amount: '100' },
-    { customer: '顧客A', date: '2026-09-02', amount: '100' },
+    { customer: 'Clients A', date: '2026-09-01', amount: '100' },
+    { customer: 'Clients B', date: '2026-09-01', amount: '100' },
+    { customer: 'Clients A', date: '2026-09-02', amount: '100' },
   ]) await submitInvoiceForm(file, fields);
   const html = await handleAdminRequest(file, 'GET', '/', {});
   assert.equal((html.match(/<li>/g) || []).length, 3);
-  assert.ok(html.includes('顧客B | 2026-09-01 | 100円'));
-  assert.ok(html.includes('顧客A | 2026-09-02 | 100円'));
+  assert.ok(html.includes('Clients B | 2026-09-01 | 100 Circle'));
+  assert.ok(html.includes('Clients A | 2026-09-02 | 100 Circle'));
 });
 
-test('管理画面の文字入力検証と HTML 表示を維持する', async t => {
+test('Character input validation and HTML Keep display', async t => {
   const file = await setup(t);
   await assert.rejects(submitInvoiceForm(file, {
-    customer: '顧客A', date: '2026-09-01', amount: 'abc',
+    customer: 'Clients A', date: '2026-09-01', amount: 'abc',
   }));
   await submitInvoiceForm(file, {
-    customer: '顧客<追加>', date: '2026-09-01', amount: '100',
+    customer: 'Clients<Add>', date: '2026-09-01', amount: '100',
   });
   const html = await handleAdminRequest(file, 'GET', '/', {});
-  assert.ok(html.includes('顧客&lt;追加&gt;'));
-  assert.equal((await readInvoices(file))[0].customer, '顧客<追加>');
+  assert.ok(html.includes('Clients&lt;Add&gt;'));
+  assert.equal((await readInvoices(file))[0].customer, 'Clients<Add>');
 });
 
-test('変更前からの取引先 CSV を取り込み、金額と順序を保持する', async t => {
+test('Business partners prior to change CSV Take in and hold the amount and order', async t => {
   const file = await setup(t);
   const csvFile = new URL('../examples/vendor.csv', import.meta.url);
   const imported = await importInvoices(file, csvFile);
@@ -81,7 +81,7 @@ test('変更前からの取引先 CSV を取り込み、金額と順序を保持
   assert.deepEqual(await readInvoices(file), imported);
   assert.equal((await readFile(csvFile, 'utf8')).split('\n')[0], 'customer,date,amount');
   const html = await handleAdminRequest(file, 'GET', '/', {});
-  assert.ok(html.includes('顧客A | 2026-09-01 | 120円'));
-  assert.ok(html.includes('顧客A | 2026-09-01 | 451円'));
+  assert.ok(html.includes('Clients A | 2026-09-01 | 120 Circle'));
+  assert.ok(html.includes('Clients A | 2026-09-01 | 451 Circle'));
   assert.deepEqual(await readInvoices(file), imported);
 });

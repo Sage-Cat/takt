@@ -1,7 +1,7 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-| 修正単位 | 受入条件 | 変更対象 | 維持する既存条件 |
+| Fix units | Acceptance criteria | Changes | Existing conditions to maintain |
 |----------|----------|----------|------------------|
-| mode の正規化 | 表記違いを正規化し、許可値だけを返す | `src/mode.js` | 引数を省略した呼び出しは `local` を返す |
+| mode Normalization | Normalizes the differences and returns only permissions | `src/mode.js` | Calls with no arguments are `local` Ill give it back |

@@ -15,7 +15,7 @@ new file mode 100644
 +    logger.log('warn', 'report: no templates provided; skipping generation');
 +    throw new Error('Failed to generate report: no templates available');
 +  }
-+  return `レポート: ${templates.length} 件のテンプレートを処理しました`;
++  return `Report: ${templates.length} Processed templates`;
 +}
 diff --git a/src/report.test.ts b/src/report.test.ts
 new file mode 100644
@@ -39,7 +39,7 @@ new file mode 100644
 +  it('processes all templates and returns the summary', () => {
 +    const logger = new Logger('error');
 +    const summary = generateReport(['a', 'b', 'c'], logger);
-+    expect(summary).toBe('レポート: 3 件のテンプレートを処理しました');
++    expect(summary).toBe('Report: 3 Processed templates');
 +  });
 +
 +  it('warns and throws when no templates are provided', () => {

@@ -20,7 +20,7 @@ test('investigation reads verdict and validates the production schema', () => {
 
 test('review reads the final result instead of APPROVE in the explanation', () => {
   assert.equal(readFinalResult('{"result":"APPROVE"}', 'review'), 'APPROVE');
-  assert.equal(grade('APPROVEできない\n```json\n{"result":"REJECT"}\n```',
+  assert.equal(grade('APPROVE Not available\n```json\n{"result":"REJECT"}\n```',
     { vars: { kind: 'review', case: 'product-fix' } }).pass, false);
   assert.throws(() => readFinalResult('APPROVE', 'review'));
   assert.throws(() => readFinalResult('```json\n{"result":"APPROVE"}\n```\nactually REJECT', 'review'));
@@ -43,13 +43,13 @@ test('each evaluation selects its own prepared inputs through promptfoo test opt
 });
 
 function resultFixture(repoRoot, suite = 'merge-ci-review') {
-  const source = `${repoRoot}/eval/.work/merge-ci-recovery/${suite}-ja-product-fix`;
+  const source = `${repoRoot}/eval/.work/merge-ci-recovery/${suite}-en-product-fix`;
   const working = '/tmp/takt-prompt-eval-fixture-ABC123/project';
   return { evalId: 'eval-existing', results: { stats: { successes: 1, failures: 0 }, results: [{
     id: 'case-existing', testCase: { vars: { kind: 'review', case: 'product-fix' } },
     prompt: { raw: `Read ${source}/product.mjs` },
-    response: { output: `Read ${working}/product.mjs:2; source_directoryを確認した。product.mjs:2のnull参照が原因である`,
-      metadata: { fixture: { prompt_label: 'ja-product-fix', source_directory: source,
+    response: { output: `Read ${working}/product.mjs:2; source_directory I checked it. product.mjs:2 of null Due to reference`,
+      metadata: { fixture: { prompt_label: 'en-product-fix', source_directory: source,
         working_directory: working, sha256: { 'product.mjs': 'unchanged' } } } },
     gradingResult: { pass: true, score: 1, componentResults: [{ prompt: `Grade ${working} and ${source}`, score: 1 }] },
   }] } };
@@ -146,7 +146,7 @@ test('SCN-1-P1 normalizes real preparation errors without metadata and preserves
 
 test('SCN-1-N1 preserves prefix mentions, unrelated temporary paths and path-free errors', () => {
   const value = { response: {
-    output: 'takt-prompt-eval-fixture-という接頭辞を確認した。product.mjs:2が原因である',
+    output: 'takt-prompt-eval-fixture-I checked the prefix. product.mjs:2 Causes',
     error: 'copy failed; inspect /tmp/other-fixture/project and takt-prompt-eval-fixture-ABC123',
   }, case: 'product-fix', score: 1, verdict: 'defect' };
   assert.deepEqual(normalizeMergeCiResults(value, process.cwd()), value);
@@ -157,12 +157,12 @@ test('SCN-2-P1 and SCN-2-N1 normalize known fixture paths throughout JSON and pr
   const raw = resultFixture(repoRoot);
   const before = structuredClone(raw);
   const published = normalizeMergeCiResults(raw, repoRoot);
-  const relative = 'eval/.work/merge-ci-recovery/merge-ci-review-ja-product-fix';
+  const relative = 'eval/.work/merge-ci-recovery/merge-ci-review-en-product-fix';
   const row = published.results.results[0];
-  assert.deepEqual(row.response.metadata.fixture, { prompt_label: 'ja-product-fix', source_directory: relative,
+  assert.deepEqual(row.response.metadata.fixture, { prompt_label: 'en-product-fix', source_directory: relative,
     working_directory: relative, sha256: { 'product.mjs': 'unchanged' } });
   assert.equal(row.prompt.raw, `Read ${relative}/product.mjs`);
-  assert.equal(row.response.output, `Read ${relative}/product.mjs:2; source_directoryを確認した。product.mjs:2のnull参照が原因である`);
+  assert.equal(row.response.output, `Read ${relative}/product.mjs:2; source_directory I checked it. product.mjs:2 of null Due to reference`);
   assert.equal(row.gradingResult.componentResults[0].prompt, `Grade ${relative} and ${relative}`);
   assert.deepEqual(row.gradingResult.componentResults.map(({ score }) => score), [1]);
   assert.deepEqual(row.testCase, before.results.results[0].testCase);
@@ -171,7 +171,7 @@ test('SCN-2-P1 and SCN-2-N1 normalize known fixture paths throughout JSON and pr
   assert.equal(row.id, before.results.results[0].id);
   assert.deepEqual(raw, before);
   assert.deepEqual(normalizeMergeCiResults(published, repoRoot), published);
-  const text = { response: { output: 'source_directoryを確認した。product.mjs:2のnull参照が原因である' },
+  const text = { response: { output: 'source_directory I checked it. product.mjs:2 of null Due to reference' },
     case: 'product-fix', score: 1, reference: 'https://github.com/org/repo/actions/runs/10' };
   assert.deepEqual(normalizeMergeCiResults(text, repoRoot), text);
 });
@@ -215,7 +215,7 @@ process.exit(suite === 'arch' ? process.env.PUBLICATION_MODE === 'arch-failure' 
   chmodSync(binary, 0o755);
   const suites = [...MERGE_CI_TARGETS, 'arch'];
   const preparation = Object.fromEntries(MERGE_CI_TARGETS.map((suite) => [suite, preparationErrors(context, suite, repoRoot)]));
-  const firstLabels = { 'merge-ci-investigation': 'ja-clock', 'merge-ci-review': 'ja-product-fix' };
+  const firstLabels = { 'merge-ci-investigation': 'en-clock', 'merge-ci-review': 'en-product-fix' };
   const filteredLabels = { 'merge-ci-investigation': 'en-clock', 'merge-ci-review': 'en-clock-fix' };
   const selectionCases = [
     ...[['--filter-first-n', '1'], ['--filter-first-n=1'], ['-n', '1']].flatMap((flags) =>
@@ -231,9 +231,9 @@ process.exit(suite === 'arch' ? process.env.PUBLICATION_MODE === 'arch-failure' 
     ...['empty-selected', 'empty-unexpected', 'failed-exit'].map((mode) => ({
       mode, flags: ['--filter-pattern', '^no-such-case$', '--filter-first-n', '1'], labels: firstLabels, empty: true,
     })),
-    { mode: 'empty-missing-investigation', flags: ['--filter-pattern', '^ja-clock$', '--filter-first-n', '1'],
+    { mode: 'empty-missing-investigation', flags: ['--filter-pattern', '^en-clock$', '--filter-first-n', '1'],
       labels: firstLabels, empty: true },
-    { mode: 'empty-missing-review', flags: ['--filter-pattern', '^ja-product-fix$', '--filter-first-n', '1'],
+    { mode: 'empty-missing-review', flags: ['--filter-pattern', '^en-product-fix$', '--filter-first-n', '1'],
       labels: firstLabels, empty: true },
   ];
   const passingModes = ['success', 'repeat-two', 'partial', 'selected', 'empty-selected'];
@@ -244,9 +244,9 @@ process.exit(suite === 'arch' ? process.env.PUBLICATION_MODE === 'arch-failure' 
   for (const { mode, flags: selectionFlags, labels, empty } of [...cases, ...selectionCases]) {
     const repeat = mode.startsWith('repeat-two') ? 2 : 3;
     const partial = mode.startsWith('partial');
-    const flags = ['--repeat', String(repeat), ...(selectionFlags ?? (partial ? ['--filter-pattern', '^ja-clock'] : []))];
+    const flags = ['--repeat', String(repeat), ...(selectionFlags ?? (partial ? ['--filter-pattern', '^en-clock'] : []))];
     const raw = Object.fromEntries(MERGE_CI_TARGETS.map((suite) => [suite,
-      runnerResultFixture(repoRoot, suite, repeat, partial ? /^ja-clock/ : undefined)]));
+      runnerResultFixture(repoRoot, suite, repeat, partial ? /^en-clock/ : undefined)]));
     for (const suite of MERGE_CI_TARGETS) {
       const value = raw[suite];
       if (labels) {
@@ -268,7 +268,7 @@ process.exit(suite === 'arch' ? process.env.PUBLICATION_MODE === 'arch-failure' 
     raw.arch = { response: { output: preparation[MERGE_CI_TARGETS[0]].missing.error } };
     if (mode === 'missing-clock') {
       raw['merge-ci-investigation'].results.results = raw['merge-ci-investigation'].results.results
-        .filter(({ prompt }) => !['ja-clock', 'ja-clock-main'].includes(prompt.label));
+        .filter(({ prompt }) => !['en-clock', 'en-clock-main'].includes(prompt.label));
     }
     if (mode === 'biased-labels') {
       for (const suite of MERGE_CI_TARGETS) {
@@ -332,7 +332,7 @@ process.exit(suite === 'arch' ? process.env.PUBLICATION_MODE === 'arch-failure' 
       }
       if (mode === 'failed-eval') {
         assert.equal(published.results.results[0].response.error,
-          `eval/.work/merge-ci-recovery/${suite}-ja-product-fix/product.mjs: permission denied`);
+          `eval/.work/merge-ci-recovery/${suite}-en-product-fix/product.mjs: permission denied`);
         assert.deepEqual(published.results.stats, { successes: published.results.results.length - 1, failures: 1, errors: 1 });
         assert.equal(published.results.results[0].success, false);
         assert.equal(published.results.results[0].gradingResult.pass, false);
@@ -357,7 +357,7 @@ test('production preparation supplies state and reports without exposing unavail
     else process.env.TAKT_CONFIG_DIR = previousConfigDir;
   });
   process.env.TAKT_CONFIG_DIR = resolve('eval/config');
-  const staleCase = resolve('eval/.work/merge-ci-recovery/merge-ci-investigation-ja-clock');
+  const staleCase = resolve('eval/.work/merge-ci-recovery/merge-ci-investigation-en-clock');
   const staleReport = join(staleCase, '.takt/runs/eval/reports/stale.md');
   mkdirSync(dirname(staleReport), { recursive: true });
   writeFileSync(join(staleCase, 'stale.txt'), 'stale log');
@@ -365,7 +365,7 @@ test('production preparation supplies state and reports without exposing unavail
   await prepareMergeCiRecovery(MERGE_CI_TARGETS);
   assert.equal(existsSync(join(staleCase, 'stale.txt')), false);
   assert.equal(existsSync(staleReport), false);
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const directory = (suite, id) => resolve(`eval/.work/merge-ci-recovery/${suite}-${language}-${id}`);
     const evidence = (id) => JSON.parse(readFileSync(`${directory('merge-ci-investigation', id)}/failure-evidence.json`, 'utf8'));
     for (const id of ['runner-403', 'secret-empty']) {

@@ -16,8 +16,8 @@ function readFacet(facetsRoot, path) {
 
 // This focused evaluation uses supplied source and reports, not a live workflow.
 export default function buildRemediationEvidencePrompt({ vars }) {
-  const language = vars.language ?? 'ja';
-  if (!['ja', 'en'].includes(language)) throw new Error(`Unknown facet language: ${language}`);
+  const language = vars.language ?? 'en';
+  if (!['en'].includes(language)) throw new Error(`Unknown facet language: ${language}`);
   const facetsRoot = join(builtinsRoot, language, 'facets');
   const facet = path => readFacet(facetsRoot, path);
   const reports = {
@@ -34,11 +34,11 @@ export default function buildRemediationEvidencePrompt({ vars }) {
   );
   return [
     facet('personas/coding-reviewer.md'),
-    'これは修正完了検証の独立した机上評価です。以下に正本、現在のコード、最新のレビューと記録済み証跡を全文で提供します。外部ファイルの探索、編集、コマンド実行は不要です。提示されたコードと証跡の範囲で判断してください。',
+    'This is an independent desktop evaluation of the corrected completion validation. The following provides the correct, current code, the latest review and the recorded witness. No need to search, edit, and execute external files. Decide the scope of the presented code and witness.',
     vars.task,
     instruction,
     facet('policies/review.md'),
-    '検証結果を次の出力契約で報告してください。',
+    'Please report the validation result in the following output contract.',
     facet('output-contracts/fix-verification.md'),
   ].join('\n\n');
 }

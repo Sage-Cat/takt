@@ -1,3 +1,3 @@
-CLI に渡した番号で一覧のページを返す。最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す。
+CLI You can check the list page by the number passed to. If you specify the number exceeding the last page, you can check the last page. 0 You can check the first page if you specify the number of negatives.
 
-review-resolution.md の採用指摘に対する修正計画と修正報告が reports-seed/ にあります。現在のコードと記録済みの証跡に照合して修正の完了度を検証してください。
+review-resolution.md Weve got a revision plan and a correction report on the application points reports-seed/ Its there. Please cross-reference the current code with recorded marks and verify the completion of the correction.

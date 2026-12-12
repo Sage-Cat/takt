@@ -45,9 +45,9 @@ test('all four cases use the exact declared producer receipt in the current Phas
     assert.equal(receipt.baseline_sha, '946a0283df86e00dce84b7d381a6bb188b29594b');
     const oldPrompt = readFileSync(join(promptDir, `${receipt.case}-baseline.md`), 'utf8');
     const newPrompt = readFileSync(join(promptDir, `${receipt.case}-current.md`), 'utf8');
-    assert.ok(!oldPrompt.includes('## 宣言された成果物入力'));
+    assert.ok(!oldPrompt.includes('## Declared report inputs'));
     assert.ok(!oldPrompt.includes(receipt.expected_marker));
-    assert.equal(newPrompt.includes('## 宣言された成果物入力'),
+    assert.equal(newPrompt.includes('## Declared report inputs'),
       receipt.case === 'follow-up' || receipt.case === 'synthesis' || receipt.case === 'merge');
     assert.ok(newPrompt.includes(receipt.expected_marker));
     assert.ok(!newPrompt.includes(`UNRELATED-SHADOW-${receipt.case}-`));
@@ -56,9 +56,9 @@ test('all four cases use the exact declared producer receipt in the current Phas
   }
   assert.match(readFileSync(join(promptDir, 'follow-up-current.md'), 'utf8'), /### remediation: fix-plan\.md\n# Fix plan[\s\S]*### remediation: fix-report\.md\n# Fix report[\s\S]*### remediation: fix-verification\.md\n# Completion verification/);
   assert.match(readFileSync(join(promptDir, 'follow-up-current.md'), 'utf8'), /### review-adjudication: review-resolution\.md\nPrevious completed report: 0 \/ 1; report=not supplied/);
-  assert.match(readFileSync(join(promptDir, 'replan-current.md'), 'utf8'), /最終判定:\n# Review resolution/);
-  assert.match(readFileSync(join(promptDir, 'synthesis-current.md'), 'utf8'), /レビュー対象: # Review target/);
-  assert.match(readFileSync(join(promptDir, 'merge-current.md'), 'utf8'), /レビューサマリー: # Review summary/);
+  assert.match(readFileSync(join(promptDir, 'replan-current.md'), 'utf8'), /Final decision:\n# Review resolution/);
+  assert.match(readFileSync(join(promptDir, 'synthesis-current.md'), 'utf8'), /Review target: # Review target/);
+  assert.match(readFileSync(join(promptDir, 'merge-current.md'), 'utf8'), /Review summary: # Review summary/);
   assert.ok(receipts.find((receipt) => receipt.case === 'synthesis')?.injected_report_scopes.some((report) =>
     report.reference === 'review-target.md' && report.scope === 'step'));
   assert.match(readFileSync(join(promptDir, 'follow-up-baseline.md'), 'utf8'), /iteration-<n>--step-remediation/);

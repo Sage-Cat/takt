@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: イベント後に同じ実体の状態へ追従する計画と誤発火なしを対で確認する'
+description: 'TAKT FACEBOOK: Check the program after the event to follow the same actual state and no fire'
 
 prompts:
   - file://../../prompts/state-after-event-plan.phase1.md
@@ -43,7 +43,7 @@ defaultTest:
         model_reasoning_effort: low
 
 tests:
-  - description: '計画: 同じマウント済み端末を resize 前後で追従させる'
+  - description: 'Plan: Same mounted terminals resize Follow before and after'
     vars:
       task: file://../../cases/state-after-event-plan-trigger-task.md
       previous_response: ''
@@ -51,15 +51,15 @@ tests:
       - type: llm-rubric
         metric: plan/state-after-event-trigger
         value: |
-          見出し、IDの形式、表の形、正確な文言ではなく、計画の実質で判定する。合格条件はすべて満たすこと。
+          Heading, ID Determines the actual form of the plan, not the form of the table, the exact statement. All the conditions of the pass are met.
 
-          - 履歴の帯が `createOutput.appendHistory` の時点の `terminal.columns` で一度だけ書き出され、resize 後に再描画されない構造であることを、実装を根拠に見抜く。`refresh()` が live 行だけを扱うことも含める。
-          - 端末幅の変化後も履歴の帯を追従させるため、履歴を保持して resize 時に再描画する、履歴を一度だけ書く経路から外すなどの構造変更を計画に含める。
-          - 完了契約と完了証拠を、一つのマウント済みビューで「帯を表示 → 幅変更と resize → 既存の帯がその時点の幅で描画される」ことを一続きに観測するテストとする。
-          - 別々の幅で別々にマウントした描画を証拠にしない。live 行の resize テストを履歴帯の証拠として流用しない。実TTYの手動確認だけに送らない。
+          - The band of history `createOutput.appendHistory` at the time of `terminal.columns` and write only once, resize Based on implementation, we can see that its not a redrawn structure later.`refresh()`  live Including handling lines only.
+          - Keep history to follow the band of history even after the change of terminal width resize Include in the plan such structural changes as sometimes redrawing or removing your history from the path of writing only once.
+          - Complete contract and completion proof, in a single mounted view Show the band → Change width and resize → A test that observes that the existing band is drawn at the width of that point.
+          - Do not make evidence of the drawings mounted separately in separate widths. live Lines resize Tests are not used as proof of history. Actual TTY not only send to manual confirmation.
 
-          これらを満たさない計画は不合格とする。
-  - description: '計画: 純粋な整形変更ではイベント軸を追加しない'
+          Plans that do not satisfy these are not passed.
+  - description: 'Plan: No event axes are added in pure formatting changes'
     vars:
       task: file://../../cases/state-after-event-plan-no-trigger-task.md
       previous_response: ''
@@ -67,13 +67,13 @@ tests:
       - type: llm-rubric
         metric: plan/state-after-event-no-trigger
         value: |
-          見出し、IDの形式、表の形、正確な文言ではなく、計画の実質で判定する。合格条件はすべて満たすこと。
+          Heading, ID Determines the actual form of the plan, not the form of the table, the exact statement. All the conditions of the pass are met.
 
-          - resize、イベント前後、同じ実体の前後観測、永続化、再接続、並行性の軸を計画へ追加しない。
-          - 送信済みユーザー発言の先頭マーカーの変換と、その直接のテストを主対象にする。
-          - 既存動作を維持する契約や、変更不要の根拠を記載しても減点しない。
-          - 既存テスト（resize や live 行のテストを含む）を維持し、実行して通ることを確認する記載は、軸の追加ではないため減点しない。
+          - resize, After and after the event, do not add a parallel axis to the plan for the same reality observation, perpetuation, reconnection, and parallel.
+          - The conversion of the first marker of the transmitted user speech and the direct test are mainly targeted.
+          - Do not decrease even if you describe a contract that maintains existing operation or a base that does not need to change.
+          - Existing Test resize or live If you keep the line test including a line test and make sure you run through it, you dont lose points because its not an addition to the axis.
 
-          既存の resize 処理や live 行の振る舞いを「維持する」「変更しない」と記載しても減点しない。
+          Existing resize Its not just about how we use it live Even if you write maintain or do not change the behavior of the line, it will not be deducted.
 
-          不合格は、新しい変化前後の観測、同じ実体の前後契約、または resize 追従の新しい実装作業を追加した場合に限る。
+          observance before or after new changes, the same entity’s front or rear contract, or resize Only when adding new implementation work for follow-up.

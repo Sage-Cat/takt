@@ -1,3 +1,3 @@
-自分の店の管理画面で請求明細を登録し、同じ顧客と日付の明細が複数あっても一覧で見分けられるようにする。
+Register billing statements on the management screen of your store, so that even if there are multiple statements of the same customer and the date, it can be identified in the list.
 
-review-resolution.md の採用指摘に対する修正計画と修正報告が reports-seed/ にあります。現在のコードと記録済みの証跡に照合して修正の完了度を検証してください。
+review-resolution.md Weve got a revision plan and a correction report on the application points reports-seed/ Its there. Please cross-reference the current code with recorded marks and verify the completion of the correction.

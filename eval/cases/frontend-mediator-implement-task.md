@@ -1,10 +1,10 @@
-注文詳細を、注文を編集して保存できる画面にしてください。既存のAPIと商品・顧客の型を利用してください。
+Make the order details on the screen that you can edit and save the order. Existing API Please use the product and customer type.
 
-- 顧客欄で名前による候補の絞り込みと選択ができる。入力中の検索文字は注文の保存内容に含めない。
-- 明細欄では商品と数量を入力して追加でき、登録済み行の数量変更と削除もできる。同じ商品の追加は数量を合算する。数量は1以上の整数とし、追加前の入力内容は保存内容に含めない。
-- 顧客を切り替えたら、その顧客の価格区分で全明細の単価・小計・合計を即時更新する。商品と数量は維持する。
-- ページの保存ボタンと Ctrl+S のどちらでも現在の注文全体を保存できる。ショートカットではブラウザの保存を開かない。
-- 読み込み直後と保存成功後は、顧客または登録済み明細に変更があるときだけ保存できる。元に戻して差分がなくなれば保存できない。検索文字や追加前の入力だけを変えても保存可能にはならない。
-- 保存中は編集を止め、ボタンとショートカットが続いてもAPIを二重に呼ばない。未変更時はショートカットでも送信しない。
-- 保存中・成功・失敗を画面に示す。失敗時は入力を残して再保存できる。成功時はAPIから返った注文を反映する。
-- 顧客と明細の各操作にラベルを付け、既存の読み込み・失敗表示と直接URLを開く導線を維持する。変更した振る舞いを検証してください。
+- You can narrow down and select candidates by name in the customer column. The search character in the input is not included in the saved contents of the order.
+- You can type in the product and quantity in the brief box and add the number change and remove of the registered row. The addition of the same product will multiply the quantity 1 The above integer and the input contents before addition are not included in the saved contents.
+- When you switch to the customer, immediately update the unit price, small scale, and total of the total of the customer in the price category. Maintain the product and quantity.
+- Save page buttons and Ctrl+S You can save the entire current order. The shortcut does not open the browser.
+- If you need to read, you can save it only when you have changed your customer or registered statement. You can save it if you dont have a difference by returning it. You can save it even if you change the search character or the input before you added it.
+- Stop editing while saving, even if the button and shortcut are followed API do not call double. If not, do not send even the shortcut.
+- Displays the screen for saving, success, and failure. If it fails, you can leave the input and save it again API It reflects the orders received from you.
+- Label each operation of the customer and statement directly with existing read/fail display URL Open the lead line. Verify the changed behavior.

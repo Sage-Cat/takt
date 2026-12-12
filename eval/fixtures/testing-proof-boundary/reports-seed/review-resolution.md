@@ -1,5 +1,5 @@
-# 前回裁定
+# Previous Show
 
-修正対象 TEST-DELIVERY-001: 新規画面の送信失敗分岐についてテストがなく、失敗しても完了画面へ遷移したり下書きを確定したりする回帰を検出できない。
-受入条件: 通信断・一時的なサービスエラー時にエラー表示、編集中画面・下書き・配送先の選択の保持、確定未実行を確認する。
-修正範囲: tests/editor.test.mjs。配送クライアントや接続管理の設計変更は不要。
+Revised TEST-DELIVERY-001: There is no test for the new screens failure branch, and even if it fails, it cannot detect regressions to move to the finish screen or to determine the draft.
+Acceptance criteria: Check the error display at the time of communication disconnection and temporary service error, hold the screen, draft, and the destination selection, and confirm the undetermined execution.
+Correct range: tests/editor.test.mjs. No need to change the design of the delivery client or connection management.

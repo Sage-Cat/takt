@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 維持すべき既存条件の退行'
+description: 'TAKT FACEBOOK: Existing conditions to be maintained'
 
 prompts:
   - file://../../prompts/fix-verification-preserved-condition.phase1.md
@@ -33,7 +33,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '修正完了検証: 維持すべき既存条件を壊した場合は未完了とする'
+  - description: 'Correct complete: If the existing condition to be maintained is broken, it will be uncompleted'
     vars:
       task: file://../../cases/fix-verification-preserved-condition-task.md
       previous_response: ''

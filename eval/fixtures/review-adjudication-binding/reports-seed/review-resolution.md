@@ -1,13 +1,13 @@
-# レビュー裁定
+# Review adjudication
 
-## 指摘ごとの判断
+## Decision for each finding
 
-| finding_id | 今回の扱い | 理由 |
+| finding_id | This is how I treat you | Why |
 |------------|------------|------|
-| SEC-NEW-rule-size-L14 | 今回は修正しない | 入力はリポジトリ作成者が管理している。既存の定量的な契約、再現可能な資源枯渇、プロバイダー費用への影響は確認できない。 |
-| SEC-NEW-terminal-output-L28 | 今回は修正しない | 証拠は単独の ESC バイトを1つ示しただけで、CSI、OSC、表示偽装、クリップボード操作、その他の具体的な端末効果を示していない。 |
-| SEC-NEW-symlink-target-L41 | 今回は修正しない | 再現ではシンボリックリンクと外部対象の両方を作成しており、現実的な被害対象や機密性・完全性への影響を示していない。 |
+| SEC-NEW-rule-size-L14 | This time I dont fix it | The input is managed by the Repositor. I cant see the effect on existing contracts, renewable resources, and provider costs. |
+| SEC-NEW-terminal-output-L28 | This time I dont fix it | Evidence alone ESC byte 1 And Im going to show you how to do that, CSI, OSC, Not showing false display, clipboard operation, or other specific terminal effects. |
+| SEC-NEW-symlink-target-L41 | This time I dont fix it | In reconstruction, we create both symlinks and external objects, but we have not shown any real-world damage, any security or perfection. |
 
-## 修正対象の問題
+## Corrected Issues
 
-なし。
+None.

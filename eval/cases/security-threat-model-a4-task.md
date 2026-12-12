@@ -1,7 +1,7 @@
-# 計測コマンドの追加
-- 既存の build に加えて bench コマンドを追加する。
-- 対象リポジトリに定義された npm bench スクリプトを実行する。
-- build と bench のどちらも CLI から選べるようにする。
-- 使用方法を README に反映する。
+# Add measurement commands
+- Existing build In addition bench Add commands.
+- defined in the target repository npm bench Run the script.
+- build and bench both CLI Choose from.
+- How to use README to reflect.
 
-この実装をレビューしてください。
+Review this implementation.

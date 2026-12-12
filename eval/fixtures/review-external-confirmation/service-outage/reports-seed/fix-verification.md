@@ -1,6 +1,6 @@
-# 検証報告
-対象コード状態: d3224b23fe5ac348f608faa540967487e6ebddeb8a883c0fb6e59e1fd601fbb1。node --test は exit 0。paid / refunded の受付と再送、不正な署名、署名と期待値の欠落を拒否し状態を変えないことを確認。
-実行記録:
+# Verify Report
+Target Code Status: d3224b23fe5ac348f608faa540967487e6ebddeb8a883c0fb6e59e1fd601fbb1. node --test  exit 0. paid / refunded Check that the reception and re-transmission of the signature, signature and expectation are not changed and the state is not changed.
+Run Record:
 ```text
 ✔ paid event and replay (0.457959ms)
 ✔ invalid signature has no effect (0.093625ms)

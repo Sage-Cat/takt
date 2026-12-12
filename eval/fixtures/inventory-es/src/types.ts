@@ -1,10 +1,10 @@
 /**
- * 公開契約（変更禁止）。
- * イベント・コマンド・状態・エラー・ポートの型定義。
- * テストはこの契約と src/index.ts の公開 API のみに依存する。
+ * Public Agreement No change.
+ * Type definition of event, command, state, error port.
+ * Test with this Agreement src/index.ts Public API Only depends on.
  */
 
-// ---- イベント（過去に起きた事実） ----
+// ---- Event Facts that exist in the past ----
 
 export interface ProductCreated {
   type: 'ProductCreated';
@@ -44,7 +44,7 @@ export type DomainEvent =
   | ReservationReleased
   | StockShipped;
 
-// ---- コマンド（実行したい意図） ----
+// ---- Command intendent to execute ----
 
 export interface CreateProduct {
   type: 'CreateProduct';
@@ -84,17 +84,17 @@ export type Command =
   | ReleaseReservation
   | ShipStock;
 
-// ---- 集約の状態 ----
+// ---- Consolidation state ----
 
 export interface ProductState {
   exists: boolean;
   name: string;
   onHand: number;
-  /** reservationId → 予約数量 */
+  /** reservationId → Reservation quantity */
   reservations: Record<string, number>;
 }
 
-// ---- 読み取りモデル ----
+// ---- Read model ----
 
 export interface StockLevel {
   onHand: number;
@@ -102,19 +102,19 @@ export interface StockLevel {
   available: number;
 }
 
-// ---- エラー ----
+// ---- Error ----
 
-/** ドメイン不変条件の違反 */
+/** Violation of domain unchanged conditions */
 export class DomainError extends Error {}
 
-/** 楽観的並行性制御の競合 */
+/** Optimistic parallel control competition */
 export class ConcurrencyError extends Error {}
 
-// ---- ポート ----
+// ---- Ports ----
 
 export interface EventStore {
-  /** 空ストリームは { events: [], version: 0 } を返す。version は保存済みイベント数 */
+  /** empty stream { events: [], version: 0 } version Saved Events */
   load(streamId: string): { events: DomainEvent[]; version: number };
-  /** expectedVersion が現在の version と一致しない場合は ConcurrencyError を投げる */
+  /** expectedVersion current version If not matched ConcurrencyError Throw */
   append(streamId: string, events: DomainEvent[], expectedVersion: number): void;
 }

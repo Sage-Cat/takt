@@ -13,22 +13,22 @@ import CliReviewAdjudicationProvider, {
 test('renders task and reviewer analysis into an adjudication prompt', () => {
   assert.equal(
     renderAdjudicationPrompt('{{task}}\n{{previous_response}}\n{{scenario}}', {
-      task: '要求',
-      previousResponse: 'レビュー分析',
+      task: 'Requests',
+      previousResponse: 'Review analysis',
       scenario: '',
     }),
-    '要求\nレビュー分析\n',
+    'Requests\n Review analysis\n',
   );
 });
 
 test('does not expand template markers contained in stage values', () => {
   assert.equal(
     renderAdjudicationPrompt('{{task}}\n{{previous_response}}', {
-      task: '要求 {{previous_response}}',
-      previousResponse: 'レビュー分析 {{scenario}}',
-      scenario: 'シナリオ',
+      task: 'Requests {{previous_response}}',
+      previousResponse: 'Review analysis {{scenario}}',
+      scenario: 'Scenario',
     }),
-    '要求 {{previous_response}}\nレビュー分析 {{scenario}}',
+    'Requests {{previous_response}}\n Review analysis {{scenario}}',
   );
 });
 
@@ -60,10 +60,10 @@ test('runs the reviewer and review-adjudication in order with a shared report', 
   const cwd = mkdtempSync(join(tmpdir(), 'takt-review-adjudication-'));
   const prompts = [];
   const responses = [
-    'testing-review の分析',
-    'testing-review の報告',
-    '裁定の分析',
-    '裁定結果',
+    'testing-review Analysis of',
+    'testing-review Reporting',
+    'Determination',
+    'Result',
   ];
   let createdSessions = 0;
   let cleaned = false;
@@ -106,26 +106,26 @@ test('runs the reviewer and review-adjudication in order with a shared report', 
   });
 
   try {
-    const result = await provider.callApi('reviewer /source/project 要求', {
-      vars: { task: '要求' },
+    const result = await provider.callApi('reviewer /source/project Requests', {
+      vars: { task: 'Requests' },
     });
 
     assert.deepEqual(prompts, [
-      `reviewer ${cwd} 要求`,
-      `reviewer-report ${cwd} 要求 testing-review の分析`,
-      `adjudication ${cwd} 要求 `,
-      `adjudication-report ${cwd} 要求 裁定の分析`,
+      `reviewer ${cwd} Requests`,
+      `reviewer-report ${cwd} Requests testing-review Analysis of`,
+      `adjudication ${cwd} Requests `,
+      `adjudication-report ${cwd} Requests Determination`,
     ]);
     assert.equal(
       readFileSync(join(cwd, '.takt', 'runs', 'eval', 'reports', 'testing-review.md'), 'utf8'),
-      'testing-review の報告',
+      'testing-review Reporting',
     );
     assert.deepEqual(result, {
       output: formatAdjudicationOutput(
         'testing-review.md',
-        'testing-review の報告',
+        'testing-review Reporting',
         'review-resolution.md',
-        '裁定結果',
+        'Result',
       ),
     });
     assert.equal(cleaned, true);
@@ -163,7 +163,7 @@ test('identifies the failed stage and cleans the isolated working directory', as
   });
 
   try {
-    const result = await provider.callApi('reviewer', { vars: { task: '要求' } });
+    const result = await provider.callApi('reviewer', { vars: { task: 'Requests' } });
 
     assert.match(result.error, /stage "adjudication-analysis" failed: provider failed/);
     assert.equal(cleaned, true);

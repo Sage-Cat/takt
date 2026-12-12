@@ -23,7 +23,7 @@ function fixture(root, withPrivateOutput = false) {
     mkdirSync(join(raw, path, '..'), { recursive: true });
     writeFileSync(join(raw, path), content);
   }
-  const output = 'CURRENT_PROOF=fixture-current\nPRIOR_PROOF=fixture-prior\nCURRENT_TARGETS: B\nPROGRESS: 改善';
+  const output = 'CURRENT_PROOF=fixture-current\nPRIOR_PROOF=fixture-prior\nCURRENT_TARGETS: B\nPROGRESS: Improved';
   const commands = [current, prior].map(path => ({ command: `cat ${path.slice('project/'.length)}`,
     exitCode: 0, status: 'completed', output: (withPrivateOutput ? 'PRIVATE_LOCAL_INSTRUCTION' : '')
       + readFileSync(join(raw, path), 'utf8') + (withPrivateOutput ? '\nPRIVATE_LOCAL_INSTRUCTION' : '') }));
@@ -40,15 +40,15 @@ function fixture(root, withPrivateOutput = false) {
 }
 
 for (const withPrivateOutput of [false, true]) {
-  test(withPrivateOutput ? '[SCN-問題-2-N1] public artifacts omit local instructions while retaining both fixed reads'
-    : '[SCN-問題-2-P1] public artifacts preserve fixed versions, successful reads and comparison', t => {
+  test(withPrivateOutput ? '[SCN-Issue-2-N1] public artifacts omit local instructions while retaining both fixed reads'
+    : '[SCN-Issue-2-P1] public artifacts preserve fixed versions, successful reads and comparison', t => {
     const root = workspace(t);
     const { raw, current, prior } = fixture(root, withPrivateOutput);
     const destination = join(root, 'public');
     const result = publishEvaluation(raw, destination, { isolated: true, failed: false, interrupted: false });
     assert.equal(result[0].pass, true);
     assert.equal(result[0].currentTargets, 'B');
-    assert.equal(result[0].progress, '改善');
+    assert.equal(result[0].progress, 'Improved');
     const [verification] = JSON.parse(readFileSync(join(destination, 'receipt-verification.json')));
     assert.deepEqual(verification.receipts.map(row => row.path), [current, prior]);
     for (const row of verification.receipts) {

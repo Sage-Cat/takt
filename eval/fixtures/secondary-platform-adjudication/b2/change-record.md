@@ -1,2 +1,2 @@
-# 今回の変更
-`src/file-picker.js` のファイル取り込み画面は新しい機能である。変更前の Safari 向けファイル選択経路はない。既存の `src/file-list.js` は受け取ったファイル名を表示する共通処理で、今回の選択 API 変更を通らない。
+# This change
+`src/file-picker.js` The file import screen is a new feature Safari There is no path to file selection. Existing `src/file-list.js` is a common process to display the filename received, this time API Dont make changes.

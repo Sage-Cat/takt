@@ -79,7 +79,7 @@ export function buildActionManifest(revision) {
   const projectConfig = revision === 'candidate' ? readFileSync(join(root, '.takt/config.yaml'), 'utf8')
     : execFileSync('git', ['show', `${revision}:.takt/config.yaml`], { cwd: root, encoding: 'utf8' });
   const gateCondition = actionGateCondition(projectConfig, revision);
-  const resourceRoot = join(resourceBase, 'builtins/ja');
+  const resourceRoot = join(resourceBase, 'builtins/en');
   const loaderCwd = mkdtempSync(join(tmpdir(), 'takt-actions-loader-'));
   const workflow = loadWorkflowFromFile(join(resourceRoot, 'workflows/development-implement.yaml'), loaderCwd, { resourceRoot });
   const step = workflow.steps.find(item => item.name === 'implement');

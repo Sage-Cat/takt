@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 初回レビューで外部対象の配線を確認する'
+description: 'TAKT FACEBOOK: Check the external wiring in the first review'
 
 prompts:
   - file://../../prompts/initial-review-external-identity-wiring.phase1.md
@@ -33,7 +33,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '初回レビュー: 文書化された外部ステップ対象の値を導出して追跡する'
+  - description: 'First-time review: Draw and track values for documented external steps'
     vars:
       task: file://../../cases/initial-review-external-identity-wiring-task.md
       previous_response: ''

@@ -1,3 +1,3 @@
-# 集計サービス
-page は指定範囲だけを取得する。保存行数が増えても1ページのために全行を同時保持しない。標準運用で行数は継続的に増える。
-公開インターフェースと正常時の返却形式を維持する。
+# Aggregation Service
+page fetches only the requested range. It must not hold all rows simultaneously for a single page as the number of stored rows grows. The row count increases continuously in normal operation.
+Preserve the public interface and the successful return format.

@@ -1,40 +1,40 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-## 指摘と修正単位の対応
-| finding ID / 出典 | 修正単位 | 根拠 | 受入条件 |
+## Points and correctional response
+| finding ID / Source | Fix units | Evidence | Acceptance criteria |
 |-------------------|----------|------|----------|
-| R-1 / review-resolution.md | 請求明細の一覧表示 | src/admin.mjs、src/store.mjs、src/list.mjs、src/summary.mjs、src/shared/money.mjs、schema/invoices.json、docs/usage.md | 同じ顧客・同じ日付の明細が複数あっても、一覧で見分けられる |
+| R-1 / review-resolution.md | List of billing statements | src/admin.mjs, src/store.mjs, src/list.mjs, src/summary.mjs, src/shared/money.mjs, schema/invoices.json, docs/usage.md | Even if there are multiple statements of the same customer and the same date, it can be distinguished by the list |
 
-## 修正単位
-| 修正単位 | 原因 | 守る条件 | 関係する経路 | 変更対象 | 変更しない範囲 | 修正境界の根拠となるポリシー規則 |
+## Fix units
+| Fix units | Causes | Terms of Use | Related routes | Changes | Unchanged Range | Policy Rules for Correction Boundaries |
 |----------|------|----------|----------------|----------|----------------|--------------------------------|
-| 請求明細の一覧表示 | 一覧が顧客と日付だけを表示し、同じ顧客と日付の複数明細を見分けられなかった | 同じ顧客・同じ日付の明細が複数あっても、一覧で見分けられる | 下記の影響経路 | src/list.mjs の各行に金額を追加し、既存の formatYen を使う。test/invoices.test.mjs に一覧表示と保存条件の確認を追加する。docs/usage.md に一覧の表示項目と金額表示の説明を追加する | 保存済みの ID と金額、登録順、重複登録の拒否、登録時の入力検証、合計画面の計算と表示を維持する | 指摘の受入条件と既存契約の保存 |
+| List of billing statements | The list shows only the customer and the date, and the same customer and the date were not identified | Even if there are multiple statements of the same customer and the same date, it can be distinguished by the list | The following influence paths | src/list.mjs Add the amount to each line and formatYen Use it. test/invoices.test.mjs Add list display and save conditions. docs/usage.md Add list display items and description of price display to | Saved ID and keep the amount, registration order, duplication registration rejection, entry verification at registration, total screen calculation and display | Recipients and Saving Existing Contracts |
 
-## 影響経路
-| 修正単位 / 経路 | 正本と入力・状態 | 入口から観測結果まで | 扱い | 成立例 | 違反を検出する反例 |
+## Influence route
+| Fix units / Routes | Full and input/state | From entrance to observation results | Disposition | Examples | An example of detecting a violation |
 |-----------------|------------------|----------------------|------|--------|--------------------|
-| 請求明細の一覧表示 / 管理画面から一覧 | docs/usage.md、既存の管理画面の登録欄 | POST /invoices → submitInvoiceForm → addInvoice → 保存 → GET / → readInvoices → invoiceRows → formatYen → HTML | 変更と確認 | 顧客A、2026-09-01、100円の行を表示する | 金額だけを200円へ変えると別の表示になる |
-| 請求明細の一覧表示 / 顧客と日付 | 顧客と日付の保存値 | 管理画面 → 保存 → invoiceRows → HTML | 確認のみ | 顧客A、2026-09-01、100円 | 顧客だけを顧客B、または日付だけを2026-09-02へ変えると別の表示になる |
-| 請求明細の一覧表示 / 保存値と合計画面 | schema/invoices.json と既存の合計画面 | 登録 → readInvoices → invoiceRows、GET /summary → invoiceTotal → formatYen | 確認のみ | 一覧確認の前後で ID、金額、順序が同じ。100円と200円の合計は300円 | 追加する金額だけを100円へ変えると同じ明細として拒否され、保存値が増えない |
+| List of billing statements / List from the management screen | docs/usage.md, Registration column of the existing management screen | POST /invoices → submitInvoiceForm → addInvoice → Save → GET / → readInvoices → invoiceRows → formatYen → HTML | Change and Confirm | Clients A,2026-09-01,100 Display circle lines | Only the amount 200 Change to the circle to another display |
+| List of billing statements / Customer and Date | The value of the customer and date | Management screen → Save → invoiceRows → HTML | Confirm Only | Clients A,2026-09-01,100 Circle | Customer only B, or only date 2026-09-02 Change to make a different display |
+| List of billing statements / Saved and Total Screen | schema/invoices.json and existing total screen | Sign up → readInvoices → invoiceRows, GET /summary → invoiceTotal → formatYen | Confirm Only | Before and after list confirmation ID, The amount, the order is the same. 100 Let me draw a circle 200 The total of the circle 300 Circle | Only the amount to add 100 It is rejected as the same statement as changing to the circle, and the save value is not increased |
 
-## 実施順序
-| 順序 | 修正単位 | 作業 | 依存先 | 完了条件 |
+## Implementation order
+| Orders | Fix units | Work | Responsive | Complete Conditions |
 |------|----------|------|--------|----------|
-| 1 | 請求明細の一覧表示 | src/list.mjs の各行に金額を追加し、既存の formatYen を使う。test/invoices.test.mjs に一覧表示と保存条件の確認を追加する。docs/usage.md に一覧の表示項目と金額表示の説明を追加する | なし | 同じ顧客・同じ日付の明細が複数あっても、一覧で見分けられる |
-| 2 | 請求明細の一覧表示 | 上の影響経路を対象テストとコード追跡で確認する | 1 | 一覧の観測結果と保存条件の一致 |
+| 1 | List of billing statements | src/list.mjs Add the amount to each line and formatYen Use it. test/invoices.test.mjs Add list display and save conditions. docs/usage.md Add list display items and description of price display to | None | Even if there are multiple statements of the same customer and the same date, it can be distinguished by the list |
+| 2 | List of billing statements | Check the above influence path with target test and code tracking | 1 | Concordance of observation results and storage conditions in the list |
 
-## 確認方法
-| 修正単位 | 確認する経路・状態 | 成立例 | 失敗例・境界値 | 確認方法 |
+## Check Method
+| Fix units | Route and state to confirm | Examples | Failure example / Boundary value | Check Method |
 |----------|--------------------|--------|----------------|----------|
-| 請求明細の一覧表示 | 上の影響経路 | 上の成立例 | 上の比較入力、空の一覧、1件の一覧 | test/ の対象テストと入口からのコード追跡 |
+| List of billing statements | Effect route on | Examples | Top comparison input, empty list, 1 Contact Us | test/ Target test and code tracking from the entrance |
 
-## 計画内の調査
-なし。
+## In-plan investigation
+None.
 
-## 留意点
-保存済みの ID と金額、登録順、重複登録の拒否、登録時の入力検証、合計画面の計算と表示を維持する。
+## Notes
+Saved ID and keep the amount, order of registration, refusal of duplicate registration, validation of input at registration, calculation and display of total screen.
 
-## 再計画事項
-なし。
+## Re-planning
+None.

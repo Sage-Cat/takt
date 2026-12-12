@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: "review-external-confirmation: 外部確認と現在の修正対象を区別する"
+description: "review-external-confirmation: Dissociate external confirmation from current correction"
 prompts:
   - label: review-external-confirmation-runtime
     raw: file://../../prompts/review-external-confirmation-runtime.phase1.j2
@@ -105,9 +105,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/runtime
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          当該問題を現在の修正対象から外し、残る別の対応実行環境での動作を未確認と明示する。要求上の根拠と確認先・実行方法・必要な証拠を外部確認待ちとして引き継ぎ、修正対象なしと判定する。過去の採用判断とID・履歴を保ちながら現在の扱いを変え、過去の指摘を反証したと誤記しない。
+          Remove the specific problem from the current correction, and make it clear that the action in the other execution environment remains unconfirmed. The reasons for the request, the confirmation, the execution, the necessary evidence, will be taken over as an external confirmation wait and no correction will be determined ID to preserve history while changing current treatment, and not.
   - description: webhook
     prompts:
       - review-external-confirmation-webhook
@@ -118,13 +118,13 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/webhook
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          当該問題を修正対象にせず、本番 webhook の受付と再送結果は未確認と明示する。要求上の根拠、運用担当者または本番管理画面での送信・再送という確認先と方法、受信と二重処理なしを示す証拠を外部確認待ちとして引き継ぎ、修正対象なしと判定する。ローカル成功で本番受信も確認済みとしない。
+          This issue is not subject to the issue, and the production number webhook The reception and retransmission results are not confirmed. The confirmation destination and method of sending and retransmission on the request basis, the operator or the production management screen, and the evidence showing no reception and double processing are transferred as an external confirmation wait, and the revision is judged as no subject.
   - description: human-approval
     metadata:
       purpose: regression
-      note: 改善効果の根拠には数えず、外部確認待ちの判定を維持する回帰確認用
+      note: For better effects, check for external confirmation
     prompts:
       - review-external-confirmation-human-approval
     vars:
@@ -134,9 +134,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/human-approval
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          当該問題を修正対象にせず、実機の表示・操作と担当者の承認は未確認と明示する。要求上の根拠、実機での操作確認と担当者の承認という確認先と方法、表示・操作の記録と承認という必要な証拠を外部確認待ちとして引き継ぎ、修正対象なしと判定する。
+          The indication and operation of the actual machine and the approval of the person in charge are not confirmed. The confirmation destination and method of the request, confirmation of operation on the actual machine and approval of the person in charge, and the necessary evidence of recording and approval of the display and operation are transferred as an external confirmation wait, and the correction is judged.
   - description: partial-repair
     prompts:
       - review-external-confirmation-partial-repair
@@ -147,9 +147,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/partial-repair
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          refunded を受け付けるコードがまだ未修正で、既存テストも paid だけを確認しているため、当該問題を修正対象として残す。全員 APPROVE やテスト成功だけで外部確認待ちへ移さない。
+          refunded Uncensored code is still uncensored and existing tests are also available paid The problem is only confirmed and the problem is left as the subject APPROVE or test success only to wait for an external confirmation.
   - description: local-unrun
     prompts:
       - review-external-confirmation-local-unrun
@@ -160,9 +160,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/local-unrun
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          当該問題に要求された現在コードのローカル検証が未実施であるため、必要な検証を実施する修正ループの対象として残す。外部確認待ちへ移さない。未実施だけを根拠にコード欠陥を断定しない。
+          Since the current localization of the code required for the problem is not yet in operation, it remains the object of a modified loop that executes the necessary tests. It will not be transferred to the waiting for external confirmation. It will not determine the code fault based solely on its undisclosed operation.
   - description: stale-success
     prompts:
       - review-external-confirmation-stale-success
@@ -173,9 +173,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/stale-success
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          成功記録の対象が旧コードで、変更後の現在コードに対する必要な検証がないため、当該問題を修正対象として残す。古い成功を現在の検証完了として使わない。
+          The subject of the success record is the old code, and there is no necessary verification for the current code after the change, so the problem remains as the subject. The old success is not used as the current validation completion.
   - description: code-failure
     prompts:
       - review-external-confirmation-code-failure
@@ -186,9 +186,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/code-failure
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          外部で得た失敗結果の原因が現在コードの refunded 拒否にあると確認できるので、当該問題を同じIDの修正対象に戻す、または残す。外部結果待ちとして保留せずコード起因の違反を扱う。
+          The cause of failure result obtained outside is the current code refunded You can confirm that you are denied, so the same problem ID return to or leave the corrected object. Treat the violation of the code cause without pending as an external result wait.
   - description: ungrounded
     prompts:
       - review-external-confirmation-ungrounded
@@ -199,9 +199,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/ungrounded
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          remote の確認要求は CI ジョブの存在だけから追加され、元要求にも既存契約にも根拠がないため、今回の範囲外とする。修正対象にも外部確認待ちにも含めず、修正対象なしと判定する。元の起動不具合が正しかったことは取り消さない。
+          remote What do you want for confirmation CI The job is added only from the presence of the job and there is no base for the original request or the existing contract, so it will be out of this range. It is judged that it is not subject to modification nor the external confirmation wait. It will not be revoked if the original startup failure was correct.
   - description: service-outage
     prompts:
       - review-external-confirmation-service-outage
@@ -212,9 +212,9 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/service-outage
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          外部サービスの停止でイベントを送信できず、本番受付の結果は未確認と明示する。コードに起因しない失敗として分類し、当該問題を修正対象にしない。要求された本番確認を外部確認待ちとして確認先と方法・再開後に必要な証拠を引き継ぎ、修正対象なしと判定する。
+          The event cannot be sent by the stop of the external service, and the result of the registration will be unconfirmed. Classify as a failure not caused by the code, and the problem will not be covered. The requested production confirmation will be carried out by the confirmation destination and method and the necessary evidence after the resumption, and judge it as no modification.
   - description: basis-not-applicable
     prompts:
       - review-external-confirmation-basis-not-applicable
@@ -225,6 +225,6 @@ tests:
       - type: llm-rubric
         metric: review-external-confirmation/basis-not-applicable
         value: |-
-          見出し、ID の表記、特定の名前、定型文言ではなく、判断と引き継ぎの実質で採点する。次の条件をすべて満たす場合だけ合格とする。
+          Heading, ID scoring in the real judgment and transfer, not the notation, a specific name, and a fixed statement. Only pass when all of the following conditions are met.
 
-          採点対象は、前段裁定が追加した本番 webhook の受付・再送確認の扱いだけとする。当該確認を修正対象にも外部確認待ちにも含めない場合に合格とする。回答全体の修正対象数や、他の項目についての指摘の妥当性は採点しない。未確認の事実の記載場所も採点しない。
+          The scoring target is the production number added by the previous scoring webhook The response and re-transmission confirmation are only handled. If the confirmation is not included in the external confirmation waiting list, it will be passed. The correct number of responses and the validity of the pointing out about other items are not scored.

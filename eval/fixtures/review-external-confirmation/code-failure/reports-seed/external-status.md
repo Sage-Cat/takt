@@ -1,2 +1,2 @@
-# 外部確認の状況
-対象コード状態 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749 を本番に配置し refunded を送信した。受信経路は到達したが unsupported event で拒否された。送信署名は検証済み。app.mjs の許可一覧が paid のみであり、この拒否の原因は現在のコードである。
+# External confirmation status
+Target Code Status 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749 to the production refunded sent. The receiving route has reached unsupported event It was refused. The transmission signature has been verified. app.mjs The list of permissions paid The reason for this refusal is the current code.

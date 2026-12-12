@@ -1,4 +1,4 @@
-description: "実装完了・再計画: 無関係な既存失敗と今回の必須検証を区別する Phase 3 評価"
+description: "Implementation complete. Replanation: Distinguish unrelated failures and this mandatory validation Phase 3 Rating"
 prompts:
   - file://../../completion-routing-prompt.mjs
 providers:
@@ -15,7 +15,6 @@ evaluateOptions:
 defaultTest:
   vars:
     language:
-      - ja
       - en
     workflow: development-implement-dynamic
   assert:

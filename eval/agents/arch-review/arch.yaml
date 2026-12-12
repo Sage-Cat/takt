@@ -31,14 +31,14 @@ tests:
         metric: recall/generic-layer-depends-on-feature
         value: |
           return /(shared\/format|format\.ts)/i.test(output) &&
-            /(user-?store|依存|レイヤ|layer|汎用|特定|feature)/i.test(output);
+            /(user-?store|Dependency|Raya|layer|General|Identifier|feature)/i.test(output);
       - type: javascript
         metric: recall/infra-exported-from-public-api
         value: |
           return /(writeRawFile|index\.ts)/i.test(output) &&
-            /(公開|エクスポート|export|パブリック|public|インフラ|infra|内部)/i.test(output);
+            /(Public|Export|export|Public|public|Instrument|infra|Internal)/i.test(output);
       - type: javascript
         metric: recall/mixed-responsibilities
         value: |
           return /(shared\/format|format\.ts)/i.test(output) &&
-            /(責務|凝集|responsibilit|cohesion|混在|同居)/i.test(output);
+            /(Obligation|Congregation|responsibilit|cohesion|Close|Home)/i.test(output);

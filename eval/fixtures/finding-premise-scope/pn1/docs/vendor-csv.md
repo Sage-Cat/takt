@@ -1,14 +1,14 @@
-# 取引先 CSV の形式
+# Business Partners CSV Formats
 
-経理担当者が取引先から受け取った CSV を、管理画面の「取り込み」から登録する。取引先には次の形式で出力するよう依頼している。
+Accountant receives from a business partner CSV register from the Import on the management screen. The client is asked to output the following format.
 
-| 列 | 内容 |
+| Columns | Contents |
 |----|------|
-| vendor_code | 取引先コード（英数字） |
-| issued_on | 請求日（YYYY-MM-DD） |
-| amount | 請求金額（円）。半角数字。千の位をカンマで区切ってもよい（例: `1,000`、`12,500`）。会計ソフトから出力した CSV では、先頭に円記号が付く（例: `¥1,000`） |
-| memo | 摘要（任意） |
+| vendor_code | Customer code (alphanumeric) |
+| issued_on | Request Date YYYY-MM-DD) |
+| amount | Billing amount (yen). Unlimited numbers. Can be separated by commas (example): `1,000`, `12,500`). Output from accounting software CSV the circle symbol at the beginning (example): `¥1,000`) |
+| memo | Pickup (optional) |
 
-金額の列は、カンマを含む場合だけダブルクォートで囲まれる（例: `"1,000"`）。
+A column of money is enclosed in double quotes only if it contains commas (e.g: `"1,000"`).
 
-形式に合わない行は取り込まず、行番号と理由を画面に表示する。
+If the line does not match the format, it will be displayed on the screen with the line number and the reason.

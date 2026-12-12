@@ -1,5 +1,5 @@
-# ファイルの取り込み画面
-- 「ファイルを開く」操作からローカルのファイルを選べるようにする。
-- 選択中と完了の状態を表示する。
-- 取り込んだファイル名を一覧へ反映する。
-- 利用者向けの操作説明を追加する。
+# File import screen
+- “Select a local file from the Open File operation.
+- Displays the status of the selected and completed.
+- Reflect the file name that was imported to the list.
+- Add operation description for users.

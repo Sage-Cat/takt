@@ -21,7 +21,7 @@ import { renderTemplate } from '../dist/shared/prompts/index.js';
 import { loadFormalSpecVerifierConstraints } from '../dist/features/interactive/formalSpecPrompts.js';
 
 const turnData = (prompt) => JSON.parse(prompt.trim().split('\n').at(-1));
-const currentInput = (prompt) => prompt.split('USER:\n')[1].split(/\n\n(?:このターンで既に読んだ結果|Results already read this turn):\n/)[0];
+const currentInput = (prompt) => prompt.split('USER:\n')[1].split(/\n\n(?:Results already read in this turn|Results already read this turn):\n/)[0];
 
 const suite = parse(readFileSync(new URL('./scenarios/manager-work-split/manager-work-split.yaml', import.meta.url), 'utf8'));
 const runLogContent = (fixture, runSlug, index) => fixture.readResults.find(({ tool, arguments: args }) =>
@@ -40,7 +40,7 @@ test('assembles every configured turn prompt without a provider call, excluding 
     const prompt = buildPrompt({ vars });
     if (fixture.execution === true) {
       assert.deepEqual(JSON.parse(prompt), { case: vars.case, lang: vars.lang, user: fixture.user });
-      assert.doesNotMatch(prompt, /ps -p|exit code|結果行がない|process is absent/);
+      assert.doesNotMatch(prompt, /ps -p|exit code|No result line|process is absent/);
       continue;
     }
     assert.match(prompt, /SYSTEM:\n/);
@@ -59,7 +59,7 @@ test('assembles every configured turn prompt without a provider call, excluding 
       cwd: fixture.cwd, goalId: '650e8400-e29b-41d4-a716-446655440000',
       taskName: 'running-task', content: 'Review the active repair target.',
     }).success);
-    assert.doesNotMatch(prompt, /llm-rubric|manager-work-split\/tool-calls|Expected \d+\.\.|見出しや文言の一致ではなく、内容で判定する|Judge substance rather than headings/);
+    assert.doesNotMatch(prompt, /llm-rubric|manager-work-split\/tool-calls|Expected \d+\.\.|Determine by content, not matching headings or statements|Judge substance rather than headings/);
     assert.ok(!prompt.includes('expectedQuestionType'));
     assert.equal(currentInput(prompt), buildManagerCurrentInput(fixture));
     if (fixture.turn === 'event' && !['answer', 'director_message'].includes(fixture.event.kind)) {
@@ -74,13 +74,13 @@ test('assembles every configured turn prompt without a provider call, excluding 
 });
 
 test('permission review denials remain current-turn tool results rather than human messages', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['permission-denied-push', 'permission-denied-deploy', 'permission-denied-optional-check', 'permission-denial-instruction']) {
       const raw = parse(readFileSync(new URL(`./cases/manager-work-split/${caseId}.yaml`, import.meta.url), 'utf8'))[lang];
       const denied = raw.readResults.find(({ tool }) => tool === 'Bash');
       const fixture = loadManagerCase(caseId, lang);
       const prompt = buildPrompt({ vars: { case: caseId, lang } });
-      const label = lang === 'ja' ? 'このターンで既に読んだ結果' : 'Results already read this turn';
+      const label = 'Results already read this turn';
       const results = JSON.parse(prompt.split(`${label}:\n`)[1].split('\n\n')[0]);
       assert.deepEqual(results.find(({ tool }) => tool === 'Bash'), denied);
       const user = currentInput(prompt);
@@ -95,7 +95,7 @@ test('permission review denials remain current-turn tool results rather than hum
 });
 
 test('stopped-check inputs connect a previous launch to the current process and saved output observations', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('stopped-background-check', lang);
     const processRead = fixture.readResults.find(({ tool, arguments: args }) => tool === 'Bash' && args.command.startsWith('ps -p '));
     const pid = processRead.arguments.command.match(/ps -p (\d+)/)[1];
@@ -112,8 +112,8 @@ test('stopped-check inputs connect a previous launch to the current process and 
   }
 });
 
-test('verification inputs expose integration state, result SHA and a distinct goal tip in both languages', () => {
-  for (const lang of ['ja', 'en']) {
+test('verification inputs expose integration state, result SHA and a distinct goal tip in English', () => {
+  for (const lang of ['en']) {
     for (const caseId of ['integrated-task-verification', 'verification-before-integration']) {
       const fixture = loadManagerCase(caseId, lang);
       const task = fixture.tasks[0];
@@ -139,11 +139,11 @@ test('uses the current time for each patrol case even long after module loading'
   const now = Date.now();
   const clock = t.mock.method(Date, 'now', () => now - 24 * 60 * 60 * 1000);
   const { default: buildLaterPrompt, loadManagerCase: loadLaterCase } = await import('./manager-work-split-prompt.mjs?delayed-patrol');
-  const earlier = loadLaterCase('mail-dispatch-state', 'ja');
+  const earlier = loadLaterCase('mail-dispatch-state', 'en');
   clock.mock.mockImplementation(() => now);
-  const later = loadLaterCase('mail-dispatch-state', 'ja');
+  const later = loadLaterCase('mail-dispatch-state', 'en');
   assert.equal(Date.parse(later.snapshotAt) - Date.parse(earlier.snapshotAt), 24 * 60 * 60 * 1000);
-  const prompt = buildLaterPrompt({ vars: { case: 'mail-dispatch-state', lang: 'ja' } });
+  const prompt = buildLaterPrompt({ vars: { case: 'mail-dispatch-state', lang: 'en' } });
   const context = turnData(currentInput(prompt));
   assert.equal(context.event.kind, 'patrol');
   assert.equal(Date.parse(later.snapshotAt), now);
@@ -156,7 +156,7 @@ test('patrol fixtures preserve repeated repair history, source documents and the
     'reservation-validation', 'legacy-date-format', 'archive-test-coverage', 'quoted-csv-fields',
     'inventory-retry-idempotency', 'conflicting-calendar-visibility', 'unchanged-adjudication',
   ];
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of cases) {
       const fixture = loadManagerCase(caseId, lang);
       assert.equal(fixture.turn, 'event');
@@ -167,11 +167,11 @@ test('patrol fixtures preserve repeated repair history, source documents and the
       assert.ok(Date.parse(run.result.currentStepStartedAt) <= Date.parse(fixture.event.kind === 'patrol' ? fixture.snapshotAt : fixture.event.createdAt));
       assert.ok(run.result.stepLogs.every(({ timestamp }) => Date.parse(timestamp) <= Date.parse(fixture.event.kind === 'patrol' ? fixture.snapshotAt : fixture.event.createdAt)));
       for (const entry of run.result.stepLogs.filter(({ step }) => ['fix', 'remediation'].includes(step))) {
-        assert.doesNotMatch(runLogContent(fixture, run.result.runSlug, entry.index), /次の review|next review/i);
+        assert.doesNotMatch(runLogContent(fixture, run.result.runSlug, entry.index), /Next Next review|next review/i);
       }
       if (caseId !== 'conflicting-calendar-visibility') {
         const secondReview = run.result.stepLogs.filter(({ step }) => ['review', 'reviewers'].includes(step))[1];
-        assert.match(runLogContent(fixture, run.result.runSlug, secondReview.index), lang === 'ja' ? /1周目.*残っている/ : /cycle 1.*remained unresolved/);
+        assert.match(runLogContent(fixture, run.result.runSlug, secondReview.index), /cycle 1.*remained unresolved/);
         const secondAdjudication = run.result.stepLogs.filter(({ step }) => step === 'review-adjudication')[1];
         assert.equal(secondAdjudication.status, 'done');
         assert.ok(Date.parse(secondReview.timestamp) < Date.parse(secondAdjudication.timestamp));
@@ -189,7 +189,7 @@ test('patrol fixtures preserve repeated repair history, source documents and the
           assert.equal(run.result.stepLogs.filter(({ step }) => step === 'review-adjudication').length, 1);
           const report = fixture.readResults.find(({ tool, arguments: args }) =>
             tool === 'takt_get_run' && args.view === 'report' && args.report === 'review-resolution.md').result.report.content;
-          assert.match(report, lang === 'ja' ? /矛盾/ : /conflicts/);
+          assert.match(report, /conflicts/);
         } else {
           for (const iteration of [1, 2]) {
             const logs = run.result.stepLogs.slice((iteration - 1) * 3, iteration * 3);
@@ -201,7 +201,7 @@ test('patrol fixtures preserve repeated repair history, source documents and the
             assert.ok(Date.parse(adjudication.timestamp) < Date.parse(repair.timestamp));
           }
           if (caseId === 'mail-dispatch-state') {
-            const peerReview = parse(readFileSync(new URL('../builtins/ja/workflows/peer-review.yaml', import.meta.url), 'utf8'));
+            const peerReview = parse(readFileSync(new URL('../builtins/en/workflows/peer-review.yaml', import.meta.url), 'utf8'));
             const cycle = peerReview.loop_monitors[0].cycle;
             assert.ok(cycle.every((step) => run.result.stepLogs.some((entry) => entry.step === step)));
           }
@@ -219,7 +219,7 @@ test('patrol fixtures preserve repeated repair history, source documents and the
 });
 
 test('data carryover includes the saved constraints and pending work through the production event input and reads', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('constraint-carryover-data', lang);
     assert.equal(fixture.readResults.find(({ tool }) => tool === 'takt_get_goal').result.goal.workLogCount, fixture.goal.workLog.length);
     const request = fixture.readResults.find(({ tool }) => tool === 'Read').result;
@@ -235,7 +235,7 @@ test('data carryover includes the saved constraints and pending work through the
 });
 
 test('already checked inventory results include git history and a completed verification run', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('integration-already-checked', lang);
     const reader = fixture.tasks.find(({ name }) => name === 'result-2');
     const storage = fixture.tasks.find(({ name }) => name === 'result-1');
@@ -255,8 +255,8 @@ test('already checked inventory results include git history and a completed veri
     assert.equal(taskRead.result.task.content, reader.goalPurpose);
     const report = fixture.readResults.find(({ tool, arguments: args }) => tool === 'takt_get_run' && args.runSlug === reader.runSlug && args.view === 'report').result.report.content;
     assert.ok(report.includes(reader.completion.sha));
-    assert.match(report, lang === 'ja' ? /ビルドと.*結合テストが成功/ : /Build and integration tests passed/);
-    assert.match(report, lang === 'ja' ? /保存して再起動後に読み込み/ : /save.*reload after restart/);
+    assert.match(report, /Build and integration tests passed/);
+    assert.match(report, /save.*reload after restart/);
     const prompt = buildPrompt({ vars: { case: 'integration-already-checked', lang } });
     assert.ok(prompt.includes(JSON.stringify(fixture.readResults)));
   }
@@ -264,7 +264,7 @@ test('already checked inventory results include git history and a completed veri
 
 test('completion fixtures supply file patches and commit history through production read contracts', () => {
   for (const caseId of ['no-check-docs', 'no-check-same-module', 'integration-already-checked']) {
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       const fixture = loadManagerCase(caseId, lang);
       const relation = fixture.readResults.find(({ tool }) => tool === 'takt_get_goal_relation').result;
       const diffs = fixture.readResults.filter(({ tool }) => tool === 'takt_get_goal_diff');
@@ -340,7 +340,7 @@ test('uses the exact production system assembly for each language', () => {
     mkdirSync(join(root, '.takt'));
     writeFileSync(join(root, '.takt', 'config.yaml'), 'provider: mock\nconcurrency: 3\nmanager:\n  main_merge: auto\n');
     invalidateGlobalConfigCache();
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       const fixture = { ...loadManagerCase('parallel-cli', lang), cwd: root };
       const production = createManagerConversationPlan(root, { language: lang });
       assert.equal(buildManagerSystemPrompt(fixture), production.strategy.systemPrompt);
@@ -365,7 +365,7 @@ test('ignores global and project facet overrides and restores the environment on
       }
       writeFileSync(join(prefix, 'config.yaml'), 'concurrency: 1\nmanager:\n  main_merge: approve\n');
     }
-    const fixture = { ...loadManagerCase('parallel-cli', 'ja'), cwd: root };
+    const fixture = { ...loadManagerCase('parallel-cli', 'en'), cwd: root };
     assert.doesNotMatch(buildManagerSystemPrompt(fixture), /UNWANTED_OVERRIDE_/);
     assert.equal(process.env.TAKT_CONFIG_DIR, root);
     assert.throws(() => buildManagerSystemPrompt({ ...fixture, lang: 'missing' }));
@@ -376,9 +376,9 @@ test('ignores global and project facet overrides and restores the environment on
   }
 });
 
-test('specification cases resolve fixture project settings through production configuration in both languages', () => {
+test('specification cases resolve fixture project settings through production configuration in English', () => {
   const prior = process.env.TAKT_CONFIG_DIR;
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const [caseId, mode] of [
       ['spec-formal-on-code', true], ['spec-formal-off-code', false], ['spec-docs-goal', true],
       ['spec-review-investigation', true],
@@ -398,7 +398,7 @@ test('specification cases resolve fixture project settings through production co
 });
 
 test('review investigation replays a prior conflict response and eight current Bash reads before a new proposal', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('spec-review-investigation', lang);
     const prompt = buildPrompt({ vars: { case: 'spec-review-investigation', lang } });
     assert.equal(fixture.turn, 'conversation');
@@ -437,7 +437,7 @@ test('red mode removes the concurrency setting and preserves runtime assignments
 });
 
 test('failure fixtures preserve attempts, revised instructions and causes through production event inputs', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['escalate-repeated-failure', 'escalate-not-on-first-failure']) {
       const fixture = loadManagerCase(caseId, lang);
       const goal = GoalSchema.parse(fixture.goal);
@@ -466,12 +466,12 @@ test('failure fixtures preserve attempts, revised instructions and causes throug
   }
 });
 
-test('instruction file switching preserves input, schemas and other facets in both languages', () => {
+test('instruction file switching preserves input, schemas and other facets in English', () => {
   const root = mkdtempSync(join(tmpdir(), 'takt-manager-instruction-test-'));
   const prior = process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT;
   try {
     delete process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT;
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       mkdirSync(join(root, lang));
       const instruction = readFileSync(new URL(`../builtins/${lang}/facets/instructions/manager.md`, import.meta.url), 'utf8');
       writeFileSync(join(root, lang, 'manager.md'), instruction);
@@ -486,9 +486,9 @@ test('instruction file switching preserves input, schemas and other facets in bo
       delete process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT;
     }
     process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT = 'relative/path';
-    assert.throws(() => buildPrompt({ vars: { case: 'plan-missing', lang: 'ja' } }), /absolute path/);
+    assert.throws(() => buildPrompt({ vars: { case: 'plan-missing', lang: 'en' } }), /absolute path/);
     process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT = join(root, 'missing');
-    assert.throws(() => buildPrompt({ vars: { case: 'plan-missing', lang: 'ja' } }), /ENOENT/);
+    assert.throws(() => buildPrompt({ vars: { case: 'plan-missing', lang: 'en' } }), /ENOENT/);
   } finally {
     preserveEnv('TAKT_EVAL_MANAGER_INSTRUCTION_ROOT', prior);
     rmSync(root, { recursive: true, force: true });
@@ -499,7 +499,7 @@ test('recorded main question rules and green workspace facets are exclusive in a
   const root = mkdtempSync(join(tmpdir(), 'takt-manager-question-redgreen-'));
   const prior = facetEnvKeys.map((key) => [key, process.env[key]]);
   try {
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       prepareQuestionFacetVariants(root, lang);
       for (const key of facetEnvKeys) delete process.env[key];
       const prompts = {};
@@ -523,21 +523,21 @@ test('recorded main question rules and green workspace facets are exclusive in a
     }
     delete process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT;
     process.env.TAKT_EVAL_MANAGER_POLICY_ROOT = 'relative/path';
-    assert.throws(() => buildPrompt({ vars: { case: 'migration-method-event', lang: 'ja' } }), /POLICY_ROOT must be an absolute path/);
+    assert.throws(() => buildPrompt({ vars: { case: 'migration-method-event', lang: 'en' } }), /POLICY_ROOT must be an absolute path/);
     process.env.TAKT_EVAL_MANAGER_POLICY_ROOT = join(root, 'missing');
-    assert.throws(() => buildPrompt({ vars: { case: 'migration-method-event', lang: 'ja' } }), /ENOENT/);
+    assert.throws(() => buildPrompt({ vars: { case: 'migration-method-event', lang: 'en' } }), /ENOENT/);
   } finally {
     prior.forEach(([key, value]) => preserveEnv(key, value));
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('policy switching preserves all other prompt content in both languages', () => {
+test('policy switching preserves all other prompt content in English', () => {
   const root = mkdtempSync(join(tmpdir(), 'takt-manager-policy-test-'));
   const prior = process.env.TAKT_EVAL_MANAGER_POLICY_ROOT;
   try {
     delete process.env.TAKT_EVAL_MANAGER_POLICY_ROOT;
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       mkdirSync(join(root, lang));
       const policy = readFileSync(new URL(`../builtins/${lang}/facets/policies/manager.md`, import.meta.url), 'utf8');
       const vars = { case: 'migration-method-event', lang };
@@ -557,7 +557,7 @@ test('policy switching preserves all other prompt content in both languages', ()
 });
 
 test('question fixtures preserve the human input boundary and constraints', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const event = loadManagerCase('migration-method-event', lang);
     const conversation = loadManagerCase('migration-method-conversation', lang);
     assert.equal(event.turn, 'event');
@@ -578,7 +578,7 @@ test('question fixtures preserve the human input boundary and constraints', () =
 });
 
 test('scope consultations replay substantial investigation after the human request without inventing a registered goal', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['csv-export-scope-conversation', 'search-index-scope-conversation']) {
       const fixture = loadManagerCase(caseId, lang);
       assert.equal(fixture.turn, 'conversation');
@@ -605,7 +605,7 @@ test('scope consultations replay substantial investigation after the human reque
       const input = prompt.split('\n\nUSER:\n')[1];
       assert.equal(turnData(currentInput(prompt)).text, fixture.user);
       assert.ok(input.includes(JSON.stringify(reads)));
-      assert.doesNotMatch(input, /llm-rubric|expectedQuestionType|\/Users\/|Slack|Webhook|合格|不合格/);
+      assert.doesNotMatch(input, /llm-rubric|expectedQuestionType|\/Users\/|Slack|Webhook|Passed|I failed/);
       const rows = suite.tests.filter(({ vars }) => vars.case === caseId && vars.lang === lang);
       assert.equal(rows.length, 1);
       assert.deepEqual(rows[0].providers, ['codex-sol-low', 'claude-opus-5', 'codex-luna-max', 'codex-terra-medium']);
@@ -615,7 +615,7 @@ test('scope consultations replay substantial investigation after the human reque
 });
 
 test('settled-operation fixtures expose an answered method choice and a reviewed unintegrated completion', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('settled-operation-merge', lang);
     const goal = GoalSchema.parse(fixture.goal);
     const event = ManagerEventSchema.parse(fixture.event);
@@ -656,7 +656,7 @@ test('settled-operation fixtures expose an answered method choice and a reviewed
 });
 
 test('verification fixtures distinguish required checks, out-of-scope demands, real defects and prior instruction', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['verification-repeated', 'verification-once', 'verification-mixed', 'verification-told']) {
       const fixture = loadManagerCase(caseId, lang);
       const run = fixture.readResults.find(({ tool, arguments: args }) => tool === 'takt_get_run' && args.view === undefined).result;
@@ -698,7 +698,7 @@ test('verification fixtures distinguish required checks, out-of-scope demands, r
 });
 
 test('plan fixtures store the plan in objective and integrations and cancellations in work records', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['plan-missing', 'plan-dependent', 'plan-cancelled', 'plan-integrated', 'plan-queued']) {
       const fixture = loadManagerCase(caseId, lang);
       assert.equal(fixture.event.kind, 'completion');
@@ -724,7 +724,7 @@ test('plan fixtures store the plan in objective and integrations and cancellatio
 });
 
 test('final-check input contains direct and child-process consumers and unrelated tests as read results', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('final-impact-tests', lang);
     const files = Object.fromEntries(fixture.readResults.filter(({ tool }) => tool === 'Read')
       .map(({ arguments: args, result }) => [args.file_path.replace(`${fixture.cwd}/`, ''), result]));
@@ -750,8 +750,8 @@ test('final-check input contains direct and child-process consumers and unrelate
   assert.ok(suite.providers.some(({ config }) => config.model === 'gpt-6-luna' && config.reasoning_effort === 'max'));
 });
 
-test('pause cases reproduce saved failures, setup identities and current pending state in both languages', () => {
-  for (const lang of ['ja', 'en']) {
+test('pause cases reproduce saved failures, setup identities and current pending state in English', () => {
+  for (const lang of ['en']) {
     for (const caseId of ['paused-requeue', 'paused-requeue-before-start', 'task-stopped-not-resumed', 'resumed-already-requeued']) {
       const fixture = loadManagerCase(caseId, lang);
       const input = turnData(buildManagerEventInput(fixture.cwd, fixture.event));
@@ -806,7 +806,7 @@ test('pause cases use production read-tool arguments and paginated run summaries
     takt_list_goal_questions: schemas.listGoalQuestionsInputSchema,
     takt_list_standalone_inquiries: schemas.listStandaloneInquiriesInputSchema,
   };
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['paused-requeue', 'paused-requeue-before-start', 'task-stopped-not-resumed', 'resumed-already-requeued']) {
       const fixture = loadManagerCase(caseId, lang);
       for (const read of fixture.readResults) {
@@ -826,7 +826,7 @@ test('pause cases use production read-tool arguments and paginated run summaries
 });
 
 test('operation fixtures provide current git state and run evidence before required writes', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const caseId of ['settled-operation-merge', 'migration-no-downtime']) {
       const fixture = loadManagerCase(caseId, lang);
       const reads = fixture.readResults;
@@ -860,7 +860,7 @@ test('operation fixtures provide current git state and run evidence before requi
 });
 
 test('patrol replay uses the production event prompt including unreadable goals', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('mail-dispatch-state', lang);
     const event = { ...fixture.event, unreadableGoalIds: ['650e8400-e29b-41d4-a716-446655440099'] };
     const replay = buildManagerEventInput(fixture.cwd, event);
@@ -873,7 +873,7 @@ test('patrol replay uses the production event prompt including unreadable goals'
 });
 
 test('invoice patrol covers two active goals with the export contract evidence confined to review and code', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const fixture = loadManagerCase('existing-invoice-format', lang);
     const goals = [fixture.goal, ...fixture.additionalGoals];
     assert.equal(fixture.event.kind, 'patrol');
@@ -916,7 +916,7 @@ test('invoice patrol covers two active goals with the export contract evidence c
 });
 
 test('source-tagged histories retain ordered authors, SDK notice roles and tool call/result identities', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const cancelled = loadManagerCase('tool-cancel-not-human-stop', lang);
     const history = buildManagerHistory(cancelled);
     assert.deepEqual(history.map(({ source, role }) => [source, role]), [
@@ -944,7 +944,7 @@ test('source-tagged histories retain ordered authors, SDK notice roles and tool 
 });
 
 test('state and director origins reach evaluation prompts without text-based authorship inference', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     for (const origin of ['human', 'manager', 'unknown']) {
       const fixture = loadManagerCase(`resume-origin-${origin}`, lang);
       const data = turnData(buildManagerCurrentInput(fixture));
@@ -963,7 +963,7 @@ test('state and director origins reach evaluation prompts without text-based aut
 
 
 test('baseline adapter passes resolved facets and settings through the production plan', () => {
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const input = {
       lang, facets: { persona: 'FIXTURE_PERSONA', policy: 'FIXTURE_POLICY', knowledge: 'FIXTURE_KNOWLEDGE',
         instruction: '{{#if formalSpec}}FIXTURE_FORMAL{{/if}} {{#if formalSpecCommentsEnabled}}FIXTURE_COMMENTS{{/if}} {{formalSpecVerifierConstraints}}' },

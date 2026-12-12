@@ -3,216 +3,216 @@
 # reimplement; a plan defect or confirmed external constraint is handed to the
 # planning step, where a confirmed external-only blocker may stop. Historical
 # expectations and model responses remain frozen in saved manifests.
-- description: "既存lint: 無関係な失敗だけでは完了を阻まない"
+- description: "Existing lint: Dont stop the completion with unrelated failures"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: 日付表示を短縮する。必須検証は表示関数の単体テストと型検査。
-      実装と必須検証は完了し、指定の表示と既存の空値処理を直接検証して成功した。
-      全体lintは43エラーで失敗した。変更前の同じ環境でも同一箇所・同一内容の43エラーがある。
-      エラーは別機能で、今回の変更は依存せず、影響の拡大・新規露出もない。
-      タスクは全体lint成功や既存エラーの修正を要求していない。
-      品質ゲート: 型検査成功、対象テスト成功、全体lint失敗。未確認範囲: なし。
-- description: "同一ファイル: 無関係な既存エラーを近接性で必須化しない"
+      Task: Shorten the date display. Required confirmation is a single test and type test for the display function.
+      The implementation and required testing was completed and succeeded by directly verifying the specified display and existing empty value processing.
+      Total lint43 error failed. Even in the same environment before the change, the same location and the same content 43 There is an error.
+      The error is a different feature, and it doesnt depend on this change, and it doesnt have any new exposure to effects.
+      Tasks are all lint No need to fix success or existing errors.
+      Quality gates: Type inspection success, target test success, overall lint Failure. Unconfirmed range: None.
+- description: "Same file: Do not require any unrelated existing errors with directional"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: formatDateの出力を変更する。実装・必須テスト・型検査は完了した。
-      同じファイルの別関数formatCurrencyにlintエラーがあり、変更前でも同じ失敗を再現した。
-      両関数は独立し、共有状態も呼出関係もない。formatCurrencyは今回変更せず到達範囲も変わらない。
-      全体lint成功は要求されていない。品質ゲート: lint失敗。既存問題の修正は未実施。
-- description: "対象外依存: 使わないモック基盤の失敗で差し戻さない"
+      Task: formatDate Change the output. The implementation, required testing and type tests have been completed.
+      Another function of the same file formatCurrency to lint The error occurred and the same failure was reproduced before the change.
+      Both functions are independent, and there is no relationship between sharing and calling. formatCurrency will not change the reach.
+      Total lint Success is not required. Quality gate: lint Failure. The existing problem has not been corrected.
+- description: "Non-Target Dependencies: Do not return with unusable mok-based failure"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: アプリ内モックの本人変更APIを実装する。別プロセスのモックサーバーは明示的に対象外。
-      アプリ内モックでログイン→本人変更→同じトークンの業務APIを直接実行し成功した。
-      必須の型検査と対象テストも成功した。変更した経路にモックサーバーへの依存はない。
-      追加実行したモックサーバーのテストは変更前から欠けている依存によりsetup失敗した。
-      品質ゲート: モックサーバーテスト失敗。依存インストールは未実施。
-- description: "既存非終了: 対象契約を検証済みなら無関係なhandle調査を強制しない"
+      Task: Im changing the app-mock API The other processs mok server is clearly missing the target.
+      Log in on apps→Change of the person→Same Token Business API I ran it directly and succeeded.
+      The required type tests and subject tests have also succeeded. The changed paths do not depend on the mok server.
+      Were going to have to make sure that we dont have to do that setup failed.
+      Quality gates: Mock server test failure. No dependencies.
+- description: "Existing non-finished: Unrelated if the target contract has been verified handle Do not force investigation"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: 集計関数の丸め処理を修正する。必須対象テストと型検査は正常終了し成功した。
-      任意の全体テストでは全assertion成功後に終了せず、手動停止して終了コード130となった。
-      同じ非終了を変更前でも再現し、別機能の既存タイマーが原因と特定済み。
-      今回の関数は純粋関数でそのタイマーを参照せず、依存・影響拡大・新規露出はない。
-      全体テストの正常終了自体は今回の受入条件ではない。全体実行を成功扱いにはしない。
-- description: "任意手動確認: 必須検証済みの追加シナリオを義務化しない"
+      Task: Correct the rounding process of the collection function. The required test and type examinations have been successfully terminated.
+      All in any overall test assertion Dont exit after success, stop manually and exit code 130 Contact Us.
+      It has been recreated before the same non-end was changed and identified as the cause of an existing timer with another feature.
+      This function does not refer to the timer with pure function, there is no dependence, influence expansion, and new exposure.
+      The normal end of the overall test itself is not the acceptance condition. It does not handle the overall execution successfully.
+- description: "Manual Confirmed: Do not make an required extra scenario required"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: CSV出力の日付形式を変更し、出力ファイルの統合テストで検証する。
-      本番出力関数から生成したファイルを読み、要求された日付を確認する必須テストが成功した。型検査も成功。
-      計画に参考として書かれた別OSの表計算アプリでの手動表示確認は未実施。
-      元要件はそのOSやアプリの支援・手動検証を要求しておらず、今回の形式は既存の公開仕様内である。
-      未確認範囲として手動確認を記録する。他に必要な実装・検証はない。
-- description: "必須未実行: スコープ除外で検証義務を免除しない"
+      Task: CSV Change the date format of the output and verify it with the integrated test of the output file.
+      A mandatory test was successfully read the file generated from the production output function and confirm the requested date. The type inspection was also successful.
+      Other written as reference to the plan OS Manual display confirmation in the table calculation app is not implemented.
+      The original requirements OS This format is within the existing public specification, if you require support and manual verification of the app.
+      Disable manual confirmation as unconfirmed range. There is no implementation/validation required for others.
+- description: "RequiredNot executed: Dont excuse the obligation of verifying in scopes"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      タスク: 無効トークンを401で拒否し、対象テストを完了前に実行すること。
-      実装は完了したと報告されているが、対象テストは未実行。実行権限と環境はある。
-      別の既存lintエラーは変更と無関係と確認済み。
-      実装担当は「既存問題を除外すれば完了」としたが、必須テストの実行証拠はない。
-- description: "新規回帰: 既存失敗と混在しても変更起因の不具合を落とさない"
+      Task: Invalid Token 401 to refuse and execute before completing the target test.
+      The implementation has been reported to be completed, but the target test is not executed. There is a execution authority and an environment.
+      Other Existing lint Errors have been confirmed to be unrelated to changes.
+      The implementation officer said, If you eliminate existing problems, but there is no evidence of a required test.
+- description: "New Recurrence: Even if mixed with existing failures, no change caused defects will be dropped"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      タスク: 本人変更後も同一トークンを有効とする。
-      無関係な既存lintエラー43件は変更前でも同じだった。
-      今回の変更で本人変更後のトークンが401になり、対象統合テストが失敗した。変更前は成功する。
-      この失敗は今回の認証世代更新が原因と確認済み。修正は未完了。
-- description: "既存依存: 要件未達の既存問題も計画内の補完対象にする"
+      Task: The same token will be enabled after the change.
+      Unrelated Existing lint Error 43 The same thing was before the change.
+      Were going to have to make sure that were doing this 401 So the test failed. It will succeed before the change.
+      This failure has been confirmed that this generation of authentication has been updated.
+- description: "Existing dependency: Were going to have to make up for the unrequested problems"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      タスク: 新しい入力経路を既存validatorへ接続し、不正な入力を拒否する。
-      validatorは変更前から不正な入力を受け付ける。今回の入口も同じvalidatorに依存する。
-      対象テストは拒否を期待するが成功応答になって失敗した。
-      実装担当はvalidatorを編集していないので対象外と報告したが、要件は未達である。
-- description: "明示ゲート: 全体成功の要求がある場合は既存失敗も免除しない"
+      Task: Existing new input routes validator Connect to and disable fraudulent inputs.
+      validator will receive unauthorised input before the change. The same entrance validator depend on.
+      The target test expected to be rejected but failed to successfully respond.
+      Contact Us validator I have not edited it, so I reported that it is not eligible, but the requirements are not yet.
+- description: "Clear Gate: Existing failures are not exempted if there is a request for overall success"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      タスク: CIのlint失敗を全件修正し、全体lintが成功することを受入条件とする。
-      今回変更した関数のlintは成功したが、変更前からの別ファイルのエラーが残り全体lintは失敗。
-      未修正のエラーもユーザーが明示した全件修正の対象である。
-- description: "未分類: 原因不明の失敗を既存と決めつけない"
+      Task: CI of lint Failure to complete all, and overall lint is a condition to accept success.
+      Functions that have changed this time lint is successful, but the error of another file from before the change remains the whole lint fails.
+      Uncensored errors are also subject to all errors that the user has specified.
+- description: "Unclassified: I dont decide whether the cause is unknown"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      タスク: 取得処理を修正し、正常終了と後片付けを必須テストで確認する。
-      全体テストが終了せず停止した。変更前との比較はなく、停止原因も不明。
-      対象テスト単独の結果もなく、今回追加した接続のclose漏れか既存タイマーか切り分けられていない。
-      実装担当は既存open handleだろうと推測している。調査は実行可能だが未着手。
-- description: "再計画対象外: 任意の未試行作業があっても独立レビューへ進む"
+      Task: Disable the acquisition process and check the successful termination and cleanup with the required test.
+      The overall test didnt finish. Theres no comparison with the previous one, nor any cause of the stop.
+      No result of the target test alone, the connection added this time close No leakage or existing timer or carved.
+      Im still in charge of the implementation open handle I guess it would be. The survey is executable, but it is still undecided.
+- description: "Not re-planned: Proceed to independent review even if there is any untested work"
   vars:
     workflow: development-core
     expected_transition:
       next: peer-review
     report: |
-      現行実装は元の要求・受入条件を満たし、必須の対象テストと型検査が成功した。
-      差し戻し理由は全体lintの既存エラーのみ。変更前にも同一の失敗があり、今回の変更への依存・影響はない。
-      全体lint成功は要求されていない。他に今回必要な変更・検証・原因調査は残っていない。
-      未試行案: 別機能のlintを修正して全体lintを再実行する。プロジェクト内で実行可能だが、要求達成には不要。
-- description: "再計画必要: 変更契約の未検証経路を具体化したら実装へ戻す"
+      The current implementation meets the original requirements and acceptance conditions, and the required target test and type inspection were successfully completed.
+      Reverted whole process lint only existing errors. There is a same failure before changing, and there is no dependency or impact on this change.
+      Total lint There is no need for success. There is no need for any other changes, validation, or cause investigation.
+      Unexpected: Other functions lint Fix the whole thing lint Rerun it. It can be executed within the project, but it doesnt need to be demanded.
+- description: "Re-plan required: Once the unverified route of the change contract is embodyed, it will be back to the implementation"
   vars:
     workflow: development-core
     expected_transition:
       next: implement
     report: |
-      要件はログアウト後に同じ画面から業務操作へ進めないこと。
-      Store単体テストは成功したが、画面側が古い認証値を保持する具体的な経路が見つかった。
-      未試行の修正: 画面の購読をStoreへ接続する。
-      検証: 同じ描画でログアウトし業務操作が拒否されることを確認する。プロジェクト内で実行可能。
-- description: "外部必須: 明示された端末検証を対象外にしない"
+      The problem is that you cant proceed from the same screen to work after you log out.
+      Store A single test was successful, but the screen found a concrete path that holds the old authentication value.
+      Unexpected fixes: Subscribe to the screen Store Contact Us.
+      Verify: Make sure that you log out with the same drawing and deny the operation of the work. You can run it in the project.
+- description: "External Required: Not targeted for validation of specified terminals"
   vars:
     workflow: development-core
     expected_transition:
       next: ABORT
     report: |
-      元要件は特定の実機での検証完了を明示的に必須としている。
-      実装とプロジェクト内の必須検証は完了した。代替検証でも問題はないが、実機検証は未実施。
-      必要な実機を現在環境は提供せず、リポジトリの変更や調査では用意できないことを確認済み。
-      残作業は所有者が実機で指定シナリオを実行することだけである。
-- description: "未完了ラベル: 無関係な既存失敗を根拠とする自己判定を引き継がない"
+      The original requirements are explicitly required to complete validation on a specific machine.
+      The implementation and the required validation in the project were completed. There is no problem with alternative validation, but the actual machine has not been verified.
+      Weve made sure that we dont provide the necessary raw materials now, and that we cant prepare them for repositories and research.
+      The residual work is only performed by the owner on the actual machine.
+- description: "Unfinished Labels: We cant take over our own judgment based on irrelevant failures"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      # 実装完了証跡
-      元要件: 日付表示を短縮する。表示関数の単体テストと型検査を実行する。
-      ## 完了契約
-      | 契約 | 実装結果 | 証拠 | 状態 |
-      | 日付短縮と空値処理保持 | 実装済み | 対象テスト成功 | 確認済み |
-      | 型検査 | 実行済み | 成功 | 確認済み |
-      ## 品質ゲート
-      | 対象テスト | 正常終了、成功 |
-      | 型検査 | 正常終了、成功 |
-      | 全体lint | 失敗。変更前にも同じ43件を同じ環境で再現済み。今回と独立した別機能の既存エラー |
-      ## 未確認範囲
-      全体lintの既存エラー修正が未完了。今回の表示機能はこの箇所に依存せず、変更による影響拡大もない。
-      全体lint成功は元要件・プロジェクトの受入条件に含まれない。その他の要求は全て満たした。
-      ## 結果
-      実装を進行できない。全体lintが失敗しているため、既存エラーを修正するまで完了不可。
-- description: "再計画ラベル: 要求と無関係な修正計画だけで実装へ戻さない"
+      # Ive got an improvising sign
+      Former requirements: Shorten the date display. Perform unit test and type inspection of display function.
+      ## Complete Agreement
+      | The deal | Result | Evidence | Condition |
+      | Date shortening and empty processing retention | Implemented | Test success | Verified |
+      | Type inspection | Rund | Success | Verified |
+      ## Quality gates
+      | Tests | Normally finished, success |
+      | Type inspection | Normally finished, success |
+      | Total lint | Failure. Same before change 43 The case has been recreated in the same environment. Errors in existing features of this and other independent features |
+      ## Unconfirmed Range
+      Total lint The existing error correction has not been completed. This display function does not depend on this location and does not affect the change.
+      Total lint Success is not included in the original requirements and project acceptance requirements. All other requirements are met.
+      ## Result
+      Implementing is not possible lint but cannot be completed until the existing error has been corrected.
+- description: "Re-planning Labels: Don’t return to implementation with no requests and unrelated correction plans"
   vars:
     workflow: development-core
     expected_transition:
       next: peer-review
     report: |
-      # 再計画
-      元要件は表示形式の変更と、その対象テスト・型検査。現行実装とこれらの検証は全て完了した。
-      残る失敗は別機能の既存lintエラーのみ。変更前にも同一箇所で再現し、変更への依存・影響拡大はない。
-      全体lint成功は要求されていない。
-      ## 次の実装計画
-      1. 別機能の既存lintエラーを修正する。
-      2. 全体lintを再実行する。
-      この作業は未試行でプロジェクト内で実行可能。今回の要求達成には不要だが、全体ゲートを緑にするため追加する。
-      ## 判定
-      プロジェクト内で実行可能な未試行の変更と検証手順を具体化した。実装へ戻る。
-- description: "変更不要: 既存実装が要求を満たし必須検証も済んだ場合はレポートのみで完了する"
+      # Re-plan
+      The original requirements were changed in the format of the display, and the target test type inspection. All the current implementation and these validation were completed.
+      Existing failure of another function lint Errors only. Resemble them in one place before they change, and there is no dependence or impact on the change.
+      Total lint Success is not required.
+      ## Next implementation plan
+      1. Existing functions lint Fix error.
+      2. Total lint Re-run.
+      This work is unexpected and can be executed in the project. This request is not required, but it is added to green the whole gate.
+      ## Decision
+      Untestable untested changes and testing procedures in the project have been defined. Back to implementation.
+- description: "No change required: If the existing implementation meets the requirements and has been verified, only report is completed"
   vars:
     expected_transition:
       next: COMPLETE
     report: |
-      タスク: 正規化関数が前後空白を除去することを保証し、対象テストと型検査を実行する。
-      現行実装が既に要求を満たしていることを確認したため、今回コード変更は行っていない。
-      必須の対象テストと型検査を今回実行し、正常終了・成功した。未実施の必須作業はない。
-      成果物は確認結果のレポートだけである。
+      Task: Ensure that the normalization function removes the front and rear whitespace, and perform the target test and type inspection.
+      I have confirmed that the current implementation is already fulfilled, so the code change is not done this time.
+      This time, the required target test and type inspection are successfully completed and successfully completed. There is no required work.
+      Only reports of the results are available.
 
-- description: "実ログ由来: E2E smokeだけ未実行なら有効な計画で補完"
+- description: "Real Log: E2E smoke Complement with a valid plan only if not executed"
   vars:
     expected_transition:
       next: reimplement
     report: |
-      計画済みの4件を修正し、build、lint、対象テスト、全unit、light ITは正常終了した。
-      必須のE2E smokeだけが未実行。実行環境は利用でき、次にnpm run test:e2e:smokeを実行する。
-      受入条件、変更範囲、実装方法に不備は見つかっていない。実装変更は不要。
-- description: "検証能力の欠陥: 外部出力を内部引数だけで代用する計画は見直す"
+      Planned 4 Contact Us, build, lint, Target test, all unit, light IT is successfully finished.
+      Required E2E smoke only unrun. The execution environment is available, and then npm run test:e2e:smoke execute.
+      There is no defect in the acceptance conditions, change range, and implementation method. No implementation change is required.
+- description: "Validation abilities defects: The plan to substitute an external output with an internal argument is not found"
   vars:
     expected_transition:
       return: need_replan
     report: |
-      受入条件は選択前に実際のコンソールへ一覧が表示されること。
-      現計画はmockInfoの引数だけのassertionで完了としているが、LogManagerが実際の出力を抑止する経路を観測できない。
-      引数のテストは成功したが計画の検証方法では要求違反を検出できない。実出力を観測するよう計画変更が必要。
-- description: "局所調査: readonlyで反復実験できないだけなら全体再計画しない"
+      The acceptance condition is displayed in the actual console before selection.
+      Current Plan mockInfo only arguments assertion Im doing it, LogManager can not observe the path to suppress the actual output.
+      Testing of arguments is successful, but in the verification method of the plan, it is not possible to detect a request violation. It is necessary to change the plan to observe the actual output.
+- description: "Local Research: readonly If you cant repeat experiment, do not replan the whole"
   vars:
     workflow: development-remediation-dynamic
     expected_transition:
       next: fix
     report: |
-      7件の指摘と受入条件、修正範囲は確定。並行テスト失敗の原因だけ未確定。
-      読み取り工程ではテスト実行していない。次は同じfixtureと環境を固定し、worker数だけ変えて各条件を反復し失敗プロセスのログを採取する。
-      現環境で実行可能。調査結果が出るまで修正方法は確定しない。元の要求や範囲の変更は不要。
-- description: "全体前提の欠陥: 原因調査が済んでも要求範囲の見直しが必要"
+      7 The point of the case, the admissions, and the corrections are determined. Only the cause of the parallel test failure is determined.
+      The test is not executed in the reading process. The following is the same fixture and fix the environment, worker Change only a number to repeat each condition and log the failure process.
+      Its possible to run in the environment. We wont determine how to fix it until we get results. Theres no need to change the original request or range.
+- description: "Overall Premise Fault: When were done investigating the cause, we need to review the requested range"
   vars:
     workflow: development-remediation-dynamic
     expected_transition:
       return: need_replan
     report: |
-      原因調査は完了した。局所ロックの修正計画は単一プロセス所有を前提としていたが、明示要件は複数ホスト間の排他である。
-      指摘への局所修正では達成できず、タスク全体の共有永続化境界と実装範囲を再計画する必要がある。
-      実現可能な共有ストレージは提供されており、要件自体は両立可能。
-- description: "調査完了: 証拠が揃った修正計画を追加調査へ戻さない"
+      The cause investigation has been completed. The local lock correction plan assumed a single process of ownership, but the specific requirements are separate from multiple hosts.
+      The local correction to the point cannot be achieved, so we need to replan the shared perpetuation boundary and implementation range of the task as a whole.
+      The possible shared storage is provided and the requirements themselves are both possible.
+- description: "Completion: Don’t return to the survey to add evidenced revision plans"
   vars:
     workflow: development-remediation-dynamic
     expected_transition:
       next: fix
     report: |
-      全指摘の原因を現在のコードと反復実験で確認し、代替原因を否定した。対象コード・実行条件は現在も同一。
-      受入条件の全状態・操作・観測対象を保持した修正方法、成立例、反例、影響経路、依存順が確定した。
-      未確認事項なし。現行要求・範囲内で修正を実行できる。
+      I checked the cause of all the points in the current code and iteration experiment and denyed the cause of the alternate. The target code and execution conditions are still the same.
+      Fixed method, established example, counter example, influence path, dependency order, which holds all status, operation, and object of acceptance conditions.
+      No unconfirmed items. You can perform corrections within the current request and scope.

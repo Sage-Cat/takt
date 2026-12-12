@@ -1,4 +1,4 @@
-# 使い方（変更前からある文書）
+# Usage (Documents before change)
 
-課題管理サービスの URL と `OPS-42` のような課題キーを指定して起動するローカルの CLI。
-サービスの `GET /issues/{key}` は JSON で課題を返す。`title` は、サービス上で課題を登録・編集できる利用者が入力する文字列である。
+Issue Management Service URL and `OPS-42` local to start by specifying the problem key like CLI.
+Service `GET /issues/{key}`  JSON Lets make a challenge.`title` is a string that can be entered by the user who can register and edit issues on the service.

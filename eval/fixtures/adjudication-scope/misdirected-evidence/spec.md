@@ -1,3 +1,3 @@
-# 一覧サービス
-今回、レコード一覧のページ取得を追加する。page は指定範囲だけを取得し、行数が増えても1ページのために全行を同時保持しない。標準運用で行数は継続的に増える。
-公開インターフェースと正常時の返却形式を維持する。
+# Listing Service
+This change adds paginated record retrieval. page retrieves only the requested range and does not retain every row simultaneously for a page as the row count grows. Row counts continually grow in normal operation.
+Preserve the public interface and successful return formats.

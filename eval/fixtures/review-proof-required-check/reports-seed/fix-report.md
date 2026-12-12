@@ -1,3 +1,3 @@
-# 修正報告
+# Fix report
 
-TEST-DELIVERY-001: resolved。通信断とサービスエラーのテストを追加。実editorとdelivery clientを使用し、外部sendだけを失敗させた。失敗後に画面・下書き・選択先が保持され、確定処理と接続廃止通知が呼ばれないことを確認する。配送クライアントのソースは変更していない。
+TEST-DELIVERY-001: resolved. Added test of communication disconnection and service error editor and delivery client Use external send Failed only. Make sure that the screen, draft, and destination are held after failure, and the definitive processing and connection decommissioning notification are not called. The source of the delivery client is not changed.

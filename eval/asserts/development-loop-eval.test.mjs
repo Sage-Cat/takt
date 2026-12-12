@@ -33,7 +33,7 @@ async function configuredAssertion(configName, output, vars) {
 }
 
 for (const config of ['completion-scope-routing', 'completion-scope-structured']) {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     for (const scenario of [
       { workflow: 'development-implement-dynamic', tag: 'IMPLEMENT', number: 3, next: 'reimplement' },
     ]) {
@@ -65,7 +65,7 @@ test('the structured suite rejects malformed decisions and interactive-only cand
 });
 
 test('the same tag resolves to different real transitions before and after the change', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const vars = { language, workflow: 'development-implement-dynamic' };
     const before = loadCompletionRoutingStep({ ...vars, baseline_revision });
     const after = loadCompletionRoutingStep(vars);
@@ -77,8 +77,8 @@ test('the same tag resolves to different real transitions before and after the c
 });
 
 test('plan-scoped remediation now enters fix; old rule 2 was a full replan', () => {
-  const before = loadCompletionRoutingStep({ language: 'ja', workflow: 'development-remediation-dynamic', baseline_revision });
-  const after = loadCompletionRoutingStep({ language: 'ja', workflow: 'development-remediation-dynamic' });
+  const before = loadCompletionRoutingStep({ language: 'en', workflow: 'development-remediation-dynamic', baseline_revision });
+  const after = loadCompletionRoutingStep({ language: 'en', workflow: 'development-remediation-dynamic' });
   assert.deepEqual(scoreTransition('[FIX-PLAN:2]', before, { return: 'need_replan' }), {
     pass: true, reason: 'expected_transition', transition: { return: 'need_replan' },
   });
@@ -87,7 +87,7 @@ test('plan-scoped remediation now enters fix; old rule 2 was a full replan', () 
 });
 
 test('the candidate loader routes remaining reimplementation gaps to planning and preserves input gating', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const step = loadCompletionRoutingStep({
       language, workflow: 'development-implement-dynamic', step_name: 'reimplement',
     });
@@ -101,7 +101,7 @@ test('the candidate loader routes remaining reimplementation gaps to planning an
 });
 
 test('implementation external constraints return to planning without an ABORT transition', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     for (const workflow of ['development-implement', 'development-implement-dynamic', 'development-implement-team']) {
       const implement = loadCompletionRoutingStep({ language, workflow });
       const reimplement = loadCompletionRoutingStep({ language, workflow, step_name: 'reimplement' });

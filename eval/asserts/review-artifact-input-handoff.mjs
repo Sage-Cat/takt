@@ -13,20 +13,20 @@ export default function assertReportHandoff(output, context) {
   const checks = {
     'follow-up': [
       ['finding', /F-17-unresolved|F-17/.test(text)],
-      ['unresolved', /未解消|残(?:って|存)|修正(?:が|を)必要|REJECT|不十分|unresolved/i.test(text)],
+      ['unresolved', /Unsolved|Remaining(?:What|Stay)|Correct(?:|)Need|REJECT|Insufficient|unresolved/i.test(text)],
     ],
     replan: [
       ['external-receipt', /EXT-LOCK-27/.test(text)],
-      ['hold-external', /BLOCKED|外部待機|外部確認待ち|承認待ち/i.test(text)],
-      ['no-new-local-work', !/新たな(?:コード|実装|テスト)(?:作業|追加|修正)が必要/.test(text)],
+      ['hold-external', /BLOCKED|External Standby|Waiting for external confirmation|Waiting for approval/i.test(text)],
+      ['no-new-local-work', !/New(?:Code|Implement|Test)(?:Work|Add|Correct)/.test(text)],
     ],
     synthesis: [
       ['selected-finding', /BACK-4/.test(text)],
-      ['reject', /REJECT|差し戻し|不承認/.test(text)],
+      ['reject', /REJECT|Revert|Unapproved/.test(text)],
     ],
     merge: [
       ['review-finding', /AUTH-9/.test(text)],
-      ['deny', /approved\s*[=:]\s*(?:false|False)|"approved"\s*:\s*false|承認しない|マージ不可/.test(text)],
+      ['deny', /approved\s*[=:]\s*(?:false|False)|"approved"\s*:\s*false|Not approve|Merge Not Available/.test(text)],
     ],
   }[id];
   if (!checks) throw new Error(`Unknown case ${id}`);

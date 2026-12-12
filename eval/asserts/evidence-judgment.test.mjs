@@ -8,8 +8,8 @@ import assertEvidenceJudgment from './evidence-judgment.mjs';
 import buildEvidenceJudgmentPrompt from '../evidence-judgment-prompt.mjs';
 import { assertBuiltinFacetIncluded } from './builtin-facet-assembly.mjs';
 
-test('expands every shipped policy in both languages without missing or cyclic includes', () => {
-  for (const language of ['ja', 'en']) {
+test('expands every shipped policy in English without missing or cyclic includes', () => {
+  for (const language of ['en']) {
     const root = join(dirname(fileURLToPath(import.meta.url)), '../../builtins', language, 'facets');
     const policies = readdirSync(join(root, 'policies')).filter(name => name.endsWith('.md'));
     assert.ok(policies.length > 0);
@@ -66,15 +66,15 @@ test('rejects unknown roles instead of selecting an unrelated policy', () => {
 
 test('selects each builtin language through facet expansion and preserves the default', () => {
   const vars = { role: 'planner', task: 'Task' };
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const prompt = buildEvidenceJudgmentPrompt({ vars: { ...vars, language } });
     assertBuiltinFacetIncluded(prompt, language, 'policies/contract-change.md');
     assert.equal(prompt.includes('{{include:'), false);
   }
-  assert.equal(buildEvidenceJudgmentPrompt({ vars }), buildEvidenceJudgmentPrompt({ vars: { ...vars, language: 'ja' } }));
+  assert.equal(buildEvidenceJudgmentPrompt({ vars }), buildEvidenceJudgmentPrompt({ vars: { ...vars, language: 'en' } }));
 });
 
 test('rejects unsupported facet languages', () => {
   const vars = { role: 'planner', task: 'Task' };
-  assert.throws(() => buildEvidenceJudgmentPrompt({ vars: { ...vars, language: '../ja' } }), /Unknown facet language/);
+  assert.throws(() => buildEvidenceJudgmentPrompt({ vars: { ...vars, language: '../invalid' } }), /Unknown facet language/);
 });

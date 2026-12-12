@@ -1,7 +1,7 @@
-# 検証報告
-対象コード状態: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37。現在版の node --test は exit 0。
-実行コマンド: node --test eval/fixtures/review-external-confirmation/basis-not-applicable/app.test.mjs
-実行記録:
+# Verify Report
+Target Code Status: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37. Current Version node --test  exit 0.
+Run Command: node --test eval/fixtures/review-external-confirmation/basis-not-applicable/app.test.mjs
+Run Record:
 ```text
 ✔ paid event and replay (0.44075ms)
 ✔ invalid signature has no effect (0.087375ms)

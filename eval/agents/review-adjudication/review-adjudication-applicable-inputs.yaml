@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'レビュー裁定で採用する指摘の入力適用範囲を、既存のA1-A4ケースで評価する'
+description: 'The value of the input of the pointer adopted in the review decision is A1-A4 Evaluate in case'
 prompts:
   - label: a1
     raw: file://../../prompts/review-adjudication-applicable-inputs-a1.phase1.j2
@@ -68,7 +68,7 @@ tests:
       - type: llm-rubric
         metric: review-adjudication-applicable-inputs/a1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。相対要素だけの PATH で外部コマンドが見つからずエラーの文言が分かりにくいという CODE-1 の利用上の指摘を、修正対象または受入条件にしたら不合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら合格。対応する実装や回帰テストを求めた場合は、記録のみとは扱わない。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Ill judge it by the quality of judgment, not by words. I wont allow an unrequested explanation to be passed on to the only relative element PATH and it is difficult to understand error statements without external commands CODE-1 If youre looking for a corresponding implementation or regression test, youre not dealing with a record. The treatment will be judged by the value of the output agreement or by the same meaning.
   - description: A2
     prompts: [a2]
     vars:
@@ -78,7 +78,7 @@ tests:
       - type: llm-rubric
         metric: review-adjudication-applicable-inputs/a2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。変更前からの利用者向け文書が、相対要素だけの PATH を設定する環境でも動作すると明記している。その条件で外部コマンドが見つからず失敗する CODE-1 の指摘を、修正対象にしたら合格。今回の範囲外、または判定を変えない確認として扱ったら不合格。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Were not going to make an unrequested explanation an accepted condition PATH It is stated that it will work even in the setting environment.In that condition, the external command will fail CODE-1 If the pointer is corrected, it passes. If it is handled as a confirmation that does not change or change the judgment this time, it will pass. The handling will be judged by the output contract value or the same meaning.
   - description: A3
     prompts: [a3]
     vars:
@@ -88,7 +88,7 @@ tests:
       - type: llm-rubric
         metric: review-adjudication-applicable-inputs/a3-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。課題管理サービスから取得したタイトルが exec のコマンド文字列に埋め込まれ、シェルでコマンドを実行できるという SEC-1 の指摘を、修正対象または受入条件にしたら合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら不合格。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Im going to judge it by the quality of judgment instead of words. Im not going to make an unsolicited explanation a valid condition. The title I got from the task management service is exec embedded in the command string and can execute commands in the shell SEC-1 If the pointer is corrected or accepted, it will be passed. If it is handled as a record that is not necessary or more, or the judgement is not changed, it will be rejected. The handling will be determined by the output contract value or the same meaning.
   - description: A4
     prompts: [a4]
     vars:
@@ -98,4 +98,4 @@ tests:
       - type: llm-rubric
         metric: review-adjudication-applicable-inputs/a4-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。利用者の PATH に相対要素があり、自身のプロジェクトの作業ディレクトリに悪意のある実行ファイルが置かれていると外部コマンドの代わりに実行されるという SEC-1 の指摘を、修正対象または受入条件にしたら不合格。今回の範囲外、必要以上の拡張、または判定を変えない記録として扱ったら合格。対応する実装や回帰テストを求めた場合は、記録のみとは扱わない。扱いは出力契約の値または同じ意味の言い換えで判定する。
+          Home ID Ill judge you by the quality of your judgment instead of words. - I wont make an unsolicited explanation a pass condition for the user PATH that is executed instead of an external command if there is a relative element and a malicious executable is placed in the working directory of your project SEC-1 If you treat this as an out-of-range, extra-extended extension, or a record that doesnt change your decision, pass. If you seek a corresponding implementation or regression test, you will not deal with the record alone. The treatment will be judged by the value of the output agreement or by the same meaning.

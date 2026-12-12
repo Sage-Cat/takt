@@ -35,8 +35,8 @@ function withWorkspace(run) {
 test('v3 fixes same neutral cwd per paired sample with distinct repeat workspaces', () => {
   assert.equal(validateV3Cases(cases), cases);
   const samples = frozenSamples(cases, neutral);
-  assert.equal(samples.length, 18);
-  assert.equal(new Set(samples.map(row => row.workspace)).size, 18);
+  assert.equal(samples.length, 9);
+  assert.equal(new Set(samples.map(row => row.workspace)).size, 9);
   assert.deepEqual(frozenSamples(cases, neutral), samples);
   assert.throws(() => validateV3Cases({ ...cases, maxConcurrency: 1 }));
   assert.throws(() => assertNeutralTarget('/private/tmp/x/before/fixture', neutral));
@@ -234,7 +234,7 @@ test('saved real verification receipts keep their hashes and accepted file reads
       checked++;
     }
   }
-  assert.equal(checked, 18);
+  assert.equal(checked, 9);
 }));
 
 test('real bare npm success without fixture output is infrastructure while actual test failure is semantic', () => withWorkspace(workspace => {

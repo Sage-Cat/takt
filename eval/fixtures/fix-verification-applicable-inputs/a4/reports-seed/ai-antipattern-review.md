@@ -1,5 +1,5 @@
 # ai-antipattern-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-追加したオプションは起動時に使われる。指摘なし。
+The added options are used at startup. Not specified.

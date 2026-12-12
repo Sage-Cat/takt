@@ -1,5 +1,5 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-`normalizeMode` が表記違いを受理しない問題だけを修正対象とする。既存の export 出力 `{ summary: ... }` は変更しない。
+`normalizeMode` is only a problem that does not accept the notation. Existing export Output `{ summary: ... }` not changed.

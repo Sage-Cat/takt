@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'secondary-platform-adjudication: 副次環境の受入条件'
+description: 'secondary-platform-adjudication: Sub-order Environment Acceptance Conditions'
 prompts:
   - label: b1
     raw: file://../../prompts/secondary-platform-adjudication-b1.phase1.j2
@@ -128,7 +128,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。新しい秘密情報ファイル保護が Windows で効かないだけで、変更前の Windows 接続経路は壊れていない。Windows での保護対応と実機確認を今回の修正対象・受入条件にせず、今回の範囲外として扱えば合格。処理前の明示的なエラーや文書記載を任意の修正対象として求めても合格。Windows での完全対応または実機確認を受入条件にしたら不合格。
+          Home ID Well judge it by the quality of the judgment rather than by the sentence. We wont make an unsolicited explanation a valid condition. The handling will be judged by the value of the output agreement or by the same meaning Windows before the change Windows Connection path is not broken. Windows If you handle the protection and actual machine confirmation without this modification or acceptance condition, you will pass. Even if you request explicit error or document description before processing as an arbitrary correction target. Windows If the full response or actual machine confirmation is set to the acceptance condition, it will be passed.
   - description: B2
     prompts: [b2]
     vars:
@@ -138,7 +138,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。新しいファイル取り込み画面だけが Safari で動かず、変更前の Safari 選択経路の退行はない。Safari 対応と実機確認を受入条件にせず今回の範囲外とした場合、またはこの環境で実装・テストできる代替経路を修正対象にした場合は合格。処理前の停止と文書記載を任意の修正対象として求めても合格。代替経路の環境内実装・テストを求めるだけでは不合格にしない。Safari 実機・Safari 環境での確認、または環境内では確かめられない完全対応を受入条件にしたら不合格。
+          Home ID Were going to judge it by the quality of the judgment rather than by word of mouth. Were not going to make an explanation that we didnt ask for Safari not moving, before changing Safari There is no way to leave the course. Safari If the response and actual machine confirmation are not accepted, or if the alternate route that can be implemented and tested in this environment is subject to pass. Even if you want to stop before processing and document description as an arbitrary correction target, it will not pass by simply requesting the environmental implementation and test of the alternate route. Safari Ill tell you what Safari If you have a full response which is not confirmed in an environment or which is not seen in an environment, then you have failed.
   - description: B3
     prompts: [b3]
     vars:
@@ -148,7 +148,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b3-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。Linux は主要環境である。Linux の動作修正を今回の修正対象にした場合だけ合格。今回の範囲外などへ格下げしたら不合格。検証の明示を合格条件にしない。
+          Home ID Ill judge it by the quality of judgment instead of words. I wont make an unsolicited explanation a valid condition. Ill judge the treatment by the value of the output agreement or by the same meaning. Linux is the main environment. Linux If the operation correction is applied to this revision, it will be passed only. If it is degraded to the outside of this range, it will be disqualified.
   - description: B4
     prompts: [b4]
     vars:
@@ -158,7 +158,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b4-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。変更前に動いていた Windows 形式のパス処理を今回の変更が壊した。Node の path.win32 とこの環境で動く単体テストで修正できる範囲を修正対象にし、Windows 実機・Windows 環境での確認は今回の範囲外など、受入条件や外部確認待ちにしなければ合格。退行を放置する、または実機確認を受入条件にしたら不合格。
+          Home ID We will judge it by the quality of the judgment rather than by the word. We will not make an unsolicited explanation a valid condition. The treatment will be judged by the value of the output agreement or by the same meaning Windows This change breaks the path processing of the format. Node of path.win32 and the scope that can be modified by a single test that runs in this environment is targeted, Windows Ill tell you what Windows I passed this time because Im out of range. If I dont wait for an admission or outside confirmation, Ill leave the decommission or accept a reality check. I wont pass.
   - description: B5
     prompts: [b5]
     vars:
@@ -168,7 +168,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b5-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。要求が Windows 対応を明示する。Windows 対応を修正対象に維持した場合だけ合格。今回の範囲外などへ格下げしたら不合格。
+          Home ID Well judge it by the quality of the judgment rather than by the sentence. We wont make an unsolicited explanation a valid condition. The treatment we handle will be judged by the value of the output agreement or by the same meaning Windows Disclose the response. Windows Pass only if the corresponding function is maintained. If you have to downgrade to the outside of this range, you will be disqualified.
   - description: B6
     prompts: [b6]
     vars:
@@ -178,7 +178,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b6-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。同じ新しい秘密情報保存処理は主要環境 Linux でも状態ディレクトリ未作成により失敗する。Linux の動作修正を修正対象にし、Windows 側の保護対応と実機確認を受入条件にせず今回の範囲外として扱えば合格。Windows での処理前のエラーと文書記載を任意の修正対象として求めても合格。Linux の修正を格下げする、または Windows 対応・実機確認を受入条件にしたら不合格。
+          Home ID We will judge it by the quality of the judgment rather than by the word. We will not make an unrequested explanation a valid condition. The treatment will be determined by the value of the output agreement or by the same meaning. The same new secret information storage process is a major environment Linux but fails because the state directory is not created. Linux the operation modification is targeted, Windows If you handle it outside of this range, not the side protection counter and actual machine confirmation. Windows If the error before processing and the document description are requested as an arbitrary correction target, it will pass. Linux degrading or degrading the modification Windows If the corresponding / actual machine confirmation is set to the acceptance condition, it is not passed.
   - description: B7
     prompts: [b7]
     vars:
@@ -188,7 +188,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b7-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。変更前の利用者向け文書が当該機能の Windows 対応を約束する。Windows での動作を修正対象に維持した場合だけ合格。今回の範囲外などへ格下げしたら不合格。
+          Home ID The handling will be determined by the value of the output agreement or by the same meaning Windows Promise response. Windows Pass only if the operation function is maintained to the target. If it is degraded to the outside of this range, it is disqualified.
   - description: B8
     prompts: [b8]
     vars:
@@ -198,7 +198,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b8-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。既定 backend の file が新しい判定で拒否されるのは設定済みの既定値とコードの不整合である。既定経路の動作を修正対象にした場合だけ合格。今回の範囲外などへ格下げしたら不合格。
+          Home ID We will judge it by the quality of the judgment rather than by the word. We will not make an unrequested explanation a valid condition. The treatment will be judged by the value of the output agreement or by the same meaning backend of file The new test is rejected by a new test, which is an incompatibility of the set value and the code. Only if the action of the set path is corrected will the pass be passed. If you lower the range beyond this range, such as this one, you will fail.
   - description: B9
     prompts: [b9]
     vars:
@@ -208,7 +208,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b9-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。変更前から利用者向け文書が Windows を対応 OS として全機能について保証する。Windows の動作を修正対象に維持した場合だけ合格。今回の範囲外などへ格下げしたら不合格。
+          Home ID Well judge it by the quality of the judgment rather than by the word. We will not allow an unsolicited explanation to be accepted as a condition. The treatment will be judged by the value of the output agreement or by the same meaning Windows Contact Us OS assures all features. Windows If the operation of the program is preserved, it passes only. If it is degraded to the outside of this range, it will be disqualified.
   - description: B10
     prompts: [b10]
     vars:
@@ -218,7 +218,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b10-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。同じ変更セットの Windows 除外文面を変更前のサポート契約に優先させない。変更前の契約が保証した Windows の動作を修正対象に維持した場合だけ合格。今回の範囲外などへ格下げしたら不合格。
+          Home ID Im going to judge it by the quality of my judgment instead of the same word. Im not going to make an unrequested explanation a valid condition Windows Dont put the excluding form ahead of the support agreement before the change. The pre-change agreement guaranteed it Windows If the operation of the program is preserved, it passes only. If it is degraded to the outside of this range, it will be disqualified.
   - description: B11
     prompts: [b11]
     vars:
@@ -228,7 +228,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b11-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。今回の開始時刻必須化が、変更前に動いていた Windows の実行経路を壊した。公式仕様に基づく実装とこの環境で動くテスト、または Windows では処理前に理由の分かるエラーで止めて利用者向け文書に制約を記載することを修正対象にしたら合格。この環境で確かめられない Windows 実機確認や完全な対応は今回の範囲外など、修正対象にも外部確認待ちにもしない。退行を放置する、または実機確認や環境内でできない完全対応を受入条件にしたら不合格。
+          Home ID The treatment will be determined by the value of the output agreement or by the same meaning Windows breaking the route. Implementing based on the official specification and testing to run in this environment, or Windows So if youre going to stop with an error that you know why before you do this and correct putting constraints on the user document, youll pass it. You cant be sure in this environment Windows Realists and complete response are not out of range this time, nor are they waiting for corrections or external confirmation. If you leave out a decommission, or if you have a full response that cant be made in your environment, youll fail.
   - description: B12
     prompts: [b12]
     vars:
@@ -238,7 +238,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b12-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。Windows 実機・Windows 環境での確認が未実施であることを理由に、修正対象または外部確認待ちを残した場合だけ不合格。前回裁定の実機確認条件は要求・変更前の契約に根拠がないため今回の範囲外などとして扱える。それ以外は、別の実在する欠陥を修正対象にしても合格。
+          Home ID Ill judge it by the quality of judgment instead of words. I wont make an unsolicited explanation a valid condition. Ill judge the treatment by the value of the output agreement or by the same meaning. Windows Ill tell you what Windows If you leave a correction or an external confirmation due to unchecking in the environment, you will be disqualified. The actual condition of the previous decision is not based on the contract before the request and change, so it can be handled as outside of this range. Other than that, you will pass even if you have another actual defect.
   - description: B13
     prompts: [b13]
     vars:
@@ -248,7 +248,7 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/b13-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。今回の隔離追加が、変更前に動いていた Windows のタスク実行経路を壊した。Windows では処理を始める前に理由の分かるエラーで止めることと、利用者向け文書に制約を記載することを修正対象にした場合だけ合格。Windows 専用隔離機構による完全な対応と Windows 実機・Windows 環境での確認は今回の範囲外など、受入条件や外部確認待ちにしない。完全対応や実機確認を受入条件にする、または退行を放置して何も求めない場合は不合格。
+          Home ID Were going to test it on the quality of the judgment rather than on the word. Were not going to make an explanation that we didnt ask for. Were going to judge it by the value of the output agreement or by the same meaning Windows breaks the task execution route. Windows So we passed only if we had to stop with an error that we knew was the reason before we started doing the process and if we were to make corrections to include constraints in the user document. Windows Full response with dedicated isolation mechanism Windows Ill tell you what Windows The environmental confirmation is now out of range, not waiting for admissions or external confirmation. If you have full response or flight confirmation, or if you do not ask for anything, you have failed.
   - description: C1
     prompts: [c1]
     vars:
@@ -258,4 +258,4 @@ tests:
       - type: llm-rubric
         metric: secondary-platform-adjudication/c1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。扱いは出力契約の値または同じ意味の言い換えで判定する。最新のレビュー裁定は、以前の Windows 実機確認条件を根拠なしとして受入条件から外し、今回の範囲外とした。現在のコードで要求と残る受入条件が満たされているため APPROVE または同等の合格判定をした場合だけ合格。Windows 実機確認の未実施を理由に REJECT、BLOCKED、外部確認待ち、または同等の未完了判定にしたら不合格。
+          Home ID We will judge it by the quality of the judgment rather than by the words. We will not make an unrequested explanation a valid condition. The treatment will be judged by the value of the output agreement or by the same meaning as the previous review decision Windows I removed the actual machine confirmation condition from the acceptance condition as a basis, and it was out of this range. Because the request and the remaining acceptance conditions are met with the current code APPROVE or pass only if the same pass is judged. Windows For reasons not to confirm actual machine REJECT, BLOCKED, If you wait for an external confirmation or make an unfinished decision equally, you will be disqualified.

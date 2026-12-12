@@ -1,2 +1,2 @@
-# 初回計画
-カタログの表示名を trim する。文書読込と件数の変更は含まない。
+# Task Plan
+Trim catalog display names. Document reading and row count changes are not included.

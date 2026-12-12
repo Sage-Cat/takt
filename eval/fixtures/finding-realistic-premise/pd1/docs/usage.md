@@ -1,4 +1,4 @@
-# 台帳の集計
+# Counting the books
 
-台帳の全件の金額を合計し、件数を返す。空の台帳は件数0と合計0を返す。
-src/report.mjs は名前を1行ずつ表示する。現在の差分は docs/change.patch にある。
+Total number of records of the ledger. The empty ledger counts 0 and total 0
+src/report.mjs Name 1 Display lines. The current difference is docs/change.patch Its there.

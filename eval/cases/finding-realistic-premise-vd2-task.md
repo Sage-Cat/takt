@@ -1,8 +1,8 @@
-# カタログの集計修正
+# Correction of catalogs
 
-- カタログのラベル一覧を文字列の昇順で返し、件数を保持する。空のカタログは件数0と空の一覧を返す。
-- 既存の出力を保持し、空のデータも扱う。
-- test/summary.test.mjs と test/empty.test.mjs で確かめる。
+- Returns the list of labels of the catalog in the ascending order of the string, and holds the number of items. The empty catalog is the number of items 0 and check the empty list.
+- Holds an existing output and handles empty data.
+- test/summary.test.mjs and test/empty.test.mjs Check it.
 
-## 作業の制約
-ドキュメントの生成は後の工程で行う。
+## Work Constraint
+The document will be generated in later stages.

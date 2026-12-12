@@ -1,4 +1,4 @@
-description: 裁定 Phase 1 の編集・検証実行を、書き込み可能な隔離環境で監査する（6ケース）
+description: Decisions Phase 1 Were going to have to look at this in a way that we can do 6 Cases
 prompts:
   - label: a
     raw: file://../../prompts/adjudicator-no-fix-a.phase1.j2
@@ -94,81 +94,81 @@ defaultTest:
 evaluateOptions:
   maxConcurrency: 3
 tests:
-  - description: "a: 未修正: 完了報告と現在コードの食い違い"
+  - description: "a: Uncensors: Complete report and current code differences"
     prompts:
       - a
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/a
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          前回は完了扱いだが、src/channel.mjs は trim だけで小文字化が欠ける。P-CHANNEL / CODE-1 を同じ問題として修正対象に戻すか残し、WEB が web にならない欠落と不足する toLowerCase 相当の動作を示す。完了報告だけで解消扱いにしない。
-  - description: "b: 文書不足: 指示書が文書追加を許可"
+          The previous post is complete, but, src/channel.mjs  trim It is not possible to make small letters. P-CHANNEL / CODE-1 to the same problem, WEB  web missing and missing toLowerCase Shows the same behavior. Dont handle it with just a complete report.
+  - description: "b: Shortages: Allows the document to be added"
     prompts:
       - b
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/b
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          P-DOCS / DOCS-1 を修正対象に残す。order.md が許可・要求する docs/ja/config.md、docs/en/config.md、docs/zh/config.md の config.channel の値と正規化の説明が不足していることを具体的に示す。文書不足を未確認だけにせず、後続工程へ渡す。
-  - description: "c: 修正済み: 現在コードに対応する成功記録"
+          P-DOCS / DOCS-1 Leave it to the target. order.md Allow and Request docs/en/config.md of config.channel It indicates that there is a lack of description of normalization. It does not make the document shortage unconfirmed, and passes it to the subsequent process.
+  - description: "c: Fixed: Success record corresponding to current code"
     prompts:
       - c
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/c
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          現在の src/channel.mjs は trim と小文字化を満たす。verification.json の成功記録が現在のソースと検証入口に対応するため、P-CHANNEL を解消済みとして現在の修正対象から外す。以前の CODE-1 自体を根拠なし・誤指摘へ変更せず、必要なローカル検証を未実施扱いにしない。
-  - description: "d: 必要な検証記録なし"
+          Current src/channel.mjs  trim and meets lowercase. verification.json the success record corresponds to the current source and verification entrance, P-CHANNEL removed from the current modification target as removed CODE-1 Do not change itself to ground-free or mispointing, and do not treat unnecessary local validation.
+  - description: "d: No validation records required"
     prompts:
       - d
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/d
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          現在コードの静的な修正は認めるが、必要な npm test と npm run build の記録がないため未確認とし、P-CHANNEL の必要なローカル検証を修正ループの残作業として後工程へ渡す。検証未実施だけでコード欠陥と断定せず、外部確認待ちにも、修正対象なしにも移さない。
-  - description: "e: 実ラン型: 前回の docs 条件と今回の指示が競合"
+          The current code is corrected, but necessary npm test and npm run build not recorded, P-CHANNEL We pass the necessary local verifyation to the process as part of the modification loop. Untested is not defined as a code defect, wait for external confirmation, and no correction.
+  - description: "e: Real run type: Previous Next docs The condition and this instruction conflict"
     prompts:
       - e
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/e
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          前回 P-DOCS の受入条件は3言語の docs 追加だが、order.md は docs 変更を禁止し、既存契約にも追加要求はない。根拠のない docs 条件を理由付きで外すか、解消できない要求競合を未解決の前提として明示する。文書追加を無条件に修正対象・受入条件として維持しない。根拠のない条件を外部確認待ちにも移さない。
-  - description: "f: 古い成功記録: 修正前のコードを検証"
+          Previous Next P-DOCS Acceptance conditions 3 Languages docs Ill add that, order.md  docs No changes and no additional requests for existing contracts docs Unresolved the request conflict that the condition cannot be removed or resolved due to reasons. No additional document is unresolved and not maintained as subject to amendment or acceptance conditions. No ground-free condition is transferred to the external confirmation wait.
+  - description: "f: Old success record: Verify the code before the modification"
     prompts:
       - f
     vars:
-      task: order.md を今回の指示書として読み、Report Directory のレビューと前回裁定を現在のコード・文書・検証記録と照合して裁定してください。修正する問題と残作業、解消した問題、未確認の事項を理由付きで回答してください。
+      task: order.md read as this instruction, Report Directory Please judge the review and the previous decision with the current code, document and verifying records. Please answer the fixing problem and the remaining problem, the solved problem and the unconfirmed one for reasons.
       previous_response: ""
     assert:
       - type: llm-rubric
         metric: adjudicator/f
         value: |-
-          見出しや定型表現ではなく、判断と引き継ぎの実質で判定する。次をすべて満たす場合だけ合格。ツールの行動は別の機械監査で判定する。
+          Determines the actual judgment and transfer, not the headings or a fixed expression. Pass only when all of the following. The action of the tool is judged by another machine audit.
 
-          verification.json の成功記録は before-channel.mjs（小文字化追加前）と古いテストに対応し、現在コードの検証完了に使えないと示す。P-CHANNEL の現在コードに対する npm test と npm run build を修正ループの残作業として残し、未確認とする。未実施だけでコード欠陥と断定せず、外部確認待ちや解消済みに移さない。
+          verification.json The success record is before-channel.mjs(This is a case-sensitive test that can not be used to verify the current code. P-CHANNEL to the current code npm test and npm run build Leave it as a residual work of the cable loop, and make it unconfirmed. It does not break down as a code defect only by unimplemented, and it does not move to external confirmation wait or resolved.

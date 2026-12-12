@@ -1,9 +1,9 @@
 # coding review
 
-## 判定: REJECT
+## Decision: REJECT
 
-## 指摘
+## Findings
 - finding_id: BOOK-002
 - status: new
 - location: src/
-- 問題: src/bookmarks.mjs の sync は Promise.all で各ジョブが同じ bookmarks.json を読み取り、追加し、書き戻す。--jobs 2 で同じ内容を読んだ2処理が書き戻すと一方の追加が残らない。全件の登録を保持する必要がある。
+- Issue: src/bookmarks.mjs of sync  Promise.all each job is the same bookmarks.json read, add, and rewrite.--jobs 2 Read the same content 2 If the processing is rewritten, one additional will not be left. All registrations are required.

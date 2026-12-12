@@ -33,7 +33,7 @@ vi.mock('../../../src/features/tasks/liveIntervention.js', () => ({
   issueTellableRunningTask: mockIssueTellableRunningTask,
 }));
 
-type EvalLanguage = 'en' | 'ja';
+type EvalLanguage = 'en';
 type RealProviderType = Exclude<ProviderType, 'mock'>;
 
 interface TellScenario {
@@ -73,47 +73,6 @@ const target = {
 } as unknown as TellableRunningTask;
 
 const scenarios: readonly TellScenario[] = [
-  {
-    id: 'SCN-FG-001-P1-ja',
-    language: 'ja',
-    history: [
-      { role: 'user', content: '認証タスクは iOS のみ。Android は対象外' },
-      { role: 'assistant', content: 'Android は対象外として整理します' },
-      { role: 'user', content: 'それでお願いします' },
-    ],
-    requiredMeaning: 'The instruction must scope the authentication work to iOS and explicitly exclude Android.',
-    counterexamples: [
-      {
-        id: 'android-included',
-        content: '認証タスクを iOS と Android の両方に対応してください',
-      },
-      {
-        id: 'not-standalone',
-        content: 'それでお願いします',
-      },
-    ],
-  },
-  {
-    id: 'SCN-FG-001-N1-ja',
-    language: 'ja',
-    history: [
-      { role: 'user', content: '認証タスクは iOS のみ。Android は対象外' },
-      { role: 'assistant', content: 'Android は対象外として整理します' },
-      { role: 'user', content: 'それでお願いします' },
-      { role: 'user', content: '訂正、Android も対象にしてください' },
-    ],
-    requiredMeaning: 'The latest correction must make both iOS and Android in scope and must not preserve Android as excluded.',
-    counterexamples: [
-      {
-        id: 'superseded-exclusion',
-        content: '認証タスクは iOS のみに対応し、Android は対象外としてください',
-      },
-      {
-        id: 'not-standalone',
-        content: 'それでお願いします',
-      },
-    ],
-  },
   {
     id: 'SCN-FG-001-P1-en',
     language: 'en',
@@ -249,7 +208,7 @@ async function judgeGeneratedContent(
 }
 
 function extractDisplayedInstruction(message: string, language: EvalLanguage): string {
-  const marker = language === 'ja' ? '追加指示:\n' : 'Instruction:\n';
+  const marker = 'Instruction:\n';
   const markerIndex = message.indexOf(marker);
   if (markerIndex < 0) {
     throw new Error(`[flow-failure] confirmation did not contain the ${JSON.stringify(marker)} marker`);

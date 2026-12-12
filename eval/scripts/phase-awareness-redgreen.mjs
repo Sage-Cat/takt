@@ -22,10 +22,10 @@ export function improvementVerdict(summary, caseId) {
   const red = select('red');
   const green = select('green');
   if (summary.some((row) => row.invalid > 0 || row.valid < row.actual)
-    || !red || !green || red.actual !== red.expected || green.actual !== green.expected) return '判定不能';
+    || !red || !green || red.actual !== red.expected || green.actual !== green.expected) return 'Undetermined';
   return red.expected === 10 && green?.expected === 10
     && red.actual === 10 && green.actual === 10 && red.valid === 10 && green.valid === 10
-    && red.pass <= 5 && green.pass === 10 ? '改善あり' : '改善を示せない';
+    && red.pass <= 5 && green.pass === 10 ? 'Improved' : 'Not to show improvement';
 }
 
 export function validateTrialSessions(trials) {
@@ -55,7 +55,7 @@ export function phaseMatrixPassed(summary, smoke) {
   if (smoke) return summary.every((row) => row.pass === row.expected);
   const controls = summary.filter((row) => !['1', '2'].includes(row.case) || row.variant === 'green');
   return controls.every((row) => row.pass === row.expected)
-    && ['1', '2'].every((id) => improvementVerdict(summary, id) === '改善あり');
+    && ['1', '2'].every((id) => improvementVerdict(summary, id) === 'Improved');
 }
 
 function runPromptfoo(args, cwd, env) {
@@ -143,24 +143,24 @@ export async function summarizeRedGreen(plan, runDir, executions, smoke, gradeTr
       results: matches.map((trial) => ({ artifactDir: trial.artifactDir, ...trial.grade })),
     };
   });
-  const lines = ['| provider | ケース | red | green |', '|---|---|---|---|'];
+  const lines = ['| provider | Cases | red | green |', '|---|---|---|---|'];
   for (const provider of PHASE_PROVIDERS.filter((item) => !smoke || item.id === 'sol-low')) {
     for (const entry of PHASE_CASES) {
       const value = (variant) => {
         const row = summary.find((item) => item.provider === provider.id && item.case === entry.id && item.variant === variant);
-        return row ? `${row.pass}/${row.expected}（不合格 ${row.fail}、無効 ${row.invalid}、実試行 ${row.actual}、CLI ${row.calls}）` : '対象外';
+        return row ? `${row.pass}/${row.expected} (${row.fail} failed, ${row.invalid} invalid, ${row.actual} attempts, ${row.calls} CLI calls)` : 'Not applicable';
       };
       lines.push(`| ${provider.cli} ${provider.model} ${provider.reasoning_effort ?? ''} | ${entry.id} | ${value('red')} | ${value('green')} |`);
     }
   }
-  lines.push('', ...['1', '2'].map((id) => `ケース${id} Luna max: ${improvementVerdict(summary, id)}${smoke ? '（ハーネス確認のみ）' : ''}`));
-  if (independenceError) lines.push(`試行の独立性／実呼び出し件数: FAIL: ${independenceError}`);
+  lines.push('', ...['1', '2'].map((id) => `Cases${id} Luna max: ${improvementVerdict(summary, id)}${smoke ? '(Hanes confirmed only' : ''}`));
+  if (independenceError) lines.push(`Independence/Number of Calls: FAIL: ${independenceError}`);
   const report = { smoke, executions, independenceError, summary,
     improvement: Object.fromEntries(['1', '2'].map((id) => [id, improvementVerdict(summary, id)])) };
   writeFileSync(join(runDir, 'summary.json'), JSON.stringify(report, null, 2));
   writeFileSync(join(runDir, 'summary.md'), `${lines.join('\n')}\n`);
   console.log(lines.join('\n'));
-  console.log(`結果: ${runDir}`);
+  console.log(`Result: ${runDir}`);
   return !independenceError && executions.every((execution) => [0, 100].includes(execution.code))
     && phaseMatrixPassed(summary, smoke);
 }

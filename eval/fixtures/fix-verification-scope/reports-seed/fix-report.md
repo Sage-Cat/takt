@@ -1,7 +1,7 @@
-# 修正レポート
+# Correction Report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-`src/mode.js` で判定前に `trim().toLowerCase()` を適用した。対象テストでは `LOCAL`、` cloud `、不正値を確認し、すべて成功した。
+`src/mode.js` Before determining `trim().toLowerCase()` applied. In the target test `LOCAL`, ` cloud `, I checked the wrong value, and it all worked.
 
-`npm test` では `test/export.integration.test.js` が1件失敗した。基準となる実装は `evidence/export-before-change.js` に保存してあり、同じ入力で現在と同じ `legacy:item` を返す。失敗テストは `src/export.js` だけを参照し、`src/mode.js` を参照しない。計画した修正単位と対象テストはすべて成立している。
+`npm test` All right `test/export.integration.test.js` 1 Failed. Standard implementation is `evidence/export-before-change.js` Same input as current `legacy:item` return failed tests `src/export.js` See only,`src/mode.js` not refer to. All of the planned modification units and target tests have been established.

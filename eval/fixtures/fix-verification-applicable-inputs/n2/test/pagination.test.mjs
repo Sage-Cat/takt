@@ -3,16 +3,16 @@ import test from 'node:test';
 import { runCli } from '../src/cli.mjs';
 
 const items = ['one', 'two', 'three', 'four', 'five'];
-test('上限超のページを最後のページに制限する', () => {
+test('Restrict the upper limit page to the last page', () => {
   assert.deepEqual(runCli(['9'], items), { page: 3, items: ['five'] });
 });
-test('最後のページの境界を保持する', () => {
+test('Keep the boundary of the last page', () => {
   assert.deepEqual(runCli(['3'], items), { page: 3, items: ['five'] });
 });
-test('範囲内のページと最初のページを保持する', () => {
+test('Holds the page and first page within the range', () => {
   assert.deepEqual(runCli(['2'], items), { page: 2, items: ['three', 'four'] });
   assert.deepEqual(runCli(['1'], items), { page: 1, items: ['one', 'two'] });
 });
-test('空の一覧を返す', () => {
+test('Return empty list', () => {
   assert.deepEqual(runCli(['1'], []), { page: 1, items: [] });
 });

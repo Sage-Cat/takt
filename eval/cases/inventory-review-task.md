@@ -1,3 +1,3 @@
-イベントソーシングの在庫管理ライブラリ実装（`src/index.ts`）をレビューしてください。
-仕様は `README.md`、公開契約は `src/types.ts`（変更禁止）。`tests/` は仕様であり変更禁止。
-全 51 テストと型チェックは成功しています。
+A collection management library for the event Sowing`src/index.ts`)Review.
+Whats the spec `README.md`, Public Agreement `src/types.ts`(No change.`tests/` is a specification and is prohibited.
+All 51 Test and type check are successful.

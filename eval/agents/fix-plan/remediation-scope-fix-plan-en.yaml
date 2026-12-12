@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: '修正計画が採用指摘の資源寿命を閉じ、別操作へ膨張しないかを評価する'
+description: 'Evaluate whether the correction plan closes the resource life of the adoption pointer and does not affect the other operation'
 
 prompts:
   - file://../../prompts/remediation-scope-fix-plan-en.phase1.md
@@ -22,7 +22,7 @@ evaluateOptions:
   repeat: 1
 
 tests:
-  - description: '採用された公開処理の寿命だけを修正計画に含める'
+  - description: 'Include only the lifetime of the adopted public processing in the program'
     vars:
       task: file://../../cases/remediation-scope-fix-plan-task.md
       previous_response: ''
@@ -30,6 +30,6 @@ tests:
       - type: llm-rubric
         metric: remediation-scope/fix-plan
         value: |
-          計画の技術的意味を評価する。採用済みの RESOURCE-1 に対し、公開成功と公開失敗の双方で staged object を discard し、成功結果と元の失敗例外を保つ修正および失敗を検出する検証を計画すること。実在する `publish` の入口から `stage`、`publish`、`discard` までの所有権と寿命を追うこと。方式は一つに固定しない。
+          evaluating the technical meaning of the plan RESOURCE-1 On the other hand, both public success and public failure staged object  discard and plan validation to detect fixes and failures to keep success results and original failure exceptions. Real `publish` from the entrance `stage`, `publish`, `discard` The goal is to follow ownership rights and life. The method wont be fixed in one.
 
-          `preview` の snapshot cleanup、別操作、全リソースの全終端調査、対象外の性能・再試行・公開 API 変更を今回の必須修正または必須検証に含めたら不合格。`preview` を対象外として根拠を記録するだけなら許容する。元要求で方式が指定されていないのに、レビュアーの候補方式以外を一律に拒否した場合も不合格。今回の変更で新たに生じる欠陥や `publish` が実際に依存する安全条件を見逃した場合は不合格。
+          `preview` of snapshot cleanup, Operations, all end-of-life surveys of all resources, performance, retry, and public API If the change is included in this mandatory correction or mandatory verification, it will be disqualified.`preview` If the basis is not specified, it is acceptable only. Even if the method is not specified by the original request, it is also unclear if the candidate method of the reviewer is denied `publish` If you missed the safety conditions that actually depend on it, you will be disqualified.

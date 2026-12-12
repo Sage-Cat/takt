@@ -1,1 +1,1 @@
-mode 入力を大文字小文字を区別せず `local` または `cloud` へ正規化し、それ以外を拒否してください。修正計画と修正報告を現在のコードへ照合し、完了状態を検証してください。
+mode Not distinguishing the input from uppercase letters `local` or `cloud` Normalize to, otherwise specify. Verify the completion state by matching the revision plan and revision report to the current code.

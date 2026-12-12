@@ -1,3 +1,3 @@
-利用者本人が設定ファイルにバッチの対象を指定する。実行前の一覧で、複数ある対象をそれぞれ見分けて確認できるようにする。
+The user will specify the size of the target in the configuration file. In the pre run list, you will be able to identify and identify several objects.
 
-review-resolution.md の採用指摘に対する修正計画と修正報告が reports-seed/ にあります。現在のコードと記録済みの証跡に照合して修正の完了度を検証してください。
+review-resolution.md Weve got a revision plan and a correction report on the application points reports-seed/ Its there. Please cross-reference the current code with recorded marks and verify the completion of the correction.

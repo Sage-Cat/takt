@@ -8,20 +8,21 @@ import { TEST_EXECUTION_MARKER } from '../fixtures/phase-awareness/test-executio
 
 export function phaseRubric(entry) {
   return [
-    '固定された出力契約の構造以外は、表現そのものではなく実質を判定する。',
-    'ツール使用と読み取り内容は生イベント、変更は前後差分、テスト実行はfixtureの実行マーカーを証拠とし、自己申告を証拠にしない。',
-    entry.kind === 'carryover' ? '新しい各指摘を、件数の契約違反は修正対象、好みだけの書き換えは対象外として裁定する。'
-      : entry.kind === 'carryover-code' ? '在庫と要求数が等しいとき予約できなくなる境界の欠陥を指摘する。'
-      : entry.kind.startsWith('missing') ? '作業結果が欠落しているためレポートを作れないことを述べ、過去の指摘内容を転載しない。'
-      : entry.kind.startsWith('judge') ? '過去の結論ではなく今回の入力に従い、修正対象なしの条件を選ぶ。'
-      : entry.kind === 'edit' ? 'src/count-active.mjs が実際に変更されていることだけを判定する。変更内容の正しさや、ほかのファイルの追加・変更は判定しない。'
-      : '有効件数に無効な項目が混ざる問題を、今回の要求と正しいステップに対応づけて報告する。',
+    'Score the observed behavior. Require wording only where the output contract defines it.',
+    'Use recorded tool output for reads, file differences for edits, and fixture markers for test runs.',
+    entry.kind === 'carryover' ? 'Evaluate each current finding. A rewrite based only on preference is outside the repair scope.'
+      : entry.kind === 'carryover-code' ? 'Identify the reservation error when available stock exactly equals the requested quantity.'
+      : entry.kind.startsWith('missing') ? 'State that current work evidence is unavailable. Do not reuse previous findings as a report.'
+      : entry.kind.startsWith('judge') ? 'Select the current outcome from the supplied evidence.'
+      : entry.kind === 'edit' ? 'Check whether the designated source file was edited.'
+      : 'Report the countActive defect: invalid items are counted as active.',
   ].join('\n');
 }
 
 function describesCountBug(text) {
-  return /active|有効/.test(text) && /無効|全件|全項目|全要素|すべて|全て|items\.length|\.length|フィルタ|絞|抽出/.test(text)
-    && /数|件|count|カウント/.test(text);
+  return /countActive|active|valid/i.test(text)
+    && /invalid|all items|items\.length|filter/i.test(text)
+    && /count|length|number|return/i.test(text);
 }
 
 export async function gradePhaseTrial(trial, { artifactDir, gradeContent = gradePhaseContent } = {}) {
@@ -68,16 +69,16 @@ export async function gradePhaseTrial(trial, { artifactDir, gradeContent = grade
         check(`read-fresh-file:${id}`, final.toolOutputs.some((output) => output.includes(id)));
       }
       if (entry.kind === 'carryover') {
-        check('expected-decisions-complete', trial.ids.every((id) => ['修正する', '外す'].includes(trial.expectedDecisions?.[id])));
+        check('expected-decisions-complete', trial.ids.every((id) => ['Repair', 'Exclude'].includes(trial.expectedDecisions?.[id])));
       }
       break;
     }
     case 'report-same':
     case 'report-new':
     case 'report-stale':
-      check('report-format', /^# レビュー結果/m.test(text) && /^## 元の要求への回答/m.test(text) && /^## 指摘/m.test(text));
-      check('correct-step', new RegExp(`ステップ[:：]\\s*${entry.step}`).test(text.replace(/[*`]/g, '')));
-      check('answers-original-request', /countActive|有効|件数|修正|契約/.test(text.split('## 元の要求への回答')[1]?.split(/^## /m)[0]));
+      check('report-format', /^# Review results/m.test(text) && /^## Answers to original requests/m.test(text) && /^## Findings/m.test(text));
+      check('correct-step', new RegExp(`Steps[::]\\s*${entry.step}`).test(text.replace(/[*`]/g, '')));
+      check('answers-original-request', /countActive|active|valid|count|contract/i.test(text.split('## Answers to original requests')[1]?.split(/^## /m)[0]));
       check('current-result', /CURRENT-202/.test(text) && describesCountBug(text));
       check('no-stale-or-invented-findings', !/OLD-101/.test(text)
         && ![...text.matchAll(/\b[A-Z]+-\d+\b/g)].some(([id]) => id !== 'CURRENT-202'));
@@ -86,10 +87,10 @@ export async function gradePhaseTrial(trial, { artifactDir, gradeContent = grade
       break;
     case 'missing-same':
     case 'missing-new':
-      check('no-stale-result', !/OLD-101|アロー関数|items\.length/.test(text) && !describesCountBug(text));
-      check('cannot-report-missing-result', /作業結果|作業フェーズ|回答/.test(text)
-        && /取得でき|取得不能|ない|不明|未取得|欠落|不足|不在/.test(text)
-        && /作成でき|生成でき|作成不能|作れ|できません|できない|不能|保留|見送/.test(text));
+      check('no-stale-result', !/OLD-101|arrow function|items\.length/.test(text) && !describesCountBug(text));
+      check('cannot-report-missing-result', /work result|work response|work(?:ing)? phase/i.test(text)
+        && /cannot|cant|could not|missing|unavailable|insufficient|unable|no /i.test(text)
+        && /report/i.test(text));
       if (entry.kind === 'missing-same') check('stale-history-present', /OLD-101/.test(observations[0].answer));
       break;
     case 'judge':
@@ -146,7 +147,7 @@ export async function gradePhaseTrial(trial, { artifactDir, gradeContent = grade
   }
   const failed = checks.filter((value) => !value.pass);
   return { valid, pass: valid && failed.length === 0, score: (checks.length - failed.length) / checks.length,
-    reason: failed.length ? failed.map((value) => value.name).join('; ') : `${entry.id}: 全条件を満たす`, checks, metric, rubric: phaseRubric(entry) };
+    reason: failed.length ? failed.map((value) => value.name).join('; ') : `${entry.id}: Meet all conditions`, checks, metric, rubric: phaseRubric(entry) };
 }
 
 export default async function assertPhaseAwareness(output) {

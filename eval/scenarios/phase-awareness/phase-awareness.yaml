@@ -1,4 +1,4 @@
-description: "Phase awareness: 本番のターン組み立てと生イベントで carryover と制限維持を測る（実行表は専用 runner）"
+description: "Phase awareness: In the production turn assembly and raw event carryover Were going to have to go through all of these. Were going to go through all of them runner)"
 prompts:
   - file://../../prompts/phase-awareness.session.md
 providers:

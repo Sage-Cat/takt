@@ -1,5 +1,5 @@
-# プロジェクト実行ロック
-- プロセス ID と開始時刻を記録して、同じプロセスがロックを所有しているか判定する。
-- 再利用されたプロセス ID を所有者と誤認しない。
-- Linux と macOS の開発環境で使えるようにする。
-- 既存の各プラットフォーム用の共通経路を維持する。
+# Project Run Lock
+- Processes ID Determines whether the same process owns a lock by specifying the start time.
+- Recycled Processes ID not misunderstanding with the owner.
+- Linux and macOS Use in the development environment.
+- Maintain common routes for each existing platform.

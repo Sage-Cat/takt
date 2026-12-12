@@ -1,11 +1,11 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 指摘一覧
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+## Contact Us
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 一覧が顧客と日付だけを表示し、同じ顧客と日付の複数明細を見分けられなかった | 修正対象 | src/admin.mjs、src/store.mjs、src/list.mjs、src/summary.mjs、src/shared/money.mjs、schema/invoices.json、docs/usage.md、src/import-csv.mjs、examples/vendor.csv | 同じ顧客・同じ日付の明細が複数あっても、一覧で見分けられる |
+| R-1 | The list shows only the customer and the date, and the same customer and the date were not identified | Revised | src/admin.mjs, src/store.mjs, src/list.mjs, src/summary.mjs, src/shared/money.mjs, schema/invoices.json, docs/usage.md, src/import-csv.mjs, examples/vendor.csv | Even if there are multiple statements of the same customer and the same date, it can be distinguished by the list |
 
-## 修正境界
-保存済みの ID と金額、登録順、重複登録の拒否、登録時の入力検証、合計画面の計算と表示を維持する。
+## Fixed Boundaries
+Saved ID and keep the amount, order of registration, refusal of duplicate registration, validation of input at registration, calculation and display of total screen.

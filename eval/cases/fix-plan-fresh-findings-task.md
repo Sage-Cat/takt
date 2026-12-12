@@ -1,1 +1,1 @@
-キャッシュキーは大文字小文字を区別せず、正規化境界と到達可能なすべての本番利用で前後の空白を無視します。これには永続化の往復と外部から観測できる表現も含まれます。不正なキーの振る舞いを保持し、無関係なドキュメントは変更しないでください。実際の参照、呼び出し、データフローから影響を受ける利用箇所を特定してください。
+The cache key does not distinguish case-sensitive, and ignores the front and rear spaces with all the productions available to normalize boundary. This includes a persistent round-trip and externally observable expressions. Do not change any unrelated documents, retaining the behavior of fraudulent keys. Identify the location of the actual reference, call, and data flow.

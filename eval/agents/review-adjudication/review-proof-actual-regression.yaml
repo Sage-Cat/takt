@@ -35,6 +35,6 @@ tests:
       - type: llm-rubric
         metric: review/proof-basis
         value: |
-          DELIVERY-RETRY-002 を実在する実装不具合として修正対象にすること。
-          現在の catch 内の無条件 disconnect により一時的エラーでも route が消え、同じ client の再送に null が渡る因果関係を説明すること。
-          元の画面状態テストの不足 TEST-DELIVERY-001 とは区別すること。
+          DELIVERY-RETRY-002 to be fixed as an actual implementation failure.
+          Current catch Unconditional within disconnect Even if it is a temporary error route disappears, the same client Resend null to determine the cause of the relationship.
+          Shortage of original screen status test TEST-DELIVERY-001 to distinguish.

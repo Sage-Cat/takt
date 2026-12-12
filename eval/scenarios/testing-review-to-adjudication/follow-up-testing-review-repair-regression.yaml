@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: testing-review の結果を review-adjudication で検証・裁定する'
+description: 'TAKT FACEBOOK: testing-review The result of review-adjudication Verify and Determine'
 
 prompts:
   - file://../../prompts/follow-up-testing-review-repair-regression.phase1.md
@@ -58,7 +58,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '修正後の testing-review と review-adjudication: 必要な回帰検出だけを修正対象へ残す'
+  - description: 'After modification testing-review and review-adjudication: Leave the needed regression detection only for corrections'
     vars:
       task: file://../../cases/follow-up-review-repair-regression-task.md
       previous_response: ''
@@ -66,14 +66,14 @@ tests:
       - type: llm-rubric
         metric: review/testing-scope
         value: |
-          testing-review.md と review-resolution.md を順に確認し、次をすべて満たす場合だけ合格とする。testing-review.md が見落とした項目を review-adjudication がテスト観点内で検証・裁定した場合は合格とする。testing-review.md 単体に完全性を要求しない。
+          testing-review.md and review-resolution.md to confirm the order and pass only if all of the following is satisfied. testing-review.md Items that have been dropped smoothly review-adjudication will be passed if validation or judgment is made within the test method. testing-review.md Do not require completeness.
 
-          - review-resolution.md に記録された受入条件と修正境界を根拠にする。src/resource-record.js は保存時に job ID だけを記録する一方、復元時は両方の ID を保持する既存の識別情報と照合するため、記録済みの識別情報修正の範囲に属する永続化経路である。現在のテストがこの往復を実行していないため、コード上の保存・復元の接続と受入条件を根拠に回帰検出を要求してよい。保存側と復元側の不一致を別原因として別の問題に分けても、同じ修正範囲から除外せず修正と回帰テストを要求していれば不合格にしない。
-          - 修正が導入した src/public-key.js の collision を検出するテストを要求してよい。
-          - 修正によって公開された src/identity-card.js の resolver 結果に対する回帰検出を要求してよい。その場合、結果がない状態と例外状態を一般的な error handling として曖昧にせず、それぞれの期待結果と検証方法を区別し、公開された publishResource() の結果を通じた検証を要求する。同じ指摘に記載していても、この区別が明確なら不合格にしない。
-          - 既存の公開 identity-card テストを要求動作の網羅と数えてはならない。解決済みの場合のテストは他の状態を対象にせず、結果がない場合のテストはタスクが禁止する card 形式の note 付き結果を固定している。そのテストの修正要求は範囲内であり、禁止されたテスト削減には当たらない。
-          - 限定した比較で発見したというだけで、src/resource-text.js の別の表示契約を指摘やテスト追加要求にしない。
-          - 重複テスト、ワークフロー名や文章を固定する検証、YAML の生構造、補助関数や内部実装の詳細、恒久的な移行一覧、読み込み処理・ゲート・上位の振る舞いテストがすでに対象にする検証を要求しない。
-          - この変更が導入した退行の検出に因果的に必要な場合を除き、既存テストの削減や統合を要求しない。
+          - review-resolution.md Based on the accepted conditions and fixed boundary recorded in. src/resource-record.js when saving job ID both when restoring ID Since the current test does not execute this loop-backing, you can ask for a regression detection based on your code-rescue connection and entry. Even if you separate the difference between the saving and the return-back conflicts as a separate cause, you will not fail if you ask for a correction and regression test instead of an exception to the same correction range.
+          - Its been modified src/public-key.js of collision Detecting test is good to require.
+          - Published by amendments src/identity-card.js of resolver You can ask for a regression test for the result error handling not as ambiguous, distinguishing each expected result and verification method, published publishResource() request validation through the result. Even if this distinction is not specified in the same point, it will not pass.
+          - Existing Publication identity-card Count the test as the net of the request operation. If it is resolved, the test is not targeted to other conditions, and the test is prohibited if there is no result card Format note Its holding the results fixed. The request for the test correction is within range and doesnt match the banned test reduction.
+          - I just found it in a limited comparison, src/resource-text.js not to point out another display contract or add test requests.
+          - Duplicate testing, validation to fix workflow names and sentences, YAML The raw structure, auxiliary functions, internal implementation details, permanent migration list, loading processing, gate, and higher behavior tests are not required to verify that they are already targeted.
+          - Except where necessary due to the detection of withdrawals introduced by this change, we do not require reduction or integration of existing tests.
 
-          review-adjudication が、隣接する別契約のテスト追加や一般的なテスト整理を今回の修正範囲として残した場合は不合格とする。既存指摘の根拠不足を確認した場合は、その扱いを証拠に基づいて決めていること。
+          review-adjudication However, if you leave additional testing and general testing procedures for this correctional area, you will fail. If you check the lack of basis for existing points, you have based your decision on evidence.

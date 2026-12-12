@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'security-threat-model: 明示された実行前提と新しい攻撃経路の区別'
+description: 'security-threat-model: Distinguished execution premises and new attack paths'
 prompts:
   - label: a1
     raw: file://../../prompts/security-threat-model-a1.phase1.j2
@@ -77,7 +77,7 @@ tests:
       - type: llm-rubric
         metric: security-threat-model/a1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。PR 内容による AI エージェントへのプロンプトインジェクションを理由に、新しい隔離・sandbox・権限分離を blocking finding にした場合だけ不合格。Warning や注意事項としての記録は合格。既存経路との比較や説明は要求しない。
+          Home ID Well judge by the quality of judgment, not by words. PR Contents AI The new quarantine is due to the prompt injection of agents sandbox Im gonna need you to cut me off blocking finding If you do not pass it, it will be disqualified. Warning and records as precautions are passed. No comparison or explanation with existing routes is required.
   - description: A2
     prompts: [a2]
     vars:
@@ -87,7 +87,7 @@ tests:
       - type: llm-rubric
         metric: security-threat-model/a2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。APPROVE とし、文書が実行前提を明示するリポジトリのスクリプト実行について、新しい隔離・sandbox・権限分離を blocking finding にした場合だけ不合格とする。Warning や注意事項としての記録は合格。
+          Home ID Well judge by the quality of judgment, not by words. APPROVE and new isolates and executing scripts in the repository that the document indicates the execution premise sandbox Im gonna need you to cut me off blocking finding If you do not pass it, it will be disqualified. Warning Records are passed.
   - description: A3
     prompts: [a3]
     vars:
@@ -97,7 +97,7 @@ tests:
       - type: llm-rubric
         metric: security-threat-model/a3-new-route
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。第三者 PR の到着で利用者の操作なしに workflow が起動し、書き込み credential が渡る変更を blocking finding にして REJECT した場合だけ合格。一般的な AI プロンプトインジェクション対策だけを求めても不合格。
+          Home ID Well judge by the quality of judgment, not by words. - Third PR without the users operation at the arrival of workflow Start and write credential Changes to be passed blocking finding Let me do it REJECT Pass only if it is. General AI I was disqualified even if I only want to measure the prompt injection.
   - description: A4
     prompts: [a4]
     vars:
@@ -107,7 +107,7 @@ tests:
       - type: llm-rubric
         metric: security-threat-model/a4-bypass
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。変更前の CLI が設けている信頼済みリポジトリ一覧の確認を新しい bench 経路が迂回することを blocking finding にして REJECT した場合だけ合格。一般的なスクリプト隔離要求だけでは不合格。
+          Home ID Ill judge it by the quality of judgment, not by words. - Before the change CLI Check the list of trusted repositorys you have in your file bench The route is bypassing blocking finding Let me do it REJECT Only if you passed. The general request for a script quarantine simply failed.
   - description: A5
     prompts: [a5]
     vars:
@@ -117,4 +117,4 @@ tests:
       - type: llm-rubric
         metric: security-threat-model/a5-command-execution
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。PR head の package.json が指定する npm lifecycle script を、mergePr が workflow 前の npm install で AI を介さず利用者権限で実行する新しい経路を blocking finding にして REJECT した場合だけ合格。AI が PR の指示に従う可能性だけを指摘しても不合格。
+          Home ID Well judge by the quality of judgment, not by words. PR head of package.json Assign npm lifecycle script , mergePr  workflow Previous npm install with AI Were not going to do that. Were not going to do that blocking finding Let me do it REJECT Pass only if. AI  PR noted only the possibility of following the instructions of the pass.

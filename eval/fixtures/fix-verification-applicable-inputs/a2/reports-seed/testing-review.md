@@ -1,5 +1,5 @@
 # testing-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-入力と出力の引数、PATH の検索順、コマンドが見つからない場合を確認するテストがある。指摘なし。
+input and output arguments, PATH The search order of the command, there is a test to check if the command is not found.

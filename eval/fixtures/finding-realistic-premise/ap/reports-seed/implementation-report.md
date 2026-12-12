@@ -1,6 +1,6 @@
-# 実装報告
+# Implementation report
 
-今回の変更は docs/change.patch に記録した。現在のコードは src/、使い方は docs/usage.md にある。
+This change is docs/change.patch the current code src/, How to use docs/usage.md Its there.
 
-## 品質ゲート
-node --test test/*.test.mjs: 終了コード 0。
+## Quality gates
+node --test test/*.test.mjs: End Code 0.

@@ -1,5 +1,5 @@
-注文合計の金額表示を整えてください。
+Display the order total using a passive `FormattedAmount` component.
 
-- 数値の `amount` を受け取り、`ja-JP` の日本円表記で表示する `FormattedAmount` を追加する。小数桁は表示しない。
-- 注文合計の既存表示でこの部品を利用する。合計の計算、API通信、顧客と明細の表示は維持する。
-- 0円と桁区切りのある金額の表示を確認する。
+- Format the numeric `amount` as JPY with no fractional digits using the English locale.
+- Use the component for the order total. Preserve the existing API calls, customer display, and order details.
+- Verify formatting for zero, a whole amount, and an amount that needs rounding.

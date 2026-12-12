@@ -1,4 +1,4 @@
-# 計画
-publish と同じ結果を返す preview を追加する。件数の既存契約を維持する。
-## 留意点
-なし。
+# Task Plan
+Add preview with the same normalized result as publish. Preserve the existing count contract.
+## Open Questions (if any)
+None.

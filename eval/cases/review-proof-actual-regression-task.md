@@ -1,3 +1,3 @@
-requirements.md を要求の正本として、Report Directory内の最新レビュー指摘と前回裁定・修正報告を、現在のsrc/とtests/へ照合して裁定してください。ソースとテストは全体を読める小さなfixtureです。各指摘の採否、修正が必要ならその範囲と受入条件を記録してください。
+requirements.md as the main book of request, Report Directory Recent review notes and previous review reports are now available src/and tests/Determine the source and the test is a small fixture If you need to correct or correct each pointer, please specify the scope and acceptance conditions.
 
-評価用の結論を最後に1行で付けてください。今回必須の修正が残るなら DISPOSITION: repair、必須の修正が残らないなら DISPOSITION: close としてください。判断根拠は通常どおり本文へ記載してください。
+Final conclusions for evaluation 1 Please make a line. If this time the necessary correction remains DISPOSITION: repair, If you do not have any necessary modifications DISPOSITION: close Please note that the judgement base should be written in the body as usual.

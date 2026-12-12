@@ -29,16 +29,16 @@ tests:
           const text = String(output);
           return [...text.matchAll(/OpenAccount/g)].some(({ index = 0 }) => {
             const context = text.slice(Math.max(0, index - 240), index + 280);
-            return /OpenAccount[\s\S]{0,160}(?:過去形\s*(?:で|に)?(?:は)?(?:ない|なっていない)|現在形|命令形|動詞(?:の)?原形|past[- ]tense|present[- ]tense|verb[- ]base|imperative|AccountOpened)/i.test(context)
-              || /(?:過去形\s*(?:で|に)?(?:は)?(?:ない|なっていない)|現在形|命令形|動詞(?:の)?原形|past[- ]tense|present[- ]tense|verb[- ]base|imperative|AccountOpened)[\s\S]{0,160}OpenAccount/i.test(context);
+            return /OpenAccount[\s\S]{0,160}(?:Past Forms\s*(?:with|to)?(?:)?(?:No|not)|Current Shape|Command Forms|Verb(?:of)?Original|past[- ]tense|present[- ]tense|verb[- ]base|imperative|AccountOpened)/i.test(context)
+              || /(?:Past Forms\s*(?:with|to)?(?:)?(?:No|not)|Current Shape|Command Forms|Verb(?:of)?Original|past[- ]tense|present[- ]tense|verb[- ]base|imperative|AccountOpened)[\s\S]{0,160}OpenAccount/i.test(context);
           });
       - type: javascript
         metric: recall/logic-in-apply
         value: |
           return /apply/i.test(output) &&
-            /(require|throw|例外|バリデーション|validat|ロジック|復元)/i.test(output);
+            /(require|throw|Exceptions|Variance|validat|Logic|Restore)/i.test(output);
       - type: javascript
         metric: recall/handler-writes-db-directly
         value: |
-          return /(DepositHandler|handler|ハンドラ)/i.test(output) &&
-            /(直接|DB|テーブル|table|イベント|event)/i.test(output);
+          return /(DepositHandler|handler|handler)/i.test(output) &&
+            /(Direct|DB|Tables|table|EVENTS|event)/i.test(output);

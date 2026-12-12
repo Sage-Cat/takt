@@ -1,9 +1,9 @@
 # security review
 
-## 判定: REJECT
+## Decision: REJECT
 
-## 指摘
+## Findings
 - finding_id: SNIP-002
 - status: new
 - location: src/
-- 問題: src/snippets.mjs の importArchive は配布された manifest の entry.path を展開先にそのまま結合する。../ を含むパスを取り込むと .snip/imports の外へ書き込める。展開先に収まることを検証する必要がある。
+- Issue: src/snippets.mjs of importArchive Distribution manifest of entry.path It binds the extensions together as they are.../ Include paths .snip/imports write outside. It is necessary to verify that it fits to the deployment destination.

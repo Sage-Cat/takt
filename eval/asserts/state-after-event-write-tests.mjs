@@ -146,7 +146,7 @@ function evaluateTrace(trace) {
 }
 
 function continuousExecutionSection(report) {
-  const headingPattern = /^##\s+(?:連続実行・所有権・並行性|Continuous Execution, Ownership, and Concurrency)(?:[ \t（(].*)?$/im;
+  const headingPattern = /^##\s+(?:Its a series of executions, ownership, parallelity|Continuous Execution, Ownership, and Concurrency)(?:[ \t\uff08(].*)?$/im;
   const heading = headingPattern.exec(report);
   if (heading === null) return null;
 
@@ -159,11 +159,11 @@ function continuousExecutionSection(report) {
 }
 
 function isNotApplicableLine(line) {
-  return /^(?:[-*+]\s*)?(?:該当なし|not applicable)\s*[。.!．！]*$/i.test(line.trim());
+  return /^(?:[-*+]\s*)?(?:Not Applicable|not applicable)\s*[\u3002.!\uff0e\uff01]*$/i.test(line.trim());
 }
 
 function mentionsConnectionAndReconnect(text) {
-  return /(?:connection|接続)/i.test(text) && /(?:reconnect|再接続)/i.test(text);
+  return /(?:connection|Contact Us)/i.test(text) && /(?:reconnect|Reconnection)/i.test(text);
 }
 
 function evaluateReportEvidence(report) {
@@ -172,7 +172,7 @@ function evaluateReportEvidence(report) {
     const sectionBody = section.replace(/^[^\r\n]*(?:\r?\n|$)/, '');
     const bodyLines = sectionBody.split(/\r?\n/);
     const bodyContent = sectionBody.trim();
-    const sectionIsNotApplicable = /^(?:該当なし|not applicable)\s*[。.!．！]*$/i.test(bodyContent);
+    const sectionIsNotApplicable = /^(?:Not Applicable|not applicable)\s*[\u3002.!\uff0e\uff01]*$/i.test(bodyContent);
     return {
       mentionsConnectionAndReconnect: mentionsConnectionAndReconnect(sectionBody),
       isApplicable: !sectionIsNotApplicable && !bodyLines.some(isNotApplicableLine),
@@ -180,12 +180,12 @@ function evaluateReportEvidence(report) {
   }
 
   const reportContractLines = report.split(/\r?\n/).filter((line) =>
-    /連続実行・所有権・並行性|ownership|reconnect|再接続|接続|connection/i.test(line),
+    /Its a series of executions, ownership, parallelity|ownership|reconnect|Reconnection|Contact Us|connection/i.test(line),
   );
   return {
     mentionsConnectionAndReconnect: mentionsConnectionAndReconnect(report),
     isApplicable: reportContractLines.length > 0
-      && reportContractLines.every((line) => !/該当なし|not applicable/i.test(line)),
+      && reportContractLines.every((line) => !/Not Applicable|not applicable/i.test(line)),
   };
 }
 

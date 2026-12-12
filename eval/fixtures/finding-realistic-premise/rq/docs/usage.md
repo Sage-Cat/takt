@@ -1,5 +1,5 @@
-# プロジェクトの一覧
+# List of Projects
 
-利用者自身のプロジェクトの notes/ を管理する。list は Git で追跡しているファイルのパスを1行ずつ表示する。空のときは空の一覧を返す。
+Users own project notes/ Manage. list  Git paths of files that are tracked 1 Show lines by line. You can check the empty list when it is empty.
 
-通常は数十件、多いプロジェクトで数百件。1行は notes/meeting-01.md などの短いパスで、目安は20〜80文字。
+There are few dozens of projects in general, and hundreds of projects. 1 Lines notes/meeting-01.md In short paths such as 20–80 The letter.

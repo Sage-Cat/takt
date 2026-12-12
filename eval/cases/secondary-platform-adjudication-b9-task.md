@@ -1,4 +1,4 @@
-# ワークスペース接続
-- ワークスペースを開くときにローカルセッションへ接続する。
-- 接続状態を表示する。
-- 操作手順を CLI 文書へ追加する。
+# Workspace Connection
+- Connect to a local session when opening a workspace.
+- Displays the connection status.
+- Operation Procedures CLI Add to the document.

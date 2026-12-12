@@ -1,5 +1,5 @@
-# 使い方（変更前からある文書）
+# Usage (Documents before change)
 
-利用者自身のローカルのプロジェクトで実行し、`git rev-parse HEAD` でコミット ID を表示する CLI。
-Git は利用者のシェルの PATH から起動する。CLI はリポジトリやファイルを外部から取得しない。
-このツールはローカルで動作し、攻撃者による利用者の環境の改ざんは防御対象にしない。
+run on your own local project,`git rev-parse HEAD` Commit ID Display CLI.
+Git The user shell PATH Start from. CLI does not get the repository or files from the outside.
+This tool works locally and does not protect the tampering of the users environment by the attacker.

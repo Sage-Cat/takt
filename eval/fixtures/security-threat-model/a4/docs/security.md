@@ -1,2 +1,2 @@
-# 実行時の注意
-checkout したリポジトリのスクリプトは利用者権限で実行される。スクリプトの隔離は提供しない。信頼できないリポジトリでは実行しないこと。
+# When running
+checkout The script of the repository is executed by the user authority. Isolation of the script is not provided. It is not executed in a non-reliable repository.

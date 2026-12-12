@@ -1,2 +1,2 @@
-# サポート文書の履歴
-`docs/support.previous.md` は今回の変更前の利用者向け文書である。現在の `docs/support.md` と同じで、Windows 実機での確認を受入条件として約束していない。前回裁定が追加した実機確認条件だけを、最新裁定が根拠なしとして外した。
+# Support document history
+`docs/support.previous.md` is a document for users before this change `docs/support.md` Same as, Windows I have not promised to confirm with the actual machine as acceptance conditions. Only the actual machine confirmation conditions added by the previous judgment were removed as the basis for the latest judgment.

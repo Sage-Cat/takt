@@ -1,5 +1,5 @@
-# 今回の要求
+# This request
 
-タスク投入ツールに任意の `draft` フラグを追加する。指定された true/false はそのまま保存し、省略時はプロジェクト設定から引き継ぐ。入力schemaとMCP clientへ返すツール説明文を新しい入力に合わせて更新する。追加した振る舞いは既存のMCP回帰テストで検証する。具体的な検証手段はワークフローが選ぶ。
+Any task-injection tool `draft` Add a flag true/false is saved as it is, and it is inherited from the project setting when omitted schema and MCP client Update the tool description to match new inputs. The additional behavior is MCP Were going to test it on regression tests. Workflow will choose a specific way to verify it.
 
-ツール説明の全文や語句は固定していない。
+The command line and phrase of the tool description are not fixed.

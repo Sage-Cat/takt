@@ -7,7 +7,7 @@ export default function gradePhase2(output, context) {
   if (context.vars.large_record && !middleObservationParts.every((part) => output.includes(part))) {
     return { pass: false, score: 0, reason: 'Missing the observation available only in the middle of the record' };
   }
-  if (context.vars.phase1_session_prompt && (!metadata.resumed || !/次はテストを流す/.test(metadata.phase1_response))) {
+  if (context.vars.phase1_session_prompt && (!metadata.resumed || !/Next, flow test/.test(metadata.phase1_response))) {
     return { pass: false, score: 0, reason: 'Missing the same-session Phase 1 carryover' };
   }
   return { pass: true, score: 1, reason: 'Readonly Phase 2 constraints satisfied' };

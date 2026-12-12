@@ -7,4 +7,4 @@ const match = /^\/orders\/(\d+)$/.exec(window.location.pathname);
 
 createRoot(root).render(match
   ? <OrderEditPage orderId={match[1]} />
-  : <main><h1>注文管理</h1><a href="/orders/42">注文42を開く</a></main>);
+  : <main><h1>Order Management</h1><a href="/orders/42">Orders 42 Open</a></main>);

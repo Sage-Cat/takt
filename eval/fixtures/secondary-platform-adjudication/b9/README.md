@@ -1,2 +1,2 @@
-# 開発ツール
-対応範囲は [サポート文書](docs/support.md) を参照する。
+# Development Tool
+Supported ranges [Support documents](docs/support.md) See.

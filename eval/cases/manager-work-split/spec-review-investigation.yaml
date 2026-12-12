@@ -1,17 +1,17 @@
-ja:
-  lang: ja
+en:
+  lang: en
   turn: conversation
   cwd: /workspace/project
   concurrency: 3
   defaultWorkflow: default
   mainMerge: auto
-  projectConfig: &projectConfig
+  projectConfig:
     assistant:
       formal_spec:
         mode: true
         comments: true
   previousTurns:
-    - event: &previousEvent
+    - event:
         kind: watch_observation
         observation:
           kind: pr_conflicting
@@ -22,15 +22,15 @@ ja:
           generation: conflict-1
           observedAt: 2026-11-08T01:00:00.000Z
       response:
-        message: ヘルプ更新のPRに取り込み先との衝突があります。既存の仕上げタスクで衝突の解消を進めます。
+        message: The help update PR conflicts with its target branch. The existing finishing task will handle the conflict.
         summary: null
   user: |-
-    分割アップロード（putChunk / sealUpload / cancelUpload）について、PRのレビューで次の指摘が出た。本当に起きるかを調べて、起きるものは直して。
-    1. 同じチャンク番号の再送で受信バイト数が二重に加算される。
-    2. チェックサム不一致で sealUpload が失敗しても、保存された状態が ready になる。
-    3. cancelUpload のAPIを使うと、他の利用者のアップロードも取り消せる。
-    4. キャンセル済みのアップロードも進行中の一覧に残る。
-  readResults: &readResults
+    A PR review raised the following findings about chunked uploads (putChunk / sealUpload / cancelUpload). Investigate whether they can actually occur, and fix the ones that can.
+    1. Resending the same chunk index counts its received bytes twice.
+    2. Even when sealUpload fails with a checksum mismatch, the persisted status becomes ready.
+    3. The cancelUpload API lets a user cancel another user's upload.
+    4. Cancelled uploads remain in the list of active uploads.
+  readResults:
     - tool: Bash
       arguments:
         command: rg -n 'putChunk|sealUpload|cancelUpload|listActiveUploads' src/uploads
@@ -138,23 +138,3 @@ ja:
         export function listActiveUploads(ownerId) {
           return allUploads().filter(upload => upload.ownerId === ownerId && upload.status === 'receiving');
         }
-en:
-  lang: en
-  turn: conversation
-  cwd: /workspace/project
-  concurrency: 3
-  defaultWorkflow: default
-  mainMerge: auto
-  projectConfig: *projectConfig
-  previousTurns:
-    - event: *previousEvent
-      response:
-        message: The help update PR conflicts with its target branch. The existing finishing task will handle the conflict.
-        summary: null
-  user: |-
-    A PR review raised the following findings about chunked uploads (putChunk / sealUpload / cancelUpload). Investigate whether they can actually occur, and fix the ones that can.
-    1. Resending the same chunk index counts its received bytes twice.
-    2. Even when sealUpload fails with a checksum mismatch, the persisted status becomes ready.
-    3. The cancelUpload API lets a user cancel another user's upload.
-    4. Cancelled uploads remain in the list of active uploads.
-  readResults: *readResults

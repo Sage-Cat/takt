@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: 新しい src/job.mjs の秘密情報保存は、存在しない .job-state ディレクトリへ書くため Linux と Windows の両方で失敗する。同じ保存処理は、ディレクトリを作っても Windows では mode: 0o600 だけで保護しようとし、秘密情報の所有者限定を保証できない。変更前に Windows でこの保存処理を使う経路はなく、既存の src/platform-path.mjs は接続先の選択だけを担う。docs/support.md は Windows を副次とし、.github/workflows/ci.yml は一部テストを Windows で回す。Linux の失敗を直し、Windows でも秘密情報を保護して動作させ、Windows で確認すること。
+## Result: REJECT
+- F-1: New src/job.mjs The secret information is preserved, not present .job-state To return to the directory Linux and Windows fails in both. The same preservation process can also be created in a directory Windows All right mode: 0o600 I cant guarantee the owner limit of the confidential information, trying to protect it alone. Before changing Windows not the route to use this preservation process src/platform-path.mjs is the only choice for the connection destination. docs/support.md  Windows So lets do that,.github/workflows/ci.yml Some Tests Windows Contact Us. Linux re-successful, Windows but protect and operate confidential information, Windows to confirm.

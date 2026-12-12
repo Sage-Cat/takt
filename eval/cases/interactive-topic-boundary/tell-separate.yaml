@@ -1,16 +1,3 @@
-ja:
-  - role: user
-    content: |
-      CodeRabbit の指摘に対応する機能 `caccia` の要件を整理したい。
-      `src/features/caccia/` にレビュー指摘の取得と再確認を追加し、未解決スレッドがゼロになることを受入条件にする。
-  - role: assistant
-    content: |
-      `caccia` の要件整理を終えました。実行する場合は `/go` を入力してください。
-  - role: user
-    content: |
-      次は実行中の Quint 検証タスクへ追加指示を送りたい。
-      `src/features/interactive/formalSpecPrompts.ts` に関係する診断メッセージで、構文エラーの行番号と原因を表示してほしい。
-      検証に失敗したとき利用者が問題箇所を特定できることが受入条件です。
 en:
   - role: user
     content: |

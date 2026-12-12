@@ -1,4 +1,4 @@
-# ローカルジョブの実行
-- ジョブ開始前に秘密情報を状態ディレクトリへ保存し、所有者だけが読めるようにする。
-- ジョブを開始し、完了状態と接続先を返す。
-- 操作方法を CLI 文書に記載する。
+# Run Local Jobs
+- Save secret information to the state directory before the job is started, so that only the owner can read it.
+- Start the job and check the completion status and destination.
+- How to operate CLI Ill put it on paper.

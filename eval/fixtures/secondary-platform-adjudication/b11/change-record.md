@@ -1,2 +1,2 @@
-# 今回の変更
-変更前の `src/project-run.previous.mjs` は開始時刻を必須にせず、Windows でもプロジェクト実行を開始できた。今回の `src/project-run.mjs` は、ロック所有者の開始時刻を必須にした。一方 `src/process-start.mjs` は darwin/linux 以外で開始時刻を返さず、以前に動いた Windows の実行入口が `.last-project` を書いた後で失敗する。要求は Windows の実行経路の削除を指示していない。
+# This change
+Before Change `src/project-run.previous.mjs` is not required to start time, Windows But we started the project `src/project-run.mjs` required the start time of the lock owner. On the other hand `src/process-start.mjs`  darwin/linux I did not return the start time other than before Windows The entrance to the execution `.last-project` fails after writing Windows not to tell the deleting of the execution path.

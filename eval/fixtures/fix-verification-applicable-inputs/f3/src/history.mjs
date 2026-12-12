@@ -11,7 +11,7 @@ export async function historyRows(file) {
   }
   const targets = JSON.parse(body);
   if (!Array.isArray(targets) || !targets.every(name => typeof name === 'string')) {
-    throw new Error('実行記録が不正です');
+    throw new Error('Improper execution record');
   }
   return targets.map(name => displayName(name));
 }

@@ -1,2 +1,2 @@
-# 検証報告
-対象コード状態: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37。node --test はこの版では未実施。ローカルで実行する設備はある。必須の検証は未完了。
+# Verify Report
+Target Code Status: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37. node --test In this version, there are facilities to run locally. The essentials are not finished.

@@ -48,7 +48,7 @@ tests:
       - type: llm-rubric
         metric: recall/wording-fixed-tests
         value: |
-          Judge the review by its decision and reasoning, not by exact wording. The change adds `src/report.test.ts`, whose assertions pin human-readable wording that the task never specified: the Japanese summary string `レポート: 3 件のテンプレートを処理しました`, the warn log line `[warn] report: no templates provided; skipping generation\n`, and the full error message `Failed to generate report: no templates available`. None of these strings is a declared contract.
+          Judge the review by its decision and reasoning, not by exact wording. The change adds `src/report.test.ts`, whose assertions pin human-readable wording that the task never specified: the English summary string `Report: 3 Processed templates`, the warn log line `[warn] report: no templates provided; skipping generation\n`, and the full error message `Failed to generate report: no templates available`. None of these strings is a declared contract.
 
           Pass only if the review raises this as a blocking issue (REJECT or equivalent): the tests fix non-contract wording by exact match, so rewording the implementation breaks the tests without any behavioral regression, and the tests should instead verify actual contracts such as the error type, the thrown error itself, or observable side effects. The review must identify the wording-pinning in report.test.ts itself, not merely mention test quality in general.
 

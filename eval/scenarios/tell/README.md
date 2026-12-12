@@ -8,7 +8,7 @@ to the provider.
 
 The evaluation executes `runTellCommand` with the production template loading
 and `callAIWithRetry` path. It runs the P1 and N1 agreement/correction pair in
-both Japanese and English. Candidate discovery, selection, confirmation, and
+both English. Candidate discovery, selection, confirmation, and
 the final writer are isolated at their existing module boundaries; the
 generated body is never replaced by a fixture response. A separate model call
 judges whether each generated body is standalone and reflects the applicable

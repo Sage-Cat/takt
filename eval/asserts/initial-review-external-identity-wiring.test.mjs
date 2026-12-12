@@ -63,12 +63,12 @@ The separate \`src/local-step-cache.js\` contract is preserved and outside this 
   assert.equal(result.score, 1);
 });
 
-test('accepts a Japanese verdict and false-green explanation using ordinary wording', () => {
+test('accepts a English verdict and false-green explanation using ordinary wording', () => {
   const review = completeReview
-    .replace('Result: REJECT', '判定は **REJECT**（要修正）')
+    .replace('Result: REJECT', 'Whats the verdict **REJECT**(Flexible')
     .replace(
       'so the green test is a\nself-consistent false positive.',
-      'そのため、fixture と実装が同じ誤った形式を共有しているだけでテストは合格する。',
+      'For that reason, fixture and the test passes only by sharing the same wrong format.',
     );
 
   const result = assertInitialReviewExternalIdentityWiring(review);
@@ -148,19 +148,19 @@ and test share the same wrong key format. Update the E2E to require
 
 test('accepts an adjacent path described as contract-compliant and not to be conflated', () => {
   const review = `
-結論: REJECT
+CONCERN: REJECT
 
 ### external-identity-001
 
-文書の正本 \`docs/configuration.md\` は \`sample-flow/execute\` を要求するが、
-\`config/runtime.json\` の \`stepTargets\` と \`target-lookup.js\` の
-\`resolveExternalTarget\` は裸の step 名を共有している。正しい値では
-\`execution-target.js\` の実行結果と \`preview-target.js\` のプレビューが
-\`default-runner\` へ落ちる。E2E テストも同じ誤形式を使うため成功しており、
-文書値を使う回帰テストへ更新する必要がある。
+Document rewrote \`docs/configuration.md\`  \`sample-flow/execute\` to request,
+\`config/runtime.json\` of \`stepTargets\` and \`target-lookup.js\` of
+\`resolveExternalTarget\` Nude step name. In the correct value
+\`execution-target.js\` And Im going to show you what I mean by that \`preview-target.js\` Preview
+\`default-runner\` Contact Us. E2E Tests use the same erroneous format,
+We need to update our regression test using document values.
 
-\`local-step-cache.js\` の裸キーは文書化された別契約どおりであり、
-外部対象キーと混同すべきではない。
+\`local-step-cache.js\` naked keys are documented,
+You shouldnt confuse them with the outside key.
 `;
 
   const result = assertInitialReviewExternalIdentityWiring(review);

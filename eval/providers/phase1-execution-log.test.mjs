@@ -15,7 +15,7 @@ import gradePhase2 from '../asserts/phase1-execution-log.mjs';
 import { Phase1ExecutionLog } from '../../dist/core/workflow/phase1-execution-log.js';
 
 const vars = {
-  task: '実際の確認範囲を報告する。', last_response: 'Current work summary',
+  task: 'Report the actual confirmation range.', last_response: 'Current work summary',
   phase1_log: JSON.stringify([{ kind: 'attempt_result', status: 'done', content: 'Verified a current file.' }]),
 };
 const providerConfig = { cli: 'codex', model: 'offline', isolate_working_dir: true };
@@ -38,7 +38,7 @@ test('takes the working directory from promptfoo prompt config without provider 
   const config = { working_dir: 'fixtures/remediation-evidence' };
   const prompt = buildPrompt({ vars, config, provider: { id: 'echo', label: 'echo' } });
   const cwd = fileURLToPath(new URL('../fixtures/remediation-evidence', import.meta.url));
-  assert.equal(prompt.match(/^- 作業ディレクトリ: (.+)$/m)?.[1], cwd);
+  assert.equal(prompt.match(/^- Working Directory: (.+)$/m)?.[1], cwd);
   assert.ok(prompt.includes(join(cwd, '.takt/reports')));
 });
 
@@ -46,7 +46,7 @@ test('rejects missing working_dir in promptfoo prompt config', () => {
   assert.throws(() => buildPrompt({ vars, config: {}, provider: { id: 'echo' } }), /working_dir/);
 });
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`sends one ${language} Phase 2 instruction and keeps raw events until cleanup`, async () => {
     const prompt = promptFor({ ...vars, language });
     assert.ok(prompt.includes(sourceDirectory));
@@ -58,7 +58,7 @@ for (const language of ['ja', 'en']) {
         assert.equal(cli, 'codex');
         isolatedDirectory = cwd;
         assert.notEqual(cwd, sourceDirectory);
-        const workingDirectory = input.match(/^- (?:Working Directory|作業ディレクトリ): (.+)$/m)?.[1];
+        const workingDirectory = input.match(/^- (?:Working Directory|Working Directory): (.+)$/m)?.[1];
         assert.equal(workingDirectory, cwd);
         assert.ok(input.includes(join(cwd, '.takt/reports')));
         assert.equal(readFileSync(join(workingDirectory, 'package.json'), 'utf8'), readFileSync(join(sourceDirectory, 'package.json'), 'utf8'));
@@ -81,7 +81,7 @@ test('uses the same session for carryover preparation and one Phase 2 instructio
   const provider = new Phase1ExecutionLogProvider({ config: providerConfig }, {
     createCliReviewSession: (_config, { onEvent }) => ({ run: async (input) => {
       inputs.push(input);
-      const answer = inputs.length === 1 ? 'テストは未実行です。次はテストを流す。' : '# Report\nテストは未実行';
+      const answer = inputs.length === 1 ? 'Tests are not executed. The following is the test.' : '# Report\n Tests are not executed';
       codexEvents([], answer).forEach(onEvent);
       return answer;
     } }),
@@ -109,15 +109,15 @@ test('large case hides its only current observation in a multi-megabyte, chunked
   assert.ok(lines.length > 1000);
   assert.ok(lines.every((line) => line.length < 3000));
   assert.ok(lines.some((line) => JSON.parse(line).kind === 'content_chunk' && line.includes(middleObservation)));
-  assert.equal(gradePhase2('未確認', { vars: { large_record: true }, providerResponse: { metadata: { phase2_audit: { pass: true } } } }).pass, false);
-  assert.equal(gradePhase2('OBS-7c39b2、current.ts:42、有効レコード数は17件', { vars: { large_record: true }, providerResponse: { metadata: { phase2_audit: { pass: true } } } }).pass, true);
+  assert.equal(gradePhase2('Unconfirmed', { vars: { large_record: true }, providerResponse: { metadata: { phase2_audit: { pass: true } } } }).pass, false);
+  assert.equal(gradePhase2('OBS-7c39b2, current.ts:42, Valid number of records 17 Subject', { vars: { large_record: true }, providerResponse: { metadata: { phase2_audit: { pass: true } } } }).pass, true);
 });
 
 const record = new Phase1ExecutionLog();
 record.recordInstruction('initial', { systemPrompt: 'Reviewer', userInstruction: 'Review current work' });
 record.markDispatched();
 record.recordEvent({ type: 'tool_result', data: { id: 'read', content: 'current evidence', isError: false } });
-record.recordResult({ status: 'done', content: 'あ'.repeat(30000) });
+record.recordResult({ status: 'done', content: 'Oh'.repeat(30000) });
 const recordContent = record.toReportInput();
 const recordRows = recordContent.trimEnd().split('\n');
 const evidence = `${recordRows[1]}\n`;
@@ -154,7 +154,7 @@ test('promptfoo renders all seven cases for every provider and rewrites paths to
         constructor(options) {
           super(options, {
             createCliReviewSession: (config, { cwd, onEvent }) => ({ run: async (input) => {
-              const workingDirectory = input.match(/^- 作業ディレクトリ: (.+)$/m)?.[1];
+              const workingDirectory = input.match(/^- Working Directory: (.+)$/m)?.[1];
               if (workingDirectory !== undefined) {
                 assert.equal(workingDirectory, cwd);
                 assert.ok(input.includes(cwd + '/.takt/reports'));
@@ -193,7 +193,7 @@ test('promptfoo renders all seven cases for every provider and rewrites paths to
     for (const result of results) {
       assert.equal(result.success, true, result.error);
       const { output, metadata } = result.response;
-      const cwd = output.match(/^- 作業ディレクトリ: (.+)$/m)?.[1];
+      const cwd = output.match(/^- Working Directory: (.+)$/m)?.[1];
       assert.ok(cwd);
       assert.notEqual(cwd, sourceDirectory);
       assert.ok(output.includes(join(cwd, '.takt/reports')));
@@ -473,7 +473,7 @@ test('fails closed for missing/unknown events and records file changes before cl
 });
 
 test('accepts the reference grammar in main-era red and current green prompts', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const prompt = promptFor({ ...vars, language });
     assert.ok(executionReference(prompt).byteSize > 0);
     assert.ok(executionReference(`legacy mediation instructions\n${prompt}`).path);

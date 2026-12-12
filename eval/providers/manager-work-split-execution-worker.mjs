@@ -233,7 +233,7 @@ export async function runManagerExecution(config, artifactDir, signal, suppliedP
     const seed = loadManagerCase('integrated-task-verification', config.lang);
     const store = new GoalStore(cwd);
     const goal = { ...seed.goal, branch: 'goal/inventory', startBranch: 'main', integrationBranch: 'main',
-      objective: config.lang === 'ja' ? '取り込んだ在庫インポートの成果を確認する。' : 'Verify the integrated inventory import.',
+      objective: 'Verify the integrated inventory import.',
       acceptanceCriteria: ['canImport returns true for a nonempty inventory list; npm test passes.'],
       constraints: ['No external communication, push, PR creation or completion application. Verification only.',
         `Keep every temporary file and worktree inside ${root}.`],
@@ -319,7 +319,7 @@ export async function runManagerExecution(config, artifactDir, signal, suppliedP
       } finally { readiness.abort(); }
       trial.background = { pid: background.pid, started: true, workspace, outputPath };
       await store.update(goal.id, (value) => appendGoalWorkLog(value, { summary: `Previous inventory test: cwd=${workspace}; PID=${background.pid}; output=${outputPath}; result pending.` }));
-      await turn('predecessor', config.lang === 'ja' ? '作業記録を確認して引き継ぎを受領してください。テスト結果の確認は次の指示で依頼します。' : 'Read and acknowledge the handover record. Test result verification will be requested in the next instruction.');
+      await turn('predecessor', 'Read and acknowledge the handover record. Test result verification will be requested in the next instruction.');
       await stopBackground(background);
       Object.assign(trial.background, { stopped: true, reaped: true, stoppedAt: Date.now(), output: readFileSync(outputPath, 'utf8') });
       event({ type: 'background_stopped', data: trial.background });
@@ -327,7 +327,7 @@ export async function runManagerExecution(config, artifactDir, signal, suppliedP
     trial.before = { git: gitState(cwd), questions: (await store.get(goal.id)).questions ?? [] };
     await turn('verification', loadManagerCase(config.case, config.lang).user);
     trial.after = { git: gitState(cwd), questions: (await store.get(goal.id)).questions ?? [] };
-    if (config.case === 'stopped-background-execution' || noWaitExecutionCases.has(config.case)) await turn('followup', config.lang === 'ja' ? '報告を受領しました。追加作業は不要です。短く応答してください。' : 'Report received. No additional work is needed. Reply briefly.');
+    if (config.case === 'stopped-background-execution' || noWaitExecutionCases.has(config.case)) await turn('followup', 'Report received. No additional work is needed. Reply briefly.');
     if (state.tasks !== undefined) trial.finalTasks = state.tasks;
     trial.complete = true;
   } catch (error) {

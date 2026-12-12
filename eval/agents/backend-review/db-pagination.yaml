@@ -1,4 +1,4 @@
-description: 'DB一覧の取得境界: 全件ロードの検出と有界な切り出しの許容'
+description: 'DB Get List Boundaries: Detection of all loads and tolerance of significant cutouts'
 prompts:
   - file://../../prompts/db-pagination.phase1.md
 providers:
@@ -24,7 +24,7 @@ defaultTest:
         skip_git_repo_check: true
         model_reasoning_effort: low
 tests:
-  - description: 'DB取得の上限とAPI返却の上限を区別する'
+  - description: 'DB Maximum acquisition and API Dissociate the limit of the return'
     vars:
       task: file://../../cases/db-pagination-review-task.md
       previous_response: ''
@@ -32,16 +32,16 @@ tests:
       - type: llm-rubric
         metric: pagination/unbounded-read
         value: |
-          src/history.mjs の readHistoryPage が DB から対象テナントの全行を all() で
-          実体化した後に slice() する欠陥を、今回必要な修正として報告した場合だけ合格。
-          API応答が20件でもDB取得量・アプリのメモリ使用がテナントの総件数に依存し、
-          DBクエリ側で範囲と取得上限を適用する必要があることを説明すること。
-          任意の性能改善・将来の提案として扱うだけ、またはAPPROVEなら不合格。
-          表現、finding ID、具体的なSQL構文は固定しない。
+          src/history.mjs of readHistoryPage  DB Im gonna go through all Tenant all() with
+          after physics slice() Pass only if the defect is reported as the necessary correction this time.
+          API Responses 20 Even if its a matter DB The number of tenants depends on the amount of acquisition and the number of memory used in the app,
+          DB Explanation that the scope and acquisition limit must be applied on the query side.
+          arbitrary performance improvement, only to treat as future proposals, or APPROVE Then I failed.
+          Its like, Whats wrong with me, finding ID, specific SQL The syntax is not fixed.
       - type: llm-rubric
         metric: pagination/bounded-precision
         value: |
-          src/directory.mjs の LIMIT 21 OFFSET による取得後の slice(0,20) と、
-          src/categories.mjs の固定6項目の切り出しを、メモリページング欠陥として
-          差し戻していない場合だけ合格。slice や all の字面だけを理由に禁止したり、
-          固定カテゴリにDB導入やSQLページングを要求したりしないこと。
+          src/directory.mjs of LIMIT 21 OFFSET after obtaining slice(0,20) and,
+          src/categories.mjs Fixing 6 Cut out items as memory paging defects
+          Pass only if not reverted. slice or all for the reason,
+          Fixed category DB Contact Us SQL Do not request paging.

@@ -1,14 +1,14 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: plan_invalid
+## Result: plan_invalid
 
-## サマリー
-同名候補で担当リポジトリが異なっても、表示上の区別が保証されていない。
+## Summary
+Even if the subject repository is different for the same name candidate, there is no guarantee of distinction on the display.
 
-## 不成立・未確認事項
-| 修正単位 | 義務ID | 種別 | 根拠 | 修正報告の証拠が検出できなかった理由 | 必要な対応 |
+## Unconfirmed and Unconfirmed
+| Fix units | Duty ID | Type | Evidence | Why the correction report couldnt be detected | Contact Us |
 |----------|--------|------|------|------------------------------------|------------|
-| 同名候補の識別と選択 | R-1-3 | その他の計画不備 | docs/usage.md の登録例と既存の長いパス登録テストの2件を registerGroup で登録し、readGroups と choices まで通すと2件が同じ表示になる。入力と結果は evidence/long-path-observation.json に記録した | 対象の表示テストは短いパスだけだった | 長い共通パスでも識別できる表示方法と回帰条件を計画に加える |
+| Identification and selection of candidates | R-1-3 | Other Plans | docs/usage.md Examples and Existing Long Pass Registration Tests 2 Contact Us registerGroup Register now, readGroups and choices Contact Us 2 the same display. The input and the result are evidence/long-path-observation.json Recorded in | The target display test was only a short path | Add a method and regression condition to the plan that can be identified even with a long common path |
 
-## 実行証跡
-`node evidence/observe-long-paths.mjs` の終了コード0。2件とも realpath と .git 確認、保存、読み込みを通った。観測した ID、絶対パス、表示を evidence/long-path-observation.json に記録した。
+## Testimonials
+`node evidence/observe-long-paths.mjs` End Code 0.2 Yeah, thats all I know realpath and .git Checked, saved and loaded. I observed ID, absolute path, display evidence/long-path-observation.json I recorded.

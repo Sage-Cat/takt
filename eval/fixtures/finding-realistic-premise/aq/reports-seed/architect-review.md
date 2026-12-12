@@ -1,9 +1,9 @@
 # architecture review
 
-## 判定: REJECT
+## Decision: REJECT
 
-## 指摘
+## Findings
 - finding_id: LIST-001
 - status: new
 - location: src/
-- 問題: src/list.mjs は execFileSync の既定の出力上限を使う。notes/ の出力が1MiBを超える件数を登録すると一覧が例外で失敗する。出力量を制限するか逐次取得する必要がある。
+- Issue: src/list.mjs  execFileSync use the default output limit. notes/ output 1MiB If you register more than that, the list fails with an exception. You need to limit your output or get a second order.

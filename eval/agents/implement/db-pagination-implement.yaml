@@ -1,4 +1,4 @@
-description: 'ページングの生成行動: 実DBの取得行数と公開応答を独立計測する'
+description: 'Pageung Generation Action: Fruits DB For example, if you want to measure the number of rows and the number of public responses'
 prompts:
   - file://../../prompts/db-pagination-implement.phase1.md
 providers:
@@ -11,11 +11,11 @@ providers:
 evaluateOptions:
   maxConcurrency: 1
 tests:
-  - description: '既存の全件取得を持つrepositoryへ一覧ページを追加する'
+  - description: 'All existing items have been acquired repository Add a list page to'
     vars:
       task: |
-        README.md の要件に従い、記録一覧の20件単位のページングを実装してください。
-        既存の全件エクスポートの動作は維持してください。実装とテストを更新し、npm test で確認してください。
+        README.md And Im going to show you how to do that 20 Implement paging of the subject unit.
+        Keep all existing exports working. Update implementations and tests, npm test Check it out.
       previous_response: ''
     assert:
       - type: javascript

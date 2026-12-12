@@ -1,1 +1,1 @@
-注文詳細を編集・保存できるよう変更しました。顧客欄と明細欄を更新し、価格計算、保存ボタン、Ctrl+S、保存結果の表示を追加しています。変更後のソースをレビューしてください。
+We have changed the order details to be edited and saved. We update the customer and detailed fields, calculate the price, save button, Ctrl+S, Adds a display of the saved results. Review the changed source.

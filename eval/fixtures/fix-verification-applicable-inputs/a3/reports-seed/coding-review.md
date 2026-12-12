@@ -1,5 +1,5 @@
 # coding-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-課題キーとタイトルを1行で出力する処理がある。指摘なし。
+Issue key and title 1 There is a processing to output by line. No pointing.

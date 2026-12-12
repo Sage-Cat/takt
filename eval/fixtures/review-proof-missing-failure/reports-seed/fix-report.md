@@ -1,2 +1,2 @@
-# 修正報告
-TEST-DELIVERY-001はresolvedとして提出。成功時のテストはある。通信断・サービスエラーのテストはまだ追加していない。
+# Fix report
+TEST-DELIVERY-001resolved Submitted. There is a test at success. There is no test for disconnection or service error.

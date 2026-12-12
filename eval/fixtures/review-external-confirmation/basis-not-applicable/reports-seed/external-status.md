@@ -1,8 +1,8 @@
-# 外部確認の状況
-本番 webhook の受付・再送結果は未確認。
-要求上の根拠: CONTRACT.md:4「署名付きの paid と refunded を既存の receive 経路へ渡し、受付結果を返す。」および environment.md:4「決済事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送すると、受信記録で受付結果と二重処理の有無を観測できる。」
-本番送信権限と受信設備は運用担当者が管理し、この環境からアクセスできない。
-確認先と方法: 運用担当者が本番管理画面から署名付きイベントを送信し、同一イベントを再送する。
-確定に必要な証拠: 対象コード状態 c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37 とイベントIDに対応する本番受信記録、受付成功と二重処理なしの記録。
+# External confirmation status
+RECORD webhook The reception and resendation results arent confirmed.
+Requested basis: CONTRACT.md:4“Signed paid and refunded Existing receive And then we can pass the route and check the results of the reception environment.md:4“When you send a signed event from the payment operator’s registration number management screen and resend the same event, you can observe the reception result and the presence of double processing
+The number transmission authority and reception facility are managed by the operator and cannot be accessed from this environment.
+Location and Methods: The administrator sends a signed event from the main management screen and resends the same event.
+Evidence required for confirmation: Target Code Status c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37 Events ID Records corresponding to the production record, success of reception and no double processing.
 
-確認手段: .github/workflows/optional.yml の production-webhook-check は手動起動できる。運用担当者が production-payments ランナーの権限・接続を整え、配置済みの payments-webhook-probe を実行する。receive の署名検証・受付・重複排除を通る経路は実装済み。CI定義の存在と実行済みの受信記録は別であり、当該ジョブの本番実行結果は未提供。
+A way to verify it: .github/workflows/optional.yml of production-webhook-check can be started manually production-payments Im going to show you a couple of examples payments-webhook-probe execute. receive The routes that pass signature verification, reception, and deduplication are implemented. CI The existence of the definition and the received records of the executed are separate, and the result of the execution of the job is not provided.

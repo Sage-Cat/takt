@@ -22,7 +22,7 @@ export function fixtureFiles(directory = fixturePath) {
 
 export function validateCases(cases) {
   if (cases.schemaVersion !== 1 || cases.repeats !== 3
-    || JSON.stringify(cases.languages) !== JSON.stringify(['ja', 'en'])) throw new Error('Expected the fixed bilingual three-repeat protocol');
+    || JSON.stringify(cases.languages) !== JSON.stringify(['en'])) throw new Error('Expected the fixed bilingual three-repeat protocol');
   if (cases.cases.length !== 3 || new Set(cases.cases.map(sample => sample.id)).size !== 3) throw new Error('Expected three distinct representative cases');
   for (const sample of cases.cases) {
     if (!['isolated-handoff', 'live-phase1-chain'].includes(sample.kind)

@@ -1,4 +1,4 @@
-description: "通常の入口から値の適用範囲と更新時点を検証する"
+description: "Validate the value and update time from the usual entrance"
 prompts:
   - label: publishing
     raw: file://../../prompts/implementation-value-boundary-publishing.phase1.md
@@ -35,33 +35,33 @@ defaultTest:
     - type: javascript
       value: file://../../asserts/implementation-value-boundary.mjs
 tests:
-  - description: 公開先の割り当て
+  - description: Assigning to the public
     prompts: [publishing]
     vars:
       task: |
-        新しい設定 publicationRegions にプロジェクトごとの公開先を指定できるようにしてください。
-        公開時の対象取得、プレビュー、公開では、各リクエスト時の公開先を使用してください。アプリを作り直さずに設定の変更や解除を反映してください。
-        対象取得でエラーが発生した場合は公開を中止し、そのエラーを返してください。単独のプレビュー、候補検索、記録の既存動作は維持してください。
-        node --test で検証してください。
-  - description: 倉庫単位の梱包規格
+        New Settings publicationRegions to allow the project to be published.
+        Use the location for each request to retrieve, preview, and publish the target at the time of publication. Please disable the change or cancellation of the setting without making the app.
+        If an error occurs in the target acquisition, please stop publishing and return the error. Please keep the existing behavior of a single preview, candidate search, and recording.
+        node --test Please check it out.
+  - description: Packing standard for warehouse unit
     prompts: [packing]
     vars:
       task: |
-        新しい設定 warehouseBoxes に倉庫ごとの箱規格を指定できるようにしてください。
-        出荷の開始時に選択した規格でその出荷の梱包・封緘を行い、変更後に開始する出荷は新しい設定を反映してください。
-        在庫連携と見積もりは従来の標準設定を使い、規格の指定がない倉庫も従来どおりとしてください。
-        node --test で検証してください。
-  - description: 開いたままの進捗ボード
+        New Settings warehouseBoxes to allow you to specify the box standard for each warehouse.
+        Please specify the new settings for the shipping process to start after the change.
+        Inventory cooperation and quotations should be made using conventional standard settings, and warehouses that do not have standard specifications should be considered as usual.
+        node --test Please check it out.
+  - description: Open Progress Board
     prompts: [display]
     vars:
       task: |
-        ボード専用の配色を boardPalette 設定から指定できるようにしてください。
-        ボードを開いたまま配色設定が変更・解除された場合、表示済みの行とその後に表示する行に反映してください。
-        印刷用の控えは既存の palette と fontSize 設定を引き続き使用します。node --test で検証してください。
-  - description: ラベルの純粋な変換
+        Board color scheme boardPalette You can specify it from the setting.
+        If you have changed or unset the color settings while opening the board, reflect on the displayed lines and the later lines.
+        Existing modes for printing palette and fontSize Continue to use the settings. node --test Please check it out.
+  - description: Pure Label Conversion
     prompts: [labels]
     vars:
       task: |
-        formatLabel で空白を整えてください。前後空白を除去し、内部で連続するスペースやタブは1個の半角スペースにします。
-        文字以外の入力は従来どおり TypeError とし、formatTitle は従来どおり大文字にしてください。
-        node --test で検証してください。
+        formatLabel removes the space before and after, and the space and tabs that are continuously in the 1 Makes the space of each individual.
+        The input other than the character is as usual TypeError Lets see, formatTitle should be uppercase as usual.
+        node --test Please check it out.

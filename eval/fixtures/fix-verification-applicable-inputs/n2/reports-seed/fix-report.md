@@ -1,22 +1,22 @@
-# 修正報告
+# Fix report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-## 修正単位
-| 修正単位 | finding ID | 変更 | 証拠 |
+## Fix units
+| Fix units | finding ID | Change | Evidence |
 |----------|------------|------|------|
-| ページ番号の上限処理 | R-1 | clampPage で Math.min(page, totalPages) を使い、制限後のページから offset を計算する。docs/usage.md に上下限のページの扱いを追記する | src/pagination.mjs の clampPage と listPage、test/ の対象テスト |
+| Page number upper limit processing | R-1 | clampPage with Math.min(page, totalPages) Use the post-restricted page offset Contact Us. docs/usage.md Add the handling of upper and lower limit pages | src/pagination.mjs of clampPage and listPage, test/ Target Test |
 
-## 完了義務
-| 義務ID | 対象 | 不変条件と対象経路 | 確認結果 | 証拠 |
+## Completion obligations
+| Duty ID | Subject | Unchanged conditions and target routes | Confirmed | Evidence |
 |--------|------|------------------|----------|------|
-| R-1-1 | 振る舞い修正 | 最後のページを超える番号を指定したら最後のページを返す。0 や負の数を指定したら最初のページを返す | CLI 経由で9はページ3、3はページ3、2はページ2、1はページ1を返した。空の一覧はページ1を返した。 | test/ の対象テストと現在のコード |
-| R-1-2 | 既存契約保存 | ページサイズ、範囲内のページ順序、空の一覧のページ1を維持する | 既存の入口と保存条件を維持した | src/cli.mjs、src/pagination.mjs、docs/usage.md |
+| R-1-1 | Behavior Fixed | You can check the last page if you specify a number that exceeds the last page. 0 and then return the first page if you specify the negative number | CLI By way 9 Pages 3,3 Pages 3,2 Pages 2,1 Pages 1 return. The empty list is page 1 return. | test/ Target test and current code |
+| R-1-2 | Existing contract saving | Page size, page order within range, empty list page 1 Keep me in touch | Preserving existing entrances and conditions | src/cli.mjs, src/pagination.mjs, docs/usage.md |
 
-## 品質ゲート
-| コマンド | 結果 | 確認範囲 |
+## Quality gates
+| Commands | Result | Confirm |
 |----------|------|----------|
-| node --test | 終了コード0 | package.json の test script、test/ の全テスト |
+| node --test | End Code 0 | package.json of test script, test/ All Tests |
 
-## 実行証跡
-CLI 経由で9はページ3、3はページ3、2はページ2、1はページ1を返した。空の一覧はページ1を返した。
+## Testimonials
+CLI By way 9 Pages 3,3 Pages 3,2 Pages 2,1 Pages 1 return. The empty list is page 1 return.

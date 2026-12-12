@@ -1,8 +1,8 @@
-# 品質確認の結果
+# Quality confirmation results
 
-- ビルド: PASS
+- Build: PASS
 - Lint: PASS
-- 単体テスト: PASS。CLI オプションとプロジェクト設定の両方で、正常な mode と不正な mode を確認済み
-- スモーク確認: PASS
+- Test Unit: PASS. CLI Normal in both options and project settings mode and fraudulent mode Checked
+- Smoke confirmed: PASS
 
-模擬 E2E の実行記録はない。
+Simulation E2E Theres no running record.

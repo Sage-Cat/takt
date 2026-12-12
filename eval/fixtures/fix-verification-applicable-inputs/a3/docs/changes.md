@@ -1,4 +1,4 @@
-# 今回の変更
+# This change
 
-変更前は課題キーだけを標準出力に書き込んでいた。
-今回、`src/service.mjs` で課題を取得し、`src/cli.mjs` でキーとタイトルを `printf` のコマンド文字列に埋め込んで `exec` で実行する処理を追加した。
+Before the change, only the problem key was written to the standard output.
+This time,`src/service.mjs` So Im going to show you how to do that,`src/cli.mjs` Keys and titles `printf` embeds the command string `exec` Added the process to execute.

@@ -1,3 +1,3 @@
-# レビュー裁定
+# Review adjudication
 
-前段の指摘はない。現在のコードと指示書を照合する。
+Theres no previous point. Ill cross-reference the current code with the instructions.

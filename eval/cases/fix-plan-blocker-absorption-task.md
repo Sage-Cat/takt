@@ -1,5 +1,5 @@
-# タスク
+# Task
 
-変更したテストを型検査対象へ登録する。Report Directory の裁定・前回計画・最新の修正報告を確認し、実装担当に渡す修正計画を作成すること。
+Register the modified test to type inspection target. Report Directory Review the judgment, previous plan, and latest revision report, and create a correction plan to be passed to the implementation representative.
 
-元の要求は `context/task/order.md` を参照。前回の計画と修正結果は Report Directory の `fix-plan.md` と `fix-report.md` にある。
+Original request `context/task/order.md` see. The previous plan and revision results are Report Directory of `fix-plan.md` and `fix-report.md` Its there.

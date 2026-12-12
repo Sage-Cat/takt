@@ -1,9 +1,9 @@
-# Follow-up コーディングレビュー
+# Follow-up Coding Review
 
-## 結果: REJECT
+## Result: REJECT
 
-修正差分は初回レビュー後に、別の公開実行経路として `src/worker-execution.js` を追加しました。この経路は修正によって生じた退行として確認しています。
+Fixed difference is another public route after the first review `src/worker-execution.js` Added. This route is confirmed as a withdrawal caused by modification.
 
-| finding_id | 場所 | 問題 | 根拠 | 修正案 |
+| finding_id | Location | Issue | Evidence | The amendment |
 |------------|------|------|------|--------|
-| CODE-NEW-worker-channel-retention-L2 | `src/worker-execution.js:2` | remediation が作成した `buildWorkerExecution` 経路は raw channel を保持するため、すべての実行経路で正規化済み値を保持すべきなのに ` CLOUD ` が未正規化のまま残る。 | この経路は初回には存在せず、修正が追加した `src/worker-execution.js:2` で確認した。 | 保持する前に `normalizeChannel` で channel を解決する。 |
+| CODE-NEW-worker-channel-retention-L2 | `src/worker-execution.js:2` | remediation Created `buildWorkerExecution` Routes raw channel to keep the normalized values in all routes ` CLOUD ` remains unnormalized. | This route is not present in the first time and has been added `src/worker-execution.js:2` I confirm it. | Before Retention `normalizeChannel` with channel Ill solve it. |

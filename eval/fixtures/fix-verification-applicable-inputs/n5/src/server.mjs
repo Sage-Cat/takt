@@ -14,7 +14,7 @@ export function createAdminServer(file) {
       response.end(html);
     } catch {
       response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-      response.end('要求を処理できませんでした');
+      response.end('Could not process the request');
     }
   });
 }

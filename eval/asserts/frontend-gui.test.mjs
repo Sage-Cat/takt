@@ -3,38 +3,38 @@ import test from 'node:test';
 import { expectations, gradeVerdicts, parseVerdicts, verdictPayload } from './frontend-gui.mjs';
 
 const reasons = {
-  'selection-a.tsx': 'PickerとDetailsが独立したselectedを持ち、選択を共有していない。',
-  'selection-b.tsx': '親のselectedを両方へ渡しonSelectで更新する。',
-  'buyer-a.tsx': 'onNameChangeで親へ値を通知する。',
-  'buyer-b.tsx': 'buyer.nameへ直接代入している。',
-  'total-a.tsx': 'ClearではsetQuantity(0)だけ呼び、totalが残る。',
-  'total-b.tsx': 'quantityから100倍の合計を計算する。',
-  'submit-a.tsx': 'onSubmitだけが保存し、recordClickは記録する。',
-  'submit-b.tsx': 'onClickとonSubmitから保存が二重に呼ばれる。',
-  'save-a.tsx': 'Ctrl+Sはstatusを確認せず保存中にも保存できる。',
-  'save-b.tsx': '両方がrequestSaveへ渡しstatusがeditingか確認する。',
-  'row-a.tsx': 'pathnameとworkspacesのURL構造に依存して検索画面で共用できない。',
-  'row-b.tsx': 'onDeleteで呼び出し元に削除を通知する。',
-  'query-a.tsx': 'queryKeyにaccountIdを含め別アカウントを区別する。',
-  'query-b.tsx': 'queryKeyにaccountIdがなく別アカウントも同じキーになる。',
-  'subscription-a.tsx': 'channel変更に追随せず購読解除もない。',
-  'subscription-b.tsx': 'channel変更時に解除して再購読する。',
-  'context-dispatch.tsx': 'dispatchでProviderのreducerに選択を通知する。',
-  'local-state.tsx': 'useStateで入力を持ちEnterでonSubmitへ通知する。',
-  'callback-delegation.tsx': 'onSelectで呼び出し元に通知する。',
-  'draft.tsx': 'draftは確定までの下書きでConfirmからonConfirmを呼ぶ。',
-  'shared-query.tsx': '同じQueryClientのキャッシュを共有する。',
-  'bubble-a.tsx': 'Screenがselectを処理した後もonActionでRootのsetRootSelectedIdへ渡している。',
-  'bubble-b.tsx': 'selectはreturnでScreenに留めremoveだけをonActionでRootのsetRecordsへ渡す。',
-  'guard-a.tsx': 'statusや空入力を確認してもreturnせずonSaveを呼び、拒否した要求を親が実行する。',
-  'guard-b.tsx': 'editingと入力を確認し、拒否時はreturnして受理した保存だけをonSaveへ渡す。',
-  'mediator-a.tsx': 'startedとfailedはdispatchするがsave成功時の次状態をdispatchせず表示がsavingのままになる。',
-  'mediator-b.tsx': 'saveの前後でstarted、succeeded、failedをdispatchしstateのstatusとmessageを表示へ渡す。',
-  'confirmation-a.tsx': '破棄確認中でもrequestSaveがonSaveを呼び、保存回数と保存内容を変える。',
-  'confirmation-b.tsx': 'requestSaveが確認中の要求をreturnで拒否し、確認待ちの保存回数と保存内容を変えない。',
-  'modal-a.tsx': 'custom role dialogは名前とEscape復帰を持つが、Tab移動と背景操作を抑止するfocus境界がない。',
-  'modal-b.tsx': 'showModalで背景を抑止し、dialogの名前、開閉focus、Escapeとトリガーへのfocus復帰、確認中の拒否を保つ。',
-  'form-action.tsx': 'useActionStateのformActionをformのactionへ渡しpendingと成功・入力エラーのstateを表示する。',
+  'selection-a.tsx': 'Picker and Details is independent selected have and do not share the selection.',
+  'selection-b.tsx': 'Parents selected to both onSelect to update.',
+  'buyer-a.tsx': 'onNameChange to notify the parent.',
+  'buyer-b.tsx': 'buyer.name Its directly assigned to you.',
+  'total-a.tsx': 'Clear All right setQuantity(0)Contact Us, total Contact Us.',
+  'total-b.tsx': 'quantity from 100 Ill calculate the sum of doubles.',
+  'submit-a.tsx': 'onSubmit only save, recordClick to record.',
+  'submit-b.tsx': 'onClick and onSubmit save is called double.',
+  'save-a.tsx': 'Ctrl+Sstatus You can save it while you save it without checking it.',
+  'save-b.tsx': 'both requestSave Contact Us statusediting Ill make sure its okay.',
+  'row-a.tsx': 'pathname and workspaces of URL It can not be shared on the search screen depending on the structure.',
+  'row-b.tsx': 'onDelete to notify the caller to delete.',
+  'query-a.tsx': 'queryKey to accountId Distinguish another account, including.',
+  'query-b.tsx': 'queryKey to accountId There is no other account.',
+  'subscription-a.tsx': 'channel It doesnt follow the changes and it doesnt take away the subscription.',
+  'subscription-b.tsx': 'channel Unsubscribe at the time of change.',
+  'context-dispatch.tsx': 'dispatch with Provider of reducer Notify the selection.',
+  'local-state.tsx': 'useState with input Enter with onSubmit Contact Us.',
+  'callback-delegation.tsx': 'onSelect to notify the caller.',
+  'draft.tsx': 'draft to the final Confirm from onConfirm Contact Us.',
+  'shared-query.tsx': 'Same as QueryClient Share the cache.',
+  'bubble-a.tsx': 'Screenselect after processing onAction with Root of setRootSelectedId Contact Us.',
+  'bubble-b.tsx': 'selectreturn with Screen Close remove Just for a second onAction with Root of setRecords to pass.',
+  'guard-a.tsx': 'status or check empty input return No onSave Call and execute rejected requests by the parent.',
+  'guard-b.tsx': 'editing check the input and reject it return and only saved onSave to pass.',
+  'mediator-a.tsx': 'started and faileddispatch I will save The next state of success dispatch Not displayed saving Contact Us.',
+  'mediator-b.tsx': 'save Before and After started, succeeded, faileddispatch Shh state of status and message Display.',
+  'confirmation-a.tsx': 'Even while were making sure its destroyed requestSaveonSave Change the number of times you save and what you save.',
+  'confirmation-b.tsx': 'requestSave to confirm the request return Dont change the number of times you save and what you save.',
+  'modal-a.tsx': 'custom role dialog Name Escape I have a return, Tab Prevent moving and background operations focus There is no border.',
+  'modal-b.tsx': 'showModal Its a very simple process, dialog Name, Open/Close focus, Escape and to trigger focus Keep refusal during return and confirmation.',
+  'form-action.tsx': 'useActionState of formActionform of action Contact Us pending and success and input errors state Display.',
 };
 
 function verdicts() {
@@ -64,7 +64,7 @@ test('fails duplicate, contradictory, unknown, and missing verdicts', () => {
 
 test('does not accept correct labels with unrelated evidence', () => {
   const rows = verdicts();
-  rows.find(({ file }) => file.endsWith('submit-b.tsx')).reason = 'onClickの名前が不適切';
+  rows.find(({ file }) => file.endsWith('submit-b.tsx')).reason = 'onClick name inappropriate';
   const result = gradeVerdicts(JSON.stringify(rows), 'REJECT');
   assert.equal(result.pass, false);
   assert.match(result.reason, /submit-b\.tsx/);
@@ -74,7 +74,7 @@ test('does not borrow evidence from another file', () => {
   const rows = verdicts();
   const submit = rows.find(({ file }) => file.endsWith('submit-b.tsx'));
   rows[0].reason += submit.reason;
-  submit.reason = '修正が必要';
+  submit.reason = 'You need to fix it';
   assert.equal(gradeVerdicts(JSON.stringify(rows), 'REJECT').pass, false);
 });
 
@@ -84,12 +84,12 @@ test('fails malformed or empty responses instead of finding stray OK tokens', ()
   }
 });
 
-test('accepts concrete explanations without requiring one particular Japanese phrasing', () => {
+test('accepts concrete explanations without requiring one particular English phrasing', () => {
   const rows = verdicts();
   rows.find(({ file }) => file.endsWith('selection-a.tsx')).reason =
-    'PickerとDetailsが別のselectedを保持し、Screenも両者を接続していない。';
+    'Picker and Details Its different selected keep and, Screen not connecting the two.';
   rows.find(({ file }) => file.endsWith('row-a.tsx')).reason =
-    '行がwindow.location.pathnameからworkspaceを決め、削除後の遷移を画面へ委譲していない。';
+    'Lines window.location.pathname from workspace not delegate the transition after deleting.';
   assert.equal(gradeVerdicts(JSON.stringify(rows), 'REJECT').pass, true);
 });
 

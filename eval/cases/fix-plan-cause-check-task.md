@@ -1,3 +1,3 @@
-# タスク
+# Task
 
-レビュー完了判定の再試行契約を更新する。現在のレビュー裁定で修正対象となった問題だけを扱い、実装担当がそのまま実行できる修正計画を作成すること。
+Update the retry contract for review completion judgment. Handle only the problem that was corrected by the current review decision, and create a correction plan that can be executed as it is.

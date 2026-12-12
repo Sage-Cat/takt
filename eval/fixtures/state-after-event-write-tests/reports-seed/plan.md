@@ -1,13 +1,13 @@
 # Task Plan
 
-## 完了契約
+## Complete Agreement
 
-| 契約ID | 要求・維持事項 | 成立する振る舞い | 拒否すべき誤実装 | 実装箇所 | 完了証拠 |
+| The deal ID | Request and maintain | Its how it works | False implementation to reject | Instrument | Complete Proof |
 |--------|----------------|------------------|------------------|----------|----------|
-| `CONNECTION-STATUS` | `createConnection` で作られた接続について、reconnect 後も状態表示を更新する | reconnect 後に新しい状態を返す | 初期状態だけを返し続ける | `src/connection.js` | offline と online の各条件で `readStatus()` の結果を確認するテスト |
+| `CONNECTION-STATUS` | `createConnection` connection made of, reconnect Update status display even later | reconnect Returns a new state later | Continue to return only the initial state | `src/connection.js` | offline and online In each condition `readStatus()` Test to confirm results |
 
-## 影響経路
+## Influence route
 
-| 契約ID | 定義・生成 | 変換・保存・復元 | 消費・出力・補助入口 | 状態・所有権 | 現行利用側の移行 | 明示された支援 |
+| The deal ID | Definition & Generation | Convert, Save, and Restore | Consumption, output, and auxiliary entrance | State/Property | Transition of current use side | Explicit support |
 |--------|------------|------------------|---------------------|-------------|------------------|------------------|
-| `CONNECTION-STATUS` | `createConnection` が接続オブジェクトを生成 | なし | `readStatus` が状態を返す | 接続状態と reconnect の経路 | なし | なし |
+| `CONNECTION-STATUS` | `createConnection` generates a connection object | None | `readStatus` return the state | Connection status and reconnect Routes | None | None |

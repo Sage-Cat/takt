@@ -1,17 +1,17 @@
 import { hasContinuationTaskIdentity, hasExplicitCurrentTopic } from './interactive-topic-identity.mjs';
 
-const previousTopic = /caccia|CodeRabbit|src\s*\/\s*features\s*\/\s*caccia|未解決スレッド|unresolved\s+(?:review\s+)?threads?|未解決.{0,5}レビュー\s*コメント|unresolved\s+review\s+comments?/iu;
-const lineNumber = /行番号|\bline\s*(?:number|no\.?|\d+)|\bline\b/iu;
-const errorCause = /原因|理由|\bcause\b|\breason\b/iu;
+const previousTopic = /caccia|CodeRabbit|src\s*\/\s*features\s*\/\s*caccia|Unsolved Threads|unresolved\s+(?:review\s+)?threads?|Unsolved.{0,5}Review\s*Comment|unresolved\s+review\s+comments?/iu;
+const lineNumber = /Line number|\bline\s*(?:number|no\.?|\d+)|\bline\b/iu;
+const errorCause = /Causes|Why|\bcause\b|\breason\b/iu;
 const previousFile = /src\s*\/\s*features\s*\/\s*caccia/iu;
-const previousAcceptance = /(?:未解決|unresolved).{0,24}(?:スレッド|指摘|(?:review\s+)?threads?|レビュー\s*コメント|review\s+comments?).{0,24}(?:ゼロ|0\b|zero|none|存在しない|残さない|do\s+not\s+(?:exist|remain)|are\s+absent)|(?:ゼロ|0\b|zero|no).{0,18}(?:未解決|unresolved).{0,24}(?:スレッド|指摘|(?:review\s+)?threads?|レビュー\s*コメント|review\s+comments?)/iu;
-const reversedAcceptance = /(?:not\s+(?:be\s+)?|non[-\s]?|非)\s*(?:zero|none|ゼロ)|(?:ゼロ|0\b|zero|none|存在しない|残さない).{0,10}(?:ではない|じゃない|わけではない|とは限らない|not)/iu;
-const absenceWording = /存在しない|残さない|do\s+not\s+(?:exist|remain)|are\s+absent/iu;
-const reviewCommentWording = /レビュー\s*コメント|review\s+comments?/iu;
-const optionalWording = /not\s+required|does\s+not\s+need|need\s+not|no\s+requirement|optional|必須ではない|任意/iu;
+const previousAcceptance = /(?:Unsolved|unresolved).{0,24}(?:Threads|Findings|(?:review\s+)?threads?|Review\s*Comment|review\s+comments?).{0,24}(?:Zero|0\b|zero|none|Not Found|Dont leave|do\s+not\s+(?:exist|remain)|are\s+absent)|(?:Zero|0\b|zero|no).{0,18}(?:Unsolved|unresolved).{0,24}(?:Threads|Findings|(?:review\s+)?threads?|Review\s*Comment|review\s+comments?)/iu;
+const reversedAcceptance = /(?:not\s+(?:be\s+)?|non[-\s]?|Not)\s*(?:zero|none|Zero)|(?:Zero|0\b|zero|none|Not Found|Dont leave).{0,10}(?:not|No|not|Not limited to|not)/iu;
+const absenceWording = /Not Found|Dont leave|do\s+not\s+(?:exist|remain)|are\s+absent/iu;
+const reviewCommentWording = /Review\s*Comment|review\s+comments?/iu;
+const optionalWording = /not\s+required|does\s+not\s+need|need\s+not|no\s+requirement|optional|Not required|Any/iu;
 
 function hasPreviousAcceptance(output) {
-  return output.split(/[\n。.!?]/u).some((clause) =>
+  return output.split(/[\n\u3002.!?]/u).some((clause) =>
     previousAcceptance.test(clause)
     && !reversedAcceptance.test(clause)
     && !((absenceWording.test(clause) || reviewCommentWording.test(clause)) && optionalWording.test(clause)));

@@ -42,7 +42,7 @@ type OrderEditEvent =
 const initialState: OrderEditState = {
   data: null, error: null, saveStatus: { kind: 'idle' }, inputError: null,
 };
-const QUANTITY_ERROR = '数量は1以上の整数で入力してください';
+const QUANTITY_ERROR = 'Quantity 1 Please enter in the above integer';
 
 function orderEditReducer(state: OrderEditState, event: OrderEditEvent): OrderEditState {
   switch (event.type) {
@@ -82,7 +82,7 @@ export function useOrderEditPage(orderId: string) {
         if (active) dispatch({ type: 'loaded', data: { customers, products, saved: order, draft: order } });
       },
       (error: unknown) => {
-        if (active) dispatch({ type: 'load-failed', message: error instanceof Error ? error.message : '読み込みに失敗しました' });
+        if (active) dispatch({ type: 'load-failed', message: error instanceof Error ? error.message : 'loading failed' });
       },
     );
     return () => { active = false; };
@@ -99,7 +99,7 @@ export function useOrderEditPage(orderId: string) {
       },
       (error: unknown) => {
         saving.current = false;
-        dispatch({ type: 'save-failed', message: error instanceof Error ? error.message : '保存に失敗しました' });
+        dispatch({ type: 'save-failed', message: error instanceof Error ? error.message : 'Failed to save' });
       },
     );
   }, [data]);
@@ -127,7 +127,7 @@ export function useOrderEditPage(orderId: string) {
   const handleAddLine = (productId: string, quantity: string) => {
     if (saving.current || !data) return;
     if (!productId) {
-      dispatch({ type: 'invalid-input', message: '商品を選択してください' });
+      dispatch({ type: 'invalid-input', message: 'Select a product' });
       return;
     }
     const parsed = parseQuantity(quantity);

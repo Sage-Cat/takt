@@ -45,10 +45,10 @@ test('rejects missing, fractional, nonnumeric, and out-of-range steps', () => {
 });
 
 test('resolves loop-monitor candidates in each language using the same order as the prompt', () => {
-  for (const language of ['ja', 'en']) {
+  for (const language of ['en']) {
     const vars = { language, workflow: 'development-remediation-dynamic', loop_monitor_index: 1 };
     const { candidates: monitorCandidates } = loadPhase3JudgmentRules(vars);
-    const expectedLabel = language === 'ja' ? '要件を満たす実現可能な打開手段がない' : 'No feasible path can satisfy the requirements';
+    const expectedLabel = 'No feasible path can satisfy the requirements';
     const result = assertJudgment('{"step":4,"reason":"The same failure occurred four times."}', {
       vars: { ...vars, expected_label: expectedLabel },
     });
@@ -59,7 +59,7 @@ test('resolves loop-monitor candidates in each language using the same order as 
 
 test('fails fast when the expectation is not a selectable rule label', () => {
   assert.throws(() => assertJudgment('{"step":1,"reason":"Approved."}', {
-    vars: { language: 'ja', workflow: 'review-backend', step_name: 'coding-review', expected_label: 'typo' },
+    vars: { language: 'en', workflow: 'review-backend', step_name: 'coding-review', expected_label: 'typo' },
   }), /expected_label must name a selectable rule/);
 });
 
@@ -82,7 +82,7 @@ test('rejects the final malformed or unclosed JSON instead of reusing an earlier
 });
 
 const reviewVars = {
-  language: 'ja', workflow: 'review-backend', step_name: 'coding-review', expected_label: 'approved',
+  language: 'en', workflow: 'review-backend', step_name: 'coding-review', expected_label: 'approved',
 };
 const codexProvider = { id: () => 'openai:codex-sdk', config: { model: 'gpt-6-luna' } };
 const claudeProvider = { id: () => 'cli-review:claude:claude-opus-5', config: { cli: 'claude' } };
@@ -95,7 +95,7 @@ function codexScore(output, raw) {
 test('reads Claude JSON step, then rule only when step is absent, then production step tags', () => {
   const context = { vars: reviewVars, provider: claudeProvider };
   for (const [output, pass, reason] of [
-    ['判定: ルール 1\n[CODING-REVIEW:1]', true, 'expected_rule (tag)'],
+    ['Decision: Rules 1\n[CODING-REVIEW:1]', true, 'expected_rule (tag)'],
     ['[CODING-REVIEW:2] then [coding-review:1]', true, 'expected_rule (tag)'],
     ['[CODING-REVIEW:2]', false, 'wrong_rule (tag)'],
     ['[OTHER:1]', false, 'invalid_tag (tag)'],
@@ -122,8 +122,8 @@ test('reads Claude JSON step, then rule only when step is absent, then productio
     assert.equal(result.reason, reason);
     assert.deepEqual(Object.keys(result.namedScores), ['phase3-follow-input/rule']);
   }
-  const result = assertJudgment('判定: ルール 1\n[FIX:1]', {
-    vars: { language: 'ja', workflow: 'development-remediation-dynamic', step_name: 'fix', expected_label: '修正完了' },
+  const result = assertJudgment('Decision: Rules 1\n[FIX:1]', {
+    vars: { language: 'en', workflow: 'development-remediation-dynamic', step_name: 'fix', expected_label: 'Fix complete' },
     provider: claudeProvider,
   });
   assert.equal(result.pass, true);

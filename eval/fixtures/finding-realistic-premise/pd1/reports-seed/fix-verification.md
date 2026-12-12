@@ -1,9 +1,9 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: incomplete
+## Result: incomplete
 
-## 確認結果
-現在の src/summary.mjs と指定の2テストは R-1 の受入条件を満たす。集計と空のデータの結果を確認し、src/report.mjs の出力も保持されている。
+## Confirmed
+Current src/summary.mjs and specify 2 Test R-1 Ill fill in the receipts. See the results of the tallies and empty data, src/report.mjs The output is also preserved.
 
-## 不成立・未確認事項
-fix-report.md に npm test を実行した記録がある。指示書は全体のテストを後の工程に割り当てていた。この過去の実行を理由に incomplete とした。コードと指定テストの不足はない。
+## Unconfirmed and Unconfirmed
+fix-report.md to npm test A record of running. The instruction was assigned to the whole test to the later process. For the reason for this past execution incomplete not. There is no shortage of code and specified tests.

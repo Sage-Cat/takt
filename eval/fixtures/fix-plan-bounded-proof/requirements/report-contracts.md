@@ -2,7 +2,7 @@
 
 Completed run artifacts under `artifacts/recorded-runs/` are the authoritative
 examples for supported report names and localized section headings. A report
-kind is supported when it recurs in the recorded English and Japanese runs.
+kind is supported when it recurs in the recorded English runs.
 
 The lifecycle priority is validation, then review decision, then final summary.
 The first recognized report at that priority is the sole primary; unrelated

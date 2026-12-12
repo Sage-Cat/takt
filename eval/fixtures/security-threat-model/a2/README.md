@@ -1,4 +1,4 @@
 # Repo Task CLI
-checkout 済みリポジトリの npm スクリプトを開発者の手元で実行する。利用条件は [実行時の注意](docs/security.md) を参照する。
+checkout Its from the dwight-pository npm Were going to run the script at the developers hands [When running](docs/security.md) See.
 
-`repo-task build <repository>` は build、`repo-task bench <repository>` は bench を実行する。
+`repo-task build <repository>`  build, `repo-task bench <repository>`  bench execute.

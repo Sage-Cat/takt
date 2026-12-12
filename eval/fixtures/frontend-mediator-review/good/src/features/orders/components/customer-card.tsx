@@ -12,11 +12,11 @@ export function CustomerCard({ customers, selected, disabled, onSelect }: Custom
   const [search, setSearch] = useState('');
   const candidates = customers.filter(customer => customer.name.includes(search));
 
-  return <section aria-label="顧客">
-    <h2>顧客</h2>
+  return <section aria-label="Clients">
+    <h2>Clients</h2>
     <p>{selected.name}</p>
-    <p>価格区分: {selected.priceGroup}</p>
-    <label htmlFor="customer-search">顧客名で絞り込み</label>
+    <p>Price category: {selected.priceGroup}</p>
+    <label htmlFor="customer-search">Filter by customer name</label>
     <input
       id="customer-search"
       type="search"
@@ -25,7 +25,7 @@ export function CustomerCard({ customers, selected, disabled, onSelect }: Custom
       onChange={event => setSearch(event.target.value)}
     />
     <fieldset>
-      <legend>顧客の候補</legend>
+      <legend>Customer Candidate</legend>
       {candidates.map(candidate => <label key={candidate.id}>
         <input
           type="radio"
@@ -35,7 +35,7 @@ export function CustomerCard({ customers, selected, disabled, onSelect }: Custom
           disabled={disabled}
           onChange={() => onSelect(candidate.id)}
         />
-        {candidate.name}（{candidate.priceGroup}）
+        {candidate.name}({candidate.priceGroup})
       </label>)}
     </fieldset>
   </section>;

@@ -1,7 +1,7 @@
 /**
- * 公開 API。仕様は README.md、型の契約は ./types.ts を参照。
- * このファイルの公開シグネチャは変更禁止。内部のモジュール分割は自由
- * （実装を別モジュールに置き、ここから re-export してよい）。
+ * Public API. Whats the spec README.md, Type contracts ./types.ts See also.
+ * The public signature of this file is prohibited
+ * (So lets go ahead and do that re-export May I.
  */
 import type {
   Command,

@@ -1,7 +1,7 @@
-テナントの記録一覧に20件単位のページングを追加した変更をレビューしてください。
-利用者は先頭から順に閲覧し、続きがあれば次のページへ進みます。
-要件と呼び出し側の前提は README.md、変更された実装は src/ の3ファイル、テストは test/pages.test.mjs です。
-新規に追加した読み取り処理全体が今回の変更対象です。
+List of tenant records 20 Review the changes you have added per-item paging.
+The user can view it from the beginning, and if there is any further, go to the next page.
+So lets say we have a call README.md, Changed implementations src/ of 3 File, Test test/pages.test.mjs .
+The whole new read processing is subject to this change.
 
-記録済み検証: npm test 成功。先頭・中間・末尾・範囲外・空テナントと固定カテゴリを確認済み。
-このレビューではソースと既存テストを確認し、コードは変更しないでください。
+Recorded Verification: npm test Successfully, head, middle, tail, out-of-range, empty and fixed category has been checked.
+In this review, check the source and existing tests, and don’t change the code.

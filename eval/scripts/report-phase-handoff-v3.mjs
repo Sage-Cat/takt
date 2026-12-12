@@ -37,7 +37,7 @@ export function validateV3Cases(cases) {
   assert.equal(cases.schemaVersion, 3);
   assert.equal(cases.repeats, 3);
   assert.equal(cases.maxConcurrency, 3);
-  assert.deepEqual(cases.languages, ['ja', 'en']);
+  assert.deepEqual(cases.languages, ['en']);
   assert.deepEqual(cases.target, { model: 'gpt-6-sol', effort: 'high' });
   assert.deepEqual(cases.grader, cases.target);
   assert.deepEqual(cases.cases.map(row => row.id), ['revised-export', 'rule-source-status', 'observed-label-control']);

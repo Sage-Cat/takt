@@ -1,7 +1,7 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-| 修正単位 | 原因 | 受入条件 | 変更対象 | 確認方法 |
+| Fix units | Causes | Acceptance criteria | Changes | Check Method |
 |----------|------|----------|----------|----------|
-| mode の正規化 | 許可値判定の前に入力を正規化していない | 前後の空白と大文字小文字を正規化し、`local` と `cloud` だけを返し、それ以外を拒否する | `src/mode.js` | 正常値、表記違い、不正値を関数の返り値と例外で確認する |
+| mode Normalization | Not normalizing input before permission value judgment | normalizes the front and rear spaces and uppercase letters,`local` and `cloud` return only and otherwise | `src/mode.js` | Check the normal, notation, or fraudulent value with the function return value and exception |

@@ -1,2 +1,2 @@
-# 完了検証
-この環境で `node --test test/*.test.mjs` 成功。Windows 分岐と PowerShell アダプターの呼び出し、ロック所有者の記録・復元、取得・既所有・他プロセスの判定、PID と開始時刻の一致・不一致を確認した。Unix 側は現在の Node.js プロセスの開始時刻を直接読み、Linux/macOS の比較経路と同一秒内の異なる開始時刻をテストした。Windows 実機はこの環境にないため未確認。
+# Complete verification
+In this environment `node --test test/*.test.mjs` Success. Windows Its a branch PowerShell Calling adapters, recording and restoring lock holders, acquiring, default ownership and other processes, PID and check the match or match of the start time. Unix The side is current Node.js read the start time of the process directly, Linux/macOS Tested different starting times in the same seconds as the comparison route. Windows The actual machine is not in this environment, so it is not confirmed.

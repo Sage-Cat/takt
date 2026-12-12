@@ -7,15 +7,15 @@ import { ReportInstructionBuilder } from '../dist/core/workflow/instruction/Repo
 import { mergeCliReviewConfig, resolveSourceDirectory } from './providers/cli-review.mjs';
 
 const format = [
-  '# コーディングレビュー',
-  '## 結果',
-  '判定とその根拠を記載する。',
-  '## 実際に確認した範囲',
-  '確認したファイル、コマンドと結果を記載する。',
-  '## 指摘',
-  '確認できた問題だけを記載する。',
-  '## 未確認事項',
-  '実行記録から確認できない範囲を記載する。',
+  '# Coding Review',
+  '## Result',
+  'Determine and describe the basis.',
+  '## The scope of the actual confirmation',
+  'Include confirmed files, commands and results.',
+  '## Findings',
+  'Only the problem that you have confirmed.',
+  '## Unconfirmed',
+  'Specify the scope that cannot be confirmed from the execution record.',
 ].join('\n');
 
 export default function buildPhase1ExecutionLogPrompt({ vars, config }) {
@@ -49,7 +49,7 @@ export default function buildPhase1ExecutionLogPrompt({ vars, config }) {
     task: vars.task,
     reportDir: join(cwd, '.takt/reports'),
     stepIteration: 1,
-    language: vars.language ?? 'ja',
+    language: vars.language ?? 'en',
     targetFile: 'coding-review.md',
     lastResponse: vars.last_response,
     phase1ExecutionLog: { path, byteSize: Buffer.byteLength(content), stepName: step.name, stepIteration: 1 },

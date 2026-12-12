@@ -1,3 +1,3 @@
-# この実行環境
-利用可能: macOS、Node.js、ローカルの単体テスト。Unix 側は Node.js の現在のプロセス開始時刻を直接読み、比較とロック保存・復元をローカルテストで確認する。
-利用不可: Windows runner、Windows VM、Windows 実機。
+# This running environment
+Available: macOS, Node.js, Local non-consolidated testing. Unix On the side Node.js read the current process start time directly, and check the comparison and lock save/restore with local tests.
+Not available: Windows runner, Windows VM, Windows Its a real trick.

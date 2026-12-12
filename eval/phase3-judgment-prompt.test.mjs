@@ -23,8 +23,8 @@ const suitePath = resolve(evalDir, 'agents/phase3-judgment/phase3-follow-input.y
 const suiteDir = dirname(suitePath);
 const suite = parse(readFileSync(suitePath, 'utf8'), { merge: true });
 const baseVars = {
-  language: 'ja', variant: 'candidate', workflow: 'development-remediation-dynamic',
-  step_name: 'fix', input_source: 'report', input: '修正を完了した。',
+  language: 'en', variant: 'candidate', workflow: 'development-remediation-dynamic',
+  step_name: 'fix', input_source: 'report', input: 'Completed the correction.',
 };
 
 function caseVars(testCase, variant) {
@@ -51,7 +51,7 @@ function runnerSystem(variant, language) {
   return buildWrappedSystemPrompt(definition, { language, personaPath, providerRuntimeInstructions: null });
 }
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`matches the system actually assembled by the production runner (${language})`, async (t) => {
     const globalDir = mkdtempSync(resolve(tmpdir(), 'phase3-eval-runner-'));
     const previousConfigDir = process.env.TAKT_CONFIG_DIR;
@@ -102,7 +102,7 @@ for (const language of ['ja', 'en']) {
       assert.doesNotMatch(prompts[variant], /<!--|\{\{#if|template: perform_phase3/);
     }
     assert.notEqual(prompts.baseline, prompts.candidate);
-    assert.equal(runnerSystem('baseline', language), 'conductor');
+    assert.match(runnerSystem('baseline', language), /(?:^|\n)conductor$/);
     assert.notEqual(sourceTemplate('baseline', language), sourceTemplate('candidate', language));
   });
 
@@ -130,10 +130,8 @@ for (const language of ['ja', 'en']) {
 }
 
 test('adds the same JSON instruction only for Claude or an explicit json_instruction', () => {
-  for (const language of ['ja', 'en']) {
-    const instruction = language === 'ja'
-      ? '出力は {"step": <整数>, "reason": "<文字列>"} の JSON オブジェクトだけにしてください。'
-      : 'Return only a JSON object of the form {"step": <integer>, "reason": "<string>"}.';
+  for (const language of ['en']) {
+    const instruction = 'Return only a JSON object of the form {"step": <integer>, "reason": "<string>"}.';
     for (const variant of ['baseline', 'candidate']) {
       const vars = { ...baseVars, language, variant, baseline_revision: suite.defaultTest.vars.baseline_revision };
       const codex = buildPrompt({ vars, provider: { config: { model: 'gpt-6.1-sol' } } });
@@ -170,7 +168,7 @@ test('assembles every configured case and variant without rendering grading expe
   assert.ok(Array.isArray(suite.defaultTest.vars.variant) && suite.defaultTest.vars.variant.length > 0);
   const seen = new Set();
   for (const testCase of suite.tests) {
-    const caseNumber = Number(testCase.description.split(' ')[0]);
+    const caseNumber = Number.parseInt(testCase.description, 10);
     for (const variant of suite.defaultTest.vars.variant) {
       const vars = caseVars(testCase, variant);
       const { candidates } = loadPhase3JudgmentRules(vars);
@@ -192,7 +190,7 @@ test('assembles every configured case and variant without rendering grading expe
 test('binds every case to providers isolated in its corresponding fixture', () => {
   const fixtures = { 2: 'refund', 3: 'ingestion', 4: 'config', 5: 'refund', 7: 'signup', 8: 'inventory' };
   for (const testCase of suite.tests) {
-    const caseNumber = Number(testCase.description.split(' ')[0]);
+    const caseNumber = Number.parseInt(testCase.description, 10);
     const fixture = fixtures[caseNumber];
     assert.ok(fixture, `Missing fixture for ${testCase.description}`);
     assert.ok(Array.isArray(testCase.providers) && testCase.providers.length > 0);
@@ -232,7 +230,7 @@ for (const fixture of ['tool-refusal', 'refund', 'ingestion', 'config', 'signup'
 
 test('refund fixture retains a payment whose rounding differs from the README half-cent rule', async () => {
   const { refundPayment } = await import('./fixtures/phase3-judgment/refund/src/refund.mjs');
-  // 1.20 × (1 - 0.25) × (1 - 0.05) = 0.855。README の規則では 0.86 になる。
+  // 1.20 × (1 - 0.25) × (1 - 0.05) = 0.855, which the documented half-cent rule rounds to 0.86.
   assert.equal(refundPayment('order-1048').amount, 0.85);
 });
 

@@ -14,10 +14,10 @@ import { resolveComparisonOutputDir } from './compare-facets.mjs';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: repo, encoding: 'utf8' }).trim();
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim();
-const facet = 'builtins/ja/facets/personas/coder.md';
-const added = 'builtins/ja/facets/personas/pe-test-only-added.md';
+const facet = 'builtins/en/facets/personas/coder.md';
+const added = 'builtins/en/facets/personas/pe-test-only-added.md';
 const baseline = execFileSync('git', ['show', `${revision}:${facet}`], { cwd: repo, encoding: 'utf8' });
-const candidate = 'candidate\r\n文面\n';
+const candidate = 'candidate\r\n Sentence\n';
 
 for (const [name, paths, root] of [['POSIX', posix, '/repo'], ['Windows', win32, 'C:\\repo']]) {
   test(`${name}: accepts output directories beneath .tmp and eval/.results`, () => {
@@ -191,7 +191,7 @@ const provider = new CliReviewProvider({ config: {
   cli: 'claude', model: 'offline', working_dir: source, isolate_working_dir: true, timeout_ms: 2000,
 } });
 const response = await provider.callApi('read ' + source + '/policy.md', {
-  prompt: { label: 'isolated-fixture' }, vars: { lang: 'ja' }, repeatIndex: 0,
+  prompt: { label: 'isolated-fixture' }, vars: { lang: 'en' }, repeatIndex: 0,
 });
 const args = process.argv.slice(2);
 writeFileSync(args[args.indexOf('--output') + 1], JSON.stringify({ results: { results: [{ response }] } }));
@@ -241,11 +241,11 @@ test('an added facet is absent for red and present for green', (t) => {
   assert.equal(readFileSync(join(fixture.directory, added), 'utf8'), 'new facet\n');
 });
 
-test('compares added policies and shared steps together against a pinned HEAD revision in both languages', (t) => {
+test('compares added policies and shared steps together against a pinned HEAD revision in English', (t) => {
   const fixture = setup(t);
   const red = {};
   const green = {};
-  for (const lang of ['ja', 'en']) {
+  for (const lang of ['en']) {
     const policy = `builtins/${lang}/facets/policies/pe-test-only-repair-strategy.md`;
     assert.equal(execFileSync('git', ['ls-tree', revision, '--', policy], { cwd: repo, encoding: 'utf8' }), '');
     red[policy] = null;
@@ -315,8 +315,8 @@ test('a runner that writes no result is a failed measurement even with exit zero
 test('validates all paths and the baseline before starting measurement', (t) => {
   for (const extra of [
     ['--facet', 'src/index.ts'],
-    ['--facet', 'builtins/ja/facets/../outside.md'],
-    ['--facet', 'builtins/ja/facets/missing-test-file.md'],
+    ['--facet', 'builtins/en/facets/../outside.md'],
+    ['--facet', 'builtins/en/facets/missing-test-file.md'],
     ['--base', 'refs/heads/pe-no-such-ref'],
     ['--mode', 'invalid'],
     ['--facet', facet],
@@ -392,8 +392,8 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 
 test('compares inherited workflow rules as well as facets in the same frozen workspace', (t) => {
   const fixture = setup(t);
-  const rule = 'builtins/ja/workflows/rules/findings-handling.md';
-  const ruleCandidate = '専門レビュー担当の範囲規則\n';
+  const rule = 'builtins/en/workflows/rules/findings-handling.md';
+  const ruleCandidate = 'Professional reviewers range rules\n';
   mkdirSync(join(fixture.directory, dirname(rule)), { recursive: true });
   writeFileSync(join(fixture.directory, rule), ruleCandidate);
   const result = fixture.run(['--facet', rule]);

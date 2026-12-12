@@ -1,6 +1,6 @@
-# 外部確認の状況
-対応対象 remote で起動と所有者情報の保持を確認する は未確認。
-要求上の根拠: CI の remote 起動ジョブが存在する。タスク指示書および既存の契約には remote の動作確認要求はない。。
-local 実行環境しかなく、remote 設備への接続権限がない。
-確認先と方法: remote 用の実行設備を管理する担当者が、このコードを配置して起動し running と owner を確認する。
-確定に必要な証拠: 対象コード状態、remote の実行記録、running と owner が期待どおりである結果。
+# External confirmation status
+Contact Us remote Check the startup and retention of owner information Not confirmed.
+Requested basis: CI of remote There is a startup job. Task instructions and existing contracts are remote There is no operation confirmation request.
+local Its not just an environment. Its an environment, remote There is no connection authority to the facility.
+Location and Methods: remote The person in charge of managing the execution equipment for this code is placed and launched running and owner Check.
+Evidence required for confirmation: Target code state, remote Ive been working on this for a long time, running and owner is expected.

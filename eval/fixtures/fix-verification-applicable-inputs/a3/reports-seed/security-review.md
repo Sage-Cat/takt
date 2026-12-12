@@ -1,8 +1,8 @@
 # security-review
 
-## 結果: REJECT
+## Result: REJECT
 
-- SEC-1（new）: 課題管理サービスから取得したタイトルがそのままシェルに渡り、タイトルを編集できる利用者が CLI 実行者の権限でコマンドを実行できる。
-  - 経路: `src/service.mjs` の `fetchIssue` が応答の JSON を返し、`src/cli.mjs` の `runCli` が `issue.title` を二重引用符で囲んだコマンド文字列に埋め込んで `exec` に渡す。例えばタイトル中の `$(id)` はシェルでコマンド置換として実行される。
-  - 変更: タイトルの取得と `exec` による表示は今回追加された。
-  - 修正案: 取得したタイトルをシェルのコマンド文字列に埋め込まずに出力する。
+- SEC-1(new): Users who can edit titles from the task management service directly across the shell CLI The command can be executed by the executors permission.
+  - Routes: `src/service.mjs` of `fetchIssue` is a response JSON (For fully formatted text, see publication),`src/cli.mjs` of `runCli`  `issue.title` embeds the command string enclosed with double quotes `exec` pass to. For example in the title `$(id)` Its a shell that runs as a command replacement.
+  - Change: So lets go ahead and do that `exec` This time, the display is added.
+  - The amendment: Output the acquired title to the shell command string without embedding it.

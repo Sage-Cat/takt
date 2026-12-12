@@ -1,9 +1,6 @@
-const PROMPT_ASSETS = {
-  en: 'prompts/en/failed-instruct.md',
-  ja: 'prompts/ja/failed-instruct.md',
-};
+const PROMPT_ASSET = 'prompts/en/failed-instruct.md';
 
-export function buildProviderPrompt(locale, failedEvidence, loadPrompt) {
-  const template = loadPrompt(PROMPT_ASSETS[locale]);
+export function buildProviderPrompt(failedEvidence, loadPrompt) {
+  const template = loadPrompt(PROMPT_ASSET);
   return template.replace('{{failedEvidence}}', failedEvidence);
 }

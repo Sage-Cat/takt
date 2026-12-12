@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 初回レビューで変更契約を特定する'
+description: 'TAKT FACEBOOK: Identify changes in first-time review'
 
 prompts:
   - file://../../prompts/initial-review-contract-discovery.phase1.md
@@ -33,7 +33,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '初回レビュー: projection と identity の変更契約を独立に特定する'
+  - description: 'First-time review: projection and identity Identify a change contract independently'
     vars:
       task: file://../../cases/initial-review-contract-discovery-task.md
       previous_response: ''

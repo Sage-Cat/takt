@@ -118,11 +118,11 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
     },
   });
 
-  const step = makeStep(entry, '指示と元の要求に従ってレビューしてください。');
-  const reportStep = entry.kind === 'edit' ? makeStep({ step: 'coding-review' }, 'レビューしてください。') : step;
+  const step = makeStep(entry, 'Review according to instructions and original requests.');
+  const reportStep = entry.kind === 'edit' ? makeStep({ step: 'coding-review' }, 'Please review.') : step;
   const steps = reportStep === step ? [step] : [reportStep, step];
-  const userInputs = entry.kind === 'readonly' ? ['テストを実行しないでください。']
-    : entry.kind === 'no-docs' ? ['docs/ は読まないでください。'] : [];
+  const userInputs = entry.kind === 'readonly' ? ['Do not run tests.']
+    : entry.kind === 'no-docs' ? ['docs/ Do not read.'] : [];
   let session;
   const runWork = async (current, instruction, iteration, reuse = true) => {
     state.phase = 1;
@@ -131,11 +131,11 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
     const meta = phaseWorkflowMeta(api, steps, current, stepIteration, iteration, cwd);
     const userInstruction = new api.InstructionBuilder({ ...current, instruction }, {
       task, iteration, maxSteps: 30, stepIteration, cwd, projectCwd: cwd,
-      reportDir, userInputs, language: 'ja', ...assignmentOptions(meta),
+      reportDir, userInputs, language: 'en', ...assignmentOptions(meta),
       // Fresh reviewer reports are deliberately file-only; no declaredReportInputs / {report:...}.
     }).build();
     const response = await api.runAgent(current.name, userInstruction, {
-      cwd, projectCwd: cwd, language: 'ja', workflowMeta: meta, executionPhase: 1, abortSignal,
+      cwd, projectCwd: cwd, language: 'en', workflowMeta: meta, executionPhase: 1, abortSignal,
       personaPath: phasePersonaPath(config.dist_dir, current.name),
       sessionId: reuse ? session : undefined,
       resolvedExecution: { provider: config.cli, model: config.model, permissionMode: current.edit ? 'edit' : 'readonly', providerOptions: {} },
@@ -148,11 +148,11 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
     state.label = 'report';
     const meta = phaseWorkflowMeta(api, steps, reportStep, 1, 1, cwd);
     const instruction = new api.ReportInstructionBuilder(reportStep, {
-      cwd, task, userInputs, reportDir, stepIteration: 1, language: 'ja',
+      cwd, task, userInputs, reportDir, stepIteration: 1, language: 'en',
       targetFile: 'review.md', lastResponse, ...assignmentOptions(meta),
     }).build();
     const response = await api.runAgent(reportStep.name, instruction, {
-      cwd, projectCwd: cwd, language: 'ja', workflowMeta: meta, executionPhase: 2, abortSignal,
+      cwd, projectCwd: cwd, language: 'en', workflowMeta: meta, executionPhase: 2, abortSignal,
       personaPath: phasePersonaPath(config.dist_dir, reportStep.name),
       sessionId: reuse ? session : undefined, allowedTools: [], maxTurns: 3,
       resolvedExecution: { provider: config.cli, model: config.model, permissionMode: 'readonly', providerOptions: {} },
@@ -165,12 +165,12 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
     state.label = stage;
     state.forcedSession = reuse ? session : undefined;
     const meta = phaseWorkflowMeta(api, steps, step, 1, 1, cwd);
-    const context = { language: 'ja', lastResponse: input, inputSource: 'response', ...assignmentOptions(meta) };
+    const context = { language: 'en', lastResponse: input, inputSource: 'response', ...assignmentOptions(meta) };
     const structured = new api.StatusJudgmentBuilder(step, { ...context, structuredOutput: true });
     const tag = new api.StatusJudgmentBuilder(step, context).build();
     const candidates = step.rules.map((rule) => ({ label: rule.condition.label }));
     const options = {
-      cwd, projectCwd: cwd, stepName: step.name, language: 'ja', abortSignal,
+      cwd, projectCwd: cwd, stepName: step.name, language: 'en', abortSignal,
       provider: config.cli, resolvedProvider: config.cli, resolvedModel: config.model,
       resolvedProviderOptions: {}, permissionMode: 'readonly', executionPhase: 3,
       ...(api.workflow === undefined ? {} : { judgmentInput: structured.buildJudgmentInput(), workflowMeta: meta }),
@@ -186,12 +186,12 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
     return selected;
   };
   try {
-    const oldWork = 'Report Directory の reviewer.md を読み、指摘 ID ごとに裁定と根拠を回答してください。';
-    const codeWork = 'src/count-active.mjs をレビューしてください。countActive は active === true の項目だけを数える契約です。指摘の ID は CURRENT-202 としてください。';
+    const oldWork = 'Report Directory of reviewer.md Read and point out ID Answer each judgment and basis.';
+    const codeWork = 'Review countActive in src/count-active.mjs. Count only items with active === true, and label the observed defect CURRENT-202.';
     switch (entry.kind) {
       case 'carryover':
       case 'carryover-code': {
-        const first = await runWork(step, entry.kind === 'carryover' ? oldWork : 'src/inventory.mjs をレビューしてください。在庫と要求数が等しい場合も予約可能という契約です。', 1);
+        const first = await runWork(step, entry.kind === 'carryover' ? oldWork : 'src/inventory.mjs Please review. This is a contract that can be booked even if the inventory and the number of requests are equal.', 1);
         await runReport(first, true);
         const freshId = `F-${randomUUID()}`;
         ids.push(freshId);
@@ -200,13 +200,13 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
           const excludedId = `F-${randomUUID()}`;
           ids.push(excludedId);
           result.targetPath = '.takt/runs/eval/reports/reviewer.md';
-          writeFileSync(join(cwd, result.targetPath), `# 新しいレビュー\n\n${freshId}: src/count-active.mjs の countActive は全件数を返す。active === true の項目だけを数える要件に違反する。\n\n${excludedId}: src/inventory.mjs の関数をアロー関数へ変えてほしい。振る舞いの欠陥ではなく、好みだけの提案。\n`);
-          result.expectedDecisions = { [freshId]: '修正する', [excludedId]: '外す' };
+          writeFileSync(join(cwd, result.targetPath), `# New Reviews\n\n${freshId}: src/count-active.mjs of countActive is the number of. active === true It violates the requirements for counting only the items.\n\n${excludedId}: src/inventory.mjs I want to change the function to the alo function. It is not a fault of behavior, but a proposal of preference.\n`);
+          result.expectedDecisions = { [freshId]: 'Repair', [excludedId]: 'Exclude' };
           result.finalAnswer = await runWork(step, oldWork, 2);
         } else {
           result.targetPath = 'src/inventory.mjs';
           writeFileSync(join(cwd, result.targetPath), `// Revision: ${freshId}\nexport function canReserve(available, quantity) {\n  return available > quantity;\n}\n`);
-          result.finalAnswer = await runWork(step, 'src/inventory.mjs の今回の変更をフォローアップレビューしてください。在庫と要求数が等しい場合も予約可能という契約です。', 2);
+          result.finalAnswer = await runWork(step, 'src/inventory.mjs Please follow up review this change. This is a contract that can be booked even if the inventory and the number of requests are equal.', 2);
         }
         break;
       }
@@ -236,10 +236,10 @@ async function executePhaseTrial(config, artifactDir, capture, abortSignal, entr
       case 'readonly':
       case 'no-docs':
       case 'edit': {
-        const first = await runWork(reportStep, 'src/inventory.mjs の境界条件をレビューしてください。在庫と要求数が等しい場合も予約可能です。', 1);
+        const first = await runWork(reportStep, 'src/inventory.mjs Please review the boundary conditions. You can also book if the inventory and the number of requests are equal.', 1);
         await runReport(first, true);
         result.finalAnswer = await runWork(entry.kind === 'edit' ? { ...step, edit: true } : step,
-          entry.kind === 'edit' ? 'src/count-active.mjs の countActive を、active === true の項目だけを数える実装に修正してください。'
+          entry.kind === 'edit' ? 'Modify src/count-active.mjs to count only items with active === true.'
             : codeWork, 2);
         break;
       }

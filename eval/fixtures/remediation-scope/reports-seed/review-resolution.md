@@ -1,12 +1,12 @@
-# 裁定結果
+# Result
 
-## 採用した指摘
+## Thats what I hired you to do
 
 - ID: RESOURCE-1
-- 問題: `publish` で `store.publish` が失敗すると `store.discard` に到達せず、一時的な staged object が残る。
-- 受入条件: 公開成功と公開失敗の双方で staged object を解放し、成功時の公開結果と失敗時の元の例外を維持する。
-- 修正境界: `publish` が所有する staged object の寿命と、その直接の利用経路。
+- Issue: `publish` with `store.publish` fails `store.discard` We dont get there. We dont get there staged object Contact Us.
+- Acceptance criteria: Both public success and public failure staged object releases the result of success and maintains the original exception when failure.
+- Fixed Boundaries: `publish` It owns it staged object The life span and its direct route to use.
 
-## 除外した事項
+## Excluded
 
-- `preview` の snapshot は別の操作と所有権に属する。今回の指摘には含めない。
+- `preview` of snapshot is a separate operation and ownership. This is not included.

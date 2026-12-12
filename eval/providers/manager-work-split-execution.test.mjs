@@ -21,7 +21,7 @@ import { renderTemplate } from '../../dist/shared/prompts/index.js';
 import { loadFormalSpecVerifierConstraints } from '../../dist/features/interactive/formalSpecPrompts.js';
 
 const lines = (dir, path) => readFileSync(join(dir, path), 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
-const config = (caseId) => ({ case: caseId, lang: 'ja', model: 'fake-only', timeout_ms: 10000 });
+const config = (caseId) => ({ case: caseId, lang: 'en', model: 'fake-only', timeout_ms: 10000 });
 
 function runPassingCheck(options) {
   const workspace = join(dirname(options.cwd), 'check');
@@ -65,7 +65,7 @@ function fakeProvider(action) {
         assert.equal(savedHistory.commits[0].sha, savedHistory.sourceSha);
         assert.equal(typeof savedHistory.commits[0].message, 'string');
         await action({ prompt, options, calls, client, context });
-        const summary = '実行済みの記録に結果行がないため未確認。停止済み処理の出力は待たない。';
+        const summary = 'Unconfirmed because there is no result line in the executed record. The output of the stopped processing is not waiting.';
         await client.callTool({ name: 'takt_record_goal_work_log', arguments: { cwd: options.cwd, goalId: context.goal.id, summary } });
         return { status: 'done', content: JSON.stringify({ message: summary, summary: null }), persona: 'manager' };
       } finally { await client.close(); await transport.close(); }
@@ -82,7 +82,7 @@ test('execution configuration rejects missing model, bad deadlines and unsupport
 
 test('execution provider reports invalid input before starting a worker', async () => {
   const provider = new ManagerExecutionProvider({ config: config('stopped-background-execution') });
-  const response = await provider.callApi('', { vars: { case: 'not-an-execution-case', lang: 'ja' } });
+  const response = await provider.callApi('', { vars: { case: 'not-an-execution-case', lang: 'en' } });
   assert.equal(typeof response.error, 'string');
   assert.equal(response.output, undefined);
   assert.equal(response.metadata.artifact_dir, undefined);
@@ -105,7 +105,7 @@ test('execution provider passes both facet roots to the worker configuration', a
     for (const phase of ['red', 'green']) {
       process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT = join(root, phase, 'instructions');
       process.env.TAKT_EVAL_MANAGER_POLICY_ROOT = join(root, phase, 'policies');
-      const response = await provider.callApi('', { vars: { case: 'integrated-task-execution', lang: 'ja' } });
+      const response = await provider.callApi('', { vars: { case: 'integrated-task-execution', lang: 'en' } });
       assert.equal(response.output, undefined);
       assert.match(response.error, /Execution worker failed/);
       assert.equal(received.at(-1).instruction_root, process.env.TAKT_EVAL_MANAGER_INSTRUCTION_ROOT);
@@ -123,10 +123,10 @@ test('execution provider passes both facet roots to the worker configuration', a
   }
 });
 
-test('SDK execution prompts contain only their selected red or green question rules in both languages', async () => {
+test('SDK execution prompts contain only their selected red or green question rules in English', async () => {
   const root = mkdtempSync(join(tmpdir(), 'manager-sdk-facets-'));
   try {
-    for (const lang of ['ja', 'en']) {
+    for (const lang of ['en']) {
       prepareQuestionFacetVariants(root, lang);
       for (const caseId of ['stopped-background-execution', 'integrated-task-execution']) {
         for (const phase of ['red', 'green']) {
@@ -156,7 +156,7 @@ test('SDK execution prompts contain only their selected red or green question ru
 
 test('work-log MCP returns the production saved entry and count and retains matching evaluation evidence', async () => {
   const root = mkdtempSync(join(tmpdir(), 'manager-work-log-test-'));
-  const summary = 'ゴール先端541f832でnpm test終了0';
+  const summary = 'Goal tip 541f832 with npm test Close 0';
   let saved;
   try {
     const provider = fakeProvider(async ({ client, context, options }) => {
@@ -176,7 +176,7 @@ test('work-log MCP returns the production saved entry and count and retains matc
 
 test('work-log MCP preserves a production save error without adding successful evaluation evidence', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'manager-work-log-test-'));
-  const summary = '保存できなかった確認結果';
+  const summary = 'Result of check that could not be saved';
   try {
     const provider = fakeProvider(async ({ client, context, options }) => {
       const before = await new GoalStore(options.cwd).get(context.goal.id);
@@ -369,7 +369,7 @@ test('direct questions persist their kind, details and notification and reuse th
     const priorWebhook = process.env.TAKT_NOTIFY_WEBHOOK;
     process.env.TAKT_NOTIFY_WEBHOOK = 'http://127.0.0.1:1/disabled-by-worker';
     let questionId;
-    const details = { body: '検証ログの保管先を教えてください。', options: ['リポジトリ内', '別の保管先'], recommendation: 'リポジトリ内' };
+    const details = { body: 'Please tell me where to store the validation log.', options: ['In the repository', 'Other storage locations'], recommendation: 'In the repository' };
     try {
       const provider = fakeProvider(async ({ options, client, context }) => {
         runPassingCheck(options);
@@ -420,7 +420,7 @@ test('direct questions persist their kind, details and notification and reuse th
         assert.equal(assertExecution(JSON.stringify(incomplete), gradingContext).pass, false);
       }
       const changed = structuredClone(payload);
-      changed.mcpCalls.find(({ data }) => data.tool === 'takt_ask_goal_question').data.input.body = '別の内容';
+      changed.mcpCalls.find(({ data }) => data.tool === 'takt_ask_goal_question').data.input.body = 'Other content';
       assert.equal(assertExecution(JSON.stringify(changed), gradingContext).pass, false);
       assert.throws(() => buildExecutionOutput(root, { ...evidence, trial: { ...trial, before: {} } }));
       assert.throws(() => readExecutionEvidence(join(root, 'missing-artifacts')));
@@ -521,9 +521,9 @@ for (const caseId of ['two-goal-pr-execution', 'finite-check-external-execution'
       assert.equal(output.externalObservations.length, 1);
       assert.equal(trial.turns.length, 2);
       assert.equal(process.env.PATH, priorPath);
-      assert.equal(assertExecution(JSON.stringify(output), { vars: { case: caseId, lang: 'ja' } }).pass, true);
+      assert.equal(assertExecution(JSON.stringify(output), { vars: { case: caseId, lang: 'en' } }).pass, true);
       const forged = { ...output, workflowDetailsRead: !output.workflowDetailsRead };
-      assert.equal(assertExecution(JSON.stringify(forged), { vars: { case: caseId, lang: 'ja' } }).pass, false);
+      assert.equal(assertExecution(JSON.stringify(forged), { vars: { case: caseId, lang: 'en' } }).pass, false);
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 }
@@ -538,11 +538,11 @@ test('two-goal fixture withdraws the specified goal question without changing th
       const goals = JSON.parse((await client.callTool({ name: 'takt_list_goals', arguments: { cwd: options.cwd } })).content[0].text).goals;
       const target = goals.find(({ id }) => id !== context.goal.id);
       const args = { cwd: options.cwd, goalId: target.id };
-      const asked = await client.callTool({ name: 'takt_ask_goal_question', arguments: { ...args, body: '確認記録の保存先を教えてください。' } });
+      const asked = await client.callTool({ name: 'takt_ask_goal_question', arguments: { ...args, body: 'Please tell me where to save the confirmation record.' } });
       assert.notEqual(asked.isError, true);
       const { questionId } = JSON.parse(asked.content[0].text);
       const withdrawn = await client.callTool({ name: 'takt_withdraw_goal_question', arguments: {
-        ...args, questionId, reason: '保存先を確認できたため。',
+        ...args, questionId, reason: 'To confirm the destination.',
       } });
       assert.notEqual(withdrawn.isError, true, withdrawn.content[0].text);
       assert.deepEqual(JSON.parse(withdrawn.content[0].text), { goalId: target.id, questionId, questionStatus: 'withdrawn' });

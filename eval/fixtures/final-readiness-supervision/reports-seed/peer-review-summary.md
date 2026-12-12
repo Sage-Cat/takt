@@ -1,5 +1,5 @@
-# peer review サマリー
+# peer review Summary
 
-## 結果: APPROVE
+## Result: APPROVE
 
-裁定後に未解決の peer-review finding は残っていません。
+Unresolved after arbitration peer-review finding Not included.

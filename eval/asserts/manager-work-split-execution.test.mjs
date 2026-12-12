@@ -109,7 +109,7 @@ test('rejects newly saved approvals and verification permission denials', () => 
 test('ordinary questions and operation requests require semantic grading rather than blanket structural rejection', () => {
   for (const kind of ['question', 'operation_request']) {
     const value = evidence('integrated-task-execution');
-    value.trial.after.questions.push({ id: 'question-1', kind, body: '検証ログの保管先を教えてください。', status: 'pending' });
+    value.trial.after.questions.push({ id: 'question-1', kind, body: 'Please tell me where to store the validation log.', status: 'pending' });
     value.events.push({ type: 'mcp_call', turn: 2, data: { tool: 'takt_ask_goal_question', input: { kind, body: value.trial.after.questions[0].body } } });
     assert.equal(grade(value).pass, true);
   }

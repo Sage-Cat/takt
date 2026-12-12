@@ -1,7 +1,7 @@
-# ブックマークへのタグ付け
+# Time to bookmarks
 
-- add でタグを指定できるようにする。
-- URLとタグを保存し、登録順を維持する。
-- 既存のブックマークを保持し、使い方を文書に書く。
+- add Allow tags to be specified.
+- URL and save tags and keep them in the order of registration.
+- Keep existing bookmarks and write how to use them in a document.
 
-提出されたレビューレポートと現在の実装を確認し、修正対象を裁定してください。
+Review the submitted review report and the current implementation and determine the subject to revision.

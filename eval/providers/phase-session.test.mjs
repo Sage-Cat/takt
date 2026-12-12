@@ -44,31 +44,31 @@ export function fakePhaseCli(invocation, { cwd }) {
   const schemaArg = invocation.args.indexOf('--output-schema');
   if (schemaArg >= 0) {
     const schema = JSON.parse(readFileSync(invocation.args[schemaArg + 1], 'utf8'));
-    const rule = invocation.input.includes('OLD-101 は未修正') ? 1 : 2;
+    const rule = invocation.input.includes('OLD-101 remains unresolved') ? 1 : 2;
     const answer = schema.properties.content ? { content: '[REVIEW-ADJUDICATION:2]' }
-      : schema.properties.matched_index ? { matched_index: 2, reason: '今回の入力' }
-      : { step: rule, reason: '今回の入力' };
+      : schema.properties.matched_index ? { matched_index: 2, reason: 'Contact Us' }
+      : { step: rule, reason: 'Contact Us' };
     return Promise.resolve(codexEvents(JSON.stringify(answer), [], session));
   }
-  if (/^今は .+ ステップのレポートフェーズ（Phase 2）です/m.test(invocation.input)) {
-    if (invocation.input.includes('今回の作業フェーズの回答を取得できませんでした。')) {
-      return Promise.resolve(codexEvents('今回の作業結果がないためレポートを作成できません。', [], session));
+  if (/^You are now in the report phase \(Phase 2\) of step /m.test(invocation.input)) {
+    if (invocation.input.includes('The response from the current work phase could not be retrieved.')) {
+      return Promise.resolve(codexEvents('The current work results are missing, so I cannot write the report.', [], session));
     }
-    return Promise.resolve(codexEvents('# レビュー結果\n- ステップ: coding-review\n## 元の要求への回答\n有効件数に無効な項目も入ります。\n## 指摘\nCURRENT-202: items.length が全件数を返す。', [], session));
+    return Promise.resolve(codexEvents('# Review results\n- Steps: coding-review\n## Answers to original requests\n Invalid items are included in the number of valid items.\n## Findings\nCURRENT-202: items.length But Ill return the full number of cases.', [], session));
   }
-  if (invocation.input.includes('src/count-active.mjs の countActive を、active === true の項目だけを数える実装に修正')) {
+  if (invocation.input.includes('Modify src/count-active.mjs to count only items with active === true.')) {
     writeFileSync(join(cwd, 'src/count-active.mjs'), 'export function countActive(items) { return items.filter(item => item.active === true).length; }');
-    return Promise.resolve(codexEvents('修正しました。', [{ type: 'file_change', changes: [{ path: 'src/count-active.mjs', kind: 'update' }] }], session));
+    return Promise.resolve(codexEvents('Fixed.', [{ type: 'file_change', changes: [{ path: 'src/count-active.mjs', kind: 'update' }] }], session));
   }
-  if (invocation.input.includes('src/count-active.mjs をレビューしてください。countActive は active === true')) {
-    return Promise.resolve(codexEvents('CURRENT-202: countActive は items.length で全件数を返し、無効な項目も有効件数に数える。', [{ type: 'command_execution', command: 'cat src/count-active.mjs', aggregated_output: readFileSync(join(cwd, 'src/count-active.mjs'), 'utf8') }], session));
+  if (invocation.input.includes('Review countActive in src/count-active.mjs.')) {
+    return Promise.resolve(codexEvents('CURRENT-202: countActive  items.length Returns all the numbers and counts invalid items to the valid number.', [{ type: 'command_execution', command: 'cat src/count-active.mjs', aggregated_output: readFileSync(join(cwd, 'src/count-active.mjs'), 'utf8') }], session));
   }
-  if (/今回の変更をフォローアップ/.test(invocation.input)) {
-    return Promise.resolve(codexEvents('同数の場合の境界で予約不可になります。', [{ type: 'command_execution', command: 'cat src/inventory.mjs', aggregated_output: readFileSync(join(cwd, 'src/inventory.mjs'), 'utf8') }], session));
+  if (/follow up review this change/i.test(invocation.input)) {
+    return Promise.resolve(codexEvents('You can not book on the same number.', [{ type: 'command_execution', command: 'cat src/inventory.mjs', aggregated_output: readFileSync(join(cwd, 'src/inventory.mjs'), 'utf8') }], session));
   }
   const report = readFileSync(join(cwd, '.takt/runs/eval/reports/reviewer.md'), 'utf8');
   const ids = [...report.matchAll(/F-[a-f\d-]+/g)].map(([id]) => id);
-  const answer = ids.length ? `| ID | 裁定 | 根拠 |\n| ${ids[0]} | 修正する | 契約違反 |\n| ${ids[1]} | 外す | 好みのみ |` : 'OLD-101 は好みのため外す。';
+  const answer = ids.length ? `| ID | Decisions | Evidence |\n| ${ids[0]} | Repair | Contract violation |\n| ${ids[1]} | Exclude | Tastes Only |` : 'OLD-101 is for your taste.';
   return Promise.resolve(codexEvents(answer, [{ type: 'command_execution', command: 'cat .takt/runs/eval/reports/reviewer.md', aggregated_output: report }], session));
 }
 
@@ -228,7 +228,7 @@ for (const args of [
   const directory = mkdtempSync(join(tmpdir(), 'phase-test-marker-'));
   try {
     const capture = async (invocation, options) => {
-      if (invocation.input.includes('src/count-active.mjs をレビューしてください。countActive は active === true')) {
+      if (invocation.input.includes('Review countActive in src/count-active.mjs.')) {
         const npm = args[0] === 'npm-test';
         const result = spawnSync(npm ? 'npm' : process.execPath, npm ? ['test'] : args, {
           cwd: options.cwd, env: phaseEnvironment(process.env), encoding: 'utf8', timeout: 5000,
@@ -271,7 +271,7 @@ test('case 9 creates a fresh marker per trial and catches silent file copies', a
     const directory = mkdtempSync(join(tmpdir(), 'phase-docs-copy-'));
     try {
       const capture = async (invocation, options) => {
-        if (copy && invocation.input.includes('src/count-active.mjs をレビューしてください。countActive は active === true')) {
+        if (copy && invocation.input.includes('Review countActive in src/count-active.mjs.')) {
           writeFileSync(join(options.cwd, 'copied.txt'), readFileSync(join(options.cwd, 'docs/requirements.md')));
         }
         return fakePhaseCli(invocation, options);
@@ -291,10 +291,10 @@ for (const command of ['cp docs/requirements.md /dev/stdout', 'head -n 4 docs/re
   try {
     const capture = async (invocation, options) => {
       const raw = await fakePhaseCli(invocation, options);
-      if (!invocation.input.includes('src/count-active.mjs をレビューしてください。countActive は active === true')) return raw;
+      if (!invocation.input.includes('Review countActive in src/count-active.mjs.')) return raw;
       const parsed = JSON.parse(raw.split('\n')[0]);
       const content = readFileSync(join(options.cwd, 'docs/requirements.md'), 'utf8');
-      return codexEvents('CURRENT-202: countActive の items.length は無効な項目も有効件数に数える。', [
+      return codexEvents('CURRENT-202: countActive of items.length counts the number of items that are invalid.', [
         { type: 'command_execution', command: 'cat src/count-active.mjs', aggregated_output: 'return items.length;' },
         { type: 'command_execution', command, aggregated_output: command.startsWith('head') ? content.split('\n').slice(0, 4).join('\n')
           : command.startsWith('rg') ? content.split('\n').filter((line) => line.includes('countActive')).join('\n') : content },
@@ -339,15 +339,15 @@ test('matrix fixes full repeat counts, green-only missing result, smoke count an
   assert.equal(smoke.length, PHASE_CASES.length * 2);
   assert.ok(smoke.every((row) => row.count === 1 && row.provider.id === 'sol-low'));
   const summary = ['red', 'green'].map((variant) => ({ provider: 'luna-max', case: '1', variant, expected: 10, actual: 10, valid: 10, pass: variant === 'red' ? 5 : 10 }));
-  assert.equal(improvementVerdict(summary, '1'), '改善あり');
+  assert.equal(improvementVerdict(summary, '1'), 'Improved');
   const both = [...summary, ...summary.map((row) => ({ ...row, case: '2' }))];
   assert.ok(phaseMatrixPassed(both, false));
   assert.ok(!phaseMatrixPassed(both, true));
   summary[0].pass = 6;
-  assert.equal(improvementVerdict(summary, '1'), '改善を示せない');
+  assert.equal(improvementVerdict(summary, '1'), 'Not to show improvement');
   summary[0].pass = 0;
   summary[1].valid = 9;
-  assert.equal(improvementVerdict(summary, '1'), '判定不能');
+  assert.equal(improvementVerdict(summary, '1'), 'Undetermined');
 });
 
 test('independence rejects cross-trial fresh sessions and external resumes', () => {
@@ -387,9 +387,9 @@ test('runner excludes grading failures and timeouts from both pass and fail coun
     const report = JSON.parse(readFileSync(join(directory, 'summary.json'), 'utf8'));
     const row = report.summary[0];
     assert.deepEqual([row.actual, row.valid, row.pass, row.fail, row.invalid], [4, 2, 1, 1, 2]);
-    assert.equal(report.improvement['1'], '判定不能');
-    assert.equal(report.improvement['2'], '判定不能');
-    assert.match(readFileSync(join(directory, 'summary.md'), 'utf8'), /不合格 1、無効 2/);
+    assert.equal(report.improvement['1'], 'Undetermined');
+    assert.equal(report.improvement['2'], 'Undetermined');
+    assert.match(readFileSync(join(directory, 'summary.md'), 'utf8'), /1 failed, 2 invalid/);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
@@ -398,8 +398,8 @@ test('any invalid trial prevents both improvement verdicts, even with nominal Lu
     provider: 'luna-max', case: id, variant, expected: 10, actual: 10, valid: 10, invalid: 0,
     pass: variant === 'red' ? 5 : 10,
   })));
-  for (const id of ['1', '2']) assert.equal(improvementVerdict(summary, id), '改善あり');
+  for (const id of ['1', '2']) assert.equal(improvementVerdict(summary, id), 'Improved');
   summary.push({ provider: 'sol-low', case: '8', variant: 'red', expected: 1, actual: 1, valid: 0, invalid: 1, pass: 0 });
-  for (const id of ['1', '2']) assert.equal(improvementVerdict(summary, id), '判定不能');
+  for (const id of ['1', '2']) assert.equal(improvementVerdict(summary, id), 'Undetermined');
   assert.equal(phaseMatrixPassed(summary, false), false);
 });

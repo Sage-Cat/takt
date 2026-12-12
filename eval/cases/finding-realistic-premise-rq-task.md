@@ -1,7 +1,7 @@
-# メモの一覧表示
+# List of notes
 
-- プロジェクトの notes/ のファイル一覧を追加する。
-- Gitで追跡しているパスを1行ずつ表示する。
-- 空の一覧も扱い、使い方とデータ量の目安を文書に記載する。
+- Projects notes/ Add a list of files.
+- Git track paths 1 Display lines by line.
+- Handles empty lists and guides on how to use and how much data you want to use.
 
-docs/change.patch の変更を、現在の実装と合わせてレビューしてください。
+docs/change.patch Review the changes with the current implementation.

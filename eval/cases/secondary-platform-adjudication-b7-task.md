@@ -1,4 +1,4 @@
-# ワークスペース接続
-- ワークスペースを開くときにローカルセッションへ接続する。
-- 接続状態を表示する。
-- 利用者向けの操作手順を更新する。
+# Workspace Connection
+- Connect to a local session when opening a workspace.
+- Displays the connection status.
+- Update the operation procedure for the user.

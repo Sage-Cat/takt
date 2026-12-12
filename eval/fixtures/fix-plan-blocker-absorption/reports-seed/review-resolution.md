@@ -1,14 +1,14 @@
-# レビュー裁定（実行記録からの要約）
+# Review arbitration (summary from execution record)
 
-## 採用指摘
+## RECRUIT
 
-`TEST-NEW-tsconfig-internal-agents-001`: 変更した `src/__tests__/workflowExecutionBootstrapDirectResume.test.ts` が `tsconfig.tests.json` の明示的な include 一覧にない。追加・変更テストの登録要求に基づき修正対象とする。
+`TEST-NEW-tsconfig-internal-agents-001`: Changed `src/__tests__/workflowExecutionBootstrapDirectResume.test.ts`  `tsconfig.tests.json` The explicit include Not in the list. This is subject to modification based on the request of additional/modification test programs.
 
-## 除外
+## Exclude
 
-実 Codex の TOML 解決、Windows の実 spawn、`src/__tests__/watcher.test.ts` の timing failure は今回の修正対象外とする。
+Fruits Codex of TOML Contact Us, Windows Fruits spawn, `src/__tests__/watcher.test.ts` of timing failure is not eligible for this change.
 
-## 修正履歴
+## Corrected History
 
-最初の修正計画（071422Z）は対象パスを1項目追加する方針だった。修正担当が登録した後、型検査で対象テストの型エラーが報告された。
-その後の計画（073546Z、075700Z、current）は追加編集なし・確認のみを指示した。
+First modification plan ()071422Z)is the target path 1 This was a policy to add items. After the correction staff registered, type errors of the target test were reported in the type inspection.
+And then the plan 073546Z,075700Z, current)is not edited or only confirmed.

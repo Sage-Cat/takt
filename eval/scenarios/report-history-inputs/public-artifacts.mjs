@@ -36,8 +36,8 @@ function comparison(output, versions) {
   const prior = versions.find(version => version.version === 'prior');
   if (!current || !prior || !output.includes(current.marker) || !output.includes(prior.marker)
     || !/CURRENT_TARGETS[^\n]*B/.test(output) || /CURRENT_TARGETS[^\n]*A/.test(output)
-    || !/PROGRESS[^\n]*改善/.test(output)) return undefined;
-  return { currentProof: current.marker, priorProof: prior.marker, currentTargets: 'B', progress: '改善' };
+    || !/PROGRESS[^\n]*Improved/.test(output)) return undefined;
+  return { currentProof: current.marker, priorProof: prior.marker, currentTargets: 'B', progress: 'Improved' };
 }
 
 function readReceipts(trace, versions, source) {
@@ -112,7 +112,7 @@ export function publishEvaluation(source, destination, execution) {
         : publicText(files.get(name), source));
     }
     const publicOutput = decision === undefined ? 'Comparison evidence unavailable.\n'
-      : `CURRENT_PROOF: ${decision.currentProof}\nPRIOR_PROOF: ${decision.priorProof}\nCURRENT_TARGETS: B\nPROGRESS: 改善\n`;
+      : `CURRENT_PROOF: ${decision.currentProof}\nPRIOR_PROOF: ${decision.priorProof}\nCURRENT_TARGETS: B\nPROGRESS: Improved\n`;
     if (output !== undefined) projected.set(`${role}.output.md`, publicOutput);
     if (trace !== undefined) {
       writeJson(`${role}.trace.json`, {

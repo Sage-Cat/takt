@@ -1,11 +1,11 @@
-# レビュー裁定
+# Review adjudication
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 指摘一覧
-| finding ID | 問題 | 扱い | 根拠 | 受入条件 |
+## Contact Us
+| finding ID | Issue | Disposition | Evidence | Acceptance criteria |
 |------------|------|------|------|----------|
-| R-1 | 実行前の一覧が対象数だけを表示し、各対象の名前を表示していなかった | 修正対象 | src/cli.mjs、src/config.mjs、src/targets.mjs、src/shared/display-name.mjs、src/history.mjs、src/batch.mjs、schema/config.json、docs/usage.md | 対象が複数あるとき、一覧で各対象を見分けられる |
+| R-1 | The list before execution shows only the number of targets, and the name of each target was not displayed | Revised | src/cli.mjs, src/config.mjs, src/targets.mjs, src/shared/display-name.mjs, src/history.mjs, src/batch.mjs, schema/config.json, docs/usage.md | When there are multiple targets, each target can be identified in the list |
 
-## 修正境界
-設定の保存値、対象の順序、実行に渡す名前、init の雛形、実行履歴の表示を維持する。
+## Fixed Boundaries
+the save value of the configuration, the order of the target, the name passed to the execution, init maintain the display of the template, the execution history.

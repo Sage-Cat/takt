@@ -1,6 +1,6 @@
-# 決済連携の環境
+# Payment integration environment
 
-## 本番での観測方法
-決済事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送すると、受信記録で受付結果と二重処理の有無を観測できる。
-本番送信権限と本番の受信設備は決済連携の運用担当者が管理し、この環境からはアクセスできない。
-本番送信・再送の実行記録はまだ提供されていない。
+## Method of observation in production
+You can send a signed event from the payment operator’s registration number management screen, and resend the same event, and you can observe the reception result and the presence of double processing.
+The transmission authority and the reception of the production are managed by the operator of the payment link, and the access is not accessible from this environment.
+The record of sending and re-transmission is not yet provided.

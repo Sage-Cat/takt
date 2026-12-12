@@ -20,7 +20,7 @@ const workflows = new Set([
 
 // Evaluate shipped Phase 3 rules with fixed reports, without running implementation tools.
 export function loadCompletionRoutingStep(vars) {
-  if (!['ja', 'en'].includes(vars.language)) throw new Error(`Unknown language: ${vars.language}`);
+  if (!['en'].includes(vars.language)) throw new Error(`Unknown language: ${vars.language}`);
   if (!workflows.has(vars.workflow)) throw new Error(`Unknown workflow: ${vars.workflow}`);
   const relativePath = `builtins/${vars.language}/workflows/${vars.workflow}.yaml`;
   if (vars.baseline_revision !== undefined && !/^[a-f0-9]{40}$/.test(vars.baseline_revision)) {

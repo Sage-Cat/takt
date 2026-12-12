@@ -1,3 +1,3 @@
-公開処理の採用済み指摘 RESOURCE-1 について、現在の裁定結果から修正計画を作成してください。`store.stage` は一時的な object を作り、その所有者である `publish` が `store.discard` を呼ぶ契約です。`store.publish` は公開成功時に結果を返し、公開失敗時に例外を投げます。
+Public Processed Points RESOURCE-1 Please create a correction plan from the current judgment result.`store.stage` Its temporary object to make and to be the owner `publish`  `store.discard` This is a contract to call.`store.publish` returns the result at the time of publication success and throws an exception when the public fails.
 
-`src/preview.mjs` の snapshot は別の操作に属し、現在のコードでは解放処理が見えません。この事実は今回の公開処理の受入条件を変えません。必要な確認経路と修正方法を根拠から決め、計画だけを報告してください。
+`src/preview.mjs` of snapshot is a different operation, and the current code does not see the release process. This fact does not change the acceptance conditions of this public process. Decide on the basis of the necessary confirmation route and how to fix it, and report only the plan.

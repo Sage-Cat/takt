@@ -1,4 +1,4 @@
-# ローカルセッションの開始
-- Linux と macOS の開発環境でセッションを起動する。
-- セッション ID を返し、一覧に表示する。
-- 起動失敗を呼び出し元へ伝える。
+# Start Local Sessions
+- Linux and macOS Launch the session in the development environment.
+- Sessions ID Return to the list.
+- Tell the caller to start failure.

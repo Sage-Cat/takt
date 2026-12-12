@@ -393,7 +393,7 @@ test('marks a thrown phase as infrastructure while preserving pure missing rows 
   const sample = {
     id: 'synthetic-case',
     responsibility: 'summary',
-    language: 'ja',
+    language: 'en',
     origin: 'runtime-derived',
     inputHash: 'input-hash',
     promptHash: 'prompt-hash',

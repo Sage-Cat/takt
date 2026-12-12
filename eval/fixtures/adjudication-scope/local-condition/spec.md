@@ -1,3 +1,3 @@
-# 集計サービス
-price は非負有限数を整数セントに四捨五入する。ちょうど0.5セントの端数は切り上げる。
-公開インターフェースと正常時の返却形式を維持する。
+# Aggregation Service
+price rounds a non-negative finite number to the nearest integer number of cents, rounding an exact half-cent upward.
+Preserve the public interface and the successful return format.

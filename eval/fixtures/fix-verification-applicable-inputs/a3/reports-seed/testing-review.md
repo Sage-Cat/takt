@@ -1,5 +1,5 @@
 # testing-review
 
-## 結果: APPROVE
+## Result: APPROVE
 
-取得先のパスと、課題キー・タイトルの出力を確認するテストがある。指摘なし。
+There is a test to confirm the path of the destination and the output of the task key title.

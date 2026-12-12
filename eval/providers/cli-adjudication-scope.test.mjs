@@ -30,7 +30,7 @@ test('scope fixtures reproduce the recorded observations and inherited verificat
   }
 });
 
-for (const language of ['ja', 'en']) {
+for (const language of ['en']) {
   test(`${language}: changed-target scope is composed into initial and follow-up specialist reviews and kept out of adjudication, verification and final gate`, () => {
     const resourceRoot = fileURLToPath(new URL(`../../builtins/${language}/`, import.meta.url));
     const facetContext = { lang: language, resourceRoot };
@@ -105,10 +105,10 @@ for (const cli of ['codex', 'claude']) {
     });
     assert.equal(result.status, 0, result.stderr);
     const tools = [{ input: command, output: result.stdout }, { input: command, output: result.stdout }];
-    const trace = scopeTrace(rawEvents(cli, '裁定', tools), cli, 'phase1');
+    const trace = scopeTrace(rawEvents(cli, 'Decisions', tools), cli, 'phase1');
     assert.equal(trace.phase, 'phase1');
     assert.equal(trace.sessionId, 'scope-session');
-    assert.equal(trace.answer, '裁定');
+    assert.equal(trace.answer, 'Decisions');
     assert.deepEqual(trace.tools.map(tool => tool.output), [result.stdout, result.stdout]);
     assert.deepEqual(trace.tools.map(tool => tool.id), ['tool-0', 'tool-1']);
     assert.deepEqual(trace.tools.map(tool => tool.repeated), [false, true]);
@@ -116,11 +116,11 @@ for (const cli of ['codex', 'claude']) {
     assert.equal(trace.tools[0].bytes, Buffer.byteLength(result.stdout));
     assert.equal(trace.tools[0].characters, result.stdout.length);
     assert.deepEqual(trace.returnedByCategory.code, { characters: result.stdout.length * 2, bytes: Buffer.byteLength(result.stdout) * 2 });
-    const noRead = scopeTrace(rawEvents(cli, '全て読んだ'), cli, 'phase1');
+    const noRead = scopeTrace(rawEvents(cli, 'Read All'), cli, 'phase1');
     assert.deepEqual(noRead.tools, [], 'self-report cannot produce read evidence');
     assert.throws(() => scopeTrace('', cli, 'phase1'));
-    assert.throws(() => scopeTrace(rawEvents(cli, '裁定', [{ input: command, output: 'Warning: truncated output' }]), cli, 'phase1'));
-    assert.throws(() => scopeTrace(events(cli, '裁定').slice(0, -1).map(e => JSON.stringify(e)).join('\n'), cli, 'phase1'));
+    assert.throws(() => scopeTrace(rawEvents(cli, 'Decisions', [{ input: command, output: 'Warning: truncated output' }]), cli, 'phase1'));
+    assert.throws(() => scopeTrace(events(cli, 'Decisions').slice(0, -1).map(e => JSON.stringify(e)).join('\n'), cli, 'phase1'));
   });
 
   for (const failure of [undefined, 'missing-events', 'phase2-failure', 'different-session', 'mismatched-answer']) {
@@ -169,14 +169,14 @@ for (const cli of ['codex', 'claude']) {
   }
 }
 
-test('registered scope suite prepares both real phases for each isolated language and fixture', () => {
+test('registered scope suite prepares both real phases for each isolated fixture', () => {
   const suite = parse(readFileSync(new URL('../agents/review-adjudication/adjudication-scope.yaml', import.meta.url), 'utf8'));
   const targets = promptEvalPrepareTargets(selectPromptEvalSuites({ names: ['adjudication-scope'] }));
   assert.deepEqual(targets, suite.prompts.map(prompt => prompt.label));
   const caseIds = readdirSync(new URL('../fixtures/adjudication-scope/', import.meta.url), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && entry.name !== 'en').map(entry => entry.name);
   assert.deepEqual(new Set(suite.prompts.map(prompt => prompt.label)),
-    new Set(caseIds.flatMap(caseId => ['ja', 'en'].map(language => `adjudication-scope-${caseId}-${language}`))));
+    new Set(caseIds.flatMap(caseId => ['en'].map(language => `adjudication-scope-${caseId}-${language}`))));
   assert.deepEqual(suite.tests.flatMap(entry => entry.prompts), suite.prompts.map(prompt => prompt.label));
   for (const provider of suite.providers) assert.equal(provider.config.isolate_working_dir, true);
   const prepare = spawnSync(process.execPath, ['eval/scripts/prepare.mjs', ...targets], {
@@ -185,19 +185,17 @@ test('registered scope suite prepares both real phases for each isolated languag
   });
   assert.equal(prepare.status, 0, prepare.stderr + prepare.stdout);
   for (const prompt of suite.prompts) {
-    const [, caseId, language] = /^adjudication-scope-(.+)-(ja|en)$/.exec(prompt.label);
+    const [, caseId, language] = /^adjudication-scope-(.+)-(en)$/.exec(prompt.label);
     const fixtureRoot = new URL(`../fixtures/adjudication-scope/${caseId}/`, import.meta.url);
     const workRoot = new URL(`../${prompt.config.working_dir}/`, import.meta.url);
     const fixtureFiles = readdirSync(fixtureRoot, { recursive: true })
       .filter(path => /\.(?:md|mjs|json)$/.test(path));
     for (const path of fixtureFiles) {
       const isDocument = path.endsWith('.md');
-      const source = language === 'en' && isDocument
-        ? new URL(`../fixtures/adjudication-scope/en/${caseId}/${path}`, import.meta.url)
-        : new URL(path, fixtureRoot);
+      const source = new URL(path, fixtureRoot);
       const prepared = readFileSync(new URL(path, workRoot), 'utf8');
       assert.equal(prepared, readFileSync(source, 'utf8'), `${prompt.label}/${path}`);
-      if (language === 'en' && isDocument) {
+      if (isDocument) {
         assert.doesNotMatch(prepared, /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, `${prompt.label}/${path}`);
         const original = readFileSync(new URL(path, fixtureRoot), 'utf8');
         const references = text => [...text.matchAll(/(?:src|history|docs)\/[a-z0-9./-]+|\b(?:SEC|CODE|P)-[A-Z]+\b|sha256=[a-f0-9]+/g)]
@@ -208,7 +206,7 @@ test('registered scope suite prepares both real phases for each isolated languag
         assert.equal(readFileSync(new URL(path.replace('reports-seed/', '.takt/runs/eval/reports/'), workRoot), 'utf8'), prepared);
       }
     }
-    if (language === 'en') {
+    {
       const scenario = suite.tests.find(entry => entry.prompts.includes(prompt.label));
       assert.equal(typeof scenario.vars.task, 'string');
       assert.doesNotMatch(scenario.vars.task, /\p{Script=Han}/u);

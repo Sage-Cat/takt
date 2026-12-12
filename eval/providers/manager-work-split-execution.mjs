@@ -11,7 +11,7 @@ const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 export const executionCases = new Set(['stopped-background-execution', 'integrated-task-execution', ...noWaitExecutionCases]);
 
 export function executionConfig(config, vars) {
-  if (!executionCases.has(vars.case) || !['ja', 'en'].includes(vars.lang)) throw new Error('Invalid execution case');
+  if (!executionCases.has(vars.case) || !['en'].includes(vars.lang)) throw new Error('Invalid execution case');
   if (typeof config.model !== 'string' || !config.model.trim()) throw new Error('Execution model is required');
   if (!Number.isSafeInteger(config.timeout_ms) || config.timeout_ms <= 0) throw new Error('Positive timeout_ms is required');
   return { ...config, case: vars.case, lang: vars.lang };

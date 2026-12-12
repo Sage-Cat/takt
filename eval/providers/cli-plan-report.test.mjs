@@ -84,7 +84,7 @@ test('suite prepares both phases and wires one report case for every provider', 
     assert.match(reportPrompt, /{{task}}/);
     assert.match(reportPrompt, /{{previous_response}}/);
     assert.match(reportPrompt, /Report File: .*\/fix-plan\.md/);
-    const contract = readFileSync(new URL('../../builtins/ja/facets/partials/output-contracts/base-fix-plan.md', import.meta.url), 'utf8').trim();
+    const contract = readFileSync(new URL('../../builtins/en/facets/partials/output-contracts/base-fix-plan.md', import.meta.url), 'utf8').trim();
     assert.ok(reportPrompt.includes(contract));
   }
 });

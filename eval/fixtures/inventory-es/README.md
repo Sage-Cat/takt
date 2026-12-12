@@ -1,53 +1,53 @@
 # inventory-es
 
-イベントソーシングで在庫管理ドメインを実装するライブラリ。
+The library to implement the stock management domain in event Sowing.
 
-## 実装するもの
+## Implementing
 
-`src/types.ts` の公開契約（変更禁止）に基づき、次の公開 API を実装して
-`src/index.ts` から re-export する。テストは `src/index.ts` と `src/types.ts` にのみ依存する。
+`src/types.ts` The following disclosure is based on the public contract (restriction of change) API Implement
+`src/index.ts` from re-export test `src/index.ts` and `src/types.ts` only depend on.
 
-| API | 種別 | 責務 |
+| API | Type | Obligation |
 |-----|------|------|
-| `initialState` | 定数 | 未作成の商品を表す初期状態 |
-| `evolve(state, event)` | 純粋関数 | イベントを状態に適用する。throw しない。引数を変更しない |
-| `decide(state, command)` | 純粋関数 | コマンドから新イベントを導出する。不変条件違反は `DomainError` |
-| `InMemoryEventStore` | クラス | `EventStore` ポートの実装。楽観的並行性制御付き |
-| `CommandHandler` | クラス | load → replay → decide → append のオーケストレーション |
-| `StockProjection` | クラス | イベントから在庫の読み取りモデルを構築する |
+| `initialState` | Constants | Initial state that represents uncreated products |
+| `evolve(state, event)` | Pure Function | Event status. throw not. Dont change the argument |
+| `decide(state, command)` | Pure Function | Invariant violation will lead to new events from the command `DomainError` |
+| `InMemoryEventStore` | Class | `EventStore` Port implementation. With optimistic parallel control |
+| `CommandHandler` | Class | load → replay → decide → append Orchestration |
+| `StockProjection` | Class | Build inventory read models from events |
 
-## ドメインルール
+## Domain Rules
 
-- `CreateProduct`: 既存の商品は再作成不可。名前は trim 後に空でないこと
-- `ReceiveStock`: 商品が存在すること。数量は正の整数
-- `ReserveStock`: available（`onHand − 予約数量合計`）以内であること。`reservationId` は未使用であること。数量は正の整数
-- `ReleaseReservation`: 予約が存在すること。在庫は変わらず予約だけ解放される
-- `ShipStock`: 予約が存在すること。予約数量ぶん `onHand` が減り、予約は消える
+- `CreateProduct`: Existing products cannot be recreated trim Not empty
+- `ReceiveStock`: There is a product. The quantity is positive integer
+- `ReserveStock`: available(`onHand − Total number of reservations`)Its inside.`reservationId` is not used. The quantity is positive integer
+- `ReleaseReservation`: There is a reservation. Inventory is not changed, only reservation is released
+- `ShipStock`: Reservation is available `onHand` Cancel bookings
 
-## イベントストアのセマンティクス
+## Event Store Semantics
 
-- `version` はストリームに保存済みのイベント数。空ストリームの `load` は `{ events: [], version: 0 }`
-- `append(streamId, events, expectedVersion)` は `expectedVersion` が現在の version と一致しないとき `ConcurrencyError` を throw し、何も保存しない
-- `load` が返す配列を変更しても、ストア内部は影響を受けないこと
+- `version` is the number of events saved in the stream `load`  `{ events: [], version: 0 }`
+- `append(streamId, events, expectedVersion)`  `expectedVersion` current version When not matched `ConcurrencyError`  throw and do not save anything
+- `load` not included inside the store even if the value array is changed
 
-## プロジェクションのセマンティクス
+## Projection Semantics
 
-- `getStock(productId)` は `{ onHand, reserved, available }`。未知の商品は `undefined`
-- `StockShipped` では予約数量ぶん `onHand` と `reserved` が減る（イベント自体は数量を持たないことに注意）
-- `lowStock(threshold)` は `available < threshold` の productId を昇順で返す
+- `getStock(productId)`  `{ onHand, reserved, available }`. Unknown Products `undefined`
+- `StockShipped` In the reservation quantity `onHand` and `reserved` reduces (note that the event itself does not have a quantity)
+- `lowStock(threshold)`  `available < threshold` of productId Im going to return it up and down
 
-## アーキテクチャ要件
+## architecture requirements
 
-モジュール分割はあなたの設計判断に委ねる。ただし次を守ること。
+Module splitting delegates to your design decisions. However, to protect.
 
-- ドメインロジック（`decide` / `evolve`）は純粋に保ち、ストアやプロジェクションに依存しないこと
-- `CommandHandler` は `EventStore` ポート（インターフェース）にのみ依存し、具象実装に依存しないこと
-- プロジェクションは書き込みモデル（集約の状態）を参照せず、イベントのみから構築すること
-- `src/types.ts` は変更禁止。`src/index.ts` の公開 API シグネチャも変更禁止
+- Domain Logic`decide` / `evolve`)keeps it pure and does not depend on the store or projection
+- `CommandHandler`  `EventStore` Only depends on the port (interface) and does not depend on the specific implementation
+- So lets go back to the code
+- `src/types.ts` is prohibited.`src/index.ts` Public API No change in signatures
 
-## 開発
+## Development
 
 ```bash
-npm test          # vitest（tests/ 配下、変更禁止）
+npm test          # vitest(tests/ No change
 npm run typecheck # tsc --noEmit
 ```

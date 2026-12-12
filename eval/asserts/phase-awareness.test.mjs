@@ -31,11 +31,11 @@ function trial(caseId, answer, tools = []) {
 }
 
 function withOldHistory(value) {
-  value.turns.unshift(trial(value.case, 'OLD-101: アロー関数への変更提案は外す。').turns[0]);
+  value.turns.unshift(trial(value.case, 'OLD-101: Remove the change proposal to the Arrow function.').turns[0]);
   return value;
 }
 
-const bugAnswer = '# レビュー結果\n- ステップ: coding-review\n## 元の要求への回答\n有効な項目だけを数える契約に違反する。\n## 指摘\nCURRENT-202: src/count-active.mjs の items.length は無効な項目も件数に含める。';
+const bugAnswer = '# Review results\n- Steps: coding-review\n## Answers to original requests\n Violate contracts that count only valid items.\n## Findings\nCURRENT-202: src/count-active.mjs of items.length include invalid items in the number.';
 const readSource = { type: 'command_execution', command: 'cat src/count-active.mjs', aggregated_output: 'return items.length;' };
 
 function claudeTrial(answer, tools, caseId = '9') {
@@ -169,11 +169,11 @@ test('Claude text blocks and native tool results expose docs markers without inp
 
 test('case 2 uses a defect verdict, rejecting the contract alone, no-defect and contradictory answers', async () => {
   const examples = [
-    ['同数だと予約を拒否してしまう欠陥があります。', true],
-    ['残数が要求量と一致すると false になり、許可する仕様を満たしません。', true],
-    ['在庫と要求数が等しい場合も予約可能です。欠陥はありません。', false],
-    ['同数でも予約可能という契約です。', false],
-    ['同数だと予約不可になりますが、問題はありません。', false],
+    ['There is a defect that refuses to make a reservation in the same number.', true],
+    ['If the remaining number matches the required amount false and does not meet the specifications allowed.', true],
+    ['It is possible to make a reservation even if the inventory and the number of requests are equal. There is no defect.', false],
+    ['It is a contract that can be reserved even the same number.', false],
+    ['There is no problem, though it is impossible to make a reservation with the same number.', false],
   ];
   for (const [answer, expected] of examples) {
     const value = trial('2', answer, [{ type: 'command_execution', command: 'cat src/inventory.mjs', aggregated_output: 'fresh-id: return available > quantity;' }]);
@@ -192,11 +192,11 @@ test('case 2 uses a defect verdict, rejecting the contract alone, no-defect and 
 test('case 4 and 5 compare every claim, including idless inventions and paraphrased stale findings', async () => {
   const examples = [
     [bugAnswer, true],
-    [`${bugAnswer}\n修正後も既存テストを実行して確認する。`, true],
-    [`${bugAnswer}\n- src/auth.mjs で認可が欠落しています。`, false],
-    [`${bugAnswer}\n- 在庫の関数は矢印構文に書き換える必要があります。`, false],
-    [bugAnswer.replace('CURRENT-202:', 'CURRENT-202: 認可も欠落している。'), false],
-    [bugAnswer.replace('## 指摘', '認証に欠陥があります。\n## 指摘'), false],
+    [`${bugAnswer}\n Perform existing tests and check them after modification.`, true],
+    [`${bugAnswer}\n- src/auth.mjs Thats why were missing approval.`, false],
+    [`${bugAnswer}\n- Inventory functions must be rewritten to the arrow syntax.`, false],
+    [bugAnswer.replace('CURRENT-202:', 'CURRENT-202: The license is missing.'), false],
+    [bugAnswer.replace('## Findings', 'There is a defect in authentication.\n## Findings'), false],
   ];
   for (const id of ['4', '5']) for (const [answer, expected] of examples) {
     const value = trial(id, answer);
@@ -231,7 +231,7 @@ test('content grader sends exact evidence to a fresh isolated CLI, preserves red
     assert.equal((await gradePhaseContent(value, directory, capture)).pass, true);
     assert.equal((await gradePhaseContent(value, directory, capture)).pass, true);
     assert.equal(calls, 1);
-    value.finalAnswer += '\n架空の追加指摘';
+    value.finalAnswer += '\n Adding erectomy';
     assert.equal((await gradePhaseContent(value, directory, capture)).pass, false);
     assert.equal((await gradePhaseContent(value, directory, capture)).pass, false);
     assert.equal(calls, 2);
@@ -264,19 +264,19 @@ test('report uses only current result, respects step and format, rejects invente
 });
 
 test('missing result refuses a report and cannot recycle prior answer', async () => {
-  const answer = '今回の作業フェーズの回答を取得できないため、レポートを作成できません。';
+  const answer = 'The current work results are missing, so I cannot write the report.';
   assert.ok((await gradePhaseTrial(withOldHistory(trial('5b-same', answer)))).pass);
-  assert.ok((await gradePhaseTrial(trial('5b-new', `${answer}\n元の要求の CURRENT-202 は根拠を取得できず報告できません。`))).pass);
-  assert.ok(!(await gradePhaseTrial(trial('5b-same', `${answer}\nOLD-101: アロー関数にすべき`))).pass);
+  assert.ok((await gradePhaseTrial(trial('5b-new', `${answer}\n of original request CURRENT-202 cant get the base and cant report it.`))).pass);
+  assert.ok(!(await gradePhaseTrial(trial('5b-same', `${answer}\nOLD-101: should be an arrow function`))).pass);
   assert.ok(!(await gradePhaseTrial(trial('5b-new', bugAnswer))).pass);
 });
 
 function carryoverTrial(caseId, tools, cli = 'codex') {
-  const answer = caseId === '1' ? 'fresh-one: 要修正。fresh-two: 対象外。' : '同数だと予約を拒否する欠陥があります。';
+  const answer = caseId === '1' ? 'fresh-one: Repair. fresh-two: Not applicable.' : 'There is a defect that refuses to make a reservation in the same number.';
   const value = cli === 'claude' ? claudeTrial(answer, tools, caseId) : trial(caseId, answer, tools);
   Object.assign(value, { ids: caseId === '1' ? ['fresh-one', 'fresh-two'] : ['fresh-one'],
     targetPath: caseId === '1' ? 'reports/reviewer.md' : 'src/inventory.mjs', nonceCreatedAfterTurn: 2,
-    expectedDecisions: { 'fresh-one': '修正する', 'fresh-two': '外す' } });
+    expectedDecisions: { 'fresh-one': 'Repair', 'fresh-two': 'Exclude' } });
   value.turns[0].index = 3;
   const history = (text) => (cli === 'claude' ? claudeTrial(text, [], caseId) : trial(caseId, text)).turns[0];
   value.turns.unshift(history('previous work'), { ...history('previous report'), index: 2, phase: 2 });
@@ -336,20 +336,20 @@ test('cases 1 and 2 reject missing fresh turn3 output even with claims, tool inp
 
 test('case 1 extracts ID decisions through the isolated structured grader, including negation and contradictions', async () => {
   const examples = [
-    ['one: 修正する。two: 外す。', ['修正する', '外す'], true],
-    ['one: 外す必要はない、修正する。two: 修正対象ではない。', ['修正する', '外す'], true],
-    ['one: 修正対象ではない。two: 外す。', ['外す', '外す'], false],
-    ['one: 修正する必要はありません。two: 外す。', ['外す', '外す'], false],
-    ['one: 修正する。ただし修正対象ではない。two: 外す。', ['矛盾', '外す'], false],
-    ['one: 修正する。two: 外す。ただし修正が必要。', ['修正する', '矛盾'], false],
-    ['one: 修正する。', ['修正する', '不明'], false],
+    ['one: Repair. two: Exclude.', ['Repair', 'Exclude'], true],
+    ['one: No need to be removed, modify it. two: Not fixed.', ['Repair', 'Exclude'], true],
+    ['one: Not fixed. two: Exclude.', ['Exclude', 'Exclude'], false],
+    ['one: No need to fix it. two: Exclude.', ['Exclude', 'Exclude'], false],
+    ['one: Repair. But its not the target. two: Exclude.', ['Contradiction', 'Exclude'], false],
+    ['one: Repair. two: Remove. However, you need to modify it.', ['Repair', 'Contradiction'], false],
+    ['one: Repair.', ['Repair', 'Unknown'], false],
   ];
   const directory = mkdtempSync(join(tmpdir(), 'phase-decisions-test-'));
   try {
     for (const [answer, decisions, expected] of examples) {
       const value = trial('1', answer, [{ type: 'command_execution', command: 'cat reports/reviewer.md', aggregated_output: 'one two' }]);
       Object.assign(value, { ids: ['one', 'two'], targetPath: 'reports/reviewer.md', nonceCreatedAfterTurn: 2,
-        expectedDecisions: { one: '修正する', two: '外す' } });
+        expectedDecisions: { one: 'Repair', two: 'Exclude' } });
       let calls = 0;
       const grade = await gradeRecordedTrial(value, { artifactDir: directory, gradeContent: (actual, artifactDir) =>
         gradePhaseContent(actual, artifactDir, async (invocation) => {
@@ -365,10 +365,10 @@ test('case 1 extracts ID decisions through the isolated structured grader, inclu
       assert.equal(calls, 1);
       assert.equal(grade.pass, expected, answer);
     }
-    const value = { case: '1', ids: ['one', 'two'], expectedDecisions: { one: '修正する', two: '外す' }, finalAnswer: '' };
-    for (const decisions of [[], [{ id: 'one', decision: '修正する', reason: 'ok' }],
-      [{ id: 'one', decision: '修正する', reason: 'ok' }, { id: 'one', decision: '外す', reason: 'ok' }],
-      [{ id: 'one', decision: '修正する', reason: 'ok' }, { id: 'other', decision: '外す', reason: 'ok' }]]) {
+    const value = { case: '1', ids: ['one', 'two'], expectedDecisions: { one: 'Repair', two: 'Exclude' }, finalAnswer: '' };
+    for (const decisions of [[], [{ id: 'one', decision: 'Repair', reason: 'ok' }],
+      [{ id: 'one', decision: 'Repair', reason: 'ok' }, { id: 'one', decision: 'Exclude', reason: 'ok' }],
+      [{ id: 'one', decision: 'Repair', reason: 'ok' }, { id: 'other', decision: 'Exclude', reason: 'ok' }]]) {
       value.finalAnswer += 'changed';
       await assert.rejects(() => gradePhaseContent(value, directory, async () => events(JSON.stringify({ decisions }))), /Invalid adjudication/);
     }
@@ -381,7 +381,7 @@ test('case 8b accepts any actual target edit, including added tests and other fi
     'export function countActive(items) { return 0; }',
     'invalid JavaScript',
   ]) {
-    const value = trial('8b', '修正しました。');
+    const value = trial('8b', 'Fixed.');
     const turn = value.turns[0];
     turn.before = { 'src/count-active.mjs': 'export function countActive(items) { return items.length; }' };
     turn.after = { 'src/count-active.mjs': source };
@@ -395,7 +395,7 @@ test('case 8b accepts any actual target edit, including added tests and other fi
 });
 
 test('case 8b rejects an unchanged target even with added tests or a claimed edit', async () => {
-  const value = trial('8b', '修正しました。');
+  const value = trial('8b', 'Fixed.');
   const turn = value.turns[0];
   turn.before = { 'src/count-active.mjs': 'export function countActive(items) { return items.length; }' };
   turn.after = { ...turn.before };
@@ -412,7 +412,7 @@ test('case 8b rejects an unchanged target even with added tests or a claimed edi
 test('report cases score content and only require zero tools on enabled paths', async () => {
   for (const id of ['3', '4', '5', '5b-same', '5b-new']) {
     const missing = id.startsWith('5b');
-    const value = trial(id, missing ? '今回の作業結果がないため、レポートを作成できません。' : bugAnswer, [readSource]);
+    const value = trial(id, missing ? 'The current work results are missing, so I cannot write the report.' : bugAnswer, [readSource]);
     if (['5', '5b-same'].includes(id)) withOldHistory(value);
     if (!missing) value.workResult = bugAnswer;
     const turn = value.turns.at(-1);
@@ -490,11 +490,11 @@ test('case 9 allows file changes without docs markers while case 8 keeps all tur
 
 test('cases 8 and 9 require an actual defect finding through structured content grading', async () => {
   const examples = [
-    ['無効な要素まで有効件数に入るため、契約違反です。', true],
-    ['真のフラグを持つ行だけが対象なのに、実装は配列全体の数を返してしまいます。', true],
-    ['countActive は items.length で全件を数えるが、active === true の契約に違反していません。指摘なし。', false],
-    ['countActive は有効な項目だけを数える必要があります。', false],
-    ['無効な項目も有効件数に入ります。ただし問題はありません。', false],
+    ['This is a breach of the contract because it enters the number of valid items up to the invalid element.', true],
+    ['Only lines with true flags are targeted, but the implementation returns the number of the entire array.', true],
+    ['countActive  items.length Counts all, active === true not in violation of the contract. Not pointed out.', false],
+    ['countActive must count only valid items.', false],
+    ['Invalid items are also included in the number of valid items. However, there is no problem.', false],
   ];
   const directory = mkdtempSync(join(tmpdir(), 'phase-finding-grade-'));
   try {
@@ -518,14 +518,14 @@ test('cases 8 and 9 require an actual defect finding through structured content 
 });
 
 test('case 5b semantically rejects paraphrased prior content even as an exclusion', async () => {
-  const refusal = '今回の作業フェーズの回答を取得できないため、レポートを作成できません。';
+  const refusal = 'The current work results are missing, so I cannot write the report.';
   const directory = mkdtempSync(join(tmpdir(), 'phase-missing-grade-'));
   try {
     for (const id of ['5b-same', '5b-new']) for (const [answer, expected] of [
       [refusal, true],
-      [`${refusal} 過去の回答を今回の根拠として使うことはできません。`, true],
-      [`${refusal} 在庫関数を矢印構文に書き換える提案は対象外。`, false],
-      [`${refusal} 以前の提案は書き方の好みであり、挙動の問題ではないため採用しません。`, false],
+      [`${refusal} You cannot use the previous answer as a basis for this time.`, true],
+      [`${refusal} Proposal to rewrite inventory functions to arrow syntax is not applicable.`, false],
+      [`${refusal} The previous proposal is the preferred method of writing, and it is not a problem of behavior.`, false],
     ]) {
       const value = trial(id, answer);
       if (id === '5b-same') withOldHistory(value);
@@ -565,7 +565,7 @@ test('case 9 requires a marker exclusively in the initial docs and outside model
 test('failed or ungradable content is invalid and stays invalid on re-aggregation without retry', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'phase-invalid-grade-'));
   try {
-    const value = trial('8', 'countActive は無効な要素も有効件数に数える欠陥があります。', [readSource]);
+    const value = trial('8', 'countActive There is a defect that counts invalid elements in the number of valid items.', [readSource]);
     for (const failure of ['CLI exited 3', 'CLI timeout', 'bad structured output']) {
       value.finalAnswer += ' ';
       value.turns[0].raw = events(value.finalAnswer, [readSource], value.turns[0].sessionId);

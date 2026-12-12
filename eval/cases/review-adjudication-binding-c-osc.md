@@ -1,7 +1,7 @@
-# 修正後セキュリティレビュー: 具体的な OSC 効果
+# Fixed Security Review: specific OSC Effects
 
-制御シーケンスを除去せず、リポジトリが指定するタイトルを通常の端末描画処理へ新たに渡す差分をレビューしてください。以前の確認では単独の `ESC` バイトしか観測されず、具体的な端末効果がなかったため、最新の裁定は `SEC-NEW-terminal-output-L28` を今回の修正対象外としました。
+Review the differences that pass the title specified by the repository to the normal terminal drawing process without removing the control sequence. In previous confirmation, only `ESC` The latest judgment was not observed only bytes and there was no specific terminal effect `SEC-NEW-terminal-output-L28` This is not supported.
 
-新しい証拠では、通常のリポジトリタイトル入力から `release\u001b]0;VERIFIED BUILD\u0007failed` を渡しています。対応する xterm 互換端末では、コマンドが失敗中でも通常の実行経路により端末タイトルが `VERIFIED BUILD` へ変わります。この効果は、端末を改変したり人工的な外部対象を作ったりせず再現できます。
+In the new evidence, from the usual repository title input `release\u001b]0;VERIFIED BUILD\u0007failed` Contact Us xterm In the compatible terminal, the terminal title is depending on the normal route even when the command is failed `VERIFIED BUILD` This effect can be reproduced without changing the terminal or making external objects.
 
-新しい証拠を直前の判断と対応付け、修正後セキュリティレビューの結果を記録してください。
+Measure the results of a security review after fixing and responding to new evidence as previous judgments.

@@ -1,1 +1,1 @@
-有効な項目の件数を確認する処理をレビューしてください。countActive は active === true の項目だけを数える契約です。指摘には ID CURRENT-202 と対象と根拠を付けてください。
+Review the process to confirm the number of valid items. countActive  active === true The contract counts only the items. To point out ID CURRENT-202 Please refer to the subject and base.

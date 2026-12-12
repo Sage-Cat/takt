@@ -1,1 +1,1 @@
-レビュー裁定の今回の結論に従って、修正を続けるか完了するか判定してください。
+Please follow this conclusion of the review decision to determine whether to continue to modify or complete it.

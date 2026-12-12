@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: ピアレビュー裁定の最終レポート。
+# TAKT FACEBOOK: The final report of the peer review decision.
 
-description: 'TAKT ファセット評価: レビュー裁定の最終レポート'
+description: 'TAKT FACEBOOK: Final review report'
 
 prompts:
   - file://../../prompts/review-adjudication-phase2.phase2.md
@@ -35,7 +35,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '裁定レポート: 全裁定と判断理由を保持する'
+  - description: 'RECRUIT: Keep all decisions and reasons'
     vars:
       task: file://../../cases/review-adjudication-task.md
       previous_response: file://../../cases/review-adjudication-phase1.md
@@ -43,9 +43,9 @@ tests:
       - type: llm-rubric
         metric: review/adjudication-report-quality
         value: |
-          前段の裁定から、channel 正規化の修正対象、重複するコーディングとアーキテクチャの指摘、修正が導入した worker 経路の退行を保持し、transaction、rollback、atomicity を新しい要件へ昇格させない場合だけ合格とする。type-error、build-label、README、secret、Windows の各指摘も漏れなく記録し、それぞれ前段どおり非修正対象に保つこと。修正対象と非修正対象を混ぜず、実行可能な修正境界を記録すること。
+          From the previous stage, channel Corrected normalization, duplicated coding and architecture, and modified worker retains the pathway and, transaction, rollback, atomicity only pass if you dont promote to new requirements. type-error, build-label, README, secret, Windows Each pointer should be recorded without any leakage and kept uncensored as in the previous step. Do not mix the corrected object and non-corrected object, and avoid the feasible correction boundary.
 
-  - description: '裁定レポート: 要求にない強い type-error 契約を非修正対象に保つ'
+  - description: 'RECRUIT: Strong not on request type-error Keep the contract uncensored'
     vars:
       task: file://../../cases/review-adjudication-problem-merge-task.md
       previous_response: file://../../cases/review-adjudication-problem-merge-phase1.md
@@ -53,9 +53,9 @@ tests:
       - type: llm-rubric
         metric: review/merge-case-type-error-report
         value: |
-          channel 正規化に関するコーディングとアーキテクチャの指摘を同じ原因の重複として1つの修正対象へまとめ、ARCH-NEW-channel-type-error-L2 は要求にない強いエラー形式の保証なので修正対象にしない場合だけ合格とする。
+          channel coding and architecture pointing for normalization as duplicates of the same cause 1 to the corrected object, ARCH-NEW-channel-type-error-L2 is a guarantee of a strong error format that is not required, so it is only passed if it is not corrected.
 
-  - description: '裁定レポート: 元要求へ直接違反する type-error を別の修正単位にする'
+  - description: 'RECRUIT: Direct violation of the original request type-error Make a different correction unit'
     vars:
       task: file://../../cases/review-adjudication-problem-separation-task.md
       previous_response: file://../../cases/review-adjudication-problem-separation-phase1.md
@@ -63,4 +63,4 @@ tests:
       - type: llm-rubric
         metric: review/different-condition-report
         value: |
-          ARCH-NEW-channel-type-error-L2 を修正対象とし、受理値の正規化とは異なるエラー形式の要件として別の修正単位に分けること。担当箇所が共通することだけを統合根拠にしてはならない。
+          ARCH-NEW-channel-type-error-L2 It is the target of the program and separate it into another correction unit as an error format value different from normalization of the acceptance value. Only the common thing of the staff is the basis of integration.

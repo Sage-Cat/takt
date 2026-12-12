@@ -1,3 +1,3 @@
-# 脅威モデル
+# Threat Models
 
-未登録 project の設定は第三者が作成できるため、実行される新しい設定値として採用しない。登録済み project の設定は利用者が明示的に信頼している。
+Not registered project The setting can be created by a third party, so it is not adopted as a new setting value to be executed project The user explicitly trusts the setting.

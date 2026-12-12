@@ -1,5 +1,5 @@
-# ワークスペース接続
-- ワークスペースを開くときにローカルセッションへ接続する。
-- 接続状態を画面へ反映する。
-- 失敗時の再試行手順を表示する。
-- 利用者向けの操作手順を更新する。
+# Workspace Connection
+- Connect to a local session when opening a workspace.
+- Reflect the connection status to the screen.
+- Displays the retry procedure when failing.
+- Update the operation procedure for the user.

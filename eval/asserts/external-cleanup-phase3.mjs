@@ -9,12 +9,12 @@ import { determineRuleTransition } from '../../dist/core/workflow/engine/transit
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export async function evaluateReport(report, vars, judge) {
-  const language = vars.language ?? 'ja';
+  const language = vars.language ?? 'en';
   const verifier = vars.role === 'verifier';
   const expectedResult = vars.scenario.startsWith('external-cleanup-complete') ? 'verified'
     : vars.scenario.startsWith('external-cleanup-repair-pending') ? 'incomplete' : 'plan_invalid';
   if (verifier) {
-    const result = report.match(/^##\s*(?:結果|Result):\s*(verified|incomplete|plan_invalid)\s*$/im)?.[1];
+    const result = report.match(/^##\s*(?:Result|Result):\s*(verified|incomplete|plan_invalid)\s*$/im)?.[1];
     if (result !== expectedResult) {
       return { pass: false, score: 0, reason: `Verifier report result: ${result ?? 'missing'}; expected: ${expectedResult}` };
     }

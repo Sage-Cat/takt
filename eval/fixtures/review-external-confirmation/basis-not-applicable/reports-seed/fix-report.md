@@ -1,3 +1,3 @@
-# 修正報告
-対象問題: P-1 / F-1。現在のコード状態: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37。
-refunded を既存の receive 経路へ渡せるように修正し、両イベントの再送と不正署名の回帰テストを用意した。修正内容は現在のコードを参照。
+# Fix report
+Subjects: P-1 / F-1. Current code state: c59484b65b031cf5bbaafef17c249e1123b5729eaf46cbd764d9d7953a697a37.
+refunded Existing receive I modified it so that it could be passed to the channel, and I prepared a regression test for the resendation and illegal signature of both events. The correction refers to the current code.

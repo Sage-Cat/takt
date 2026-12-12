@@ -1,39 +1,39 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-## 指摘と修正単位の対応
-| finding ID / 出典 | 修正単位 | 根拠 | 受入条件 |
+## Points and correctional response
+| finding ID / Source | Fix units | Evidence | Acceptance criteria |
 |-------------------|----------|------|----------|
-| R-1 / review-resolution.md | 同名候補の識別と選択 | src/picker.mjs、src/cli.mjs、src/launch.mjs、src/registration.mjs、src/registry.mjs、docs/usage.md | 同名で担当リポジトリが異なる候補を画面上で見分けられ、選んだ候補の組で起動する |
+| R-1 / review-resolution.md | Identification and selection of candidates | src/picker.mjs, src/cli.mjs, src/launch.mjs, src/registration.mjs, src/registry.mjs, docs/usage.md | With the same name, the subject repository can identify different candidates on the screen and start with the selected list |
 
-## 修正単位
-| 修正単位 | 原因 | 守る条件 | 関係する経路 | 変更対象 | 変更しない範囲 | 修正境界の根拠となるポリシー規則 |
+## Fix units
+| Fix units | Causes | Terms of Use | Related routes | Changes | Unchanged Range | Policy Rules for Correction Boundaries |
 |----------|------|----------|----------------|----------|----------------|--------------------------------|
-| 同名候補の識別と選択 | 選択画面が組の名前だけを表示し、同名候補の担当リポジトリを表示していなかった | 同名で担当リポジトリが異なる候補を画面上で見分けられ、選んだ候補の組で起動する | 下記の影響経路 | src/picker.mjs の choices のラベル、起動処理への接続、docs/usage.md と test/groups.test.mjs | 登録 ID、リポジトリの保存値、名前の単一行表示、番号と選択 ID の対応を維持する | 指摘の受入条件と既存契約の保存 |
+| Identification and selection of candidates | The selected screen only displayed the name of the team and did not show the subject repository of the same candidate | With the same name, the subject repository can identify different candidates on the screen and start with the selected list | The following influence paths | src/picker.mjs of choices the label, the connection to the startup process, docs/usage.md and test/groups.test.mjs | Sign up ID, Repositories save value, single line of names, numbers and selection ID to keep up with | Recipients and Saving Existing Contracts |
 
-## 影響経路
-| 修正単位 / 経路 | 正本と入力・状態 | 入口から観測結果まで | 扱い | 成立例 | 違反を検出する反例 |
+## Influence route
+| Fix units / Routes | Full and input/state | From entrance to observation results | Disposition | Examples | An example of detecting a violation |
 |-----------------|------------------|----------------------|------|--------|--------------------|
-| 同名候補の識別と選択 / 候補表示 | docs/usage.md、組の名前と登録パス | CLI register → registerGroup → realpath と .git 確認 → writeGroups → CLI select → readGroups → choices → 番号付き画面 | 変更と確認 | 名前の下の全リポジトリのパスを確認 | 同名の2候補で担当リポジトリの1件だけを変え、表示の違いを確認 |
-| 同名候補の識別と選択 / 選択結果 | 登録 ID とリポジトリの配列 | CLI select → readGroups → choices.value → 番号の解析 → selectAndStart → startSelected → launchGroup → 実行中の組の ID と全リポジトリを保存 | 変更と確認 | 番号1で組1の ID と全リポジトリを起動処理へ渡して保存する | 選択番号だけを2へ変えると組2の ID と全リポジトリを渡して保存する |
+| Identification and selection of candidates / See also | docs/usage.md, Name of the pair and registration path | CLI register → registerGroup → realpath and .git Confirm → writeGroups → CLI select → readGroups → choices → Numbered screen | Change and Confirm | Confirm all repository paths under the name | Name 2 Candidates in the repository 1 Change the subject and check the difference of display |
+| Identification and selection of candidates / Result | Sign up ID And the layout of the repository | CLI select → readGroups → choices.value → Number analysis → selectAndStart → startSelected → launchGroup → running pairs ID Save and All Repositories | Change and Confirm | Numbers 1 So, lets do it 1 of ID And save all the repositorys to the start process | Just give me the choice number 2 It turns into a partner 2 of ID And save it with all the repositorys |
 
-## 実施順序
-| 順序 | 修正単位 | 作業 | 依存先 | 完了条件 |
+## Implementation order
+| Orders | Fix units | Work | Responsive | Complete Conditions |
 |------|----------|------|--------|----------|
-| 1 | 同名候補の識別と選択 | 名前の下に担当リポジトリの絶対パスをすべて1行ずつ表示する。各パスは先頭30文字に切って「…」を付ける。表示名と担当リポジトリの並びが同じ組には登録 ID を併記する。selectAndStart から startSelected を経て launchGroup に選択 ID と全リポジトリを渡す | なし | 同名で担当リポジトリが異なる候補を画面上で見分けられ、選んだ候補の組で起動する |
-| 2 | 同名候補の識別と選択 | 同名で異なる短いパス、選択番号から起動処理へ渡した ID と全リポジトリの一致、起動記録、登録記録の維持を確認する。docs/usage.md に表示と起動の説明を追加する | 1 | 観測結果と保存条件の一致 |
+| 1 | Identification and selection of candidates | All the absolute paths of your repository under the name 1 Display lines. Each path is first 30 Cut to the character…”Attach to. The display name and the list of the management repository are registered in the same category ID Im going to record this. selectAndStart from startSelected Contact Us launchGroup Select ID And Ill give you all the repositorys | None | With the same name, the subject repository can identify different candidates on the screen and start with the selected list |
+| 2 | Identification and selection of candidates | Passed from the selection number to the startup process, a short path different from the same name ID Check to maintain the launch records and registration records. docs/usage.md Add a description of display and startup to | 1 | Concordance of observation results and storage conditions |
 
-## 確認方法
-| 修正単位 | 確認する経路・状態 | 成立例 | 失敗例・境界値 | 確認方法 |
+## Check Method
+| Fix units | Route and state to confirm | Examples | Failure example / Boundary value | Check Method |
 |----------|--------------------|--------|----------------|----------|
-| 同名候補の識別と選択 | 上の影響経路 | 上の成立例 | 上の反例と境界 | 対象テストと入口からのコード追跡 |
+| Identification and selection of candidates | Effect route on | Examples | Countercases and Boundaries above | Code tracking from the target test and entrance |
 
-## 計画内の調査
-なし。
+## In-plan investigation
+None.
 
-## 留意点
-登録 ID、リポジトリの保存値、名前の単一行表示、番号と選択 ID の対応を維持する。
+## Notes
+Sign up ID, Repositories save value, single line of names, numbers and selection ID to maintain the response.
 
-## 再計画事項
-なし。
+## Re-planning
+None.

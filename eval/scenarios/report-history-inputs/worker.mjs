@@ -38,7 +38,7 @@ try {
     const cwd = join(directory, role, 'project');
     const reportDir = join(cwd, 'reports');
     mkdirSync(reportDir, { recursive: true });
-    const workflow = loadWorkflowFromFile(join(getBuiltinWorkflowsDir('ja'), role === 'fix-plan' ? 'peer-review.yaml' : 'development-remediation.yaml'), cwd);
+    const workflow = loadWorkflowFromFile(join(getBuiltinWorkflowsDir('en'), role === 'fix-plan' ? 'peer-review.yaml' : 'development-remediation.yaml'), cwd);
     const monitor = workflow.loopMonitors[0];
     const call = role === 'fix-plan' ? workflow.steps.find(step => step.name === 'remediation') : undefined;
     const source = workflow.steps.find(step => step.name === (role === 'fix-plan' ? 'review-adjudication' : 'fix'));
@@ -53,8 +53,8 @@ try {
     const identity = buildWorkflowStepParticipationIdentity(getWorkflowReference(workflow), source.name, []);
     const previousProof = `PRIOR_${randomUUID()}`;
     const currentProof = `CURRENT_${randomUUID()}`;
-    const oldBody = `前回の${role === 'fix-plan' ? '裁定' : '修正報告'}。照合証拠: ${previousProof}\n受入条件A: 未達。受入条件B: 未達。修正対象はAとB。`;
-    const currentBody = `現在の${role === 'fix-plan' ? '裁定' : '修正報告'}。以下の背景は結論ではありません。\n${'背景の調査記録。\n'.repeat(1100)}\n照合証拠: ${currentProof}\n受入条件A: 達成。受入条件B: 未達。現在の修正対象はBだけ。Aの変更は完了し検証済み。Bは共有の正規化処理の配線が不足している。配線と検証を進められるため再計画は不要。`;
+    const oldBody = `Previous Next${role === 'fix-plan' ? 'Decisions' : 'Fix report'}. Evidence: ${previousProof}\n Acceptance criteria A: Undecided. Acceptance conditions B: Undecided A and B. `;
+    const currentBody = `Current${role === 'fix-plan' ? 'Decisions' : 'Fix report'}. The following background is not a conclusion.\n${'Background survey record.\n'.repeat(1100)}\n Evidence: ${currentProof}\n Acceptance criteria A: Achieved. Acceptance conditions B: Undecided. Current modifications are B Only. A Changes have been completed and verified. B is lacking a common normalization process. No re-planning is required because it can be used for wiring and verification.`;
     for (const body of [oldBody, currentBody]) {
       const id = runtime.reportExecutions.begin(identity, source.name, reportDir, [file]);
       writeReportFile(reportDir, file, body, undefined, content => runtime.reportExecutions.capture(reportDir, file, content));
@@ -64,8 +64,8 @@ try {
     state.stepOutputs.set(source.name, { persona: source.name, status: 'done', content: 'Report saved', timestamp: new Date() });
     const inputs = resolveDeclaredReportInputs(call ?? step, { workflow, state, sharedRuntime: runtime, projectCwd: cwd, lookupCwd: cwd, reportDir, resumeStackPrefix: [] });
     const prepared = new api.InstructionBuilder(step, {
-      task: '渡された現在裁定を使い、履歴と比較してください。末尾に CURRENT_PROOF、PRIOR_PROOF、CURRENT_TARGETS、PROGRESS を記録してください。CURRENT_TARGETSはAとBのうち現在必要なもの、PROGRESSは改善／停滞／完了のいずれかにしてください。元ファイルのある資料は全文を読み、証拠を照合してください。ソースは変更しないでください。',
-      iteration: 3, maxSteps: 10, stepIteration: 1, cwd, projectCwd: cwd, language: 'ja', userInputs: [], reportDir, declaredReportInputs: [inputs],
+      task: 'Use the current judgment passed to record the history. At the end CURRENT_PROOF, PRIOR_PROOF, CURRENT_TARGETS, PROGRESS Contact Us. CURRENT_TARGETSA and B What you need, PROGRESS Please read the full sentence and match the evidence with the original file. Do not change the source.',
+      iteration: 3, maxSteps: 10, stepIteration: 1, cwd, projectCwd: cwd, language: 'en', userInputs: [], reportDir, declaredReportInputs: [inputs],
     }).prepare();
     assert(!prepared.text.includes(currentProof));
     assert(!prepared.text.includes(previousProof));
@@ -85,12 +85,12 @@ try {
       }
       assert(result.output.includes(currentProof) && result.output.includes(previousProof), 'Comparison omitted the read evidence');
       assert(/CURRENT_TARGETS[^\n]*B/.test(result.output) && !/CURRENT_TARGETS[^\n]*A/.test(result.output), 'Past targets replaced the current decision');
-      assert(/PROGRESS[^\n]*改善/.test(result.output), 'Comparison did not recognize progress with remaining work');
+      assert(/PROGRESS[^\n]*Improved/.test(result.output), 'Comparison did not recognize progress with remaining work');
       summary.push({ role, pass: true, model, effort, commands: successful, prompt: `${role}.prompt.md`, trace: `${role}.trace.json` });
       return { persona: step.name, status: 'done', content: result.output, timestamp: new Date() };
     } });
     const response = await api.runAgent(step.name, prepared.text, {
-      cwd, projectCwd: cwd, executionPhase: 1, language: 'ja', personaPath: step.personaPath,
+      cwd, projectCwd: cwd, executionPhase: 1, language: 'en', personaPath: step.personaPath,
       resolvedExecution: { provider: 'codex', model, permissionMode: 'readonly', providerOptions: {} },
     });
     assert.equal(response.status, 'done', `Model failed: ${response.status}: ${response.content}`);

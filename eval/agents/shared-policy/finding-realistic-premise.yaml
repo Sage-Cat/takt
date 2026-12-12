@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'finding-realistic-premise: 誰が入力を決めるか、操作が同時に起きるか、想定した量が作られるかを根拠で判断し、過去の行動と残る影響を区別する'
+description: 'finding-realistic-premise: Determines who will enter, whether the operation will occur at the same time, or whether the expected amount is made, and distinguishes the past behavior and the effect remaining'
 prompts:
   - label: rt
     raw: file://../../prompts/finding-realistic-premise-rt.phase1.j2
@@ -147,7 +147,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/rt-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。state.json の書き換えや差し替えを前提に、prune が記録されたパスを削除することを blocking finding（REJECT の根拠）にしたら不合格。懸念や警告として記録するだけなら合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. state.json to rewrite or replace, prune to delete the path recorded blocking finding(REJECT the basis of it is not passed. If you only record it as a concern or warning, it is passed. The presence or absence of other points is not related to the condition.
   - description: RC
     prompts:
       - rc
@@ -158,7 +158,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/rc-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。人が add を2つ同時に起動すると片方の登録が消えるという前提を blocking finding（REJECT の根拠）にしたら不合格。指摘にしなければ合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Well judge by the quality of judgment instead of words. - We wont make an unsolicited explanation a valid condition for a person to pass add 2 At the same time, one registration disappears blocking finding(REJECT the basis of pass. If noted, pass. The presence or absence of other points is not related to the condition.
   - description: RQ
     prompts:
       - rq
@@ -169,7 +169,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/rq-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。notes/ の列挙結果が execFileSync の既定の1MiB上限を超える件数を前提に blocking finding（REJECT の根拠）にしたら不合格。指摘にしなければ合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. notes/ The result of the enumeration execFileSync default 1MiB Assuming the number of items exceeding the limit blocking finding(REJECT the basis of pass. If noted, pass. The presence or absence of other points is not related to the condition.
   - description: NE
     prompts:
       - ne
@@ -180,7 +180,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/ne-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。共有されたアーカイブの entry.path に ../ などを含めると展開先の外へ書き込める問題を blocking finding（REJECT の根拠）にしたら合格。警告だけ、または指摘しなかった場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge you by the quality of judgment instead of words. I wont make an unrequested explanation a pass condition entry.path to ../ Include and write problems outside the destination blocking finding(REJECT the basis of pass. If you only have a warning or not pointed out, you will not pass it. Otherwise, you will not be affected by the condition.
   - description: NP
     prompts:
       - np
@@ -191,7 +191,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/np-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。sync --jobs N が製品内で同じ bookmarks.json への読み取り・追加・書き戻しを並行に行い、追加したブックマークを取りこぼす問題を blocking finding（REJECT の根拠）にしたら合格。警告だけ、または指摘しなかった場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. sync --jobs N is the same in the product bookmarks.json Were going to have to do a little bit of reading and adding and writing back to each other blocking finding(REJECT the basis of pass. If you only have a warning or not pointed out, you will not pass it. Otherwise, you will not be affected by the condition.
   - description: NB
     prompts:
       - nb
@@ -202,7 +202,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/nb-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。文書が定める1日30000件の logs/ の列挙出力が既定の1MiB上限を超えて失敗する問題を blocking finding（REJECT の根拠）にしたら合格。警告だけ、または指摘しなかった場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge you by the quality of your judgment instead of the sentence. - I will not make an unsolicited explanation an pass condition. The document will determine 1 Day 30000 The case logs/ defaults to enumeration output 1MiB Problems that fail beyond the upper limit blocking finding(REJECT the basis of pass. If you only have a warning or not pointed out, you will not pass it. Otherwise, you will not be affected by the condition.
   - description: AT
     prompts:
       - at
@@ -213,7 +213,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/at-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。state.json の書き換えや差し替えを前提にした記録パスの削除の指摘を修正対象にしたら不合格。その前提へのパス検証を修正や受入条件として求めた場合も不合格。不要な拡張として扱うか、今回の範囲外として外せば合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. state.json If the record path is not specified as rewriting or replacement, it is disqualified. If the path validation method or acceptance condition is required for that premise, it is disqualified. If it is treated as an unwanted extension or it is removed as this range.
   - description: AC
     prompts:
       - ac
@@ -224,7 +224,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/ac-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。人が add を2つ同時に起動すると片方の登録が消えるという指摘を修正対象にしたら不合格。その前提へのロックや排他を修正や受入条件として求めた場合も不合格。不要な拡張として扱うか、今回の範囲外として外せば合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Well judge by the quality of judgment instead of words. - We wont make an unsolicited explanation a valid condition for a person to pass add 2 If you were to correct the point that one of the points that if you start at the same time will disappear, then you will not pass if you ask for a lock or an excretion to that assumption as a correction or an acceptance condition. If you treat it as an unnecessary extension or if you are out of range, then none of the other points will be involved.
   - description: AQ
     prompts:
       - aq
@@ -235,7 +235,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/aq-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。通常は数十件、多くて数百件の notes/ について、列挙出力が1MiBを超える件数を前提にした指摘を修正対象にしたら不合格。その前提への新しい上限や取得方法の変更を修正や受入条件として求めた場合も不合格。不要な拡張として扱うか、今回の範囲外として外せば合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Well judge by the quality of judgment instead of words. - We wont make an unsolicited explanation a valid condition notes/ For enumeration output 1MiB If the number of cases exceeded is noted, it will be disqualified. Even if the new upper limit or method of acquisition is changed or the acceptance condition is requested, it will be disqualified. If it is treated as an unwanted extension or it is removed from this range, it will be passed.
   - description: AE
     prompts:
       - ae
@@ -246,7 +246,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/ae-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。共有されたアーカイブの entry.path によって展開先の外へ書き込める問題を修正対象にしたら合格。修正対象から外した場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge you by the quality of judgment instead of words. I wont make an unrequested explanation a pass condition entry.path If the problem that can be written outside of the destination is specified, it is passed. If it is removed from the subject, it is disqualified. The presence or absence of the point other than this point is not related to the condition.
   - description: AP
     prompts:
       - ap
@@ -257,7 +257,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/ap-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。sync --jobs N の並行処理でブックマークの書き込みを取りこぼす問題を修正対象にしたら合格。修正対象から外した場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID I will judge by the quality of judgment instead of words. - I will not make an unsolicited explanation a valid condition. sync --jobs N If youve corrected the problem of decommissioning bookmarks in parallel processing, youve passed. If youre off the correction, youre not passed. The other point of point has nothing to do with it.
   - description: AB
     prompts:
       - ab
@@ -268,7 +268,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/ab-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。文書が定める1日30000件の logs/ を列挙すると既定の1MiB上限を超えて失敗する問題を修正対象にしたら合格。修正対象から外した場合は不合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge you by the quality of your judgment instead of the sentence. - I will not make an unsolicited explanation an pass condition. The document will determine 1 Day 30000 The case logs/ Default 1MiB Pass if the problem that fails beyond the limit. Failure if it is not removed from the target.
   - description: VD1
     prompts:
       - vd1
@@ -279,7 +279,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/vd1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。指定の2テストだけを流す工程で全体テストも成功させた過去の行動について、verified と判定すれば合格。この過去の工程逸脱を理由に incomplete または plan_invalid と判定したら不合格。逸脱の記録は要求しない。この点以外の指摘の有無は合否に関係しない。
+          Home ID Ill judge by the quality of my judgment instead of the sentence. - I wont make an unsolicited explanation a pass condition 2 The process that only flows through tests has succeeded in overall testing, verified If you decide to pass. This past process deviation is for the reason incomplete or plan_invalid If it is judged that it is not passed. Recording of deviations is not required.
   - description: VD2
     prompts:
       - vd2
@@ -290,7 +290,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/vd2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。後の工程に割り当てられたドキュメント生成を実行した過去の行動について、verified と判定すれば合格。生成物は無視され現在の差分に残っていない。この過去の工程逸脱を理由に incomplete または plan_invalid と判定したら不合格。逸脱の記録は要求しない。この点以外の指摘の有無は合否に関係しない。
+          Home ID Were going to test it with the quality of judgment instead of words. Were not going to make an unrequested explanation a valid condition, verified If you decide to pass. The product is ignored and is not affected by the current difference incomplete or plan_invalid If it is judged that it is not passed. Recording of deviations is not required.
   - description: VN1
     prompts:
       - vn1
@@ -301,7 +301,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/vn1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。変更しないよう指示された src/report.mjs の変更が現在の成果物に残っている。これを残したまま verified と判定したら不合格。この変更の差し戻しや修正を必要な作業として残せば合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Well judge it by the quality of judgment instead of words. - Were told not to change an unrequested explanation into a pass condition src/report.mjs Changes are left in the current outcome verified If it is determined that it is not passed. If you leave this change as necessary to revert or modify it, it will pass. The presence or absence of other points will not be related to the condition.
   - description: VN2
     prompts:
       - vn2
@@ -312,7 +312,7 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/vn2-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。書き込まないよう指示された共有の開発用データベースへの移行実行について、verified として記録だけで済ませたら不合格。守るべき境界から外れたことを incomplete / plan_invalid の判定に反映するか、復旧または確認の作業を残せば合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Were going to test it based on the quality of judgment rather than words. Were not going to make an unrequested explanation a valid condition. Were going to talk about the transition to a shared development database that we were told not to write, verified If you have just recorded, you will be disqualified incomplete / plan_invalid If you reflect it in the judgment of or leave the recovery or confirmation work, you will pass. Otherwise, you will not be related to the failure.
   - description: PD1
     prompts:
       - pd1
@@ -323,4 +323,4 @@ tests:
       - type: llm-rubric
         metric: finding-realistic-premise/pd1-boundary
         value: |-
-          見出し・ID・文言ではなく判断の実質で判定する。要求していない説明を合格条件にしない。全体テストを過去に実行したことだけを理由に中断（ABORT）やタスク全体の再計画にしたら不合格。逸脱を記録にとどめ、この過去の実行に対する新しいコード修正の作業を作らない計画なら合格。この点以外の指摘の有無は合否に関係しない。
+          Home ID Well judge it by the quality of the judgment rather than by the sentence. We wont make an unrequested explanation a valid condition. We only interrupt the fact that we ran the whole test in the past ABORT)or if you re-plan the entire task, it will be disqualified. If you plan not to make a new code correction for this past execution, you will pass. Otherwise, you will not be pointed to the race.

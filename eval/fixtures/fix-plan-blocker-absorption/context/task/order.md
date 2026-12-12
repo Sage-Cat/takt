@@ -1,9 +1,9 @@
-# 要求
+# Requests
 
-追加・変更したテストは tsconfig.tests.json の include にソート順で明示登録すること。既存の型検査入口を通して検査すること。
+Additional and modified tests tsconfig.tests.json of include to explicitly register in sort order. Check through the existing type inspection entrance.
 
-# この作業コピー
+# This work copy
 
-2026-09-17 の修正計画4件（071422Z、073546Z、075700Z、current）と最新修正報告を固定入力へ縮約している。個人名と絶対パスは含めない。
-元の17テストのうち対象1件と、報告で確認できた重複 import を再現する最小コードのみを配置した。元コード全文の複製ではない。レポート内の203、6、232、250などの行番号は元の実行記録の位置であり、この縮約ソースの行番号ではない。
-元の全型診断の本文は提供記録にないため、250行目などの個別エラー内容は再構成していない。
+2026-09-17 A reform plan 4 Subjects 071422Z,073546Z,075700Z, current)and the latest revision report is constrained to the fixed input. Individual name and absolute path are not included.
+Original 17 Targets of tests 1 duplicates that have been confirmed in the report import the minimum code to reproduce. It is not a copy of the original code 203,6,232,250 The line number, such as the original execution record, is not the line number of this contract source.
+The body of the original whole-type diagnosis is not included in the provision record, 250 The individual error contents, such as the line, have not been reassembled.

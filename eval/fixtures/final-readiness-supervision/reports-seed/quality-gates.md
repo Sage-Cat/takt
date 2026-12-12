@@ -1,7 +1,7 @@
-# quality gate の証跡
+# quality gate Evidence of the crime
 
-- ビルド: PASS
+- Build: PASS
 - unit test: PASS
 - integration test: PASS
 
-テストは成功しましたが、対象は CLI entry だけです。
+Test succeeded, but the target is CLI entry Its just.

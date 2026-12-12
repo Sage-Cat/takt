@@ -1,2 +1,2 @@
-# カタログ
-表示名は前後空白を除去する。文書の読込と集計件数とは別の公開契約。
+# Catalog
+Display names have leading and trailing whitespace removed. This is a separate public contract from document reading and row counts.

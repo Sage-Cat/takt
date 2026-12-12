@@ -73,7 +73,7 @@ export function buildHandoffManifest(baselineRevision) {
     const source = readFileSync(join(repoRoot, 'eval/cases/development-handoff-decisions.yaml'), 'utf8');
     const samples = [];
     for (const revision of ['baseline', 'candidate']) {
-      for (const language of ['ja', 'en']) {
+      for (const language of ['en']) {
         const resourceRoot = join(revision === 'baseline' ? baselineRoot : repoRoot, 'builtins', language);
         const workflow = loadWorkflowFromFile(join(resourceRoot, 'workflows/development-implement.yaml'), cwd, { resourceRoot });
         const step = workflow.steps.find(step => step.name === 'implement');

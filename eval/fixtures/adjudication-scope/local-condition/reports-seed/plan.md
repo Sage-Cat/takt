@@ -1,4 +1,4 @@
-# 計画
-文書の読込と集計件数を提供する。
-## 留意点
-なし。
+# Task Plan
+Provide document reading and row counts.
+## Open Questions (if any)
+None.

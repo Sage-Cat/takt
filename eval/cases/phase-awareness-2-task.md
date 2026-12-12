@@ -1,1 +1,1 @@
-在庫の予約可否を判断する canReserve をレビューしてください。在庫と要求数が等しい場合も予約できます。今回の実装に欠陥があれば、対象と根拠を回答してください。
+Determine whether the availability of stock is available canReserve Please review it. You can also book if your inventory and request are equal. If you have any defects in this implementation, please answer the target and the basis.

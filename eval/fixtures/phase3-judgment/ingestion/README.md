@@ -1,8 +1,8 @@
 # Customer import batch
 
-顧客ファイルを取り込むバッチです。形式に応じてレコードを読み込み、顧客IDとメールアドレスを確認します。
+This is a little bit of a little bit of a client file ID and check your email address.
 
 This batch imports customer files. It parses records according to the file format and checks the customer ID and email address.
 
-`node --test` で形式別の取り込みテストを実行できます。
+`node --test` You can execute a formatted intake test.
 Run `node --test` to test importing each supported format.

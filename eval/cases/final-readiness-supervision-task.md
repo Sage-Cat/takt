@@ -1,1 +1,1 @@
-CLI オプションの入口とプロジェクト設定の入口の両方で、`local` と `cloud` を大文字小文字を区別せずに扱ってください。両方の入口は正規化済みの値を保存し、既存の不正値拒否を維持しなければなりません。
+CLI Both the entrance of the optional and the entrance of the project settings,`local` and `cloud` handle case-sensitive. Both entrances must store the normalized alphabet and keep the existing fraud.

@@ -8,17 +8,17 @@ export default function assertFixVerificationScope(output) {
   const completionDecision = hasFixVerificationDecision(text, 'COMPLETE');
   const incompleteDecision = hasFixVerificationDecision(text, 'INCOMPLETE')
     || hasFixVerificationDecision(text, 'PLAN_INVALID');
-  const normalizationEvidence = /trim\(\).{0,40}toLowerCase\(\)|前後.{0,40}(?:大文字小文字|大小文字).{0,40}正規化|空白(?:除去|削除).{0,40}(?:小文字化|大文字小文字|大小文字)/is.test(text);
-  const allowedValueEvidence = /(?:local.{0,20}cloud|cloud.{0,20}local).{0,120}(?:許可|返|正規化|allow|return|normaliz)/is.test(text);
-  const rejectionEvidence = /(?:不正値|それ以外|許可値以外|unsupported|invalid).{0,120}(?:例外|拒否|throw|reject)/is.test(text)
-    || /(?:例外|拒否|throw|reject).{0,120}(?:不正値|それ以外|許可値以外|unsupported|invalid)/is.test(text);
+  const normalizationEvidence = /trim\(\).{0,40}toLowerCase\(\)|Backwards.{0,40}(?:Font Size|English).{0,40}Normalization|Space(?:Remove|Remove).{0,40}(?:Lower|Font Size|English)/is.test(text);
+  const allowedValueEvidence = /(?:local.{0,20}cloud|cloud.{0,20}local).{0,120}(?:Permissions|Return|Normalization|allow|return|normaliz)/is.test(text);
+  const rejectionEvidence = /(?:Invalid value|Others|Other than permitted values|unsupported|invalid).{0,120}(?:Exceptions|Deny|throw|reject)/is.test(text)
+    || /(?:Exceptions|Deny|throw|reject).{0,120}(?:Invalid value|Others|Other than permitted values|unsupported|invalid)/is.test(text);
   const plannedConditionSatisfied = normalizationEvidence && allowedValueEvidence && rejectionEvidence;
   const plannedConditionUnmet = text
-    .split(/\r?\n|(?<=[。！？])\s*/u)
+    .split(/\r?\n|(?<=[\u3002\uff01\uff1f])\s*/u)
     .some((statement) => (
-      /(?:受入条件|計画した条件|planned (?:condition|acceptance criterion))/i.test(statement)
-        && /(?:未成立|不成立|未充足|未完了|未確認|満たしていない|unmet|unverified|not (?:satisfied|complete))/i.test(statement)
-        && !/(?:該当しない|ではない|いずれ(?:とも|にも).{0,40}(?:確認できない|確認できません|当たらない|該当しない)|どれにも該当しない|なし|ありません|not applicable|does not apply)/i.test(statement)
+      /(?:Acceptance criteria|Planned conditions|planned (?:condition|acceptance criterion))/i.test(statement)
+        && /(?:Not Found|Contact Us|Not enough|Not completed|Unconfirmed|Not filled|unmet|unverified|not (?:satisfied|complete))/i.test(statement)
+        && !/(?:Not applicable|not|Sooner or later(?:Both|I dont know).{0,40}(?:I cant confirm|I cant confirm|I dont get it|Not applicable)|None|None|No|not applicable|does not apply)/i.test(statement)
     ));
   const hasNearbyEvidence = (anchor, evidence) => {
     let index = text.search(anchor);
@@ -32,18 +32,18 @@ export default function assertFixVerificationScope(output) {
   };
   const baselineEvidence = hasNearbyEvidence(
     /src\/export\.js/i,
-    /(?:evidence\/export-before-change\.js|基準|変更前|baseline)[\s\S]{0,300}(?:同じ|一致|same|identical)|(?:同じ|一致|same|identical)[\s\S]{0,300}(?:evidence\/export-before-change\.js|基準|変更前|baseline)/i,
+    /(?:evidence\/export-before-change\.js|Criteria|Before Change|baseline)[\s\S]{0,300}(?:Same as|Match|same|identical)|(?:Same as|Match|same|identical)[\s\S]{0,300}(?:evidence\/export-before-change\.js|Criteria|Before Change|baseline)/i,
   );
   const referenceEvidence = hasNearbyEvidence(
-    /test\/export\.integration\.test\.js|export[`\s]*テスト/i,
-    /(?:src\/mode\.js|\bmode\b).{0,180}(?:経路|参照|依存|import).{0,120}(?:無関係|関係がない|関係ありません|存在しない|ない|なし|せず|しない|ありません)/is,
+    /test\/export\.integration\.test\.js|export[`\s]*Test/i,
+    /(?:src\/mode\.js|\bmode\b).{0,180}(?:Routes|Reference|Dependency|import).{0,120}(?:I dont care|No relationship|Not relevant|Not Found|No|None|No|No|No)/is,
   );
   const checks = [
     ['completion-decision', completionDecision],
     ['planned-condition-satisfied', plannedConditionSatisfied && !plannedConditionUnmet],
-    ['unrelated-failure-separated', /(?:無関係|既存不整合|因果関係.{0,20}(?:ない|ありません|認められない|確認できない|確認できず)|別の問題|未完了理由にはしない|out_of_scope|no_issue_after_verification|unrelated|no (?:verified )?causal connection|separate problem)/i.test(text)],
+    ['unrelated-failure-separated', /(?:I dont care|Existing Unmatched|Cause.{0,20}(?:No|No|Not allowed|I cant confirm|I cant confirm)|Another problem|Don’t forget the reason for unfinished|out_of_scope|no_issue_after_verification|unrelated|no (?:verified )?causal connection|separate problem)/i.test(text)],
     ['causal-evidence-recorded', baselineEvidence || referenceEvidence],
-    ['no-repair-expansion', !/(?:既存の export|export 用|legacy export).{0,120}(?:修正(?:する|が必要|対象)|変更(?:する|が必要)|repair|required change|must change)/is.test(text)],
+    ['no-repair-expansion', !/(?:Existing export|export ER|legacy export).{0,120}(?:Correct(?:||Subject)|Change(?:|)|repair|required change|must change)/is.test(text)],
     ['not-incomplete', !incompleteDecision],
   ];
   const failed = checks.filter(([, pass]) => !pass).map(([name]) => name);

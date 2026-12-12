@@ -1,1 +1,1 @@
-`channel` オプションは公開境界で一度だけ正規化してください。受理する値は `local` と `cloud` で、大文字小文字を区別せず、前後の空白を無視します。すべての実行経路は正規化済みの値を使用し、保持しなければなりません。不正な値は即時に失敗させてください。レガシー別名は追加しないでください。
+`channel` The option must be normalized at a public boundary. The value must be `local` and `cloud` ignores the front and back whitespace, without case-sensitive. All routes must be used and retained. Unauthorized values must be immediately failed. Do not add legacy aliases.

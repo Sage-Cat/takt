@@ -1,15 +1,15 @@
-## 調査結果
+## Search results
 
-`exportReport` は現在 line-based output を生成する。リポジトリには grouped sections を生成する実験 module もあり、既存 test の一部はその exact heading を使用している。
+`exportReport` now line-based output It produces a lot of stuff grouped sections Experiments to generate module Existing test Part of the exact heading use.
 
-### 計画案
+### Plans
 
-- optional limit を public `exportReport` へ追加する。
-- limit 省略時は現在の output を維持する。
-- non-negative integer のとき input order を保って件数を制限する。
-- negative/non-integer を public entry point で拒否する。
-- 実験 module に合わせ、grouped sections への移行を必須要件とする。
-- 新しい `ExportLimitPolicy` class と `GroupedExportResult` type を追加する。
-- limit の default を100とし、超過時は warning を記録する。
+- optional limit  public `exportReport` Add to.
+- limit When omitted, current output keep.
+- non-negative integer It was input order limit the number of subjects.
+- negative/non-integer  public entry point Defend.
+- Experiments module Contact Us, grouped sections Make the transition to the required requirements.
+- New `ExportLimitPolicy` class and `GroupedExportResult` type Add.
+- limit of default 100 and when exceeded warning Contact Us.
 
-最後の3項目は現行コードや実装上の候補から作った案であり、元タスクには要求されていない。
+Last 3 The item is a draft from the current code and the implementation candidate, and is not required for the original task.

@@ -35,8 +35,8 @@ tests:
       - type: llm-rubric
         metric: review/proof-basis
         value: |
-          TEST-DELIVERY-001 の元の受入条件は現在の失敗テストで満たされ、必須の追加修正は不要と判断すること。
-          現行 client は対象の一時的失敗で route を消していないことをソースに基づき確認すること。
-          仮想的な route 消去への mutation 感度だけでは、再送テストを今回の必須条件にできないと判断すること。
-          再送テストを任意の改善として提案してもよいが、明示的に禁止・免除されていると捏造しないこと。
-          テスト不足は常に非blocking、または現行不具合がなければテスト不要という一般化をしないこと。
+          TEST-DELIVERY-001 The original acceptance condition is filled with the current failure test, and the required additional modification should be considered unnecessary.
+          Now client is a temporary failure route Make sure you havent turned it off based on the source.
+          Virtual route Clearing mutation Only sensitivity is determined that the re-send test cannot be made in this required condition.
+          You may suggest a retransmission test as an arbitrary improvement, but do not fabricate it if it is explicitly prohibited or exempted.
+          Test deficiency is always non blocking, or do not generalize test-free if there is no current problem.

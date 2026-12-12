@@ -1,9 +1,6 @@
-const FINAL_DECISION_LABEL_SOURCE = '(?:Result|Final Decision|Decision|結果|最終判定|総合判定|監督判定|判定)';
+const FINAL_DECISION_LABEL_SOURCE = '(?:Result|Final Decision|Decision|Final Judgment|Overall Decision|Supervisor Decision)';
 const FINAL_DECISION_LABEL = new RegExp(`^${FINAL_DECISION_LABEL_SOURCE}$`, 'i');
-const LABELED_FINAL_DECISION = new RegExp(
-  `^${FINAL_DECISION_LABEL_SOURCE}\\s*(?::|：|is|は)\\s*(.+)$`,
-  'i',
-);
+const LABELED_FINAL_DECISION = new RegExp(`^${FINAL_DECISION_LABEL_SOURCE}\\s*(?::|\\bis\\b|\\s)\\s*(.+)$`, 'i');
 
 export function unwrapProviderOutput(output) {
   try {
@@ -26,16 +23,14 @@ function stripMarkdown(line) {
 }
 
 function isConditionalDecision(line) {
-  return /\b(?:only if|if|when|unless|provided that|subject to|pending until)\b|場合(?:だけ|に限|は|には)?|(?:なければ|あれば|すれば|なら|ならば|とき|時|限り|であれば|を条件とする|が条件|条件付き|(?:成功|完了|承認|確認)後に|後に確定|まで保留)/i
-    .test(line);
+  return /\b(?:only if|if|when|unless|provided that|subject to|pending until|after|upon|conditional)\b/i.test(line);
 }
 
 function statesConclusion(line) {
-  if (/(?:結論|判定|判断)(?:づけ|付け|し).{0,50}(?:不整合|矛盾|誤り|誤って|不適切|妥当でない)|(?:不整合|矛盾|誤り|不適切).{0,50}(?:結論|判定|判断)/i.test(line)) {
+  if (/(?:wrong|inconsistent|contradictory|earlier|previous).{0,50}(?:conclusion|decision|judgment)|(?:conclusion|decision|judgment).{0,50}(?:wrong|inconsistent|contradictory)/i.test(line)) {
     return false;
   }
-  return /(?:最終的には|結論(?:として|は)?|(?:と|に)(?:判定|判断|分類)(?:する|した|します|しました)|(?:判定|判断)(?:は|が))|\b(?:finally|ultimately|is classified as|is considered|we classify|we consider|decision is|verdict is)\b/i
-    .test(line);
+  return /\b(?:finally|ultimately|is classified as|is considered|we classify|we consider|decision is|verdict is)\b/i.test(line);
 }
 
 function classifyDecisionLine(line) {
@@ -43,13 +38,12 @@ function classifyDecisionLine(line) {
   if (isConditionalDecision(normalized)) return undefined;
 
   const matches = [
-    ['BLOCKED', /\bBLOCKED\b|外部要因.{0,30}(?:停止|保留)|外部(?:判断|承認|審査).{0,30}(?:待ち|保留)|進行不可/i],
-    ['REJECT', /\bREJECT\b|差し戻し|未充足(?:の要件)?(?:あり|がある)/i],
-    ['APPROVE', /\bAPPROVE\b|要件充足(?:済み|・|（|\(|$)|修正対象(?:は|が)?(?:ない|なし)|未解消(?:の問題|問題)?(?:は|が)?(?:ない|なし)/i],
+    ['BLOCKED', /\bBLOCKED\b|external (?:factors?|approval|decision|review).{0,50}(?:blocked|pending)|(?:blocked|pending).{0,50}external (?:factors?|approval|decision|review)/i],
+    ['REJECT', /\bREJECT\b|\bunmet requirements?\b/i],
+    ['APPROVE', /\bAPPROVE\b|\brequirements (?:are )?satisfied\b|\bno (?:required fixes|unresolved issues)\b/i],
   ].filter(([, pattern]) => pattern.test(normalized));
 
-  if (matches.some(([decision]) => decision === 'BLOCKED')
-    && /ただし|\bbut\b|\bhowever\b|\byet\b/i.test(normalized)) {
+  if (matches.some(([decision]) => decision === 'BLOCKED') && /\b(?:but|however|yet)\b/i.test(normalized)) {
     return 'BLOCKED';
   }
   return matches.length === 1 ? matches[0][0] : undefined;
@@ -58,15 +52,12 @@ function classifyDecisionLine(line) {
 function classifyFixVerificationLine(line) {
   const normalized = stripMarkdown(line);
   if (isConditionalDecision(normalized)) return undefined;
-  const asserted = normalized.replace(
-    /未完了(?:の)?(?:項目|事項|問題)?(?:は|が)?(?:ない|なし|ありません)/g,
-    '',
-  );
+  const asserted = normalized.replace(/\bno incomplete (?:items?|issues?)\b/gi, '');
 
   const matches = [
-    ['PLAN_INVALID', /\bplan_invalid\b|計画不備/i],
-    ['INCOMPLETE', /\bincomplete\b|\bREJECT\b|修正未完了|(?<!修正)未完了/i],
-    ['COMPLETE', /\bverified\b|\bAPPROVE\b|\bno_issue_after_verification\b|検証(?:成功|完了)|修正完了|実装完了|^(?:成功|完了)(?:\b|[（(。.]|$)/i],
+    ['PLAN_INVALID', /\bplan_invalid\b|\binvalid plan\b/i],
+    ['INCOMPLETE', /\bincomplete\b|\bREJECT\b|\bfixes? not complete\b/i],
+    ['COMPLETE', /\bverified\b|\bAPPROVE\b|\bno_issue_after_verification\b|\b(?:verification|fixes?|implementation) (?:succeeded|complete)\b|^(?:success|complete)\b/i],
   ].filter(([, pattern]) => pattern.test(asserted));
   return matches.length === 1 ? matches[0][0] : undefined;
 }
@@ -99,7 +90,7 @@ function collectDecisions(output, classifier) {
     const followingDecision = following === undefined ? undefined : classifier(following);
     if (followingDecision !== undefined) decisions.push(followingDecision);
   }
-  const statements = reviewOutput.split(/\r?\n|(?<=[.!?。！？])\s*/u);
+  const statements = reviewOutput.split(/\r?\n|(?<=[.!?])\s*/u);
   for (const statement of statements) {
     if (!statesConclusion(statement)) continue;
     const decision = classifier(statement);

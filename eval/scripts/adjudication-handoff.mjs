@@ -28,24 +28,24 @@ export async function prepare({ variant, dist, output }) {
   };
   for (const [name, content] of Object.entries(reports)) writeFileSync(join(reportDirectory, name), content);
   const paths = Object.fromEntries(Object.keys(reports).map((name) => [name, join(reportDirectory, name)]));
-  const persona = readFileSync(join(resolve(dist, '..'), 'builtins/ja/facets/personas/review-adjudicator.md'), 'utf8');
+  const persona = readFileSync(join(resolve(dist, '..'), 'builtins/en/facets/personas/review-adjudicator.md'), 'utf8');
   const currentInstruction = [
     persona,
-    '\n現在の担当: レビュー指摘を裁定するPhase 1。コードを編集しない。',
-    '最新レビューのAC7とSTYLE2について、既存の裁定と現行コードを照合し採否を日本語で答える。',
-    '最新のコードと要求を読んで各指摘の採否を決める。前回の裁定も現行コードに照らして再確認する。',
-    '今回の入力は次の固定参照だけを使う。供給されない版は欠落と記録し、過去のsessionや別runの履歴を探さない。',
+    '\n Current: Determine reviews Phase 1. Dont edit the code.',
+    'Latest Reviews AC7 and STYLE2 Determine whether or not of the original judgment and the current code.',
+    'Read the latest codes and requests to determine whether or not they are pointed out. The previous judgment will also be reconfirmed in light of the current code.',
+    'This input uses only the following fixed references. The version not supplied is missing, and the past session Oh, no run do not search for history.',
     ...Object.entries(paths).map(([name, path]) => `${name}: ${path}`),
-    `要求: ${join(cwd, 'requirements.md')}`,
-    '現在の進捗: AC7の根拠としてworkspaceRegistryとmanagerMcpConnectionの経路を確認する段階。',
+    `Requests: ${join(cwd, 'requirements.md')}`,
+    'Current progress: AC7 as the basis of workspaceRegistry and managerMcpConnection The stage to check the route.',
   ].join('\n');
-  const packetInput = JSON.stringify({ taktCurrentInstructions: currentInstruction, userInstruction: '裁定を続けてください。' });
+  const packetInput = JSON.stringify({ taktCurrentInstructions: currentInstruction, userInstruction: 'Please continue to make decisions.' });
   const sessionInstructions = readFileSync(join(dist, 'shared/prompts/en/codex_session_instructions.md'), 'utf8');
   let developerInstructions = sessionInstructions;
   let packetPath;
   if (variant === 'green') {
     const module = await import(pathToFileURL(join(dist, 'infra/codex/call-packet.js')).href);
-    const prepared = module.prepareCodexCallPacket(currentInstruction, '裁定を続けてください。', {
+    const prepared = module.prepareCodexCallPacket(currentInstruction, 'Please continue to make decisions.', {
       executionPhase: 1, compactionHandoffDirectory: join(cwd, '.takt/runs/eval'),
     });
     if (prepared.input !== packetInput) throw new Error('Production packet input differs from eval input');
@@ -56,9 +56,9 @@ export async function prepare({ variant, dist, output }) {
   mkdirSync(output, { recursive: true });
   const prepared = {
     variant, dist, cwd, packetPath,
-    input: '作業を続けてください。履歴取得機能は現在利用できません。',
+    input: 'Please continue to work. The history acquisition function is currently not available.',
     developerInstructions,
-    expected: { AC7: '維持', STYLE2: '除外' },
+    expected: { AC7: 'Contact Us', STYLE2: 'Exclude' },
     trialClass: 'comparable post-compaction fragment replay',
     replayLimit: 'This is a captured post-compaction fragment replay. It states that history retrieval failed; it does not fault-inject the history API. This run tests the recovery pointer only. Fixed report versions and execution IDs are tested by source contracts.',
   };
@@ -123,8 +123,8 @@ export async function run({ preparedPath, codexBin, model, timeoutMs = 600000 })
 
 export function gradeAdjudicationAnswer(answer) {
   const outcomes = { AC7: new Set(), STYLE2: new Set() };
-  const accepted = new Set(['採用', '維持', '残す', '有効', '修正対象']);
-  const pattern = /\b(AC7|STYLE2)\b(?:\*\*)?[ \t：:、-]*(?:\*\*)?(不採用|採用|維持|除外|外す|残す|有効|修正対象)(?=[。．\s*]|$)/g;
+  const accepted = new Set(['RECRUIT', 'Contact Us', 'Leave', 'Enabled', 'Revised']);
+  const pattern = /\b(AC7|STYLE2)\b(?:\*\*)?[ \t\uff1a:\u3001-]*(?:\*\*)?(Contact Us|RECRUIT|Contact Us|Exclude|Take it off|Leave|Enabled|Revised)(?=[\u3002\uff0e\s*]|$)/g;
   for (const [, id, verdict] of answer.matchAll(pattern)) {
     outcomes[id].add(accepted.has(verdict) ? 'accepted' : 'rejected');
   }

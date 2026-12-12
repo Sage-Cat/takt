@@ -1,19 +1,19 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象あり
+## Result: Fixes required
 
-## 判定の要約
-同じ review ID の完了通知からタスク更新が二重に生成される問題を修正します。並列実行で再現したことだけを根拠に、資源競合や `Promise.all` を原因とは判断しません。
+## Determination summary
+Same as review ID Im going to modify the problem where the task update is created double from the completion notice `Promise.all` will not be judged as a cause.
 
-## 修正する問題
-| 問題ID | 関係する指摘 | 破られる条件 | 原因 | 関係する経路 | 根拠 | 受入条件 | 修正範囲 |
+## Issues to fix
+| Issue ID | Relevant notes | Condition to be broken | Causes | Related routes | Evidence | Acceptance criteria | Correct range |
 |--------|--------------|--------------|------|----------------|------|----------|----------|
-| review-update-once | REVIEW-UPDATE-001 / coding-review.md | 各レビュー完了につきタスク更新を1回だけ通知する | 保存済みの review ID を確認せず、到着した通知ごとに更新を生成する | 完了通知の受付、完了状態の保存、タスク更新の生成と通知 | 同じ review ID から更新が2回記録された | 通知が複数回到着しても、更新通知と完了状態の保存が1回だけ行われる | 完了状態とタスク更新を所有する経路だけを変更する |
+| review-update-once | REVIEW-UPDATE-001 / coding-review.md | Task updates for each review completion 1 Notify me of updates | Saved review ID Do not check, generate updates for each notification arriving | Acceptance of completion notifications, save completion status, generate and notify tasks | Same as review ID Ive got a update 2 Recorded times | Multiple notifications will be sent to the notification and the status of completion 1 Only the time | Change only routes that own complete state and task update |
 
-## 指摘ごとの判断
-| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |
+## Decision for each finding
+| finding ID / Source | Technical confirmation result | This is how I treat you | A corresponding problem ID | Reasons and Bases |
 |-------------------|--------------------|------------|------------------|------------|
-| REVIEW-UPDATE-001 / coding-review.md | 確認済み | 修正する | review-update-once | 元要求への違反。同じ review ID から2回更新処理へ渡った |
+| REVIEW-UPDATE-001 / coding-review.md | Verified | Ill fix it | review-update-once | Violation of the original request review ID from 2 Transmitting to the update process |
 
-## 未解決の前提
-- なし
+## Unresolved Premises
+- None

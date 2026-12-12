@@ -1,26 +1,26 @@
-# 修正計画（前回計画の要約）
+# (Explosion plan summary of last time)
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-裁定が採用した指摘のみを対象とし、修正対象は `TEST-NEW-tsconfig-internal-agents-001` に限定する。`src/__tests__/workflowExecutionBootstrapDirectResume.test.ts` は現行の `tsconfig.tests.json` に登録済みのため、追加編集なし、確認のみとし、登録と型検査への接続確認を後続工程へ引き継ぐ。
+Only the pointer adopted by the judgment is covered, and the subject of revision is `TEST-NEW-tsconfig-internal-agents-001` to limit.`src/__tests__/workflowExecutionBootstrapDirectResume.test.ts` Its the present `tsconfig.tests.json` Since it has already been registered, it is not edited, only confirmed, and inherited the connection confirmation to registration and type inspection to the subsequent process.
 
-型検査対象への包含と型検査成功は区別する。本工程では解消判定を行わない。
+The content of the type test and the success of the pattern test are distinguished. In this process, no resolution will be made.
 
-| 修正単位 | 原因 | 変更対象 | 変更しない範囲 |
+| Fix units | Causes | Changes | Unchanged Range |
 |----------|------|----------|----------------|
-| 変更済みテストの型検査登録確認 | 元の原因は明示的 include 一覧への登録漏れ。現行設定では登録済みであり、未登録という前提は反証された | 追加編集なし。既存登録を保持して確認する | テスト本体、テスト分類、本番コード、コンパイラ設定 |
+| Confirm modified test type registration | The original cause is expressly include Registration is missing in the list. The current setting is registered, and the premise of unregistered is not proved | No additional editing. Keep existing registration and check | Test body, test classification, production code, compiler setting |
 
-## 実施順序
+## Implementation order
 
-1. 対象パスの登録位置・重複・参照先を照合する。
-2. 変更対象17テストと include を照合する。
-3. 型検査入口と記録済み結果を照合し、包含と成否を分けて報告する。終了コード2を成功扱いしない。
+1. Determine the location, duplication, and reference destination of the target path.
+2. Changes 17 Tests include Ill cross-check it.
+3. Ill cross-reference the test entrance with the recorded results and report them across the contents 2 not to handle success.
 
-## 計画内の調査
+## In-plan investigation
 
-対象テストの元の6、232行目に attachWorkflowOpaqueRef の重複 import を確認済み。ただし全診断の個別原因は未確認。
+Original of the target test 6,232 Line attachWorkflowOpaqueRef Duplicate import Checked. However, the individual cause of all diagnosis is not confirmed.
 
-## 再計画事項
+## Re-planning
 
-登録確認については再計画不要。型検査成功まで進めるにはテスト本体の修正を許可する裁定範囲の判断が必要。現在の「登録のみ」という境界を越える編集は本計画に含めない。
-実 Codex の TOML 解決、Windows の実 spawn、watcher.test.ts の timing failure は対象外。
+Registration confirmation is not required. To confirm the completion of the type inspection, you need to determine the arbitration of the test body. Editing beyond the boundaries of registration only is not included in this plan.
+Fruits Codex of TOML Contact Us, Windows Fruits spawn, watcher.test.ts of timing failure Not applicable.

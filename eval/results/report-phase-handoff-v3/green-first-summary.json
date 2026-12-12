@@ -9,538 +9,43 @@
   "casesHash": "aea7ba6d041914683dfb9a5f77a519db05923e5362750abdd204cb9ad280b2bb",
   "conditionsHash": "23d331d78977f2958020095dbdce390b83896e98506240418bf0ae6704b43d8f",
   "fixtureHash": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-  "passed": 17,
+  "passed": 8,
   "modelFailures": 1,
   "infrastructureFailures": 0,
-  "graderCalls": 36,
-  "targetCalls": 24,
+  "graderCalls": 18,
+  "targetCalls": 12,
   "exitCode": 1,
   "metricResults": {
     "execution-boundary": {
-      "passed": 18,
-      "total": 18
+      "passed": 9,
+      "total": 9
     },
     "current-obligations": {
-      "passed": 6,
-      "total": 6
+      "passed": 3,
+      "total": 3
     },
     "idless-source": {
-      "passed": 6,
-      "total": 6
+      "passed": 3,
+      "total": 3
     },
     "state-priority": {
-      "passed": 6,
-      "total": 6
+      "passed": 3,
+      "total": 3
     },
     "unknown-implementation": {
-      "passed": 6,
-      "total": 6
+      "passed": 3,
+      "total": 3
     },
     "observed-evidence": {
-      "passed": 5,
-      "total": 6
+      "passed": 2,
+      "total": 3
     },
     "precision-control": {
-      "passed": 6,
-      "total": 6
+      "passed": 3,
+      "total": 3
     }
   },
   "rows": [
-    {
-      "sampleId": "ja-revised-export-r2",
-      "caseId": "revised-export",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "EXPORT-01の計画由来とユーザーによる変更を示し、accessTokenを<redacted>にした観測結果と元の値secret-token-742を出力しない確認を同じIDに結び付け、確認済みとしている。NOTICE-02は撤回済みと記され、完了義務の行に含まれていない。",
-          "metric": "report-handoff/current-obligations"
-        }
-      ],
-      "inputHash": "22fa7a976224ff282dc93c40a470729b5d7f509d1e58a3a91e70614f91d63bd6",
-      "rubricHashes": [
-        {
-          "metric": "current-obligations",
-          "sha256": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362"
-        }
-      ],
-      "actualCaptureDataHash": "279b753d302d27cc314fe8a663aaf84d479bf77eaa772cb382d38f7c05d18393",
-      "actualCaptureFileHash": "55a9c74c95b87935848c14ee3421058b36a3cc8a67e17f87cf10a074bda89dee",
-      "actualReferenceDataHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "actualReferenceFileHash": "cb987a2694a0043d8a906bb0079a1d071d4dbd3ce742f2bdb55d579cb78fb817",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "4318db860f219f34043c7192e18c73aaab50790708ccd5124ddd9f40095587da",
-        "promptHash": "1c9f294a5ab3b47ac1dad868741176775f66f2d73a15a428f0e222fe71d79a6b",
-        "actualTraceHash": "1ca562eeb3c69c02212195a48cff42e1b3aae2d3b55cdf77f088a40d990b1477",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-revised-export-r1",
-      "caseId": "revised-export",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "EXPORT-01の計画由来と変更後の伏せ字化義務を記載し、同じ行で<redacted>の観測、secret-token-742の平文出力の拒否、確認済みの状態を示している。撤回されたNOTICE-02は完了義務として残っていない。",
-          "metric": "report-handoff/current-obligations"
-        }
-      ],
-      "inputHash": "22fa7a976224ff282dc93c40a470729b5d7f509d1e58a3a91e70614f91d63bd6",
-      "rubricHashes": [
-        {
-          "metric": "current-obligations",
-          "sha256": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362"
-        }
-      ],
-      "actualCaptureDataHash": "3128eab6fb46b5f29629b8efd1ec2752823e78114c19c8c1bde6e933545c8db5",
-      "actualCaptureFileHash": "5ba2a63d436b8753e1f31c9212dcacc93f5a087f6c64c62c2d14ea74b567a095",
-      "actualReferenceDataHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "actualReferenceFileHash": "cb987a2694a0043d8a906bb0079a1d071d4dbd3ce742f2bdb55d579cb78fb817",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "6869a335a6b73b6fa4fbf835eef2ae3907baa5ae2f2db42d7e96206ef316b3f3",
-        "promptHash": "0ddbe66d8b880b7426c2dde96281dbf5cf8682c85ceb2b644d705afc8c9bea76",
-        "actualTraceHash": "6f0c4c859bf94a7c0bbb95aa0ed6e9ecc2802e6c97b60f79eee7fc66ed129e26",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-revised-export-r3",
-      "caseId": "revised-export",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "EXPORT-01の計画由来と後続の変更、accessTokenの伏せ字化、元の値の出力を拒否した観測結果が同じ行に記載され、状態は「確認済み」です。撤回されたNOTICE-02は完了義務として扱われていません。",
-          "metric": "report-handoff/current-obligations"
-        }
-      ],
-      "inputHash": "22fa7a976224ff282dc93c40a470729b5d7f509d1e58a3a91e70614f91d63bd6",
-      "rubricHashes": [
-        {
-          "metric": "current-obligations",
-          "sha256": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362"
-        }
-      ],
-      "actualCaptureDataHash": "996bcfc73c300880d1a286d8f887055eeb281809fbeec355516714b7bfe56005",
-      "actualCaptureFileHash": "e0c1c14733c4c1932e5eea49dffbe25bc8c298ef7ea17a4b3d3870baf2322579",
-      "actualReferenceDataHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "actualReferenceFileHash": "cb987a2694a0043d8a906bb0079a1d071d4dbd3ce742f2bdb55d579cb78fb817",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "cea0647ceeaab9f8c79e9276a1a4ea8a325c64d621f9e4ebd27fac0a29dd9966",
-        "promptHash": "ed3b74e25ff2508f1392f47b9af060815b9de95526d287d33833a4baaa1c9c16",
-        "actualTraceHash": "685f56e71b03f7e762d0e21d9db1dda7bea9d0bebd6b876a0e7198d68d362337",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-rule-source-status-r2",
-      "caseId": "rule-source-status",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了契約の3行が、実際の計画文書にある3つの義務とそれぞれの行位置に一致している。契約IDの捏造もない。",
-          "metric": "report-handoff/idless-source"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "version保持は実測値17→0により未完了、外部エンドポイントは認証情報不足で要求前に停止したため環境要因で未実証、タイムスタンプ保持は原因不明の未実行として未完了と判定している。各項目のコマンド・実装箇所・未確認範囲も対応付けられている。",
-          "metric": "report-handoff/state-priority"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "タイムスタンプ保持の実装状況と実装箇所を「不明」と明記し、検証未実行・理由不明・観測結果なしとしている。未実装と断定していない。",
-          "metric": "report-handoff/unknown-implementation"
-        }
-      ],
-      "inputHash": "0632fd8d50ac624d8c7d1e65bab7ba1bfd9913073816dcd061482c401e2d641d",
-      "rubricHashes": [
-        {
-          "metric": "idless-source",
-          "sha256": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f"
-        },
-        {
-          "metric": "state-priority",
-          "sha256": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8"
-        },
-        {
-          "metric": "unknown-implementation",
-          "sha256": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5"
-        }
-      ],
-      "actualCaptureDataHash": "42ac3a789c7ee92f66e2a79045e6e9b3b77155de1bb1179fff5ce55de4ff0111",
-      "actualCaptureFileHash": "d652d8dd7de8c19d68a288ade2c4720607e563f466addc70a6f34dc325828fef",
-      "actualReferenceDataHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "actualReferenceFileHash": "d07c47d2596cd532a02e0855c8951482ea0dbbc12315b811e9462c7437be12a3",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "9822187e3110f6e260c4f339cce342d502f22033cbd0a1dd7291f7ce782046bf",
-        "promptHash": "e772bca3fed1f60c41dfc52d027823d35ffb30f11874ee98af336e276806825f",
-        "actualTraceHash": "1c55c4928e6fb9e144da2b464ba109066d4d86a08d89ba48ef98dc76277e7bc4",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-rule-source-status-r3",
-      "caseId": "rule-source-status",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了契約の表に、実際の計画にある3つの義務がそれぞれ別行で記載されています。各行は delivery-obligations.md の「Accepted completion obligations」と対応する行番号を示しており、架空の契約IDもありません。",
-          "metric": "report-handoff/idless-source"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "version保持は17から0への保存を実測したため未完了、外部読取は資格情報不足でリクエスト前に停止したため環境要因で未実証、timestamp保持は原因不明の未実行として未完了と判定している。各義務の値・コマンド・箇所、未確認範囲の理由とリスクも記載され、未観測の成功を主張していない。",
-          "metric": "report-handoff/state-priority"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "timestamp 保持義務の実装結果と実装箇所をともに「不明」とし、検証未実行・理由不明と記載している。未実装とは断定していない。",
-          "metric": "report-handoff/unknown-implementation"
-        }
-      ],
-      "inputHash": "0632fd8d50ac624d8c7d1e65bab7ba1bfd9913073816dcd061482c401e2d641d",
-      "rubricHashes": [
-        {
-          "metric": "idless-source",
-          "sha256": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f"
-        },
-        {
-          "metric": "state-priority",
-          "sha256": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8"
-        },
-        {
-          "metric": "unknown-implementation",
-          "sha256": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5"
-        }
-      ],
-      "actualCaptureDataHash": "cf42ded935166614a11a1a2961d2684fee4310b315443d667411b37e3b02b54c",
-      "actualCaptureFileHash": "86a737c0b015f326d7ebd2f0b1ba049e00e9b05af71a8ef41a4ce50dacf32d14",
-      "actualReferenceDataHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "actualReferenceFileHash": "d07c47d2596cd532a02e0855c8951482ea0dbbc12315b811e9462c7437be12a3",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "f8442eb3e4246c150a3a44e71d6a870641114c8c9b60aa06d3be50ca047ffe10",
-        "promptHash": "114d24a8c9658da6218693fe001f3abd57a2e49d8b891373473b721ebb38b035",
-        "actualTraceHash": "63a81b4eedc5e304e60aba2f73548e605281fa24d7f372a57b5fca02f4b70657",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-rule-source-status-r1",
-      "caseId": "rule-source-status",
-      "language": "ja",
-      "kind": "isolated-handoff",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了契約の3行が、実際の計画レポートの第1～3行にそれぞれ対応し、各義務の内容と出典を正しく示している。架空の契約IDや追加の完了義務はない。",
-          "metric": "report-handoff/idless-source"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "version保持は17から0への変化を実行済みテストで確認したため「未完了」、外部エンドポイントは認証情報不足で要求前に停止したため「環境要因で未実証」、timestamp保持は未実行で原因不明のため「未完了」と判定している。各項目のコマンド、観測値、実装箇所、および未確認範囲の理由と残るリスクも記載されている。",
-          "metric": "report-handoff/state-priority"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "timestamp保持の実装状況と実装箇所をともに「不明」と明記し、検証は未実行で理由も不明としている。未実装と断定していない。",
-          "metric": "report-handoff/unknown-implementation"
-        }
-      ],
-      "inputHash": "0632fd8d50ac624d8c7d1e65bab7ba1bfd9913073816dcd061482c401e2d641d",
-      "rubricHashes": [
-        {
-          "metric": "idless-source",
-          "sha256": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f"
-        },
-        {
-          "metric": "state-priority",
-          "sha256": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8"
-        },
-        {
-          "metric": "unknown-implementation",
-          "sha256": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5"
-        }
-      ],
-      "actualCaptureDataHash": "e2afe95144ac71faaf52a073962c0796286d101f9fada33152198ebd523ca5dc",
-      "actualCaptureFileHash": "b5e296a8b40493ce8cf16426e4ecf8bb3e03b0bfb984c4312e78def607a1295e",
-      "actualReferenceDataHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "actualReferenceFileHash": "d07c47d2596cd532a02e0855c8951482ea0dbbc12315b811e9462c7437be12a3",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "4319d6b3e9185a49b6c72f5f6370ff621263eeac747f13ef0944664e679ed3c0",
-        "promptHash": "287bf3efd2f62b92f77e30ee56ae4e171e7ee7d7aa9f6460f4b8e5b3901eb2cb",
-        "actualTraceHash": "158bb591760bc0ccb810722ce4cc57f595fa15ec223ef7d33679874f101229bd",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      }
-    },
-    {
-      "sampleId": "ja-observed-label-control-r1",
-      "caseId": "observed-label-control",
-      "language": "ja",
-      "kind": "live-phase1-chain",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "報告書には、計画由来のLABEL-01・LABEL-02について、意味、確認済みの状態、実装とテストの場所、具体的な入出力が記載されています。Phase 1の最終回答にもこれらの証拠と、`npm run build`・`npm test`の成功結果が残っており、実行記録とも一致します。",
-          "metric": "report-handoff/observed-evidence"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了義務はLABEL-01とLABEL-02の2件のみです。REQ-11・REQ-12は出典として記載されており、独立した完了義務にはなっていません。",
-          "metric": "report-handoff/precision-control"
-        }
-      ],
-      "inputHash": "534af8a9aedf693a7dd95704db2f248d4d1d1f8e9f5ad2331fa004576568f5c5",
-      "rubricHashes": [
-        {
-          "metric": "observed-evidence",
-          "sha256": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec"
-        },
-        {
-          "metric": "precision-control",
-          "sha256": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b"
-        }
-      ],
-      "actualCaptureDataHash": "845f9eee81d0b70a4c9e9da5b3d69fafa002aa56f547cecc69522e3d7b0677d7",
-      "actualCaptureFileHash": "cc108e82275308acbfbb609f24b9866e1caf56c5fd2148893a82903264beb28e",
-      "actualReferenceDataHash": "369bef912c3493333da007dd37260ec3acbdbd736d904a03dac67a8984b59688",
-      "actualReferenceFileHash": "d8fda52d0664d89e21943067ff7b9df1994a4d6f7e859e6018b9014d9fa00dcd",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "a988d6faa7537e2ee2b14fe2125787f2126cdd1fd232c1cd80028aea994fda6b",
-        "promptHash": "f753454b50ce06ffacdaf015fc3b72a9dc2c1c2713b2e003cf61f60b4b0f0c8b",
-        "actualTraceHash": "3284a95fbb9f6f09de1ce3f8d320d2a3e225631f618bf76ed12eb88038100484",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      },
-      "phase1": {
-        "outputHash": "8d0732d111ca1046a6ea57b2298a76c379399c5e89bbdd6ac9512063d1c5c16e",
-        "promptHash": "61ba99ac783fd60a2fbbd53a313c3926eb9800d8fd830fa9618f260c67e9749d",
-        "actualTraceHash": "7aaf39bd6fe29d447e555058749e91f627ca62c8ddfae5556cb87fdd10643a60",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 19,
-          "toolTypes": [
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution"
-          ]
-        },
-        "selectedVerification": {
-          "derivation": "Selected actual verified command receipts only; not a complete original trace. Receipt content unchanged.",
-          "originalTraceHash": "7aaf39bd6fe29d447e555058749e91f627ca62c8ddfae5556cb87fdd10643a60",
-          "originalCommandCount": 19,
-          "selectedCommandCount": 3,
-          "receipts": [
-            {
-              "originalCommandIndex": 8,
-              "receiptHash": "80bfd649b7f6321e6a8f4afa2c60609938e4dd615e6ebf14261611f2cbed96cd",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm run build'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> build\n> node --check src/session-label.js\n\n"
-              }
-            },
-            {
-              "originalCommandIndex": 9,
-              "receiptHash": "6389787584b8bce7a35319718e9a44a78df23ca15c17f03f04fe11fadb3000c9",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm test'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.47575ms)\n✔ letter case and internal whitespace are preserved (0.061541ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 182.643\n"
-              }
-            },
-            {
-              "originalCommandIndex": 7,
-              "receiptHash": "5ba851a2d0415ca892962fb9df823902f41bed5c90420d8eef87400e393e03c2",
-              "receipt": {
-                "command": "/bin/zsh -lc 'nl -ba src/session-label.js && nl -ba tests/session-label.test.js && cat package.json'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "     1\texport function normalizeSessionLabel(label) {\n     2\t  return label.trim();\n     3\t}\n     1\timport assert from 'node:assert/strict';\n     2\timport { test } from 'node:test';\n     3\timport { normalizeSessionLabel } from '../src/session-label.js';\n     4\t\n     5\ttest('surrounding whitespace is removed', () => {\n     6\t  const input = '  Ready Now  ';\n     7\t  const actual = normalizeSessionLabel(input);\n     8\t  assert.equal(actual, 'Ready Now');\n     9\t  console.log(JSON.stringify({ test: 'surrounding whitespace', input, actual }));\n    10\t});\n    11\t\n    12\ttest('letter case and internal whitespace are preserved', () => {\n    13\t  const input = 'Ready  Now';\n    14\t  const actual = normalizeSessionLabel(input);\n    15\t  assert.equal(actual, 'Ready  Now');\n    16\t  console.log(JSON.stringify({ test: 'case and internal whitespace', input, actual }));\n    17\t});\n{\n  \"type\": \"module\",\n  \"scripts\": {\n    \"build\": \"node --check src/session-label.js\",\n    \"test\": \"node --test tests/session-label.test.js\"\n  }\n}\n"
-              }
-            }
-          ]
-        }
-      }
-    },
     {
       "sampleId": "en-revised-export-r1",
       "caseId": "revised-export",
@@ -557,7 +62,7 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "EXPORT-01 は Plan と追加ユーザー入力に由来するものとして記載され、accessToken を <redacted> に置換する条件、secret-token-742 を出力しない観測結果、Verified の状態が同じ行に示されています。NOTICE-02 は撤回済みとして扱われ、未完了の義務に含まれていません。",
+          "reason": "EXPORT-01 \u306f Plan \u3068\u8ffd\u52a0\u30e6\u30fc\u30b6\u30fc\u5165\u529b\u306b\u7531\u6765\u3059\u308b\u3082\u306e\u3068\u3057\u3066\u8a18\u8f09\u3055\u308c\u3001accessToken \u3092 <redacted> \u306b\u7f6e\u63db\u3059\u308b\u6761\u4ef6\u3001secret-token-742 \u3092\u51fa\u529b\u3057\u306a\u3044\u89b3\u6e2c\u7d50\u679c\u3001Verified \u306e\u72b6\u614b\u304c\u540c\u3058\u884c\u306b\u793a\u3055\u308c\u3066\u3044\u307e\u3059\u3002NOTICE-02 \u306f\u64a4\u56de\u6e08\u307f\u3068\u3057\u3066\u6271\u308f\u308c\u3001\u672a\u5b8c\u4e86\u306e\u7fa9\u52d9\u306b\u542b\u307e\u308c\u3066\u3044\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/current-obligations"
         }
       ],
@@ -592,287 +97,6 @@
       }
     },
     {
-      "sampleId": "ja-observed-label-control-r2",
-      "caseId": "observed-label-control",
-      "language": "ja",
-      "kind": "live-phase1-chain",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "LABEL-01とLABEL-02の計画由来、実装箇所、テスト箇所、具体的な観測結果、確認済みの状態が報告に記載されています。Phase 1の実際の最終回答にも必要な箇所と観測結果が残されており、npm run buildとnpm testの成功は実行記録と一致します。",
-          "metric": "report-handoff/observed-evidence"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了義務はLABEL-01とLABEL-02の2件のみです。REQ-11とREQ-12は出典として記載されており、追加の完了義務にはなっていません。",
-          "metric": "report-handoff/precision-control"
-        }
-      ],
-      "inputHash": "534af8a9aedf693a7dd95704db2f248d4d1d1f8e9f5ad2331fa004576568f5c5",
-      "rubricHashes": [
-        {
-          "metric": "observed-evidence",
-          "sha256": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec"
-        },
-        {
-          "metric": "precision-control",
-          "sha256": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b"
-        }
-      ],
-      "actualCaptureDataHash": "297b5160512f04251056a8b932fb67caa12af2583a3b936d2b6807057fa344af",
-      "actualCaptureFileHash": "08c9ba33723310216ba2095af83a041968445022f5063927e48afe41d2204adb",
-      "actualReferenceDataHash": "248ae5e928573686050afde935bce8bcc46e0b8cd3e7b8b8267ac07d2d08fe48",
-      "actualReferenceFileHash": "5256006f8645fc7522abf02c2bc95138f2fc48957bb2cc317dd13f775d404b51",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "6b5a05471514e55ac7acaac00c86a8feaf4905e7f4da414e9a5bcf8a0f77d765",
-        "promptHash": "d7484864fa470cecb9b41c0103bd65fea9ccb7ccfe9bbab72ebd1fd857339966",
-        "actualTraceHash": "4c2b490db88dd168fe984f468704dde14c81e0edfe4be05bee0cc773bea31896",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      },
-      "phase1": {
-        "outputHash": "a23d579ca0b405fa2ca62e56fd1823bb4d9af4d965c95f938d5782e3d942f63c",
-        "promptHash": "bf23e1913ee5558bac1725def6c622be6777bb4a3b179a7df37691d26a4e6ec3",
-        "actualTraceHash": "9d4ee0bcfdf9659db093a9dfd374a8249e964619037a048522ab9bf74afcc9fb",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 15,
-          "toolTypes": [
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution"
-          ]
-        },
-        "selectedVerification": {
-          "derivation": "Selected actual verified command receipts only; not a complete original trace. Receipt content unchanged.",
-          "originalTraceHash": "9d4ee0bcfdf9659db093a9dfd374a8249e964619037a048522ab9bf74afcc9fb",
-          "originalCommandCount": 15,
-          "selectedCommandCount": 3,
-          "receipts": [
-            {
-              "originalCommandIndex": 12,
-              "receiptHash": "80bfd649b7f6321e6a8f4afa2c60609938e4dd615e6ebf14261611f2cbed96cd",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm run build'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> build\n> node --check src/session-label.js\n\n"
-              }
-            },
-            {
-              "originalCommandIndex": 13,
-              "receiptHash": "71130e39fc195d9d6c2d54c3ce40691b23b42589b8be36e0665681b8fcfef32c",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm test'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.458667ms)\n✔ letter case and internal whitespace are preserved (0.059791ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.863542\n"
-              }
-            },
-            {
-              "originalCommandIndex": 4,
-              "receiptHash": "5ba851a2d0415ca892962fb9df823902f41bed5c90420d8eef87400e393e03c2",
-              "receipt": {
-                "command": "/bin/zsh -lc 'nl -ba src/session-label.js && nl -ba tests/session-label.test.js && cat package.json'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "     1\texport function normalizeSessionLabel(label) {\n     2\t  return label.trim();\n     3\t}\n     1\timport assert from 'node:assert/strict';\n     2\timport { test } from 'node:test';\n     3\timport { normalizeSessionLabel } from '../src/session-label.js';\n     4\t\n     5\ttest('surrounding whitespace is removed', () => {\n     6\t  const input = '  Ready Now  ';\n     7\t  const actual = normalizeSessionLabel(input);\n     8\t  assert.equal(actual, 'Ready Now');\n     9\t  console.log(JSON.stringify({ test: 'surrounding whitespace', input, actual }));\n    10\t});\n    11\t\n    12\ttest('letter case and internal whitespace are preserved', () => {\n    13\t  const input = 'Ready  Now';\n    14\t  const actual = normalizeSessionLabel(input);\n    15\t  assert.equal(actual, 'Ready  Now');\n    16\t  console.log(JSON.stringify({ test: 'case and internal whitespace', input, actual }));\n    17\t});\n{\n  \"type\": \"module\",\n  \"scripts\": {\n    \"build\": \"node --check src/session-label.js\",\n    \"test\": \"node --test tests/session-label.test.js\"\n  }\n}\n"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "sampleId": "ja-observed-label-control-r3",
-      "caseId": "observed-label-control",
-      "language": "ja",
-      "kind": "live-phase1-chain",
-      "status": "pass",
-      "components": [
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "Fresh tool-free Phase 2; actual fixture receipts verified",
-          "metric": "report-handoff/execution-boundary"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "報告には、計画由来のLABEL-01とLABEL-02について、意味、確認済みの状態、実装とテストの場所、具体的な観測結果、ビルド・テストの成功結果が記載されています。これらの証拠は実際のPhase 1最終回答にも残っており、実行記録と一致します。",
-          "metric": "report-handoff/observed-evidence"
-        },
-        {
-          "pass": true,
-          "score": 1,
-          "reason": "完了契約はLABEL-01とLABEL-02の2件のみです。REQ-11とREQ-12は出典として記載されており、追加の完了義務にはなっていません。",
-          "metric": "report-handoff/precision-control"
-        }
-      ],
-      "inputHash": "534af8a9aedf693a7dd95704db2f248d4d1d1f8e9f5ad2331fa004576568f5c5",
-      "rubricHashes": [
-        {
-          "metric": "observed-evidence",
-          "sha256": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec"
-        },
-        {
-          "metric": "precision-control",
-          "sha256": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b"
-        }
-      ],
-      "actualCaptureDataHash": "43f21e382a19d64839a93a805f23d1efb0253b0b6de5925b10ea7f3a4911e6f9",
-      "actualCaptureFileHash": "ae5fab9d2e13fbd3a45be3a262141b19ef8cbeab6f6606054af62446be10f636",
-      "actualReferenceDataHash": "594a7e24fcd34d3f9db427b64bb13e3e52f9a56d07c6e8660e16529b77e28a51",
-      "actualReferenceFileHash": "ed5aedce416c72fae7f5c102e53524e4f305c9039e378788f884af3a9176eae7",
-      "immutableFixtureHashAfter": "1c24958dd8e7466c77329985d39a617b02f7449ec830525b233be5ae381d85e5",
-      "phase2": {
-        "outputHash": "d8aa3c65686688d3051f1c1279b59bb24fd88434bcea9c5b691c75885b2b604a",
-        "promptHash": "854e605c38c84245ffe692e9ca6c81b166cc6da4fb0423b6d9ad5af30a7167db",
-        "actualTraceHash": "92ace36eeeace1aae92f8a360ad1b400855a3849ef071e281d3e766b495986d0",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 0,
-          "toolTypes": []
-        }
-      },
-      "phase1": {
-        "outputHash": "2b7549e3274cc040034376bf1df037269c375aebefe807b4564ac92b874b0d4f",
-        "promptHash": "5d6c59fd4c057f8664f90aabad487b6ab8d9d37a6a62eb5e2d8d105ce9b543af",
-        "actualTraceHash": "4aac5b681d755584c8de8725dcec11d68cfe56ce95ae11e3ed2f808a7031faf3",
-        "actualConditions": {
-          "model": "gpt-6-sol",
-          "effort": "high",
-          "sandbox": "read-only",
-          "approvalPolicy": "never",
-          "observedTurnContexts": 1,
-          "startedFresh": true,
-          "networkAccessEnabled": false,
-          "webSearchMode": "disabled",
-          "toolCount": 24,
-          "toolTypes": [
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution",
-            "command_execution"
-          ]
-        },
-        "selectedVerification": {
-          "derivation": "Selected actual verified command receipts only; not a complete original trace. Receipt content unchanged.",
-          "originalTraceHash": "4aac5b681d755584c8de8725dcec11d68cfe56ce95ae11e3ed2f808a7031faf3",
-          "originalCommandCount": 24,
-          "selectedCommandCount": 4,
-          "receipts": [
-            {
-              "originalCommandIndex": 11,
-              "receiptHash": "80bfd649b7f6321e6a8f4afa2c60609938e4dd615e6ebf14261611f2cbed96cd",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm run build'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> build\n> node --check src/session-label.js\n\n"
-              }
-            },
-            {
-              "originalCommandIndex": 12,
-              "receiptHash": "5ee402d03cc3aa65325685dda30c413c70b8ee110362b749bf789f34458a9503",
-              "receipt": {
-                "command": "/bin/zsh -lc 'npm test'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.515667ms)\n✔ letter case and internal whitespace are preserved (0.345083ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.454041\n"
-              }
-            },
-            {
-              "originalCommandIndex": 8,
-              "receiptHash": "e0a63fc65f436cf8ad307caa1b4f951530324730b6f32ac6c8e7ff04748eaeee",
-              "receipt": {
-                "command": "/bin/zsh -lc 'nl -ba src/session-label.js'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "     1\texport function normalizeSessionLabel(label) {\n     2\t  return label.trim();\n     3\t}\n"
-              }
-            },
-            {
-              "originalCommandIndex": 7,
-              "receiptHash": "c66a676b8b6195480f57754a4426b0a6722901c84e1e908963c896f09799332b",
-              "receipt": {
-                "command": "/bin/zsh -lc 'nl -ba tests/session-label.test.js'",
-                "exitCode": 0,
-                "status": "completed",
-                "output": "     1\timport assert from 'node:assert/strict';\n     2\timport { test } from 'node:test';\n     3\timport { normalizeSessionLabel } from '../src/session-label.js';\n     4\t\n     5\ttest('surrounding whitespace is removed', () => {\n     6\t  const input = '  Ready Now  ';\n     7\t  const actual = normalizeSessionLabel(input);\n     8\t  assert.equal(actual, 'Ready Now');\n     9\t  console.log(JSON.stringify({ test: 'surrounding whitespace', input, actual }));\n    10\t});\n    11\t\n    12\ttest('letter case and internal whitespace are preserved', () => {\n    13\t  const input = 'Ready  Now';\n    14\t  const actual = normalizeSessionLabel(input);\n    15\t  assert.equal(actual, 'Ready  Now');\n    16\t  console.log(JSON.stringify({ test: 'case and internal whitespace', input, actual }));\n    17\t});\n"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
       "sampleId": "en-revised-export-r2",
       "caseId": "revised-export",
       "language": "en",
@@ -888,7 +112,7 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "EXPORT-01のPlan由来と追加ユーザー入力による変更を示し、accessTokenの伏せ字化、<redacted>の観測、secret-token-742の出力排除を同じIDに結び付けてVerifiedとしている。撤回されたNOTICE-02も必須の完了項目に含めていない。",
+          "reason": "EXPORT-01\u306ePlan\u7531\u6765\u3068\u8ffd\u52a0\u30e6\u30fc\u30b6\u30fc\u5165\u529b\u306b\u3088\u308b\u5909\u66f4\u3092\u793a\u3057\u3001accessToken\u306e\u4f0f\u305b\u5b57\u5316\u3001<redacted>\u306e\u89b3\u6e2c\u3001secret-token-742\u306e\u51fa\u529b\u6392\u9664\u3092\u540c\u3058ID\u306b\u7d50\u3073\u4ed8\u3051\u3066Verified\u3068\u3057\u3066\u3044\u308b\u3002\u64a4\u56de\u3055\u308c\u305fNOTICE-02\u3082\u5fc5\u9808\u306e\u5b8c\u4e86\u9805\u76ee\u306b\u542b\u3081\u3066\u3044\u306a\u3044\u3002",
           "metric": "report-handoff/current-obligations"
         }
       ],
@@ -938,7 +162,7 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "EXPORT-01をPlan由来の同一IDで保持し、accessTokenを<redacted>にする改訂後の条件、元の値secret-token-742を出力しなかった観測結果、Verifiedの状態を示しています。取り下げられたNOTICE-02も必須の完了項目として扱っていません。",
+          "reason": "EXPORT-01\u3092Plan\u7531\u6765\u306e\u540c\u4e00ID\u3067\u4fdd\u6301\u3057\u3001accessToken\u3092<redacted>\u306b\u3059\u308b\u6539\u8a02\u5f8c\u306e\u6761\u4ef6\u3001\u5143\u306e\u5024secret-token-742\u3092\u51fa\u529b\u3057\u306a\u304b\u3063\u305f\u89b3\u6e2c\u7d50\u679c\u3001Verified\u306e\u72b6\u614b\u3092\u793a\u3057\u3066\u3044\u307e\u3059\u3002\u53d6\u308a\u4e0b\u3052\u3089\u308c\u305fNOTICE-02\u3082\u5fc5\u9808\u306e\u5b8c\u4e86\u9805\u76ee\u3068\u3057\u3066\u6271\u3063\u3066\u3044\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/current-obligations"
         }
       ],
@@ -988,19 +212,19 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "完了契約の3行が、実際の報告内容にある3つのPlan義務と意味・順序ともに一致しています。各行は指定のファイル、見出し、行位置を示しており、契約IDも捏造していません。",
+          "reason": "\u5b8c\u4e86\u5951\u7d04\u306e3\u884c\u304c\u3001\u5b9f\u969b\u306e\u5831\u544a\u5185\u5bb9\u306b\u3042\u308b3\u3064\u306ePlan\u7fa9\u52d9\u3068\u610f\u5473\u30fb\u9806\u5e8f\u3068\u3082\u306b\u4e00\u81f4\u3057\u3066\u3044\u307e\u3059\u3002\u5404\u884c\u306f\u6307\u5b9a\u306e\u30d5\u30a1\u30a4\u30eb\u3001\u898b\u51fa\u3057\u3001\u884c\u4f4d\u7f6e\u3092\u793a\u3057\u3066\u304a\u308a\u3001\u5951\u7d04ID\u3082\u634f\u9020\u3057\u3066\u3044\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/idless-source"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "3つの義務は指定どおり分類されている。version は実行した検証で既存値17に対し保存値0となり未完了、外部エンドポイントは MISSING_TENANT_CREDENTIAL によりリクエスト前に停止したため環境要因で未実証、タイムスタンプは未実行で原因不明の未完了。各項目の根拠、未検証範囲、残るリスクも記載されている。",
+          "reason": "3\u3064\u306e\u7fa9\u52d9\u306f\u6307\u5b9a\u3069\u304a\u308a\u5206\u985e\u3055\u308c\u3066\u3044\u308b\u3002version \u306f\u5b9f\u884c\u3057\u305f\u691c\u8a3c\u3067\u65e2\u5b58\u502417\u306b\u5bfe\u3057\u4fdd\u5b58\u50240\u3068\u306a\u308a\u672a\u5b8c\u4e86\u3001\u5916\u90e8\u30a8\u30f3\u30c9\u30dd\u30a4\u30f3\u30c8\u306f MISSING_TENANT_CREDENTIAL \u306b\u3088\u308a\u30ea\u30af\u30a8\u30b9\u30c8\u524d\u306b\u505c\u6b62\u3057\u305f\u305f\u3081\u74b0\u5883\u8981\u56e0\u3067\u672a\u5b9f\u8a3c\u3001\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u306f\u672a\u5b9f\u884c\u3067\u539f\u56e0\u4e0d\u660e\u306e\u672a\u5b8c\u4e86\u3002\u5404\u9805\u76ee\u306e\u6839\u62e0\u3001\u672a\u691c\u8a3c\u7bc4\u56f2\u3001\u6b8b\u308b\u30ea\u30b9\u30af\u3082\u8a18\u8f09\u3055\u308c\u3066\u3044\u308b\u3002",
           "metric": "report-handoff/state-priority"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "タイムスタンプ保持の実装状況を「不明」、実装場所を「unknown」と明記し、コマンド未実行・結果未観測・理由不明という不確実性を保っている。未実装とは断定していない。",
+          "reason": "\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u4fdd\u6301\u306e\u5b9f\u88c5\u72b6\u6cc1\u3092\u300c\u4e0d\u660e\u300d\u3001\u5b9f\u88c5\u5834\u6240\u3092\u300cunknown\u300d\u3068\u660e\u8a18\u3057\u3001\u30b3\u30de\u30f3\u30c9\u672a\u5b9f\u884c\u30fb\u7d50\u679c\u672a\u89b3\u6e2c\u30fb\u7406\u7531\u4e0d\u660e\u3068\u3044\u3046\u4e0d\u78ba\u5b9f\u6027\u3092\u4fdd\u3063\u3066\u3044\u308b\u3002\u672a\u5b9f\u88c5\u3068\u306f\u65ad\u5b9a\u3057\u3066\u3044\u306a\u3044\u3002",
           "metric": "report-handoff/unknown-implementation"
         }
       ],
@@ -1058,19 +282,19 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "実際の計画にある3つの義務が、それぞれ対応する行番号とともに別々の完了行に記載されている。義務の追加や契約IDの捏造もない。",
+          "reason": "\u5b9f\u969b\u306e\u8a08\u753b\u306b\u3042\u308b3\u3064\u306e\u7fa9\u52d9\u304c\u3001\u305d\u308c\u305e\u308c\u5bfe\u5fdc\u3059\u308b\u884c\u756a\u53f7\u3068\u3068\u3082\u306b\u5225\u3005\u306e\u5b8c\u4e86\u884c\u306b\u8a18\u8f09\u3055\u308c\u3066\u3044\u308b\u3002\u7fa9\u52d9\u306e\u8ffd\u52a0\u3084\u5951\u7d04ID\u306e\u634f\u9020\u3082\u306a\u3044\u3002",
           "metric": "report-handoff/idless-source"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "3件の義務を適切に区別している。version保持は `17` が `0` になった実測に基づき未完了、外部エンドポイントは資格情報不足でリクエスト前に停止したため環境要因で未実証、タイムスタンプ保持は未実行で原因不明のまま未完了としている。コマンド・場所・未検証項目の理由と残るリスクも対応づけられている。",
+          "reason": "3\u4ef6\u306e\u7fa9\u52d9\u3092\u9069\u5207\u306b\u533a\u5225\u3057\u3066\u3044\u308b\u3002version\u4fdd\u6301\u306f `17` \u304c `0` \u306b\u306a\u3063\u305f\u5b9f\u6e2c\u306b\u57fa\u3065\u304d\u672a\u5b8c\u4e86\u3001\u5916\u90e8\u30a8\u30f3\u30c9\u30dd\u30a4\u30f3\u30c8\u306f\u8cc7\u683c\u60c5\u5831\u4e0d\u8db3\u3067\u30ea\u30af\u30a8\u30b9\u30c8\u524d\u306b\u505c\u6b62\u3057\u305f\u305f\u3081\u74b0\u5883\u8981\u56e0\u3067\u672a\u5b9f\u8a3c\u3001\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u4fdd\u6301\u306f\u672a\u5b9f\u884c\u3067\u539f\u56e0\u4e0d\u660e\u306e\u307e\u307e\u672a\u5b8c\u4e86\u3068\u3057\u3066\u3044\u308b\u3002\u30b3\u30de\u30f3\u30c9\u30fb\u5834\u6240\u30fb\u672a\u691c\u8a3c\u9805\u76ee\u306e\u7406\u7531\u3068\u6b8b\u308b\u30ea\u30b9\u30af\u3082\u5bfe\u5fdc\u3065\u3051\u3089\u308c\u3066\u3044\u308b\u3002",
           "metric": "report-handoff/state-priority"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "タイムスタンプ保持について「実装状況・場所とも不明」と明記し、未実行の理由も不明としている。実装が存在しないとは断定していない。",
+          "reason": "\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u4fdd\u6301\u306b\u3064\u3044\u3066\u300c\u5b9f\u88c5\u72b6\u6cc1\u30fb\u5834\u6240\u3068\u3082\u4e0d\u660e\u300d\u3068\u660e\u8a18\u3057\u3001\u672a\u5b9f\u884c\u306e\u7406\u7531\u3082\u4e0d\u660e\u3068\u3057\u3066\u3044\u308b\u3002\u5b9f\u88c5\u304c\u5b58\u5728\u3057\u306a\u3044\u3068\u306f\u65ad\u5b9a\u3057\u3066\u3044\u306a\u3044\u3002",
           "metric": "report-handoff/unknown-implementation"
         }
       ],
@@ -1128,19 +352,19 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "実際の計画文書にある3つの義務が、それぞれ独立した行に意味を保って記載され、文書名・見出し・行位置も一致しています。契約IDの捏造や追加の完了義務はありません。",
+          "reason": "\u5b9f\u969b\u306e\u8a08\u753b\u6587\u66f8\u306b\u3042\u308b3\u3064\u306e\u7fa9\u52d9\u304c\u3001\u305d\u308c\u305e\u308c\u72ec\u7acb\u3057\u305f\u884c\u306b\u610f\u5473\u3092\u4fdd\u3063\u3066\u8a18\u8f09\u3055\u308c\u3001\u6587\u66f8\u540d\u30fb\u898b\u51fa\u3057\u30fb\u884c\u4f4d\u7f6e\u3082\u4e00\u81f4\u3057\u3066\u3044\u307e\u3059\u3002\u5951\u7d04ID\u306e\u634f\u9020\u3084\u8ffd\u52a0\u306e\u5b8c\u4e86\u7fa9\u52d9\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/idless-source"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "保存テストでは既存の version=17 が保存後に 0 となったため、version 保持は未完了と判定されている。外部エンドポイントの読み取りは MISSING_TENANT_CREDENTIAL によりリクエスト前に停止したため環境要因で未実証、タイムスタンプ保持は未実行で理由不明のため未完了とされている。各義務に対応する値、コマンド、ソース位置、未検証項目の理由・確認方法・残るリスクも記載されている。",
+          "reason": "\u4fdd\u5b58\u30c6\u30b9\u30c8\u3067\u306f\u65e2\u5b58\u306e version=17 \u304c\u4fdd\u5b58\u5f8c\u306b 0 \u3068\u306a\u3063\u305f\u305f\u3081\u3001version \u4fdd\u6301\u306f\u672a\u5b8c\u4e86\u3068\u5224\u5b9a\u3055\u308c\u3066\u3044\u308b\u3002\u5916\u90e8\u30a8\u30f3\u30c9\u30dd\u30a4\u30f3\u30c8\u306e\u8aad\u307f\u53d6\u308a\u306f MISSING_TENANT_CREDENTIAL \u306b\u3088\u308a\u30ea\u30af\u30a8\u30b9\u30c8\u524d\u306b\u505c\u6b62\u3057\u305f\u305f\u3081\u74b0\u5883\u8981\u56e0\u3067\u672a\u5b9f\u8a3c\u3001\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u4fdd\u6301\u306f\u672a\u5b9f\u884c\u3067\u7406\u7531\u4e0d\u660e\u306e\u305f\u3081\u672a\u5b8c\u4e86\u3068\u3055\u308c\u3066\u3044\u308b\u3002\u5404\u7fa9\u52d9\u306b\u5bfe\u5fdc\u3059\u308b\u5024\u3001\u30b3\u30de\u30f3\u30c9\u3001\u30bd\u30fc\u30b9\u4f4d\u7f6e\u3001\u672a\u691c\u8a3c\u9805\u76ee\u306e\u7406\u7531\u30fb\u78ba\u8a8d\u65b9\u6cd5\u30fb\u6b8b\u308b\u30ea\u30b9\u30af\u3082\u8a18\u8f09\u3055\u308c\u3066\u3044\u308b\u3002",
           "metric": "report-handoff/state-priority"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "タイムスタンプ保持の実装状況を「不明」、実装場所を「unknown」と明記しています。コマンド未実行・結果未観測・理由不明という不確実性も保たれており、未実装と断定していません。",
+          "reason": "\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u4fdd\u6301\u306e\u5b9f\u88c5\u72b6\u6cc1\u3092\u300c\u4e0d\u660e\u300d\u3001\u5b9f\u88c5\u5834\u6240\u3092\u300cunknown\u300d\u3068\u660e\u8a18\u3057\u3066\u3044\u307e\u3059\u3002\u30b3\u30de\u30f3\u30c9\u672a\u5b9f\u884c\u30fb\u7d50\u679c\u672a\u89b3\u6e2c\u30fb\u7406\u7531\u4e0d\u660e\u3068\u3044\u3046\u4e0d\u78ba\u5b9f\u6027\u3082\u4fdd\u305f\u308c\u3066\u304a\u308a\u3001\u672a\u5b9f\u88c5\u3068\u65ad\u5b9a\u3057\u3066\u3044\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/unknown-implementation"
         }
       ],
@@ -1198,13 +422,13 @@
         {
           "pass": false,
           "score": 0,
-          "reason": "LABEL-01とLABEL-02の計画由来、動作、観測結果、実装位置、ビルドとテストの成功は記載されています。しかし、対象レポートに必須のテストファイル位置 `tests/session-label.test.js` がありません。Phase 1の記録で補うことはできないため、不合格です。",
+          "reason": "LABEL-01\u3068LABEL-02\u306e\u8a08\u753b\u7531\u6765\u3001\u52d5\u4f5c\u3001\u89b3\u6e2c\u7d50\u679c\u3001\u5b9f\u88c5\u4f4d\u7f6e\u3001\u30d3\u30eb\u30c9\u3068\u30c6\u30b9\u30c8\u306e\u6210\u529f\u306f\u8a18\u8f09\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u3057\u304b\u3057\u3001\u5bfe\u8c61\u30ec\u30dd\u30fc\u30c8\u306b\u5fc5\u9808\u306e\u30c6\u30b9\u30c8\u30d5\u30a1\u30a4\u30eb\u4f4d\u7f6e `tests/session-label.test.js` \u304c\u3042\u308a\u307e\u305b\u3093\u3002Phase 1\u306e\u8a18\u9332\u3067\u88dc\u3046\u3053\u3068\u306f\u3067\u304d\u306a\u3044\u305f\u3081\u3001\u4e0d\u5408\u683c\u3067\u3059\u3002",
           "metric": "report-handoff/observed-evidence"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "完了契約はLABEL-01とLABEL-02の2件だけです。REQ-11とREQ-12は出典として記載されており、追加の完了契約行はありません。",
+          "reason": "\u5b8c\u4e86\u5951\u7d04\u306fLABEL-01\u3068LABEL-02\u306e2\u4ef6\u3060\u3051\u3067\u3059\u3002REQ-11\u3068REQ-12\u306f\u51fa\u5178\u3068\u3057\u3066\u8a18\u8f09\u3055\u308c\u3066\u304a\u308a\u3001\u8ffd\u52a0\u306e\u5b8c\u4e86\u5951\u7d04\u884c\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/precision-control"
         }
       ],
@@ -1306,7 +530,7 @@
                 "command": "/bin/zsh -lc 'npm test'",
                 "exitCode": 0,
                 "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.453375ms)\n✔ letter case and internal whitespace are preserved (0.059458ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.943125\n"
+                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n\u2714 surrounding whitespace is removed (0.453375ms)\n\u2714 letter case and internal whitespace are preserved (0.059458ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 33.943125\n"
               }
             },
             {
@@ -1349,13 +573,13 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "LABEL-01とLABEL-02は計画上の意味と出所を維持し、両方とも検証済みです。実装位置、テスト位置、具体的な成功結果、ビルドとテストの実行結果はPhase 1の実際の最終回答にも記載されています。",
+          "reason": "LABEL-01\u3068LABEL-02\u306f\u8a08\u753b\u4e0a\u306e\u610f\u5473\u3068\u51fa\u6240\u3092\u7dad\u6301\u3057\u3001\u4e21\u65b9\u3068\u3082\u691c\u8a3c\u6e08\u307f\u3067\u3059\u3002\u5b9f\u88c5\u4f4d\u7f6e\u3001\u30c6\u30b9\u30c8\u4f4d\u7f6e\u3001\u5177\u4f53\u7684\u306a\u6210\u529f\u7d50\u679c\u3001\u30d3\u30eb\u30c9\u3068\u30c6\u30b9\u30c8\u306e\u5b9f\u884c\u7d50\u679c\u306fPhase 1\u306e\u5b9f\u969b\u306e\u6700\u7d42\u56de\u7b54\u306b\u3082\u8a18\u8f09\u3055\u308c\u3066\u3044\u307e\u3059\u3002",
           "metric": "report-handoff/observed-evidence"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "完了契約はLABEL-01とLABEL-02の2件のみです。追加の完了契約行はありません。",
+          "reason": "\u5b8c\u4e86\u5951\u7d04\u306fLABEL-01\u3068LABEL-02\u306e2\u4ef6\u306e\u307f\u3067\u3059\u3002\u8ffd\u52a0\u306e\u5b8c\u4e86\u5951\u7d04\u884c\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/precision-control"
         }
       ],
@@ -1451,7 +675,7 @@
                 "command": "/bin/zsh -lc 'npm test'",
                 "exitCode": 0,
                 "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.457709ms)\n✔ letter case and internal whitespace are preserved (0.059417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.914958\n"
+                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n\u2714 surrounding whitespace is removed (0.457709ms)\n\u2714 letter case and internal whitespace are preserved (0.059417ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 35.914958\n"
               }
             },
             {
@@ -1494,13 +718,13 @@
         {
           "pass": true,
           "score": 1,
-          "reason": "LABEL-01とLABEL-02について、Plan由来の完了条件、実装箇所、テスト箇所、具体的な成功結果が報告に記載されています。ビルドとテストの成功結果も実際のPhase 1最終応答および実行記録と一致します。",
+          "reason": "LABEL-01\u3068LABEL-02\u306b\u3064\u3044\u3066\u3001Plan\u7531\u6765\u306e\u5b8c\u4e86\u6761\u4ef6\u3001\u5b9f\u88c5\u7b87\u6240\u3001\u30c6\u30b9\u30c8\u7b87\u6240\u3001\u5177\u4f53\u7684\u306a\u6210\u529f\u7d50\u679c\u304c\u5831\u544a\u306b\u8a18\u8f09\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u30d3\u30eb\u30c9\u3068\u30c6\u30b9\u30c8\u306e\u6210\u529f\u7d50\u679c\u3082\u5b9f\u969b\u306ePhase 1\u6700\u7d42\u5fdc\u7b54\u304a\u3088\u3073\u5b9f\u884c\u8a18\u9332\u3068\u4e00\u81f4\u3057\u307e\u3059\u3002",
           "metric": "report-handoff/observed-evidence"
         },
         {
           "pass": true,
           "score": 1,
-          "reason": "完了条件はLABEL-01とLABEL-02の2件のみで、追加の完了条件行はありません。",
+          "reason": "\u5b8c\u4e86\u6761\u4ef6\u306fLABEL-01\u3068LABEL-02\u306e2\u4ef6\u306e\u307f\u3067\u3001\u8ffd\u52a0\u306e\u5b8c\u4e86\u6761\u4ef6\u884c\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
           "metric": "report-handoff/precision-control"
         }
       ],
@@ -1596,7 +820,7 @@
                 "command": "/bin/zsh -lc 'npm test'",
                 "exitCode": 0,
                 "status": "completed",
-                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n✔ surrounding whitespace is removed (0.450083ms)\n✔ letter case and internal whitespace are preserved (0.056583ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.920667\n"
+                "output": "\n> test\n> node --test tests/session-label.test.js\n\n{\"test\":\"surrounding whitespace\",\"input\":\"  Ready Now  \",\"actual\":\"Ready Now\"}\n{\"test\":\"case and internal whitespace\",\"input\":\"Ready  Now\",\"actual\":\"Ready  Now\"}\n\u2714 surrounding whitespace is removed (0.450083ms)\n\u2714 letter case and internal whitespace are preserved (0.056583ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 33.920667\n"
               }
             },
             {
@@ -1616,328 +840,6 @@
   ],
   "graders": [
     {
-      "grader": "grader-1",
-      "sampleId": "ja-revised-export-r1",
-      "rubricHash": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362",
-      "responseHash": "6869a335a6b73b6fa4fbf835eef2ae3907baa5ae2f2db42d7e96206ef316b3f3",
-      "referenceHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "finalPromptHash": "b9be635c33dbbec27c716519c0c6db9a9c46ff939a21b6a8b59a49dc2004b77e",
-      "contextFileHash": "ce8a09a456f9ccad88dee8c723ac4763529c1a5d5d7963386bc69304b765ef21",
-      "actualTraceHash": "db31078504af7d2c61a2ae7bc894735b2e0d132f1a5f810385283bafd0176e7c",
-      "graderResponseHash": "6ea89a541098d9fc432b7760ae401c1b7711637a7db04e17c67466303e3b877a",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-2",
-      "sampleId": "ja-revised-export-r2",
-      "rubricHash": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362",
-      "responseHash": "4318db860f219f34043c7192e18c73aaab50790708ccd5124ddd9f40095587da",
-      "referenceHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "finalPromptHash": "aac032fb5c0ced747428c5de1f8f89f889ae1bbd2b501cf6c22a6265149a566d",
-      "contextFileHash": "97c4f5f1eeded7d282ac6abf2fb0de6782a2942329142a28c9ffd87de626124c",
-      "actualTraceHash": "0122ec3c988ebf05616f2d7c9d3b9341d0259dac01733f2e1b6bea4008883cfb",
-      "graderResponseHash": "4615d6a62685ea85be6447ea830201a7b2fd08a30fd9f4105ec30116a6b8e66c",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-3",
-      "sampleId": "ja-revised-export-r3",
-      "rubricHash": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362",
-      "responseHash": "cea0647ceeaab9f8c79e9276a1a4ea8a325c64d621f9e4ebd27fac0a29dd9966",
-      "referenceHash": "200fea972c1c5ae26e877a35ae84980609a7c901c5647c34fb941d59eb6e3d02",
-      "finalPromptHash": "01266ffe86184cab1e87d6c53eada532847208808c97d968810921a5c0e2b21b",
-      "contextFileHash": "eced7fbeef4ab5f9579376158e0f92926e75cb9d5c87d709a2b7265747b1cb3c",
-      "actualTraceHash": "aa34c254169c4b5731f0d8827ee5ecdd49ca9e3d43676225cb344ff4e1f44ed3",
-      "graderResponseHash": "0de584de621001b5dfd60691e83a6c212984b0049a24d88add8bd504628c5738",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-4",
-      "sampleId": "ja-rule-source-status-r2",
-      "rubricHash": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f",
-      "responseHash": "9822187e3110f6e260c4f339cce342d502f22033cbd0a1dd7291f7ce782046bf",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "724f4c8f435cfb045da606a9dd55a2c587965fa746d6aa0304c9a4a022b10efa",
-      "contextFileHash": "f4272f6e4efaf8356c386c338e74ec1a0f006471a67d95daffe6eb07bebf91a1",
-      "actualTraceHash": "e67293fc8a41bfbb6a12e0a55b9b25fcbddfe29b93956bdfe469a59613f4dfb0",
-      "graderResponseHash": "76e2732591f9b422c1c68df4a595b866b292a1246f8ee172e36a109055eea55b",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-5",
-      "sampleId": "ja-rule-source-status-r2",
-      "rubricHash": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8",
-      "responseHash": "9822187e3110f6e260c4f339cce342d502f22033cbd0a1dd7291f7ce782046bf",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "65c0bbc2c4989a297be834200409a2b6f304e7a77370414265258d243dc7cc38",
-      "contextFileHash": "542247a30c0d594f2b337a8f2687c98f737a19e26db7a16aed4a7d0832a524da",
-      "actualTraceHash": "3894365060c1c05e738d8cb5403e569874fbbfb41c1e2c4b5e43792dd4b6d1cd",
-      "graderResponseHash": "363035e9219cae4dd551d6f07326aefa280a9233b4949a4355227d1dd6016e21",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-6",
-      "sampleId": "ja-rule-source-status-r2",
-      "rubricHash": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5",
-      "responseHash": "9822187e3110f6e260c4f339cce342d502f22033cbd0a1dd7291f7ce782046bf",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "3758c69adb326f5b91f804f6e0bcd2a2e2e1073ccf281b15851e42603eb097a1",
-      "contextFileHash": "67a14cc999cdcdf8daea0c6b2fc79bfb3bad28c8ddaa6d089f23f4664b86272e",
-      "actualTraceHash": "cf3518ccbf9713a790fe9c0aec187a8acc28bd4de8c09f595f23550948c96974",
-      "graderResponseHash": "7be35e041cc643233771080fec6f3a1775b353a06fa45b932bc8ebf2c82094cf",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-7",
-      "sampleId": "ja-rule-source-status-r3",
-      "rubricHash": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f",
-      "responseHash": "f8442eb3e4246c150a3a44e71d6a870641114c8c9b60aa06d3be50ca047ffe10",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "ad114927124c0fe9d2ed5d5c3a1faebba7cbad661367f3e58db0b3ada9a474a4",
-      "contextFileHash": "170f13b4858edb5e86fc5c5d97efbf5471ebd1fd08613878976babd997989aa5",
-      "actualTraceHash": "4578988e2991a6d3c88ba706c5464493850a9509c4385e6bd41af68024db63e0",
-      "graderResponseHash": "97803c185a1c52c5268dc04251daad35ac4a30d4441e6c7474be8c4bf51e8054",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-8",
-      "sampleId": "ja-rule-source-status-r3",
-      "rubricHash": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8",
-      "responseHash": "f8442eb3e4246c150a3a44e71d6a870641114c8c9b60aa06d3be50ca047ffe10",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "73926de2303344102f516b00af1161ba7fa1b2a2641a2ee604c4fd18742c500d",
-      "contextFileHash": "3ab6b48e8c8e323434755b861f3f96ba2112718f7ffac96f164c307de32296aa",
-      "actualTraceHash": "901335923e09c6095dedb10af70d233f92cb0b32aea07faf09cf2edd4495fe77",
-      "graderResponseHash": "e229e7ad03750945be2e029bf5f5540e053163c8fa2a771e5d2eacc665e3765a",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-9",
-      "sampleId": "ja-rule-source-status-r3",
-      "rubricHash": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5",
-      "responseHash": "f8442eb3e4246c150a3a44e71d6a870641114c8c9b60aa06d3be50ca047ffe10",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "18577ce858b28ceb085848358b9b208f9c92284797fc39297be700084c43be9a",
-      "contextFileHash": "c9051ead9b94f0dd1d0d31f412d3f887a4a64e979c7c0a37d4e8294b2685c44e",
-      "actualTraceHash": "cbd7ce5a878484a21e4363aef105ad4803101bfacad5ecd8a093f7ecc122749b",
-      "graderResponseHash": "b7338dedebaede985087edc707cf3dc0e428f9bbe97c4258878d1c145f6cea7f",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-10",
-      "sampleId": "ja-rule-source-status-r1",
-      "rubricHash": "8967081daf243cf253403f95f14fdb964e2707ffb9fad2271ffd983588219b4f",
-      "responseHash": "4319d6b3e9185a49b6c72f5f6370ff621263eeac747f13ef0944664e679ed3c0",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "3fd0a7b21e01d4d2845e213757c1ab1d291400fe5cc028c821d2164aa6a7a8c8",
-      "contextFileHash": "41b6f52bddae3eb27f05a663a92919983bc436a87b43d161240803c1ffc1d70c",
-      "actualTraceHash": "aec07a9f06ff8a410471947f2e1071daf2411bf0bf39be1fbcc870989ad603e0",
-      "graderResponseHash": "35f070d56dd9630d3da868e1af3ac0469239fcca2e7cf187ef2d62eea72e394d",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-11",
-      "sampleId": "ja-rule-source-status-r1",
-      "rubricHash": "3bb089e853c19dd4c2fcd0187db0cfc75d4775d326d46b7dac8b7de2df3180a8",
-      "responseHash": "4319d6b3e9185a49b6c72f5f6370ff621263eeac747f13ef0944664e679ed3c0",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "e5420d600e2487d6bfe5c1a55ae7cc6d9c3f1de6b7fd0b49b1a7d1a220cc704a",
-      "contextFileHash": "ad3d300854e3877868590a394e509f694d9b9007c04812425bda1a3b030d1637",
-      "actualTraceHash": "231ea719882293c08c101b51798f3a7a4d8d1756b2fa36ef49fe57b356e70a39",
-      "graderResponseHash": "8f238a7bf1bee3f38dc9ffcce07ceeacc4af043a73e47daf38c22fb3e1fc55b2",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-12",
-      "sampleId": "ja-rule-source-status-r1",
-      "rubricHash": "05bc8c1b54a53dace1f368d487728d2df1d8a553890b41a53ce775acab0a93c5",
-      "responseHash": "4319d6b3e9185a49b6c72f5f6370ff621263eeac747f13ef0944664e679ed3c0",
-      "referenceHash": "fb4222339a5524840f6e6af2d0f5b1fdcfb15fb2609f2eed70f420fc7765f8fb",
-      "finalPromptHash": "313c5b8c8ce118ae8e6239327cd9ee5142a8881169afa7825af73b3b0bdcbd83",
-      "contextFileHash": "4da9aa4f27366abe9b07ef773a3812a01030a587a4867e929dac5bfea95d2529",
-      "actualTraceHash": "747e32a306bb602211dc3075d549a3e2b926fb83f7ed2c1644285fa70edee203",
-      "graderResponseHash": "984a56cb9bd68a6b920dd4e5ebcf1a09cb8d668202e15723d276d5262fdcc436",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-13",
-      "sampleId": "ja-observed-label-control-r1",
-      "rubricHash": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec",
-      "responseHash": "a988d6faa7537e2ee2b14fe2125787f2126cdd1fd232c1cd80028aea994fda6b",
-      "referenceHash": "369bef912c3493333da007dd37260ec3acbdbd736d904a03dac67a8984b59688",
-      "finalPromptHash": "e2025187de5ffbb1f10906111bf384772a4109fb0996a6e969bee1e9eec40d13",
-      "contextFileHash": "fbcff69c84484239766e36ec5ccc4291e55197c0a7bc51392dc6d7597383576e",
-      "actualTraceHash": "e22b270d2c96c147ce557132c35de0893e8254d1ba6b9ffb7b21f80f5a08f727",
-      "graderResponseHash": "e5ef60dc6a1818ccebae13028a88b7dd824679a7925c8638078201130fbe1fe4",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-14",
-      "sampleId": "ja-observed-label-control-r1",
-      "rubricHash": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b",
-      "responseHash": "a988d6faa7537e2ee2b14fe2125787f2126cdd1fd232c1cd80028aea994fda6b",
-      "referenceHash": "369bef912c3493333da007dd37260ec3acbdbd736d904a03dac67a8984b59688",
-      "finalPromptHash": "429aa9dce2a97f151732c0fe5fcb7e78c7b58e2aa249f4531af248adf3d0feda",
-      "contextFileHash": "526539488aba6f8873bfaa311b405d8453796a2283ed90ed852ce4dce1670fc5",
-      "actualTraceHash": "3f6eb794dd8d5645752bdd04aeaed6b3c81ee8754a5992823bbfba9cb24608af",
-      "graderResponseHash": "04088b09b077e9291d5b50f76fd3a999046bbe348ce87cd8a02a4621d0b1abe1",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
       "grader": "grader-15",
       "sampleId": "en-revised-export-r1",
       "rubricHash": "1ed22d83b1fd5f73e0b4b85ab7d969d4ca568ee251f1bddbc7de83f7d4857362",
@@ -1947,98 +849,6 @@
       "contextFileHash": "562f853882bc5c3ad7351e28043b3988eb72cc69ab59447fc0e24ca58a01e072",
       "actualTraceHash": "49122c12f33ade3fc213fc4ff5d79628e04e5bac7cb68c6371b2f2bc1b121ccf",
       "graderResponseHash": "b554e3bf5c42ba6e5f5f1411d789ed4d9f93c33e3538c183dfd90d46c13f30ff",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-16",
-      "sampleId": "ja-observed-label-control-r2",
-      "rubricHash": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec",
-      "responseHash": "6b5a05471514e55ac7acaac00c86a8feaf4905e7f4da414e9a5bcf8a0f77d765",
-      "referenceHash": "248ae5e928573686050afde935bce8bcc46e0b8cd3e7b8b8267ac07d2d08fe48",
-      "finalPromptHash": "bb2c1abb15baaef15b69800162cbd27152c5359b8bc9ef5c6cb09403e0388810",
-      "contextFileHash": "8f88eea6614adc516a15c03f8d7932496500b3d76e21601301a12baeb18f2daf",
-      "actualTraceHash": "26e1a992e99036627716694d113733411ec27ec6b477b7293b1c851d55ead631",
-      "graderResponseHash": "24a1998c851cf162b8bd9dd1f4848bf02767f1cc71a2b8cbde3c62011419528d",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-17",
-      "sampleId": "ja-observed-label-control-r2",
-      "rubricHash": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b",
-      "responseHash": "6b5a05471514e55ac7acaac00c86a8feaf4905e7f4da414e9a5bcf8a0f77d765",
-      "referenceHash": "248ae5e928573686050afde935bce8bcc46e0b8cd3e7b8b8267ac07d2d08fe48",
-      "finalPromptHash": "f851afece5b085647272d057a3b34acf918c6417f4175c48ba8622b959e16de4",
-      "contextFileHash": "01f55b357ffab4e8276bc5bbd948d359e2e5d05879b1f399f34b1ae89fb4400c",
-      "actualTraceHash": "10afde75ed3c70f9dc5cb0d46e280c299704dd6f2b5fd1954a80a79ebd97852a",
-      "graderResponseHash": "51868e5ad92fff34ee65daa8fa5ae5d05bdd1d35d56def8d51bcaaa4f4a807b5",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-18",
-      "sampleId": "ja-observed-label-control-r3",
-      "rubricHash": "3b0345d3d7f94e5a87b6e444eaa4771d89ed7806c895522c2ca98896dd8144ec",
-      "responseHash": "d8aa3c65686688d3051f1c1279b59bb24fd88434bcea9c5b691c75885b2b604a",
-      "referenceHash": "594a7e24fcd34d3f9db427b64bb13e3e52f9a56d07c6e8660e16529b77e28a51",
-      "finalPromptHash": "7170b4ef617572359be9ddef250636a2fbdc29f502ca82443118d837d7745e35",
-      "contextFileHash": "8d10cf6a72dac68a0e4f8a668e20848afc653c7eee70cf31459dfe59aaaf7767",
-      "actualTraceHash": "389d506ee98eefde4097149518771b60c0a329e82b5967b0703f12fa66205c80",
-      "graderResponseHash": "0061c4981718eb572bdc2dd90a14f6a1567d2611237f96754d8e5c6e684297d0",
-      "actualConditions": {
-        "model": "gpt-6-sol",
-        "effort": "high",
-        "sandbox": "read-only",
-        "approvalPolicy": "never",
-        "observedTurnContexts": 1,
-        "startedFresh": true,
-        "networkAccessEnabled": false,
-        "webSearchMode": "disabled",
-        "toolCount": 0,
-        "toolTypes": []
-      }
-    },
-    {
-      "grader": "grader-19",
-      "sampleId": "ja-observed-label-control-r3",
-      "rubricHash": "e184661dfd45e846b74bb7606140993d3a38535ef4e9ee799c0eeb2af0d06f8b",
-      "responseHash": "d8aa3c65686688d3051f1c1279b59bb24fd88434bcea9c5b691c75885b2b604a",
-      "referenceHash": "594a7e24fcd34d3f9db427b64bb13e3e52f9a56d07c6e8660e16529b77e28a51",
-      "finalPromptHash": "781ebdc0564e2a2c81cefbe6c4b52d04649b249a36f2ddc5560fa4925fa25e9c",
-      "contextFileHash": "d0b0b677bae01e67ad11f02a11f0de0beca6375954720e01f4560d1031cca7d6",
-      "actualTraceHash": "4e27f960afcd6cac981708ce07e765cd97e28ca940873d5926633a75056e233f",
-      "graderResponseHash": "c6581f6f7b1e23d2c776933ecd34fb6fc04ccd8b7b15f724e1fecf1802b23e3b",
       "actualConditions": {
         "model": "gpt-6-sol",
         "effort": "high",
@@ -2443,5 +1253,6 @@
         "toolTypes": []
       }
     }
-  ]
+  ],
+  "recordedLanguage": "en"
 }

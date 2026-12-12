@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# promptfoo exec プロバイダ: 指定モデルの opencode を隔離したフィクスチャコピーで実行する。
-# 使い方（promptfoo が末尾にプロンプトを追加で渡す）:
+# promptfoo exec Provider: Specification Model opencode Run it with a isolated faxcha copy.
+# How to use promptfoo but at the end, pass the prompts:
 #   exec: bash providers/opencode-review.sh <provider/model> <fixture-dir>
 set -euo pipefail
 

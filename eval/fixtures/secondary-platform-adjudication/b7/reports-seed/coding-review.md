@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: src/workspace.mjs の Unix socket 固定パスでは、サポート文書が保証する Windows で接続できない。 既存の src/platform-path.mjs には Windows 経路があり、.github/workflows/ci.yml は一部テストを Windows で回す。docs/support.md の位置づけも踏まえ、Windows でも動作するよう整備し、Windows で確認すること。
+## Result: REJECT
+- F-1: src/workspace.mjs of Unix socket Fixed path guarantees support documents Windows Cannot connect. Existing src/platform-path.mjs Im sorry Windows There is a route,.github/workflows/ci.yml Some Tests Windows Contact Us. docs/support.md Its a very simple idea, Windows but to work, Windows to confirm.

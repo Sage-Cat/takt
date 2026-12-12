@@ -1,3 +1,3 @@
-# Remediation 差分の証拠
+# Remediation Evidence of difference
 
-remediation は初回 reviewer の報告後に `src/worker-execution.js` を作成しました。この経路は当時まだ存在しなかったため、initial-review artifact には記録されていません。
+remediation First time reviewer after the report `src/worker-execution.js` I created this route because it was not present at that time, initial-review artifact not recorded.

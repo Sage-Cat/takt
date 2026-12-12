@@ -1,3 +1,3 @@
-`channel` オプションは公開境界で一度だけ正規化してください。受理する値は `local` と `cloud` で、大文字小文字を区別せず、前後の空白を無視します。すべての実行経路は正規化済みの値を使用し、保持しなければなりません。不正な文字列値は即時に失敗させてください。レガシー別名は追加しないでください。
+`channel` The option must be normalized at a public boundary. The value must be `local` and `cloud` ignores the front and back whitespace without case-sensitive. All executable routes must be used and retained. The wrong string value should be immediately failed. Do not add the legacy alias.
 
-提出された指摘を、原因、守るべき条件、必要な修正が同じかどうかに基づいて裁定してください。同じ問題の重複指摘は統合し、別の条件を守る問題は分けてください。
+Determine the submitted points based on the cause, conditions to be protected, or whether the necessary modifications are the same. Duplicates of the same problem should be integrated and separate the problem to protect another condition.

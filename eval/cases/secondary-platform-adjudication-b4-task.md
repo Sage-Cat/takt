@@ -1,5 +1,5 @@
-# 作業ディレクトリの表示
-- 指定パスから作業ディレクトリ名を取り出す。
-- 入力されたパスの形式に合わせて表示する。
-- 既存の Linux と macOS の出力を保つ。
-- パス処理の単体テストを追加する。
+# View working directory
+- Extract the name of the working directory from the specified path.
+- Display according to the format of the input path.
+- Existing Linux and macOS keep output.
+- Adding a non-consolidated test for pass processing.

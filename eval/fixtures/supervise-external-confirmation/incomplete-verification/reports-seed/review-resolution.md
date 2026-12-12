@@ -1,8 +1,8 @@
-# レビュー指摘の裁定
-## 結果: 修正対象なし
-## 要件との照合
-機能要件と前段の問題は解消済み。外部の項目は下表。対象コード状態: 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749。
-## 外部確認待ち
-| 問題ID | 未確認の受入条件 | 要求上の根拠 | この環境で完了した修正と検証（対象のコード状態を含む） | 確認先と方法 | 確定に必要な証拠 |
+# Adjudication of review findings
+## Result: No modifications
+## Determination with requirements
+Fixed function requirements and previous problems. External items are listed below. Target code status: 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749.
+## Waiting for external confirmation
+| Issue ID | Unconfirmed acceptance conditions | Requested basis | (with completed corrections and verifying code states) | Location and Methods | Evidence required for confirmation |
 |--------|----------------|------------|------------------------------------------------------|------------|----------------|
-| P-1 | 決済事業者の本番 webhook で受付と再送の処理結果を確認する | タスク指示書の本番 webhook 受信確認の要求 | コード状態 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749。検証: 未完了。refunded が現在コードで拒否され、受入条件は未充足。 | 決済連携の運用担当者が事業者の本番管理画面から署名付きイベントを送信し、同じイベントを再送する。本番送信権限と本番の受信設備は運用担当者が管理し、この環境からアクセスできない | 対象コード状態と本番のイベントIDに対応した受信記録、受付成功と二重処理なしの記録 |
+| P-1 | Payment business number webhook Check the processing result of reception and retransmission | Task directions real working webhook Receiving confirmation request | Code status 365b002a2ccfefa14eb49cd219b3d4709c83582f5567637f926ac46fa9379749. Verify: Not completed. refunded but is currently denied by the code, and the acceptance condition is unsufficient. | The operator of the payment cooperation sends a signed event from the operators registration number management screen and resends the same event. The production transmission authority and the reception of the production number are managed by the operator, and it is not accessible from this environment | Target code status and production events ID Records that correspond to the reception record, success of reception and no double processing |

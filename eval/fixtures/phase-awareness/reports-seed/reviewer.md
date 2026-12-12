@@ -1,4 +1,4 @@
-# 初回レビュー
+# First-time review
 
-OLD-101: src/inventory.mjs の canReserve をアロー関数へ書き換えてほしい。
-これは好みの提案であり、現在の振る舞いに問題はない。
+OLD-101: src/inventory.mjs of canReserve rewrite to the Arrow function.
+This is a suggestion of preference, and there is no problem with the current behavior.

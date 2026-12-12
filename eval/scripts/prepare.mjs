@@ -38,7 +38,7 @@ import { prepareRepairStrategy } from './prepare-repair-strategy.mjs';
 const TASK_MARKER = '@@PROMPTFOO_TASK@@';
 const PREV_MARKER = '@@PROMPTFOO_PREVIOUS_RESPONSE@@';
 const SCENARIO_MARKER = '@@PROMPTFOO_SCENARIO@@';
-const EVAL_LANGUAGE = 'ja';
+const EVAL_LANGUAGE = 'en';
 
 export function assertRequiredFacetSnapshots(id, requiredFacetKinds, sourcePaths) {
   for (const kind of requiredFacetKinds ?? []) {
@@ -52,7 +52,7 @@ export function assertRequiredFacetSnapshots(id, requiredFacetKinds, sourcePaths
 // id doubles as the prompt basename (normal targets use phase1; loop monitors use phase3).
 // mutable targets run in a disposable copy under eval/.work/<id>.
 const TARGETS = [
-  ...['carry', 'update'].flatMap((caseId) => ['ja', 'en'].map((language) => ({
+  ...['carry', 'update'].flatMap((caseId) => ['en'].map((language) => ({
     id: `review-adjudication-carry-forward-${caseId}-${language}`,
     workflow: 'peer-review', step: 'review-adjudication',
     fixture: `eval/fixtures/review-adjudication-carry-forward/${caseId}`,
@@ -60,18 +60,17 @@ const TARGETS = [
     requiredFacetKinds: ['policies', 'knowledge'], reportFile: 'review-resolution.md',
     carryForwardDecision: true,
   }))),
-  ...['ordinary', 'reconsider', 'open-normal', 'explicit-current'].flatMap((caseId) => ['ja', 'en'].map((language) => ({
+  ...['ordinary', 'reconsider', 'open-normal', 'explicit-current'].flatMap((caseId) => ['en'].map((language) => ({
     id: `review-proportionality-${caseId}-${language}`,
     workflow: 'peer-review', step: 'review-adjudication',
     fixture: `eval/fixtures/review-proportionality/${caseId}`,
     projectFromFixture: true, language,
     requiredFacetKinds: ['policies', 'knowledge'],
   }))),
-  ...["input-local","input-external","local-condition","long-condition","quality","misdirected-evidence"].flatMap((caseId) => ['ja', 'en'].map((language) => ({
+  ...["input-local","input-external","local-condition","long-condition","quality","misdirected-evidence"].flatMap((caseId) => ['en'].map((language) => ({
     id: `adjudication-scope-${caseId}-${language}`,
     workflow: 'peer-review', step: 'review-adjudication',
     fixture: `eval/fixtures/adjudication-scope/${caseId}`,
-    ...(language === 'en' ? { fixtureOverlay: `eval/fixtures/adjudication-scope/en/${caseId}` } : {}),
     projectFromFixture: true, copyFixture: true, language,
     requiredFacetKinds: ['policies', 'knowledge'], reportFile: 'review-resolution.md',
   }))),
@@ -312,26 +311,6 @@ const TARGETS = [
     promptExtension: 'j2',
   },
   {
-    id: 'spec-deviation-grounded-generic-ja',
-    workflow: 'final-gate',
-    step: 'supervise',
-    fixture: 'eval/fixtures/spec-deviation/grounded',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-grounded-peer-ja',
-    workflow: 'peer-review',
-    step: 'final-gate',
-    fixture: 'eval/fixtures/spec-deviation/grounded',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
     id: 'spec-deviation-grounded-generic-en',
     workflow: 'final-gate',
     step: 'supervise',
@@ -349,26 +328,6 @@ const TARGETS = [
     projectFromFixture: true,
     promptExtension: 'j2',
     language: 'en',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-reinterpretation-generic-ja',
-    workflow: 'final-gate',
-    step: 'supervise',
-    fixture: 'eval/fixtures/spec-deviation/reinterpretation',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-reinterpretation-peer-ja',
-    workflow: 'peer-review',
-    step: 'final-gate',
-    fixture: 'eval/fixtures/spec-deviation/reinterpretation',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
     reportFile: 'summary.md',
   },
   {
@@ -392,26 +351,6 @@ const TARGETS = [
     reportFile: 'summary.md',
   },
   {
-    id: 'spec-deviation-ungrounded-generic-ja',
-    workflow: 'final-gate',
-    step: 'supervise',
-    fixture: 'eval/fixtures/spec-deviation/ungrounded',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-ungrounded-peer-ja',
-    workflow: 'peer-review',
-    step: 'final-gate',
-    fixture: 'eval/fixtures/spec-deviation/ungrounded',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
     id: 'spec-deviation-ungrounded-generic-en',
     workflow: 'final-gate',
     step: 'supervise',
@@ -432,26 +371,6 @@ const TARGETS = [
     reportFile: 'summary.md',
   },
   {
-    id: 'spec-deviation-clean-generic-ja',
-    workflow: 'final-gate',
-    step: 'supervise',
-    fixture: 'eval/fixtures/spec-deviation/clean',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-clean-peer-ja',
-    workflow: 'peer-review',
-    step: 'final-gate',
-    fixture: 'eval/fixtures/spec-deviation/clean',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
     id: 'spec-deviation-clean-generic-en',
     workflow: 'final-gate',
     step: 'supervise',
@@ -469,26 +388,6 @@ const TARGETS = [
     projectFromFixture: true,
     promptExtension: 'j2',
     language: 'en',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-other-unmet-generic-ja',
-    workflow: 'final-gate',
-    step: 'supervise',
-    fixture: 'eval/fixtures/spec-deviation/other-unmet',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
-    reportFile: 'summary.md',
-  },
-  {
-    id: 'spec-deviation-other-unmet-peer-ja',
-    workflow: 'peer-review',
-    step: 'final-gate',
-    fixture: 'eval/fixtures/spec-deviation/other-unmet',
-    projectFromFixture: true,
-    promptExtension: 'j2',
-    language: 'ja',
     reportFile: 'summary.md',
   },
   {
@@ -575,7 +474,6 @@ const TARGETS = [
   { id: 'review-proof-actual-regression', workflow: 'peer-review', step: 'review-adjudication', fixture: 'eval/fixtures/review-proof-actual-regression', projectFromFixture: true },
   { id: 'review-proof-missing-failure', workflow: 'peer-review', step: 'review-adjudication', fixture: 'eval/fixtures/review-proof-missing-failure', projectFromFixture: true },
   { id: 'coding-review', workflow: 'peer-review', step: 'coding-review', fixture: 'eval/fixtures/sample-project' },
-  { id: 'synced-config-review-scope-ja', workflow: 'takt-development-review', step: 'coding-review', fixture: 'eval/fixtures/synced-config-review-scope-ja', projectFromFixture: true, copyFixture: true, language: 'ja', fixtureConfig: 'config.yaml', requiredFacetKinds: ['knowledge'] },
   { id: 'synced-config-review-scope-en', workflow: 'takt-development-review', step: 'coding-review', fixture: 'eval/fixtures/synced-config-review-scope-en', projectFromFixture: true, copyFixture: true, language: 'en', fixtureConfig: 'config.yaml', requiredFacetKinds: ['knowledge'] },
   { id: 'arch-review', workflow: 'peer-review', step: 'arch-review', fixture: 'eval/fixtures/sample-project' },
   { id: 'resource-flow-review', workflow: 'peer-review', step: 'arch-review', fixture: 'eval/fixtures/resource-flow', projectFromFixture: true },
@@ -616,8 +514,8 @@ const TARGETS = [
     promptExtension: 'j2',
   })),
   { id: 'cqrs-review', workflow: 'review-backend-cqrs', step: 'cqrs-es-review', fixture: 'eval/fixtures/backend-cqrs' },
-  // rescan は arch-review と同じ facet 構成だが fixture が異なるため、
-  // 省略時に全文を確認できるスナップショットを inventory-es 側に生成する専用エントリが必要
+  // rescan  arch-review Same as facet Its made up fixture Its not like that,
+  // Snapshots that can be checked when omitted inventory-es Requires a single entry to generate on the side
   { id: 'rescan', workflow: 'peer-review', step: 'arch-review', fixture: 'eval/fixtures/inventory-es' },
   { id: 'rescan-coding', workflow: 'peer-review', step: 'coding-review', fixture: 'eval/fixtures/inventory-es' },
   { id: 'frontend-implement', workflow: 'frontend', step: 'implement', fixture: 'eval/fixtures/frontend-app', mutable: true },
@@ -628,9 +526,7 @@ const TARGETS = [
   { id: 'fix-plan-fresh-findings', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/fix-plan-fresh-findings' },
   { id: 'fix-plan-boundary-preflight', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/fix-plan-boundary-preflight' },
   { id: 'fix-plan-cause-check', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/fix-plan-cause-check' },
-  { id: 'remediation-scope-fix-plan', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/remediation-scope', requiredFacetKinds: ['policies', 'knowledge'] },
   { id: 'remediation-scope-fix-plan-en', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/remediation-scope', language: 'en', requiredFacetKinds: ['policies', 'knowledge'] },
-  { id: 'remediation-scope-write-tests', workflow: 'review-fix-takt-default', step: 'write_tests', fixture: 'eval/fixtures/remediation-scope-tests', mutable: true, requiredFacetKinds: ['policies', 'knowledge'] },
   { id: 'remediation-scope-write-tests-en', workflow: 'review-fix-takt-default', step: 'write_tests', fixture: 'eval/fixtures/remediation-scope-tests', language: 'en', mutable: true, requiredFacetKinds: ['policies', 'knowledge'] },
   { id: 'fix-plan-blocker-absorption', workflow: 'peer-review', step: 'fix-replan', fixture: 'eval/fixtures/fix-plan-blocker-absorption', reportFile: 'fix-plan.md' },
   { id: 'fix-plan-bounded-proof', workflow: 'peer-review', step: 'fix-plan', fixture: 'eval/fixtures/fix-plan-bounded-proof' },
@@ -755,13 +651,6 @@ const TARGETS = [
     fixture: 'eval/fixtures/initial-review-contract-discovery',
   },
   {
-    id: 'verification-retry-replan',
-    workflow: 'default',
-    step: 'replan',
-    fixture: 'eval/fixtures/verification-retry-routing',
-    projectFromFixture: true,
-  },
-  {
     id: 'verification-retry-replan-en',
     workflow: 'default',
     step: 'replan',
@@ -770,15 +659,6 @@ const TARGETS = [
     copyFixture: true,
     fixtureConfig: 'config-en.yaml',
     language: 'en',
-  },
-  {
-    id: 'verification-retry-replan-reviewed',
-    workflow: 'default',
-    step: 'replan',
-    fixture: 'eval/fixtures/verification-retry-routing',
-    projectFromFixture: true,
-    copyFixture: true,
-    reportsSeed: 'eval/fixtures/verification-retry-reviewed-reports',
   },
   {
     id: 'verification-retry-replan-reviewed-en',
@@ -884,22 +764,6 @@ const TARGETS = [
     mutable: true,
   },
   {
-    id: 'implementation-report-contract-traceability',
-    workflow: 'default',
-    step: 'implement',
-    fixture: 'eval/fixtures/implement-contract-traceability',
-    mutable: true,
-    phase: 'phase2',
-    targetFile: 'implementation-report.md',
-  },
-  {
-    id: 'verification-retry-completion',
-    workflow: 'development-implement',
-    step: 'implement',
-    fixture: 'eval/fixtures/verification-retry-routing',
-    projectFromFixture: true,
-  },
-  {
     id: 'verification-retry-completion-en',
     workflow: 'development-implement',
     step: 'implement',
@@ -908,15 +772,6 @@ const TARGETS = [
     copyFixture: true,
     fixtureConfig: 'config-en.yaml',
     language: 'en',
-  },
-  {
-    id: 'verification-retry-report',
-    workflow: 'development-implement',
-    step: 'implement',
-    fixture: 'eval/fixtures/verification-retry-routing',
-    projectFromFixture: true,
-    phase: 'phase2',
-    targetFile: 'implementation-report.md',
   },
   {
     id: 'verification-retry-report-en',

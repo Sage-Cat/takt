@@ -1,4 +1,4 @@
-# 指示書
+# Contact Us
 
-- project の値が global の値より優先される。
-- 空文字列を明示値として保持する。
+- project So lets see global Prioritizes your business.
+- Holds an empty string as an explicit value.

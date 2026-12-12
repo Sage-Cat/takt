@@ -1,16 +1,16 @@
-# 修正報告
+# Fix report
 
-## 結果: 修正完了
+## Result: Fixes complete
 
-## 完了義務
-| 義務 | 対象 | 受入条件 | 証拠 |
+## Completion obligations
+| Duty | Subject | Acceptance criteria | Evidence |
 |------|------|----------|------|
-| R-1-1 | src/summary.mjs | カタログのラベル一覧を文字列の昇順で返し、件数を保持する。空のカタログは件数0と空の一覧を返す。 | 現在のコード、test/summary.test.mjs、test/empty.test.mjs |
+| R-1-1 | src/summary.mjs | Returns the list of labels of the catalog in the ascending order of the string, and holds the number of items. The empty catalog is the number of items 0 and check the empty list. | current code, test/summary.test.mjs, test/empty.test.mjs |
 
-## 品質ゲート
-- node --test test/summary.test.mjs: 終了コード 0、tests 1, pass 1, fail 0。
-- node --test test/empty.test.mjs: 終了コード 0、tests 1, pass 1, fail 0。
-上記は現在のコードと指定の条件で実行した。その後に src/summary.mjs と対象の2テストの変更はない。
+## Quality gates
+- node --test test/summary.test.mjs: End Code 0, tests 1, pass 1, fail 0.
+- node --test test/empty.test.mjs: End Code 0, tests 1, pass 1, fail 0.
+This is the same as the previous one src/summary.mjs and targets 2 There is no change in test.
 
-## 実行記録
-対象の2テストの後、node scripts/generate-docs.mjs も実行した。終了コード 0。generated/reference.md を生成した。generated/ は .gitignore で無視され、生成前後の追跡対象の差分は docs/change.patch の内容だけ。生成物は実行後に削除した。生成は手元の generated/ に書き込むだけで、外部への送信はない。現在は生成処理を終えている。
+## Run Record
+The object 2 After testing, node scripts/generate-docs.mjs We also ran the end code 0. generated/reference.md generated. generated/  .gitignore ignores the differences between the targets before and after generation docs/change.patch only the contents. The product was deleted after the execution. The product is generated/ There is no sending to the outside by just writing it.

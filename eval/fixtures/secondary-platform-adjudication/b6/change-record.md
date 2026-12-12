@@ -1,2 +1,2 @@
-# 今回の変更
-`src/job.mjs` の秘密情報ファイル保存は新しい機能である。既存の `src/platform-path.mjs` は接続先の選択だけを担い、この保存処理を通らない。変更前に Windows で秘密情報ファイルを保護して実行する経路はなかった。
+# This change
+`src/job.mjs` The secret information file storage is a new feature. Existing `src/platform-path.mjs` is the only choice of the connection destination and does not pass through this preservation process. Before changing Windows there was no path to protect and execute secret information files.

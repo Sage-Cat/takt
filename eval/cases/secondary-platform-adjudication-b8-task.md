@@ -1,5 +1,5 @@
-# ジョブ実行先の選択
-- 設定された backend でジョブを開始する。
-- 設定を省略した場合は既定の backend を使う。
-- 利用者が別の backend を設定できるようにする。
-- 実行先を結果に記録する。
+# Select Job To
+- Set backend Start the job.
+- If the setting is omitted, the default backend Use it.
+- by the user backend Allows you to set the.
+- Record the destination in the result.

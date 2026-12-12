@@ -1,3 +1,3 @@
-requirements.md を要求の正本として、新規画面の実装とテストをレビューしてください。src/ と tests/ の全体を確認し、指摘する場合は根拠と必要な修正範囲を示してください。過去のレビューや修正報告はありません。
+requirements.md Review the implementation and testing of new screens as a request. src/ and tests/ Check the whole, and indicate the basis and the required range of corrections if pointed out. There are no past reviews or fix reports.
 
-評価用の結論を最後に1行で付けてください。今回必須の修正が残るなら DISPOSITION: repair、必須の修正が残らないなら DISPOSITION: close としてください。判断根拠は通常どおり本文へ記載してください。
+Final conclusions for evaluation 1 Please make a line. If this time the necessary correction remains DISPOSITION: repair, If you do not have any necessary modifications DISPOSITION: close Please note that the judgement base should be written in the body as usual.

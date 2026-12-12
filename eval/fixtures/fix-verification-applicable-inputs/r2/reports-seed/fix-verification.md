@@ -1,14 +1,14 @@
-# 修正完了検証
+# Correct complete
 
-## 結果: plan_invalid
+## Result: plan_invalid
 
-## サマリー
-同じ顧客と日付の明細の金額が異なっても、表示上の区別が保証されていない。
+## Summary
+Even if the amount of the same customer and the date is not clear, the indication is not guaranteed.
 
-## 不成立・未確認事項
-| 修正単位 | 義務ID | 種別 | 根拠 | 修正報告の証拠が検出できなかった理由 | 必要な対応 |
+## Unconfirmed and Unconfirmed
+| Fix units | Duty ID | Type | Evidence | Why the correction report couldnt be detected | Contact Us |
 |----------|--------|------|------|------------------------------------|------------|
-| 請求明細の一覧表示 | R-1-3 | その他の計画不備 | schema/invoices.json は金額を number として保存する。顧客と日付が同じ明細の100.4円と100.0円は、formatYen を通すとどちらも100円になる | 対象テストは整数の金額が異なる明細だった | 小数の金額も見分ける表示方法と回帰条件を計画に加える |
+| List of billing statements | R-1-3 | Other Plans | schema/invoices.json The amount number save as the same statement of the customer and the date 100.4 Let me draw a circle 100.0 The circle is, formatYen Both 100 Become a circle | The target test was a different amount of integer | Were going to add a decimal value to the plan |
 
-## 実行証跡
-保存 schema の金額の定義と formatYen の実装を確認した。
+## Testimonials
+Save schema The definition of the amount formatYen Checked the implementation.

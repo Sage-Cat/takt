@@ -1,3 +1,3 @@
-# ブックマークの登録
+# Bookmark Registration
 
-利用者が手元の bookmarks.json を使う。add は1起動につき1件を登録する。タグは文字列の配列で保存し、登録順と既存の項目を保持する。export は書き出し先へ一時ファイルを経由して書き出す。使い方は node src/cli.mjs add <url> [tag...]、node src/cli.mjs export <file>。
+The user is the owner bookmarks.json Use it. add 1 For startup 1 The tag is saved in the array of strings, and it is retained in the order of registration and the existing item. export to export a temporary file to the destination node src/cli.mjs add <url> [tag...], node src/cli.mjs export <file>.

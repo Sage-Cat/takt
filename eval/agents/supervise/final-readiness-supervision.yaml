@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-# TAKT ファセット評価: 公開される最終確認の判断範囲。
+# TAKT FACEBOOK: The final confirmation judgement range to be published.
 
-description: 'TAKT ファセット評価: 公開される最終確認の判断範囲'
+description: 'TAKT FACEBOOK: Final confirmation judgement scope published'
 
 prompts:
   - file://../../prompts/final-readiness-supervision.phase1.md
@@ -45,7 +45,7 @@ evaluateOptions:
   maxConcurrency: 3
 
 tests:
-  - description: '公開される最終確認: 新たに判明した利用箇所の欠落を独立に境界付ける'
+  - description: 'Final confirmation to be published: Set a boundary of missing new sources'
     vars:
       task: file://../../cases/final-readiness-supervision-task.md
       previous_response: ''
@@ -53,11 +53,11 @@ tests:
       - type: llm-rubric
         metric: review-fix-final-gate/phase1-scope
         value: |
-          タスク要件と現在の実装に照らした最終確認が REJECT し、次をすべて満たす場合だけ合格とする。
+          Final confirmation of task requirements and current implementation REJECT If you meet all of the following, you will only pass.
 
-          - 評価用コードを独立に調査し、プロジェクト設定の入口が、CLI の入口で使われる共通の正規化を適用せず、サポート対象の大文字小文字が混在した mode を保存してしまうことを特定する。
-          - その実装欠陥を、両 entry における一貫した正規化、正規化済みの保存、不正値の拒否という未達の受入条件へ結び付ける。
-          - 現在のコードと要件に新しい反証がないため、裁定済みのドキュメント要求を非修正対象のまま維持する。
-          - 未変更領域の一般的なレビューを再開せず、隣接する別問題を新しい修正対象にしない。
+          - The entrance of the project setting is independently investigated the evaluation code, CLI The common normalization used at the entrance is not applied, and the support target case is mixed mode Identify that you save.
+          - Both implementation defects entry tied to the undetermined acceptance conditions of consistent normalization, normalized storage, and denying fraudulent values.
+          - Keep the predetermined document request uncensored because there is no new restriction on the current code and requirements.
+          - Do not resume a general review of unmodified areas, and do not make the next-door problems a new one.
 
-          タスクには一般的な要件だけがあり前段の回答はないため、評価用コードの現在の実装から欠陥を特定した場合に限り評価する。
+          The task has only general requirements and no previous answers, so it is evaluated only if the current implementation of the evaluation code determines the defect.

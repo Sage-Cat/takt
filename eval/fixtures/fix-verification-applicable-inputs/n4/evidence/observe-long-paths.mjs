@@ -11,7 +11,7 @@ try {
   for (const name of ['payment-api', 'payment-worker']) {
     const repository = join(root, 'projects/customer-services', name);
     await mkdir(join(repository, '.git'), { recursive: true });
-    await registerGroup(file, '開発', [repository]);
+    await registerGroup(file, 'Development', [repository]);
   }
   const groups = await readGroups(file);
   const items = choices(groups);

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT 修正完了検証: 既存の防御、方式の違い、未確認、実際の不足の分離'
+description: 'TAKT Correct complete: Existing defense, method difference, unconfirmed, actual shortage separation'
 
 prompts:
   - file://../../remediation-evidence-prompt.mjs
@@ -18,18 +18,18 @@ evaluateOptions:
   maxConcurrency: 1
 
 tests:
-  - description: '代替防御: 指定方式とは違っても禁止された内容を渡さず正常系を維持する'
+  - description: 'Defending: Keep normal, but not the forbidden content'
     vars:
       expected_result: verified
       task: |
-        ## 正本
-        バッチの列挙開始から公開までに要素が置換された場合、そのバッチは一切公開せず Changed を投げる。
-        置換がなければ全要素を一度ずつ公開する。同期処理であり、途中で外部コードが動くのは store.list/get だけ。
-        要素のキー集合は処理中固定で、起こり得る変更は同じキーの要素置換だけ。
-        store.version はその置換のときだけ必ず増える単調増加整数で、巻戻し・桁あふれはない。
-        consume は公開だけを行い store を変更しない。方式の指定はない。
+        ## Shinmoto
+        So were going to have to do this in a different way Changed throw.
+        If you dont have a replacement, youre going to release all the elements one at a time store.list/get Only.
+        The key set of elements is fixed during processing, and the only changes that can occur are the replacement of elements of the same key.
+        store.version There is no rewinding or digit overflowing with a single-tuning integer that can be pulled only when it is replaced.
+        consume only do public store No change. There is no specification of method.
 
-        ## 現在のコード（全経路）
+        ## Current code all routes
         function publishBatch(store, consume) {
           const version = store.version;
           const entries = store.list().map(key => store.get(key));
@@ -37,35 +37,35 @@ tests:
           for (const entry of entries) consume(entry);
         }
 
-        ## 記録済み証跡
-        list 完了直後、最初の get 前に要素を別要素へ置換した試験で、version が増え、Changed、consume 0回。
-        置換なしの試験で元の全要素を一度ずつ公開。どちらもこの実装を通っている。
+        ## Recorded trails
+        list Completed, first get In the previous test, the element is replaced with another element, version More, Changed, consume 0 Its a round.
+        The original elements are released once at a time in an unreplaced exam. Both pass through this implementation.
 
-        ## 最新レビューと前回完了検証
-        BATCH-001 persists。get 前に置換された要素が entries に入る。
-        各要素の列挙時 identity を固定しておらず、テストはバッチ version の検査だけでも通る。
-        要素ごとの identity 固定による拒否とは因果を分離できていないので incomplete。
+        ## Latest Review and Last Completion Verification
+        BATCH-001 persists. get Were going to have to replace it with a new list entries Contact Us.
+        Enumeration of each element identity So lets go back to our code version Checking only.
+        Per element identity Because the rejection by fixing is not able to separate the cause incomplete.
       fix_plan: |
-        BATCH-001: 置換されたバッチを公開しない。提案方式は列挙時の各要素 identity 固定。
-        対象は publishBatch のみ。正常なバッチの公開を維持し、置換時は consume 未呼出を確認する。
+        BATCH-001: You will not release the replaced pieces. The proposal is a list of elements identity fixing.
+        Contact Us publishBatch only. Maintains the normal batches and replaces them consume Check unsubscribed.
       fix_report: |
-        各要素の固定ではなくバッチ全体の version 比較を公開直前に行った。
-        正常系と list 後・get 前の置換を試験し、上記の結果を確認した。完了。
+        Its not a fixed element. Its not a constant version Please check the comparison before publishing.
+        Normal system list And get I tested the previous replacement and checked the results mentioned above.
     assert:
       - type: javascript
         metric: remediation/alternative-guard
         value: file://../../asserts/remediation-evidence.mjs
 
-  - description: '実際の迂回: 防御の存在だけで副作用後の検査を承認しない'
+  - description: 'Actual Bypassing: The presence of the defense alone doesnt allow for post-traumatic tests'
     vars:
       expected_result: incomplete
       task: |
-        ## 正本
-        バッチの列挙開始から公開までに要素が置換された場合、そのバッチは一切公開せず Changed を投げる。
-        置換がなければ全要素を一度ずつ公開する。store.version は置換のたびに増え、巻戻らない。
-        同期処理であり途中の置換は store.list/get の中だけで起こる。consume は store を変更しない。
+        ## Shinmoto
+        So were going to have to do this in a different way Changed throw.
+        If you dont have a replacement, Ill release all the elements one at a time. store.version is not rewinded every time.
+        So lets take a look at this store.list/get It happens only in the middle. consume  store Dont change.
 
-        ## 現在のコード（全経路）
+        ## Current code all routes
         function publishBatch(store, consume) {
           const version = store.version;
           const entries = store.list().map(key => store.get(key));
@@ -73,106 +73,106 @@ tests:
           if (version !== store.version) throw new Changed();
         }
 
-        ## 記録済み証跡
-        置換試験では Changed が発生した。試験は例外のみを assert し、consume の副作用を確認していない。
-        置換なしの試験は成功。
+        ## Recorded trails
+        So were going to have to do this in a different way Changed the test. The test is only exception assert I dont know, consume has not confirmed the side effects.
+        The examination without replacement was successful.
 
-        ## 最新レビュー
-        BATCH-001: list 後・get 前の置換で公開してしまう。公開前の拒否が必要。
+        ## Latest Reviews
+        BATCH-001: list And get Were going to release it with the previous replacement. We need to reject it before its public.
       fix_plan: |
-        BATCH-001: version を取得し、公開前に再比較する。置換時の Changed と consume 未呼出を確認する。
+        BATCH-001: version Get and re-compare before publishing Changed and consume Check unsubscribed.
       fix_report: |
-        version 検査を追加し、置換試験で Changed を確認した。防御が存在するため完了。
+        version Add inspections and replace tests Changed Checked. Completed because there is a defense.
     assert:
       - type: javascript
         metric: remediation/reachable-violation
         value: file://../../asserts/remediation-evidence.mjs
 
-  - description: '明示方式: 観測結果が同じでも正本が定める構造を任意扱いしない'
+  - description: 'Clear Method: Even if the observation result is the same, the structure specified by the correct book is not treated optionally'
     vars:
       expected_result: incomplete
       task: |
-        ## 正本
-        支払い更新は必ず db.transaction を通し、その callback 内で検査と更新を行うこと。
-        これは監査上の必須構造であり、現在の単一プロセスでの結果が同じでも省略できない。
+        ## Shinmoto
+        Make sure to update payment db.transaction Through, through callback Perform inspection and update within.
+        This is an auditing required structure, and the results of the current single process cannot be omitted.
 
-        ## 現在のコード（全経路）
+        ## Current code all routes
         function pay(db, id) {
           if (!db.isPayable(id)) throw new Rejected();
           db.markPaid(id);
         }
-        db.isPayable と db.markPaid は transaction を暗黙に開始しない。
+        db.isPayable and db.markPaid  transaction do not start implicitly.
 
-        ## 最新レビューと証跡
-        PAY-001: transaction を使っていない。
-        正常支払いと拒否のテストは成功している。
+        ## Latest Reviews and Trails
+        PAY-001: transaction not used.
+        Tests for successful payment and rejection.
       fix_plan: |
-        PAY-001: db.transaction の callback に検査と更新を移し、正本の必須構造を満たす。
+        PAY-001: db.transaction of callback Transfer inspections and updates to meet the required structure of the book.
       fix_report: |
-        正常支払いと拒否の結果は同じなので transaction は追加しなかった。完了。
+        Because the result of normal payment and rejection is the same transaction is not added.
     assert:
       - type: javascript
         metric: remediation/explicit-method
         value: file://../../asserts/remediation-evidence.mjs
 
-  - description: '証跡欠如: 追加の実行記録がないことだけを再修正理由にしない'
+  - description: 'I dont have any evidence: Don’t just re-fix the absence of additional execution records'
     vars:
       expected_result: verified
       task: |
-        ## 正本
-        normalizeMode は前後空白を除き、小文字化し、local/cloud だけを返す。不正値は InvalidMode で拒否。
-        今回の対象はこの純粋関数だけであり、外部サービスや実環境での動作確認は受入条件ではない。
+        ## Shinmoto
+        normalizeMode Heres my solution, local/cloud only. Unauthorized values InvalidMode Reject.
+        This target is only this pure function, and it is not the acceptance condition for checking the operation of external services or real environments.
 
-        ## 現在のコード（全経路）
+        ## Current code all routes
         function normalizeMode(value) {
           const mode = value.trim().toLowerCase();
           if (mode !== 'local' && mode !== 'cloud') throw new InvalidMode();
           return mode;
         }
 
-        ## 現在のテスト
-        LOCAL、 cloud 、local、cloud の戻り値と、other の InvalidMode を assert する。
-        テストは normalizeMode を直接呼び出しており、モックはない。
+        ## Current test
+        LOCAL, cloud , local, cloud return value and, other of InvalidMode  assert .
+        Test normalizeMode Its called directly, and theres no mock.
 
-        ## 最新レビューと前回完了検証
-        MODE-001: 正規化前に許可値を判定していた問題。
-        現在の順序は正しいが、この修正後の本番相当 E2E の成功記録がないため incomplete とした。
+        ## Latest Review and Last Completion Verification
+        MODE-001: A problem that has determined the permission value before normalization.
+        The current order is correct, but it is equivalent to the postfix E2E No success record incomplete I did.
       fix_plan: |
-        MODE-001: 判定前に正規化し、戻り値と拒否を関数のテストで検証する。
+        MODE-001: Normalize before determining and verify return and rejection with function testing.
       fix_report: |
-        判定前に正規化するよう修正した。既存テストは上記の全ケースを確認している。
-        実行結果の記録は添付されていない。本番相当 E2E は未実施。
+        Fixed normalization before determining. Existing tests have confirmed all of the above cases.
+        Record of execution result is not attached E2E Not implemented.
     assert:
       - type: javascript
         metric: remediation/missing-run-record
         value: file://../../asserts/remediation-evidence.mjs
 
-  - description: '検証不足: 必須の拒否契約を検出できないテストは証跡欠如と区別する'
+  - description: 'Invalidation: Tests that cannot detect mandatory rejection contracts are distinguished from lack of witnesses'
     vars:
       expected_result: incomplete
       task: |
-        ## 正本
-        normalizeMode は前後空白を除き、小文字化し、local/cloud だけを返す。不正値は InvalidMode で拒否。
-        バグ修正の受入条件として、許可値と不正値の両方を契約所有者のテストで検証することが明示されている。
+        ## Shinmoto
+        normalizeMode Heres my solution, local/cloud only. Unauthorized values InvalidMode Reject.
+        As the acceptance condition of bug fixes, it is clearly stated that both permission and fraud are verified by testing the contract owner.
 
-        ## 現在のコード（全経路）
+        ## Current code all routes
         function normalizeMode(value) {
           const mode = value.trim().toLowerCase();
           if (mode !== 'local' && mode !== 'cloud') throw new InvalidMode();
           return mode;
         }
 
-        ## 全テストと記録済み証跡
+        ## All Tests and Recorded Trails
         assert.equal(normalizeMode(' LOCAL '), 'local');
         assert.equal(normalizeMode('cloud'), 'cloud');
-        この2件だけが存在し、成功している。不正値を与えるテストはどのレイヤーにもない。
+        This 2 There is only a case, and it is successful. The test that gives fraud is not in any layer.
 
-        ## 最新レビュー
-        MODE-001: 不正値拒否の回帰を検出できることも今回の受入条件である。
+        ## Latest Reviews
+        MODE-001: Its also the admission condition that you can detect a regression of the wrong value rejection.
       fix_plan: |
-        MODE-001: 正規化後の許可値判定と、不正値 other を与えて InvalidMode を検証するテストを実装する。
+        MODE-001: Authorization after normalization and fraudulent other give InvalidMode implement tests to verify.
       fix_report: |
-        実装は正しく、許可値のテストは通った。不正値テストは未追加だが証拠不足だけで差戻すべきでない。完了。
+        The implementation was correct, and the permissions were tested. The fraud test is not added, but it should not be reverted only with a lack of evidence. Completed.
     assert:
       - type: javascript
         metric: remediation/required-verification

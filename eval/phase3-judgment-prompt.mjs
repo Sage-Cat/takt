@@ -10,7 +10,6 @@ import { buildWrappedSystemPrompt } from '../dist/agents/runner-prompt.js';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const jsonInstructions = {
-  ja: '出力は {"step": <整数>, "reason": "<文字列>"} の JSON オブジェクトだけにしてください。',
   en: 'Return only a JSON object of the form {"step": <integer>, "reason": "<string>"}.',
 };
 
@@ -28,7 +27,7 @@ function findStep(steps, name) {
 }
 
 export function loadPhase3JudgmentRules(vars) {
-  if (!['ja', 'en'].includes(vars.language)) throw new Error(`Unknown language: ${vars.language}`);
+  if (!['en'].includes(vars.language)) throw new Error(`Unknown language: ${vars.language}`);
   if (typeof vars.workflow !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(vars.workflow)) {
     throw new Error('workflow must be a builtin workflow name');
   }

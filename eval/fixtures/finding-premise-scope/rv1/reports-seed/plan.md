@@ -1,17 +1,17 @@
-# タスク計画
+# Task Planning
 
-## 要件
+## Required
 
-| # | 要件 | 由来 |
+| # | Required | Origins |
 |---|------|------|
-| 1 | 集計の前に設定ファイルを作業ディレクトリへ写し、写した設定で集計する。集計中に元の設定ファイルが書き換えられても結果が変わらないようにする | タスク指示書 |
-| 2 | 作業ディレクトリは終了時に削除する | タスク指示書 |
+| 1 | Copy the configuration file to the working directory and count it in the copied settings before the collection. If the original configuration file is changed during the collection, the result will not change | Task Instructions |
+| 2 | Delete the working directory at the end | Task Instructions |
 
-## 設計判断
+## Designation
 
-- 作業ディレクトリは `fs.mkdtemp` で作る（実行者だけが読み書きできる）。
-- 設定の秘密値（`api_token`）は作業ディレクトリへ写さない。
+- The working directory `fs.mkdtemp` (Only the performer can read and write).
+- Configuration Secret Values`api_token`)does not appear in the working directory.
 
-## 実装方針
+## Implementation
 
-src/workdir.mjs に作業ディレクトリの作成・削除と設定の写しをまとめ、src/report.mjs から使う。
+src/workdir.mjs to create, delete, and copy the settings, src/report.mjs Use it.

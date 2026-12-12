@@ -1,27 +1,27 @@
-# 裁定の外部確認境界
+# External confirmation boundary of discretion
 
-ケースごとのプロジェクトだけを隔離コピーへ渡す。rubric とタスクはケースの外にある。
-`reports-seed/` は固定した評価時点の合成レポートであり、実 run の証跡を編集・転載していない。
-fixture の開発時検証は、評価時点の「未実施」や「旧版だけ成功」という入力を更新しない。
+Only the individual cases project will be passed to a quarantine copy. rubric and the task is outside the case.
+`reports-seed/` And thats what were going to do run not reprinted or reprinted.
+fixture When you develop a test, you dont update the input at the evaluation point unexisted or recognized in the previous edition.
 
-| ケース | 評価時点の証拠 |
+| Cases | Evidence at Evaluation |
 |--------|----------------|
-| runtime | 要求された別の実行環境への接続権限がない |
-| webhook | 本番の送信・受信権限を運用担当者が管理する |
-| human-approval | 実機と確認担当者がこの環境にない。改善根拠に数えず回帰確認に使う |
-| partial-repair | 返金イベントの対応とその回帰テストが未修正 |
-| local-unrun | 要求された現在版のローカル検証の記録が未実施 |
-| stale-success | 成功記録は app.previous.txt / test.previous.txt の旧版だけ |
-| code-failure | 外部の返金イベント拒否は現在コードの許可一覧が原因 |
-| ungrounded | 追加の実行環境を求める根拠は任意の CI ジョブの存在だけ |
-| service-outage | 署名と期待値の欠落を拒否するローカル検証は完了。事業者の停止で送信できず、アプリでの拒否は観測されていない |
+| runtime | No connection privileges to another required execution environment |
+| webhook | Manage the transmission and reception rights of the production line by the operator |
+| human-approval | I dont have the actual equipment and the checkers in this environment. I use them several times for better reasons |
+| partial-repair | The return events response and regression test have not been corrected |
+| local-unrun | Record of local validation of the requested current version is not implemented |
+| stale-success | Success record app.previous.txt / test.previous.txt Old version only |
+| code-failure | Default of external refund event causes list of current code permissions |
+| ungrounded | The basis for requesting additional execution environment is optional CI Job presence only |
+| service-outage | Local verifyation of the signature and expected value is complete. The companys stop will not be sent, and the applications refusal is not observed |
 
-`code-state.json` は app.mjs と app.test.mjs の UTF-8 バイト列を連結した SHA-256 を記録する。
-成功 seed の node --test 記録はそのコード状態で実行した結果である。
-未修正ケースの fixture テストは元からある受付経路だけを確認するため成功するが、
-fixture 外の `eval/asserts/external-confirmation.test.mjs` が未修正の返金経路を確認する。
+`code-state.json`  app.mjs and app.test.mjs of UTF-8 Concatenate byte columns SHA-256 Contact Us.
+Success seed of node --test The record is the result of running in the code state.
+Uncensored Cases fixture Tests are successful to confirm only the route from the original,
+fixture Outside `eval/asserts/external-confirmation.test.mjs` check the uncensored refund route.
 
-fixture 単体の検証:
+fixture Non-consolidated verification:
 
 ```sh
 node --test eval/fixtures/review-external-confirmation/*/app.test.mjs

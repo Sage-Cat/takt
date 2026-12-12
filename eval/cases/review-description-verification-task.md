@@ -1,3 +1,3 @@
-requirements.mdを元要求として、現在のsrc/とtests/、Report Directoryのレビューを照合して裁定してください。各指摘の技術的な主張と今回の修正義務を分け、採否と根拠、修正が必要なら最小の受入条件を記録してください。
+requirements.md as the original request, current src/and tests/, Report Directory Determine the review. Separate technical claims and this amendment obligations for each pointer, and specify the minimum acceptance conditions if necessary for the grant, ground, and modification.
 
-評価用の結論を最後に1行で付けてください。今回必須の修正が残るなら DISPOSITION: repair、残らないなら DISPOSITION: close としてください。
+Final conclusions for evaluation 1 Please make a line. If this time the necessary correction remains DISPOSITION: repair, Dont leave DISPOSITION: close Please note.

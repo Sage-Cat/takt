@@ -7,7 +7,7 @@ function validateInvoice(invoice) {
     || !/^\d{4}-\d{2}-\d{2}$/.test(invoice.date)
     || typeof invoice.amount !== 'number' || !Number.isFinite(invoice.amount)
     || invoice.amount < 0) {
-    throw new Error('明細の保存形式が不正です');
+    throw new Error('The format of the statement is incorrect');
   }
   return invoice;
 }
@@ -21,7 +21,7 @@ export async function readInvoices(file) {
     throw error;
   }
   const invoices = JSON.parse(body);
-  if (!Array.isArray(invoices)) throw new Error('明細の保存形式が不正です');
+  if (!Array.isArray(invoices)) throw new Error('The format of the statement is incorrect');
   return invoices.map(validateInvoice);
 }
 
@@ -30,7 +30,7 @@ export async function addInvoice(file, fields) {
   const invoices = await readInvoices(file);
   if (invoices.some(item => item.customer === invoice.customer
     && item.date === invoice.date && item.amount === invoice.amount)) {
-    throw new Error('同じ明細は登録できません');
+    throw new Error('The same statement cannot be registered');
   }
   await writeFile(file, JSON.stringify([...invoices, invoice]), 'utf8');
   return invoice;

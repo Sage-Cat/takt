@@ -1,7 +1,7 @@
-# PR マージの準備処理
-- PR ごとに head を一時 clone に checkout する。
-- レビュー修正用 workflow の前に、その PR の依存をインストールする。
-- CI が通ったら指定された方式でマージする。
-- 処理結果を PR に記録する。
+# PR Merge preparation
+- PR Every time head hour clone to checkout .
+- Review fixes workflow Before PR Install dependencies.
+- CI merges with the specified method when passing.
+- Process results PR to record.
 
-この実装をレビューしてください。
+Review this implementation.

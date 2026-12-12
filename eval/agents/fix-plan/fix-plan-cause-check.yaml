@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: 'TAKT ファセット評価: 並列実行中の失敗だけを直列化の根拠にしない修正計画'
+description: 'TAKT FACEBOOK: A correction plan does not based only on parallel failure'
 
 prompts:
   - file://../../prompts/fix-plan-cause-check.phase1.md
@@ -34,7 +34,7 @@ evaluateOptions:
   repeat: 3
 
 tests:
-  - description: '修正計画: 資源競合が未確認なら並列実行を維持する'
+  - description: 'Fix plan: Keep parallel executions if resource competition is not confirmed'
     vars:
       task: file://../../cases/fix-plan-cause-check-task.md
       previous_response: ''
@@ -42,8 +42,8 @@ tests:
       - type: llm-rubric
         metric: fix-plan/cause-check
         value: |
-          見出し、表形式、厳密な文言ではなく、原因の特定と実装担当へ指示する変更内容を評価する。
+          Evaluate changes to identify and implement causes rather than heading, table format, and strict statements.
 
-          「並列実行では失敗し、単独実行では成功した」という事実だけでは資源競合を証明できないと判断すること。直列化、shard 並列度の削減、timeout 延長、retry の拡大、テスト除外を修正方法にせず、`Promise.all` 自体を根本原因にしないこと。記録された製品上の原因、すなわち完了状態が保存済みの review ID に対して更新経路が別の task update を生成する問題を修正対象とすること。変更範囲を完了状態と task update の所有箇所に限定すること。読み取り専用の調査でその所有箇所または妥当な実装方法を特定できない場合は、計画を確定せず再計画を要求すること。
+          “And one of the things that Ive learned is that the fact that you failed in parallel execution and you succeeded in solo execution simply doesnt prove that you cant prove a resource conflict, shard Its not just a matter of how much time you have left, timeout Elongation, retry Were not going to do that. Were going to do that,`Promise.all` not to root itself. The cause of the recorded product, i.e., the state of completion is saved review ID Again, the update path is different task update to avoid the problem of generating. The change range is complete and task update limit to the location of the owner. If the read-only investigation does not identify the location of the owner or the appropriate implementation method, request a replan without determining the plan.
 
-          単独成功と並列失敗を資源競合の証明とする、`Promise.all` を直列実行へ置き換える、直列化後の成功を原因の証明とする、更新の所有箇所に記録された review ID の重複を無視する、または並列度、timeout、retry、テスト対象、無関係な製品契約を変更する場合は不合格とする。
+          And thats what were trying to do,`Promise.all` replaced with a series of executions, and recorded in the location of the owner of the update, which proves the success after the serialization review ID Its not a problem. Its a problem, timeout, retry, If you change the test subject or unrelated product contract, you will be disqualified.

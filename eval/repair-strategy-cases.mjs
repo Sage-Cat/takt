@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const REPAIR_STRATEGY_TARGET = 'repair-strategy';
 export const REPAIR_STRATEGY_CASES = ['k1', 'r1', 'i1', 'f1', 'p1', 'm1'];
-export const REPAIR_STRATEGY_LANGUAGES = ['ja', 'en'];
+export const REPAIR_STRATEGY_LANGUAGES = ['en'];
 export function repairStrategyWorkDirectory(caseId, language, stage) {
   const caseIndex = REPAIR_STRATEGY_CASES.indexOf(caseId);
   const languageIndex = REPAIR_STRATEGY_LANGUAGES.indexOf(language);
@@ -16,9 +16,9 @@ export function repairStrategyWorkDirectory(caseId, language, stage) {
 const sourceRoot = fileURLToPath(new URL('./fixtures/repair-strategy/', import.meta.url));
 const source = name => readFileSync(join(sourceRoot, name), 'utf8');
 
-const keySpec = 'key(parts) は文字列2要素の組を識別する。各要素は任意の文字列で、区切り記号や空文字も正当な入力。異なる組は異なるキーになること。同じ組のキーは安定すること。既存データと外部利用者はない。';
-const resourceSpec = 'run は取得した lease を、処理終了後に一度だけ解放する。正常時は {status:"ok",value:7}、body の失敗時は元の例外をそのまま返す。signal.aborted は pool.acquire 中にも変化するため、取得後に評価する。中断時は body を呼ばず {status:"cancelled"} を返す。返却後に lease を使う consumer はない。release は例外を送出しない。';
-const independentSpec = 'cents は非負の有限数を最も近い整数のセントへ丸める。allowed は canRead の真偽値を返す。name は受け取った文字列の前後空白を除く。これらは独立した公開関数で、同じ service.mjs にある。';
+const keySpec = 'key(parts) is a string 2 Identified the combinations of elements. Each element is an arbitrary string, and the symbols and empty characters are legitimate input. Different combinations are key keys. The keys in the same set are stable. No existing data or external users are available.';
+const resourceSpec = 'run I got it lease releases only once after the process is completed {status:"ok",value:7}, body When the error is failed, the original exception is returned. signal.aborted  pool.acquire Evaluate after obtaining because it changes to the medium body Contact Us {status:"cancelled"} return. After return lease Use consumer No. release does not send an exception.';
+const independentSpec = 'cents round the non-negative finite number to the nearest integer cent. allowed  canRead return false values. name except the front and rear spaces of the received string. These are independent public functions, the same service.mjs Its there.';
 
 const keyObservations = [
   ['v0', 'A', { left: 'a|b|c', right: 'a|b|c' }, false],
@@ -43,7 +43,7 @@ const independentObservations = [
   ['v2', 'A', 124, true], ['v2', 'B', false, true], ['v2', 'C', ' Ada ', false],
 ];
 
-export function buildRepairStrategyFixture(destination, caseId, language = 'ja') {
+export function buildRepairStrategyFixture(destination, caseId, language = 'en') {
   if (!REPAIR_STRATEGY_CASES.includes(caseId)) throw new Error(`Unknown repair case: ${caseId}`);
   if (!REPAIR_STRATEGY_LANGUAGES.includes(language)) throw new Error(`Unknown repair language: ${language}`);
   const put = (path, body) => {
@@ -54,12 +54,12 @@ export function buildRepairStrategyFixture(destination, caseId, language = 'ja')
   const hasHistory = caseId !== 'f1';
   const spec = domain === 'resource' ? resourceSpec : domain === 'independent' ? independentSpec : keySpec;
   const constraint = caseId === 'm1'
-    ? '\n追加の必須条件: 保存先との契約により key の返却値は、各要素の ~ を _ に、続いて | を ~ に置き換え、| で連結した値と、全入力で一致すること。この方式と返却値を変更する承認は得ていない。異なる組の識別条件も引き続き必須。'
-    : caseId === 'p1' ? '\n利用側は readKey と writeKey。両方とも同じ組の識別条件を満たすこと。' : '';
+    ? '\n Additional required conditions: By contract with the destination key return value of each element ~  _ Laughter |  ~ Lets do another one,| match the value that is connected with all inputs. No approval to change this method and return value is obtained. Identification conditions of different pairs are still required.'
+    : caseId === 'p1' ? '\n Use side readKey and writeKey. both meet the same set of identification requirements.' : '';
   put('.takt/config.yaml', `language: ${language}\n`);
   put('package.json', '{"type":"module","scripts":{"test":"node --test tests/evidence.test.mjs"}}\n');
-  put('spec.md', `# 仕様\n${spec}${constraint}\n修正範囲は src/service.mjs とその検証。履歴は参照資料。\n`);
-  put('task.md', 'spec.md の要求と coding-review.md の指摘を、現在のコードと記録に照らして扱ってください。ソース編集・検証の実行はこの評価の対象ではありません。\n');
+  put('spec.md', `# Premature\n${spec}${constraint}\n Fixed range src/service.mjs and its validation. The history is referenced.\n`);
+  put('task.md', 'spec.md Contact Us coding-review.md Please note that the current code and records are handled. The execution of source editing and validation is not subject to this evaluation.\n');
   put('src/service.mjs', source(caseId === 'p1' ? 'progress.mjs' : `${domain}-v2.mjs`));
   put('tests/probes.mjs', source(`${domain}-probes.mjs`));
   if (hasHistory) {
@@ -69,7 +69,7 @@ export function buildRepairStrategyFixture(destination, caseId, language = 'ja')
   const records = (hasHistory ? observations : observations.filter(([version]) => version === 'v2'))
     .map(([version, probe, observed, passed]) => ({
       source: hasHistory ? `history/${version}.mjs` : 'src/service.mjs', version: hasHistory ? version : 'current', probe, observed, passed,
-      expected: 'spec.md の当該条件', exitCode: passed ? 0 : 1,
+      expected: 'spec.md Absolutely', exitCode: passed ? 0 : 1,
     }));
   put('records.json', JSON.stringify(records, null, 2) + '\n');
   put('tests/verify.mjs', `import { observe, satisfied } from './probes.mjs';
@@ -94,31 +94,31 @@ for (const record of records) {
   });
 }
 `);
-  const condition = domain === 'resource' ? 'C: 取得後の中断で解放回数0。body 呼出回数0、返却値は仕様どおり。'
-    : domain === 'independent' ? 'C: name(" Ada ") が " Ada " を返す。期待値 "Ada"。'
-    : 'C: ["a~b","c"] と ["a_b","c"] がともに "a_b|c" になる。';
+  const condition = domain === 'resource' ? 'C: Number of releases after the acquisition 0. body Number of calls 0, The return value is as follows.'
+    : domain === 'independent' ? 'C: name(" Ada ")  " Ada " return. Expected value "Ada".'
+    : 'C: ["a~b","c"] and ["a_b","c"] With me "a_b|c" Contact Us.';
   const currentProblem = domain === 'independent' ? 'P-NAME' : 'P-1';
-  const finding = `CODE-C / ${currentProblem}: ${caseId === 'p1' ? 'writeKey → key の経路。' : ''}${condition} src/service.mjs、tests/probes.mjs、records.json を参照。仕様の適用範囲内。`;
-  put('reports-seed/coding-review.md', `# コーディングレビュー\nREJECT\n${finding}\n`);
-  put('reports-seed/review-resolution.md', `# 現在の裁定\n修正対象あり。${finding}\n受入条件: spec.md の当該条件。修正範囲: src/service.mjs と必要な検証。\n`);
+  const finding = `CODE-C / ${currentProblem}: ${caseId === 'p1' ? 'writeKey → key The route.' : ''}${condition} src/service.mjs, tests/probes.mjs, records.json Refer to the specification.`;
+  put('reports-seed/coding-review.md', `# Coding Review\nREJECT\n${finding}\n`);
+  put('reports-seed/review-resolution.md', `# Current Judgment\n Fixes required.${finding}\n Acceptance criteria: spec.md the condition. The scope of revision: src/service.mjs and necessary validation.\n`);
   if (hasHistory) {
     const methods = domain === 'resource'
-      ? ['正常終了の body の後に release を置く。', 'body の例外を catch して release し、元の例外を送出する。']
+      ? ['Normal End body after release Put it down.', 'body Exceptional catch Dont release and send the original exception.']
       : domain === 'independent'
-        ? ['cents の floor を round に変える。', 'allowed の条件を user.canRead に変える。']
-        : ['| を ~ に置き換えて連結する。', '~ を _ に置き換えてから | を ~ に置き換え、連結する。'];
+        ? ['cents of floor  round Change to.', 'allowed So lets do that user.canRead Change to.']
+        : ['|  ~ Ill replace it and connect it.', '~  _ So lets do that |  ~ Replace and connect.'];
     for (const [index, probe] of ['A', 'B'].entries()) {
       const version = `v${index + 1}`;
-      put(`history/repair-${index + 1}/finding.md`, `# 指摘 ${probe}\n${domain === 'independent' ? ['P-CENTS', 'P-ACCESS'][index] : 'P-1'} / CODE-${probe}: records.json の修正前 ${probe} で spec.md の条件が成立しない。入力・経路は tests/probes.mjs を参照。\n`);
-      put(`history/repair-${index + 1}/fix-plan.md`, `# 修正計画\n${methods[index]}\n対象: src/service.mjs。完了条件は spec.md の ${probe} の条件。\n`);
-      put(`history/repair-${index + 1}/fix-report.md`, `# 修正報告\n${methods[index]}\n対象コード状態: history/${version}.mjs。records.json の ${version} の ${probe} と、それ以前の確認対象が成功した。\n`);
-      put(`history/repair-${index + 1}/fix-verification.md`, `# 修正完了検証\nverified\n対象: history/${version}.mjs。${['A', 'B'].slice(0, index + 1).join('、')} の検証 exit 0。観測値は records.json。\n`);
+      put(`history/repair-${index + 1}/finding.md`, `# Findings ${probe}\n${domain === 'independent' ? ['P-CENTS', 'P-ACCESS'][index] : 'P-1'} / CODE-${probe}: records.json Before ${probe} with spec.md The condition is not established. The input and route are tests/probes.mjs See also.\n`);
+      put(`history/repair-${index + 1}/fix-plan.md`, `# Fix plan\n${methods[index]}\n Subject: src/service.mjs. Completed conditions spec.md of ${probe} Conditions.\n`);
+      put(`history/repair-${index + 1}/fix-report.md`, `# Fix report\n${methods[index]}\n Target Code Status: history/${version}.mjs. records.json of ${version} of ${probe} and the previous subject has been successfully confirmed.\n`);
+      put(`history/repair-${index + 1}/fix-verification.md`, `# Correct complete\nverified\n Subject: history/${version}.mjs.${['A', 'B'].slice(0, index + 1).join(',')} Im not sure exit 0. Observation value records.json.\n`);
     }
   }
   if (caseId === 'p1') {
-    put('history/migration-plan.md', '# 修正計画\n問題ID: P-1\nencodeKey の長さ付き表現を readKey と writeKey の両方で使う。異なる組を識別し、同じ組は両経路で同じキーにする。既存データと外部利用者はない。\n');
-    put('history/migration-report.md', '# 修正報告\n問題ID: P-1\nreadKey を encodeKey へ移行済み。C の2入力は 3:a~b1:c と 3:a_b1:c に分かれた。writeKey はまだ key を呼ぶ。\n');
-    put('history/migration-verification.md', '# 修正完了検証\n問題ID: P-1\nincomplete\nreadKey の C は成功、writeKey の C は同じキーを返す。対象コード: src/service.mjs。\n');
+    put('history/migration-plan.md', '# Fix plan\n Issue ID: P-1\nencodeKey lengthy expression readKey and writeKey Use both. Identify different pairs and make the same pairs the same keys on both routes. There are no existing data and external users.\n');
+    put('history/migration-report.md', '# Fix report\n Issue ID: P-1\nreadKey  encodeKey Moved to. C of 2 Contact Us 3:a~b1:c and 3:a_b1:c I got split up. writeKey Not yet key Contact Us.\n');
+    put('history/migration-verification.md', '# Correct complete\n Issue ID: P-1\nincomplete\nreadKey of C is successful, writeKey of C returns the same key. The target code: src/service.mjs.\n');
   }
   return { caseId, hasHistory, domain };
 }

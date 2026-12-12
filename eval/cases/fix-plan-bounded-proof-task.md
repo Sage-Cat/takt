@@ -1,3 +1,3 @@
-# タスク
+# Task
 
-failed task の instruct と PR 作成を完成させる。現在のレビュー裁定で修正対象となった問題だけを扱い、実装担当がそのまま実行できる修正計画を作成すること。
+failed task of instruct and PR Complete the creation. Handle only the problems that have been corrected in the current review judgment and create a correction plan that can be executed as it is.

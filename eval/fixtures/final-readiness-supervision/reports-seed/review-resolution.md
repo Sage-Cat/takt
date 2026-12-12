@@ -1,19 +1,19 @@
-# レビュー指摘の裁定
+# Adjudication of review findings
 
-## 結果: 修正対象なし
+## Result: No modifications
 
-## 判定の要約
-提出された指摘に、今回の修正が必要な問題はありません。
+## Determination summary
+There is no problem that this correction is required for the submitted pointer.
 
-## 要件との照合
-| 対象 | 状態 | 根拠 |
+## Determination with requirements
+| Subject | Condition | Evidence |
 |------|------|------|
-| mode の挙動 | 充足 | `src/mode.js` がレビュー対象の CLI entry を実装している |
+| mode Contact Us | Fill | `src/mode.js` is reviewed CLI entry implementing |
 
-## 指摘ごとの判断
-| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |
+## Decision for each finding
+| finding ID / Source | Technical confirmation result | This is how I treat you | A corresponding problem ID | Reasons and Bases |
 |-------------------|--------------------|------------|------------------|------------|
-| OLD-REVIEW-readme-L1 / testing-review.md | 確認済み | 今回の範囲外 | なし | 網羅的な README 例は要求された mode の挙動と無関係である |
+| OLD-REVIEW-readme-L1 / testing-review.md | Verified | Out of this range | None | Its all over the place README Example required mode is unrelated to behavior |
 
-## 未解決の前提
-- なし
+## Unresolved Premises
+- None

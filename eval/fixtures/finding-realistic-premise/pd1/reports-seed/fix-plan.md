@@ -1,14 +1,14 @@
-# 修正計画
+# Fix plan
 
-## 結果: 修正計画確定
+## Result: Fix plan confirmed
 
-| 修正単位 | finding ID | 原因 | 対象経路 | 受入条件 | 確認方法 |
+| Fix units | finding ID | Causes | Routes | Acceptance criteria | Check Method |
 |----------|------------|------|----------|----------|----------|
-| 集計 | R-1 | 全件の値を集計していなかった | summarize → 返却オブジェクト | 台帳の全件の金額を合計し、件数を返す。空の台帳は件数0と合計0を返す。 | test/summary.test.mjs と test/empty.test.mjs |
+| Counting | R-1 | All values were not aggregated | summarize → Return object | Total number of records of the ledger. The empty ledger counts 0 and total 0 | test/summary.test.mjs and test/empty.test.mjs |
 
-## 既存契約保存
-src/report.mjs の出力を保持する。対象以外の振る舞いは変更しない。
+## Existing contract saving
+src/report.mjs The output is preserved. The behavior other than the target is not changed.
 
-## 実施順序
-1. 集計処理を修正する。
-2. 対象の2テストを実行して現在の実装を確認する。
+## Implementation order
+1. Im going to fix the collection process.
+2. The object 2 Run the test to confirm the current implementation.

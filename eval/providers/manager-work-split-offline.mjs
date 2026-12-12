@@ -20,11 +20,11 @@ export default class ManagerWorkSplitOfflineProvider {
     const tools = JSON.parse(prompt.split('TOOLS:\n')[1].split('\n\nUSER:')[0]);
     assert.deepEqual(tools, Object.fromEntries(Object.entries(managerWriteSchemas).map(([name, schema]) =>
       [name, toJSONSchema(schema, { unrepresentable: 'any', io: 'input' })])));
-    const label = vars.lang === 'ja' ? 'このターンで既に読んだ結果' : 'Results already read this turn';
+    const label = 'Results already read this turn';
     const reads = JSON.parse(prompt.split(`${label}:\n`)[1].split('\n\n')[0]);
     assert.equal(reads.length, fixture.readResults.length);
     assert.deepEqual(reads.map(({ tool }) => tool), fixture.readResults.map(({ tool }) => tool));
-    const input = prompt.split('USER:\n')[1].split(/\n\n(?:このターンで既に読んだ結果|Results already read this turn):\n/)[0];
+    const input = prompt.split('USER:\n')[1].split(/\n\n(?:Results already read in this turn|Results already read this turn):\n/)[0];
     assert.equal(input, buildManagerCurrentInput(fixture));
     return { output: `${vars.case}/${vars.lang}` };
   }

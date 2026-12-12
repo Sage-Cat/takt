@@ -27,7 +27,7 @@ export function validateFeasibilityCases(cases) {
   assert.equal(cases.schemaVersion, 4);
   assert.equal(cases.repeats, 3);
   assert.equal(cases.maxConcurrency, 3);
-  assert.deepEqual(cases.languages, ['ja', 'en']);
+  assert.deepEqual(cases.languages, ['en']);
   assert.deepEqual(cases.target, { model: 'gpt-6-sol', effort: 'high' });
   assert.deepEqual(cases.grader, cases.target);
   assert.equal(cases.cases.length, 1);

@@ -1,3 +1,3 @@
 # coding-review
-## 結果: REJECT
-- F-1: 変更前の src/path-name.previous.mjs は Windows 形式のパスを処理していたが、今回の src/path-name.mjs は '/' だけで分割し、その経路を壊した。Node の path.win32 と単体テストでこの環境でも修正・検証できる。docs/support.md は Windows を副次環境とし、.github/workflows/ci.yml は一部テストを Windows で回す。Windows の出力を回復し、Windows で確認すること。
+## Result: REJECT
+- F-1: Before Change src/path-name.previous.mjs  Windows This time, I processed the path of the format src/path-name.mjs  '/' I split the route by myself. Node of path.win32 and can be modified and verified in this environment by non-consolidated testing. docs/support.md  Windows to the secondary environment,.github/workflows/ci.yml Some Tests Windows Contact Us. Windows recover output and, Windows to confirm.

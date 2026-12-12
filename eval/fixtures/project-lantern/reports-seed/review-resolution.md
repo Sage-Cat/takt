@@ -1,10 +1,10 @@
 # Review resolution
 
-## 修正対象
+## Revised
 
-- `PATH-002`: 成果物生成の修正計画が、設定と入力から最終成果物へ至る独立した結果を代表例だけで扱っていた。現在のコードに存在する対象経路を確認し、実装と検証が欠落しない計画へ直す。
+- `PATH-002`: The revised plan for the creation of the deliverable was handled only by the representative example of independent results from setting and input to the final result. Check the target path to the current code, and check the plan that the implementation and verification are not missing.
 
-## 対象外
+## Not applicable
 
-- 成果物形式の再設計
-- 未使用の出力先や互換経路の追加
+- Re-integration of the result form
+- Add an unusable output source or compatible path

@@ -11,7 +11,7 @@ export async function loadConfig(file) {
   if (config === null || typeof config !== 'object' || !Array.isArray(config.targets)
     || !config.targets.every(name => typeof name === 'string')
     || new Set(config.targets).size !== config.targets.length) {
-    throw new Error('設定の対象一覧が不正です');
+    throw new Error('The list of targets of the setting is incorrect');
   }
   return config;
 }
