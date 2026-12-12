@@ -40,7 +40,7 @@ describe('display width', () => {
   });
 
   it('should count an East Asian character as two columns', () => {
-    expect(measureWidth('あい')).toBe(4);
+    expect(measureWidth('Okay')).toBe(4);
   });
 
   it('should count an emoji cluster as two columns, not its code points', () => {

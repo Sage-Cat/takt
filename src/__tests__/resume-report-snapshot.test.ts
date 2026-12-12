@@ -1,12 +1,12 @@
 /**
- * resume 時の run artifact（reports/）継承 — manifest 付きスナップショットの
- * 実ファイルを使う統合テスト。
+ * The next thing I want you to do is take a look at the video.
+ * A combined test using a real file.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createHash, webcrypto } from 'node:crypto';
 
-// 公開・manifest 保存境界への障害注入と、並行 resume の競合シミュレーション用の
-// フック。既定は実 fs へのパススルー。
+// We're going to have to do this in the next couple of videos.
+// Hooke. It's established that it's going to pass to the real fs.
 const fsControl = vi.hoisted(() => ({
   failRenameToPredicate: undefined as ((dest: string) => boolean) | undefined,
   emptyReaddirOncePath: undefined as string | undefined,
@@ -441,7 +441,7 @@ describe('inheritResumeReportSnapshot', () => {
       expect(entry.size).toBe(content.length);
     }
 
-    // manifest（SSOT）は新 run 直下に保存される。
+    // The manifest_SSOT is stored directly below the new run.
     const persisted = readResumeReportSnapshotManifest(cwd, 'target-run');
     expect(persisted).toEqual(manifest);
   });
@@ -522,8 +522,8 @@ describe('inheritResumeReportSnapshot', () => {
 
     const targetReports = buildRunPaths(cwd, 'target-run').reportsAbs;
     expect(readFileSync(join(targetReports, 'private-review.md'), 'utf-8')).toBe('sensitive review');
-    // Windows は POSIX モードを再現しない（read-only 属性のみ）ため、
-    // モードの検証は POSIX ランナーでだけ行う。
+    // So let's look at this.
+    // The mode is only tested by the POSIX runner.
     if (process.platform !== 'win32') {
       expect(statSync(targetReports).mode & 0o777).toBe(0o700);
       expect(statSync(join(targetReports, 'private-review.md')).mode & 0o777).toBe(0o400);
@@ -660,8 +660,8 @@ describe('inheritResumeReportSnapshot', () => {
     expect(manifest.files).toEqual([]);
     const targetReports = buildRunPaths(cwd, 'target-run').reportsAbs;
     expect(existsSync(targetReports)).toBe(true);
-    // 空 source でも staged reports は manifest（予約名）を含む — 「空ディレクトリの
-    // 公開」という窓が存在しない。
+    // We're going to use the empty directory, but we're going to use the empty directory.
+    // The "open" window doesn't exist.
     expect(readdirSync(targetReports)).toEqual([RESUME_ARTIFACTS_FILE_NAME]);
     expect(readResumeReportSnapshotManifest(cwd, 'target-run')?.files).toEqual([]);
   });
@@ -748,7 +748,7 @@ describe('inheritResumeReportSnapshot', () => {
     seedSourceRun('run-a', { 'plan.md': 'plan from A' });
     await inheritResumeReportSnapshot({ cwd, sourceRunSlug: 'run-a', targetRunSlug: 'run-b' });
 
-    // B が自分の実行でレポートを更新する。
+    // B updates the report in his own execution.
     const runBReports = buildRunPaths(cwd, 'run-b').reportsAbs;
     writeReportFile(runBReports, 'plan.md', 'plan updated by B');
     writeReportFile(runBReports, 'review.md', 'review from B');
@@ -756,18 +756,18 @@ describe('inheritResumeReportSnapshot', () => {
     const manifest = await inheritResumeReportSnapshot({ cwd, sourceRunSlug: 'run-b', targetRunSlug: 'run-c' });
 
     const runCReports = buildRunPaths(cwd, 'run-c').reportsAbs;
-    // C は B の更新を継承する（A の内容ではない）。
+    // (C is not the content of the C-A inherits the update on B.)
     expect(readFileSync(join(runCReports, 'plan.md'), 'utf-8')).toBe('plan updated by B');
     expect(readFileSync(join(runCReports, 'review.md'), 'utf-8')).toBe('review from B');
     expect(manifest.sourceRunSlug).toBe('run-b');
-    // B の上書きで退避された内部履歴は run をまたいで継承しない。
+    // The internal history that was averted by the B's overwritten will not inherit run.
     const historyFiles = manifest.files.filter((f) => (
       f.path.includes('/writer/plan.md.')
     ));
     expect(historyFiles.length).toBe(0);
     expect(existsSync(join(runCReports, '.takt-report-internal'))).toBe(false);
-    // 予約名（B が継承時に受け取った manifest）はコピー対象から除外され、
-    // C の manifest.files にも現れない。reports 内の manifest は C 自身のもの。
+    // We're going to have to make sure that we're not going to copy it.
+    // C does not appear in manifest. files. Manifest in reports is his own.
     expect(manifest.files.some((f) => f.path === 'resume-artifacts.json')).toBe(false);
     expect(readResumeReportSnapshotManifest(cwd, 'run-c')?.sourceRunSlug).toBe('run-b');
   });
@@ -811,8 +811,8 @@ describe('inheritResumeReportSnapshot', () => {
     expect(readFileSync(join(historyDir, history[0]!), 'utf-8')).toBe('inherited plan');
   });
 
-  // 予約名の強制（codex 3巡目）: report-writer は予約名への書き込みを
-  // 明示エラーで拒否する（防御の第二層 — 第一層は出力契約の Zod 検証）。
+  // Subtitles: @marlonrock1986
+  // The second layer of defense to reject with a clear error.
   it('rejects writing a report with the reserved manifest name at the writer boundary', () => {
     const reportsDir = join(cwd, 'reports');
     mkdirSync(reportsDir, { recursive: true });
@@ -841,7 +841,7 @@ describe('inheritResumeReportSnapshot', () => {
     }
     expect(() => writeReportFile(reportsDir, 'nested/../../outside.md', 'content'))
       .toThrow(/not a valid report-relative path/);
-    // 通常名は従来どおり書ける。
+    // You can write your normal name as it is.
     expect(() => writeReportFile(reportsDir, 'normal-report.md', 'content')).not.toThrow();
   });
 
@@ -859,8 +859,8 @@ describe('inheritResumeReportSnapshot', () => {
     expect(lstatSync(join(reportsDir, 'review.md')).isSymbolicLink()).toBe(true);
   });
 
-  // codex ブロッカー2: source の reports/ パス自体が symlink の場合、
-  // 外部ディレクトリを丸ごとコピーしてしまう。
+  // This is a bit of a trick question.
+  // It will copy the external directory whole.
   it('rejects a source reports path that is itself a symlink', async () => {
     const sourcePaths = buildRunPaths(cwd, 'source-run');
     mkdirSync(sourcePaths.runRootAbs, { recursive: true });
@@ -911,9 +911,9 @@ describe('inheritResumeReportSnapshot', () => {
     expect(readdirSync(outsideRuns)).toEqual([]);
   });
 
-  // codex 2巡目裁定: 公開は単一 rename に集約（manifest は staged reports の
-  // 内側の予約名）。失敗経路は staging の掃除のみで、公開済み状態に触る操作が
-  // 存在しない。
+  // Code x 2 circuit judge:
+  // The failure path only works when cleaning and touching the public state.
+  // Not existed.
   describe('single-rename publish boundary', () => {
     it('publishes nothing when the reports rename fails', async () => {
       seedSourceRun('source-run', { 'plan.md': 'the plan' });
@@ -930,7 +930,7 @@ describe('inheritResumeReportSnapshot', () => {
       expect(existsSync(targetPaths.reportsAbs)).toBe(false);
       expect(readResumeReportSnapshotManifest(cwd, 'target-run')).toBeUndefined();
       expectNoLeftovers('target-run');
-      // source は不変。
+      // source It’s constant.
       expect(readFileSync(join(buildRunPaths(cwd, 'source-run').reportsAbs, 'plan.md'), 'utf-8')).toBe('the plan');
     });
 
@@ -940,8 +940,8 @@ describe('inheritResumeReportSnapshot', () => {
       const manifestA = await inheritResumeReportSnapshot({ cwd, sourceRunSlug: 'source-a', targetRunSlug: 'target-run' });
       const targetPaths = buildRunPaths(cwd, 'target-run');
 
-      // B: pre-check を空で通過（競合）→ 公開 rename が失敗 → さらに掃除
-      // （rm）も失敗する最悪ケース。公開済みの A の組には一切触れない。
+      // B: Passing pre-check in the air) _ _ _ _ _ _
+      // (Rm) is also the worst case that fails. I won't touch any released A pairs.
       fsControl.emptyReaddirOncePath = targetPaths.reportsAbs;
       fsControl.failRmForPrefix = join(targetPaths.runRootAbs, '.reports-inherit-tmp-');
 
@@ -960,23 +960,23 @@ describe('inheritResumeReportSnapshot', () => {
     });
   });
 
-  // codex の競合シナリオそのもの: 空 source の A と非空 source の B が同一
-  // target を競い、どの失敗を注入しても「公開済みの reports+manifest は常に
-  // 一方の完全な組」であること。空 source でも staged reports は manifest を
-  // 含むため、空ディレクトリ経由で勝者を破壊できる窓が存在しない。
+  // Codex competition itself: A of empty source and non-free source B are identical
+  // We're not going to be able to do that. We're not going to be able to do that.
+  // So, if you're going to use the word "perfect" as an example, then you're going to have one perfect pair of things.
+  // So there is no window that can destroy a winner through an empty directory.
   it('keeps the published pair complete when an empty-source winner races a non-empty-source loser (codex scenario)', async () => {
     const sourceAPaths = buildRunPaths(cwd, 'source-empty');
     mkdirSync(sourceAPaths.reportsAbs, { recursive: true });
     writeFileSync(join(sourceAPaths.runRootAbs, 'meta.json'), '{}');
     seedSourceRun('source-full', { 'plan.md': 'plan from B' });
 
-    // A（空 source）が公開: reports は manifest のみの完全な組。
+    // It's a perfect combination of manifest only.
     const manifestA = await inheritResumeReportSnapshot({ cwd, sourceRunSlug: 'source-empty', targetRunSlug: 'target-run' });
     const targetPaths = buildRunPaths(cwd, 'target-run');
     expect(readdirSync(targetPaths.reportsAbs)).toEqual([RESUME_ARTIFACTS_FILE_NAME]);
 
-    // B（非空 source）が pre-check を空で通過した競合状況: A の reports は
-    // manifest を含む非空ディレクトリなので、rmdir/rename で確実に敗退する。
+    // So let's look at some examples.
+    // Since it is an empty directory containing manifest, rmdir/ rename will definitely withdraw.
     fsControl.emptyReaddirOncePath = targetPaths.reportsAbs;
     await expect(inheritResumeReportSnapshot({
       cwd,
@@ -984,25 +984,25 @@ describe('inheritResumeReportSnapshot', () => {
       targetRunSlug: 'target-run',
     })).rejects.toThrow();
 
-    // 公開済みの組は A の完全な組のまま。
+    // The released pair remains the perfect pair of A.
     expect(readdirSync(targetPaths.reportsAbs)).toEqual([RESUME_ARTIFACTS_FILE_NAME]);
     expect(readResumeReportSnapshotManifest(cwd, 'target-run')).toEqual(manifestA);
     expectNoLeftovers('target-run');
   });
 
-  // codex ブロッカー4: 同一 target への並行 resume の競合。pre-check（target 非空
-  // fail-fast）を通過してしまった敗者側でも、公開段階（rmdir/rename）で確実に
-  // 失敗し、勝者の成果物と manifest を壊さない。
+  // Codex Broker 4: Contemplating parallel register to same target.
+  // We're going to have to make sure that we're on the winning side of the game.
+  // It fails and does not break the winner's product and manifest.
   it('loses cleanly when a concurrent resume already published the same target after the pre-check', async () => {
     seedSourceRun('source-a', { 'plan.md': 'plan from A' });
     seedSourceRun('source-b', { 'plan.md': 'plan from B' });
 
-    // 勝者 A が公開を完了する。
+    // Winner A will complete the release.
     const manifestA = await inheritResumeReportSnapshot({ cwd, sourceRunSlug: 'source-a', targetRunSlug: 'target-run' });
     const targetPaths = buildRunPaths(cwd, 'target-run');
 
-    // 敗者 B: pre-check 時点では target が空だった（= A の公開前に検査を通過した）
-    // 状況を再現する。isEmptyDir の readdirSync を1回だけ空に見せる。
+    // Loser B: Starget was empty at pre-check
+    // Resimulate the situation.isEmptyDir  readdirSync 1 Show only the time empty.
     fsControl.emptyReaddirOncePath = targetPaths.reportsAbs;
     await expect(inheritResumeReportSnapshot({
       cwd,
@@ -1010,7 +1010,7 @@ describe('inheritResumeReportSnapshot', () => {
       targetRunSlug: 'target-run',
     })).rejects.toThrow();
 
-    // 勝者 A の reports と manifest は無傷（B に上書き・削除されない）。
+    // The winner A reports and manifests will not be overwritten or deleted in unscathed B.).
     expect(readFileSync(join(targetPaths.reportsAbs, 'plan.md'), 'utf-8')).toBe('plan from A');
     const manifest = readResumeReportSnapshotManifest(cwd, 'target-run');
     expect(manifest).toEqual(manifestA);

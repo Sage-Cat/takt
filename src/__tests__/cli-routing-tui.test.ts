@@ -324,7 +324,7 @@ describe('TUI routing', () => {
       mockRunTui.mockResolvedValueOnce({ kind: 'selected', workflowId: 'default', result });
     } else {
       setTerminal(false);
-      // 新しい結果型の追加前にも、副作用の未実装を実行して観測する。
+      // Even before adding a new result model, observe the unintended implementation of side effects.
       mockInteractiveMode.mockResolvedValueOnce(result as Awaited<ReturnType<typeof interactiveMode>>);
     }
 

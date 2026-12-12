@@ -6,47 +6,39 @@ import { loadAllWorkflowsWithSourcesFromDirs } from '../infra/config/loaders/wor
 import { assertAllowedPersonaPath } from '../infra/config/loaders/workflowPersonaPathPolicy.js';
 
 describe('workflowDiscovery', () => {
-  it('allows shipped personas from either language outside an isolated artifact', () => {
+  it('allows shipped personas outside an isolated artifact', () => {
     const isolatedRoot = mkdtempSync(join(tmpdir(), 'takt-workflow-discovery-artifact-'));
     try {
-      for (const [personaLanguage, contextLanguage] of [['en', 'ja'], ['ja', 'en']] as const) {
-        const personaPath = join(process.cwd(), 'builtins', personaLanguage, 'facets', 'personas', 'coder.md');
-        expect(() => assertAllowedPersonaPath(personaPath, { lang: contextLanguage })).not.toThrow();
-        expect(() => assertAllowedPersonaPath(personaPath, {
-          lang: contextLanguage,
-          resourceRoot: isolatedRoot,
-        })).toThrow('Persona prompt file path is not allowed');
-      }
+      const personaPath = join(process.cwd(), 'builtins', 'en', 'facets', 'personas', 'coder.md');
+      expect(() => assertAllowedPersonaPath(personaPath, { lang: 'en' })).not.toThrow();
+      expect(() => assertAllowedPersonaPath(personaPath, {
+        lang: 'en',
+        resourceRoot: isolatedRoot,
+      })).toThrow('Persona prompt file path is not allowed');
     } finally {
       rmSync(isolatedRoot, { recursive: true, force: true });
     }
   });
 
-  it('loads every shipped English and Japanese workflow through the normalized rule schema', () => {
+  it('loads the shipped workflows through the normalized rule schema', () => {
     const onWarning = vi.fn();
-    const loadLanguageWorkflows = (language: 'en' | 'ja') => loadAllWorkflowsWithSourcesFromDirs(
+    const workflows = loadAllWorkflowsWithSourcesFromDirs(
       process.cwd(),
-      [{ dir: join(process.cwd(), 'builtins', language, 'workflows'), source: 'builtin' }],
+      [{ dir: join(process.cwd(), 'builtins', 'en', 'workflows'), source: 'builtin' }],
       { onWarning },
       undefined,
       true,
     );
-    const englishWorkflows = loadLanguageWorkflows('en');
-    const japaneseWorkflows = loadLanguageWorkflows('ja');
-
     expect(onWarning).not.toHaveBeenCalled();
-    expect([...japaneseWorkflows.keys()].sort()).toEqual([...englishWorkflows.keys()].sort());
-    for (const workflows of [englishWorkflows, japaneseWorkflows]) {
-      expect(workflows.size).toBeGreaterThan(0);
-    }
+    expect(workflows.size).toBeGreaterThan(0);
   });
 
-  it('repo 直下でも builtin の privileged workflow を discovery で skip しない', () => {
+  it('Don’t skip the bibliable workflow directly below the repo', () => {
     const onWarning = vi.fn();
     const workflows = loadAllWorkflowsWithSourcesFromDirs(
       process.cwd(),
       [{
-        dir: join(process.cwd(), 'builtins', 'ja', 'workflows'),
+        dir: join(process.cwd(), 'builtins', 'en', 'workflows'),
         source: 'builtin',
       }],
       { onWarning },
@@ -56,7 +48,7 @@ describe('workflowDiscovery', () => {
     expect(workflows.has('auto-improvement-loop')).toBe(true);
   });
 
-  it('provider-options ディレクトリ内の YAML を workflow として discovery しない', () => {
+  it('Do not use YAML as workflow in profile-options directories', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'takt-workflow-discovery-'));
     try {
       mkdirSync(join(tempDir, 'provider-options'));

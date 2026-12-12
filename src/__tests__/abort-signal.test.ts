@@ -13,7 +13,7 @@ describe('buildAbortSignal', () => {
     vi.restoreAllMocks();
   });
 
-  it('タイムアウトでabortされる', () => {
+  it('We’re going to have to do something about it', () => {
     const { signal, dispose } = buildAbortSignal(100, undefined);
 
     expect(signal.aborted).toBe(false);
@@ -25,7 +25,7 @@ describe('buildAbortSignal', () => {
     dispose();
   });
 
-  it('親シグナルがabortされると子シグナルへ伝搬する', () => {
+  it('When a parent signal is sent back, it’s transmitted to a child signal', () => {
     const parent = new AbortController();
     const { signal, dispose } = buildAbortSignal(1000, parent.signal);
     const reason = new Error('parent aborted');
@@ -38,7 +38,7 @@ describe('buildAbortSignal', () => {
     dispose();
   });
 
-  it('disposeでタイマーと親リスナーを解放する', () => {
+  it('Release the timer and the pro-resner at depose', () => {
     const parent = new AbortController();
     const addSpy = vi.spyOn(parent.signal, 'addEventListener');
     const removeSpy = vi.spyOn(parent.signal, 'removeEventListener');
@@ -53,7 +53,7 @@ describe('buildAbortSignal', () => {
     expect(removeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('親シグナルが既にabort済みなら即時伝搬する', () => {
+  it('If the parent signal’s already abreasted, I’ll send it to you immediately', () => {
     const parent = new AbortController();
     const reason = new Error('already aborted');
     const addSpy = vi.spyOn(parent.signal, 'addEventListener');
@@ -103,7 +103,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('活動のたびに無応答期限を更新する', () => {
+  it('Every activity has an unreported expiration date', () => {
     const deadline = buildInactivityAbortSignal(100, undefined);
 
     vi.advanceTimersByTime(90);
@@ -117,7 +117,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('in-flight tool 中は通常期限を停止し、stale 上限で abort する', () => {
+  it('In-flight tool', () => {
     const timeoutMs = 100;
     const deadline = buildInactivityAbortSignal(timeoutMs, undefined);
 
@@ -137,7 +137,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('tool 終端後は通常の無応答期限を再開する', () => {
+  it('When the tool ends, resume the normal no-repair', () => {
     const deadline = buildInactivityAbortSignal(100, undefined);
 
     recordWorkflowStepProviderEventActivity(deadline.recordActivity, 'step', {
@@ -156,7 +156,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('execution unit 終了時にその unit の未完了 tool だけを破棄する', () => {
+  it('Discard only unfinished tool of the array on exit', () => {
     const deadline = buildInactivityAbortSignal(100, undefined);
 
     deadline.recordActivity({
@@ -182,7 +182,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('新しい attempt 開始時に欠落した tool 状態を破棄して通常期限を満額取り直す', () => {
+  it('Discard the missing tool state on the new start and rescind the normal time limit', () => {
     const deadline = buildInactivityAbortSignal(100, undefined);
 
     deadline.recordActivity({
@@ -199,7 +199,7 @@ describe('buildInactivityAbortSignal', () => {
     deadline.dispose();
   });
 
-  it('別 execution unit の attempt 開始で in-flight tool を解除しない', () => {
+  it('Do not unscramble the in-light tool at the start of separate arrays', () => {
     const timeoutMs = 100;
     const deadline = buildInactivityAbortSignal(timeoutMs, undefined);
 

@@ -11,46 +11,46 @@ const mockExecFileSync = vi.mocked(execFileSync);
 
 describe('parseDistinctHashes', () => {
   it('should remove only consecutive duplicates', () => {
-    // Given: 連続重複と非連続重複を含む出力
+    // Given: Output containing continuous and unrecorded.
     const output = 'a\na\nb\nb\na\n';
 
-    // When: ハッシュを解析する
+    // When: Parsing hash
     const result = parseDistinctHashes(output);
 
-    // Then: 連続重複のみ除去される
+    // Then: Removed only multiples
     expect(result).toEqual(['a', 'b', 'a']);
   });
 
   it('should return empty array when output is empty', () => {
-    // Given: 空文字列
+    // Given: empty string
     const output = '';
 
-    // When: ハッシュを解析する
+    // When: Parsing hash
     const result = parseDistinctHashes(output);
 
-    // Then: 空配列を返す
+    // Then: Returns an empty array
     expect(result).toEqual([]);
   });
 
   it('should trim each line and drop blank lines', () => {
-    // Given: 前後空白と空行を含む出力
+    // Given: Output containing front and back space and empty lines
     const output = '  hash1  \n\n  hash2\n   \n';
 
-    // When: ハッシュを解析する
+    // When: Parsing hash
     const result = parseDistinctHashes(output);
 
-    // Then: トリム済みの値のみ残る
+    // Then: only left to trymed values
     expect(result).toEqual(['hash1', 'hash2']);
   });
 
   it('should return single hash as one-element array', () => {
-    // Given: 単一ハッシュ
+    // Given: Single hash
     const output = 'single-hash';
 
-    // When: ハッシュを解析する
+    // When: Parsing hash
     const result = parseDistinctHashes(output);
 
-    // Then: 1件配列として返る
+    // Then: return as array
     expect(result).toEqual(['single-hash']);
   });
 });
@@ -61,13 +61,13 @@ describe('runGit', () => {
   });
 
   it('should execute git command with expected options and trim output', () => {
-    // Given: gitコマンドのモック応答
+    // Given: mock response for Git command
     mockExecFileSync.mockReturnValue('  abc123  \n' as never);
 
-    // When: runGit を実行する
+    // When: runGit
     const result = runGit('/repo', ['rev-parse', 'HEAD']);
 
-    // Then: execFileSync が正しい引数で呼ばれ、trimされた値を返す
+    // Then: execFileSync is called with the correct argument,trim Returns the value
     expect(mockExecFileSync).toHaveBeenCalledWith('git', ['rev-parse', 'HEAD'], {
       cwd: '/repo',
       encoding: 'utf-8',

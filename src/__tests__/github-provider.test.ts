@@ -99,7 +99,7 @@ describe('GitHubProvider', () => {
     expect(mockMergePr).toHaveBeenCalledOnce();
   });
 
-  it('選別材料取得を指定番号とcwdで委譲し取得結果を返す', async () => {
+  it('Refer to the result of the selection using the specified number and cwd', async () => {
     const data = { number: 10, title: 'Guide', body: 'Instructions', files: ['docs/guide.md'] };
     mockFetchPrSelectionData.mockReturnValue(data);
     const provider = new GitHubProvider();
@@ -109,7 +109,7 @@ describe('GitHubProvider', () => {
     expect(mockFetchPrSelectionData).toHaveBeenCalledWith(10, '/project');
   });
 
-  it('選別材料取得の失敗を正常な空一覧へ変換しない', async () => {
+  it('Do not convert the loss of the source to a normal empty list', async () => {
     mockFetchPrSelectionData.mockImplementation(() => { throw new Error('selection data unavailable'); });
     const provider = new GitHubProvider();
     const fetch = Reflect.get(provider, 'fetchPrSelectionData');
@@ -118,12 +118,12 @@ describe('GitHubProvider', () => {
     expect(mockFetchPrSelectionData).toHaveBeenCalledWith(10, '/project');
   });
 
-  it.each([undefined, { allPages: true }])('PR一覧の取得指定%jをそのまま委譲する', (options) => {
+  it.each([undefined, { allPages: true }])('PR Specifying the list%j to delegate', (options) => {
     mockListOpenPrs.mockReturnValue([]);
     expect(new GitHubProvider().listOpenPrs('/project', options)).toEqual([]);
     expect(mockListOpenPrs).toHaveBeenCalledWith('/project', options);
   });
-  it('一括一覧の遅延消費を保ってadapterの項目を渡す', () => {
+  it('We’re not going to use the ”if” function again, but we’re not going to use the ”if.”', () => {
     const consumed = vi.fn();
     const item: PrListItem = { number: 123, author: 'alice', base_branch: 'main', head_branch: 'feature/123',
       managed_by_takt: false, labels: [], same_repository: true, draft: false, updated_at: '2026-10-08T00:00:00Z' };
@@ -137,7 +137,7 @@ describe('GitHubProvider', () => {
     expect(consumed).toHaveBeenCalledOnce();
     expect(mockListOpenPrs).toHaveBeenCalledWith('/project', { allPages: true });
   });
-  it('PR metadataと状態取得を指定番号とcwdで委譲する', async () => {
+  it('Assign P metatatata and state fetch by specified number and cwd', async () => {
     const provider = new GitHubProvider();
     mockFetchPrDetails.mockResolvedValue({ number: 123, baseBranch: 'main', sameRepository: true });
     mockFetchPrStatus.mockResolvedValue({ number: 123, merged: false });
@@ -148,7 +148,7 @@ describe('GitHubProvider', () => {
     expect(mockFetchPrStatus).toHaveBeenCalledWith(123, '/project', options);
   });
   describe('checkCliStatus', () => {
-    it('checkGhCli() の結果をそのまま返す', () => {
+    it('Returns the result of checkGhClips)', () => {
       // Given
       const status = { available: true };
       mockCheckGhCli.mockReturnValue(status);
@@ -162,7 +162,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(status);
     });
 
-    it('gh CLI が利用不可の場合は available: false を返す', () => {
+    it('If gh CLI is not available, return available: fose', () => {
       // Given
       mockCheckGhCli.mockReturnValue({ available: false, error: 'gh is not installed' });
       const provider = new GitHubProvider();
@@ -177,7 +177,7 @@ describe('GitHubProvider', () => {
       expect(result.error).toBe('gh is not installed');
     });
 
-    it('cwd を指定した場合は checkGhCli にそのまま転送する', () => {
+    it('If cwd is specified, forward it to checkGhCli', () => {
       // Given
       const status = { available: true };
       mockCheckGhCli.mockReturnValue(status);
@@ -191,7 +191,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(status);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       mockCheckGhCli.mockReturnValue({ available: true });
       const provider = new GitHubProvider();
@@ -205,7 +205,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('fetchIssue', () => {
-    it('fetchIssue(n) に委譲し結果を返す', () => {
+    it('fetchIssue(n) delegates and returns results', () => {
       // Given
       const issue = { number: 42, title: 'Test issue', body: 'Body', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -219,7 +219,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(issue);
     });
 
-    it('cwd を指定した場合は fetchIssue にそのまま転送する', () => {
+    it('cwd If you specify fetchIssue Transfer as it is', () => {
       // Given
       const issue = { number: 10, title: 'Issue', body: '', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -233,7 +233,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(issue);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const issue = { number: 20, title: 'Issue', body: '', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -248,7 +248,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('listOpenIssues', () => {
-    it('listOpenIssues() に委譲し結果を返す', () => {
+    it('listOpenIssues() delegates and returns results', () => {
       const issues = [
         { number: 586, title: 'Repo issue', labels: ['takt-managed'], updated_at: '2026-04-20T12:00:00Z' },
       ];
@@ -261,7 +261,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(issues);
     });
 
-    it('cwd を指定した場合は listOpenIssues にそのまま転送する', () => {
+    it('cwd If you specify listOpenIssues Transfer as it is', () => {
       const issues = [
         { number: 586, title: 'Repo issue', labels: ['takt-managed'], updated_at: '2026-04-20T12:00:00Z' },
       ];
@@ -276,7 +276,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('createIssue', () => {
-    it('createIssue(opts) に委譲し結果を返す', () => {
+    it('createIssue(opts) delegates and returns results', () => {
       // Given
       const opts = { title: 'New issue', body: 'Description' };
       const issueResult = createIssueSuccess(1, 'https://github.com/org/repo/issues/1');
@@ -291,7 +291,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(issueResult);
     });
 
-    it('ラベルを含む場合、opts をそのまま委譲する', () => {
+    it('If label is included, leave the tops as they are', () => {
       // Given
       const opts = { title: 'Bug', body: 'Details', labels: ['bug', 'urgent'] };
       mockCreateIssue.mockReturnValue(createIssueSuccess(2, 'https://github.com/org/repo/issues/2'));
@@ -304,7 +304,7 @@ describe('GitHubProvider', () => {
       expect(mockCreateIssue).toHaveBeenCalledWith(opts, process.cwd());
     });
 
-    it('cwd を指定した場合は createIssue にそのまま転送する', () => {
+    it('cwd If you specify createIssue Transfer as it is', () => {
       // Given
       const opts = { title: 'Issue', body: 'Body' };
       mockCreateIssue.mockReturnValue(createIssueSuccess(3, 'https://github.com/org/repo/issues/3'));
@@ -317,7 +317,7 @@ describe('GitHubProvider', () => {
       expect(mockCreateIssue).toHaveBeenCalledWith(opts, '/worktree/clone');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const opts = { title: 'Issue', body: 'Body' };
       mockCreateIssue.mockReturnValue(createIssueSuccess(4, 'https://github.com/org/repo/issues/4'));
@@ -332,7 +332,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('closeIssue', () => {
-    it('closeIssue(issueNumber, comment, cwd) に委譲し結果を返す', () => {
+    it('closeIssue(issueNumber, comment, cwd) delegates and returns results', () => {
       const closeResult = { success: true };
       mockCloseIssue.mockReturnValue(closeResult);
       const provider = new GitHubProvider();
@@ -343,7 +343,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(closeResult);
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockCloseIssue.mockReturnValue({ success: false, error: 'close blocked' });
       const provider = new GitHubProvider();
 
@@ -352,7 +352,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual({ success: false, error: 'close blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockCloseIssue.mockReturnValue({ success: true });
       const provider = new GitHubProvider();
 
@@ -363,7 +363,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('findExistingPr', () => {
-    it('findExistingPr(branch, cwd) に委譲し PR を返す', () => {
+    it('findExistingPr(branch, cwd) Contact Us PR return', () => {
       // Given
       const pr = { number: 10, url: 'https://github.com/org/repo/pull/10' };
       mockFindExistingPr.mockReturnValue(pr);
@@ -377,7 +377,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(pr);
     });
 
-    it('PR が存在しない場合は undefined を返す', () => {
+    it('If PR does not exist, return undefined', () => {
       // Given
       mockFindExistingPr.mockReturnValue(undefined);
       const provider = new GitHubProvider();
@@ -389,7 +389,7 @@ describe('GitHubProvider', () => {
       expect(result).toBeUndefined();
     });
 
-    it('cwd を指定した場合は findExistingPr にそのまま転送する', () => {
+    it('If cwd is specified, transfer it directly to findExistingPr', () => {
       // Given
       const pr = { number: 20, url: 'https://github.com/org/repo/pull/20' };
       mockFindExistingPr.mockReturnValue(pr);
@@ -403,7 +403,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(pr);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       mockFindExistingPr.mockReturnValue(undefined);
       const provider = new GitHubProvider();
@@ -417,7 +417,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('createPullRequest', () => {
-    it('createPullRequest(opts, cwd) に委譲し結果を返す', () => {
+    it('createPullRequest(opts, cwd) delegates and returns results', () => {
       // Given
       const opts = { branch: 'feat/new', title: 'My PR', body: 'PR body', draft: false };
       const prResult = { success: true, url: 'https://github.com/org/repo/pull/5' };
@@ -432,7 +432,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(prResult);
     });
 
-    it('draft: true の場合、opts をそのまま委譲する', () => {
+    it('draft: If true, leave the opts as it is', () => {
       // Given
       const opts = { branch: 'feat/draft', title: 'Draft PR', body: 'body', draft: true };
       mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/6' });
@@ -445,7 +445,7 @@ describe('GitHubProvider', () => {
       expect(mockCreatePullRequest).toHaveBeenCalledWith(expect.objectContaining({ draft: true }), '/project');
     });
 
-    it('cwd を指定した場合は createPullRequest にそのまま転送する', () => {
+    it('cwd If you specify createPullRequest Transfer as it is', () => {
       // Given
       const opts = { branch: 'feat/x', title: 'PR', body: 'body', draft: false };
       mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/7' });
@@ -458,7 +458,7 @@ describe('GitHubProvider', () => {
       expect(mockCreatePullRequest).toHaveBeenCalledWith(opts, '/worktree/clone');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const opts = { branch: 'feat/y', title: 'PR', body: 'body', draft: false };
       mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/8' });
@@ -473,7 +473,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('commentOnPr', () => {
-    it('commentOnPr(prNumber, body, cwd) に委譲し CommentResult を返す', () => {
+    it('commentOnPr(prNumber, body, cwd) Contact Us CommentResult return', () => {
       const commentResult: CommentResult = { success: true };
       mockCommentOnPr.mockReturnValue(commentResult);
       const provider = new GitHubProvider();
@@ -486,7 +486,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(commentResult);
     });
 
-    it('コメント失敗時はエラー結果を委譲して返す', () => {
+    it('If comment fails, leave the error result to the left', () => {
       // Given
       const commentResult: CommentResult = { success: false, error: 'Permission denied' };
       mockCommentOnPr.mockReturnValue(commentResult);
@@ -500,7 +500,7 @@ describe('GitHubProvider', () => {
       expect(result.error).toBe('Permission denied');
     });
 
-    it('cwd を指定した場合は commentOnPr にそのまま転送する', () => {
+    it('cwd If you specify commentOnPr Transfer as it is', () => {
       // Given
       const commentResult: CommentResult = { success: true };
       mockCommentOnPr.mockReturnValue(commentResult);
@@ -513,7 +513,7 @@ describe('GitHubProvider', () => {
       expect(mockCommentOnPr).toHaveBeenCalledWith(10, 'body', '/worktree/clone');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const commentResult: CommentResult = { success: true };
       mockCommentOnPr.mockReturnValue(commentResult);
@@ -528,7 +528,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('commentOnIssue', () => {
-    it('commentOnIssue(issueNumber, body, cwd) に委譲し結果を返す', () => {
+    it('commentOnIssue(issueNumber, body, cwd) delegates and returns results', () => {
       const commentResult: IssueCommentResult = { success: true };
       mockCommentOnIssue.mockReturnValue(commentResult);
       const provider = new GitHubProvider();
@@ -539,7 +539,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(commentResult);
     });
 
-    it('コメント投稿失敗時は理由付き失敗結果を委譲して返す', () => {
+    it('If you post a comment, you’re going to return the result with a reason', () => {
       const commentResult: IssueCommentResult = { success: false, error: 'Permission denied' };
       mockCommentOnIssue.mockReturnValue(commentResult);
       const provider = new GitHubProvider();
@@ -549,7 +549,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(commentResult);
     });
 
-    it('cwd 省略時は commentOnIssue に process.cwd() を渡す', () => {
+    it('cwd When omitted commentOnIssue  process.cwd() Passing', () => {
       mockCommentOnIssue.mockReturnValue({ success: true });
       const provider = new GitHubProvider();
 
@@ -560,7 +560,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('fetchPrReviewComments', () => {
-    it('fetchPrReviewComments(n) に委譲し結果を返す', () => {
+    it('fetchPrReviewComments(n) delegates and returns results', () => {
       // Given
       const prReview: PrReviewData = {
         number: 456,
@@ -583,7 +583,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(prReview);
     });
 
-    it('cwd を指定した場合は fetchPrReviewComments にそのまま転送する', () => {
+    it('cwd If you specify fetchPrReviewComments Transfer as it is', () => {
       // Given
       const prReview: PrReviewData = {
         number: 100,
@@ -606,7 +606,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual(prReview);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const prReview: PrReviewData = {
         number: 200,
@@ -630,7 +630,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('mergePr', () => {
-    it('mergePr(prNumber, cwd) に委譲し MergeResult を返す', () => {
+    it('mergePr(prNumber, cwd) Contact Us MergeResult return', () => {
       mockMergePr.mockReturnValue({ success: true });
       const provider = new GitHubProvider();
 
@@ -640,7 +640,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual({ success: true });
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockMergePr.mockReturnValue({ success: false, error: 'merge blocked' });
       const provider = new GitHubProvider();
 
@@ -649,7 +649,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual({ success: false, error: 'merge blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockMergePr.mockReturnValue({ success: true });
       const provider = new GitHubProvider();
 
@@ -660,7 +660,7 @@ describe('GitHubProvider', () => {
   });
 
   describe('closePr', () => {
-    it('closePr(prNumber, cwd) に委譲し MergeResult 互換の結果を返す', () => {
+    it('closePr(prNumber, cwd) Contact Us MergeResult Returns the results of compatibility', () => {
       mockClosePr.mockReturnValue({ success: true });
       const provider = new GitHubProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };
@@ -672,7 +672,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual({ success: true });
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockClosePr.mockReturnValue({ success: false, error: 'close blocked' });
       const provider = new GitHubProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };
@@ -683,7 +683,7 @@ describe('GitHubProvider', () => {
       expect(result).toEqual({ success: false, error: 'close blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockClosePr.mockReturnValue({ success: true });
       const provider = new GitHubProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };
@@ -698,7 +698,7 @@ describe('GitHubProvider', () => {
 
 describe('getGitProvider', () => {
 
-  it('呼び出しのたびに同じインスタンスを返す（シングルトン）', () => {
+  it('Singleton returns the same instance every call)', () => {
     // When
     const provider1 = getGitProvider();
     const provider2 = getGitProvider();

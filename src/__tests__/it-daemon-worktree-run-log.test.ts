@@ -34,7 +34,7 @@ import { TaskStore } from '../infra/task/store.js';
 import { goalId, goalRecord } from './helpers/goal-fixtures.js';
 import { firstTextContent } from './helpers/mcp-content.js';
 
-describe('実際の run ログと daemon のプロセス観測', () => {
+describe('The actual run log and process observation for daemon', () => {
   let root: string;
   let project: string;
   let globalDirectory: string;
@@ -119,7 +119,7 @@ describe('実際の run ログと daemon のプロセス観測', () => {
     return { runner, task, provider, status };
   }
 
-  it('本物の merge run を観測し、元リポジトリへログを書く', async () => {
+  it('Observ the realmerge run and log to the original repository', async () => {
     const { runner, task, provider, status } = await queuedGoalMerge();
     const errors = vi.fn();
     const conversations = new DaemonConversations(new ConversationStateStore(globalDirectory), new DaemonRouting(globalDirectory),
@@ -152,7 +152,7 @@ describe('実際の run ログと daemon のプロセス観測', () => {
     } finally { await conversations.close(); }
   });
 
-  it.each(['paused', 'aborted'] as const)('ゴールの merge run を %s にした結果を worker から保存する', async (status) => {
+  it.each(['paused', 'aborted'] as const)('Goal merge run  %s The result worker Save from', async (status) => {
     const { runner, task } = await queuedGoalMerge();
     const entered = vi.fn();
     const setup = MockProvider.prototype.setup;
@@ -202,7 +202,7 @@ describe('実際の run ログと daemon のプロセス観測', () => {
 
   it.each([
     { worktree: true, relativePath: false }, { worktree: true, relativePath: true }, { worktree: false, relativePath: false },
-  ])('worktree=$worktree・relativePath=$relativePath の実行ログを取得する', async ({ worktree, relativePath }) => {
+  ])('worktree=$worktree·relativePath=$relativePath Get the execution log', async ({ worktree, relativePath }) => {
     const errors = vi.fn();
     const conversations = new DaemonConversations(new ConversationStateStore(globalDirectory), new DaemonRouting(globalDirectory),
       new DaemonNotifications(globalDirectory), async () => {}, errors, { readTurns: async () => [] });

@@ -85,7 +85,7 @@ async function useActualWorkerPool(): Promise<void> {
   mocks.pool.mockImplementation(actual.runWithWorkerPool);
 }
 
-describe('プロジェクト実行ロックの入口', () => {
+describe('Project running lock entrance', () => {
   let listeners: ReturnType<typeof process.rawListeners>;
   let exitListeners: ReturnType<typeof process.rawListeners>;
 
@@ -120,7 +120,7 @@ describe('プロジェクト実行ロックの入口', () => {
     vi.restoreAllMocks();
   });
 
-  it.each(entrypoints)('$kind は中断処理・再投入・最初の取得より前にロックを取得する', async ({ kind, execute }) => {
+  it.each(entrypoints)('$kind to get lock before the first acquisition', async ({ kind, execute }) => {
     await execute('/project');
 
     expect(mocks.acquire).toHaveBeenCalledWith('/project', kind);
@@ -132,7 +132,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(acquired).toBeLessThan(mocks.pool.mock.invocationCallOrder[0]!);
   });
 
-  it.each(entrypoints)('$kind は取得拒否時にキューを変更せず実行を開始しない', async ({ execute }) => {
+  it.each(entrypoints)('$kind does not change the queue when denying the acquisition', async ({ execute }) => {
     const conflict = new Error('watch PID 4101');
     mocks.acquire.mockImplementation(() => { throw conflict; });
 
@@ -145,7 +145,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).not.toHaveBeenCalled();
   });
 
-  it('run は空キューの pool が完了した後にロックを解放する', async () => {
+  it('Run frees the lock after the empty queue is finished', async () => {
     mocks.claim.mockReturnValue([]);
     mocks.pool.mockResolvedValue({ success: 0, fail: 0, executedTaskNames: [] });
     await runAllTasks('/project');
@@ -156,7 +156,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(statusLine.start).not.toHaveBeenCalled();
   });
 
-  it.each(entrypoints)('$kind は pool の完了までプロジェクトの所有権を保持する', async ({ execute }) => {
+  it.each(entrypoints)('$kind  pool retain ownership of the project until the completion of', async ({ execute }) => {
     let finish!: (result: { success: number; fail: number; executedTaskNames: string[] }) => void;
     mocks.claim.mockReturnValue([]);
     mocks.pool.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
@@ -168,7 +168,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it.each(entrypoints)('$kind はmanagerのゴール一覧を回収せず通常タスクの実行へ進む', async ({ execute }) => {
+  it.each(entrypoints)('$kind manager not recovering the goal list, but proceed to the normal task', async ({ execute }) => {
     const failure = new Error('invalid goal directory');
     const list = vi.spyOn(GoalStore.prototype, 'list').mockRejectedValue(failure);
     if (execute === runAllTasks) {
@@ -191,7 +191,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it('run は空キューで正常終了しても再起動しない', async () => {
+  it('Run is empty and does not restart when it exits normally', async () => {
     mocks.claim.mockReturnValue([]);
     mocks.pool.mockResolvedValue({ success: 0, fail: 0, executedTaskNames: [] });
     mocks.ensure.mockImplementation(async () => expect(mocks.release).toHaveBeenCalledOnce());
@@ -201,7 +201,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.ensure).not.toHaveBeenCalled();
   });
 
-  it.each(['initial processing', 'claim'] as const)('run は取得前の $0 の失敗では再起動を判定しない', async (boundary) => {
+  it.each(['initial processing', 'claim'] as const)('run before getting $0 fails to determine the restart', async (boundary) => {
     const failure = new Error('before claim');
     if (boundary === 'initial processing') mocks.failInterrupted.mockImplementation(() => { throw failure; });
     else {
@@ -219,7 +219,7 @@ describe('プロジェクト実行ロックの入口', () => {
   });
 
 
-  it('run はpoolの取得通知後に一度だけ表示を開始する', async () => {
+  it('Run starts showing only once after the filter gets notifications', async () => {
     mocks.pool.mockImplementationOnce(async (...args: Parameters<typeof import('../features/tasks/execute/parallelExecution.js').runWithWorkerPool>) => {
       expect(args[1]).toEqual([]);
       expect(mocks.claim).not.toHaveBeenCalled();
@@ -240,7 +240,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(statusLine.stop).toHaveBeenCalledOnce();
   });
 
-  it('run はENOSPCの回復待ちから実行完了まで同じ所有権を保ち取得後に表示する', async () => {
+  it('Show run after saving ownership from the NOSPPC to the execution completion', async () => {
     vi.useFakeTimers();
     await useActualWorkerPool();
     mocks.states.mockReturnValue([{ name: task.name, status: 'pending' }]);
@@ -271,7 +271,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('run は取得通知があっても最終件数がゼロなら空キューを案内する', async () => {
+  it('Run will show the empty queue if the final number is zero even if the fetches', async () => {
     mocks.pool.mockImplementationOnce(async (...args: Parameters<typeof import('../features/tasks/execute/parallelExecution.js').runWithWorkerPool>) => {
       args[8]!.onTasksClaimed!();
       return { success: 0, fail: 0, executedTaskNames: [] };
@@ -284,7 +284,7 @@ describe('プロジェクト実行ロックの入口', () => {
   });
 
 
-  it.each(entrypoints)('手動の $kind は競合エラーを実行元へ返す', async ({ execute }) => {
+  it.each(entrypoints)('Manual $kind returns a conflicting error', async ({ execute }) => {
     const conflict = new ProjectExecutionAlreadyRunningError({
       ownerId: 'existing-owner', pid: 4101, processIdentity: { startTime: 'process-start' },
       kind: 'watch', state: 'running',
@@ -296,7 +296,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).not.toHaveBeenCalled();
   });
 
-  it('run は通常タスクの読み取りエラーを実行元へ返す', async () => {
+  it('Run usually returns an error reading a task to execution', async () => {
     const failure = new Error('unreadable ordinary task');
     await useActualWorkerPool();
     mocks.claim.mockImplementation(() => { throw failure; });
@@ -306,7 +306,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it('run の初期処理中の SIGINT は再投入へ停止信号を渡し、最初の取得を止める', async () => {
+  it('The SIGINT, during the initial process of running, sends a stop signal to reentry and stops the first fetching', async () => {
     mocks.pool.mockResolvedValue({ success: 0, fail: 0, executedTaskNames: [] });
     mocks.failInterrupted.mockImplementation(() => {
       const handler = process.rawListeners('SIGINT').find((listener) => !listeners.includes(listener));
@@ -324,7 +324,7 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.release).toHaveBeenCalled();
   });
 
-  it.each(entrypoints)('$kind は実行中に保持し、成功終了後に解放する', async ({ execute }) => {
+  it.each(entrypoints)('$kind keeps during execution and releases after success', async ({ execute }) => {
     let finish!: (result: { success: number; fail: number; executedTaskNames: string[] }) => void;
     mocks.pool.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const execution = execute('/project');
@@ -343,13 +343,13 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(process.rawListeners('exit')).toEqual(exitListeners);
   });
 
-  it('run はタスク失敗の return でも解放する', async () => {
+  it('Run returns task failure, but release it', async () => {
     mocks.pool.mockResolvedValue({ success: 0, fail: 1, executedTaskNames: ['first'] });
     await runAllTasks('/project');
     expect(mocks.release).toHaveBeenCalled();
   });
 
-  it.each(entrypoints)('$kind は初期キュー処理の例外でも解放する', async ({ execute }) => {
+  it.each(entrypoints)('$kind releases even the exceptions of initial queue processing', async ({ execute }) => {
     const failure = new Error('initial processing failed');
     mocks.failInterrupted.mockImplementation(() => { throw failure; });
     await expect(execute('/project')).rejects.toBe(failure);
@@ -357,14 +357,14 @@ describe('プロジェクト実行ロックの入口', () => {
     expect(mocks.pool).not.toHaveBeenCalled();
   });
 
-  it.each(entrypoints)('$kind はプール例外でも解放する', async ({ execute }) => {
+  it.each(entrypoints)('$kind free even pool exceptions', async ({ execute }) => {
     const failure = new Error('pool failed');
     mocks.pool.mockRejectedValue(failure);
     await expect(execute('/project')).rejects.toBe(failure);
     expect(mocks.release).toHaveBeenCalled();
   });
 
-  it.each(entrypoints)('$kind は設定エラー時にキューを変更せず取得済みロックを残さない', async ({ kind, execute }) => {
+  it.each(entrypoints)('$kind does not leave the acquired lock without changing the queue at the time of setting error', async ({ kind, execute }) => {
     const failure = new Error('invalid config');
     mocks.config.mockImplementation(() => { throw failure; });
     await expect(execute('/project')).rejects.toBe(failure);

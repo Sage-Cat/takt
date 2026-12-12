@@ -167,7 +167,7 @@ describe('sandbox subprocess diagnostics', () => {
   });
 });
 
-describe('clone 準備中に停止したゴールのタスクを manager MCP から再試行する', () => {
+describe('Retry goal tasks that have been stopped while preparing to close', () => {
   let root: string;
   let cwd: string;
   let client: Client;
@@ -759,7 +759,7 @@ describe('clone 準備中に停止したゴールのタスクを manager MCP か
   it.each((['paused', 'aborted'] as const).flatMap((status) =>
     (['before clone', 'after clone'] as const).flatMap((phase) =>
       (['retry', 'requeue'] as const).map((action) => ({ status, phase, action })))))(
-    '$phase で $status にしたタスクの $action を実際の保存状態から処理する', async ({ status, phase, action }) => {
+    '$phase  $status Tasks that have been $action processing from the actual storage state', async ({ status, phase, action }) => {
       const runner = new TaskRunner(cwd);
       const store = new TaskStore(cwd);
       runner.addTask('Prepare a clone', { goal_id: goalId, task_dir: taskDir, worktree: true,

@@ -66,7 +66,7 @@ it.each(['ja', 'en'] as const)('wraps guidance only between whole key items at w
   Object.defineProperty(context.app.stdout, 'columns', { configurable: true, value: 80 });
   context.app.stdout.emit('resize');
   const items = lang === 'ja'
-    ? ['Enter 送信', 'Shift+Enter 改行', 'Esc 中断', '^R 問い合わせ', '^G ゴール', '^T Epic', '^C 終了']
+    ? ['Enter Contact Us', 'Shift+Enter New Line', 'Esc Suspend', '^R Contact Us', '^G Goal', '^T Epic', '^C Exit']
     : ['Enter Send', 'Shift+Enter Newline', 'Esc Interrupt', '^R Inquiries', '^G Goals', '^T Epics', '^C Exit'];
   await waitFor(() => {
     const rows = context.app.lastFrame()!.split('\n');
@@ -121,7 +121,7 @@ it('accepts /ma with Tab without sending, then executes /make-goal on Enter', as
   await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: getLabel('manager.goSummaryRequest', 'en'), display: false, requestProposal: true }]));
 });
 
-it.each(['/xyz', 'こんにちは', '説明 /ma', '> /ma', '`/ma`', '~~~\n/ma\n~~~'])('keeps %j as a draft without slash candidates', async (text) => {
+it.each(['/xyz', 'Hello!', 'Description /ma', '> /ma', '`/ma`', '~~~\n/ma\n~~~'])('keeps %j as a draft without slash candidates', async (text) => {
   const context = mount();
   context.app.stdin.write('\x1b[200~' + text + '\x1b[201~');
   await waitFor(() => expect(context.app.lastFrame()).toContain(text.split('\n')[0]!));

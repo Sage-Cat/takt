@@ -82,7 +82,7 @@ it('keeps one queued or running patrol per conversation and processes human mess
   try {
     await f.dispatcher.accept(input('active'));
     const active = await f.runner.started(1);
-    // 同じ workspace の別リポジトリにも見回りの予定がある。
+    // There's also a schedule for an inspection in the same workspace subpositories.
     f.setTargets([f.target, { ...f.target, repositoryDirectory: '/second' }]);
     f.loop.wake(); await f.loop.drain();
     await vi.advanceTimersByTimeAsync(30000);

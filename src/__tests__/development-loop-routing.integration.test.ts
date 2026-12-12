@@ -9,8 +9,8 @@ vi.mock('../core/workflow/phase-runner.js', () => ({
   runReportPhase: vi.fn(),
   runStatusJudgmentPhase: vi.fn(),
 }));
-// builtin の workflow_call 解決はグローバル設定の enable_builtin_workflows に従う。
-// 実環境の設定に依存させず、配布定義のグラフを解決できる状態にする。
+// The workflow_call solution for builtiton follows the global setting of unavailable_buitin_workflows.
+// Instead of relying on the setting of a real environment, we will be able to solve the graph of distribution defined.
 vi.mock('../infra/config/global/globalConfigCore.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../infra/config/global/globalConfigCore.js')>();
   return {
@@ -357,8 +357,8 @@ steps:
       if (!monitor) throw new Error('Missing one-step fix monitor');
       const ignored = new Set(monitor.ignoreSteps ?? []);
       expect(ignored.has('fix-plan')).toBe(true);
-      // 各回は、ある step の完了から次の step の完了へ実際の遷移でつなぐ。
-      // 往復はすべて fix へ戻り、中間 step は ignore_steps 側にだけ現れる。
+      // Each time, connect with the actual transition from the completion of the step to the completion of the next step.
+      // All the round trip back to fix, while the middle step only appears on the frontside.
       const rounds: string[][] = [
         ['fix', 'fix-replan', 'fix'],
         ['fix', 'fix-verifier', 'verification-replan', 'fix'],
@@ -385,7 +385,7 @@ steps:
       if (!monitor) throw new Error('Missing one-step fix monitor');
       const detector = new CycleDetector(config.loopMonitors);
       for (let round = 1; round <= monitor.threshold + 1; round++) {
-        // 修正が完了して検証・完了へ抜ける遷移は、同じ論理サイクルへ戻る再入ではない。
+        // The transition to verify and complete when the correction is completed is not a return to the same logical cycle.
         expect(detector.recordAndCheck('fix', 'fix-verifier').triggered).toBe(false);
         expect(detector.recordAndCheck('fix-verifier', 'COMPLETE').triggered).toBe(false);
       }
@@ -399,10 +399,10 @@ steps:
       if (!monitor) throw new Error('Missing reviewers → remediation monitor');
       const replanRule = monitor.judge.rules.find(rule => rule.next === 'remediation');
       expect(replanRule?.condition.kind).toBe('semantic');
-      // remediation は remediation_workflow（既定 development-remediation-dynamic）の子engine が
-      // 所有する。子engine の step は親の CycleDetector 履歴にも judge の入力にも入らないため、
-      // 同じ原因・同じ証拠を再計画してもこのループからは見直せない。子へ渡す再計画より先に、
-      // 子ループの無進展をループ停止として扱う ABORT 経路を置く。
+      // So, we're going to have to do something about this, and we're going to do something about this.
+      // You have to have a child. You have to have a child.
+      // The same cause, same evidence, can't be re-planned from this loop.
+      // Put ABORT channel on child loops that are treated as loop stops.
       const abortRules = monitor.judge.rules.filter(rule => rule.next === 'ABORT');
       const childOwnedAbort = abortRules.filter(rule =>
         formatWorkflowRuleCondition(rule.condition).includes('remediation_workflow'));
@@ -410,7 +410,7 @@ steps:
       expect(childOwnedAbort).toHaveLength(1);
       const abortIndex = monitor.judge.rules.indexOf(childOwnedAbort[0]!);
       const replanIndex = monitor.judge.rules.indexOf(replanRule!);
-      // ABORT は再計画の規則より後ろ、かつ最後の打開手段なし ABORT より前にある。
+      // ABORT is behind the replanatory rules, and there is no last breakthrough.
       expect(abortIndex).toBeGreaterThan(replanIndex);
       expect(abortIndex).toBeLessThan(monitor.judge.rules.length - 1);
     },
@@ -421,7 +421,7 @@ steps:
       const config = load(language, name);
       const review = config.steps.find(step => step.name === 'review');
       if (review?.kind !== 'workflow_call') throw new Error('Missing nested review call');
-      // ここで解決できなければテストが空振りするため、明示的に失敗させる。
+      // If we can't solve it here, the test will fail, so we'll definitely fail.
       const reviewFix = resolverFor(config)({ parentWorkflow: config, step: review, projectCwd: directory, lookupCwd: directory });
       if (!reviewFix) throw new Error('Missing review-fix-simple');
       expect(reviewFix.name).toBe('review-fix-simple');
@@ -432,13 +432,13 @@ steps:
       const remediation = peerReview!.steps.find(step => step.name === 'remediation');
       if (remediation?.kind !== 'workflow_call') throw new Error('Missing remediation call');
       const child = resolverFor(peerReview!)({ parentWorkflow: peerReview!, step: remediation, projectCwd: directory, lookupCwd: directory });
-      // 修正は review-remediation ではなく development-remediation-dynamic が担い、その内側の
-      // fix 4 周 monitor が指摘の往復を監視する。review-remediation の 4 周 monitor は
-      // review-fix-* 系（reviewer → final-gate → remediation）用で、この経路では走らない。
+      // And then we're going to have to modify it, not view-remeability, but development-remediation.
+      // The four-circuit sequencer monitors the loop of the point.
+      // For view-fix-* system view → final-gate → removeration, not running on this path.
       expect(child?.name).toBe('development-remediation-dynamic');
       expect(child?.loopMonitors?.some(item => item.cycle[0] === 'fix')).toBe(true);
       expect(peerReview?.loopMonitors?.some(item => item.cycle[0] === 'reviewers')).toBe(true);
-      // リポジトリ・同期・Caccia・CI は指定 PR に対する単一工程である。
+      // Repository Sync and Accidia Cyclair is a single step against the specified PR.
       expect(config.loopMonitors ?? []).toHaveLength(0);
     },
   );

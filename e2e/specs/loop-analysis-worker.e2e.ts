@@ -35,7 +35,7 @@ function findCompletedLoopAnalysisReports(directory: string): string[] {
   return reports;
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: detached loop analysis worker (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;

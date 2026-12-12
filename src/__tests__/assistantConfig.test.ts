@@ -101,7 +101,7 @@ describe('assistantConfig', () => {
     await expect(resolveFormalSpecConfiguration(projectDir, { allowCancel: true })).resolves.toEqual({
       mode: answer, comments: false, modelCheckTimeoutSeconds: 45,
     });
-    expect(mockConfirmWithCancel).toHaveBeenCalledWith(expect.stringMatching(/形式仕様モード/), true);
+    expect(mockConfirmWithCancel).toHaveBeenCalledWith(expect.stringMatching(/Format mode/), true);
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 
@@ -368,7 +368,7 @@ describe('assistantConfig', () => {
 
   it.each([
     ['en', /formal specification mode/i],
-    ['ja', /形式仕様モード/],
+    ['ja', /Format mode/],
   ] as const)('should localize the formal specification question for language=%s', async (language, messagePattern) => {
     writeFileSync(globalConfigPath, `language: ${language}\n`, 'utf-8');
     mockResolveTtyPolicy.mockReturnValue({ useTty: true, forceTouchTty: false });

@@ -12,7 +12,7 @@ const inkFrames = vi.hoisted(() => ({
 
 export { inkFrames };
 
-// Inkの描画・編集境界だけを置き換え、会話とrunnerの制御は本番処理を通す。
+// You can only replace the drawing and editing boundaries of Ink, and control conversation and runner is in full control.
 vi.mock('ink', () => ({
   Box: () => null,
   Text: () => null,

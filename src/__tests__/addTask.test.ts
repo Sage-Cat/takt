@@ -243,7 +243,7 @@ describe('addTask', () => {
     for (const name of ['image-1.png', 'image-2.png']) expect(fs.readFileSync(path.join(taskDir, 'attachments', name))).toEqual(png);
     expectImageReference(order, markdown, 1);
     expectImageReference(order, html, 2);
-    expect(order).toContain('## 添付画像');
+    expect(order).toContain('## Attached Images');
     expect(order).toContain('- [Image #1]: `attachments/image-1.png`');
     expect(order).toContain('- [Image #2]: `attachments/image-2.png`');
     expect(task).toMatchObject({ branch: 'feature/fix-auth-bug', base_branch: 'release/main', pr_number: 456, source: 'pr_review', worktree: true, auto_pr: false, should_publish_branch_to_origin: true });
@@ -344,11 +344,11 @@ describe('addTask', () => {
     expect(fs.readFileSync(path.join(taskDir, 'attachments', 'image-2.png'))).toEqual(png);
     expectImageReference(order, markdown, 1);
     expectImageReference(order, html, 2);
-    expect(order).toContain('## 添付画像');
+    expect(order).toContain('## Attached Images');
   });
 
   it('keeps ordinary task input unchanged without downloading its image syntax', async () => {
-    const taskContent = `通常の入力\n![a](${x})\n[Image #9]`;
+    const taskContent = `Normal input\n![a](${x})\n[Image #9]`;
 
     await addTask(testDir, taskContent);
 
@@ -406,13 +406,13 @@ describe('addTask', () => {
   });
 
   it('should save plain text task without interactive mode', async () => {
-    await addTask(testDir, '  JWT認証を実装する  ');
+    await addTask(testDir, '  JWT Implement authentication  ');
 
     expect(mockInteractiveMode).not.toHaveBeenCalled();
     const task = loadTasks(testDir).tasks[0]!;
     expect(task.content).toBeUndefined();
     expect(task.task_dir).toBeTypeOf('string');
-    expect(readOrderContent(testDir, task.task_dir)).toContain('JWT認証を実装する');
+    expect(readOrderContent(testDir, task.task_dir)).toContain('JWT Implement authentication');
     expect(task.workflow).toBe('default');
     expect(task.worktree).toBe(true);
   });

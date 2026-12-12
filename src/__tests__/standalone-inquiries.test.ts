@@ -149,7 +149,7 @@ describe('standalone inquiry ownership and persistence', () => {
 
   it('stores a workspace inquiry in its config directory and restores the full shared record', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const input = { body: '  相談の本文\n', options: ['CSV', 'JSON'], recommendation: 'JSON', targetSha: 'a'.repeat(40) };
+    const input = { body: '  Contact\n', options: ['CSV', 'JSON'], recommendation: 'JSON', targetSha: 'a'.repeat(40) };
     const created = await store.create(input);
     expect(created).toMatchObject({ ...input, id: firstId, kind: 'question', recipient: 'human', status: 'pending', createdAt: now });
     expect([...files.keys()]).toEqual([workspaceFile(firstId)]);
@@ -160,7 +160,7 @@ describe('standalone inquiry ownership and persistence', () => {
 
   it('uses the SHA-256 of the canonical repository directory under project config storage', async () => {
     const store = new StandaloneInquiryStore(config, repository);
-    const created = await store.create({ kind: 'operation_request', body: '認証を更新してください' });
+    const created = await store.create({ kind: 'operation_request', body: 'Please update your certification' });
     const hash = crypto.createHash('sha256').update(repository.repositoryDirectory).digest('hex');
     const path = join(config, 'projects', hash, 'inquiries', `${created.id}.json`);
     expect([...files.keys()]).toEqual([path]);
@@ -168,22 +168,22 @@ describe('standalone inquiry ownership and persistence', () => {
   });
 
   it('reads the same inquiry collection through aliases of one canonical repository', async () => {
-    const created = await new StandaloneInquiryStore(config, repository).create({ body: '既存の相談' });
+    const created = await new StandaloneInquiryStore(config, repository).create({ body: 'Existing Consultation' });
     const alias = { kind: 'repository' as const, repositoryDirectory: '/links/app' };
     expect(await new StandaloneInquiryStore(config, alias).list()).toEqual([created]);
   });
 
   it('keeps different repositories with the same basename separate', async () => {
     const other = { kind: 'repository' as const, repositoryDirectory: '/repos/b/app' };
-    const first = await new StandaloneInquiryStore(config, repository).create({ body: '最初の相談' });
-    const second = await new StandaloneInquiryStore(config, other).create({ body: '別の相談' });
+    const first = await new StandaloneInquiryStore(config, repository).create({ body: 'First Consultation' });
+    const second = await new StandaloneInquiryStore(config, other).create({ body: 'Contact Us' });
     expect(await new StandaloneInquiryStore(config, repository).list()).toEqual([first]);
     expect(await new StandaloneInquiryStore(config, other).list()).toEqual([second]);
   });
 
   it('keeps workspace and repository ownership separate', async () => {
-    const shared = await new StandaloneInquiryStore(config, workspace).create({ body: 'workspaceの相談' });
-    const local = await new StandaloneInquiryStore(config, repository).create({ body: 'repositoryの相談' });
+    const shared = await new StandaloneInquiryStore(config, workspace).create({ body: 'workspace Contact Us' });
+    const local = await new StandaloneInquiryStore(config, repository).create({ body: 'repository Contact Us' });
     expect(await new StandaloneInquiryStore(config, workspace).list()).toEqual([shared]);
     expect(await new StandaloneInquiryStore(config, repository).list()).toEqual([local]);
     expect(await new StandaloneInquiryStore(config, { ...workspace, workspaceId: '750e8400-e29b-41d4-a716-446655440002' }).list()).toEqual([]);
@@ -191,9 +191,9 @@ describe('standalone inquiry ownership and persistence', () => {
 
   it('appends a fresh inquiry without replacing existing pending records', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const first = await store.create({ body: '既存の相談' });
+    const first = await store.create({ body: 'Existing Consultation' });
     const original = files.get(workspaceFile(first.id));
-    const second = await store.create({ body: '新しい相談' });
+    const second = await store.create({ body: 'New Consultation' });
     expect(first.id).toBe(firstId);
     expect(second.id).toBe(secondId);
     expect(files.get(workspaceFile(first.id))).toBe(original);
@@ -204,18 +204,18 @@ describe('standalone inquiry ownership and persistence', () => {
   it('rejects generated ID collisions without overwriting an existing inquiry', async () => {
     vi.mocked(crypto.randomUUID).mockReset().mockReturnValue(firstId);
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ body: '既存の相談' });
+    const created = await store.create({ body: 'Existing Consultation' });
     const before = new Map(files);
-    await expect(store.create({ body: '新しい相談' })).rejects.toThrow();
+    await expect(store.create({ body: 'New Consultation' })).rejects.toThrow();
     expect(files).toEqual(before);
     expect(await store.list()).toEqual([created]);
   });
 
   it('reads files again instead of retaining a process-local collection', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ body: '既存の相談' });
+    const created = await store.create({ body: 'Existing Consultation' });
     expect(await store.list()).toEqual([created]);
-    const external = StandaloneInquirySchema.parse({ ...created, id: secondId, body: '別の書き込み元からの相談' });
+    const external = StandaloneInquirySchema.parse({ ...created, id: secondId, body: 'Consultation from another writer' });
     files.set(workspaceFile(secondId), JSON.stringify(external));
     expect(await store.list()).toEqual(expect.arrayContaining([created, external]));
   });
@@ -227,9 +227,9 @@ describe('standalone inquiry ownership and persistence', () => {
 
   it.each([
     '{',
-    JSON.stringify({ id: firstId, body: '不正な保存形式', status: 'answered' }),
-    JSON.stringify({ id: firstId, recipient: 'human', body: '認証を更新してください', kind: 'operation_request', status: 'answered',
-      answer: { text: '実施しました', source: 'tui', answeredAt: now } }),
+    JSON.stringify({ id: firstId, body: 'Unauthorized storage', status: 'answered' }),
+    JSON.stringify({ id: firstId, recipient: 'human', body: 'Please update your certification', kind: 'operation_request', status: 'answered',
+      answer: { text: 'Contact Us', source: 'tui', answeredAt: now } }),
   ])('rejects malformed saved data instead of hiding it as an empty list: %s', async (serialized) => {
     files.set(workspaceFile(firstId), serialized);
     await expect(new StandaloneInquiryStore(config, workspace).list()).rejects.toThrow();
@@ -246,13 +246,13 @@ describe('standalone inquiry ownership and persistence', () => {
 describe('standalone pending inquiry reads', () => {
   it.each([workspace, repository])('returns only pending inquiries after answers and withdrawals for $kind ownership', async (owner) => {
     const store = new StandaloneInquiryStore(config, owner);
-    const pending = await store.create({ body: '形式を選んでください' });
+    const pending = await store.create({ body: 'Please select the format' });
     expect(await store.listPending()).toEqual([pending]);
     const answered = await store.answer(pending.id, 'JSON');
     expect(await store.listPending()).toEqual([]);
-    const operation = await store.create({ kind: 'operation_request', body: '認証を更新してください' });
+    const operation = await store.create({ kind: 'operation_request', body: 'Please update your certification' });
     expect(await store.listPending()).toEqual([operation]);
-    const withdrawn = await store.withdraw(operation.id, '不要になりました');
+    const withdrawn = await store.withdraw(operation.id, 'No need');
     expect(await store.listPending()).toEqual([]);
     expect(await store.list()).toEqual([answered, withdrawn]);
   });
@@ -260,14 +260,14 @@ describe('standalone pending inquiry reads', () => {
   it('scans completed history without dropping pending inquiries listed after it', async () => {
     for (let index = 0; index < 128; index++) {
       const id = `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`;
-      const record = StandaloneInquirySchema.parse({ id, recipient: 'human', body: '完了した相談', status: 'answered',
+      const record = StandaloneInquirySchema.parse({ id, recipient: 'human', body: 'Completed consultation', status: 'answered',
         answer: { text: 'JSON', source: 'tui', answeredAt: now } });
       files.set(workspaceFile(id), JSON.stringify(record));
     }
     vi.mocked(crypto.randomUUID).mockReset().mockReturnValueOnce('650e8400-e29b-41d4-a716-446655440003').mockReturnValueOnce('650e8400-e29b-41d4-a716-446655440004');
     const store = new StandaloneInquiryStore(config, workspace);
-    const first = await store.create({ body: '最初の未回答' });
-    const second = await store.create({ body: '次の未回答' });
+    const first = await store.create({ body: 'First Election' });
+    const second = await store.create({ body: 'Next Unresolved' });
 
     expect(await store.listPending()).toEqual([first, second]);
     expect(io.read).toHaveBeenCalledTimes(130);
@@ -280,7 +280,7 @@ describe('standalone pending inquiry reads', () => {
   });
 
   it('reads saved inquiries without kind using the shared schema', async () => {
-    files.set(workspaceFile(firstId), JSON.stringify({ id: firstId, recipient: 'human', body: '旧形式の相談', status: 'pending' }));
+    files.set(workspaceFile(firstId), JSON.stringify({ id: firstId, recipient: 'human', body: 'Old format consultation', status: 'pending' }));
     expect(await new StandaloneInquiryStore(config, workspace).listPending()).toEqual([
       expect.objectContaining({ id: firstId, kind: 'question', status: 'pending' }),
     ]);
@@ -288,7 +288,7 @@ describe('standalone pending inquiry reads', () => {
 
   it('validates completed records before excluding them', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ body: '形式を選んでください' });
+    const created = await store.create({ body: 'Please select the format' });
     const answered = await store.answer(created.id, 'JSON');
     expect(await store.listPending()).toEqual([]);
     const { answer: _answer, ...invalid } = answered;
@@ -297,7 +297,7 @@ describe('standalone pending inquiry reads', () => {
     expect(io.close).toHaveBeenCalledTimes(2);
   });
 
-  it.each(['{', JSON.stringify({ id: secondId, recipient: 'human', body: '別のID', status: 'pending' })])(
+  it.each(['{', JSON.stringify({ id: secondId, recipient: 'human', body: 'Another one ID', status: 'pending' })])(
     'rejects invalid JSON or a saved ID differing from its filename: %s', async (serialized) => {
       files.set(workspaceFile(firstId), serialized);
       await expect(new StandaloneInquiryStore(config, workspace).listPending()).rejects.toThrow();
@@ -332,7 +332,7 @@ describe('standalone pending inquiry reads', () => {
 
   it.each(['ENOENT', 'EACCES'])('propagates a %s file read failure and closes the directory', async (code) => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await store.create({ body: '読み込む相談' });
+    await store.create({ body: 'Contact Us' });
     const failure = Object.assign(new Error('read failed'), { code });
     io.read.mockRejectedValueOnce(failure);
     await expect(store.listPending()).rejects.toBe(failure);
@@ -341,7 +341,7 @@ describe('standalone pending inquiry reads', () => {
 
   it('propagates directory iteration failures and closes the directory', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await store.create({ body: '読み込む相談' });
+    await store.create({ body: 'Contact Us' });
     const failure = missing();
     io.opendir.mockResolvedValueOnce((async function* () {
       try {
@@ -361,8 +361,8 @@ describe('standalone pending inquiry pages', () => {
   it.each([workspace, repository])('pages pending records in ID order for $kind without changing saved data', async (owner) => {
     const store = new StandaloneInquiryStore(config, owner);
     vi.mocked(crypto.randomUUID).mockReset().mockReturnValueOnce(secondId).mockReturnValueOnce(firstId);
-    const second = await store.create({ body: '後のID' });
-    const first = await store.create({ body: '先のID' });
+    const second = await store.create({ body: 'Later ID' });
+    const first = await store.create({ body: 'At the end ID' });
     const before = new Map(files);
     io.write.mockClear();
 
@@ -377,7 +377,7 @@ describe('standalone pending inquiry pages', () => {
     for (const index of [5, 3, 1, 4, 2, 0]) {
       const id = `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`;
       files.set(workspaceFile(id), JSON.stringify(StandaloneInquirySchema.parse({
-        id, body: '本文'.repeat(1000), status: index === 4 ? 'withdrawn' : 'pending',
+        id, body: 'Text'.repeat(1000), status: index === 4 ? 'withdrawn' : 'pending',
       })));
     }
     const page = await new StandaloneInquiryStore(config, workspace).listPendingPage(1, 2);
@@ -393,10 +393,10 @@ describe('standalone pending inquiry pages', () => {
     (['none', 'during', 'before'] as const).map((withdrawal) => ({ attempt, withdrawal })),
   ))('keeps page records and counts consistent with $withdrawal withdrawal, attempt $attempt', async ({ withdrawal }) => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const pending = await store.create({ body: '確認してください' });
+    const pending = await store.create({ body: 'Please check' });
     const events: string[] = [];
     const withdraw = async () => {
-      await store.withdraw(pending.id, '不要になりました');
+      await store.withdraw(pending.id, 'No need');
       events.push('withdrawal completed');
     };
     if (withdrawal === 'before') await withdraw();
@@ -436,7 +436,7 @@ describe('standalone pending inquiry pages', () => {
       expect(page).toEqual(nextPage);
     }
     expect(JSON.parse(files.get(workspaceFile(firstId))!)).toEqual(withdrawal === 'none' ? pending : {
-      ...pending, status: 'withdrawn', withdrawalReason: '不要になりました', withdrawnAt: now,
+      ...pending, status: 'withdrawn', withdrawalReason: 'No need', withdrawnAt: now,
     });
   });
 
@@ -452,8 +452,8 @@ describe('standalone pending inquiry pages', () => {
   });
 
   it.each([
-    { id: secondId, body: '別のID', status: 'pending' },
-    { id: firstId, body: '回答欠落', status: 'answered' },
+    { id: secondId, body: 'Another one ID', status: 'pending' },
+    { id: firstId, body: 'Absent', status: 'answered' },
   ])('rejects invalid saved records even outside the selected page: $status', async (record) => {
     files.set(workspaceFile(firstId), JSON.stringify(record));
     await expect(new StandaloneInquiryStore(config, workspace).listPendingPage(10, 1)).rejects.toThrow();
@@ -463,7 +463,7 @@ describe('standalone pending inquiry pages', () => {
 
   it('validates records after the page is full instead of returning partial success', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await store.create({ body: '有効な相談' });
+    await store.create({ body: 'Good advice' });
     files.set(workspaceFile(secondId), '{');
     await expect(store.listPendingPage(0, 1)).rejects.toThrow();
     expect(io.close).toHaveBeenCalledOnce();
@@ -483,7 +483,7 @@ describe('standalone pending inquiry pages', () => {
 
   it.each(['ENOENT', 'EACCES'])('propagates %s while reading a saved page and closes the directory', async (code) => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await store.create({ body: '相談' });
+    await store.create({ body: 'Counsel' });
     const failure = Object.assign(new Error('read failed'), { code });
     io.read.mockRejectedValueOnce(failure);
     await expect(store.listPendingPage(0, 1)).rejects.toBe(failure);
@@ -492,7 +492,7 @@ describe('standalone pending inquiry pages', () => {
 
   it('propagates iteration failures and closes the directory', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await store.create({ body: '相談' });
+    await store.create({ body: 'Counsel' });
     const failure = new Error('iteration failed');
     io.opendir.mockResolvedValueOnce((async function* () {
       try {
@@ -512,7 +512,7 @@ describe('standalone inquiry updates', () => {
     { kind: 'approval' as const, answer: { decision: 'allow' as const, scope: 'project' as const }, expected: { text: '', decision: 'allow', scope: 'project' } },
   ])('saves and restores a $kind answer using the shared answer contract', async ({ kind, answer, expected }) => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ kind, body: '確認してください',
+    const created = await store.create({ kind, body: 'Please check',
       ...(kind === 'approval' ? { operation: { toolName: 'Bash', args: '{}', cwd: repository.repositoryDirectory } } : {}) });
     const answered = await store.answer(created.id, answer);
     const [restored] = await new StandaloneInquiryStore(config, workspace).list();
@@ -523,22 +523,22 @@ describe('standalone inquiry updates', () => {
     expect(JSON.parse(files.get(workspaceFile(created.id))!)).toEqual(answered);
     const before = new Map(files);
     await expect(store.answer(created.id, answer)).rejects.toThrow();
-    expect(await store.withdraw(created.id, '不要')).toEqual(answered);
+    expect(await store.withdraw(created.id, 'No need')).toEqual(answered);
     expect(files).toEqual(before);
   });
 
   it('rejects a free-text operation report without changing the saved inquiry', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ kind: 'operation_request', body: '認証を更新してください' });
+    const created = await store.create({ kind: 'operation_request', body: 'Please update your certification' });
     const before = new Map(files);
-    await expect(store.answer(created.id, '実施しました')).rejects.toThrow();
+    await expect(store.answer(created.id, 'Contact Us')).rejects.toThrow();
     expect(files).toEqual(before);
     expect(await store.list()).toEqual([created]);
   });
 
-  it.each([undefined, '  不要になりました\n'])('persists withdrawal with optional reason %j', async (reason) => {
+  it.each([undefined, '  No need\n'])('persists withdrawal with optional reason %j', async (reason) => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const created = await store.create({ body: '確認してください' });
+    const created = await store.create({ body: 'Please check' });
     const withdrawn = await store.withdraw(created.id, reason);
     const [restored] = await new StandaloneInquiryStore(config, workspace).list();
     expect(restored).toMatchObject({ id: created.id, status: 'withdrawn', withdrawnAt: now, createdAt: now });
@@ -551,7 +551,7 @@ describe('standalone inquiry updates', () => {
     const before = new Map(files);
     await expect(store.answer(created.id, 'JSON')).rejects.toThrow();
     expect(files).toEqual(before);
-    await store.withdraw(created.id, '別の理由');
+    await store.withdraw(created.id, 'Another Reason');
     expect(await store.list()).toEqual([restored]);
     expect(files).toEqual(before);
   });
@@ -579,16 +579,16 @@ describe('standalone inquiry updates', () => {
 
   it('rejects invalid creation before publishing any record', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    await expect(store.create({ kind: 'approval', body: '操作を許可しますか' })).rejects.toThrow();
+    await expect(store.create({ kind: 'approval', body: 'Allow operation' })).rejects.toThrow();
     expect(io.write).not.toHaveBeenCalled();
     expect(files.size).toBe(0);
   });
 
   it('keeps previously saved inquiries readable after publication failure', async () => {
     const store = new StandaloneInquiryStore(config, workspace);
-    const first = await store.create({ body: '既存の相談' });
+    const first = await store.create({ body: 'Existing Consultation' });
     io.write.mockImplementationOnce(() => { throw new Error('publication failed'); });
-    await expect(store.create({ body: '新しい相談' })).rejects.toThrow('publication failed');
+    await expect(store.create({ body: 'New Consultation' })).rejects.toThrow('publication failed');
     expect(await store.list()).toEqual([first]);
   });
 });

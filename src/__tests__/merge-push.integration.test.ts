@@ -49,7 +49,7 @@ describe('PR correction commit and push', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it.each(['PR', 'Caccia', 'effect'])('%sの通常HTTPS認証でfetch・pushしremote headを更新する', async (owner) => {
+  it.each(['PR', 'Caccia', 'effect'])('%s Normally HTTPS Authentication fetch·push Shh remote head Renew', async (owner) => {
     execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes',
       '-keyout', join(root, 'key.pem'), '-out', join(root, 'cert.pem'), '-days', '1',
       '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1'], { stdio: 'pipe' });
@@ -110,7 +110,7 @@ describe('PR correction commit and push', () => {
     ]) as Promise<Record<string, unknown>>;
   }
 
-  it('クローンの修正をforkの対象headへcommit/pushしrootとbaseを変更しない', async () => {
+  it('Do not change the clone correction to the head fork object', async () => {
     writeFileSync(join(clone, 'code.txt'), 'fixed\n');
     expect(await commitAndPush()).toMatchObject({ success: true, failed: false });
     const pushedHead = git(fork, 'rev-parse', 'refs/heads/feature/pr');
@@ -139,7 +139,7 @@ describe('PR correction commit and push', () => {
     return engine.run();
   }
 
-  it('公開engineはoriginをdecoyへ変更してもcontextのforkだけへ送信する', async () => {
+  it('So we’re going to have to change the content', async () => {
     const decoy = join(root, 'decoy.git');
     git(root, 'clone', '--bare', fork, decoy);
     git(clone, 'remote', 'set-url', 'origin', decoy);
@@ -154,7 +154,7 @@ describe('PR correction commit and push', () => {
     expect(git(decoy, 'show', 'feature/pr:code.txt')).toBe('base');
   });
 
-  it.each([{ urls: [] }, { urls: ['origin'] }, { urls: ['./relative.git'] }])('公開engineは送信先$urlsを確定できなければ成功分岐へ進まない', async ({ urls }) => {
+  it.each([{ urls: [] }, { urls: ['origin'] }, { urls: ['./relative.git'] }])('Public engine Contact Us$urls If you can’t confirm, you can’t proceed to success', async ({ urls }) => {
     writeFileSync(join(clone, 'code.txt'), 'unsent fix\n');
     const result = await enginePush(urls);
     expect(result.status).toBe('aborted');
@@ -165,7 +165,7 @@ describe('PR correction commit and push', () => {
     expect(git(clone, 'rev-parse', 'HEAD')).not.toBe(originalHead);
   });
 
-  it.each([false, true])('公開engineは複数送信先の後続拒否=%sを全体結果へ反映する', async (rejectMirror) => {
+  it.each([false, true])('Public engine is multiple destinations for subsequent rejection=%s reflect to the overall result', async (rejectMirror) => {
     const mirror = join(root, 'mirror.git');
     const last = join(root, 'last.git');
     for (const remote of [mirror, last]) git(root, 'clone', '--bare', fork, remote);
@@ -185,13 +185,13 @@ describe('PR correction commit and push', () => {
     }
   });
 
-  it('変更がなければ空commitを作らずPRのheadを保持する', async () => {
+  it('Keep PR head without creating an empty permission without changes', async () => {
     expect(await commitAndPush()).toMatchObject({ success: true, failed: false });
     expect(git(clone, 'rev-parse', 'HEAD')).toBe(originalHead);
     expect(git(fork, 'rev-parse', 'refs/heads/feature/pr')).toBe(originalHead);
   });
 
-  it('Cacciaの通常push拒否でも後続remoteへ送信し最初の失敗を返す', async () => {
+  it('We’re not going to do that. We’re not going to do that', async () => {
     const mirror = join(root, 'mirror.git'); git(root, 'clone', '--bare', fork, mirror);
     mkdirSync(join(fork, 'hooks'), { recursive: true });
     git(fork, 'config', 'core.hooksPath', join(fork, 'hooks'));
@@ -205,7 +205,7 @@ describe('PR correction commit and push', () => {
     expect(git(mirror, 'show', 'feature/pr:code.txt')).toBe('Caccia correction');
   });
 
-  it('push失敗を成功扱いせず外部PRのheadを進めない', async () => {
+  it('Unable to proceed external PR hash failure without handling success', async () => {
     const missingRemote = join(root, 'missing.git');
     git(clone, 'remote', 'set-url', '--push', 'origin', missingRemote);
     writeFileSync(join(clone, 'code.txt'), 'fixed\n');
@@ -215,7 +215,7 @@ describe('PR correction commit and push', () => {
     expect(git(project, 'rev-parse', 'HEAD')).toBe(originalHead);
   });
 
-  it('同じPR cloneでbaseを同期してからforkへpushしrootとforkのbaseを保持する', async () => {
+  it('So we’re going to use the ”fork” function to make sure that the bases are in sync', async () => {
     writeFileSync(join(clone, 'pr-only.txt'), 'PR change\n');
     git(clone, 'add', 'pr-only.txt');
     git(clone, 'commit', '-m', 'PR change');

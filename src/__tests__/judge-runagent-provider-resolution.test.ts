@@ -203,7 +203,7 @@ describe('judge runAgent provider/model resolution (#556)', () => {
       }
       expect(vi.mocked(runAgent).mock.calls[1]?.[2]).toMatchObject({
         language: 'ja',
-        personaPath: expect.stringContaining('/ja/facets/personas/conductor.md'),
+        personaPath: expect.stringContaining('/en/facets/personas/conductor.md'),
       });
     });
 

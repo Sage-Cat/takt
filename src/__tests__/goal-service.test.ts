@@ -136,7 +136,7 @@ describe('Goal registration service', () => {
   it('propagates preparation failure without creating or saving a branch', async () => {
     const error = new Error('commit verification failed');
     const preparation = Promise.reject(error);
-    // await が未実装でも、未処理の rejection をほかのテストへ漏らさない。
+    // Even if a wait is not implemented, we won't leak unprocessed rejection to another test.
     void preparation.catch(() => {});
     doubles.prepare.mockReturnValue(preparation);
     await expect(createGoal(request())).rejects.toThrow(error);

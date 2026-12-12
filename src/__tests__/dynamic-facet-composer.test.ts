@@ -74,7 +74,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     ]);
   });
 
-  it('should preserve facet order within a candidate (C-COMPOSE-ORDER: candidate 内記述順)', () => {
+  it('Should presert facet order in a canvas (C-COMPOSE-ORDER: within description)', () => {
     const pool = makePool(
       [
         {
@@ -94,7 +94,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(result.knowledgeContents).toEqual(['KNOWLEDGE:k-x', 'KNOWLEDGE:k-y']);
   });
 
-  it('should deduplicate the same resolved facet resource, preferring the fixed side (C-COMPOSE-ORDER: 重複除去・固定優先)', () => {
+  it('Should share stored resources, preferring the fixed side (C-COMPOSE-ORDER: duplicate removal and fixed priority)', () => {
     // Both fixed and a dynamic candidate reference the same resource path "shared-policy".
     const pool = makePool(
       [
@@ -110,7 +110,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(result.policyContents).toEqual(['SHARED-POLICY-CONTENT']);
   });
 
-  it('should NOT treat content-identical but distinct resources as the same facet (C-COMPOSE-ORDER: 内容一致でも別 resource は同一扱いしない)', () => {
+  it('Should NOOT concatenative - but distant resources as the same facet (C-COMPOSE-ORDER: does not identify the source in content matches)', () => {
     // Two different resource paths that happen to have the same content string.
     const pool = makePool(
       [
@@ -126,7 +126,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(result.policyContents).toEqual(['SAME-CONTENT', 'SAME-CONTENT']);
   });
 
-  it('should accept an empty selection (no dynamic facets added) and keep only fixed (C-COMPOSE-ORDER: 空選択)', () => {
+  it('Should accept an empty section (no dynamic faces added) and keep only fine (C-COPOSE-ORDER: empty selection)', () => {
     const pool = makePool(
       [
         { id: 'backend', description: 'backend', knowledge: 'backend-api' },
@@ -141,7 +141,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(result.knowledgeContents).toEqual(['FIXED-KNOWLEDGE']);
   });
 
-  it('should not include unselected candidate facets in the output (C-COMPOSE-ORDER: 未選択 facet を含めない)', () => {
+  it('Should not include unselected faces in the output (C-COMPOSE-ORDER: does not include unselected faces)', () => {
     const pool = makePool(
       [
         { id: 'selected', description: 'selected', policy: 'selected-policy' },
@@ -172,7 +172,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(Object.keys(result).sort()).toEqual(['knowledgeContents', 'policyContents']);
   });
 
-  it('should deduplicate dynamic candidates sharing the same sourcePath (C-COMPOSE-ORDER: dynamic 同士の重複除去)', () => {
+  it('should deduplicate dynamic candidates sharing the same sourcePath (C-COMPOSE-ORDER: dynamic Deduplication of each other)', () => {
     const pool = makePool(
       [
         { id: 'a', description: 'a', policy: 'shared-policy' },
@@ -187,7 +187,7 @@ describe('DynamicFacetComposer (C-COMPOSE-ORDER, C-NO-DYNAMIC-OTHER)', () => {
     expect(result.policyContents).toEqual(['SHARED']);
   });
 
-  it('should deduplicate sourcePath-less entries with identical content (C-COMPOSE-ORDER: sourcePath 無しの内容一致 dedup)', () => {
+  it('Should deprecated resource-less entries with official context (C-COPOSE-ORDER: content matches no sourcePath)', () => {
     const pool: ResolvedFacetPool = {
       name: 'fix',
       candidates: [

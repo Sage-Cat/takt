@@ -215,7 +215,7 @@ it('forwards tool identities and batched results with a separate call identity f
   const onToolEvent = vi.fn();
   f.call.mockImplementation(async (_prompt, options) => {
     options.onStream!({ type: 'thinking', data: { thinking: 'hidden' } });
-    options.onStream!({ type: 'tool_use', data: { id: 'reused', tool: 'Read', input: { file_path: '日本語.ts' } } });
+    options.onStream!({ type: 'tool_use', data: { id: 'reused', tool: 'Read', input: { file_path: 'English.ts' } } });
     options.onStream!({ type: 'tool_result', data: { completedToolIds: ['reused'], content: 'failed', isError: true } });
     return success;
   });
@@ -223,7 +223,7 @@ it('forwards tool identities and batched results with a separate call identity f
   await f.executor.execute({ ...f.input, onToolEvent });
   expect(onToolEvent.mock.calls.map(([event]) => event.type)).toEqual(['tool_use', 'tool_result', 'tool_use', 'tool_result']);
   const events = onToolEvent.mock.calls.map(([event]) => event);
-  expect(events[0]).toMatchObject({ data: { id: 'reused', input: { file_path: '日本語.ts' } } });
+  expect(events[0]).toMatchObject({ data: { id: 'reused', input: { file_path: 'English.ts' } } });
   expect(events[1]).toMatchObject({ data: { completedToolIds: ['reused'], isError: true } });
   expect(events[0].toolActivity.callId).toBe(events[1].toolActivity.callId);
   expect(events[0].toolActivity.callId).not.toBe(events[2].toolActivity.callId);
@@ -280,8 +280,8 @@ it('reports activity changes and Bash descriptions without commands or other too
   const events: StreamEvent[] = [
     { type: 'thinking', data: { thinking: 'private reasoning' } },
     { type: 'thinking', data: { thinking: 'more private reasoning' } },
-    { type: 'tool_use', data: { id: 'first', tool: 'Bash', input: { description: 'コードを\n読む\u001b[31m', command: 'grep patrol source.ts', timeout: 1000 } } },
-    { type: 'tool_use', data: { id: 'second', tool: 'Bash', input: { description: 'コードを 読む', command: 'another private command' } } },
+    { type: 'tool_use', data: { id: 'first', tool: 'Bash', input: { description: 'Code\n Read\u001b[31m', command: 'grep patrol source.ts', timeout: 1000 } } },
+    { type: 'tool_use', data: { id: 'second', tool: 'Bash', input: { description: 'Code Read', command: 'another private command' } } },
     { type: 'tool_output', data: { tool: 'Bash', output: 'private output' } },
     { type: 'tool_use', data: { id: 'third', tool: 'Read', input: { file: 'private path' } } },
     { type: 'tool_result', data: { id: 'third', content: 'private file', isError: false } },
@@ -294,15 +294,15 @@ it('reports activity changes and Bash descriptions without commands or other too
     return success;
   });
   await executor.execute({ ...input, onActivity });
-  const expected = [{ kind: 'thinking' }, { kind: 'tool', tool: 'Bash', description: 'コードを 読む' }, { kind: 'tool', tool: 'Read' },
-    { kind: 'tool', tool: 'Bash', description: 'コードを 読む' }, { kind: 'waiting' }, { kind: 'responding' }];
+  const expected = [{ kind: 'thinking' }, { kind: 'tool', tool: 'Bash', description: 'Code Read' }, { kind: 'tool', tool: 'Read' },
+    { kind: 'tool', tool: 'Bash', description: 'Code Read' }, { kind: 'waiting' }, { kind: 'responding' }];
   expect(onActivity.mock.calls.map(([value]) => value)).toEqual(expected);
   onActivity.mockClear();
   await executor.execute({ ...input, onActivity });
   expect(onActivity.mock.calls.map(([value]) => value)).toEqual(expected);
 });
 
-it.each([undefined, '', ' \t\n ', 42, null, { text: '説明' }])('uses the Bash name when its description is unusable: %j', async (description) => {
+it.each([undefined, '', ' \t\n ', 42, null, { text: 'Description' }])('uses the Bash name when its description is unusable: %j', async (description) => {
   const { call, executor, input } = fixture();
   const onActivity = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
@@ -318,9 +318,9 @@ it('does not extract descriptions from commands, nested inputs, or non-Bash tool
   const onActivity = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
     options.onStream!({ type: 'tool_use', data: { id: 'bash', tool: 'Bash', input: {
-      command: 'コードを読む', nested: { description: 'コードを読む' },
+      command: 'Read the Code', nested: { description: 'Read the Code' },
     } } });
-    options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: { description: 'コードを読む' } } });
+    options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: { description: 'Read the Code' } } });
     return success;
   });
   await executor.execute({ ...input, onActivity });
@@ -332,13 +332,13 @@ it('bounds Bash descriptions and removes terminal controls and Unicode line sepa
   const onActivity = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
     options.onStream!({ type: 'tool_use', data: { id: 'bash', tool: 'Bash', input: {
-      description: '\u001b[31mコード\r\nを\t読む\u2028次\u2029行\u0000' + 'あ'.repeat(300), command: 'private command',
+      description: '\u001b[31m Code\r\n\t Read\u2028 Next Next\u2029 Rows\u0000' + 'Oh'.repeat(300), command: 'private command',
     } } });
     return success;
   });
   await executor.execute({ ...input, onActivity });
   expect(onActivity).toHaveBeenCalledExactlyOnceWith({ kind: 'tool', tool: 'Bash',
-    description: ('コード を 読む 次 行' + 'あ'.repeat(300)).slice(0, 256) });
+    description: ('Code Read Next Next Rows' + 'Oh'.repeat(300)).slice(0, 256) });
 });
 
 it('redacts sensitive values in Bash descriptions before truncating them', async () => {
@@ -359,17 +359,17 @@ it('updates same-name Bash descriptions and restores the remaining parallel tool
   const { call, executor, input } = fixture();
   const onActivity = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'tool_use', data: { id: 'first', tool: 'Bash', input: { description: '最初の調査' } } });
-    options.onStream!({ type: 'tool_use', data: { id: 'second', tool: 'Bash', input: { description: '次の調査' } } });
+    options.onStream!({ type: 'tool_use', data: { id: 'first', tool: 'Bash', input: { description: 'First Survey' } } });
+    options.onStream!({ type: 'tool_use', data: { id: 'second', tool: 'Bash', input: { description: 'Next survey' } } });
     options.onStream!({ type: 'tool_result', data: { id: 'second', content: 'private result', isError: false } });
     options.onStream!({ type: 'tool_result', data: { id: 'first', content: 'private result', isError: false } });
     return success;
   });
   await executor.execute({ ...input, onActivity });
   expect(onActivity.mock.calls.map(([value]) => value)).toEqual([
-    { kind: 'tool', tool: 'Bash', description: '最初の調査' },
-    { kind: 'tool', tool: 'Bash', description: '次の調査' },
-    { kind: 'tool', tool: 'Bash', description: '最初の調査' }, { kind: 'waiting' },
+    { kind: 'tool', tool: 'Bash', description: 'First Survey' },
+    { kind: 'tool', tool: 'Bash', description: 'Next survey' },
+    { kind: 'tool', tool: 'Bash', description: 'First Survey' }, { kind: 'waiting' },
   ]);
 });
 
@@ -388,19 +388,19 @@ it('publishes text closed by a normal tool and discards the final block', async 
   const { call, executor, input } = fixture();
   const onText = vi.fn<(message: string) => void>();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: 'コードを' } });
-    options.onStream!({ type: 'text', data: { text: '読みます。' } });
+    options.onStream!({ type: 'text', data: { text: 'Read the ' } });
+    options.onStream!({ type: 'text', data: { text: 'code.' } });
     expect(onText).not.toHaveBeenCalled();
     options.onStream!({ type: 'tool_use', data: { id: 'tool', tool: 'Bash', input: {} } });
-    expect(onText).toHaveBeenCalledExactlyOnceWith('コードを読みます。');
+    expect(onText).toHaveBeenCalledExactlyOnceWith('Read the code.');
     options.onStream!({ type: 'tool_result', data: { id: 'tool', content: '', isError: false } });
-    options.onStream!({ type: 'text', data: { text: '調べがつきました。' } });
+    options.onStream!({ type: 'text', data: { text: 'I checked it.' } });
     options.onStream!({ type: 'text', data: { text: JSON.stringify(success.structuredOutput) } });
     return success;
   });
   expect(await executor.execute({ ...input, onText })).toMatchObject({ message: 'reply', summary: null,
     sessionId: success.sessionId, assignment: input.assignment });
-  expect(onText).toHaveBeenCalledExactlyOnceWith('コードを読みます。');
+  expect(onText).toHaveBeenCalledExactlyOnceWith('Read the code.');
 });
 
 it('keeps normal-tool progress equal to the reply and suppresses the final-output draft', async () => {
@@ -408,16 +408,16 @@ it('keeps normal-tool progress equal to the reply and suppresses the final-outpu
   const onText = vi.fn<(message: string) => void>();
   const onToolEvent = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '確認しました' } });
+    options.onStream!({ type: 'text', data: { text: 'I’ve checked' } });
     options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: {} } });
     options.onStream!({ type: 'tool_result', data: { id: 'read', content: '', isError: false } });
-    options.onStream!({ type: 'text', data: { text: '返答案B' } });
+    options.onStream!({ type: 'text', data: { text: 'Contact Us B' } });
     options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: {} } });
-    return { ...success, structuredOutput: { message: '確認しました', summary: null } };
+    return { ...success, structuredOutput: { message: 'I’ve checked', summary: null } };
   });
 
-  expect(await executor.execute({ ...input, onText, onToolEvent })).toMatchObject({ message: '確認しました' });
-  expect(onText).toHaveBeenCalledExactlyOnceWith('確認しました');
+  expect(await executor.execute({ ...input, onText, onToolEvent })).toMatchObject({ message: 'I’ve checked' });
+  expect(onText).toHaveBeenCalledExactlyOnceWith('I’ve checked');
   expect(onToolEvent.mock.calls.map(([event]) => event.type)).toEqual(['tool_use', 'tool_result', 'tool_use']);
 });
 
@@ -456,12 +456,12 @@ it.each(['final tool only', 'plain text only'] as const)('returns one manager re
   const onText = vi.fn();
   call.mockImplementationOnce(async (_prompt, options) => {
     if (mode === 'final tool only') options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: {} } });
-    else options.onStream!({ type: 'text', data: { text: '本文だけの返答' } });
-    return { ...success, content: '本文だけの返答', structuredOutput: mode === 'final tool only'
-      ? { message: '本文だけの返答', summary: null } : undefined };
+    else options.onStream!({ type: 'text', data: { text: 'Responsive text only' } });
+    return { ...success, content: 'Responsive text only', structuredOutput: mode === 'final tool only'
+      ? { message: 'Responsive text only', summary: null } : undefined };
   });
 
-  expect(await executor.execute({ ...input, onText })).toMatchObject({ message: '本文だけの返答' });
+  expect(await executor.execute({ ...input, onText })).toMatchObject({ message: 'Responsive text only' });
   expect(onText).not.toHaveBeenCalled();
   expect(call).toHaveBeenCalledOnce();
 });
@@ -470,7 +470,7 @@ it('discards all streamed text when no tool closes a block', async () => {
   const { call, executor, input } = fixture();
   const onText = vi.fn<(message: string) => void>();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '最終返答の前置きです。' } });
+    options.onStream!({ type: 'text', data: { text: 'It is the predecessor of the final response.' } });
     options.onStream!({ type: 'text', data: { text: JSON.stringify(success.structuredOutput) } });
     return success;
   });
@@ -497,8 +497,8 @@ it.each([
     name: `ASCII ${bytes} bytes, split=${split}`,
     chunks: split ? ['a'.repeat(bytes - 1), 'b'] : ['a'.repeat(bytes - 1) + 'b'],
   }))),
-  { name: 'Japanese text', chunks: ['あ'.repeat(6000), '後続'] },
-  { name: 'surrogate pair across stream events', chunks: ['a'.repeat(16383) + '\ud83d', '\ude00末尾'] },
+  { name: 'multibyte text', chunks: ['\u20AC'.repeat(6000), 'Continue'] },
+  { name: 'surrogate pair across stream events', chunks: ['a'.repeat(16383) + '\ud83d', '\ude00 End'] },
   { name: 'whitespace-only delivery chunk', chunks: ['a'.repeat(16384), ' '.repeat(16384), 'b'] },
 ])('delivers the complete text before the tool within each message limit: $name', async ({ chunks }) => {
   const { call, executor, input } = fixture();
@@ -527,18 +527,18 @@ it('discards unflushed and late text after the same turn is cancelled', async ()
   const controller = new AbortController();
   const onText = vi.fn<(message: string) => void>();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '表示済み' } });
+    options.onStream!({ type: 'text', data: { text: 'Viewed' } });
     options.onStream!({ type: 'tool_use', data: { id: 'bash', tool: 'Bash', input: {} } });
-    expect(onText).toHaveBeenCalledExactlyOnceWith('表示済み');
-    options.onStream!({ type: 'text', data: { text: '未確定' } });
+    expect(onText).toHaveBeenCalledExactlyOnceWith('Viewed');
+    options.onStream!({ type: 'text', data: { text: 'Undecided' } });
     controller.abort();
-    options.onStream!({ type: 'text', data: { text: '遅延' } });
+    options.onStream!({ type: 'text', data: { text: 'Delay' } });
     options.onStream!({ type: 'tool_use', data: { id: 'late', tool: 'Read', input: {} } });
     return success;
   });
   const turnInput = { ...input, onText, abortSignal: controller.signal };
   await expect(executor.execute(turnInput)).rejects.toThrow();
-  expect(onText).toHaveBeenCalledExactlyOnceWith('表示済み');
+  expect(onText).toHaveBeenCalledExactlyOnceWith('Viewed');
 });
 
 it('does not forward invalid tool labels or activity after cancellation', async () => {
@@ -598,17 +598,17 @@ it('discards text from a failed attempt before publishing text from the retry', 
   const { call, executor, input } = fixture();
   const onText = vi.fn<(message: string) => void>();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '初回の文' } });
+    options.onStream!({ type: 'text', data: { text: 'The first sentence' } });
     throw new Error('Prompt is too long');
   });
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '再試行の文' } });
+    options.onStream!({ type: 'text', data: { text: 'Retry Statements' } });
     expect(onText).not.toHaveBeenCalled();
     options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: {} } });
     return success;
   });
   expect(await executor.execute({ ...input, onText })).toMatchObject({ message: 'reply' });
-  expect(onText).toHaveBeenCalledExactlyOnceWith('再試行の文');
+  expect(onText).toHaveBeenCalledExactlyOnceWith('Retry Statements');
 });
 
 it('propagates cancellation to the provider without retrying the aborted turn', async () => {
@@ -780,7 +780,7 @@ function mcpFixture() {
 it('releases prepared MCP when a tool text observer throws', async () => {
   const { call, input, executor, prepared } = mcpFixture();
   call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '終了前の本文' } });
+    options.onStream!({ type: 'text', data: { text: 'Body Before Quit' } });
     options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: {} } });
     return success;
   });

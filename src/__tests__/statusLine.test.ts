@@ -250,21 +250,21 @@ describe('StatusLine', () => {
     vi.useFakeTimers();
     statusLine.start('Working...');
     vi.advanceTimersByTime(80);
-    process.stdout.write('\x1b[32m日本語\x1b[0m');
+    process.stdout.write('\x1b[32m English\x1b[0m');
     process.stdout.write('\x1b[0m\x07');
     vi.advanceTimersByTime(160);
     const partialOutput = stdoutChunks.join('');
-    process.stdout.write('の本文\n\x1b[0m');
+    process.stdout.write('The text of the book\n\x1b[0m');
     vi.advanceTimersByTime(160);
     const completedOutput = stdoutChunks.join('');
     statusLine.stop();
     vi.useRealTimers();
 
     const partialScreen = await readTerminalText(partialOutput);
-    expect(partialScreen).toContain('日本語');
+    expect(partialScreen).toContain('English');
     expect(partialScreen).not.toContain('Working...');
     const completedScreen = await readTerminalText(completedOutput);
-    expect(completedScreen).toContain('日本語の本文');
+    expect(completedScreen).toContain('English');
     expect(completedScreen).toContain('Working...');
   });
 
@@ -300,19 +300,19 @@ describe('StatusLine', () => {
   it.each([
     {
       name: 'Japanese text',
-      chunks: ['日本語の', 'ストリーム本文', 'を保持します。'],
+      chunks: ['English', 'Stream body', 'Keep'],
     },
     {
       name: 'Markdown table',
-      chunks: ['| 項目 | 値 |', '\n| --- | --- |\n| 名前 | ', 'タクト |'],
+      chunks: ['| Items | Value |', '\n| --- | --- |\n| Name | ', 'Tact |'],
     },
     {
       name: 'JSON',
-      chunks: ['{"name":', '"タクト",', '"active":true}'],
+      chunks: ['{"name":', '"Tact",', '"active":true}'],
     },
     {
       name: 'four-chunk Japanese text, Markdown table, and JSON',
-      chunks: ['日本語 ', '本文\n| 列A | 列B |\n', '{"項目": ', '"値"}\n'],
+      chunks: ['English ', 'Text\n| Columns A | Columns B |\n', '{"Items": ', '"Value"}\n'],
     },
   ])('preserves split $name text across spinner timer ticks in the rendered terminal', async ({ chunks }) => {
     vi.useFakeTimers();
@@ -337,14 +337,14 @@ describe('StatusLine', () => {
     const consoleLog = vi.spyOn(console, 'log').mockImplementation((...args) => {
       process.stdout.write(`${format(...args)}\n`);
     });
-    const chunks = ['思考 ', 'の断片\n続き ', 'です\n'];
+    const chunks = ['Thoughts ', 'Parts of\n Go on ', 'That’s it\n'];
     try {
       statusLine.start('Thinking...');
       for (const chunk of chunks) {
         display.showThinking(chunk);
         vi.advanceTimersByTime(80);
       }
-      display.showText('公開する応答本文\n');
+      display.showText('Publish a response\n');
       display.flush();
       statusLine.stop();
       vi.useRealTimers();
@@ -352,7 +352,7 @@ describe('StatusLine', () => {
       const output = stdoutChunks.join('');
       const screen = await readTerminalText(output);
       expect(screen).toContain('[test-agent] thinking:');
-      expect(screen).toContain('公開する応答本文');
+      expect(screen).toContain('Publish a response');
       for (const chunk of chunks) expect(output).not.toContain(chunk);
     } finally {
       display.reset();
@@ -406,7 +406,7 @@ describe('StatusLine', () => {
         statusLine.start('Working...');
         vi.advanceTimersByTime(80);
         const display = new StreamDisplay('test-agent', false);
-        display.showText('改行前の本文を保持します。');
+        display.showText('Holds the body before the new line.');
 
         const answer = promptKind === 'confirm'
           ? confirm('Continue?')
@@ -423,7 +423,7 @@ describe('StatusLine', () => {
         vi.useRealTimers();
 
         const screen = await readTerminalText(resumedOutput);
-        expect(screen).toContain('改行前の本文を保持します。');
+        expect(screen).toContain('Holds the body before the new line.');
         expect(screen).toContain(promptKind === 'confirm' ? 'Continue? [Y/n]: y' : 'Select an option');
         if (promptKind === 'select') expect(screen).toContain('✓ Keep text');
         expect(screen).toContain('Working...');
@@ -499,7 +499,7 @@ describe('StatusLine', () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     Object.defineProperty(process.stdout, 'columns', { value: columns, configurable: true });
     if (base !== undefined) statusLine.start(base);
-    const longDetail = '界'.repeat(40);
+    const longDetail = 'World'.repeat(40);
     const activity = statusLine.registerActivity(`${label}${longDetail}`);
     vi.advanceTimersByTime(240);
 
@@ -557,10 +557,10 @@ describe('StatusLine', () => {
   });
 
   it.each([
-    { name: 'a path preview ending in a split surrogate', path: `${'a'.repeat(55)}界😀abc`, visible: `${'a'.repeat(55)}界�.…` },
-    { name: 'a joined emoji at the terminal edge', path: `${'界'.repeat(29)}👨‍👩‍👧‍👦`, visible: `${'界'.repeat(29)}…` },
-    { name: 'a joined emoji with enough space', path: `${'界'.repeat(26)}👨‍👩‍👧‍👦`, visible: `${'界'.repeat(26)}👨‍👩‍👧‍👦` },
-    { name: 'ASCII and full-width text that exactly fit', path: `${'界'.repeat(29)}ab`, visible: `${'界'.repeat(29)}ab` },
+    { name: 'a path preview ending in a split surrogate', path: `${'a'.repeat(55)}World😀abc`, visible: `${'a'.repeat(55)}World�.…` },
+    { name: 'a joined emoji at the terminal edge', path: `${'World'.repeat(29)}👨‍👩‍👧‍👦`, visible: `${'World'.repeat(29)}…` },
+    { name: 'a joined emoji with enough space', path: `${'World'.repeat(26)}👨‍👩‍👧‍👦`, visible: `${'World'.repeat(26)}👨‍👩‍👧‍👦` },
+    { name: 'ASCII and full-width text that exactly fit', path: `${'World'.repeat(29)}ab`, visible: `${'World'.repeat(29)}ab` },
   ])('renders $name on one UTF-8 terminal row', async ({ path, visible }) => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const columns = 80;

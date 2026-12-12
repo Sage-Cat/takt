@@ -29,7 +29,7 @@ describe('GoalAbortMonitor', () => {
   });
   afterEach(() => { monitor?.stop(); monitor = undefined; vi.useRealTimers(); });
 
-  it('マージ監視中に awaiting_merge から created へ変わると専用の理由で中断する', () => {
+  it('If you change from waiting_merge to created during merge surveillance, stop only for reasons only', () => {
     doubles.get.mockReturnValue(awaitingMergeGoal());
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller,
@@ -49,7 +49,7 @@ describe('GoalAbortMonitor', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each(['周期確認', '明示確認'] as const)('マージ監視中に awaiting_merge から completed へ変わっても中断しない（%s）', (checkMethod) => {
+  it.each(['Cycle check', 'Clear'] as const)('We’re watching merges awaiting_merge from completed No interruption even if it changes%s)', (checkMethod) => {
     doubles.get.mockReturnValue(awaitingMergeGoal());
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller,
@@ -58,7 +58,7 @@ describe('GoalAbortMonitor', () => {
     expect(controller.signal.aborted).toBe(false);
 
     doubles.get.mockReturnValue({ ...awaitingMergeGoal(), status: 'completed' });
-    if (checkMethod === '周期確認') vi.advanceTimersByTime(500);
+    if (checkMethod === 'Cycle check') vi.advanceTimersByTime(500);
     else monitor.check();
 
     expect(controller.signal.aborted).toBe(false);
@@ -66,7 +66,7 @@ describe('GoalAbortMonitor', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('マージ監視中も awaiting_merge のままなら中断しない', () => {
+  it('We will not stop while we’re monitoring merges if we’re still waiting', () => {
     doubles.get.mockReturnValue(awaitingMergeGoal());
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller,
@@ -75,7 +75,7 @@ describe('GoalAbortMonitor', () => {
     expect(controller.signal.aborted).toBe(false);
   });
 
-  it('通常タスクの監視は awaiting_merge から created へ変わっても中断しない', () => {
+  it('Normally, monitoring a task will not stop even if it changes from a waiting_merge to created', () => {
     doubles.get.mockReturnValue(awaitingMergeGoal());
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller, { taskName: 'task-a', executionId: 'run-a' });
@@ -84,7 +84,7 @@ describe('GoalAbortMonitor', () => {
     expect(controller.signal.aborted).toBe(false);
   });
 
-  it('ゴール未所属ならマージ監視を有効にしてもゴールを読まず中断しない', () => {
+  it('If you don’t have a goal, do not interrupt it without reading merge surveillance', () => {
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', undefined, controller,
       { taskName: 'task-a', executionId: 'run-a' }, { requireAwaitingMerge: true });
@@ -93,7 +93,7 @@ describe('GoalAbortMonitor', () => {
     expect(doubles.get).not.toHaveBeenCalled();
   });
 
-  it.each(['paused', 'aborted'] as const)('マージ監視中の状態変更と %s が重なっても既存の停止理由を保持する', (executionStatus) => {
+  it.each(['paused', 'aborted'] as const)('Changes in status during merge monitoring and %s Keep the existing stop reason even if overlapped', (executionStatus) => {
     doubles.get.mockReturnValue(awaitingMergeGoal());
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller,
@@ -103,7 +103,7 @@ describe('GoalAbortMonitor', () => {
     expect(controller.signal.reason).toBeInstanceOf(executionStatus === 'paused' ? GoalPausedError : GoalAbortedError);
   });
 
-  it.each(['paused', 'aborted'] as const)('active から %s への変化を停止理由として通知する', (status) => {
+  it.each(['paused', 'aborted'] as const)('active from %s Notify as a reason to stop changes to', (status) => {
     const target = new AbortController();
     const other = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, target, { taskName: 'task-a', executionId: 'run-a' });
@@ -116,7 +116,7 @@ describe('GoalAbortMonitor', () => {
     expect(other.signal.aborted).toBe(false);
   });
 
-  it.each(['paused', 'aborted'] as const)('起動時点で %s のゴールを即座に止める', (status) => {
+  it.each(['paused', 'aborted'] as const)('At the start %s Stop the goal instantly', (status) => {
     doubles.get.mockReturnValue({ ...goalRecord(), executionStatus: status });
     const controller = new AbortController();
     monitor = new GoalAbortMonitor('/project', goalId, controller, { taskName: 'task-a', executionId: 'run-a' });

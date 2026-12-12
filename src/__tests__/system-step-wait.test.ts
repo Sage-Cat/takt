@@ -43,7 +43,7 @@ describe('System step polling', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('同じ実行で外部状態を再取得し、保持済みcontextとeffectの入力を更新する', async () => {
+  it('We’re going to do the same thing to get back in the external state and update our saved context-free input', async () => {
     const harness = createHarness();
     const state = createState();
     const running = harness.executor.run(harness.step, state);
@@ -64,7 +64,7 @@ describe('System step polling', () => {
     expect(harness.resolveSystemInput).toHaveBeenCalledTimes(2);
   });
 
-  it('初回取得で条件を満たす場合は待機せずeffectを一度だけ実行する', async () => {
+  it('We’re going to do the same thing', async () => {
     const harness = createHarness();
     harness.setReady();
     const running = harness.executor.run(harness.step, createState());
@@ -75,7 +75,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([1, 25])('他stepが消費したiteration=%sに関係なくstep自身の上限まで再取得する', async (iteration) => {
+  it.each([1, 25])('Other step consumed iteration=%s Regardless of step Re-acquiring up to your own limit', async (iteration) => {
     const harness = createHarness();
     const running = harness.executor.run(harness.step, createState(iteration));
     await vi.advanceTimersByTimeAsync(200);
@@ -87,7 +87,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('上限の最後の再取得で条件が成立すればeffectを実行する', async () => {
+  it('We’re going to do the same thing', async () => {
     const harness = createHarness();
     const running = harness.executor.run(harness.step, createState());
     await vi.advanceTimersByTimeAsync(100);
@@ -98,7 +98,7 @@ describe('System step polling', () => {
     expect(harness.executeEffect).toHaveBeenCalledOnce();
   });
 
-  it('再取得失敗を成功に変換せずeffectを実行しない', async () => {
+  it('Do not execute image instead of refetching failure to success', async () => {
     const harness = createHarness();
     harness.resolveSystemInput.mockImplementationOnce(() => ({ ready: false }))
       .mockImplementationOnce(() => { throw new Error('external lookup failed'); });
@@ -112,7 +112,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('waitがないsystem stepは一回取得して通常rulesを評価する', async () => {
+  it('So let’s go ahead and do that', async () => {
     const harness = createHarness();
     const step = makeStep({ name: 'once', kind: 'system',
       systemInputs: [{ type: 'task_context', source: 'current_task', as: 'resource' }],
@@ -125,7 +125,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('取得期限切れ後は前回の成立contextを評価せず上限へ進む', async () => {
+  it('When acquired out, move to an upper bound without evaluating last success text', async () => {
     const h = createHarness();
     const state = createState();
     state.systemContexts.set(h.step.name, { resource: { ready: true } });
@@ -150,7 +150,7 @@ describe('System step polling', () => {
     });
   }
 
-  it.each([200, 15_001])('間隔1msの初回取得を独立した期限で判定する（取得%s ms）', async (durationMs) => {
+  it.each([200, 15_001])('Spacing 1ms Determine initial acquisition by independent deadline (acquiring%s ms)', async (durationMs) => {
     const h = createHarness();
     h.step.wait.intervalMs = 1;
     h.step.wait.maxRetries = 0;
@@ -166,7 +166,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([200, 15_001])('100ms待機後の再取得を独立した期限で判定する（取得%s ms）', async (durationMs) => {
+  it.each([200, 15_001])('100ms Determine re-acquisition after standby by independent deadline (acquire)%s ms)', async (durationMs) => {
     const h = createHarness();
     const state = createState();
     h.resolveSystemInput.mockImplementationOnce(() => ({ ready: false }))
@@ -193,7 +193,7 @@ describe('System step polling', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('最後の取得だけ期限切れでも途中のbindingをcontextへ公開しない', async () => {
+  it('Do not release midbining to context even if last fetch is expired', async () => {
     const h = createHarness();
     const step = makeStep({ name: 'once', kind: 'system', systemInputs: [
       { type: 'task_context', source: 'current_task', as: 'first' },
@@ -208,7 +208,7 @@ describe('System step polling', () => {
     expect(h.executeEffect).not.toHaveBeenCalled();
   });
 
-  it('最後の再取得が期限切れならeffectを実行しない', async () => {
+  it('Do not run fform if the last recursive is expired', async () => {
     const h = createHarness();
     h.resolveSystemInput.mockImplementationOnce(() => ({ ready: false }))
       .mockImplementationOnce(() => ({ ready: false }))

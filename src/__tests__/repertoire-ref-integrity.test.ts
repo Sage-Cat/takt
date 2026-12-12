@@ -36,11 +36,11 @@ describe('repertoire reference integrity: detection', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U29: ~/.takt/workflows/ の @scope 参照を検出
-  // Given: {root}/workflows/my-review.yaml に
-  //        persona: "@nrslib/takt-ensemble-fixture/expert-coder" を含む
+  // U29: ~/. takt/ workkflows/ found @scope references
+  // Given: {root}/ Workflows/my-review. yaml
+  //        persona: "@narslib/ takt-ensemble-fixt / ext-coder"
   // When:  findScopeReferences("@nrslib/takt-ensemble-fixture", config)
-  // Then:  my-review.yaml が検出される
+  // Then: my-review. yaml detected
   it('should detect @scope reference in global workflows YAML', () => {
     const workflowsDir = join(tempDir, 'workflows');
     mkdirSync(workflowsDir, { recursive: true });
@@ -63,10 +63,10 @@ describe('repertoire reference integrity: detection', () => {
     expect(refs.some((r) => r.filePath === workflowFile)).toBe(true);
   });
 
-  // U30: {root}/preferences/workflow-categories.yaml の @scope 参照を検出
-  // Given: workflow-categories.yaml に @nrslib/takt-ensemble-fixture/expert を含む
+  // U30: @scope reference from {root}/ references/ workflow-cateries. yaml
+  // Given: Workflow-cateons. yamml contains @nslib/ takt-ensemble-fixture/ expert
   // When:  findScopeReferences("@nrslib/takt-ensemble-fixture", config)
-  // Then:  workflow-categories.yaml が検出される
+  // Then: workflow-catateries. yamml detected
   it('should detect @scope reference in global workflow-categories.yaml', () => {
     const prefsDir = join(tempDir, 'preferences');
     mkdirSync(prefsDir, { recursive: true });
@@ -78,10 +78,10 @@ describe('repertoire reference integrity: detection', () => {
     expect(refs.some((r) => r.filePath === categoriesFile)).toBe(true);
   });
 
-  // U31: {root}/.takt/workflows/ の @scope 参照を検出
-  // Given: プロジェクト {root}/.takt/workflows/proj.yaml に @scope 参照
+  // U31: {root}/. takt/ workkflows/ .scope reference found
+  // Given: See @scope in project {root}/. takt/ workflows/proj. yaml
   // When:  findScopeReferences("@nrslib/takt-ensemble-fixture", config)
-  // Then:  proj.yaml が検出される
+  // Then: proj. yaml detected
   it('should detect @scope reference in project-level workflows YAML', () => {
     const projectWorkflowsDir = join(tempDir, '.takt', 'workflows');
     mkdirSync(projectWorkflowsDir, { recursive: true });
@@ -254,10 +254,10 @@ describe('repertoire reference integrity: non-detection', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U32: @scope なし参照は検出しない
-  // Given: persona: "coder" のみ（@scope なし）
+  // U32: no @scope references found
+  // Given: persona: "coder" only
   // When:  findScopeReferences("@nrslib/takt-ensemble-fixture", config)
-  // Then:  結果が空配列
+  // Then: The result is an empty array
   it('should not detect plain name references without @scope prefix', () => {
     const workflowsDir = join(tempDir, 'workflows');
     mkdirSync(workflowsDir, { recursive: true });
@@ -268,10 +268,10 @@ describe('repertoire reference integrity: non-detection', () => {
     expect(refs).toHaveLength(0);
   });
 
-  // U33: 別スコープは検出しない
+  // I don't see another scope.
   // Given: persona: "@other/package/name"
   // When:  findScopeReferences("@nrslib/takt-ensemble-fixture", config)
-  // Then:  結果が空配列
+  // Then: The result is an empty array
   it('should not detect references to a different @scope package', () => {
     const workflowsDir = join(tempDir, 'workflows');
     mkdirSync(workflowsDir, { recursive: true });

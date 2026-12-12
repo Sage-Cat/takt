@@ -9,16 +9,16 @@ import {
 import { RUNTIME_PROVIDER_FILENAME } from '../infra/config/runtime-provider/constants.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-MERGE` (要件14,102)
- *   - global/project で同名 server は project 側で全体置換（field 単位 merge しない）
- *   - `mcp` セクション全体でも project 側が存在すれば project 採用（`defaults`/`targets` 含む）
+ * Content complete (see plan. md):
+ * - `MCP-MERGE` (Requirements 14,102)
+ *   - Global/ project the same name server on the project side doesn't make a total replacement unit.
+ *   - `mcp` All sections project If the side exists project RECRUIT`defaults`/`targets` (including)
  *
- * 反例:
- *   - 同名 server の `command` だけ混ぜる → 結果が project 全体にならない
- *   - `defaults` を field 単位で merge する → reject
+ * Examples:
+ *   - Name server  `command` Mix only → Result project It’s not gonna be the whole thing
+ *   - `defaults`  field In Unit merge  → reject
  *
- * 既存 `mergeProviderSections` と同 pattern だが `mcp` セクション向け。
+ * Existing `mergeProviderSections` And the same pattern But... `mcp` For sections.
  */
 
 let root: string;

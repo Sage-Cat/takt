@@ -36,10 +36,10 @@ describe('repertoire atomic install: leftover cleanup (Step 0)', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U24: 前回の .tmp/ をクリーンアップ
-  // Given: {repo}.tmp/ が既に存在する
-  // When:  installPackage() 呼び出し
-  // Then:  .tmp/ が削除されてインストールが継続する
+  // U24: Cleanup last .tmp/
+  // Given: {repo}. tmp/ already exists
+  // When:  installPackage() Calls
+  // Then:.tmp/ Remove and continue installation
   it('should clean up leftover {repo}.tmp/ before starting installation', () => {
     const packageDir = join(tempDir, 'takt-fullstack');
     const tmpDirPath = `${packageDir}.tmp`;
@@ -52,10 +52,10 @@ describe('repertoire atomic install: leftover cleanup (Step 0)', () => {
     expect(existsSync(tmpDirPath)).toBe(false);
   });
 
-  // U25: 前回の .bak/ をクリーンアップ
-  // Given: {repo}.bak/ が既に存在する
-  // When:  installPackage() 呼び出し
-  // Then:  .bak/ が削除されてインストールが継続する
+  // U25: Cleanup last .bak/
+  // Given:{repo}. bak/ already exists
+  // When:  installPackage() Calls
+  // Then:. bak/ Remove and continue installation
   it('should clean up leftover {repo}.bak/ before starting installation', () => {
     const packageDir = join(tempDir, 'takt-fullstack');
     const bakDirPath = `${packageDir}.bak`;
@@ -80,10 +80,10 @@ describe('repertoire atomic install: failure recovery', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U26: Step 2 失敗 — .tmp/ 削除後エラー終了、既存パッケージ維持
-  // Given: 既存パッケージあり、Step 2（バリデーション）を失敗注入
-  // When:  installPackage() 呼び出し
-  // Then:  既存パッケージが維持される（install() が throw した場合、.bak から復元）
+  // U26: Step 2 failed
+  // Given: Failed to inject an existing package, step 2-validation)
+  // When:  installPackage() Calls
+  // Then: If the existing package is kept in row, restore from. bak)
   it('should remove .tmp/ and preserve existing package when Step 2 (validation) fails', async () => {
     const packageDir = join(tempDir, 'takt-fullstack');
     mkdirSync(packageDir, { recursive: true });
@@ -104,10 +104,10 @@ describe('repertoire atomic install: failure recovery', () => {
     expect(existsSync(`${packageDir}.bak`)).toBe(false);
   });
 
-  // U27: Step 3→4 rename 失敗 — .bak/ から既存パッケージ復元
-  // Given: 既存パッケージあり、install() が throw
-  // When:  atomicReplace() 呼び出し
-  // Then:  既存パッケージが .bak/ から復元される
+  // U27: Step 3 _4lent failed. bak/ restore existing package
+  // &gt;&gt;&gt; Now let's go ahead and try this out.
+  // When:  atomicReplace() Calls
+  // Then: The existing package is restored from. bak/
   it('should restore existing package from .bak/ when Step 4 rename fails', async () => {
     const packageDir = join(tempDir, 'takt-fullstack');
     mkdirSync(packageDir, { recursive: true });
@@ -126,10 +126,10 @@ describe('repertoire atomic install: failure recovery', () => {
     expect(existsSync(join(packageDir, 'original.yaml'))).toBe(true);
   });
 
-  // U28: Step 5 失敗（.bak/ 削除失敗）— 警告のみ、新パッケージは正常配置済み
-  // Given: install() が成功し、新パッケージが配置済み
-  // When:  atomicReplace() 完了
-  // Then:  新パッケージが正常に配置されている
+  // U28: Step5 failed. bak/ delete failed)
+  // Given: (instrument) succeeded and a new package was installed
+  // When:  atomicReplace() Completed
+  // Then: New package is in proper place
   it('should warn but not exit when Step 5 (.bak/ removal) fails', async () => {
     const packageDir = join(tempDir, 'takt-fullstack');
     mkdirSync(packageDir, { recursive: true });

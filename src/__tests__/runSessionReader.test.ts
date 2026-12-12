@@ -390,14 +390,14 @@ describe('loadRunSessionContext', () => {
     const { parseNdjsonLogContent: parse } = await vi.importActual<typeof import('../infra/fs/session.js')>('../infra/fs/session.js');
     const slug = 'patrol-run';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '巡回の材料', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
+      task: 'Patrol Material', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
       currentStep: 'implement', currentIteration: 3, phase: 1,
     });
     const logPath = join(runDir, 'logs', 'session.jsonl');
     writeFileSync(logPath, [
-      { type: 'workflow_start', task: '巡回の材料', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
+      { type: 'workflow_start', task: 'Patrol Material', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 1, timestamp: '2026-10-14T00:01:00Z' },
-      { type: 'step_complete', step: 'implement', persona: 'coder', iteration: 1, status: 'done', content: '変更しました', instruction: '', timestamp: '2026-10-14T00:02:00Z' },
+      { type: 'step_complete', step: 'implement', persona: 'coder', iteration: 1, status: 'done', content: 'Changed', instruction: '', timestamp: '2026-10-14T00:02:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 2, workflow: 'child', timestamp: '2026-10-14T00:03:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 3, workflow: 'default', timestamp: '2026-10-14T00:04:00Z' },
     ].map((record) => JSON.stringify(record)).join('\n'));
@@ -411,7 +411,7 @@ describe('loadRunSessionContext', () => {
       { workflow: 'default', step: 'implement', startedAt: '2026-10-14T00:04:00Z', executionCount: 2 },
     ]);
     const next = { type: 'step_start', step: 'review', persona: 'reviewer', iteration: 4, timestamp: '2026-10-14T00:05:00Z' };
-    writeFileSync(logPath, JSON.stringify({ type: 'workflow_start', task: '巡回の材料', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' }) + '\n' + JSON.stringify(next));
+    writeFileSync(logPath, JSON.stringify({ type: 'workflow_start', task: 'Patrol Material', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' }) + '\n' + JSON.stringify(next));
     mockParseNdjsonLogContent.mockImplementationOnce(parse);
     expect(loadRunSessionContext(tmpDir, slug).currentStepStartedAt).toBeUndefined();
     const restarted = loadRunSessionPage(tmpDir, slug, { maxBytes: 4096 });
@@ -425,7 +425,7 @@ describe('loadRunSessionContext', () => {
     const { parseNdjsonLogContent: parse } = await vi.importActual<typeof import('../infra/fs/session.js')>('../infra/fs/session.js');
     const slug = 'patrol-child-run';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '子のワークフロー', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
+      task: 'Child Workflow', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
       currentStep: 'develop', currentIteration: 3, phase: 1,
     });
     const stack = (step: string, occurrence = 1) => [
@@ -433,7 +433,7 @@ describe('loadRunSessionContext', () => {
       { workflow: 'development-core', workflow_ref: 'builtin:development-core', step, kind: 'agent', occurrence },
     ];
     writeFileSync(join(runDir, 'logs', 'session.jsonl'), [
-      { type: 'workflow_start', task: '子のワークフロー', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
+      { type: 'workflow_start', task: 'Child Workflow', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
       { type: 'step_start', step: 'plan', persona: 'planner', iteration: 1, workflow: 'development-core', stack: stack('plan'), timestamp: '2026-10-14T00:01:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 2, workflow: 'development-core', stack: stack('fix'), timestamp: '2026-10-14T00:02:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 3, workflow: 'development-core', stack: stack('fix', 2), timestamp: '2026-10-14T00:05:00Z' },
@@ -456,11 +456,11 @@ describe('loadRunSessionContext', () => {
     const { parseNdjsonLogContent: parse } = await vi.importActual<typeof import('../infra/fs/session.js')>('../infra/fs/session.js');
     const slug = 'patrol-other-parent';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '子のワークフロー', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
+      task: 'Child Workflow', workflow: 'default', status: 'running', startTime: '2026-10-14T00:00:00Z',
       currentStep: 'review', currentIteration: 2, phase: 1,
     });
     writeFileSync(join(runDir, 'logs', 'session.jsonl'), [
-      { type: 'workflow_start', task: '子のワークフロー', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
+      { type: 'workflow_start', task: 'Child Workflow', workflowName: 'default', startTime: '2026-10-14T00:00:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 1, workflow: 'development-core', timestamp: '2026-10-14T00:05:00Z',
         stack: [
           { workflow: 'default', workflow_ref: 'builtin:default', step: 'develop', kind: 'workflow_call', occurrence: 1 },
@@ -479,7 +479,7 @@ describe('loadRunSessionContext', () => {
   it('returns every workflow and step from the top-level step down to the running leaf of a deeply nested call', async () => {
     const slug = 'deep-child-run';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '深い子のワークフロー', workflow: 'takt-default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Deep Child Workflow', workflow: 'takt-default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'develop', currentIteration: 3, phase: 1,
     });
     const stack = (step: string, occurrence = 1) => [
@@ -488,7 +488,7 @@ describe('loadRunSessionContext', () => {
       stackFrame('tdd-core', step, 'agent', occurrence),
     ];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '深い子のワークフロー', workflowName: 'takt-default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Deep Child Workflow', workflowName: 'takt-default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'write_tests', persona: 'coder', iteration: 1, workflow: 'tdd-core', stack: stack('write_tests'), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'implement_code', persona: 'coder', iteration: 2, workflow: 'tdd-core', stack: stack('implement_code'), timestamp: '2026-11-17T00:02:00Z' },
       { type: 'step_start', step: 'write_tests', persona: 'coder', iteration: 3, workflow: 'tdd-core', stack: stack('write_tests', 2), timestamp: '2026-11-17T00:03:00Z' },
@@ -514,12 +514,12 @@ describe('loadRunSessionContext', () => {
   it('keeps a nested parallel parent as the leaf while child workflows of its branches run', async () => {
     const slug = 'nested-parallel-run';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '並列レビュー', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Parallel Review', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'develop', currentIteration: 2, phase: 1,
     });
     const parallelStack = [stackFrame('default', 'develop', 'workflow_call'), stackFrame('development-core', 'reviewers', 'parallel')];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '並列レビュー', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Parallel Review', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow: 'development-core', stack: parallelStack,
         parallel: { role: 'parent', participationId: 'parallel:1' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'check', persona: 'security', iteration: 2, workflow: 'security-review',
@@ -542,13 +542,13 @@ describe('loadRunSessionContext', () => {
   it('goes through the top-level branch named by currentStep and keeps a parallel step inside that branch as the leaf', async () => {
     const slug = 'parallel-inside-parallel-branch';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '並列の中の並列', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Line up in line', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'security', currentIteration: 3, phase: 1,
     });
     const outer = stackFrame('default', 'reviewers', 'parallel');
     const inner = [outer, stackFrame('default', 'security', 'workflow_call'), stackFrame('security-review', 'checks', 'parallel')];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '並列の中の並列', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Line up in line', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow: 'default', stack: [outer],
         parallel: { role: 'parent', participationId: 'parallel:outer' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'checks', persona: 'checks', iteration: 2, workflow: 'security-review', stack: inner,
@@ -573,7 +573,7 @@ describe('loadRunSessionContext', () => {
   it('reports the running child step of the top-level parallel branch that currentStep names', async () => {
     const slug = 'top-level-parallel-branch-child';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '並列の分岐の子', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Parallel children', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'security', currentIteration: 2, phase: 1,
     });
     const reviewers = stackFrame('default', 'reviewers', 'parallel');
@@ -581,7 +581,7 @@ describe('loadRunSessionContext', () => {
       reviewers, stackFrame('default', branch, 'workflow_call'), stackFrame(workflow, step, 'agent'),
     ];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '並列の分岐の子', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Parallel children', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow: 'default', stack: [reviewers],
         parallel: { role: 'parent', participationId: 'parallel:1' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'bench', persona: 'perf', iteration: 2, workflow: 'perf-review', stack: branchChild('perf', 'perf-review', 'bench'),
@@ -610,13 +610,13 @@ describe('loadRunSessionContext', () => {
   it('returns the started position of the top-level branch that currentStep names after a sibling branch started a step', async () => {
     const slug = 'top-level-branch-after-sibling-start';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '分岐へ戻る', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Back to Branch', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'security', currentIteration: 3, phase: 1,
     });
     const reviewers = stackFrame('default', 'reviewers', 'parallel');
     const checks = [reviewers, stackFrame('default', 'security', 'workflow_call'), stackFrame('security-review', 'checks', 'parallel')];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '分岐へ戻る', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Back to Branch', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow: 'default', stack: [reviewers],
         parallel: { role: 'parent', participationId: 'parallel:outer' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'checks', persona: 'checks', iteration: 2, workflow: 'security-review', stack: checks,
@@ -647,12 +647,12 @@ describe('loadRunSessionContext', () => {
   it('does not take the child step of a sibling branch for the top-level branch that currentStep names', async () => {
     const slug = 'top-level-parallel-sibling-branch';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '別の分岐', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Different Branches', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'security', currentIteration: 2, phase: 1,
     });
     const reviewers = stackFrame('default', 'reviewers', 'parallel');
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '別の分岐', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Different Branches', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow: 'default', stack: [reviewers],
         parallel: { role: 'parent', participationId: 'parallel:1' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'bench', persona: 'perf', iteration: 2, workflow: 'perf-review',
@@ -687,10 +687,10 @@ describe('loadRunSessionContext', () => {
     const benchStart = branchChildStart('perf', 'perf-review', 'bench', 2, '2026-11-17T00:03:00Z');
     const writeBranchRun = (slug: string, meta: Record<string, unknown>, records: readonly Record<string, unknown>[]) => {
       const runDir = createRunDir(tmpDir, slug, {
-        task: '分岐の子の完了', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z', currentStep: 'security', ...meta,
+        task: 'Complete child of child of childbirth', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z', currentStep: 'security', ...meta,
       });
       writeSessionLog(runDir, [
-        { type: 'workflow_start', task: '分岐の子の完了', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+        { type: 'workflow_start', task: 'Complete child of child of childbirth', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
         reviewersStart,
         ...records,
       ]);
@@ -783,11 +783,11 @@ describe('loadRunSessionContext', () => {
     };
     const writeRerunRun = (slug: string, currentIteration: number, startsOfNewRun: readonly Record<string, unknown>[]) => {
       const runDir = createRunDir(tmpDir, slug, {
-        task: 'parallel の再実行', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+        task: 'parallel Re-run', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
         currentStep: 'security', currentIteration,
       });
       writeSessionLog(runDir, [
-        { type: 'workflow_start', task: 'parallel の再実行', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+        { type: 'workflow_start', task: 'parallel Re-run', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
         reviewersStart(1, 1, '2026-11-17T00:01:00Z'),
         checkStart(1, 2, '2026-11-17T00:02:00Z'),
         completionOf(checkStart(1, 2, '2026-11-17T00:02:00Z'), '2026-11-17T00:02:30Z'),
@@ -846,13 +846,13 @@ describe('loadRunSessionContext', () => {
   it('counts a child step separately for each calling step and leaves out parallel branches that run the same child', async () => {
     const slug = 'same-child-two-callers';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '同じ子を2箇所から', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'The same child 2 From the location', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'fix', currentIteration: 4, phase: 1,
     });
     const calledFrom = (...callers: ReturnType<typeof stackFrame>[]) => [...callers, stackFrame('development-core', 'implement', 'agent')];
     const reviewers = stackFrame('default', 'reviewers', 'parallel');
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '同じ子を2箇所から', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'The same child 2 From the location', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 1, workflow: 'development-core',
         stack: calledFrom(stackFrame('default', 'develop', 'workflow_call')), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 2, workflow: 'default', stack: [reviewers],
@@ -879,14 +879,14 @@ describe('loadRunSessionContext', () => {
   it('reports a loop judge running inside a child workflow as the leaf with its own start and count', async () => {
     const slug = 'child-loop-judge';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '子の中の loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'In the child loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'develop', currentIteration: 4, phase: 1,
     });
     const triggeredBy = (step: string, occurrence: number) => [
       stackFrame('default', 'develop', 'workflow_call'), stackFrame('development-core', step, 'agent', occurrence),
     ];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '子の中の loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'In the child loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 1, workflow: 'development-core', stack: triggeredBy('fix', 1), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 2, workflow: 'development-core', stack: triggeredBy('fix', 2), timestamp: '2026-11-17T00:02:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 3, workflow: 'development-core', stack: triggeredBy('fix', 3), timestamp: '2026-11-17T00:03:00Z' },
@@ -907,12 +907,12 @@ describe('loadRunSessionContext', () => {
   it('reports a top-level loop judge as the leaf while currentStep stays at the step that triggered it', async () => {
     const slug = 'top-level-loop-judge';
     const runDir = createRunDir(tmpDir, slug, {
-      task: 'トップレベルの loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Top Level loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'fix', currentIteration: 3, phase: 1,
     });
     const fix = (occurrence: number) => [stackFrame('default', 'fix', 'agent', occurrence)];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: 'トップレベルの loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Top Level loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 1, workflow: 'default', stack: fix(1), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 2, workflow: 'default', stack: fix(2), timestamp: '2026-11-17T00:02:00Z' },
       { type: 'step_start', step: '_loop_judge_review_fix', persona: 'loop-judge', iteration: 3, workflow: 'default', stack: fix(2),
@@ -934,13 +934,13 @@ describe('loadRunSessionContext', () => {
   ])('reports a loop judge started by a parallel step $position as the leaf instead of the parallel step', async ({ currentStep, callers }) => {
     const slug = `parallel-loop-judge-${currentStep}`;
     const runDir = createRunDir(tmpDir, slug, {
-      task: '並列の loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Line up loop judge', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep, currentIteration: 4, phase: 1,
     });
     const workflow = callers.length === 0 ? 'default' : 'development-core';
     const reviewers = (occurrence: number) => [...callers, stackFrame(workflow, 'reviewers', 'parallel', occurrence)];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '並列の loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Line up loop judge', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'reviewers', persona: 'reviewers', iteration: 1, workflow, stack: reviewers(1),
         parallel: { role: 'parent', participationId: 'parallel:1' }, timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'fix', persona: 'coder', iteration: 2, workflow, stack: [...callers, stackFrame(workflow, 'fix', 'agent')],
@@ -967,17 +967,17 @@ describe('loadRunSessionContext', () => {
   it('counts only the starts after the latest workflow_start when one log holds several runs of the workflow', async () => {
     const slug = 'resumed-in-one-log';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '再開', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Resume', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'implement', currentIteration: 1, phase: 1,
     });
     const implement = (occurrence: number) => [stackFrame('default', 'implement', 'agent', occurrence)];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '再開', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Resume', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 1, workflow: 'default', stack: implement(1), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'review', persona: 'reviewer', iteration: 2, workflow: 'default',
         stack: [stackFrame('default', 'review', 'agent')], timestamp: '2026-11-17T00:02:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 3, workflow: 'default', stack: implement(2), timestamp: '2026-11-17T00:03:00Z' },
-      { type: 'workflow_start', task: '再開', workflowName: 'default', startTime: '2026-11-17T00:04:00Z' },
+      { type: 'workflow_start', task: 'Resume', workflowName: 'default', startTime: '2026-11-17T00:04:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 1, workflow: 'default', stack: implement(2), timestamp: '2026-11-17T00:05:00Z' },
     ]);
 
@@ -995,12 +995,12 @@ describe('loadRunSessionContext', () => {
   it('does not report the previous child step while the start of the current iteration is not logged yet', async () => {
     const slug = 'child-start-not-logged';
     const runDir = createRunDir(tmpDir, slug, {
-      task: '書込前', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Before writing', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'develop', currentIteration: 3, phase: 1,
     });
     const child = (step: string) => [stackFrame('default', 'develop', 'workflow_call'), stackFrame('development-core', step, 'agent')];
     writeSessionLog(runDir, [
-      { type: 'workflow_start', task: '書込前', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
+      { type: 'workflow_start', task: 'Before writing', workflowName: 'default', startTime: '2026-11-17T00:00:00Z' },
       { type: 'step_start', step: 'plan', persona: 'planner', iteration: 1, workflow: 'development-core', stack: child('plan'), timestamp: '2026-11-17T00:01:00Z' },
       { type: 'step_start', step: 'implement', persona: 'coder', iteration: 2, workflow: 'development-core', stack: child('implement'), timestamp: '2026-11-17T00:02:00Z' },
     ]);
@@ -1017,11 +1017,11 @@ describe('loadRunSessionContext', () => {
 
   it('reports only the top-level step without timing when no session log exists, and no path before any step starts', () => {
     createRunDir(tmpDir, 'finished-without-log', {
-      task: '完了済み', workflow: 'default', status: 'completed', startTime: '2026-11-17T00:00:00Z',
+      task: 'Completed', workflow: 'default', status: 'completed', startTime: '2026-11-17T00:00:00Z',
       currentStep: 'review', currentIteration: 4,
     });
     createRunDir(tmpDir, 'not-started', {
-      task: '未開始', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
+      task: 'Not started', workflow: 'default', status: 'running', startTime: '2026-11-17T00:00:00Z',
     });
 
     expect(loadRunSessionPage(tmpDir, 'finished-without-log', { maxBytes: 4096 })).toMatchObject({
@@ -1035,7 +1035,7 @@ describe('loadRunSessionContext', () => {
 
   it('preserves complete task strings for the ordinary reader and prompt formatter', () => {
     const slug = 'task-text-run';
-    for (const task of ['Short task', '日本語'.repeat(10000)]) {
+    for (const task of ['Short task', 'English'.repeat(10000)]) {
       createRunDir(tmpDir, slug, { task, workflow: 'default', status: 'completed', startTime: '2026-02-01T00:00:00.000Z' });
       const context = loadRunSessionContext(tmpDir, slug);
       expect(context.task).toBe(task);

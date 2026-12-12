@@ -106,7 +106,7 @@ describe('persistExceededTaskResult', () => {
 
   it.each(taskNames.flatMap((task) => (['completed', 'failed', 'pr_failed', 'exceeded'] as const)
     .flatMap((status) => [true, false].map((emitStatusLog) => ({ ...task, status, emitStatusLog }))))) (
-    '$status のログを安全に表示し、保存名とログ抑止を維持する: $displayName / emit=$emitStatusLog',
+    '$status keeps the name and the log deterioration: $displayName / emit=$emitStatusLog',
     ({ name, displayName, status, emitStatusLog }) => {
       const task = claimSavedTask(name);
       const result = buildTaskResult({
@@ -149,7 +149,7 @@ describe('persistExceededTaskResult', () => {
   );
 
   it.each(taskNames.flatMap((task) => [true, false].map((emitStatusLog) => ({ ...task, emitStatusLog }))))(
-    '名前入り例外の表示だけを変換し、保存responseを保持する: $displayName / emit=$emitStatusLog',
+    'Convert and save only the display of name exceptions response Keep: $displayName / emit=$emitStatusLog',
     async ({ name, displayName, emitStatusLog }) => {
       const task = claimSavedTask(name);
       const failure = await resolveTaskExecution(task, testDir).then(() => {
@@ -175,7 +175,7 @@ describe('persistExceededTaskResult', () => {
     },
   );
 
-  it('silent の実行例外は原名・例外を保存し、端末ログを抑止する', async () => {
+  it('The execution exception of the send will save the original name, the exception, and the terminal log', async () => {
     const task = claimSavedTask(taskNames[1]!.name);
     const executor = vi.fn();
 

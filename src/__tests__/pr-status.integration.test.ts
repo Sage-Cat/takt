@@ -72,7 +72,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     rmSync(root, { recursive: true, force: true });
   });
 
-  it('正常JSONを返す子プロセスの終了後に状態を返す', async () => {
+  it('Returns the state after the child process ends', async () => {
     expect(await fetchPrStatus(123, root, { timeoutMs: 1000 })).toMatchObject({
       number: 123, headSha, ci: { finished: true, passed: true },
     });
@@ -96,14 +96,14 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
       'number,url,headRefName,baseRefName,headRefOid,state,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup'] })]);
   });
 
-  it('同じJSONを出力して停止した子プロセスを期限で終了させてから拒否する', async () => {
+  it('Turn off the same JSON process after completing it on time', async () => {
     modes('hang');
     await expect(fetchPrStatus(123, root, { timeoutMs: 1000 })).rejects.toBeInstanceOf(PrStatusTimeoutError);
     expect(calls()).toHaveLength(1);
     assertStopped();
   });
 
-  it('取得中の外部中断で子プロセスを終了し期限切れと区別する', async () => {
+  it('Dissociate the child process by exiting the child at an external interruption while it is being retrieved', async () => {
     modes('hang');
     const controller = new AbortController();
     const running = fetchPrStatus(123, root, { timeoutMs: 5000, signal: controller.signal });
@@ -114,7 +114,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     assertStopped();
   });
 
-  it.each(['failure', 'invalid'])('%sを期限切れや成功へ変換しない', async (mode) => {
+  it.each(['failure', 'invalid'])('%s Don’t convert to expired or successful', async (mode) => {
     modes(mode);
     const error = await fetchPrStatus(123, root, { timeoutMs: 1000 }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(Error);
@@ -146,7 +146,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     return { instance, commentOnPr, mergePr };
   }
 
-  it.each(['delayed', 'late'])('間隔1msの初回取得を独立した15秒期限で判定する（%s）', async (mode) => {
+  it.each(['delayed', 'late'])('Spacing 1ms independent of initial acquisition 15 Determine in seconds%s)', async (mode) => {
     modes(mode);
     const h = engine(0, undefined, 1);
     expect((await h.instance.run()).status).toBe(mode === 'delayed' ? 'completed' : 'aborted');
@@ -157,7 +157,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     assertStopped();
   });
 
-  it.each(['delayed', 'late'])('100ms待機後の再取得を独立した15秒期限で判定する（%s）', async (mode) => {
+  it.each(['delayed', 'late'])('100ms Independent re-acquisition after standby 15 Determine in seconds%s)', async (mode) => {
     modes('pending', mode);
     const h = engine(2, undefined, 100);
     expect((await h.instance.run()).status).toBe(mode === 'delayed' ? 'completed' : 'aborted');
@@ -171,7 +171,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     assertStopped();
   });
 
-  it.each([0, 2])('初回と%s回の再取得が停止しても理由を対象PRへコメントしマージしない', async (maxRetries) => {
+  it.each([0, 2])('First Time%s For reasons even if re-acquisition stops PR Comment on and not merged', async (maxRetries) => {
     modes('hang');
     const h = engine(maxRetries);
     expect((await h.instance.run()).status).toBe('aborted');
@@ -181,7 +181,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     assertStopped();
   });
 
-  it('初回取得の期限切れ後に同じengineが復旧した最新状態で進む', async () => {
+  it('We’re going to move on with the same genine restored after the first completion', async () => {
     modes('hang', 'success');
     const h = engine(2);
     expect((await h.instance.run()).status).toBe('completed');
@@ -191,7 +191,7 @@ if (mode === 'hang') { process.on('SIGTERM', () => {}); setInterval(() => {}, 10
     assertStopped();
   });
 
-  it.each(['internal', 'external'])('%s中断をengineから取得中の子プロセスへ伝播する', async (kind) => {
+  it.each(['internal', 'external'])('%s Stop engine Translating to the child process that is getting from', async (kind) => {
     modes('hang');
     const controller = new AbortController();
     const h = engine(2, controller.signal);
@@ -290,7 +290,7 @@ if (args[0] === 'pr') {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it('本番Providerから失敗run・jobのログを取得して調査に必要なテスト名とアサーションを返す', async () => {
+  it('Get the run-job log from the main profiler and return the test name and assertion required for the investigation', async () => {
     const result = await evidence(new GitHubProvider(), { timeoutMs: 1000 });
     expect(result).toMatchObject({ number: 123, headSha, complete: true, checks: [
       { name: 'unit', run: { id: 10, attempt: 1 },
@@ -301,7 +301,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('同じProviderとHEADで旧失敗から再実行受付・旧attempt・新attempt実行中・成功まで追従する', async () => {
+  it('Rerun from old mistakes, old attutes, and new attenuate success in the same profiler and HEAD', async () => {
     const provider = new GitHubProvider();
     expect(await provider.fetchPrStatus(123, root)).toMatchObject({ ci: { finished: true, passed: false } });
     const failure = await evidence(provider, { timeoutMs: 1000 });
@@ -317,7 +317,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it.each(['denied', 'empty', 'blank-large', 'excessive'])('ログ取得の%sを無言で切り捨てず証拠不足として返す', async (mode) => {
+  it.each(['denied', 'empty', 'blank-large', 'excessive'])('Logs%s I’ll return it as a lack of evidence', async (mode) => {
     setMode(mode);
     expect(await evidence(new GitHubProvider(), { timeoutMs: 5000 })).toMatchObject({ complete: false,
       unavailable: expect.arrayContaining([expect.objectContaining({ reason: expect.any(String) })]) });
@@ -325,7 +325,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('1 MiBを超える失敗ログの末尾だけを切り詰めた印とともに保持する', async () => {
+  it('Keep with a mark that only cuts the end of a failed log over one MiB', async () => {
     setMode('overflow');
     const result = await evidence(new GitHubProvider(), { timeoutMs: 5000 });
     expect(result.complete).toBe(true);
@@ -336,7 +336,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('再実行後のrollupが旧成功を返しても新attemptの失敗状態とログを調査へ渡す', async () => {
+  it('If the old success is returned after rerun, we pass the new failed state and log to the survey', async () => {
     setMode('rerun-failure-stale-rollup');
     const provider = new GitHubProvider();
     const failure = await provider.fetchPrCiFailure(123, headSha, root, { timeoutMs: 1000 });
@@ -353,7 +353,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('失敗ログ取得の期限で子プロセスを終了して証拠不足を報告する', async () => {
+  it('Report lack of evidence after exiting the seed process during the failure log time', async () => {
     setMode('hang');
     expect(await evidence(new GitHubProvider(), { timeoutMs: 1000 })).toMatchObject({ complete: false,
       unavailable: expect.arrayContaining([expect.objectContaining({ reason: expect.any(String) })]) });
@@ -361,7 +361,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('失敗ログ取得中の中断を伝播して子プロセスを終了する', async () => {
+  it('End the child process by transmitting the interruption during the failure log', async () => {
     setMode('hang');
     const controller = new AbortController();
     const running = evidence(new GitHubProvider(), { timeoutMs: 5000, signal: controller.signal });
@@ -372,7 +372,7 @@ if (args[0] === 'pr') {
     assertStopped();
   });
 
-  it('再実行APIの権限不足を成功へ変換しない', async () => {
+  it('Do not convert rerun APlI’s lack of power to success', async () => {
     const provider = new GitHubProvider();
     const failure = await evidence(provider, { timeoutMs: 1000 });
     setMode('rerun-denied');

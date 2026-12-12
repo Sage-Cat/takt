@@ -72,7 +72,7 @@ async function harness(recorded?: string) {
   const store = new TaskStore(directory);
   const claimed = buildClaimedTaskRecord(TaskRecordSchema.parse({ name: 'task', status: 'pending', content: 'work',
     goal_id: goal.id, created_at: '2026-10-05T12:00:00Z', started_at: null, completed_at: null }));
-  // watcher は別プロセスが保存した worker を観測する。OS fixture の開始情報は両 PID で同じ。
+  // Watcher observes the handler saved by another process. OS fuxture starts with two PIDs the same information.
   store.update(() => ({ tasks: [{ ...claimed, owner_pid: workerPid, run_slug: 'run',
     ...(recorded === undefined ? {} : { owner_start_time: recorded }) }] }));
   const original = store.read().tasks[0]!;

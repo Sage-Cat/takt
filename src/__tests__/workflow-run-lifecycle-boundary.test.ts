@@ -232,7 +232,7 @@ describe('workflow run lifecycle boundary', () => {
   });
 
   it(
-    'beginRunはfile lifecycleの共通handleを返す',
+    'beginRun file lifecycle Common handle return',
     async () => {
       const cwd = createRoot();
       const composition = createWorkflowRunLifecycle({
@@ -278,7 +278,7 @@ describe('workflow run lifecycle boundary', () => {
   });
 
   it(
-    'File同一秒の2開始を原子的に別slugへ予約する',
+    'File Same seconds 2 I’m going to try to separate them slug Contact Us',
     async () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-08-01T00:00:00.000Z'));
@@ -305,7 +305,7 @@ describe('workflow run lifecycle boundary', () => {
   );
 
   it(
-    'File明示slugの競合では一方だけが予約し敗者は勝者artifactを変更しない',
+    'File Clear slug The competition is reserved by one and the loser artifact Don’t change',
     async () => {
       const cwd = createRoot();
       const composition = createWorkflowRunLifecycle({
@@ -331,7 +331,7 @@ describe('workflow run lifecycle boundary', () => {
     },
   );
 
-  it('File明示targetが既存ならartifactを変更せず拒否する', async () => {
+  it('Do not change Artifact if File-Screentarget is available', async () => {
     const cwd = createRoot();
     const paths = buildRunPaths(cwd, 'existing-file-run');
     mkdirSync(paths.runRootAbs, { recursive: true });
@@ -347,7 +347,7 @@ describe('workflow run lifecycle boundary', () => {
   });
 
   it(
-    '同一秒の2開始をfile directoryで別slugへ予約する',
+    'Same seconds 2 Start file directory I’ll see you later slug Contact Us',
     async () => {
       const cwd = createRoot();
       const composition = createWorkflowRunLifecycle({ cwd });

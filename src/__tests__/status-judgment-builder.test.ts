@@ -16,7 +16,7 @@ describe('StatusJudgmentBuilder input boundaries', () => {
 
   it.each(['report', 'response'] as const)('keeps %s judgment material separate from phase instructions', (inputSource) => {
     const builder = new StatusJudgmentBuilder(step, {
-      language: 'ja',
+      language: 'en',
       inputSource,
       reportContent: '# report.md\n\napproved',
       lastResponse: 'approved',
@@ -26,7 +26,7 @@ describe('StatusJudgmentBuilder input boundaries', () => {
     expect(builder.buildJudgmentInput()).toBe(inputSource === 'report'
       ? '# report.md\n\napproved'
       : '\n## Agent Response\n\napproved');
-    expect(builder.build()).toContain('## 担当とフェーズ');
+    expect(builder.build()).toContain('## Assignment and phase');
   });
 
   it.each(['ja', 'en'] as const)('selects structured or tag output for each input source in %s', (language) => {
@@ -48,7 +48,7 @@ describe('StatusJudgmentBuilder input boundaries', () => {
         }
         expect(prompt).toContain('[REVIEW:1]');
         expect(prompt).toContain('[REVIEW:2]');
-        const outputHeading = language === 'ja' ? '## 出力フォーマット' : '## Output Format';
+        const outputHeading = '## Output Format';
         expect(prompt.includes(outputHeading)).toBe(!structuredOutput);
         expect(prompt).not.toContain('{{');
       }

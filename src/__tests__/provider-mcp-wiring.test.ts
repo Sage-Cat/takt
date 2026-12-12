@@ -4,15 +4,15 @@ import type { PreparedProviderMcp } from '../infra/providers/mcp/types.js';
 import type { AgentResponse } from '../core/models/index.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ADAPTER-WIRING` (要件40-68, ARCH-NEW-1, SEC-NEW-mcp-adapter-silent-drop-non-claude-providers)
- *   - 各 provider `toXxxOptions` が `PreparedProviderMcp` フィールドを消費する
- *   - codex/opencode/cursor/copilot/kiro/mock が `mcpServers` を silent drop しない
+ * Content complete (see plan. md):
+ * - `MCP-ADAPTER-WIRING` (Requirements 40-68, ARCH-NEW-1, SEC-NEW-mcp-adapter-silent-drop-non-claude-providers)
+ *   - Each provider `toXxxOptions`  `PreparedProviderMcp` Consuming Fields
+ *   - codex/opencode/cursor/copilot/kiro/mock  `mcpServers`  silent drop No
  *
- * このテストは source grep ではなく、各 provider の `setup().call()` 経路を通じて
- * `ProviderCallOptions.preparedMcp` → `XxxCallOptions.preparedMcp` の伝播を振る舞いとして
- * 検証する。Policy「設定値・ログ・スナップショットのみで振る舞いを承認 → REJECT」に準拠。
- * `redactMcpServerForLog` の振る舞い検証は下位 describe ブロックで行う。
+ * We're going to have to do this in a different way.
+ * `ProviderCallOptions.preparedMcp` → `XxxCallOptions.preparedMcp` It’s not just a story. It’s a story. It’s a story
+ * Let's test it.
+ * `redactMcpServerForLog` The behavior verification is lower describe Blocks
  */
 
 const fakeAgentResponse: AgentResponse = {

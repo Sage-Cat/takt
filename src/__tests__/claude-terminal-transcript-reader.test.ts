@@ -150,7 +150,7 @@ describe('Claude terminal transcript reader', () => {
   });
 
   it('Given a rate limit notice arrives after a normal response, When parsing, Then lastAssistantText holds only the notice', () => {
-    // #1674: assistantText は全エントリの結合なので、通知文の照合には最後のエントリだけを使う
+    // #1674: assistantText is a combination of all entries, so use only the last entry to match the notification
     const notice = "You're out of extra usage · resets 2:30pm (Asia/Tokyo)";
     const transcript = [
       JSON.stringify({
@@ -159,7 +159,7 @@ describe('Claude terminal transcript reader', () => {
         message: {
           role: 'assistant',
           content: [
-            { type: 'text', text: 'ファイルを読みます。' },
+            { type: 'text', text: 'Read the file.' },
             { type: 'tool_use', id: 'toolu_1', name: 'Read', input: { file_path: 'marker.txt' } },
           ],
         },
@@ -181,7 +181,7 @@ describe('Claude terminal transcript reader', () => {
 
     const parsed = parseClaudeTerminalTranscript(transcript);
 
-    expect(parsed.assistantText).toBe(`ファイルを読みます。\n${notice}`);
+    expect(parsed.assistantText).toBe(`Read the file.\n${notice}`);
     expect(parsed.lastAssistantText).toBe(notice);
   });
 

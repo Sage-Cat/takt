@@ -197,8 +197,8 @@ describe('LiveInterventionFileStore integration', () => {
       issuedTotal: 0,
     });
 
-    await tuiStore.issue('Aを追加して', '2026-09-03T00:00:00.000Z');
-    await tuiStore.issue('さっきのAはやっぱりなし', '2026-09-03T00:00:01.000Z');
+    await tuiStore.issue('A Add', '2026-09-03T00:00:00.000Z');
+    await tuiStore.issue('Close A I’m sorry', '2026-09-03T00:00:01.000Z');
 
     expect(tuiStore.getFilePath()).toBe(
       join(projectCwd, '.takt', 'runs', RUN_SLUG, 'interventions.jsonl'),
@@ -206,8 +206,8 @@ describe('LiveInterventionFileStore integration', () => {
     expect(engineStore.getFilePath()).toBe(tuiStore.getFilePath());
     expect(engineStore.read()).toMatchObject({
       instructions: [
-        expect.objectContaining({ instructionId: 1, content: 'Aを追加して', state: 'pending' }),
-        expect.objectContaining({ instructionId: 2, content: 'さっきのAはやっぱりなし', state: 'pending' }),
+        expect.objectContaining({ instructionId: 1, content: 'A Add', state: 'pending' }),
+        expect.objectContaining({ instructionId: 2, content: 'Close A I’m sorry', state: 'pending' }),
       ],
       pending: 2,
       issuedTotal: 2,
@@ -246,7 +246,7 @@ describe('LiveInterventionFileStore integration', () => {
 
   it.each([
     { language: 'en' as const, heading: 'additional instructions from the user' },
-    { language: 'ja' as const, heading: 'ユーザー' },
+    { language: 'ja' as const, heading: 'User' },
   ])('renders delivery guidance in $language', async ({ language, heading }) => {
     const projectCwd = createProjectDirectory();
     projectDirectories.push(projectCwd);

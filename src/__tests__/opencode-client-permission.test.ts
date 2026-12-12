@@ -180,8 +180,8 @@ describe('OpenCodeClient permissions', () => {
     resetSharedServer();
   });
 
-  // タイマー駆動の待ち（retry backoff・idle watchdog・permission タイムアウト）を
-  // fake timers で実時間ゼロに圧縮する。アサーションは実時間版と同一。
+  // So let's go back to our browser and see what we can do.
+  // The assertion will be forced to zero on fake timers.
   let pump: { stop: () => Promise<void> };
 
   beforeEach(() => {
@@ -672,7 +672,7 @@ describe('OpenCodeClient permissions', () => {
     expect(result.status).toBe('done');
     expect(result.sessionId).toBe('session-existing-tools');
     expect(sessionCreate).not.toHaveBeenCalled();
-    // 再開パスではセッション権限を適用しないため permission_summary は流れない
+    // In the resume path, permission_summary will not flow because it does not apply session privileges
     expect(onStream).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: 'permission_summary' }),
     );
@@ -847,7 +847,7 @@ describe('OpenCodeClient permissions', () => {
         permissionMode: 'readonly',
         allowedTools: ['Read', 'WebSearch'],
         networkAccess: false,
-        // summary は session.create に実際に渡した緩和済みルールセットを反映する
+        // Using the "reflected rule set" function, the "reflection" function is used to represent the "reflected rule set" which is actually passed on to session. beginning
         resolvedPermissions: [
           { permission: '*', pattern: '*', action: 'deny' },
           { permission: 'read', pattern: '*', action: 'allow' },

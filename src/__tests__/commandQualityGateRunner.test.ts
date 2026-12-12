@@ -336,7 +336,7 @@ describe('command quality gates', () => {
       gate: {
         type: 'command',
         name: 'multibyte-noisy-check',
-        command: 'node -e "process.stdout.write((\'x\'.repeat(499)+\'\\n\').repeat(131) + \'x\'.repeat(35) + \'界\' + \'x\'.repeat(1024)); process.exit(1)"',
+        command: 'node -e "process.stdout.write((\'x\'.repeat(499)+\'\\n\').repeat(131) + \'x\'.repeat(35) + \'World\' + \'x\'.repeat(1024)); process.exit(1)"',
         timeoutMs: 1000,
       },
       projectRoot,

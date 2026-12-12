@@ -977,8 +977,8 @@ describe('ai() condition expression parsing', () => {
   });
 
   it('should match ai() with Japanese text', () => {
-    expect(parseAiConditionExpression('ai("全てのレビューが承認している場合")')).toEqual({
-      text: '全てのレビューが承認している場合',
+    expect(parseAiConditionExpression('ai("If all reviews are approved")')).toEqual({
+      text: 'If all reviews are approved',
     });
   });
 
@@ -1035,9 +1035,9 @@ describe('all()/any() aggregate condition expression parsing', () => {
   });
 
   it('should match with Japanese text', () => {
-    expect(parseAggregateConditionExpression('all("承認済み")')).toEqual({
+    expect(parseAggregateConditionExpression('all("Approved")')).toEqual({
       type: 'all',
-      argsText: '"承認済み"',
+      argsText: '"Approved"',
     });
   });
 

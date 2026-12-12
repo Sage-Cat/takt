@@ -246,19 +246,19 @@ describe('loadWorkflowByIdentifier', () => {
     }
   });
 
-  it('loads Team Leader Companion selections through the English and Japanese builtin wiring', () => {
+  it('loads Team Leader Companion selections from one set of builtin workflows', () => {
     for (const language of ['en', 'ja'] as const) {
       const projectDir = join(tempDir, language);
       mkdirSync(join(projectDir, '.takt'), { recursive: true });
       writeFileSync(join(projectDir, '.takt', 'config.yaml'), `language: ${language}\n`, 'utf-8');
 
       const implementation = loadWorkflowFromFile(
-        join(process.cwd(), 'builtins', language, 'workflows', 'development-implement-team.yaml'),
+        join(process.cwd(), 'builtins', 'en', 'workflows', 'development-implement-team.yaml'),
         projectDir,
         { callableArgs: { implementation_companions: ['ai-antipattern-review-companion'] } },
       );
       const remediation = loadWorkflowFromFile(
-        join(process.cwd(), 'builtins', language, 'workflows', 'development-remediation-team.yaml'),
+        join(process.cwd(), 'builtins', 'en', 'workflows', 'development-remediation-team.yaml'),
         projectDir,
         { callableArgs: { fix_companions: ['testing-review-companion'] } },
       );
@@ -727,8 +727,8 @@ steps:
   });
 
   it('should classify privileged worktree-local workflow paths from the default external worktree root as worktree trust', () => {
-    // 共有 tmp 直下の takt-worktrees を他テストファイルと共有するため一意化し、
-    // tempDir の外に作る branch dir は自分で削除する（afterEach は tempDir のみ）。
+    // I'm going to show you how to do this. I'm going to show you how to do this.
+    // tempDir Make Outside branch dir delete it yourself afterEach  tempDir Only.
     const worktreeDir = join(tempDir, '..', 'takt-worktrees', `feature-branch-${randomUUID()}`);
     try {
       const worktreeWorkflowsDir = join(worktreeDir, '.takt', 'workflows');

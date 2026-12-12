@@ -3,7 +3,7 @@ import type { WorkflowStep } from '../core/models/types.js';
 import { createWorkflowPhaseRelay } from '../core/workflow/engine/WorkflowEnginePhaseRelay.js';
 
 describe('WorkflowEnginePhaseRelay activity', () => {
-  it('試行開始・phase完了・judge stage をそれぞれ活動として記録する', () => {
+  it('Start and finish the test and record the action', () => {
     const recordActivity = vi.fn();
     const relay = createWorkflowPhaseRelay(vi.fn(), () => [{
       workflow: 'test-workflow',

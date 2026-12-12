@@ -37,7 +37,7 @@ describe('when expression empty clauses', () => {
 });
 
 describe('RuleEvaluator with when conditions', () => {
-  it('context 参照の真偽式を AI judge なしで評価できる', () => {
+  it('You can evaluate the true text reference without AI judge', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };
@@ -58,7 +58,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('context 参照で継承プロパティを状態値として扱わない', () => {
+  it('Do not treat inherit property as a state value in the context reference', () => {
     const state = makeState();
     state.systemContexts.set('route_context', {});
 
@@ -68,7 +68,7 @@ describe('RuleEvaluator with when conditions', () => {
     )).toThrow('Missing workflow state value "context.route_context.toString"');
   });
 
-  it('structured と effect の参照を組み合わせて評価できる', () => {
+  it('We can evaluate it using a combination of udued and fftth references', () => {
     const state = makeState() as WorkflowState & {
       structuredOutputs: Map<string, unknown>;
       effectResults: Map<string, unknown>;
@@ -93,7 +93,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('数値比較演算子を deterministic に評価できる', () => {
+  it('The number comparison operator can be evaluated as deuteric', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };
@@ -114,7 +114,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('配列の length と index 参照を deterministic に評価できる', () => {
+  it('You can evaluate array length and index references to detoxic', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };
@@ -140,7 +140,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('配列の field 射影参照を deterministic に評価できる', () => {
+  it('The field projection reference can be evaluated by determinic', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };
@@ -166,7 +166,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('配列の field 射影で継承プロパティを状態値として扱わない', () => {
+  it('Do not treat inherit property as a state value with an array field projection', () => {
     const state = makeState();
     state.systemContexts.set('route_context', { items: [{}] });
 
@@ -176,7 +176,7 @@ describe('RuleEvaluator with when conditions', () => {
     )).toThrow('Missing workflow state value "context.route_context.items.toString.length"');
   });
 
-  it('exists(...) で配列要素条件を deterministic に評価できる', () => {
+  it('If it’s an array, it’s going to be an array', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };
@@ -204,7 +204,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('exists(...) で配列要素の継承プロパティを値として扱わない', () => {
+  it('Do not treat inherit properties of array elements as value with..', () => {
     const state = makeState();
     state.systemContexts.set('route_context', { items: [{}] });
 
@@ -214,7 +214,7 @@ describe('RuleEvaluator with when conditions', () => {
     )).toThrow('Unsupported exists() operand "item.constructor"');
   });
 
-  it('step 修飾のない effect 参照を condition の parse 時に reject する', () => {
+  it('Repeat empty reference at the time of the conversion', () => {
     expect(() => makeRule(
       'when(effect.comment_pr.success == true)',
       'COMPLETE',
@@ -223,7 +223,7 @@ describe('RuleEvaluator with when conditions', () => {
     );
   });
 
-  it('同じ effect type でも step 修飾で意図した結果だけを参照できる', () => {
+  it('It’s the same perfect type, but only the result of the step modifier', () => {
     const state = makeState() as WorkflowState & {
       effectResults: Map<string, unknown>;
     };
@@ -245,7 +245,7 @@ describe('RuleEvaluator with when conditions', () => {
     expect(result?.index).toBe(0);
   });
 
-  it('semantic selection を使い、先行する machine rule が不成立なら YAML 順で一致する rule を返す', () => {
+  it('Use semantic section and return rule that matches in YAML if the machine rule is not successful', () => {
     const state = makeState() as WorkflowState & {
       systemContexts: Map<string, unknown>;
     };

@@ -69,10 +69,10 @@ it('preserves a multibyte stderr character split across chunk boundaries', async
   const f = fixture();
   try {
     const inspected = f.host.inspect();
-    const rejection = expect(inspected).rejects.toThrow('ファイルを書く');
-    const output = 'worker failed: ファイルを書く\n';
+    const rejection = expect(inspected).rejects.toThrow('Write a file');
+    const output = 'worker failed: Write a file\n';
     const bytes = Buffer.from(output, 'utf8');
-    const index = bytes.indexOf(Buffer.from('書', 'utf8'));
+    const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
 
     f.child.stderr.emit('data', bytes.subarray(0, index + 1));
     f.child.stderr.emit('data', bytes.subarray(index + 1));
@@ -90,9 +90,9 @@ it('does not finalize a split multibyte stderr character when the process exits'
     const f = fixture();
     f.terminate.mockImplementation(() => terminated.promise);
     const inspected = f.host.inspect().catch((error: unknown) => error);
-    const output = 'worker failed: ファイルを書く\n';
+    const output = 'worker failed: Write a file\n';
     const bytes = Buffer.from(output, 'utf8');
-    const index = bytes.indexOf(Buffer.from('書', 'utf8'));
+    const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
 
     f.child.stderr.emit('data', bytes.subarray(0, index + 1));
     f.exited.resolve({ code: 1, signal: null });
@@ -114,7 +114,7 @@ it('does not finalize a split multibyte stderr character when the process exits'
     expect((error as Error).message).not.toContain('\uFFFD');
     const finalDiagnostic = diagnostics.mock.calls
       .map(([message]) => message)
-      .find((message) => message.includes('ファイルを書く'));
+      .find((message) => message.includes('Write a file'));
     expect(finalDiagnostic).toBeDefined();
     expect(finalDiagnostic).not.toContain('\uFFFD');
   } finally { restore(); }

@@ -103,7 +103,7 @@ describe('WorkflowEngine workflow span outcome', () => {
         content: 'failed',
         error: 'request failed',
       }),
-      // エンジンの fresh retry が 1 回走り、同じ error で確定する
+      // Let's go ahead and run this function.
       makeResponse({
         persona: 'plan',
         status: 'error',
@@ -179,7 +179,7 @@ describe('WorkflowEngine workflow span outcome', () => {
         content: 'failed',
         error: 'request failed',
       }),
-      // エンジンの fresh retry が 1 回走り、同じ error で確定する
+      // Let's go ahead and run this function.
       makeResponse({
         persona: 'plan',
         status: 'error',

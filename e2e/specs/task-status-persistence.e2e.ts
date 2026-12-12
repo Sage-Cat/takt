@@ -39,7 +39,7 @@ function readPersistedTask(repoPath: string): Record<string, unknown> {
   return task;
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Task status persistence in tasks.yaml (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;

@@ -119,7 +119,7 @@ it.each(['approve_summary', 'dismiss_summary'] as const)('admits director %s onl
   const snapshot = await f.ingress.snapshot(f.selected.conversationId);
   const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 3, repositoryDirectory: '/blog',
     managerId: 'manager-' + 'b'.repeat(64),
-    summary: { objective: '記事一覧', outOfScope: [], acceptanceCriteria: ['一覧できる'], constraints: [] } };
+    summary: { objective: 'List of articles', outOfScope: [], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
   f.loadSnapshot.mockResolvedValue({ ...snapshot, turnState: { ...snapshot.turnState, proposals: [pending] } });
   try {
     expect(await f.port.submit({ attachmentId: f.opened.attachmentId, requestId: 'old', speaker: f.selected.speaker,
@@ -223,12 +223,12 @@ it('replays only the latest activity once after a new TUI finishes its initial r
     const opened = await f.port.open({ ...f.selected, binding: { ...f.selected.binding, port } }, delivery, enqueueSnapshot);
     const read = queued.at(-1)!;
     expect(delivery.deliver).not.toHaveBeenCalled();
-    for await (const _item of read.items) { /* 初期状態の配送完了を再現する。 */ }
+    for await (const _item of read.items) { /* Resimulates delivery of the initial state. */ }
     read.complete();
     read.complete();
     await f.port.snapshot(opened.attachmentId, { enqueueSnapshot });
     const refresh = queued.at(-1)!;
-    for await (const _item of refresh.items) { /* 定期更新では再送しない。 */ }
+    for await (const _item of refresh.items) { /* No resent on regular updates. */ }
     refresh.complete();
   }
   expect(tui.deliver).toHaveBeenCalledExactlyOnceWith(f.selected.conversationId, output, version);
@@ -260,7 +260,7 @@ it.each(['pending', 'result', 'running', 'generation', 'cancelled', 'detached'] 
     const queued: SnapshotRead[] = [];
     const opened = await f.port.open(f.selected, delivery, (read) => { queued.push(read); });
     const [read] = queued;
-    for await (const _item of read!.items) { /* 初期状態の配送完了を再現する。 */ }
+    for await (const _item of read!.items) { /* Resimulates delivery of the initial state. */ }
     if (change === 'cancelled') read!.cancel();
     if (change === 'detached') f.port.detach(opened.attachmentId);
     read!.complete();
@@ -279,7 +279,7 @@ it('does not replay an activity that was already delivered while the initial sna
   const version = { revision: 3, stateSequence: 6, operationId: output.operationId };
   await f.port.deliver(f.selected.conversationId, output, version);
   const [read] = queued;
-  for await (const _item of read!.items) { /* 初期状態の配送完了を再現する。 */ }
+  for await (const _item of read!.items) { /* Resimulates delivery of the initial state. */ }
   read!.complete();
   expect(delivery.deliver).toHaveBeenCalledExactlyOnceWith(f.selected.conversationId, output, version);
   f.port.close();
@@ -298,19 +298,19 @@ it('replays cached activity after a cancelled initial read succeeds on retry, wi
   const enqueueSnapshot = (read: SnapshotRead): void => { queued.push(read); };
   const opened = await f.port.open(f.selected, delivery, enqueueSnapshot);
   const initial = queued.at(-1)!;
-  for await (const _item of initial.items) { /* 最後のフレームの配送失敗を再現する。 */ }
+  for await (const _item of initial.items) { /* Relay the last frame’s failure. */ }
   initial.cancel();
   initial.complete();
   expect(delivery.deliver).not.toHaveBeenCalled();
   await f.port.snapshot(opened.attachmentId, { enqueueSnapshot });
   const retry = queued.at(-1)!;
-  for await (const _item of retry.items) { /* 再取得した状態の配送完了を再現する。 */ }
+  for await (const _item of retry.items) { /* Recreate the delivery completion of the re-acquired state. */ }
   retry.complete();
   retry.complete();
   expect(delivery.deliver).toHaveBeenCalledExactlyOnceWith(f.selected.conversationId, output, version);
   await f.port.snapshot(opened.attachmentId, { enqueueSnapshot });
   const refresh = queued.at(-1)!;
-  for await (const _item of refresh.items) { /* 定期更新では再送しない。 */ }
+  for await (const _item of refresh.items) { /* No resent on regular updates. */ }
   refresh.complete();
   expect(delivery.deliver).toHaveBeenCalledOnce();
   f.port.close();
@@ -407,8 +407,8 @@ it.each(['ja', 'en'] as const)('distinguishes handed-off and registered proposal
             ...(kind === 'approve_summary' ? { requirePending: true } : {}) } });
         expect(reply).toMatchObject({ kind: 'error', code: 'stale_summary' });
         if (reply.kind !== 'error') throw new Error('Expected rejection');
-        const handedOff = language === 'ja' ? '受け渡し済み' : 'handed off';
-        const registered = language === 'ja' ? '登録済み' : 'registered';
+        const handedOff = 'handed off';
+        const registered = 'registered';
         expect(reply.message).toContain(state === 'handed_off' ? handedOff : registered);
         expect(reply.message).not.toContain(state === 'handed_off' ? registered : handedOff);
         expect(snapshot.turnState.proposals).toEqual([other]);
@@ -483,7 +483,7 @@ it('awaits each progress delivery and delivers the final result to both slow and
   const version = { revision: 3, stateSequence: 6, operationId: '11111111-1111-4111-8111-111111111111' };
   const progress = Array.from({ length: 40 }, () => f.port.deliver(f.selected.conversationId,
     { kind: 'progress', operationId: version.operationId, message: 'progress' }, version));
-  // 速い接続は次の発言の配送までに完了する。
+  // The fast connection will be completed by delivery of the next statement.
   await Promise.resolve(); await Promise.resolve();
   const final = f.port.deliver(f.selected.conversationId, { kind: 'result', operationId: version.operationId,
     result: { kind: 'reply', message: 'final' } }, version);

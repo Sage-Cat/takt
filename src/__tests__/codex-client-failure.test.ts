@@ -232,7 +232,7 @@ describe('CodexClient failure handling', () => {
   });
 
   it('should persist oversized failure text and return a traceable bounded message', async () => {
-    const failureMessage = `Upstream failure: ${'あ'.repeat(10000)}`;
+    const failureMessage = `Upstream failure: ${'\u3042'.repeat(10000)}`;
     runPlans = [createParseFailurePlan(failureMessage)];
     const onStream = vi.fn();
 
@@ -288,7 +288,7 @@ describe('CodexClient failure handling', () => {
   });
 
   it('should preserve an error at the maximum byte boundary without creating a file', async () => {
-    const failureMessage = `${'あ'.repeat(2730)}ab`;
+    const failureMessage = `${'\u3042'.repeat(2730)}ab`;
     expect(Buffer.byteLength(failureMessage, 'utf8')).toBe(MAX_AGENT_FAILURE_MESSAGE_BYTES);
     runPlans = [createParseFailurePlan(failureMessage)];
 
@@ -300,7 +300,7 @@ describe('CodexClient failure handling', () => {
   });
 
   it('should keep failure reporting alive with a pathless marker when persistence fails', async () => {
-    const failureMessage = `Upstream failure: ${'長い内容'.repeat(3000)}`;
+    const failureMessage = `Upstream failure: ${'\u9577\u3044\u5185\u5bb9'.repeat(3000)}`;
     runPlans = [createParseFailurePlan(failureMessage)];
     writeNewPrivateFileWithModeMock.mockImplementationOnce(() => {
       throw new Error('disk full');
@@ -425,7 +425,7 @@ describe('CodexClient failure handling', () => {
   });
 
   it('should keep the complete successful response outside the failure truncation path', async () => {
-    const content = `Successful response: ${'結果'.repeat(5000)}`;
+    const content = `Successful response: ${'\u7d50\u679c'.repeat(5000)}`;
     runPlans = [{
       type: 'events',
       events: [

@@ -10,10 +10,10 @@ import { conversationRecord } from './conversation-fixtures.js';
 
 export const cwd = '/test/manager-repository';
 export const managerConversationId = conversationRecord(cwd).id;
-export const summaryA: ManagerGoalSummary = { objective: 'CSVを出力する', outOfScope: ['JSON出力'],
-  acceptanceCriteria: ['CSVを取得できる'], constraints: ['mock provider のみ'] };
-export const summaryB: ManagerGoalSummary = { objective: 'JSONを出力する', outOfScope: ['CSV出力', '通知'],
-  acceptanceCriteria: ['JSONを取得できる', '列名を含む'], constraints: [], startBranch: 'release', integrationBranch: 'main' };
+export const summaryA: ManagerGoalSummary = { objective: 'CSV Output', outOfScope: ['JSON Output'],
+  acceptanceCriteria: ['CSV Get'], constraints: ['mock provider Only'] };
+export const summaryB: ManagerGoalSummary = { objective: 'JSON Output', outOfScope: ['CSV Output', 'Notification'],
+  acceptanceCriteria: ['JSON Get', 'Includes column names'], constraints: [], startBranch: 'release', integrationBranch: 'main' };
 export const ENTER = '\r';
 export const UP = '\x1b[A';
 export const DOWN = '\x1b[B';
@@ -100,7 +100,7 @@ export async function showProposal(context: Tui, summary = summaryA, revision = 
   context.client.proposal(summary, revision);
   await waitFor(() => {
     expect(context.app.lastFrame()).toContain(summary.objective);
-    expect(context.app.lastFrame()).toMatch(/Register goal|登録する/u);
+    expect(context.app.lastFrame()).toMatch(/Register goal|Sign up/u);
   });
 }
 export async function finish(context: Tui, message = 'Completed'): Promise<void> {

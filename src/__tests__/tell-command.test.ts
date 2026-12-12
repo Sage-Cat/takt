@@ -180,12 +180,12 @@ describe('runTellCommand', () => {
     const notice = await runTellCommand({
       cwd: '/project',
       lang: 'ja',
-      inlineText: '確認なしでは送信しない。',
+      inlineText: 'Don’t send it without confirmation.',
       history: [],
     });
 
     expect(notice).toContain('/tell');
-    expect(notice).toContain('TTY');
+    expect(notice).toContain('requires an interactive terminal');
     expect(mockInspectTellableRunningTasks).not.toHaveBeenCalled();
     expect(mockIssueTellableRunningTask).not.toHaveBeenCalled();
   });
@@ -474,8 +474,8 @@ describe('runTellCommand', () => {
       });
 
       expect(notice).toContain(reason);
-      expect(notice).toMatch(lang === 'en' ? /failed to select/i : /送信先選択に失敗/);
-      expect(notice).toMatch(lang === 'en' ? /no instruction was sent/i : /送信されていません/);
+      expect(notice).toMatch(/failed to select/i);
+      expect(notice).toMatch(/no instruction was sent/i);
       expect(selector).toHaveBeenCalledTimes(1);
       expect(mockCallAIWithRetry).toHaveBeenCalledTimes(2);
       expect(mockConfirmWithCancel).not.toHaveBeenCalled();
@@ -500,7 +500,7 @@ describe('runTellCommand', () => {
       expect(mockConfirmWithCancel).toHaveBeenCalledWith(expect.stringContaining(target.runSlug));
       expect(mockConfirmWithCancel).toHaveBeenCalledWith(expect.stringContaining('Generated standalone instruction.'));
       expect(notice).toContain('confirmation unavailable');
-      expect(notice).toMatch(lang === 'en' ? /was not sent/i : /送信されませんでした/);
+      expect(notice).toMatch(/was not sent/i);
       expect(mockIssueTellableRunningTask).not.toHaveBeenCalled();
     });
   });
@@ -649,9 +649,9 @@ describe('runTellCommand', () => {
 
     const prompt = String(selector.mock.calls[0]?.[0]);
     expect(prompt.split('\n')[0]).toContain(columns === 30 ? 'target unavai' : 'target unavailable');
-    expect(prompt.split('\n')[1]).toContain(lang === 'en' ? 'Select the running task' : '実行中タスクを選択');
+    expect(prompt.split('\n')[1]).toContain('Select the running task');
     expect(prompt).toContain('excluded-0');
-    expect(prompt).toMatch(lang === 'en' ? /and \d+ more excluded tasks/ : /ほか \d+ 件の実行中タスクを除外/);
+    expect(prompt).toMatch(/and \d+ more excluded tasks/);
     expect(prompt).not.toContain(excluded[24]);
     const headerRows = 2 + [...prompt.split('\n'), '  (↑↓ to move, Enter to select)']
       .reduce((rows, line) => rows + Math.max(1, Math.ceil(terminalTextWidth(line) / columns)), 0);
@@ -745,8 +745,8 @@ describe('runTellCommand', () => {
   it.each([
     { lang: 'en', preferred: false, source: 'provider', error: `\u001b[31mA\nB\t${'x'.repeat(240)}`, visibleReason: 'A\\nB\\t' },
     { lang: 'en', preferred: true, source: 'provider', error: `\u001b[31mA\nB\t${'x'.repeat(240)}`, visibleReason: 'A\\nB\\t' },
-    { lang: 'ja', preferred: false, source: 'exception', error: `\u001b[31m異常\n詳細\t${'長'.repeat(240)}`, visibleReason: '異常\\n詳細\\t' },
-    { lang: 'ja', preferred: true, source: 'exception', error: `\u001b[31m異常\n詳細\t${'長'.repeat(240)}`, visibleReason: '異常\\n詳細\\t' },
+    { lang: 'ja', preferred: false, source: 'exception', error: `\u001b[31m Abnormal\n Details\t${'Long'.repeat(240)}`, visibleReason: 'Abnormal\\n' },
+    { lang: 'ja', preferred: true, source: 'exception', error: `\u001b[31m Abnormal\n Details\t${'Long'.repeat(240)}`, visibleReason: 'Abnormal\\n' },
     { lang: 'en', preferred: false, source: 'provider', error: '😀'.repeat(100), visibleReason: '😀' },
     { lang: 'ja', preferred: true, source: 'exception', error: '😀'.repeat(100), visibleReason: '😀' },
   ] as const)('keeps the $lang failure header within terminal width and allows selection (preferred=$preferred)', async ({
@@ -805,7 +805,7 @@ describe('runTellCommand', () => {
     await runTellCommand({
       cwd: '/project',
       lang: 'en',
-      inlineText: 'それでお願いします',
+      inlineText: 'Thank you so much',
       history: [],
       sessionContext: makeSessionContext(),
     });
@@ -966,7 +966,7 @@ describe('runTellCommand', () => {
 
   describe.each(['en', 'ja'] as const)('inline utterance in %s', (lang) => {
     it.each([false, true])('formats the last utterance separately from history when history=%s', async (hasHistory) => {
-      const note = lang === 'ja' ? 'それでお願いします' : 'That works for me.';
+      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
       const history = hasHistory
         ? [{ role: 'assistant' as const, content: 'Use iOS only and exclude Android.' }]
         : [];
@@ -983,7 +983,7 @@ describe('runTellCommand', () => {
       const heading = String(system).split('\n').filter((line) => /^#{1,6}\s.*\/tell/u.test(line));
       expect(heading).toHaveLength(1);
       expect(heading[0]).not.toMatch(/\/(?:go|retry|requeue)\b/u);
-      if (lang === 'ja') expect(heading[0]).toMatch(/[\p{Script=Han}\p{Script=Hiragana}]/u);
+      expect(heading[0]).toBe('## Utterance from /tell');
       expect(String(system).split(note)).toHaveLength(2);
       expect(String(prompt)).not.toContain(note);
       if (hasHistory) expect(String(prompt)).toContain(history[0]!.content);

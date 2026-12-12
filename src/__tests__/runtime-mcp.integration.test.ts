@@ -11,21 +11,21 @@ import { hasActiveMcpSection } from '../infra/config/runtime-provider/mode.js';
 import { TSX_ESM_LOADER } from './helpers/typescript-source.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-INTEGRATION-TESTS` (要件86,87,88,89,90,91,92)
- *   - リポジトリ内に deterministic な stdio MCP server fixture を用意する
- *   - target に一致した agent だけへ server が割り当てられる
- *   - default 指定が通常 step/parallel/fan-in/内部 agent へ適用される
- *   - exclude が default/addition より優先される
- *   - provider adapter が期待する引数/SDK option/設定ファイルを生成する
- *   - provider 起動失敗・abort 後に一時ファイルが残らない
- *   - workflow legacy 設定との混在が fail-fast する
+ * Content complete (see plan. md):
+ * - `MCP-INTEGRATION-TESTS` (Requirements 86,87,88,89,90,91,92)
+ *   - Prefer a deuteric stio MCP server fixture in the repository
+ *   - A server is assigned only to an agent matching target
+ *   - Default usually applies to step/ parallel/ fan-in/ internal agent
+ *   - Exclude is preferred to default/ accretion
+ *   - Creates the argument/ SDK option/ configuration file expected by the converter.
+ *   -provier startup failed. There is no temporary file left.
+ *   - Mixing with workingflow regexy settings will fail-fat
  *
- * 注意:
- *   このファイルは loader → mode → resolveMcpAssignment の連鎖を通した
- *   roundtrip を検証する。各 provider adapter の生成物検証は provider-mcp-runtime
- *   系テストに委譲し、ここでは「設定読込 → active 判定 → 集合解決」の経路を固定する。
- *   真のワークフロー実行を通した E2E は e2e/specs/runtime-mcp.e2e.ts で扱う。
+ * Warning:
+ *   This file loader → mode → resolveMcpAssignment I’ve passed the chain of events
+ *   Verify the backgroundtrip. The products of each profiler arguer are provier-mmpp-runtime
+ *   Consistency to a system test, and here the path of the "read configuration" will be fixed.
+ *   E2E through real workflow execution is handled by e2e/specs/ runtime-mcp.e2.ts.
  */
 
 let root: string;

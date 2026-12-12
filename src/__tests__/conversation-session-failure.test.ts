@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('operation results in the resident conversation', () => {
-  // 計画で追加する記録口。履歴の role やメタデータは固定しない。
+  // I'm going to add it in a plan. - I won't hold back my record and metadata from my history.
   type FeedbackSession = ReturnType<typeof createSession> & {
     recordOperationResult(notice: string): void;
   };
@@ -92,15 +92,15 @@ describe('operation results in the resident conversation', () => {
   }
 
   it.each([
-    ['saved task', 'Task saved: queued-login-fix.', 'さっきのタスク積まれた？'],
-    ['failed save', 'Task saving failed: Active task target already exists: login-fix.', '積まれた？'],
-    ['cancelled save', 'Task saving cancelled. No task was saved.', '積まれた？'],
-    ['created issue', 'Issue #42 created. Task saved: queued-issue-fix.', 'Issue はできた？'],
-    ['partially completed issue creation', 'Issue #42 created. No task was saved: disk full.', 'タスクも積まれた？'],
-    ['finished execution', 'Execution finished.', '実行は終わった？'],
-    ['sent instruction', 'Sent to running-login-fix (instruction #3).', '届いた？'],
-    ['cancelled retry', 'Retry cancelled. No task was changed.', 'retry どうなった？'],
-    ['requeued task', 'Task requeued: failed-login-fix.', '再投入できた？'],
+    ['saved task', 'Task saved: queued-login-fix.', 'Is it possible to get a task?'],
+    ['failed save', 'Task saving failed: Active task target already exists: login-fix.', 'Is it loaded?'],
+    ['cancelled save', 'Task saving cancelled. No task was saved.', 'Is it loaded?'],
+    ['created issue', 'Issue #42 created. Task saved: queued-issue-fix.', 'Issue How did you do?'],
+    ['partially completed issue creation', 'Issue #42 created. No task was saved: disk full.', 'Can I get a task?'],
+    ['finished execution', 'Execution finished.', 'Is it finished?'],
+    ['sent instruction', 'Sent to running-login-fix (instruction #3).', 'Did you get it?'],
+    ['cancelled retry', 'Retry cancelled. No task was changed.', 'retry What’s happening?'],
+    ['requeued task', 'Task requeued: failed-login-fix.', 'Can I re-enter?'],
   ])('should deliver the %s notice to history and the next question', async (_name, notice, question) => {
     mockCall.mockResolvedValue(response('Original proposal'));
     const session = createSession() as FeedbackSession;
@@ -141,10 +141,10 @@ describe('operation results in the resident conversation', () => {
     session.recordOperationResult(notice);
     mockCall.mockResolvedValueOnce({ ...response(''), status: 'error', error: 'service unavailable' });
 
-    expect(await session.handleUserMessage({ text: '積まれた？' })).toMatchObject({ kind: 'error' });
+    expect(await session.handleUserMessage({ text: 'Is it loaded?' })).toMatchObject({ kind: 'error' });
     expect(session.snapshotHistory().map((message) => message.content)).toContain(notice);
     mockCall.mockResolvedValueOnce(response('Answer'));
-    await session.handleUserMessage({ text: 'もう一度確認して' });
+    await session.handleUserMessage({ text: 'Check again' });
     expect(mockCall.mock.calls[2]?.[0]).toContain(notice);
   });
 
@@ -157,7 +157,7 @@ describe('operation results in the resident conversation', () => {
     const replacement = createSession({ handoffHistory: session.snapshotHistory() });
 
     expect(replacement.getLatestAssistantMessage()).toBe('Original proposal');
-    await replacement.handleUserMessage({ text: '積まれた？' });
+    await replacement.handleUserMessage({ text: 'Is it loaded?' });
 
     expect(mockCall.mock.calls[1]?.[0]).toContain(notice);
     expect(replacement.snapshotHistory().map((message) => message.content)).toContain(notice);
@@ -606,15 +606,15 @@ describe('undelivered regular messages', () => {
   });
 
   it.each([
-    ['closed code fence', '修正対象\n```ts\nconst x = 1;\n```'],
-    ['unclosed nested fences', '``````text\n```ts\nx\n~~~\ny\n~~~\n未完了'],
+    ['closed code fence', 'Revised\n```ts\nconst x = 1;\n```'],
+    ['unclosed nested fences', '``````text\n```ts\nx\n~~~\ny\n~~~\n Not completed'],
   ])('should quote the complete interrupted text with %s', async (_name, text) => {
     const session = createSession();
     const first = await interrupt(session, text);
     try {
       mockCall.mockResolvedValueOnce(response('answer'));
-      await session.handleUserMessage({ text: '続けて' });
-      expectUndeliveredPrompt(String(mockCall.mock.calls[1]?.[0]), [text], '続けて');
+      await session.handleUserMessage({ text: 'Go on' });
+      expectUndeliveredPrompt(String(mockCall.mock.calls[1]?.[0]), [text], 'Go on');
     } finally {
       first.settle(response('late'));
       await first.pending;
@@ -644,15 +644,15 @@ describe('undelivered regular messages', () => {
   });
 
   it('should resend command-looking text inside a message without generating an instruction', async () => {
-    const text = '例を示す\n```text\n/go\n```\n説明を続ける';
+    const text = 'Examples\n```text\n/go\n```\n Continue reading';
     const session = createSession();
     const first = await interrupt(session, text);
     try {
       mockCall.mockResolvedValueOnce(response('answer'));
-      const result = await session.handleUserMessage({ text: '続けて' });
+      const result = await session.handleUserMessage({ text: 'Go on' });
       expect(result.kind).toBe('assistant_response');
       expect(mockCall).toHaveBeenCalledTimes(2);
-      expectUndeliveredPrompt(String(mockCall.mock.calls[1]?.[0]), [text], '続けて');
+      expectUndeliveredPrompt(String(mockCall.mock.calls[1]?.[0]), [text], 'Go on');
     } finally {
       first.settle(response('late'));
       await first.pending;

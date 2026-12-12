@@ -40,7 +40,7 @@ afterEach(async () => {
   finally { vi.restoreAllMocks(); }
 });
 const id = conversationId({ kind: 'daemon' });
-const summary = { objective: '記事一覧', outOfScope: ['記事編集'], acceptanceCriteria: ['公開記事を一覧できる'], constraints: [],
+const summary = { objective: 'List of articles', outOfScope: ['Editing'], acceptanceCriteria: ['You can list public articles'], constraints: [],
   startBranch: 'main', integrationBranch: 'main' };
 function buttons(blocks: readonly KnownBlock[]) {
   return blocks.flatMap((block) => block.type === 'actions' ? block.elements.filter((element) => element.type === 'button') : []);
@@ -83,16 +83,16 @@ async function fixture(managerDecision?: 'goal' | 'return') {
   cleanups.push(async () => { restore(); });
   const execute = vi.fn<PreparedConversationRuntime['executor']['execute']>().mockImplementation(async (input) => ({
     proposalAction: input.eventTurn ? null : { kind: 'create' },
-    message: input.eventTurn ? '' : '登録案を確認してください', summary: input.eventTurn ? null : { ...summary, managerId, repositoryDirectory: root }, sessionId: undefined, assignment: undefined,
+    message: input.eventTurn ? '' : 'Please check the registration plan', summary: input.eventTurn ? null : { ...summary, managerId, repositoryDirectory: root }, sessionId: undefined, assignment: undefined,
   }));
   const createBusiness = () => createConversationTurnService(directory, {
     async resolve(assignment) { return { provider: 'mock', model: null, language: 'ja', contextKey: 'test',
       executor: assignment.kind === 'daemon' ? { execute } : { async execute(input) {
         if (managerDecision !== undefined && input.directorRegistration !== undefined) {
           await registerDirectorGoal(directory, assignment, input.directorRegistration,
-            managerDecision === 'goal' ? { kind: 'goal' } : { kind: 'return', reason: '担当範囲の見直しが必要です' }, input.abortSignal!);
+            managerDecision === 'goal' ? { kind: 'goal' } : { kind: 'return', reason: 'Revise the scope of the person in charge is required' }, input.abortSignal!);
         }
-        return { message: '作業を開始します', summary: null, sessionId: undefined, assignment: undefined };
+        return { message: 'Start working', summary: null, sessionId: undefined, assignment: undefined };
       } } }; },
     async close() {},
   });
@@ -127,7 +127,7 @@ async function fixture(managerDecision?: 'goal' | 'return') {
   };
   let daemon = await startDaemon(options);
   cleanups.push(() => daemon.close());
-  // 自動見回りを止め、人の操作で発生した出来事だけを観測する。
+  // We'll stop the auto-viewing and observe only events that have occurred in human operations.
   await daemon.watchers.drain();
   await daemon.watchers.close();
   const outputs: PortOutput[] = [];
@@ -189,9 +189,9 @@ type Fixture = Awaited<ReturnType<typeof fixture>>;
 
 it('saves a batch requested from a Slack message and posts a separate approval for each new proposal', async () => {
   const f = await fixture();
-  const previous = await propose(f, '既存の登録案');
+  const previous = await propose(f, 'Register');
   const postedBefore = new Set(f.posts.keys());
-  const request = 'make-goal おすすめを1 Issueにつき1案';
+  const request = 'make-goal I’d like to recommend it 1 Issue Claws 1 That’s a plan';
   const summaries = [1, 2].map((number) => ({
     ...summary, objective: `Issue #${number}: https://github.com/example/blog/issues/${number}`,
     managerId: f.managerId, repositoryDirectory: f.repository,
@@ -200,7 +200,7 @@ it('saves a batch requested from a Slack message and posts a separate approval f
   f.execute.mockImplementationOnce(async (input) => {
     expect(input.directorProposalBatch).toBe(true);
     expect(humanTurnText(input.prompt)).toBe(request);
-    return { message: '登録案を確認してください', summary: null, proposalAction: { kind: 'create_batch', summaries },
+    return { message: 'Please check the registration plan', summary: null, proposalAction: { kind: 'create_batch', summaries },
       sessionId: undefined, assignment: undefined };
   });
 
@@ -223,12 +223,12 @@ it.each(['uncertain', 'deferred'] as const)(
   'replays a later proposal past a saved %s proposal and does not duplicate it on another restart', async (state) => {
     const f = await fixture();
     const a = await propose(f, 'A'.repeat(30000));
-    const b = await propose(f, '案 B');
+    const b = await propose(f, 'That’s a plan B');
     const pending = await proposals(f);
     const first = buildSlackGoalProposal(id, a, 'ja', getLabel('director.dismissProposal', 'ja'));
     const second = buildSlackGoalProposal(id, b, 'ja', getLabel('director.dismissProposal', 'ja'));
     expect(first.length).toBeGreaterThan(1);
-    const notice = { id: `proposal-${randomUUID()}`, conversationId: id, message: '承認待ちの登録案です',
+    const notice = { id: `proposal-${randomUUID()}`, conversationId: id, message: 'It is a plan to wait for approval',
       proposalEvent: { proposals: pending } };
     await new DaemonNotifications(f.directory).save(notice, new AbortController().signal);
     const deliveries = new ProposalDeliveries(f.directory);
@@ -390,7 +390,7 @@ async function proposals(f: Fixture): Promise<Proposal[]> {
   return (state as { proposals: Proposal[] }).proposals;
 }
 async function propose(f: Fixture, objective: string) {
-  f.execute.mockImplementationOnce(async () => ({ proposalAction: { kind: 'create' }, message: '登録案を確認してください',
+  f.execute.mockImplementationOnce(async () => ({ proposalAction: { kind: 'create' }, message: 'Please check the registration plan',
     summary: { ...summary, objective, managerId: f.managerId, repositoryDirectory: f.repository }, sessionId: undefined, assignment: undefined }));
   expect(await f.submit(makeGoalRequest('ja'))).toMatchObject({ kind: 'accepted' });
   await f.settled();
@@ -427,28 +427,28 @@ async function click(f: Fixture, proposal: Proposal, action = SLACK_GOAL_APPROVE
   await f.receive(actionEvent(button.action_id, button.value, userId, post![0]));
   if (action !== SLACK_GOAL_APPROVE) return;
   const choice = f.client.postThreadMessage.mock.calls.slice(priorReplies).flatMap(([, , blocks]) => buttons(blocks ?? []))
-    .find((candidate) => candidate.text.text === (createIssue ? '作る' : '作らない'));
+    .find((candidate) => candidate.text.text === (createIssue ? 'Make' : 'Don’t make it'));
   if (choice !== undefined) await f.receive(actionEvent(choice.action_id, choice.value, userId, post![0]));
 }
 async function revise(f: Fixture, proposal: Proposal) {
-  f.execute.mockImplementationOnce(async () => ({ message: '登録案を更新しました', proposalAction: {
+  f.execute.mockImplementationOnce(async () => ({ message: 'Updated the registration plan', proposalAction: {
     kind: 'revise', proposalId: proposal.proposalId, revision: proposal.revision,
-  }, summary: { ...summary, objective: '改訂した案 A', managerId: f.managerId, repositoryDirectory: f.repository },
+  }, summary: { ...summary, objective: 'A revised idea A', managerId: f.managerId, repositoryDirectory: f.repository },
   sessionId: undefined, assignment: undefined }));
   await f.submit(makeGoalRequest('ja'));
   await f.settled();
 }
 async function redisplay(f: Fixture) {
-  f.execute.mockImplementationOnce(async () => ({ message: '承認待ちの登録案です', summary: null,
+  f.execute.mockImplementationOnce(async () => ({ message: 'It is a plan to wait for approval', summary: null,
     proposalAction: { kind: 'redisplay' }, sessionId: undefined, assignment: undefined }));
-  await f.receive(messageEvent('登録案出して'));
+  await f.receive(messageEvent('Register'));
 }
 
 it('posts each new and revised proposal separately without modifying any previous Slack post', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   const original = structuredClone(f.posts);
-  const b = await propose(f, '案 B');
+  const b = await propose(f, 'That’s a plan B');
   await revise(f, a);
   expect(await proposals(f)).toHaveLength(2);
   expect(await proposals(f)).toEqual(expect.arrayContaining([
@@ -468,14 +468,14 @@ it('posts each new and revised proposal separately without modifying any previou
 
 it.each([SLACK_GOAL_APPROVE, SLACK_GOAL_VERIFY_QUINT, SLACK_GOAL_DISMISS])('rejects an old Slack %s after revision while another revision-one proposal stays usable', async (action) => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
-  const b = await propose(f, '案 B');
+  const a = await propose(f, 'That’s a plan A');
+  const b = await propose(f, 'That’s a plan B');
   await revise(f, a);
   const current = await proposals(f);
   await click(f, a, action);
   expect(await proposals(f)).toEqual(current);
   expect((await new FileEventStore(f.directory).readDirectorDelegations(0, 10, f.managerId, new AbortController().signal)).totalCount).toBe(0);
-  expect(f.client.postThreadMessage.mock.calls.at(-1)![1]).toMatch(/新しい|新版|更新|版/);
+  expect(f.client.postThreadMessage.mock.calls.at(-1)![1]).toMatch(/New|New Version|Update|Edition/);
   await click(f, b, SLACK_GOAL_DISMISS);
   expect(await proposals(f)).toEqual([expect.objectContaining({ proposalId: a.proposalId, revision: 2 })]);
 });
@@ -490,8 +490,8 @@ it.each(['slack', 'tui'] as const)('verifies only the selected same-revision Dir
   const issue = { number: 42, url: 'https://github.com/owner/director/issues/42' };
   const createIssue = vi.fn().mockResolvedValue(issue);
   vi.spyOn(GitHubProvider.prototype, 'prepareTrackingIssue').mockResolvedValue({ create: createIssue });
-  const a = await propose(f, '案 A');
-  const b = await propose(f, '案 B');
+  const a = await propose(f, 'That’s a plan A');
+  const b = await propose(f, 'That’s a plan B');
   if (port === 'slack') await click(f, b, SLACK_GOAL_VERIFY_QUINT);
   else {
     expect(await f.submit(command('verify_summary_quint', b))).toMatchObject({ kind: 'accepted' });
@@ -531,14 +531,14 @@ it.each(['slack', 'tui'] as const)('verifies only the selected same-revision Dir
 
 it('removes only the TUI-approved proposal and keeps another same-revision Slack button usable', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
-  const b = await propose(f, '案 B');
+  const a = await propose(f, 'That’s a plan A');
+  const b = await propose(f, 'That’s a plan B');
   expect(await f.submit(command('approve_summary', a))).toMatchObject({ kind: 'accepted' });
   await f.settled();
   expect(await proposals(f)).toEqual([b]);
   await click(f, a);
   expect(await proposals(f)).toEqual([b]);
-  expect(f.client.postThreadMessage.mock.calls.at(-1)![1]).toContain('受け渡し済み');
+  expect(f.client.postThreadMessage.mock.calls.at(-1)![1]).toContain('Delivered');
   await click(f, b);
   expect(await proposals(f)).toEqual([]);
   const saved = await new FileEventStore(f.directory).readDirectorDelegations(0, 10, f.managerId, new AbortController().signal);
@@ -554,10 +554,10 @@ it('removes only the TUI-approved proposal and keeps another same-revision Slack
 
 it('redisplays all pending proposals as a new durable event on every separate request', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   let expected = [a];
   for (const request of [0, 1, 2]) {
-    if (request === 1) expected = [a, await propose(f, '案 B')];
+    if (request === 1) expected = [a, await propose(f, 'That’s a plan B')];
     const before = structuredClone(f.posts);
     const initialNotices = await f.notices();
     await redisplay(f);
@@ -602,12 +602,12 @@ it('redisplays all pending proposals as a new durable event on every separate re
 
 it('does not redisplay proposals from quoted action examples when the structured action is null', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   const before = structuredClone(proposalPosts(f));
   const notices = await f.notices();
   f.execute.mockImplementationOnce(async () => ({ message: '> {"kind":"redisplay"}\n```json\n{"kind":"redisplay"}\n```',
     summary: null, proposalAction: null, sessionId: undefined, assignment: undefined }));
-  await f.receive(messageEvent('操作例を説明して'));
+  await f.receive(messageEvent('Example of operation'));
   expect(await proposals(f)).toEqual([a]);
   expect(proposalPosts(f)).toEqual(before);
   expect(await f.notices()).toEqual(notices);
@@ -615,7 +615,7 @@ it('does not redisplay proposals from quoted action examples when the structured
 
 it('does not create another proposal event or Slack post when a saved result is replayed after daemon restart', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   const result = structuredClone(f.results.find((result) => result.conversationId === id)!);
   const saved = await f.notices();
   expect(saved.length).toBeGreaterThan(0);
@@ -631,13 +631,13 @@ it('does not create another proposal event or Slack post when a saved result is 
 
 it('does not reuse a registered Slack post for a new proposal before or after daemon restart', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   await click(f, a);
   expect(await proposals(f)).toEqual([]);
   const oldPosts = structuredClone(f.posts);
-  await propose(f, '案 B');
+  await propose(f, 'That’s a plan B');
   await f.restart();
-  await propose(f, '案 C');
+  await propose(f, 'That’s a plan C');
   for (const [ts, post] of oldPosts) expect(f.posts.get(ts)).toEqual(post);
   expect(proposalPosts(f)).toHaveLength(3);
   expect(f.client.updateMessage).not.toHaveBeenCalled();
@@ -645,8 +645,8 @@ it('does not reuse a registered Slack post for a new proposal before or after da
 
 it('does not create another handoff or goal from an old approved button after restart', async () => {
   const f = await fixture('goal');
-  const a = await propose(f, '案 A');
-  const b = await propose(f, '案 B');
+  const a = await propose(f, 'That’s a plan A');
+  const b = await propose(f, 'That’s a plan B');
   await click(f, a);
   const goals = await f.goals();
   expect(goals.errors).toEqual([]);
@@ -666,8 +666,8 @@ it('does not create another handoff or goal from an old approved button after re
 
 it('keeps a returned proposal terminal across restart without removing another pending proposal', async () => {
   const f = await fixture('return');
-  const a = await propose(f, '案 A');
-  const b = await propose(f, '案 B');
+  const a = await propose(f, 'That’s a plan A');
+  const b = await propose(f, 'That’s a plan B');
   await click(f, a);
   const events = new FileEventStore(f.directory);
   const history = await events.readDirectorDelegations(0, 10, f.managerId, new AbortController().signal);
@@ -684,7 +684,7 @@ it('keeps a returned proposal terminal across restart without removing another p
 
 it('keeps unauthorized Slack actions from changing the saved proposal or starting a handoff', async () => {
   const f = await fixture();
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   const before = await f.state();
   await click(f, a, SLACK_GOAL_APPROVE, { userId: 'U_STRANGER' });
   expect(await f.state()).toEqual(before);
@@ -694,20 +694,20 @@ it('keeps unauthorized Slack actions from changing the saved proposal or startin
 it('preserves a saved proposal and the TUI reply when Slack posting fails', async () => {
   const f = await fixture();
   f.client.postMessage.mockResolvedValueOnce({ kind: 'unavailable', reason: 'proposal-offline' });
-  const a = await propose(f, '案 A');
+  const a = await propose(f, 'That’s a plan A');
   expect(await proposals(f)).toEqual([a]);
   expect(f.errors.some((message) => message.includes('proposal-offline'))).toBe(true);
   expect(f.outputs).toContainEqual(expect.objectContaining({ kind: 'result',
-    result: { kind: 'reply', message: '登録案を確認してください' } }));
+    result: { kind: 'reply', message: 'Please check the registration plan' } }));
   expect(await f.goals()).toEqual({ goals: [], errors: [] });
 });
 
 it('reports an empty pending list without posting a registration button', async () => {
   const f = await fixture();
-  f.execute.mockImplementationOnce(async () => ({ message: '承認待ちの案はありません', summary: null,
+  f.execute.mockImplementationOnce(async () => ({ message: 'There is no plan for approval', summary: null,
     proposalAction: { kind: 'redisplay' }, sessionId: undefined, assignment: undefined }));
-  await f.receive(messageEvent('登録案出して'));
+  await f.receive(messageEvent('Register'));
   expect(await proposals(f)).toEqual([]);
   expect(proposalPosts(f)).toEqual([]);
-  expect(f.client.postMessage.mock.calls.some(([, text]) => text.includes('承認待ちの案はありません'))).toBe(true);
+  expect(f.client.postMessage.mock.calls.some(([, text]) => text.includes('There is no plan for approval'))).toBe(true);
 });

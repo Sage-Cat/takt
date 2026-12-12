@@ -90,7 +90,7 @@ describe('Caccia system effect input', () => {
     expect(WorkflowStepRawSchema.safeParse({ ...step, effects: [effect] }).success).toBe(false);
   });
 
-  // スキーマの実装前にも参照解決後の検証を独立して観測する。
+  // For example, if you want to implement a program like this, you can use it as a test tool.
   const effect = { type: 'caccia', pr: '{context:identify.pr.number}' } as unknown as WorkflowEffect;
 
   it.each([1, 123, Number.MAX_SAFE_INTEGER])('accepts resolved positive safe PR number %j', (pr) => {

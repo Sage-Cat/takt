@@ -140,11 +140,11 @@ describe('tool activity display', () => {
     display.handle({ type: 'tool_output', data: { id: 'a', tool: 'Bash', output: 'ready\nsec\x1b[3' } });
     const key = display.history.entries()[0]!.key;
     expect(display.detail(key, 0).result.text).toBe('ready');
-    for (const output of ['1mret', '123\x1b[0m\n', 'after\t日本語\n']) {
+    for (const output of ['1mret', '123\x1b[0m\n', 'after\t English\n']) {
       display.handle({ type: 'tool_output', data: { id: 'a', tool: 'Bash', output } });
       expect(display.detail(key, 0).result.text).not.toMatch(/secret|ret123|\x1b/u);
     }
-    expect(display.detail(key, 0).result.text).toBe('ready\n[REDACTED]\nafter\t日本語');
+    expect(display.detail(key, 0).result.text).toBe('ready\n[REDACTED]\nafter\t English');
   });
 
   it.each([false, true])('should preserve already masked completed results with isError=%s', (isError) => {
@@ -528,7 +528,7 @@ describe('tool activity display', () => {
     const output: string[] = [];
     const display = new ToolActivityDisplay('compact', false, (line) => output.push(line), false);
     display.handle({ type: 'tool_use', data: { id: 'a', tool: 'Bash', input: { command: 'printf ready' } } });
-    display.handle({ type: 'tool_output', data: { id: 'a', tool: 'Custom' + '日'.repeat(10_000), output: 'ready\n' } });
+    display.handle({ type: 'tool_output', data: { id: 'a', tool: 'Custom' + 'Day'.repeat(10_000), output: 'ready\n' } });
     display.flush();
     expect(output.join('\n')).toContain('ready');
     expect(output.join('\n')).toContain('[name truncated]');

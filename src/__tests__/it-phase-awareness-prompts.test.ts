@@ -16,7 +16,7 @@ import { invalidateAllResolvedConfigCache, invalidateGlobalConfigCache } from '.
 import { prepareWorkflowExecutionBundle, publishWorkflowExecutionBundle, loadWorkflowExecutionBundle } from '../features/tasks/execute/workflowExecutionBundle.js';
 
 const rootYaml = `name: root
-description: 全体の役目
+description: Overall roles
 max_steps: 40
 initial_step: first
 steps:
@@ -75,7 +75,7 @@ steps:
         return: middle-failed
 `;
 const leafYaml = `name: leaf
-description: 内側の役目
+description: Inner role
 subworkflow:
   callable: true
   returns: [leaf-finished, leaf-failed]
@@ -102,7 +102,7 @@ steps:
               next: ABORT
       pool:
         - name: pool
-          description: 必要なら選ぶ
+          description: Choose if you need
           instruction: POOL-WORK
           output_contracts:
             report:
@@ -122,45 +122,45 @@ steps:
         return: leaf-failed
 `;
 
-const jaTree = `- root（ワークフロー）: 全体の役目
+const jaTree = `- root(Workflow): Overall roles
   - first
-    - middle（ワークフロー）
+    - middle(Workflow)
       - outer
         - static
         - nested
-          - leaf（ワークフロー）: 内側の役目
+          - leaf(Workflow): Inner role
             - reviews
               - fixed
-              - pool（実行時に選ばれたときだけ動く）: 必要なら選ぶ
+              - pool(Move only when selected at run time): Choose if you need
   - second
-    - middle（ワークフロー）
+    - middle(Workflow)
       - outer
         - static
         - nested
-          - leaf（ワークフロー）: 内側の役目
+          - leaf(Workflow): Inner role
             - reviews
               - fixed
-              - pool（実行時に選ばれたときだけ動く）: 必要なら選ぶ
+              - pool(Move only when selected at run time): Choose if you need
   - gate`;
-const enTree = `- root (workflow): 全体の役目
+const enTree = `- root (workflow): Overall roles
   - first
     - middle (workflow)
       - outer
         - static
         - nested
-          - leaf (workflow): 内側の役目
+          - leaf (workflow): Inner role
             - reviews
               - fixed
-              - pool (runs only when selected at runtime): 必要なら選ぶ
+              - pool (runs only when selected at runtime): Choose if you need
   - second
     - middle (workflow)
       - outer
         - static
         - nested
-          - leaf (workflow): 内側の役目
+          - leaf (workflow): Inner role
             - reviews
               - fixed
-              - pool (runs only when selected at runtime): 必要なら選ぶ
+              - pool (runs only when selected at runtime): Choose if you need
   - gate`;
 
 interface CapturedCall {
@@ -210,8 +210,8 @@ describe('phase awareness through bundled workflow engines and providers', () =>
         const system = setup.systemPrompt ?? '';
         calls.push({ agent: setup.name, provider, system, instruction, options });
         if (setup.name === 'dynamic-parallel-selector') return done('', { selected_ids: ['pool'], rationale: 'select pool' });
-        const assignment = section(system, language === 'ja' ? '担当' : 'Assignment');
-        const step = assignment.match(/^- (?:ステップ|Step): (\w+)/m)![1]!;
+        const assignment = section(system, language === 'ja' ? 'Officer' : 'Assignment');
+        const step = assignment.match(/^- (?:Steps|Step): (\w+)/m)![1]!;
         const phase = Number(assignment.match(/Phase ([123])/ )![1]);
         if (phase === 1) {
           if (step === 'gate') gateWorks++;
@@ -273,11 +273,11 @@ describe('phase awareness through bundled workflow engines and providers', () =>
     for (const run of allRuns) {
       const workflowCalls = run;
       expect(workflowCalls.length).toBeGreaterThan(40);
-      const workCalls = workflowCalls.filter((call) => section(call.system, language === 'ja' ? '担当' : 'Assignment').includes('Phase 1'));
+      const workCalls = workflowCalls.filter((call) => section(call.system, language === 'ja' ? 'Officer' : 'Assignment').includes('Phase 1'));
       expect(workCalls.filter((call) => call.instruction.includes('GATE-WORK'))).toHaveLength(2);
       const workSignature = workCalls.map((call) => {
-        const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
-        const step = assignment.match(/^- (?:ステップ|Step): (\w+)/m)![1];
+        const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
+        const step = assignment.match(/^- (?:Steps|Step): (\w+)/m)![1];
         const stepIteration = assignment.match(/Step Iteration: (\d+)/)![1];
         const iteration = assignment.match(/^- Iteration: (\d+)\/40/m)![1];
         return `${step}:${stepIteration}:${iteration}`;
@@ -289,10 +289,10 @@ describe('phase awareness through bundled workflow engines and providers', () =>
         'static:1:8', 'reviews:1:9', 'fixed:1:9', 'pool:1:9', 'gate:2:10',
       ].sort());
       for (const call of workflowCalls) {
-        expect(call.system.match(/^## (?:担当|Assignment)\n/gm), call.system).toHaveLength(1);
-        expect(call.instruction.match(/^## (?:担当とフェーズ|Assignment and phase)\n/gm), call.instruction).toHaveLength(1);
-        const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
-        const step = assignment.match(/^- (?:ステップ|Step): (\w+)/m)![1]!;
+        expect(call.system.match(/^## (?:Officer|Assignment)\n/gm), call.system).toHaveLength(1);
+        expect(call.instruction.match(/^## (?:Phases|Assignment and phase)\n/gm), call.instruction).toHaveLength(1);
+        const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
+        const step = assignment.match(/^- (?:Steps|Step): (\w+)/m)![1]!;
         const stepIteration = Number(assignment.match(/Step Iteration: (\d+)/)![1]);
         const iteration = Number(assignment.match(/^- Iteration: (\d+)\/40/m)![1]);
         const phase = Number(assignment.match(/Phase ([123])/ )![1]);
@@ -301,13 +301,13 @@ describe('phase awareness through bundled workflow engines and providers', () =>
         expect(assignment).not.toMatch(/undefined|null|:\s*$/m);
         expect(call.system).not.toContain('{{');
         expect(call.instruction).not.toContain('{{');
-        const treeSection = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
+        const treeSection = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
         const actualTree = treeSection.slice(treeSection.indexOf('- root'));
-        const marker = language === 'ja' ? ' ← 現在' : ' ← current';
+        const marker = language === 'ja' ? ' ← Now' : ' ← current';
         expect(actualTree.split(marker)).toHaveLength(2);
         expect(actualTree.replace(marker, '')).toBe(expectedTree);
         const markedLine = actualTree.split('\n').find((line) => line.includes(marker))!;
-        expect(markedLine.trim()).toMatch(new RegExp(`^- ${step}(?:[: （]| \\(|$)`));
+        expect(markedLine.trim()).toMatch(new RegExp(`^- ${step}(?:[: (]| \\(|$)`));
         if (step === 'gate') {
           expect([5, 10]).toContain(iteration);
           expect(stepIteration).toBe(iteration === 5 ? 1 : 2);
@@ -329,46 +329,46 @@ describe('phase awareness through bundled workflow engines and providers', () =>
           expect(actualTree).toBe(expectedRows.join('\n'));
         }
         const parent = ['static'].includes(step) ? 'outer' : ['fixed', 'pool'].includes(step) ? 'reviews' : undefined;
-        if (parent !== undefined) expect(assignment).toContain(language === 'ja' ? `（${parent} の並列サブステップ）` : `(parallel substep of ${parent})`);
-        const prefix = section(call.instruction, language === 'ja' ? '担当とフェーズ' : 'Assignment and phase');
-        expect(call.instruction.trimStart().startsWith(language === 'ja' ? '## 担当とフェーズ' : '## Assignment and phase')).toBe(true);
+        if (parent !== undefined) expect(assignment).toContain(language === 'ja' ? `(${parent} Linear substep)` : `(parallel substep of ${parent})`);
+        const prefix = section(call.instruction, language === 'ja' ? 'Phases' : 'Assignment and phase');
+        expect(call.instruction.trimStart().startsWith(language === 'ja' ? '## Phases' : '## Assignment and phase')).toBe(true);
         const stepLabel = parent === undefined ? step : language === 'ja'
-          ? `${step}（${parent} の並列サブステップ）`
+          ? `${step}(${parent} Linear substep)`
           : `${step} (parallel substep of ${parent})`;
         const phaseLabel = language === 'ja'
-          ? ['', '作業', 'レポート', '判定'][phase]
+          ? ['', 'Work', 'Report', 'Decision'][phase]
           : ['', 'work', 'report', 'judgment'][phase];
         expect(prefix.split('\n')[0]).toBe(language === 'ja'
-          ? `今は ${stepLabel} ステップの${phaseLabel}フェーズ（Phase ${phase}）です（Step Iteration: ${stepIteration}）。`
+          ? `Now ${stepLabel} Steps${phaseLabel}Phase Phase ${phase})Yes, sir Step Iteration: ${stepIteration}).`
           : `You are now in the ${phaseLabel} phase (Phase ${phase}) of step ${stepLabel} (Step Iteration: ${stepIteration}).`);
         const systemPhase = language === 'ja'
-          ? `${phaseLabel}フェーズ（Phase ${phase}）`
+          ? `${phaseLabel}Phase Phase ${phase})`
           : `${phaseLabel!.charAt(0).toUpperCase()}${phaseLabel!.slice(1)} phase (Phase ${phase})`;
         expect(assignment).toBe([
-          `- ${language === 'ja' ? 'ステップ' : 'Step'}: ${stepLabel}`,
+          `- ${language === 'ja' ? 'Steps' : 'Step'}: ${stepLabel}`,
           `- Step Iteration: ${stepIteration}`,
           `- Iteration: ${iteration}/40`,
-          `- ${language === 'ja' ? 'フェーズ' : 'Phase'}: ${systemPhase}`,
+          `- ${language === 'ja' ? 'Phase' : 'Phase'}: ${systemPhase}`,
         ].join('\n'));
         if (Object.hasOwn(call.options.outputSchema?.properties ?? {}, 'matched_index')) {
-          expect(call.instruction).toContain(language === 'ja' ? '# 判定タスク' : '# Judge Task');
-          expect(call.instruction).toContain(language === 'ja' ? '## 判定基準' : '## Criteria');
+          expect(call.instruction).toContain(language === 'ja' ? '# Judgment Task' : '# Judge Task');
+          expect(call.instruction).toContain(language === 'ja' ? '## Criteria' : '## Criteria');
         }
-        const rules = section(call.system, language === 'ja' ? `${step} の rules` : `Rules for ${step}`);
+        const rules = section(call.system, language === 'ja' ? `${step}  rules` : `Rules for ${step}`);
         if (step === 'gate') expect(rules).toBe('- repeat → first\n- finish → COMPLETE');
         else if (step === 'outer' || step === 'reviews') {
           const workflow = step === 'outer' ? 'middle' : 'leaf';
           const target = (value: string) => language === 'ja'
-            ? `${workflow} を終えて ${value} を返す`
+            ? `${workflow} I’m done ${value} return`
             : `finish ${workflow} and return ${value}`;
           expect(rules).toBe(`- ${step}-ok → ${target(`${workflow}-finished`)}\n- ${step}-no → ${target(`${workflow}-failed`)}`);
         } else expect(rules).toBe(`- ${step}-ok → COMPLETE\n- ${step}-no → ABORT`);
         if (phase === 2) {
-          expect(section(call.instruction, language === 'ja' ? '作業結果' : 'Work Results')).toContain(`WORK-RESULT-${step}`);
+          expect(section(call.instruction, language === 'ja' ? 'Work Results' : 'Work Results')).toContain(`WORK-RESULT-${step}`);
           if (call.provider === 'mock') expect(call.options.sessionId).toBeUndefined();
         }
       }
-      const reports = workflowCalls.filter((call) => section(call.system, language === 'ja' ? '担当' : 'Assignment').includes('Phase 2'));
+      const reports = workflowCalls.filter((call) => section(call.system, language === 'ja' ? 'Officer' : 'Assignment').includes('Phase 2'));
       expect(reports.some((call) => call.provider === 'opencode' && call.options.sessionId !== undefined)).toBe(true);
       expect(reports.some((call) => call.provider === 'opencode' && call.options.sessionId === undefined)).toBe(true);
       expect(reports.some((call) => call.provider === 'mock')).toBe(true);
@@ -376,8 +376,8 @@ describe('phase awareness through bundled workflow engines and providers', () =>
       expect(workflowCalls.some((call) => Object.hasOwn(call.options.outputSchema?.properties ?? {}, 'content'))).toBe(true);
       expect(workflowCalls.some((call) => Object.hasOwn(call.options.outputSchema?.properties ?? {}, 'step'))).toBe(true);
     }
-    const captureSignature = (run: CapturedCall[]) => run.filter((call) => call.system.includes(language === 'ja' ? '## 担当\n' : '## Assignment\n'))
-      .map((call) => [section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow'), section(call.system, language === 'ja' ? '担当' : 'Assignment')].join('\n')).sort();
+    const captureSignature = (run: CapturedCall[]) => run.filter((call) => call.system.includes(language === 'ja' ? '## Officer\n' : '## Assignment\n'))
+      .map((call) => [section(call.system, language === 'ja' ? 'Workflow' : 'Workflow'), section(call.system, language === 'ja' ? 'Officer' : 'Assignment')].join('\n')).sort();
     expect(captureSignature(allRuns[1]!)).toEqual(captureSignature(allRuns[0]!));
   });
 });

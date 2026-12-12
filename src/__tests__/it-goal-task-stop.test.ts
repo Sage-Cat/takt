@@ -75,7 +75,7 @@ describe('goal task stop through manager MCP and the same live worker', () => {
 
   it.each((['paused', 'aborted'] as const).flatMap((status) =>
     (['return', 'throw'] as const).map((outcome) => ({ status, outcome }))))(
-    '実行中のゴールを $status にすると停止し、再試行可否を保存する ($outcome)', async ({ status, outcome }) => {
+    'Goal in execution $status Stop and save retry status ($outcome)', async ({ status, outcome }) => {
       runner.addTask('work', { goal_id: goalId, worktree: false, slug: 'target' });
       const task = runner.claimNextTasks(1)[0]!;
       const executor = vi.fn(async (options: ExecuteTaskOptions): Promise<WorkflowExecutionResult> => {

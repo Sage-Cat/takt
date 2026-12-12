@@ -83,14 +83,14 @@ facet_pools:
   fix:
     candidates:
       - id: backend
-        description: API、repository、server-side実装を扱う
+        description: API,repository,server-side Handling implementations
         knowledge: backend-api
       - id: transaction
-        description: transaction境界、rollback、排他制御を扱う
+        description: transaction boundary,rollback,I’ll handle exclusive control
         policy: transaction-correctness
         knowledge: database-transaction
       - id: backward-compatibility
-        description: 公開APIやschemaの互換性を維持する
+        description: Public API Hey schema Keep compatibility
         policy: transaction-correctness
 steps:
   - name: fix
@@ -132,14 +132,14 @@ knowledge:
   database-transaction: ./facets/knowledge/database-transaction.md
 candidates:
   - id: backend
-    description: API、repository、server-side実装を扱う
+    description: API,repository,server-side Handling implementations
     knowledge: backend-api
   - id: transaction
-    description: transaction境界、rollback、排他制御を扱う
+    description: transaction boundary,rollback,I’ll handle exclusive control
     policy: transaction-correctness
     knowledge: database-transaction
   - id: backward-compatibility
-    description: 公開APIやschemaの互換性を維持する
+    description: Public API Hey schema Keep compatibility
     policy: backward-compatibility
 `;
 
@@ -376,7 +376,7 @@ candidates:
       );
     });
 
-    it('should NOT capture a same-named alias from the caller workflow (C-EXTERNAL-POOL 暗黙 capture 拒否)', () => {
+    it('Should not take a similar-named alith from the caller workflow (C-EXTERNAL-POOL refusal)', () => {
       // Caller defines a policy alias "transaction-correctness" pointing to a DIFFERENT file.
       // External pool defines its own "transaction-correctness" pointing to its own file.
       // The resolved candidate facet content must come from the pool's file, not the caller's.
@@ -589,7 +589,7 @@ steps:
   });
 
   describe('C-POOL-LOOKUP: exploration order and trust boundary', () => {
-    it('should resolve a bare name in .yaml then .yml extension order (C-POOL-LOOKUP: bare name 拡張子順)', () => {
+    it('Should restore a bareml name in. yamml then.yml extension order (C-POOL-LOOKUP: brename extension order)', () => {
       // Provide both .yaml and .yml; .yaml should win.
       writeProjectPool(projectDir, 'implementation-fix.yaml', EXTERNAL_POOL_BODY);
       writeProjectPool(projectDir, 'implementation-fix.yml', `policies:
@@ -649,7 +649,7 @@ candidates:
       expect(workflow.facetPools?.fix?.candidates.map((c) => c.id)).toEqual(['backend', 'transaction', 'backward-compatibility']);
     });
 
-    it('should reject a symlinked candidate directory (C-POOL-LOOKUP: symlink 拒否)', () => {
+    it('Should return a symlinked directory (C-POOL-LOOKUP: ssmlink refused)', () => {
       // Create a symlinked facet-pools dir pointing to a real dir.
       const realDir = mkdtempSync(join(tmpdir(), 'takt-facet-pool-real-'));
       writeFileSync(join(realDir, 'implementation-fix.yaml'), EXTERNAL_POOL_BODY, 'utf-8');
@@ -667,12 +667,12 @@ candidates:
       expect(() => loadWorkflowFromFile(workflowPath, projectDir)).toThrow();
     });
 
-    it('should reject a missing external pool reference (C-LOAD-FAILFAST: dynamic_facets.pool が未知)', () => {
+    it('Should return a magic external filter reference (C-LOAD-FAILFAST: dynamic_faces. pop)', () => {
       const workflowPath = writeWorkflow(projectDir, 'ext-missing', EXTERNAL_POOL_WORKFLOW, 'fix');
       expect(() => loadWorkflowFromFile(workflowPath, projectDir)).toThrow();
     });
 
-    it('should reject an external pool reference that escapes the candidate root via traversal (C-POOL-LOOKUP: traversal 拒否)', () => {
+    it('Should an external filter reference that escapes the possible root biversal (C-POOL-LOOKUP: Transparal)', () => {
       // A scoped ref like @owner/repo/name is required for traversal; bare names with ".." are rejected at parse.
       // Here we test that a pool file located outside the candidate dir is not resolved by a bare name.
       // We write a pool outside the facet-pools dir and reference it by bare name; it must not be found.
@@ -690,7 +690,7 @@ steps:
       expect(() => loadWorkflowFromFile(workflowPath, projectDir)).toThrow();
     });
 
-    it('should reject an external pool map value that traverses outside the pool source layer root (C-POOL-LOOKUP: map 値 traversal 拒否)', () => {
+    it('If you want to use the new command, you can use the new command to return the new value', () => {
       // The pool lives in .takt/facet-pools/ so the pool source layer root is .takt/.
       // A map value like ../../secrets/leaked.md escapes .takt/ and must fail-fast at load.
       const traversalPoolBody = `policies:
@@ -711,7 +711,7 @@ candidates:
       expect(() => loadWorkflowFromFile(workflowPath, projectDir)).toThrow(/pool source layer root/);
     });
 
-    it('should reject an external pool candidate ref that traverses outside the pool source layer root (C-POOL-LOOKUP: candidate ref traversal 拒否)', () => {
+    it('If you don’t want to use this function, you can use this function if you want to use it', () => {
       // Candidate policy ref is a resource path form (./, ../, /, ~/ or .md suffix) that escapes root.
       // Pool lives in .takt/facet-pools/ so root is .takt/. ../../secrets/leaked.md escapes .takt/.
       const traversalCandidatePoolBody = `policies:
@@ -732,7 +732,7 @@ candidates:
       expect(() => loadWorkflowFromFile(workflowPath, projectDir)).toThrow(/pool source layer root/);
     });
 
-    it('should allow a legitimate sibling ../facets/... reference inside the pool source layer root (C-POOL-LOOKUP: root 内 sibling 参照許可)', () => {
+    it('. / facets/... reference inside the cool source player root (C-POOL-LOOKUP: allowed in root reference)', () => {
       // Pool lives in .takt/facet-pools/; root is .takt/. A ../facets/... reference resolves into
       // .takt/facets/... which stays inside .takt/ and must be allowed (project sibling reference).
       const siblingPoolBody = `policies:
@@ -768,7 +768,7 @@ steps:
       expect(candidate?.resolvedPolicyContents?.[0]?.content).toBe(SIBLING_POLICY_CONTENT);
     });
 
-    it('should reject an external pool map value with an absolute path (C-POOL-LOOKUP: 絶対パス 拒否)', () => {
+    it('Should return an external filter map value with an absolet path (C-POOL-LOOKUP: absolute pass)', () => {
       const absPoolBody = `policies:
   leaked: /etc/passwd
 knowledge:
@@ -801,13 +801,13 @@ candidates:
       expect(report.diagnostics.some((d) => d.level === 'error')).toBe(false);
     });
 
-    it('doctor should report a missing external pool reference as an error (C-DOCTOR-POOL: 未知 pool)', () => {
+    it('doc should report a magic external filter reference as an error (C-DOCTOR-POOL: unknown filter)', () => {
       const workflowPath = writeWorkflow(projectDir, 'ext-doctor-missing', EXTERNAL_POOL_WORKFLOW, 'fix');
       const report = inspectWorkflowFile(workflowPath, projectDir);
       expect(report.diagnostics.some((d) => d.level === 'error')).toBe(true);
     });
 
-    it('doctor should not report errors for an inline pool with valid relative .md paths (C-DOCTOR-POOL: 正常系)', () => {
+    it('doc should not report errors for an inline filter with valid path. md paths (C-DOCTOR-POOL: normal)', () => {
       writeFacet(projectDir, 'facets/policies/coding.md', '# coding\n');
       writeFacet(projectDir, 'facets/knowledge/architecture.md', '# architecture\n');
       writeFacet(projectDir, 'facets/policies/transaction-correctness.md', '# transaction\n');
@@ -819,7 +819,7 @@ candidates:
       expect(report.diagnostics.some((d) => d.level === 'error')).toBe(false);
     });
 
-    it('doctor should report an error for an inline pool referencing a non-existent .md file (C-DOCTOR-POOL: 存在しない.md)', () => {
+    it('Doctor should report an error for a non-existent. md file (C-DOCTOR-POOL: does not exist, md)', () => {
       const workflow = `
 policies:
   coding: ../../facets/policies/coding.md

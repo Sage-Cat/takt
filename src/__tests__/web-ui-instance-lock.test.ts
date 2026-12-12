@@ -33,10 +33,10 @@ import { getProcessIdentity } from '../infra/task/process.js';
 
 describe('Web UI instance lock', () => {
   it.each([
-    '日 10/ 4 19:28:57 2026', 'Sun Oct  4 10:28:57 2026',
+    'Day 10/ 4 19:28:57 2026', 'Sun Oct  4 10:28:57 2026',
     'ps-lstart-utc-v1:garbage', 'ps-lstart-utc-v1:Sun Feb 29 10:28:57 2026',
     '2026-02-29T14:23:40.1234567Z', '2026-04-31T14:23:40.1234567Z',
-  ])('旧形式・不正な開始時刻 %s の生存所有者を維持し、識別だけによる停止を拒否する', async (startTime) => {
+  ])('Old format / Unauthorized start time %s maintain the survivor and avoid stoppage by identification only', async (startTime) => {
     const globalConfigDirectory = await mkdtemp(join(tmpdir(), 'takt-web-ui-lock-'));
     const lock = await acquireWebUiInstanceLock(globalConfigDirectory, 4178);
     const original = await readFile(lock.path, 'utf8');
@@ -59,7 +59,7 @@ describe('Web UI instance lock', () => {
     }
   });
 
-  it('同じ正規化形式で開始時刻が異なる生存 PID の記録は回収する', async () => {
+  it('The same regularization form, different start time, recall the record of PID', async () => {
     const globalConfigDirectory = await mkdtemp(join(tmpdir(), 'takt-web-ui-lock-'));
     const lock = await acquireWebUiInstanceLock(globalConfigDirectory, 4178);
     const owner = JSON.parse(await readFile(lock.path, 'utf8')) as Record<string, unknown>;
@@ -122,7 +122,7 @@ describe('Web UI instance lock', () => {
     }
   });
 
-  it.each([undefined, '日 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('終了済み PID は開始時刻 %j でもロックを回収する', async (startTime) => {
+  it.each([undefined, 'Day 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('Ended PID Start time %j Collect locks', async (startTime) => {
     const globalConfigDirectory = await mkdtemp(join(tmpdir(), 'takt-web-ui-lock-'));
     const lockDirectory = join(globalConfigDirectory, 'web-ui');
     await mkdir(lockDirectory, { recursive: true });

@@ -30,12 +30,12 @@ describe('slugify', () => {
     expect(slugify(long).length).toBeLessThanOrEqual(30);
   });
 
-  it('should strip CJK characters', () => {
-    expect(slugify('タスク指示書')).toBe('');
+  it('should strip non-ASCII characters', () => {
+    expect(slugify('\u30bf\u30b9\u30af\u6307\u793a\u66f8')).toBe('');
   });
 
-  it('should handle mixed ASCII and CJK', () => {
-    expect(slugify('Add タスク Feature')).toBe('add-feature');
+  it('should handle mixed ASCII and non-ASCII text', () => {
+    expect(slugify('Add \u30bf\u30b9\u30af Feature')).toBe('add-feature');
   });
 
   it('should handle numbers', () => {

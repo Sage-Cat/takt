@@ -606,8 +606,8 @@ describe('buildOpenCodePromptTools', () => {
     ['Write allowlist', buildOpenCodePromptTools('edit', undefined, ['Write'])],
     ['empty allowlist', buildOpenCodePromptTools('edit', undefined, [])],
   ])('always covers the exact managed tool id set (%s)', (_label, tools) => {
-    // 固着リーク防止の契約: 毎プロンプト全キーを明示する。
-    // キーが欠けると前フェーズの値がセッションに残る。
+    // Contract to prevent solid leakage: Every prompt will be revealed.
+    // If the key is missing, the prefass value will remain in the session.
     expect(Object.keys(tools).sort()).toEqual([...OPEN_CODE_MANAGED_TOOL_IDS].sort());
   });
 });

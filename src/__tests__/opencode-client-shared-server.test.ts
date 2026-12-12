@@ -1452,13 +1452,13 @@ describe('OpenCode conversation via provider (E2E)', () => {
     const provider = new OpenCodeProvider();
     const agent = provider.setup({ name: 'coder', systemPrompt: 'You are a helpful assistant.' });
 
-    // 1ターン目
+    // 1 Turns
     const result1 = await agent.call('Hi', { cwd: '/tmp', model: 'opencode/big-pickle' });
     expect(result1.status).toBe('done');
     expect(result1.content).toBe('Hello!');
     expect(result1.sessionId).toBe('conv-session');
 
-    // 2ターン目: conversationLoop と同様に前ターンの sessionId を引き継ぐ
+    // 2 Turns: conversationLoop as in the previous turn sessionId Contact Us
     const result2 = await agent.call('Do you remember me?', {
       cwd: '/tmp',
       model: 'opencode/big-pickle',
@@ -1468,12 +1468,12 @@ describe('OpenCode conversation via provider (E2E)', () => {
     expect(result2.content).toBe('I remember our conversation.');
     expect(result2.sessionId).toBe('conv-session');
 
-    // サーバーは1回だけ起動（再利用）
+    // The server only starts once.
     expect(createOpencodeMock).toHaveBeenCalledTimes(1);
-    // sessionId を引き継いだので session.create は1回だけ
+    // sessionId I inherited session.create 1 Just once
     expect(sessionCreate).toHaveBeenCalledTimes(1);
     expect(sessionUpdate).not.toHaveBeenCalled();
-    // 両ターンでプロンプトが送られた
+    // They sent the prompt on both turns.
     expect(promptAsync).toHaveBeenCalledTimes(2);
     expect(subscribe).toHaveBeenCalledTimes(2);
   });
@@ -1522,14 +1522,14 @@ describe('OpenCode conversation via provider (E2E)', () => {
     expect(results[1]?.content).toBe('Turn 2 response');
     expect(results[2]?.content).toBe('Turn 3 response');
 
-    // サーバーは1回だけ起動
+    // Server 1 Start only once
     expect(createOpencodeMock).toHaveBeenCalledTimes(1);
-    // sessionId を引き継いでいるので session.create は1回のみ
+    // sessionId I have inherited session.create 1 Time Only
     expect(sessionCreate).toHaveBeenCalledTimes(1);
     expect(sessionUpdate).not.toHaveBeenCalled();
-    // 3ターン分のプロンプトが送られた
+    // They sent me a three-turn prompt.
     expect(promptAsync).toHaveBeenCalledTimes(3);
-    // すべてのターンで同じ sessionId
+    // Same as all turns sessionId
     expect(results[0]?.sessionId).toBe('multi-session');
     expect(results[1]?.sessionId).toBe('multi-session');
     expect(results[2]?.sessionId).toBe('multi-session');
@@ -1539,8 +1539,8 @@ describe('OpenCode conversation via provider (E2E)', () => {
 describe('OpenCode shared server exit cleanup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // exit リスナー登録はモジュールインスタンス単位のため、毎回新しい
-    // モジュールを読み込んで登録経路を再現する。
+    // This is an example of an example of how to use a tool.
+    // Load the module and reproduce the registration path.
     vi.resetModules();
   });
 

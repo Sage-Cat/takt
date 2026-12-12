@@ -44,8 +44,8 @@ describe('OpenCodeClient structured output', () => {
     resetSharedServer();
   });
 
-  // タイマー駆動の待ち（retry backoff・idle watchdog・permission タイムアウト）を
-  // fake timers で実時間ゼロに圧縮する。アサーションは実時間版と同一。
+  // So let's go back to our browser and see what we can do.
+  // The assertion will be forced to zero on fake timers.
   let pump: { stop: () => Promise<void> };
 
   beforeEach(() => {
@@ -296,7 +296,7 @@ describe('OpenCodeClient structured output', () => {
       outputSchema: schema,
     });
 
-    // 抽出に失敗しても done のまま返し、判定は下流（検証 + 是正リトライ）に委ねる
+    // We're going to return the value of the value of the value of the value of the value of the value of the value.
     expect(result.status).toBe('done');
     if (expected === undefined) {
       expect(result.structuredOutput).toBeUndefined();
@@ -307,7 +307,7 @@ describe('OpenCodeClient structured output', () => {
 
   it('should keep non-StructuredOutput loops on correction and fresh recovery only', async () => {
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
-    // resumed session の run ループは correction と fresh recovery だけが受け持つ。
+    // Only connection and freesh recoupiness hold the session's running loop.
     const firstLoop = new MockEventStream([
       unavailableToolErrorEvent('tool-part-1', 'call-1', 'run'),
       unavailableToolErrorEvent('tool-part-2', 'call-2', 'run'),

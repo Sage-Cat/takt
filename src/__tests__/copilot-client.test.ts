@@ -485,7 +485,7 @@ describe('callCopilot', () => {
   });
 
   it.each(['statusCode', 'errorType', 'errorCode', 'stderr'] as const)(
-    '%s の429を2回再試行し実行制約と成功結果を保持する', async (channel) => {
+    '%s 429 2 Retry and hold execution constraints and success results', async (channel) => {
       vi.useFakeTimers();
       const failure = channel === 'stderr'
         ? { code: 1, stderr: 'HTTP 429: Too Many Requests' }
@@ -527,7 +527,7 @@ describe('callCopilot', () => {
     },
   );
 
-  it('終了コード0でもsession.errorの429を部分回答より優先して再試行する', async () => {
+  it('We’re going to do the same thing with the end code. We’re going to do the session', async () => {
     vi.useFakeTimers();
     const throttled = [
       { type: 'assistant.message', data: { content: 'partial answer' } },
@@ -549,7 +549,7 @@ describe('callCopilot', () => {
     ]);
   });
 
-  it('終了コード0の429でもstderrが利用枠の使い切りを示せば再試行しない', async () => {
+  it('If we’re using the end code 429, we’re not going to try again', async () => {
     vi.useFakeTimers();
     mockSpawnWithScenario([
       {
@@ -566,7 +566,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('成功時のstderrに利用枠の警告があっても回答を返す', async () => {
+  it('Return answers even if there is a warning on success framer', async () => {
     mockSpawnWithScenario({
       code: 0,
       stdout: `${JSON.stringify({ type: 'assistant.message', data: { content: 'final answer' } })}\n`,
@@ -584,7 +584,7 @@ describe('callCopilot', () => {
     { event: 'tool.execution_complete', code: 0 },
     { event: 'tool.execution_start', code: 1 },
     { event: 'tool.execution_complete', code: 1 },
-  ] as const)('$eventの後に終了コード$codeで429が起きたら同じ操作を再実行しない', async ({ event, code }) => {
+  ] as const)('$event ending code after$code 429 but do not rerun the same operation when pulled', async ({ event, code }) => {
     vi.useFakeTimers();
     const tool = JSON.stringify({ type: event, data: { toolCallId: 'write-1', toolName: 'write' } });
     const throttled = JSON.stringify({ type: 'session.error', data: { statusCode: 429, message: 'request rejected' } });
@@ -599,7 +599,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('改行前のツール実行イベントも異常終了時に保持して429の再試行を防ぐ', async () => {
+  it('Keep pre-run tool running events on abnormal exit and prevent 429 retrying', async () => {
     vi.useFakeTimers();
     const tool = JSON.stringify({ type: 'tool.execution_complete', data: { toolCallId: 'shell-1', toolName: 'shell' } });
     mockSpawnWithScenario([
@@ -613,7 +613,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('429で失敗した試行のshareセッションを成功結果へ混入させない', async () => {
+  it('Do not mix the failed attempt share with success results', async () => {
     vi.useFakeTimers();
     const shareFiles = new Map<string, string>();
     mockMkdtemp.mockImplementation(async () => `/tmp/takt-copilot-attempt-${mockMkdtemp.mock.calls.length}`);
@@ -648,7 +648,7 @@ describe('callCopilot', () => {
     'usage_limit_exceeded',
     'HTTP 429: Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace. Increase your spend cap to continue. HTTP 429',
-  ])('構造化429と使い切りが混在したら即終了する: %s', async (message) => {
+  ])('Structure 429 And when there’s a lot of delays, it’ll be over immediately: %s', async (message) => {
     mockSpawnWithScenario({ code: 1, stdout: `${JSON.stringify({ type: 'session.error', data: { statusCode: 429, message } })}\n` });
     expect(await callCopilot('coder', 'prompt', { cwd: '/repo' })).toMatchObject({ status: 'rate_limited', content: '', errorKind: 'rate_limit' });
     expect(mockSpawn).toHaveBeenCalledOnce();
@@ -661,7 +661,7 @@ describe('callCopilot', () => {
     { channel: 'stderr', exhausted: false },
     { channel: 'combined', exhausted: true },
     { channel: 'combined', exhausted: false },
-  ])('$channelの週次上限は即終了し一般的な429は再試行する (exhausted=$exhausted)', async ({ channel, exhausted }) => {
+  ])('$channel The weekly limit is instant and general 429 retry (exhausted=$exhausted)', async ({ channel, exhausted }) => {
     vi.useFakeTimers();
     const message = exhausted ? "You've reached your weekly rate limit" : 'request rejected';
     const failure: SpawnScenario = {
@@ -704,7 +704,7 @@ describe('callCopilot', () => {
     }
   });
 
-  it('成功したassistant.messageの週次上限文言を通常の本文として返す', async () => {
+  it('Returns the weekly superscript. message’s weekly limit as normal text', async () => {
     const content = "You've reached your weekly rate limit";
     mockSpawnWithScenario({ code: 0, stdout: `${JSON.stringify({ type: 'assistant.message', data: { content } })}\n` });
 
@@ -716,7 +716,7 @@ describe('callCopilot', () => {
   });
 
   it.each(['usage_limit_exceeded', "You've reached your weekly rate limit"])(
-    '429の再試行中に使い切りを受けたら追加起動しない: %s', async (message) => {
+    '429 When used during the retry, do not start: %s', async (message) => {
       vi.useFakeTimers();
       mockSpawnWithScenario(['HTTP 429: Too Many Requests', `HTTP 429: ${message}`].map((stderr) => ({ code: 1, stderr })));
       const onStream = vi.fn();
@@ -729,7 +729,7 @@ describe('callCopilot', () => {
     },
   );
 
-  it('429の待機中に中断したら追加起動せず一時資源を解放する', async () => {
+  it('If we stop while 429 is waiting, we’ll release the temporary resources without any additional start', async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
     mockSpawnWithScenario({ code: 1, stderr: 'HTTP 429: Too Many Requests' });
@@ -758,7 +758,7 @@ describe('callCopilot', () => {
 
   it.each([
     {
-      label: '実出力どおりの3フィールド',
+      label: 'As output 3 Fields',
       data: {
         errorType: 'quota',
         errorCode: 'quota_exceeded',
@@ -766,15 +766,15 @@ describe('callCopilot', () => {
         statusCode: 402,
       },
     },
-    { label: 'statusCode 402 (数値) のみ', data: { statusCode: 402, message: 'request rejected: quota' } },
-    { label: "statusCode '402' (文字列) のみ", data: { statusCode: '402', message: 'request rejected: quota' } },
-    { label: "errorType 'quota' のみ", data: { errorType: 'quota', message: 'request rejected: quota' } },
-    { label: "errorCode 'quota_exceeded' のみ", data: { errorCode: 'quota_exceeded', message: 'request rejected: quota' } },
+    { label: 'statusCode 402 (Number) Only', data: { statusCode: 402, message: 'request rejected: quota' } },
+    { label: "statusCode '402' (String) Only", data: { statusCode: '402', message: 'request rejected: quota' } },
+    { label: "errorType 'quota' Only", data: { errorType: 'quota', message: 'request rejected: quota' } },
+    { label: "errorCode 'quota_exceeded' Only", data: { errorCode: 'quota_exceeded', message: 'request rejected: quota' } },
     {
-      label: "statusCode 402 と errorType 'rate_limit' の混在",
+      label: "statusCode 402  errorType 'rate_limit' Mixed",
       data: { statusCode: 402, errorType: 'rate_limit', message: 'request rejected: quota' },
     },
-  ])('終了コード1のsession.errorが月間クォータ切れを示したら再試行せずrate_limitedを返す: $label', async ({ data }) => {
+  ])('End Code 1 session.error But if I showed you a quarter-month cut, you wouldn’t try again rate_limited return: $label', async ({ data }) => {
     vi.useFakeTimers();
     mockSpawnWithScenario([
       { code: 1, stdout: `${JSON.stringify({ type: 'session.error', data })}\n` },
@@ -797,7 +797,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('終了コード0でもsession.errorの月間クォータ切れを再試行せずrate_limitedを返す', async () => {
+  it('We’re going to use the end code', async () => {
     vi.useFakeTimers();
     const message = 'You have exceeded your monthly quota (Request ID: 0000:1111:2222:3333)';
     const quotaExceeded = [
@@ -821,7 +821,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('429のsession.errorの後に月間クォータ切れのsession.errorが続いたら使い切りを優先して再試行しない', async () => {
+  it('I’m going to show you how to do this in the next couple of videos', async () => {
     vi.useFakeTimers();
     const message = 'You have exceeded your monthly quota (Request ID: 0000:1111:2222:3333)';
     const errors = [
@@ -843,7 +843,7 @@ describe('callCopilot', () => {
     expect(mockSpawn).toHaveBeenCalledOnce();
   });
 
-  it('session.errorがなくstderrに402やquotaの文言があるだけならerrorのままにする', async () => {
+  it('If there’s no error, if there’s no error, if there’s only 402 or quote statements, then we’re going to keep going', async () => {
     mockSpawnWithScenario({ code: 1, stderr: 'HTTP 402: You have exceeded your monthly quota' });
 
     const result = await callCopilot('coder', 'implement feature', { cwd: '/repo' });
@@ -1330,11 +1330,11 @@ describe('callCopilot', () => {
       expect(onStream).toHaveBeenCalledWith({ type: 'tool_use', data: {
         id: 'tool-1', tool: 'takt_get_run', input: { runSlug: 'selected-run' },
       } });
-      const delta = Buffer.from(JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: '答え' } }) + '\n');
-      const split = delta.indexOf(Buffer.from('答')) + 1;
+      const delta = Buffer.from(JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: 'ANSWERS' } }) + '\n');
+      const split = delta.indexOf(Buffer.from('ANSWERS')) + 1;
       child.stdout.emit('data', delta.subarray(0, split));
       child.stdout.emit('data', delta.subarray(split));
-      expect(onStream).toHaveBeenCalledWith({ type: 'text', data: { text: '答え' } });
+      expect(onStream).toHaveBeenCalledWith({ type: 'text', data: { text: 'ANSWERS' } });
       child.stdout.emit('data', Buffer.from(JSON.stringify({ type: 'tool.execution_complete', data: {
         toolCallId: 'tool-1', success: true, result: { content: 'run details' },
       } })));
@@ -1344,7 +1344,7 @@ describe('callCopilot', () => {
     }
     const result = await call;
 
-    expect(result).toMatchObject({ status: 'done', content: '答え' });
+    expect(result).toMatchObject({ status: 'done', content: 'ANSWERS' });
     expect(onStream.mock.calls.map(([event]) => event.type)).toEqual(['tool_use', 'text', 'tool_result', 'result']);
     expect(onStream).toHaveBeenCalledWith({ type: 'tool_result', data: {
       id: 'tool-1', content: 'run details', isError: false,

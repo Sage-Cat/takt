@@ -54,7 +54,7 @@ it.each([
 ] as const)('passes $questionType from the manager question tool to saved recipient $recipient', async ({ questionType, recipient }) => {
   const routed = { ...goalRecord(), creationOrigin: 'director' as const, questionRoute: 'director' as const };
   goal = routed;
-  const details = { ...input, body: 'A と B のどちらを使いますか', questionType };
+  const details = { ...input, body: 'A  B Which one is used?', questionType };
 
   const result = await askTaktGoalQuestion(details, {}, signal);
 
@@ -67,7 +67,7 @@ it.each([
 it('keeps identical question text separate when the routing type changes and reuses only the same type', async () => {
   const routed = { ...goalRecord(), creationOrigin: 'director' as const, questionRoute: 'director' as const };
   goal = routed;
-  const body = 'この方法で進めますか';
+  const body = 'How to proceed?';
   const routineInput = { ...input, body, questionType: 'routine' as const };
   const routine = await askTaktGoalQuestion(routineInput, {}, signal);
   expect(routine.isError, firstTextContent(routine.content)).toBeUndefined();
@@ -93,7 +93,7 @@ it('checks aborted state again inside the store update before creating an inquir
     goal = transform(structuredClone(goal));
     return structuredClone(goal);
   });
-  const details = { ...input, body: '終了したゴールへの質問', questionType: 'routine' as const };
+  const details = { ...input, body: 'Questions to the finished goal', questionType: 'routine' as const };
 
   const result = await askTaktGoalQuestion(details, {}, signal);
 
@@ -106,15 +106,15 @@ it('checks aborted state again inside the store update before creating an inquir
 
 it('preserves question, notification and read operations for a paused goal', async () => {
   goal.executionStatus = 'paused';
-  const asked = await askTaktGoalQuestion({ ...input, body: '形式はどれですか' }, {}, signal);
+  const asked = await askTaktGoalQuestion({ ...input, body: 'Which format is' }, {}, signal);
   expect(asked.isError).toBeUndefined();
   const id = goal.questions![0]!.id;
   expect((await getTaktGoalQuestion({ ...input, questionId: id }, {})).isError).toBeUndefined();
-  expect((await notifyTaktGoal({ ...input, kind: 'custom', body: '一時停止中です' }, {}, signal)).isError).toBeUndefined();
+  expect((await notifyTaktGoal({ ...input, kind: 'custom', body: 'Paused' }, {}, signal)).isError).toBeUndefined();
   expect((await withdrawTaktGoalQuestion({ ...input, questionId: id }, {}, signal)).isError).toBeUndefined();
   expect(goal.executionStatus).toBe('paused');
   expect(goal.questions![0]!.status).toBe('withdrawn');
-  expect(goal.notifications).toContainEqual(expect.objectContaining({ kind: 'custom', body: '一時停止中です' }));
+  expect(goal.notifications).toContainEqual(expect.objectContaining({ kind: 'custom', body: 'Paused' }));
 });
 
 it.each(['question', 'notify'] as const)('rejects %s for an aborted goal without saving or delivering it', async (kind) => {
@@ -122,8 +122,8 @@ it.each(['question', 'notify'] as const)('rejects %s for an aborted goal without
   const before = structuredClone(goal);
 
   const result = kind === 'question'
-    ? await askTaktGoalQuestion({ ...input, body: '形式はどれですか' }, {}, signal)
-    : await notifyTaktGoal({ ...input, kind: 'custom', body: '進捗の通知' }, {}, signal);
+    ? await askTaktGoalQuestion({ ...input, body: 'Which format is' }, {}, signal)
+    : await notifyTaktGoal({ ...input, kind: 'custom', body: 'Progress Notifications' }, {}, signal);
 
   expect(result.isError).toBe(true);
   expect(firstTextContent(result.content)).toMatch(/goal.*abort/iu);
@@ -135,14 +135,14 @@ it.each(['question', 'notify'] as const)('rejects %s for an aborted goal without
 it('allows withdrawing and reading an existing question for an aborted goal', async () => {
   const questionId = '650e8400-e29b-41d4-a716-446655440001';
   goal.executionStatus = 'aborted';
-  goal.questions = [{ id: questionId, body: '形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which format is', recipient: 'human', status: 'pending' }];
 
   const result = await withdrawTaktGoalQuestion({ ...input, questionId }, {}, signal);
 
   expect(result.isError).toBeUndefined();
   expect(goal.executionStatus).toBe('aborted');
   expect(goal.questions).toEqual([expect.objectContaining({
-    id: questionId, body: '形式はどれですか', recipient: 'human', status: 'withdrawn', withdrawnAt: expect.any(String),
+    id: questionId, body: 'Which format is', recipient: 'human', status: 'withdrawn', withdrawnAt: expect.any(String),
   })]);
   expect(JSON.parse(firstTextContent((await getTaktGoalQuestion({ ...input, questionId }, {})).content)))
     .toEqual({ question: goal.questions[0] });
@@ -151,21 +151,21 @@ it('allows withdrawing and reading an existing question for an aborted goal', as
 });
 
 it('persists a manager event with severity before delivery', async () => {
-  const result = await notifyTaktGoal({ ...input, kind: 'blocked', body: '検証環境待ち', severity: 'warning' }, {}, signal);
+  const result = await notifyTaktGoal({ ...input, kind: 'blocked', body: 'Waiting for verification environment', severity: 'warning' }, {}, signal);
   expect(result.isError).toBeUndefined();
-  expect(goal.notifications).toEqual([expect.objectContaining({ kind: 'blocked', body: '検証環境待ち', severity: 'warning' })]);
+  expect(goal.notifications).toEqual([expect.objectContaining({ kind: 'blocked', body: 'Waiting for verification environment', severity: 'warning' })]);
   expect(doubles.send).toHaveBeenCalledOnce();
 });
 
 it('deduplicates a redelivered turn notification without suppressing different notifications', async () => {
   const deps = { turnOperationId: '650e8400-e29b-41d4-a716-446655440099' };
-  const notification = { ...input, kind: 'custom' as const, body: '同じ通知', severity: 'info' as const };
+  const notification = { ...input, kind: 'custom' as const, body: 'Same notifications', severity: 'info' as const };
   const first = await notifyTaktGoal(notification, deps, signal);
   const replayed = await notifyTaktGoal(notification, deps, signal);
-  await notifyTaktGoal({ ...notification, body: '別の通知' }, deps, signal);
+  await notifyTaktGoal({ ...notification, body: 'Another Notice' }, deps, signal);
 
   expect(goal.notifications).toHaveLength(2);
-  expect(goal.notifications?.map((saved) => saved.body)).toEqual(['同じ通知', '別の通知']);
+  expect(goal.notifications?.map((saved) => saved.body)).toEqual(['Same notifications', 'Another Notice']);
   expect(new Set(goal.notifications?.map((saved) => saved.id)).size).toBe(2);
   expect(JSON.parse(firstTextContent(replayed.content)).notificationId)
     .toBe(JSON.parse(firstTextContent(first.content)).notificationId);
@@ -181,51 +181,49 @@ it('saves a maximum-length question and its complete generated notification', as
   expect(GoalSchema.parse(goal).questions?.[0]).toMatchObject({ body, options });
   const notification = goal.notifications![0]!.body;
   expect(notification.startsWith(`${goal.questions![0]!.id}: ${body}\n`)).toBe(true);
-  expect(notification.endsWith('選択肢: CSV, JSON')).toBe(true);
+  expect(notification.endsWith('Options: CSV, JSON')).toBe(true);
 });
 
-it.each(['ja', 'en'] as const)('saves question labels in the configured %s language without changing question data', async (language) => {
+it.each(['ja', 'en'] as const)('saves English question labels with configuration %s', async (language) => {
   doubles.language.mockReturnValue(language);
-  const details = { body: '出力形式はどれですか', options: ['CSV', 'JSON'], recommendation: 'CSV' };
+  const details = { body: 'Which output format should we use?', options: ['CSV', 'JSON'], recommendation: 'CSV' };
   const result = await askTaktGoalQuestion({ ...input, ...details }, {}, signal);
   expect(result.isError).toBeUndefined();
   const question = goal.questions![0]!;
   expect(question).toMatchObject({ ...details, recipient: 'human', status: 'pending' });
-  expect(goal.notifications?.[0]?.body).toBe(language === 'ja'
-    ? `${question.id}: ${details.body}\n選択肢: CSV, JSON\n推奨: CSV`
-    : `${question.id}: ${details.body}\nOptions: CSV, JSON\nRecommendation: CSV`);
+  expect(goal.notifications?.[0]?.body).toBe(`${question.id}: ${details.body}\nOptions: CSV, JSON\nRecommendation: CSV`);
   expect(GoalSchema.parse(goal)).toEqual(goal);
   expect(doubles.send).toHaveBeenCalledWith(input.cwd, expect.objectContaining({ id: goal.id }), goal, undefined);
 });
 
 it('keeps questions usable with question notification delivery disabled', async () => {
   doubles.resolve.mockReturnValue({ policy: { ...policy, question: false }, webhookUrl: undefined, mainMerge: 'approve' });
-  await askTaktGoalQuestion({ ...input, body: '形式はどれですか' }, {}, signal);
+  await askTaktGoalQuestion({ ...input, body: 'Which format is' }, {}, signal);
   expect(goal.questions?.[0]?.status).toBe('pending');
   expect(goal.notifications).toBeUndefined();
 });
 
 it('preserves question changes made before the update reads the goal', async () => {
   const previousQuestion = {
-    id: '650e8400-e29b-41d4-a716-446655440001', body: '先の質問', recipient: 'human' as const, status: 'pending' as const,
+    id: '650e8400-e29b-41d4-a716-446655440001', body: 'Previous question', recipient: 'human' as const, status: 'pending' as const,
   };
   goal.questions = [previousQuestion];
   doubles.update.mockImplementationOnce(async (_id: string, transform: (current: Goal) => Goal) => {
     const current = { ...goal, questions: [
       { ...previousQuestion, status: 'answered' as const, answer: { answeredBy: 'human' as const, text: 'CSV', source: 'tui' as const, answeredAt: '2026-10-14T00:00:00Z' } },
-      { ...previousQuestion, id: '650e8400-e29b-41d4-a716-446655440002', body: '別の質問' },
+      { ...previousQuestion, id: '650e8400-e29b-41d4-a716-446655440002', body: 'Another question' },
     ] };
     goal = transform(current);
     return structuredClone(goal);
   });
 
-  const result = await askTaktGoalQuestion({ ...input, body: '新しい質問' }, {}, signal);
+  const result = await askTaktGoalQuestion({ ...input, body: 'New questions' }, {}, signal);
 
   expect(result.isError).toBeUndefined();
   expect(goal.questions).toEqual([
     expect.objectContaining({ id: previousQuestion.id, status: 'answered', answer: expect.objectContaining({ text: 'CSV' }) }),
-    expect.objectContaining({ body: '別の質問', status: 'pending' }),
-    expect.objectContaining({ body: '新しい質問', status: 'pending' }),
+    expect.objectContaining({ body: 'Another question', status: 'pending' }),
+    expect.objectContaining({ body: 'New questions', status: 'pending' }),
   ]);
   expect(JSON.parse(firstTextContent(result.content))).toEqual({ questionId: goal.questions![2]!.id });
   expect(goal.notifications).toHaveLength(1);
@@ -233,7 +231,7 @@ it('preserves question changes made before the update reads the goal', async () 
 
 it('reuses a pending question from the update without adding a duplicate notification', async () => {
   const question = {
-    id: '650e8400-e29b-41d4-a716-446655440001', body: '形式はどれですか', recipient: 'human' as const, status: 'pending' as const,
+    id: '650e8400-e29b-41d4-a716-446655440001', body: 'Which format is', recipient: 'human' as const, status: 'pending' as const,
   };
   doubles.update.mockImplementationOnce(async (_id: string, transform: (current: Goal) => Goal) => {
     goal = transform({ ...goal, questions: [question] });
@@ -259,7 +257,7 @@ it.each((['question', 'operation_request'] as const).flatMap((kind) =>
       changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false },
     },
     questions: [{
-      id: '650e8400-e29b-41d4-a716-446655440001', body: '確認してください', kind,
+      id: '650e8400-e29b-41d4-a716-446655440001', body: 'Please check', kind,
       recipient: 'human', status: 'withdrawn', withdrawalReason: 'Goal was completed', withdrawnAt: '2026-10-19T03:00:00.000Z',
     }],
   });
@@ -275,7 +273,7 @@ it.each((['question', 'operation_request'] as const).flatMap((kind) =>
     });
   });
 
-  const result = await askTaktGoalQuestion({ ...input, body: '確認してください', kind }, {}, signal);
+  const result = await askTaktGoalQuestion({ ...input, body: 'Please check', kind }, {}, signal);
 
   expect(await doubles.get.mock.results[0]!.value).toEqual(initial);
   expect(observed).toEqual([latest]);
@@ -293,7 +291,7 @@ it.each((['question', 'operation_request'] as const).flatMap((kind) =>
   expect(listed.isError, firstTextContent(listed.content)).toBeUndefined();
   expect(JSON.parse(firstTextContent(listed.content))).toMatchObject({ questions: [
     ...(timing === 'awaiting merge' ? [expect.objectContaining({
-      id: goal.questions!.at(-1)!.id, body: '確認してください', kind, status: 'pending',
+      id: goal.questions!.at(-1)!.id, body: 'Please check', kind, status: 'pending',
     })] : []), ...latest.questions!,
   ], totalCount: timing === 'awaiting merge' ? 2 : 1 });
 });
@@ -302,7 +300,7 @@ it('returns read and write errors for missing questions and persistence failure'
   expect((await getTaktGoalQuestion({ ...input, questionId: 'missing' }, {})).isError).toBe(true);
   expect((await withdrawTaktGoalQuestion({ ...input, questionId: 'missing' }, {}, signal)).isError).toBe(true);
   doubles.update.mockRejectedValueOnce(new Error('publication failed'));
-  expect((await askTaktGoalQuestion({ ...input, body: '形式はどれですか' }, {}, signal)).isError).toBe(true);
+  expect((await askTaktGoalQuestion({ ...input, body: 'Which format is' }, {}, signal)).isError).toBe(true);
   expect(goal.questions).toBeUndefined();
   expect(doubles.send).not.toHaveBeenCalled();
 });
@@ -311,24 +309,24 @@ it('rejects a root outside the MCP scope before reading or saving', async () => 
   doubles.allowed.mockImplementation(() => { throw new Error('outside root'); });
   expect((await listTaktGoalQuestions(input, {})).isError).toBe(true);
   expect((await getTaktGoalQuestion({ ...input, questionId: 'missing' }, {})).isError).toBe(true);
-  expect((await notifyTaktGoal({ ...input, kind: 'custom', body: '通知' }, {}, signal)).isError).toBe(true);
+  expect((await notifyTaktGoal({ ...input, kind: 'custom', body: 'Notification' }, {}, signal)).isError).toBe(true);
   expect(doubles.get).not.toHaveBeenCalled();
   expect(doubles.update).not.toHaveBeenCalled();
 });
 
 it('bounds question reads, creation, withdrawal, notifications and work-log writes with large saved histories', async () => {
-  goal.workLog = Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: `記録${index}:` + '作業'.repeat(10000), recordedAt: '2026-10-14T00:00:00Z' }));
-  goal.questions = Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '質問'.repeat(20000), status: 'pending', recipient: 'human' }));
-  goal.notifications = Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '通知'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' }));
+  goal.workLog = Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: `RECORD${index}:` + 'Work'.repeat(10000), recordedAt: '2026-10-14T00:00:00Z' }));
+  goal.questions = Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '\u20AC\u20A3'.repeat(20000), status: 'pending', recipient: 'human' }));
+  goal.notifications = Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Notice'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' }));
   const questionId = goal.questions[99]!.id;
   const previous = structuredClone(goal.workLog);
   const results = [
     await getTaktGoalQuestion({ ...input, questionId }, {}),
     await listTaktGoalQuestions(input, {}),
-    await askTaktGoalQuestion({ ...input, body: '新しい質問'.repeat(20000) }, {}, signal),
+    await askTaktGoalQuestion({ ...input, body: 'Question'.repeat(16000) }, {}, signal),
     await withdrawTaktGoalQuestion({ ...input, questionId }, {}, signal),
-    await notifyTaktGoal({ ...input, body: '更新通知'.repeat(20000), kind: 'custom' }, {}, signal),
-    await recordTaktGoalWorkLog({ ...input, summary: '保存内容'.repeat(20000) }, {}, signal),
+    await notifyTaktGoal({ ...input, body: 'Notice'.repeat(20000), kind: 'custom' }, {}, signal),
+    await recordTaktGoalWorkLog({ ...input, summary: 'Save'.repeat(20000) }, {}, signal),
     await listTaktGoalRecords(input, {}),
   ];
   for (const result of results) {
@@ -346,21 +344,21 @@ it('bounds question reads, creation, withdrawal, notifications and work-log writ
     goal: { id: goal.id, status: 'created' }, notificationId: goal.notifications!.at(-1)!.id,
   });
   expect(goal.workLog.slice(0, 100)).toEqual(previous);
-  expect(goal.workLog[100]!.summary).toBe('保存内容'.repeat(20000));
+  expect(goal.workLog[100]!.summary).toBe('Save'.repeat(20000));
   expect(goal.questions.find((question) => question.id === questionId)!.status).toBe('withdrawn');
   const first = JSON.parse(firstTextContent((await getTaktGoalQuestion({ ...input, questionId, path: 'body', maxBytes: 12 }, {})).content));
   const next = JSON.parse(firstTextContent((await getTaktGoalQuestion({ ...input, questionId, path: 'body', maxBytes: 12, textOffset: first.nextOffset }, {})).content));
-  expect(first).toMatchObject({ content: '質問質問', nextOffset: 12, truncated: true });
+  expect(first).toMatchObject({ content: '\u20AC\u20A3\u20AC\u20A3', nextOffset: 12, truncated: true });
   expect(next.offset).toBe(12);
 });
 
 it.each([undefined, 1, 50])('returns recent work with limit %s and a usable continuation', async (limit) => {
-  goal.workLog = Array.from({ length: 60 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: `記録${index}`, recordedAt: '2026-10-14T00:00:00Z' }));
+  goal.workLog = Array.from({ length: 60 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: `RECORD${index}`, recordedAt: '2026-10-14T00:00:00Z' }));
   const first = JSON.parse(firstTextContent((await listTaktGoalRecords({ ...input, limit }, {})).content));
   expect(first.workLog).toHaveLength(limit ?? 50);
-  expect(first.workLog[0].summary).toBe('記録59');
+  expect(first.workLog[0].summary).toBe('RECORD59');
   const next = JSON.parse(firstTextContent((await listTaktGoalRecords({ ...input, limit, offset: first.nextOffset }, {})).content));
-  expect(next.workLog[0].summary).toBe(`記録${59 - (limit ?? 50)}`);
+  expect(next.workLog[0].summary).toBe(`RECORD${59 - (limit ?? 50)}`);
 });
 
 it.each([0, 51, -1, 1.5])('rejects a work-log limit of %s', (limit) => {
@@ -368,9 +366,9 @@ it.each([0, 51, -1, 1.5])('rejects a work-log limit of %s', (limit) => {
 });
 
 it('puts pending questions first and retrieves the next pending question with its returned ID', async () => {
-  const first = { id: '650e8400-e29b-41d4-a716-446655440001', body: '古い質問', recipient: 'human' as const, status: 'withdrawn' as const };
-  const second = { ...first, id: '650e8400-e29b-41d4-a716-446655440002', body: '確認1', status: 'pending' as const };
-  const third = { ...second, id: '650e8400-e29b-41d4-a716-446655440003', body: '確認2' };
+  const first = { id: '650e8400-e29b-41d4-a716-446655440001', body: 'Old Questions', recipient: 'human' as const, status: 'withdrawn' as const };
+  const second = { ...first, id: '650e8400-e29b-41d4-a716-446655440002', body: 'Confirm 1', status: 'pending' as const };
+  const third = { ...second, id: '650e8400-e29b-41d4-a716-446655440003', body: 'Confirm 2' };
   goal.questions = [first, second, third];
   const page = JSON.parse(firstTextContent((await listTaktGoalQuestions({ ...input, limit: 1 }, {})).content));
   expect(page).toMatchObject({ questions: [second], totalCount: 3, nextOffset: 1, omittedCount: 2 });
@@ -380,7 +378,7 @@ it('puts pending questions first and retrieves the next pending question with it
 });
 
 it.each([undefined, 'question', 'operation_request'] as const)('saves kind %s and target SHA through the question operation', async (kind) => {
-  const details = { ...input, body: '認証を確認してください', ...(kind === undefined ? {} : { kind }), targetSha: 'a'.repeat(40) };
+  const details = { ...input, body: 'Please confirm authentication', ...(kind === undefined ? {} : { kind }), targetSha: 'a'.repeat(40) };
   const result = await askTaktGoalQuestion(details, {}, signal);
   expect(result.isError, firstTextContent(result.content)).toBeUndefined();
   const { questionId } = JSON.parse(firstTextContent(result.content));
@@ -391,10 +389,10 @@ it.each([undefined, 'question', 'operation_request'] as const)('saves kind %s an
 });
 
 it('rejects approval creation before saving or delivering a notification', async () => {
-  const details = { ...input, body: '操作を許可しますか', kind: 'approval' } as unknown as Parameters<typeof askTaktGoalQuestion>[0];
+  const details = { ...input, body: 'Allow operation', kind: 'approval' } as unknown as Parameters<typeof askTaktGoalQuestion>[0];
   const result = await askTaktGoalQuestion(details, {}, signal);
   expect(result.isError).toBe(true);
-  expect(firstTextContent(result.content)).toMatch(/approval|承認/iu);
+  expect(firstTextContent(result.content)).toMatch(/approval|Acceptable/iu);
   expect(doubles.update).not.toHaveBeenCalled();
   expect(doubles.send).not.toHaveBeenCalled();
   expect(goal.questions).toBeUndefined();
@@ -403,7 +401,7 @@ it('rejects approval creation before saving or delivering a notification', async
 it.each(['question', 'operation_request'] as const)('creates a separate %s inquiry and returns its ID when another kind has the same body', async (kind) => {
   const old = GoalQuestionSchema.parse({
     id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human', status: 'pending',
-    body: '確認してください', kind: kind === 'question' ? 'operation_request' : 'question',
+    body: 'Please check', kind: kind === 'question' ? 'operation_request' : 'question',
   });
   goal.questions = [old];
   const details = { ...input, body: old.body, kind };
@@ -419,11 +417,11 @@ it.each(['question', 'operation_request'] as const)('creates a separate %s inqui
 
 it('reuses the matching kind when a different kind appears first with the same body', async () => {
   goal.questions = [
-    GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: '確認してください', status: 'pending', kind: 'question' }),
-    GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440002', body: '確認してください', status: 'pending', kind: 'operation_request' }),
+    GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: 'Please check', status: 'pending', kind: 'question' }),
+    GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440002', body: 'Please check', status: 'pending', kind: 'operation_request' }),
   ];
   const before = structuredClone(goal.questions);
-  const details = { ...input, body: '確認してください', kind: 'operation_request' as const };
+  const details = { ...input, body: 'Please check', kind: 'operation_request' as const };
   const result = await askTaktGoalQuestion(details, {}, signal);
   expect(result.isError, firstTextContent(result.content)).toBeUndefined();
   expect(JSON.parse(firstTextContent(result.content))).toEqual({ questionId: before[1]!.id });
@@ -431,8 +429,8 @@ it('reuses the matching kind when a different kind appears first with the same b
   expect(goal.notifications).toBeUndefined();
 });
 
-it.each([undefined, '  別の方法で解決しました\n'])('saves withdrawal time and optional reason %j through MCP operations', async (reason) => {
-  const question = GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: '確認してください', status: 'pending' });
+it.each([undefined, '  We’ve solved it in another way\n'])('saves withdrawal time and optional reason %j through MCP operations', async (reason) => {
+  const question = GoalQuestionSchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: 'Please check', status: 'pending' });
   goal.questions = [question];
   const before = Date.now();
   const details = { ...input, questionId: question.id, ...(reason === undefined ? {} : { reason }) };
@@ -449,7 +447,7 @@ it.each([undefined, '  別の方法で解決しました\n'])('saves withdrawal 
 
 it('returns structured answers, withdrawal details and consumed approval state from both reads', async () => {
   const now = '2026-10-19T01:00:00.000Z';
-  const base = { recipient: 'human', body: '確認してください', createdAt: now };
+  const base = { recipient: 'human', body: 'Please check', createdAt: now };
   const records = [
     { ...base, id: '650e8400-e29b-41d4-a716-446655440001', kind: 'question', status: 'pending' },
     { ...base, id: '650e8400-e29b-41d4-a716-446655440002', kind: 'operation_request', status: 'answered',
@@ -457,7 +455,7 @@ it('returns structured answers, withdrawal details and consumed approval state f
     { ...base, id: '650e8400-e29b-41d4-a716-446655440003', kind: 'approval', status: 'answered', consumedAt: now,
       operation: { toolName: 'Bash', args: '{}', cwd: '/project', argsDigest: 'a'.repeat(64) },
       answer: { answeredBy: 'human' as const, text: '', decision: 'allow', scope: 'workspace', source: 'tui', answeredAt: now } },
-    { ...base, id: '650e8400-e29b-41d4-a716-446655440004', kind: 'question', status: 'withdrawn', withdrawalReason: '不要です', withdrawnAt: now },
+    { ...base, id: '650e8400-e29b-41d4-a716-446655440004', kind: 'question', status: 'withdrawn', withdrawalReason: 'No need', withdrawnAt: now },
   ].map((record) => GoalQuestionSchema.parse(record));
   goal.questions = records;
   const listed = await listTaktGoalQuestions(input, {});
@@ -472,7 +470,7 @@ it.each([
   { kind: 'repository' as const, repositoryDirectory: '/assigned' },
   { kind: 'workspace' as const, workspaceId: '750e8400-e29b-41d4-a716-446655440001' },
 ])('uses the resolved $kind owner and explicit paging for standalone reads', async (owner) => {
-  const inquiry = StandaloneInquirySchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: '確認', status: 'pending' });
+  const inquiry = StandaloneInquirySchema.parse({ id: '650e8400-e29b-41d4-a716-446655440001', body: 'Confirm', status: 'pending' });
   standalone.page.mockResolvedValue({ inquiries: [inquiry], totalCount: 4 });
   const result = await listTaktStandaloneInquiries({ cwd: '/validated', offset: 2, limit: 1 }, '/config', owner);
   expect(standalone.construct).toHaveBeenCalledWith('/config', owner);
@@ -489,7 +487,7 @@ it('defaults standalone paging and bounds response bytes without changing the st
   const owner = { kind: 'repository' as const, repositoryDirectory: '/assigned' };
   const inquiries = Array.from({ length: 3 }, (_, index) => StandaloneInquirySchema.parse({
     id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`,
-    body: '日本語\u0001'.repeat(10000), status: 'pending',
+    body: 'English\u0001'.repeat(10000), status: 'pending',
   }));
   const before = structuredClone(inquiries);
   standalone.page.mockResolvedValue({ inquiries, totalCount: 3 });
@@ -505,11 +503,11 @@ it('defaults standalone paging and bounds response bytes without changing the st
 it.each(['pending', 'answered', 'withdrawn'] as const)('returns the store result for standalone withdrawal from %s without duplicating the transition', async (status) => {
   const owner = { kind: 'workspace' as const, workspaceId: '750e8400-e29b-41d4-a716-446655440001' };
   const inquiry = StandaloneInquirySchema.parse({
-    id: '650e8400-e29b-41d4-a716-446655440001', body: '確認', status: status === 'pending' ? 'withdrawn' : status,
+    id: '650e8400-e29b-41d4-a716-446655440001', body: 'Confirm', status: status === 'pending' ? 'withdrawn' : status,
     ...(status === 'answered' ? { answer: { answeredBy: 'human' as const, text: 'JSON', source: 'tui', answeredAt: '2026-10-19T01:00:00.000Z' } } : {}),
   });
   standalone.withdraw.mockResolvedValue(inquiry);
-  const reason = '  対象の操作は終了しました\n';
+  const reason = '  The target operation has ended\n';
   const result = await withdrawTaktStandaloneInquiry({ cwd: '/validated', id: inquiry.id, reason }, '/config', owner);
   expect(standalone.construct).toHaveBeenCalledWith('/config', owner);
   expect(standalone.withdraw).toHaveBeenCalledExactlyOnceWith(inquiry.id, reason);
@@ -524,6 +522,6 @@ it('propagates standalone storage failures to the MCP server error boundary', as
   standalone.withdraw.mockRejectedValueOnce(failure);
   await expect(listTaktStandaloneInquiries({ cwd: '/validated' }, '/config', owner)).rejects.toBe(failure);
   await expect(withdrawTaktStandaloneInquiry({
-    cwd: '/validated', id: '650e8400-e29b-41d4-a716-446655440001', reason: '不要',
+    cwd: '/validated', id: '650e8400-e29b-41d4-a716-446655440001', reason: 'No need',
   }, '/config', owner)).rejects.toBe(failure);
 });

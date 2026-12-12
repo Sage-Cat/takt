@@ -105,7 +105,7 @@ describe('StepExecutor', () => {
     rmSync(cwd, { recursive: true, force: true });
   });
 
-  it('provider が未解決なら structured_output を fail fast にする', () => {
+  it('If provier is not resolved, use servured_output to fail', () => {
     const step = makeStep({
       name: 'implement',
       persona: 'coder',
@@ -132,7 +132,7 @@ describe('StepExecutor', () => {
     )).toThrow(/structured_output.*provider is not resolved/i);
   });
 
-  it('非native structured_output fallback は解決済みワークフロー言語を使う', () => {
+  it('Unsolved_output locale uses a solved workflow language', () => {
     const executor = new StepExecutor({
       optionsBuilder: {
         resolveStepProviderModel: vi.fn().mockReturnValue({ provider: 'cursor', model: undefined }),
@@ -142,8 +142,8 @@ describe('StepExecutor', () => {
     const schema = { type: 'object', properties: {}, required: [] };
     const step = makeStep({ structuredOutput: { schemaRef: 'test-result', schema } });
 
-    const instruction = executor.buildPhase1Instruction('指示', step);
-    expect(instruction).toBe(buildStructuredJsonSchemaInstruction('指示', schema, 'ja'));
+    const instruction = executor.buildPhase1Instruction('Orders', step);
+    expect(instruction).toBe(buildStructuredJsonSchemaInstruction('Orders', schema, 'ja'));
     const schemaBlock = instruction.match(/```json\s+([\s\S]*?)```/);
     expect(schemaBlock).not.toBeNull();
     expect(JSON.parse(schemaBlock![1]!)).toEqual(schema);
@@ -153,7 +153,7 @@ describe('StepExecutor', () => {
 
 
 
-  it('非対応 provider の structured_output fallback で required 欠落を失敗にする', async () => {
+  it('Failed missing missing with unrecognized add_output fail', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',
@@ -200,7 +200,7 @@ describe('StepExecutor', () => {
     ).rejects.toThrow('Step "implement" requires structured_output for provider "cursor": $.result is required');
   });
 
-  it('非対応 provider の structured_output fallback で additionalProperties false を強制する', async () => {
+  it('Contact Us provider  structured_output fallback  additionalProperties false Force', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',
@@ -249,7 +249,7 @@ describe('StepExecutor', () => {
     );
   });
 
-  it('非対応 provider の structured_output fallback で oneOf と format を含む schema を受け付ける', async () => {
+  it('Accept schema containing oneOf and format at non-responsive profile_output falback', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',
@@ -303,7 +303,7 @@ describe('StepExecutor', () => {
     });
   });
 
-  it('native structured output 対応 provider でも structuredOutput 欠落を通さない', async () => {
+  it('native structured output Contact Us provider But... structuredOutput Don’t go through missing', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',
@@ -350,7 +350,7 @@ describe('StepExecutor', () => {
     ).rejects.toThrow('Step "implement" requires structured_output for provider "claude"');
   });
 
-  it('native structured output 対応 provider でも required 欠落を通さない', async () => {
+  it('We’re not going to use the ”no” option', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',
@@ -398,7 +398,7 @@ describe('StepExecutor', () => {
     ).rejects.toThrow('Step "implement" requires structured_output for provider "claude": $.result is required');
   });
 
-  it('native structured output 対応 provider でも additionalProperties false を強制する', async () => {
+  it('native structured output Contact Us provider But... additionalProperties false Force', async () => {
     vi.mocked(executeAgent).mockImplementation(async (_persona, prompt, options) => {
       options?.onPromptResolved?.({
         systemPrompt: 'system prompt',

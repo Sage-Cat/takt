@@ -177,11 +177,11 @@ describe('tell command and live intervention file store', () => {
   it.each([
     { source: 'content', summary: undefined },
     { source: 'content_file', summary: undefined },
-    { source: 'content', summary: '運用用要約' },
-    { source: 'content_file', summary: '運用用要約' },
+    { source: 'content', summary: 'Operation Summary' },
+    { source: 'content_file', summary: 'Operation Summary' },
   ] as const)('preserves list, MCP and tell descriptions across $source migration with summary=$summary', async ({ source, summary }) => {
-    const content = '元の作業\n詳細';
-    const expectedSummary = summary ?? '元の作業';
+    const content = 'Original work\n Details';
+    const expectedSummary = summary ?? 'Original work';
     const cloneCwd = join(projectCwd, '.takt', 'worktrees', 'description');
     const runSlug = 'description-run';
     const taskName = 'description-task';
@@ -261,7 +261,7 @@ describe('tell command and live intervention file store', () => {
     const notice = await runTellCommand({
       cwd: projectCwd,
       lang: 'en',
-      inlineText: 'それでお願いします',
+      inlineText: 'Thank you so much',
       history: [{ role: 'assistant', content: 'For Task B, add an audit log.' }],
       sessionContext: makeSessionContext(),
       preferredRunSlug: 'run-a',

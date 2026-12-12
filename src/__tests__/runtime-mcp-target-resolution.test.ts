@@ -7,24 +7,24 @@ import {
 } from '../infra/config/runtime-provider/mcp-assignment.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-RESOLVE` (要件4-11,103-106)
+ * Content complete (see plan. md):
+ * - `MCP-RESOLVE` (Requirements 4-11,103-106)
  *   - effective servers = defaults.servers + matched targets.servers − matched targets.exclude
- *   - server 名は重複除去する
- *   - exclude は addition より優先する
- *   - target に未知の server 名が含まれる場合は fail-fast する
- *   - `mcp.servers` に定義しただけでは有効化しない
- *   - 4種 target（personas/tags/steps/internal_agents）
- *   - step は `<leaf-workflow-name>/<step-name>` 完全修飾名
- *   - `workflow_call` 制御ノードは step target 対象外
- *   - internal_agents target は `selector` 共通 exclude のみ適用
+ *   - The server name will be duplicated.
+ *   - Exclude takes priority over admin.
+ *   - If target contains an unknown server name
+ *   - `mcp.servers` not enabled only if defined
+ *   - Four different types of targetpersons / tags / steps / internal_ass)
+ *   - step  `<leaf-workflow-name>/<step-name>` Full Qualification Name
+ *   - `workflow_call` Control node step target Not applicable
+ *   - internal_agents target  `selector` Common exclude Apply only
  *
- * 反例:
- *   - exclude を addition より後で処理 → exclude が負ける
- *   - 未知 server を無視 → fail-fast しない
- *   - 中間 workflow 名を使う → leaf workflow 名にならない
- *   - `workflow_call` step を対象にする → 除外すべき
- *   - `mcp.servers` に定義しただけで有効化する → defaults/targets への割当てが必要
+ * Examples:
+ *   - Exclude later than advanced
+ *   - Ignore unknown server → do not fail-fast
+ *   - I'll use a middle workinglow name.
+ *   - `workflow_call` step Contact Us → should be excluded
+ *   - `mcp.servers` Enable by Just Defined → defaults/targets You need to assign
  */
 
 function baseServers(): McpAssignmentSection['servers'] {
@@ -107,7 +107,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     expect(result.serverNames).toEqual(['common']);
   });
 
-  it('Given a workflow_call node, When resolved, Then step targets do not apply (要件106)', () => {
+  it('Give a workflow_call node, when reserved, and then step arguments do not apply (requested 106)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['common'] },
@@ -120,7 +120,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     expect(result.serverNames).toEqual(['common']);
   });
 
-  it('Given exclude on persona target, When resolved, Then exclude wins over addition (要件11)', () => {
+  it('Give exception on persona target, When reserved, Then excluded ws over advance (requested 11)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['common'] },
@@ -153,7 +153,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     expect(result.serverNames.sort()).toEqual(['github']);
   });
 
-  it('Given duplicate server names, When resolved, Then duplicates are removed (要件10)', () => {
+  it('Give sensitive server names, when reserved, and Then depreciates are removed (reques 10)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['common', 'common'] },
@@ -163,7 +163,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     expect(result.serverNames).toEqual(['common']);
   });
 
-  it('Given a target referencing an unknown server, When resolved, Then it fails fast (要件12)', () => {
+  it('Give a target referencing an unknown server, when reserved, then it fails fast (15)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['common'] },
@@ -174,7 +174,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     );
   });
 
-  it('Given defaults referencing an unknown server, When resolved, Then it fails fast (要件12)', () => {
+  it('Give defaults referencing an unknown server, when reserved, then it fails fast (15)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['missing-default'] },
@@ -184,7 +184,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     );
   });
 
-  it('Given an exclude referencing an unknown server, When resolved, Then it fails fast (要件12)', () => {
+  it('Give an Excluded Referencing an unknown server, when reserved, then it fails fast (15)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: ['common'] },
@@ -195,7 +195,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     );
   });
 
-  it('Given servers defined but not assigned, When resolved, Then they are NOT enabled (要件13)', () => {
+  it('Giveners defined but not signed, when reserved, and then they are non-available (reques13)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       // no defaults, no matching targets
@@ -204,7 +204,7 @@ describe('resolveMcpAssignment — target resolution (MCP-RESOLVE)', () => {
     expect(result.serverNames).toEqual([]);
   });
 
-  it('Given empty server set, When resolved, Then it is MCP-disabled (要件29)', () => {
+  it('Gively server set, when reserved, Then it is MCP-disable (Q.29)', () => {
     const section: McpAssignmentSection = {
       servers: baseServers(),
       defaults: { servers: [] },

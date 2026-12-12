@@ -9,7 +9,7 @@ import { goalRecord } from './helpers/goal-fixtures.js';
 
 const member = { repositoryDirectory: '/repositories/api', goalId: goalRecord().id };
 const target = { ...member, targetSha: 'b'.repeat(40) };
-const reason = { kind: 'definition' as const, reason: '受入条件を更新した', recordedAt: verificationStartedAt };
+const reason = { kind: 'definition' as const, reason: 'Renewed acceptance conditions', recordedAt: verificationStartedAt };
 
 function readyEpic(): Epic {
   return EpicSchema.parse({ ...epicRecord(), members: [member], targets: [target] });
@@ -69,7 +69,7 @@ describe('Epic domain transitions', () => {
 
   it('invalidates evidence on the same completed Epic while preserving historical results', () => {
     const completed = finishEpic(verifiedEpic());
-    const changed = reviseEpic(completed, { acceptanceCriteria: [{ id: 'api', description: '新しい条件' }] }, reason);
+    const changed = reviseEpic(completed, { acceptanceCriteria: [{ id: 'api', description: 'New Condition' }] }, reason);
     expect(changed.revision).toBe(completed.revision + 1);
     expect(changed.status).toBe('active');
     expect(epicView(changed).currentEvidence).toBeUndefined();
@@ -125,7 +125,7 @@ describe('Epic domain transitions', () => {
 
   it('supersedes a running verification and records a later result as stale', () => {
     const { epic, run } = beginEpicVerification(readyEpic(), verificationRunId, verificationStartedAt);
-    const changed = reviseEpic(epic, { verificationProcedure: { version: 2, steps: ['更新した確認'] } }, reason);
+    const changed = reviseEpic(epic, { verificationProcedure: { version: 2, steps: ['Checked'] } }, reason);
     expect(epicView(changed).runningVerification).toBeUndefined();
     const received = applyEpicVerificationResult(changed, verificationResultFor(run));
     expect(received.verificationRuns[0]?.status).toBe('stale');
@@ -171,7 +171,7 @@ describe('Epic domain transitions', () => {
   });
 
   it('accepts the single required criterion and rejects its absence at registration', () => {
-    const epic = EpicSchema.parse({ ...readyEpic(), acceptanceCriteria: [{ id: 'api', description: 'API が応答する' }] });
+    const epic = EpicSchema.parse({ ...readyEpic(), acceptanceCriteria: [{ id: 'api', description: 'API Contact Us' }] });
     const started = beginEpicVerification(epic, verificationRunId, verificationStartedAt);
     const result = { ...verificationResultFor(started.run), acceptanceResults: [{ criterionId: 'api', outcome: 'passed' as const }] };
 
@@ -197,7 +197,7 @@ describe('Epic domain transitions', () => {
   it('checks delayed results against the start criteria after the current criteria change', () => {
     const started = beginEpicVerification(readyEpic(), verificationRunId, verificationStartedAt);
     const changed = reviseEpic(started.epic, { acceptanceCriteria: [
-      { id: 'api', description: 'API が応答する' }, { id: 'infra', description: '基盤を確認する' },
+      { id: 'api', description: 'API Contact Us' }, { id: 'infra', description: 'Check the base' },
     ] }, reason);
     const before = structuredClone(changed);
     const result = { ...verificationResultFor(started.run), outcome: 'failed' as const, acceptanceResults: [

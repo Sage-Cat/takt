@@ -257,7 +257,7 @@ describe('report current versions and execution history in complete prompts', ()
     const current = mode === 'placeholder' ? section(prompt, 'CURRENT') : prompt;
     expect(current).toContain(body.slice(0, bodyLimit));
     expect(current).not.toContain(body.slice(-32));
-    expect(current).toMatch(/truncat|omitt|省略/i);
+    expect(current).toMatch(/truncat|omitt|Expire/i);
     const pinned = versionRows(current).filter(({ path }) => path !== join(reportsRoot(), plan));
     expect(pinned.length).toBeGreaterThan(0);
     expect(pinned.some(({ path }) => readFileSync(path, 'utf8') === body)).toBe(true);
@@ -292,7 +292,7 @@ describe('report current versions and execution history in complete prompts', ()
       }
       for (const { line, path } of rows) {
         expect(line).toContain('remediation');
-        expect(line).toMatch(/completed|complete|done|完了/i);
+        expect(line).toMatch(/completed|complete|done|Completed/i);
         expect(path).not.toBe(join(reportsRoot(), plan));
       }
       expect(history).not.toContain('BODY-');
@@ -576,7 +576,7 @@ describe('report current versions and execution history in complete prompts', ()
       .toEqual([`BODY-2-${plan}`, `BODY-3-${plan}`]);
     const reportHistory = section(finalPrompt, 'REPORTS');
     expect(versionRows(reportHistory).map(({ path }) => readFileSync(path, 'utf8'))).toEqual([`BODY-3-${report}`]);
-    expect(reportHistory).toMatch(/missing|unavailable|欠落|見つかりません/i);
+    expect(reportHistory).toMatch(/missing|unavailable|Missing|Not Found/i);
   });
 
   it('passes current bodies, pinned history and Report Directory to the triggered judge', async () => {
@@ -812,14 +812,14 @@ describe('WorkflowEngine Integration: Loop Monitors', () => {
           content: 'judge failed',
           error: 'judge interrupted',
         }),
-        // エンジンの fresh retry でも同じ error を返し、判定不能のまま自然遷移へ進む
+        // We're going to return the same error, and we're going to go to natural transition without a decision.
         makeResponse({
           persona: 'supervisor',
           status: 'error',
           content: 'judge failed',
           error: 'judge interrupted',
         }),
-        // 判定不能 → 自然遷移（ai_fix → ai_review）で続行
+        // Undetermined.
         makeResponse({ persona: 'ai_review', content: 'No issues' }),
         makeResponse({ persona: 'reviewers', content: 'All approved' }),
       ]);
@@ -837,7 +837,7 @@ describe('WorkflowEngine Integration: Loop Monitors', () => {
 
       const state = await engine.run();
 
-      // 判定役の障害は走行を落とさない（自然遷移で続行して完走する）
+      // The test is a test case.
       expect(state.status).toBe('completed');
       expect(abortFn).not.toHaveBeenCalled();
     });
@@ -2449,7 +2449,7 @@ describe('WorkflowEngine Integration: Loop Monitors', () => {
 });
 
 // =====================================================
-// 判定役の障害は走行を落とさない（自然遷移で続行）
+// (Current error continues in natural transition)
 // =====================================================
 describe('Judge failure falls back to the natural transition', () => {
   let tmpDir: string;
@@ -2491,11 +2491,11 @@ describe('Judge failure falls back to the natural transition', () => {
       makeResponse({ persona: 'ai_fix', content: 'Fixed X' }),
       makeResponse({ persona: 'ai_review', content: 'Issues found: Y' }),
       makeResponse({ persona: 'ai_fix', content: 'Fixed Y' }),
-      // 判定役がプロバイダエラーで decision を返せない
+      // The judge can't return the statement because of the provider error.
       makeResponse({ persona: 'supervisor', content: '', status: 'error', error: 'provider exploded' }),
-      // エンジンの fresh retry でも同じ error を返し、判定不能のまま自然遷移へ進む
+      // We're going to return the same error, and we're going to go to natural transition without a decision.
       makeResponse({ persona: 'supervisor', content: '', status: 'error', error: 'provider exploded' }),
-      // 自然遷移（ai_fix → ai_review）で続行し、承認 → reviewers → COMPLETE
+      // Continue and approve with natural transition_fix → ai_review
       makeResponse({ persona: 'ai_review', content: 'No issues' }),
       makeResponse({ persona: 'reviewers', content: 'All approved' }),
     ]);
@@ -2505,9 +2505,9 @@ describe('Judge failure falls back to the natural transition', () => {
       { index: 1, method: 'phase3_tag' },  // ai_review → ai_fix
       { index: 0, method: 'phase3_tag' },  // ai_fix → ai_review
       { index: 1, method: 'phase3_tag' },  // ai_review → ai_fix
-      { index: 0, method: 'phase3_tag' },  // ai_fix → ai_review（ここで cycle 検出）
-      // 判定役は error なのでルール照合なし
-      { index: 0, method: 'phase3_tag' },  // ai_review → reviewers（No issues）
+      { index: 0, method: 'phase3_tag' },  // ai_fix → ai_review(Home cycle Detect)
+      // We're going to have to test it.
+      { index: 0, method: 'phase3_tag' },  // ai_review → reviewers(No issues)
       { index: 0, method: 'phase3_tag' },  // reviewers → COMPLETE
     ]);
 
@@ -2522,7 +2522,7 @@ describe('Judge failure falls back to the natural transition', () => {
 });
 
 // =====================================================
-// bounded replan 系譜の judge（family 形状の実行時検証）
+// (checked replan line judgegefamily execution time)
 // =====================================================
 describe('Replan-family judge transitions (runtime)', () => {
   let tmpDir: string;
@@ -2581,7 +2581,7 @@ describe('Replan-family judge transitions (runtime)', () => {
     };
   }
 
-  /** 2周分の応答とルール一致を積み、judge の選択だけ差し替える */
+  /** 2 Stacks the rule matching with the response of the circumference,judge I’ll only change the choices */
   function primeTwoCycles(judgeMatch: { index: number; method: 'ai_judge' }, tail: {
     responses: ReturnType<typeof makeResponse>[];
     matches: { index: number; method: 'phase3_tag' }[];
@@ -2604,7 +2604,7 @@ describe('Replan-family judge transitions (runtime)', () => {
       { index: 0, method: 'phase3_tag' }, // write_tests → implement
       { index: 0, method: 'phase3_tag' }, // implement → reviewers
       { index: 0, method: 'phase3_tag' }, // reviewers → fix
-      { index: 1, method: 'phase3_tag' }, // fix → plan（行き詰まり）
+      { index: 1, method: 'phase3_tag' }, // fix → plan((SCREAMING)
     ];
     mockRuleEvaluationSequence([
       ...cycleMatches,
@@ -2616,7 +2616,7 @@ describe('Replan-family judge transitions (runtime)', () => {
 
   function collectStepStarts(target: WorkflowEngine): string[] {
     const names: string[] = [];
-    // judge は合成ステップ（_loop_judge_...）として step:start を発火するため除外
+    // Excluded as synthetic step_loop_judge...
     target.on('step:start', (step: WorkflowStep) => {
       if (!step.name.startsWith('_loop_judge')) {
         names.push(step.name);
@@ -2657,7 +2657,7 @@ describe('Replan-family judge transitions (runtime)', () => {
 
     const state = await engine.run();
 
-    // judge → plan に戻り、その plan が計画不能を宣言して中断（planner が打ち切り権を持つ）
+    // return to judge → plan, that plan declares unplanned and has the right to be cut off)
     expect(steps[steps.length - 1]).toBe('plan');
     expect(state.status).toBe('aborted');
   });
@@ -2674,20 +2674,20 @@ describe('Replan-family judge transitions (runtime)', () => {
     const state = await engine.run();
 
     expect(state.status).toBe('aborted');
-    // judge の後に新しいステップは始まらない
+    // The new step does not start after judge
     expect(steps[steps.length - 1]).toBe('fix');
   });
 });
 
 /**
- * simple の外側反復は review → remediation（子）→ follow-up-review と supervise → remediation。
- * remediation は workflow_call なので、子engine で起きた step は親engine の CycleDetector 履歴に
- * 入らず、親が観測できるのは戻ってきた workflow_call step の完了だけである。
+ * Simple external repetition is deprecated by the following-up-review and supervise → removement.
+ * I'm going to show you how to do that.
+ * The only thing that parents can observe is the completion of workfall call step.
  *
- * 子の内側（review-remediation 4 周・development-remediation-dynamic の fix 4 周）の monitor は、
- * 呼び出しごとに新しい子engine で 0 周から始まるため、親の外側往復を数えない。
- * ここでは定義から実際に往復する閉路（cycle）を求め、外側往復が閾値で発火すること、
- * 宣言した report 入力に実在する生成元があること、子内の monitor が 0 周から始まることを確認する。
+ * The child's internal view-remeability is four laps around development-remediacymation four times.
+ * Since each call starts around 0 with a new kid, you don't count your parent's external return.
+ * We're going to go through all of these. We're going to go through each one of them.
+ * Make sure there is a real source in the declared report input and that the muitor in the child starts around 0.
  */
 describe('Outer loop over nested workflow_call steps (simple)', () => {
   const repoRoot = join(fileURLToPath(new URL('../../', import.meta.url)), 'builtins');
@@ -2708,7 +2708,7 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     return (step?.rules ?? []).flatMap(rule => (rule.next === undefined ? [] : [rule.next]));
   }
 
-  // engine と同じく、workflow_call の子 workflow の output contract まで辿って生成元を集める。
+  // Like Genine, we can trace to output convex for the workflow child of Workflow.
   function emittedReports(language: string, config: WorkflowConfig, step: WorkflowStep, seen: Set<string>): Set<string> {
     if (seen.has(step.name)) return new Set();
     seen.add(step.name);
@@ -2721,7 +2721,7 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     return reports;
   }
 
-  // 実定義の遷移をたどり、同じ step へ戻る最短の閉路だけを外側の候補にする。
+  // We're going to go back to the actual transition, and only the shortest path back to the same step will be the outside candidate.
   function simpleCycles(config: WorkflowConfig): string[][] {
     const found = new Map<string, string[]>();
     const walk = (path: string[]): void => {
@@ -2742,14 +2742,14 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
   it.each(['ja', 'en'] as const)('%s: simple counts only its shipped outer cycles', (language) => {
     const simple = loadShipped(language, 'simple');
     const cycles = simpleCycles(simple).map(cycle => cycle.join('>'));
-    // 実際に往復する外側の閉路。
+    // In fact, the road outside is closed to go round and round.
     expect(cycles).toEqual(expect.arrayContaining([
       'supervise>remediation',
       'follow-up-review>remediation',
       'remediation>follow-up-review',
     ]));
     const monitored = (simple.loopMonitors ?? []).map(monitor => monitor.cycle.join('>'));
-    // 子の fix 4 周 monitor とは別の外側往復だけが親で数えられる。
+    // The child's fix-four-circuit enitor only can be counted as a parent but only as a parent.
     expect(monitored).toEqual(expect.arrayContaining(['supervise>remediation', 'follow-up-review>remediation']));
   });
 
@@ -2758,14 +2758,14 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     expect(simpleCycles(simple).map(cycle => cycle.join('>'))).toContain('supervise>remediation');
     const monitor = simple.loopMonitors?.find(item => item.cycle.join('>') === 'supervise>remediation');
     if (!monitor) throw new Error('Missing supervise>remediation monitor');
-    // 続行する規則はサイクル先頭（待機中の supervise）へ戻す。末尾（終えたばかりの remediation）へ
-    // 戻すと、閾値到達時に自然遷移で始まるはずの supervise を飛ばして修正を繰り返す。
+    // The following rules are returned to supervise in the cycle at the beginning.
+    // If you return, you will skip the supervise which should start with natural transition when you reach the threshold.
     const continueRules = monitor.judge.rules.filter(rule => rule.next !== 'ABORT');
     expect(continueRules.length).toBeGreaterThan(0);
     for (const rule of continueRules) expect(rule.next).toBe(monitor.cycle[0]);
     const detector = new CycleDetector(simple.loopMonitors);
-    // 実走では先に remediation が実行される（runDir に前回 remediation が入る）。周回は
-    // supervise → remediation → supervise の順で記録し、先頭へ戻る遷移で検出する。
+    // In real run first remediation It’s not going to work runDir Last time remediation ). The circumference is
+    // We'll record it in order of supervise → supervise and detect it in a transition back to the beginning.
     expect(detector.recordAndCheck('remediation', 'supervise').triggered).toBe(false);
     const reentry = (): boolean => {
       expect(detector.recordAndCheck('supervise', 'remediation').triggered).toBe(false);
@@ -2774,8 +2774,8 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     for (let round = 1; round <= monitor.threshold; round += 1) {
       expect(reentry()).toBe(round === monitor.threshold);
     }
-    // 親は子 workflow_call の内側 step を履歴に入れない。子の内側往復だけを親と同じ detector に
-    // 記録しても外側 monitor は発火しない。
+    // The parent can't put the child's workflow_call in the history history. The child's internal loop is the same as the parent.
+    // Even if you record it, the outside window won't fire.
     const childOnly = new CycleDetector(simple.loopMonitors);
     childOnly.recordAndCheck('remediation', 'supervise');
     for (let round = 1; round <= monitor.threshold; round += 1) {
@@ -2822,7 +2822,7 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
       const config = loadShipped(language, name);
       const cycles = simpleCycles(config).map(cycle => cycle.join('>'));
       for (const monitor of config.loopMonitors ?? []) {
-        // 追加した監視は、配布定義に実在する往復だけを対象にする。
+        // The additional surveillance is only directed at the actual return and return of distribution definitions.
         expect(cycles).toContain(monitor.cycle.join('>'));
       }
     }
@@ -2830,19 +2830,19 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     const monitored = (core.loopMonitors ?? []).map(monitor => monitor.cycle.join('>'));
     expect(monitored).toEqual(expect.arrayContaining(['plan>write_tests', 'replan>implement', 'replan>peer-review']));
     for (const monitor of core.loopMonitors ?? []) {
-      // 続行は待機中の先頭 step（plan / replan）を実行し、終えた末尾 step をやり直さない。
+      // The continue runs the first step of waiting and doesn't start the last step again.
       for (const rule of monitor.judge.rules.filter(candidate => candidate.next !== 'ABORT')) {
         expect(rule.next, monitor.cycle.join('>')).toBe(monitor.cycle[0]);
       }
     }
     const implement = core.steps.find(step => step.name === 'implement');
-    // 子 workflow_call の内側は子 monitor が所有し、親の外側 monitor とは履歴を共有しない。
+    // The child workflow_call inside is owned by the child and does not share a history with the parent outside.
     expect(implement?.kind).toBe('workflow_call');
   });
 
   it.each(['ja', 'en'] as const)('%s: every monitor report input names a report its producer emits', (language) => {
-    // 宣言しただけの report 名は judge ステップの入力解決で例外になり、監視が働かない。
-    // 実定義の output contract から、宣言した report に実在する生成元があることを確認する。
+    // The report name just declared is an exception to the input in the judge step and no surveillance.
+    // From the actual definition output open, make sure there is a real source in the report that you have declared.
     for (const name of ['simple', 'development-core'] as const) {
       const config = loadShipped(language, name);
       for (const monitor of config.loopMonitors ?? []) {
@@ -2867,7 +2867,7 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
     const child = loadShipped(language, 'review-remediation');
     const childMonitor = child.loopMonitors?.find(item => item.cycle.length === 1 && item.cycle[0] === 'fix');
     if (!childMonitor) throw new Error('Missing child fix monitor');
-    // 出荷済み定義の往復をそのまま再入として記録する。cycle[0] に戻る遷移だけが周回になる。
+    // Only the transition back to "cycle[0]" will be circled.
     const replayRound = (detector: CycleDetector): boolean => {
       let triggered = false;
       for (const [from, next] of [['fix', 'fix-verifier'], ['fix-verifier', 'verification-replan'], ['verification-replan', 'fix']]) {
@@ -2880,7 +2880,7 @@ describe('Outer loop over nested workflow_call steps (simple)', () => {
       expect(replayRound(shared)).toBe(round === childMonitor.threshold);
     }
     for (let call = 1; call <= childMonitor.threshold; call += 1) {
-      // 呼び出しごとに子engine が作り直すため、1 回ずつの修正は子の 4 周に合算されない。
+      // Since the child begins to remake at every call, each correction is not multiplied by four circles of the child.
       const detector = new CycleDetector(child.loopMonitors);
       expect(replayRound(detector)).toBe(false);
     }

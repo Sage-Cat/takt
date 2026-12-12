@@ -459,7 +459,7 @@ describe('createWorkflowExecutionBootstrap direct resume metadata', () => {
     expect(getAttachedWorkflowOpaqueRef(bootstrap.effectiveWorkflowConfig)).toBeUndefined();
   });
 
-  it('root workflow と設定に provider がなければ fail-fast する', async () => {
+  it('If root workflow and configuration do not have a profiler, send-fast', async () => {
     const projectDir = createTempProject();
     mockResolveConfigValueWithSource
       .mockReturnValueOnce({ value: undefined, source: 'default' })
@@ -689,7 +689,7 @@ describe('createWorkflowExecutionBootstrap direct resume metadata', () => {
     expect(bootstrap.currentProviderSource).toBe('global');
   });
 
-  it('provider と model の value/source を同じ traced resolution から保持する', async () => {
+  it('Keep value/ source value/ source from the same traced security', async () => {
     mockResolveConfigValueWithSource.mockImplementation((
       _projectCwd: string,
       key: 'provider' | 'model',
@@ -728,7 +728,7 @@ describe('createWorkflowExecutionBootstrap direct resume metadata', () => {
     );
   });
 
-  it('traced provider resolution の設定エラーを握りつぶさない', async () => {
+  it('Do not crush the configuration error for the transacting process', async () => {
     mockResolveConfigValueWithSource.mockImplementation(() => {
       throw new Error('invalid traced config');
     });

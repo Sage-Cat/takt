@@ -466,12 +466,12 @@ describe('machine check reviewer results', () => {
   });
 
   it.each(['en', 'ja'] as const)('%s: renders Phase 1 and Phase 2 machine check results only for a relevant check', (lang) => {
-    const reviewRule = lang === 'ja' ? '境界条件を確認する' : 'Review the boundary conditions';
+    const reviewRule = lang === 'ja' ? 'Check Boundary Conditions' : 'Review the boundary conditions';
     writeFacet('policies', `${reviewRule}\n\n{{machine_check:custom/check}}\n`);
     const facet = resolveRefToContentWithSource(
       'review', undefined, projectDir, 'policies', context(lang, vi.fn()),
     )!;
-    const reportFormat = lang === 'ja' ? 'レビューの所見' : 'Review findings';
+    const reportFormat = lang === 'ja' ? 'Reviews' : 'Review findings';
     const stepOptions = {
       name: 'review',
       outputContracts: [{ name: 'report.md', format: reportFormat }],

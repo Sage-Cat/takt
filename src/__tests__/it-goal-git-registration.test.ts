@@ -105,7 +105,7 @@ describe('Goal Git registration with saved branches and real commits', () => {
     const prefix = 'refs/remotes/origin/main';
     const childRef = `${prefix}/${'x'.repeat(childLength)}`;
     writeFileSync(join(cwd, '.git', 'packed-refs'), `${commits.release!} ${childRef}\n`);
-    // fixture の照会が正常終了することと出力量を、本番の保持上限とは別に確認する。
+    // Check the normal finish and output of the fixture interview, and separate from the maximum limit that holds the show.
     const output = execFileSync('git', ['for-each-ref', '--format=%(refname)', '--count=1', prefix], {
       cwd, maxBuffer: 2 * 1024 * 1024,
     });
@@ -139,7 +139,7 @@ describe('Goal Git registration with saved branches and real commits', () => {
       `${prefix}/feature-${String(index).padStart(5, '0')}-${'x'.repeat(190)}`);
     git([...sourceArgs, 'update-ref', '--stdin'], childRefs.map((ref) => `create ${ref} ${commits.release!}\n`).join(''));
     git([...sourceArgs, 'pack-refs', '--all']);
-    // 全件出力量の計測だけに容量を与え、本番の上限は変更しない。
+    // Give only the capacity to measure the total output and do not change the upper limit of the program.
     const output = execFileSync('git', [...sourceArgs, 'for-each-ref', '--format=%(refname)', prefix], {
       cwd, maxBuffer: 2 * 1024 * 1024,
     });

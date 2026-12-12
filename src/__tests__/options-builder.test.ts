@@ -683,7 +683,7 @@ describe('OptionsBuilder.buildBaseOptions', () => {
     });
   });
 
-  it('buildBaseOptions は takt-default の implement でも process safety を workflowMeta に含めない', () => {
+  it('buildBaseOptions  takt-default  implement But... process safety  workflowMeta not included', () => {
     const step = createStep({ name: 'implement' });
     const builder = createBuilder(step, {
       workflowName: 'takt-default',
@@ -698,7 +698,7 @@ describe('OptionsBuilder.buildBaseOptions', () => {
     expect(options.workflowMeta?.processSafety).toBeUndefined();
   });
 
-  it('takt-default の implement では Phase 1 agent options に process safety を workflowMeta に含める', () => {
+  it('takt-default  implement All right Phase 1 agent options  process safety  workflowMeta Include', () => {
     const step = createStep({ name: 'implement' });
     const builder = createBuilder(step, {
       workflowName: 'takt-default',
@@ -713,7 +713,7 @@ describe('OptionsBuilder.buildBaseOptions', () => {
     }));
   });
 
-  it('takt-default の implement.part-* でも process safety を workflowMeta に含める', () => {
+  it('takt-default  implement.part-* But... process safety  workflowMeta Include', () => {
     const step = createStep({
       name: 'implement.part-1',
       persona: 'coder',
@@ -736,7 +736,7 @@ describe('OptionsBuilder.buildBaseOptions', () => {
     }));
   });
 
-  it('takt-default の非 implement step では process safety を workflowMeta に含めない', () => {
+  it('takt-default non-completion step does not include process safety in workflowMeta', () => {
     const step = createStep({ name: 'reviewers' });
     const builder = createBuilder(step, {
       workflowName: 'takt-default',
@@ -748,7 +748,7 @@ describe('OptionsBuilder.buildBaseOptions', () => {
     expect(options.workflowMeta?.processSafety).toBeUndefined();
   });
 
-  it('対象外の workflow/step では process safety を workflowMeta に含めない', () => {
+  it('Not applicable workflow/step All right process safety  workflowMeta not included', () => {
     const step = createStep({ name: 'reviewers' });
     const builder = createBuilder(step, {
       workflowName: 'custom-workflow',
@@ -1116,7 +1116,7 @@ describe('OptionsBuilder.buildResumeOptions', () => {
     });
   });
 
-  it('report/status phase では takt-default の implement でも process safety を付与しない', () => {
+  it('If you don’t want to use any of these functions, you need to use the same method', () => {
     const step = createStep({ name: 'implement' });
     const builder = createBuilder(step, {
       workflowName: 'takt-default',
@@ -1129,10 +1129,10 @@ describe('OptionsBuilder.buildResumeOptions', () => {
   });
 
   it('never requests the step structured output on report/status phases', () => {
-    // Given: structured_output は Phase 1 の遷移判定用。Phase 2 で要求すると provider が
-    // スキーマどおりの JSON を返し、それが report file になる（issue #1242）
-    // report fallback は primary が opencode のときだけ成立するので、fallback 分岐まで
-    // 到達させるために step provider を opencode にする
+    // If you want to do this, you can use this function to see if you want to do it.
+    // Returns a schemed JSON, which becomes report file #124242)
+    // We're going to have to return the new path.
+    // Open code for access
     const step = createStep({
       provider: 'opencode',
       model: 'opencode/qwen3-coder-next',
@@ -1160,8 +1160,8 @@ describe('OptionsBuilder.buildResumeOptions', () => {
     });
 
     // Then
-    // fallback 分岐が実際に実行されたことを先に固定する。optional chaining のままだと
-    // buildFallbackReportOptions が undefined を返しても outputSchema の検証が通ってしまう。
+    // The next step is to make sure that the path is still open.
+    // buildFallbackReportOptions  undefined returning outputSchema I’ll be able to verify it.
     if (fallbackOptions === undefined) {
       throw new Error('Expected fallback report options');
     }
@@ -1235,7 +1235,7 @@ describe('OptionsBuilder.buildNewSessionReportOptions', () => {
     vi.clearAllMocks();
   });
 
-  it('new session の report phase でも process safety を付与しない', () => {
+  it('Do not grant new session report safety', () => {
     const step = createStep({ name: 'implement' });
     const builder = createBuilder(step, {
       workflowName: 'takt-default',

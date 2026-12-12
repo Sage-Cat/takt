@@ -113,7 +113,7 @@ describe.each(['ja', 'en'] as const)('%s merge-review-ci execution', (language: 
     });
     const context = { prNumber: number, headBranch: 'feature/pr', baseBranch: 'main',
       headSha: 'a'.repeat(40), headRepositoryUrl: '/remote', headRepositoryPushUrls: ['/remote'] };
-    // AI判断は固定し、報告の生成・転送と既存の判定・コメント処理は実行する。
+    // The AI decision is fixed, and the report will be generated, forwarded, and present identification and comment processing will be carried out.
     const review = normalizeWorkflowConfig({ name: 'review-fixture', subworkflow: { callable: true },
       initial_step: 'write_report', steps: [{ name: 'write_report', persona: 'reviewer', edit: false,
         instruction: 'Report the PR review result.',

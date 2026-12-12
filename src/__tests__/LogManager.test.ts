@@ -23,50 +23,50 @@ import { LogManager } from '../shared/ui/LogManager.js';
 
 describe('LogManager', () => {
   beforeEach(() => {
-    // Given: テスト間でシングルトン状態が共有されないようにする
+    // Given: Do not share a singleton state between tests
     LogManager.resetInstance();
     vi.clearAllMocks();
   });
 
   it('should filter by info level as debug=false, info=true, error=true', () => {
-    // Given: ログレベルが info
+    // Given: Log level is in
     const manager = LogManager.getInstance();
     manager.setLogLevel('info');
 
-    // When: 各レベルの出力可否を判定する
+    // When: Evaluate the output of each level
     const debugResult = manager.shouldLog('debug');
     const infoResult = manager.shouldLog('info');
     const errorResult = manager.shouldLog('error');
 
-    // Then: info基準のフィルタリングが適用される
+    // Then: Filtering based on include applies
     expect(debugResult).toBe(false);
     expect(infoResult).toBe(true);
     expect(errorResult).toBe(true);
   });
 
   it('should reflect level change after setLogLevel', () => {
-    // Given: 初期レベル（info）
+    // Given: Initial level convfo)
     const manager = LogManager.getInstance();
 
-    // When: warn レベルに変更する
+    // When: Change to non level
     manager.setLogLevel('warn');
 
-    // Then: info は抑制され warn は出力対象になる
+    // Then:info will be suppressed and we'll be the output.
     expect(manager.shouldLog('info')).toBe(false);
     expect(manager.shouldLog('warn')).toBe(true);
   });
 
   it('should clear singleton state when resetInstance is called', () => {
-    // Given: エラーレベルに変更済みのインスタンス
+    // Given: modified instance to error level
     const first = LogManager.getInstance();
     first.setLogLevel('error');
     expect(first.shouldLog('info')).toBe(false);
 
-    // When: シングルトンをリセットして再取得する
+    // When: Reset singleton and get it back
     LogManager.resetInstance();
     const second = LogManager.getInstance();
 
-    // Then: 新しいインスタンスは初期レベルに戻る
+    // The new instance goes back to the initial level
     expect(second.shouldLog('info')).toBe(true);
   });
 });

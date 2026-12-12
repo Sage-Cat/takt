@@ -140,7 +140,7 @@ describe('running task-list conversation entry', () => {
     expect(mockRunTui).toHaveBeenCalledTimes(1);
     expect(mockRunTui).toHaveBeenCalledWith(expect.objectContaining({
       cwd: '/project',
-      lang: 'ja',
+      lang: 'en',
       previewCount: 3,
       userMessage: eligibleRunningTask.content,
       initialTellRunSlug: eligibleRunningTask.runSlug,
@@ -207,7 +207,7 @@ describe('running task-list conversation entry', () => {
       } else if (action === 'save_task') {
         expect(mockSaveTaskFromInteractive).toHaveBeenCalledWith('/project', 'confirmed task', 'selected-workflow', { allowCancel: true });
       } else if (action === 'create_issue') {
-        expect(mockPromptLabelSelection).toHaveBeenCalledWith('ja');
+        expect(mockPromptLabelSelection).toHaveBeenCalledWith('en');
         expect(mockCreateIssueAndSaveTask).toHaveBeenCalledWith('/project', 'confirmed task', 'selected-workflow', {
           labels: ['enhancement'],
         });
@@ -300,10 +300,10 @@ describe('running task-list conversation entry', () => {
 
     await listTasks('/project');
 
-    expect(outcome).toMatchObject({ kind: 'dispatched', notice: expect.stringContaining('失敗') });
+    expect(outcome).toMatchObject({ kind: 'dispatched', notice: expect.stringContaining('Workflow execution finished with failure') });
     const serialized = JSON.stringify(outcome);
     if (reason === undefined) {
-      expect(serialized).not.toMatch(/理由:|Task failed|undefined/);
+      expect(serialized).not.toMatch(/Why?:|Task failed|undefined/);
     } else {
       expect(serialized).toContain(reason);
     }
@@ -369,7 +369,7 @@ describe('running task-list conversation entry', () => {
     expect(mockSelectOption.mock.calls[1]?.[1]).toEqual([
       expect.objectContaining({ label: 'Mark as failed', value: 'force_fail' }),
       expect.objectContaining({ label: 'Interactive', value: 'interactive' }),
-      expect.objectContaining({ label: 'Stop（停止依頼）', value: 'stop' }),
+      expect.objectContaining({ label: 'Stop', value: 'stop' }),
     ]);
     expect(mockSelectOption.mock.calls[2]?.[0]).toBe('List Tasks');
     expect(mockRunTui).not.toHaveBeenCalled();

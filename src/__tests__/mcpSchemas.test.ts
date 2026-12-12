@@ -148,8 +148,8 @@ describe('MCP goal task enqueue input', () => {
   const goalEnqueue = {
     cwd: '/repo',
     goalId,
-    purpose: '目的',
-    task: 'タスク',
+    purpose: 'Purpose',
+    task: 'Task',
     workflow: 'safe',
   } as const;
 
@@ -179,7 +179,7 @@ describe('MCP standalone inquiry inputs', () => {
     expect(listStandaloneInquiriesInputSchema.parse({ cwd: '/repo', offset: 3, limit: 2 }))
       .toEqual({ cwd: '/repo', offset: 3, limit: 2 });
     expect(listStandaloneInquiriesInputSchema.parse({ cwd: '/repo' })).toEqual({ cwd: '/repo' });
-    const input = { ...identity, reason: '  不要になりました\n' };
+    const input = { ...identity, reason: '  No need\n' };
     expect(withdrawStandaloneInquiryInputSchema.parse(input)).toEqual(input);
     expect(withdrawStandaloneInquiryInputSchema.parse({ ...identity, reason: 'x'.repeat(128 * 1024) }).reason)
       .toHaveLength(128 * 1024);
@@ -193,13 +193,13 @@ describe('MCP standalone inquiry inputs', () => {
     for (const extra of [{ cwd: 'relative' }, { owner: {} }, { offset: -1 }, { offset: 0.5 }, { offset: Number.MAX_SAFE_INTEGER + 1 }, { limit: 0 }, { limit: 51 }]) {
       expect(listStandaloneInquiriesInputSchema.safeParse({ cwd: '/repo', ...extra }).success).toBe(false);
     }
-    expect(withdrawStandaloneInquiryInputSchema.safeParse({ ...identity, id: 'unknown', reason: '不要' }).success).toBe(false);
-    expect(withdrawStandaloneInquiryInputSchema.safeParse({ ...identity, owner: {}, reason: '不要' }).success).toBe(false);
+    expect(withdrawStandaloneInquiryInputSchema.safeParse({ ...identity, id: 'unknown', reason: 'No need' }).success).toBe(false);
+    expect(withdrawStandaloneInquiryInputSchema.safeParse({ ...identity, owner: {}, reason: 'No need' }).success).toBe(false);
   });
 });
 
 describe('MCP inquiry inputs', () => {
-  const inquiry = { cwd: '/repo', goalId, body: '確認してください' };
+  const inquiry = { cwd: '/repo', goalId, body: 'Please check' };
   const identity = { cwd: '/repo', goalId, questionId: '650e8400-e29b-41d4-a716-446655440001' };
 
   it('defaults an omitted kind to question', () => {
@@ -214,10 +214,10 @@ describe('MCP inquiry inputs', () => {
   it('explains why approvals cannot be created through the manager tool', () => {
     const result = askGoalQuestionInputSchema.safeParse({ ...inquiry, kind: 'approval' });
     expect(result.success).toBe(false);
-    if (result.success) throw new Error('承認の作成が拒否されていません');
+    if (result.success) throw new Error('No authorization creation is rejected');
     const message = result.error.issues.map((issue) => issue.message).join('\n');
-    expect(message).toMatch(/approval|承認/iu);
-    expect(message).toMatch(/judg|manager|cannot.*creat|not.*allow|判断|作成でき|許可され/iu);
+    expect(message).toMatch(/approval|Acceptable/iu);
+    expect(message).toMatch(/judg|manager|cannot.*creat|not.*allow|Judgment|Created|Allowed/iu);
   });
 
   it.each(['unknown', '', null])('rejects an unsupported kind %j', (kind) => {
@@ -234,7 +234,7 @@ describe('MCP inquiry inputs', () => {
 
   it('accepts withdrawal with an optional unmodified reason', () => {
     expect(withdrawGoalQuestionInputSchema.parse(identity)).toEqual(identity);
-    const input = { ...identity, reason: '  別の方法で解決しました\n' };
+    const input = { ...identity, reason: '  We’ve solved it in another way\n' };
     expect(withdrawGoalQuestionInputSchema.parse(input)).toEqual(input);
   });
 
@@ -312,8 +312,8 @@ describe('workflow detail input', () => {
 describe('MCP goal branch correction inputs', () => {
   it('corrects goal branches with a project path, goal, branch and reason', () => {
     expect(updateGoalBranchesInputSchema.parse({
-      cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: '宛先が変わったため',
-    })).toEqual({ cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: '宛先が変わったため' });
+      cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: 'Because the destination has changed',
+    })).toEqual({ cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: 'Because the destination has changed' });
   });
 
   it('requires the correction reason', () => {
@@ -324,10 +324,10 @@ describe('MCP goal branch correction inputs', () => {
 
   it('rejects an invalid branch name and unknown fields', () => {
     expect(updateGoalBranchesInputSchema.safeParse({
-      cwd: '/repo', goalId, integrationBranch: 'bad branch', reason: '理由',
+      cwd: '/repo', goalId, integrationBranch: 'bad branch', reason: 'Why?',
     }).success).toBe(false);
     expect(updateGoalBranchesInputSchema.safeParse({
-      cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: '理由', targetBranch: 'main',
+      cwd: '/repo', goalId, integrationBranch: 'integration/takt-mcp', reason: 'Why?', targetBranch: 'main',
     }).success).toBe(false);
   });
 });

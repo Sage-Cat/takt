@@ -272,7 +272,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockSelectAndExecuteTask).not.toHaveBeenCalled();
   });
 
-  it('failed merge taskのPRとcloneを表示しCreate PRまたは再キューを選べる', async () => {
+  it('If you want to see the ”Create PR” button, you can use the ”Create PR” button to select the ”Request” button', async () => {
     const mergeTask: TaskListItem = {
       ...failedTask,
       name: 'merge-pr-123', branch: 'main',
@@ -296,7 +296,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockCreatePullRequestForTask).not.toHaveBeenCalled();
   });
 
-  it('failed merge taskのCreate PRを既存のPR操作へ渡す', async () => {
+  it('Passed message message to existing PR operation', async () => {
     const mergeTask: TaskListItem = {
       ...failedTask,
       name: 'merge-pr-123', branch: 'feature/pr-123',
@@ -313,7 +313,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockRequeueFailedTask).not.toHaveBeenCalled();
   });
 
-  it('running タスクで mark as failed 選択時は forceFailRunningTask を呼ぶ', async () => {
+  it('running Tasks mark as failed You have to make a choice forceFailRunningTask Contact Us', async () => {
     mockListAllTaskItems.mockReturnValue([runningTask]);
     mockSelectOption
       .mockResolvedValueOnce('running:0')
@@ -335,7 +335,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockStopRunningTask).not.toHaveBeenCalled();
   });
 
-  it('running タスクでキャンセル時は forceFailRunningTask を呼ばない', async () => {
+  it('running When canceling with a task forceFailRunningTask Not Called', async () => {
     mockListAllTaskItems.mockReturnValue([runningTask]);
     mockSelectOption
       .mockResolvedValueOnce('running:0')
@@ -365,7 +365,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockForceFailRunningTask).not.toHaveBeenCalled();
   });
 
-  it('running task の対話から単一Issueへの置換を実行メタデータへ渡す', async () => {
+  it('Passs the replacement of single Isage from running search dialogue to execution metadata', async () => {
     mockListAllTaskItems.mockReturnValue([runningInteractiveTask]);
     mockSelectOption
       .mockResolvedValueOnce('running:0')
@@ -394,7 +394,7 @@ describe('listTasks interactive status actions', () => {
     );
   });
 
-  it('running task の対話から複数Issueへの置換を保存番号なしで渡す', async () => {
+  it('Pass multiple replacement to Isage from running search dialogue without a saved number', async () => {
     mockListAllTaskItems.mockReturnValue([runningInteractiveTask]);
     mockSelectOption
       .mockResolvedValueOnce('running:0')
@@ -470,7 +470,7 @@ describe('listTasks interactive status actions', () => {
     },
   );
 
-  it('running task の対話から複数Issueへの置換を実行番号なしで渡す', async () => {
+  it('Pass multiple replacements for Isage from running search dialogue without running numbers', async () => {
     mockListAllTaskItems.mockReturnValue([runningInteractiveTask]);
     mockSelectOption
       .mockResolvedValueOnce('running:0')
@@ -499,7 +499,7 @@ describe('listTasks interactive status actions', () => {
     );
   });
 
-  it('completed タスクで branch が無い場合はアクションに進まない', async () => {
+  it('Do not proceed if you do not have a full task and branch', async () => {
     mockListAllTaskItems.mockReturnValue([completedTaskWithoutBranch]);
     mockSelectOption
       .mockResolvedValueOnce('completed:0')
@@ -511,7 +511,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockShowDiffAndPromptActionForTask).not.toHaveBeenCalled();
   });
 
-  it('completed merge 成功時は tasks.yaml から completed レコードを削除する', async () => {
+  it('Delete complete records from tasks. yaml when successful', async () => {
     mockListAllTaskItems.mockReturnValue([completedTaskWithBranch]);
     mockShowDiffAndPromptActionForTask.mockResolvedValueOnce('merge');
     mockMergeBranch.mockReturnValue(true);
@@ -525,7 +525,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockDeleteTask).toHaveBeenCalledWith('completed-task', 'completed');
   });
 
-  it('completed delete 選択時は deleteCompletedTask を呼ぶ', async () => {
+  it('completed delete You have to make a choice deleteCompletedTask Contact Us', async () => {
     mockListAllTaskItems.mockReturnValue([completedTaskWithBranch]);
     mockShowDiffAndPromptActionForTask.mockResolvedValueOnce('delete');
     mockSelectOption
@@ -538,7 +538,7 @@ describe('listTasks interactive status actions', () => {
     expect(mockDeleteTask).not.toHaveBeenCalled();
   });
 
-  it.each(['completed', 'pr_failed'] as const)('%s タスクでは従来の Instruct を実行できる', async (kind) => {
+  it.each(['completed', 'pr_failed'] as const)('%s In the task, Instruct Can be executed', async (kind) => {
     const task: TaskListItem = {
       ...completedTaskWithBranch,
       kind,
@@ -573,7 +573,7 @@ describe('listTasks interactive status actions', () => {
   });
 
   describe('exceeded status action handling', () => {
-    it('exceeded requeue 選択時は requeueExceededTask を呼ぶ', async () => {
+    it('exceeded requeue You have to make a choice requeueExceededTask Contact Us', async () => {
       mockListAllTaskItems.mockReturnValue([exceededTask]);
       mockSelectOption
         .mockResolvedValueOnce('exceeded:0')
@@ -601,7 +601,7 @@ describe('listTasks interactive status actions', () => {
       expect(mockSelectOption).toHaveBeenCalledTimes(3);
     });
 
-    it('exceeded delete 選択時は deleteTaskByKind を呼ぶ', async () => {
+    it('exceeded delete You have to make a choice deleteTaskByKind Contact Us', async () => {
       mockListAllTaskItems.mockReturnValue([exceededTask]);
       mockSelectOption
         .mockResolvedValueOnce('exceeded:0')
@@ -614,7 +614,7 @@ describe('listTasks interactive status actions', () => {
       expect(mockRequeueExceededTask).not.toHaveBeenCalled();
     });
 
-    it('exceeded でキャンセル選択時は何も呼ばれない', async () => {
+    it('So we’re going to have to get rid of all of this stuff', async () => {
       mockListAllTaskItems.mockReturnValue([exceededTask]);
       mockSelectOption
         .mockResolvedValueOnce('exceeded:0')
@@ -629,7 +629,7 @@ describe('listTasks interactive status actions', () => {
   });
 
   describe('failed status action handling', () => {
-    it('failed タスクのアクションに Instruct を表示しない', async () => {
+    it('Do not show integration in the failed task action', async () => {
       mockListAllTaskItems.mockReturnValue([failedTask]);
       mockSelectOption
         .mockResolvedValueOnce('failed:0')
@@ -660,7 +660,7 @@ describe('listTasks interactive status actions', () => {
       ]);
     });
 
-    it('failed requeue 選択時は requeueFailedTask を呼ぶ', async () => {
+    it('failed requeue You have to make a choice requeueFailedTask Contact Us', async () => {
       mockListAllTaskItems.mockReturnValue([failedTask]);
       mockSelectOption
         .mockResolvedValueOnce('failed:0')
@@ -674,7 +674,7 @@ describe('listTasks interactive status actions', () => {
       expect(mockDeleteCompletedTask).not.toHaveBeenCalled();
     });
 
-    it('failed retry 選択時は retryFailedTask を呼ぶ', async () => {
+    it('failed retry You have to make a choice retryFailedTask Contact Us', async () => {
       mockListAllTaskItems.mockReturnValue([failedTask]);
       mockSelectOption
         .mockResolvedValueOnce('failed:0')
@@ -687,7 +687,7 @@ describe('listTasks interactive status actions', () => {
       expect(mockRequeueFailedTask).not.toHaveBeenCalled();
     });
 
-    it('failed action に Instruct が返っても instructBranch を呼ばない', async () => {
+    it('failed action  Instruct Even if I return it, instructBranch Not Called', async () => {
       mockListAllTaskItems.mockReturnValue([failedTask]);
       mockSelectOption
         .mockResolvedValueOnce('failed:0')
@@ -700,7 +700,7 @@ describe('listTasks interactive status actions', () => {
       expect(mockCreatePullRequestForTask).not.toHaveBeenCalled();
     });
 
-    it('failed PR 作成選択時は新しい PR action を呼ぶ', async () => {
+    it('Select a failed PR call a new PRaction', async () => {
       mockListAllTaskItems.mockReturnValue([failedTask]);
       mockSelectOption
         .mockResolvedValueOnce('failed:0')
@@ -714,7 +714,7 @@ describe('listTasks interactive status actions', () => {
     });
   });
 
-  it('completed PR 作成選択時も同じ PR action を呼ぶ', async () => {
+  it('Calls the same PR action when creating complete PR', async () => {
     mockListAllTaskItems.mockReturnValue([completedTaskWithBranch]);
     mockShowDiffAndPromptActionForTask.mockResolvedValueOnce('create_pr');
     mockSelectOption

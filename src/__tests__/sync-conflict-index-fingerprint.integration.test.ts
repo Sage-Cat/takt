@@ -75,7 +75,7 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
     else git(['config', '-f', '.gitmodules', 'submodule.sub.ignore', value]);
   };
 
-  it.each(IGNORE_VALUES)('.gitmodules に ignore = %s を足してもサブモジュール更新入りの index を変更とみなさない', (value) => {
+  it.each(IGNORE_VALUES)('.gitmodules  ignore = %s Submodule update is included even if it is enough index Not considered to be changed', (value) => {
     prepareMergeWithStagedSubmoduleUpdate();
     const conflictFiles = captureSyncConflictFiles(cwd);
     setGitmodulesIgnore(value);
@@ -85,7 +85,7 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
     expect(git(['ls-files', '-s', 'sub'])).toContain(subNew);
   });
 
-  it('.gitmodules の ignore = all を外してもサブモジュール更新入りの index を変更とみなさない', () => {
+  it('. gitmodule’s issueor = all but change the modified index of the sub module', () => {
     prepareMergeWithStagedSubmoduleUpdate('all');
     const conflictFiles = captureSyncConflictFiles(cwd);
     setGitmodulesIgnore(undefined);
@@ -94,7 +94,7 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
     expect(git(['ls-files', '-u'])).toBe('');
   });
 
-  it('ステージ済みのサブモジュール更新を AI が戻したら ignore = all でも index の変更として拒否する', () => {
+  it('When the AI returns the updated level submodule, reject it as changes in the index at all', () => {
     prepareMergeWithStagedSubmoduleUpdate();
     const conflictFiles = captureSyncConflictFiles(cwd);
     setGitmodulesIgnore('all');
@@ -105,21 +105,21 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
 
   // Each case pairs settings that hide a staged gitlink (`ignore = all`) with the ways they can be reached.
   const settingEdits: Record<string, () => void> = {
-    '.git/config の submodule.sub.ignore = all': () => git(['config', 'submodule.sub.ignore', 'all']),
+    '.git/config  submodule.sub.ignore = all': () => git(['config', 'submodule.sub.ignore', 'all']),
     'diff.ignoreSubmodules = all': () => git(['config', 'diff.ignoreSubmodules', 'all']),
     'diff.ignoreSubmodules = dirty': () => git(['config', 'diff.ignoreSubmodules', 'dirty']),
-    'サブモジュールの worktree が汚れている + ignore = all': () => {
+    'Submodule worktree is dirty + ignore = all': () => {
       writeFileSync(join(sub(), 'scratch.txt'), 'untracked\n');
       setGitmodulesIgnore('all');
     },
-    '.gitmodules と .git/config と diff.ignoreSubmodules を重ねて all': () => {
+    '.gitmodules  .git/config  diff.ignoreSubmodules Put it on all': () => {
       setGitmodulesIgnore('all');
       git(['config', 'submodule.sub.ignore', 'all']);
       git(['config', 'diff.ignoreSubmodules', 'all']);
     },
   };
 
-  it.each(Object.entries(settingEdits))('index を変えない操作（%s）では指紋が変わらない', (_name, edit) => {
+  it.each(Object.entries(settingEdits))('index Operations that do not change (%s)fingerprints don’t change', (_name, edit) => {
     prepareMergeWithStagedSubmoduleUpdate();
     const conflictFiles = captureSyncConflictFiles(cwd);
     edit();
@@ -129,7 +129,7 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
     expect(git(['ls-files', '-s', 'sub'])).toContain(subNew);
   });
 
-  it('既に ignore = all のリポジトリでも、設定を重ねて変えただけでは指紋が変わらない', () => {
+  it('Already open = all repositorys have no different fingerprints if they are set and changed', () => {
     prepareMergeWithStagedSubmoduleUpdate('all');
     const conflictFiles = captureSyncConflictFiles(cwd);
     git(['config', 'diff.ignoreSubmodules', 'none']);
@@ -141,15 +141,15 @@ describe('sync conflict index fingerprint and submodule ignore settings', () => 
   });
 
   const indexChanges: Record<string, () => void> = {
-    'gitlink を戻す': () => git(['update-index', '--cacheinfo', `160000,${subOld},sub`]),
-    'エントリを足す': () => {
+    'gitlink Back': () => git(['update-index', '--cacheinfo', `160000,${subOld},sub`]),
+    'Entries': () => {
       writeFileSync(join(cwd, 'extra.txt'), 'extra\n');
       git(['add', 'extra.txt']);
     },
-    'エントリを外す': () => git(['rm', '--cached', '-q', '--', '.gitmodules']),
+    'Remove entry': () => git(['rm', '--cached', '-q', '--', '.gitmodules']),
   };
 
-  it.each(Object.entries(indexChanges))('index を変える操作（%s）は ignore = all でも拒否する', (_name, change) => {
+  it.each(Object.entries(indexChanges))('index Changing Operations%s) ignore = all But refuse', (_name, change) => {
     prepareMergeWithStagedSubmoduleUpdate();
     const conflictFiles = captureSyncConflictFiles(cwd);
     setGitmodulesIgnore('all');

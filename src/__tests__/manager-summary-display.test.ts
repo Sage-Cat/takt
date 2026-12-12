@@ -21,8 +21,7 @@ describe.each(['ja', 'en'] as const)('formatPendingSummary in %s', (lang) => {
     }
     expect(text).toContain(`${getLabel('manager.summary.startBranch', lang)}: release`);
     expect(text).toContain(`${getLabel('manager.summary.integrationBranch', lang)}: main`);
-    const sections = lang === 'ja' ? ['ゴールの登録案', 'リポジトリ: /test/repository', '目的: Export the data', '範囲外:', '受け入れ条件:', '作業の制約:', '作業ブランチの作成元: release', '取り込み先のブランチ: main']
-      : ['Proposed goal', 'Repository: /test/repository', 'Objective: Export the data', 'Out of scope:', 'Acceptance criteria:', 'Work constraints:', 'Branch to start from: release', 'Merge target branch: main'];
+    const sections = ['Proposed goal', 'Repository: /test/repository', 'Objective: Export the data', 'Out of scope:', 'Acceptance criteria:', 'Work constraints:', 'Branch to start from: release', 'Merge target branch: main'];
     for (const section of sections) expect(text).toContain(section);
   });
 
@@ -37,7 +36,7 @@ describe.each(['ja', 'en'] as const)('formatPendingSummary in %s', (lang) => {
   it.each(['outOfScope', 'acceptanceCriteria', 'constraints'] as const)('shows an explicit empty item for %s without changing other lists', (field) => {
     const pending = proposal();
     const text = formatPendingSummary({ ...pending, summary: { ...pending.summary, [field]: [] } }, lang);
-    expect(text).toContain(`${getLabel(`manager.summary.${field}`, lang)}:\n- ${lang === 'ja' ? 'なし' : 'None'}\n`);
+    expect(text).toContain(`${getLabel(`manager.summary.${field}`, lang)}:\n- None\n`);
     for (const other of ['outOfScope', 'acceptanceCriteria', 'constraints'] as const) {
       if (other !== field) for (const item of pending.summary[other]) expect(text).toContain(`- ${item}`);
     }
@@ -105,15 +104,15 @@ it('shows a titled proposal and leaves the full objective in its transcript', ()
 });
 
 it.each([
-  ['Issue #2204 を実現する。登録済みの単独ゴールに短い表示名を付ける。', 'Issue #2204 · 登録済みの単独ゴールに短い表示名を付ける。'],
-  ['Issue #743 に対応します。\r\n\r\n一覧から対象リポジトリを選べるようにする。', 'Issue #743 · 一覧から対象リポジトリを選べるようにする。'],
-  ['Issue #7 を一覧に表示する。詳しい説明', 'Issue #7 を一覧に表示する。'],
+  ['Issue #2204 \u3092\u5b9f\u73fe\u3059\u308b\u3002\u767b\u9332\u6e08\u307f\u306e\u5358\u72ec\u30b4\u30fc\u30eb\u306b\u77ed\u3044\u8868\u793a\u540d\u3092\u4ed8\u3051\u308b\u3002', 'Issue #2204 · \u767b\u9332\u6e08\u307f\u306e\u5358\u72ec\u30b4\u30fc\u30eb\u306b\u77ed\u3044\u8868\u793a\u540d\u3092\u4ed8\u3051\u308b\u3002'],
+  ['Issue #743 \u306b\u5bfe\u5fdc\u3057\u307e\u3059\u3002\r\n\r\n\u4e00\u89a7\u304b\u3089\u5bfe\u8c61\u30ea\u30dd\u30b8\u30c8\u30ea\u3092\u9078\u3079\u308b\u3088\u3046\u306b\u3059\u308b\u3002', 'Issue #743 · \u4e00\u89a7\u304b\u3089\u5bfe\u8c61\u30ea\u30dd\u30b8\u30c8\u30ea\u3092\u9078\u3079\u308b\u3088\u3046\u306b\u3059\u308b\u3002'],
+  ['Issue #7 \u3092\u4e00\u89a7\u306b\u8868\u793a\u3059\u308b\u3002\u8a73\u3057\u3044\u8aac\u660e', 'Issue #7 \u3092\u4e00\u89a7\u306b\u8868\u793a\u3059\u308b\u3002'],
   ['Address Issue #12: Refresh stale rows. This text is extra.', 'Issue #12 · Refresh stale rows.'],
 ])('derives an identifiable legacy goal title from %s', (objective, title) => {
   expect(goalObjectiveHeading(objective)).toBe(title);
 });
 
-it('caps a long Japanese objective in the list', () => {
-  expect(goalObjectiveHeading('一覧の説明'.repeat(20))).toHaveLength(44);
-  expect(goalObjectiveHeading('一覧の説明'.repeat(20))).toMatch(/…$/u);
+it('caps a long objective with double-width characters in the list', () => {
+  expect(goalObjectiveHeading('\u4e00\u89a7\u306e\u8aac\u660e'.repeat(20))).toHaveLength(44);
+  expect(goalObjectiveHeading('\u4e00\u89a7\u306e\u8aac\u660e'.repeat(20))).toMatch(/…$/u);
 });

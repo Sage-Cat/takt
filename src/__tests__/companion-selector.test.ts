@@ -121,7 +121,7 @@ describe('CT-COMP-04 companion pool selection', () => {
 
   it('should redact known values and truncate selector rationale at a UTF-8 boundary', () => {
     const secret = 'selector-secret-token';
-    const rationale = `${secret}:${'あ'.repeat(600)}`;
+    const rationale = `${secret}:${'Oh'.repeat(600)}`;
 
     const sanitized = sanitizeCompanionSelectorRationale(rationale, { token: secret });
 

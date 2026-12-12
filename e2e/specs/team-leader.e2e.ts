@@ -43,7 +43,7 @@ describe('E2E: Team leader step', () => {
 
     const result = runTakt({
       args: [
-        '--task', 'Create two files: hello-en.txt containing "Hello World" and hello-ja.txt containing "こんにちは世界"',
+        '--task', 'Create two files: hello-en.txt containing "Hello World" and hello-ja.txt containing "Hello world"',
         '--workflow', workflowPath,
       ],
       cwd: repo.path,

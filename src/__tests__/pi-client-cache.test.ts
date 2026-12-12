@@ -750,7 +750,7 @@ describe('Pi SDK session cache', () => {
     );
   });
 
-  it('abort cleanupがハングしても有限時間で呼び出しを解放する', async () => {
+  it('We’re going to use the same procedure. We’re going to use the same procedure', async () => {
     let releaseAbort: (() => void) | undefined;
     try {
       const controller = new AbortController();

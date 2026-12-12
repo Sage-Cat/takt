@@ -1277,7 +1277,7 @@ describe.each(resumeModes)('IT: report inheritance through %s task resume', (mod
       expect(readFileSync(join(reports, 'evidence', 'proof.txt'), 'utf-8')).toBe('proof');
       expect(instruction).toContain('previous architecture review');
       const notices = output.mock.calls.map((args) => args.map(String).join(' '))
-        .filter((line) => line.includes('[WARN]') && /skip|飛ば|除外/i.test(line));
+        .filter((line) => line.includes('[WARN]') && /skip|Jump|Exclude/i.test(line));
       expect(notices).toHaveLength(1);
       expect(notices[0]).toMatch(/\b2\b/);
       options?.onPromptResolved?.({

@@ -13,7 +13,7 @@ import { ConversationStateStore } from '../../infra/daemon/conversationStateStor
 import { DaemonNotifications } from '../../infra/daemon/notifications.js';
 import { resolveCurrentManagerAssignment } from '../../features/manager/assignment.js';
 
-/** 実プロセス境界を使わない UI/保存試験用。業務、保存、受付、配送は本実装を使う。 */
+/** No real process boundaries used for UI/ Save Test. Business, saving, receiving, and delivery use real implementation. * */
 export async function conversationDaemon(directory: string, runtime: ConversationRuntime) {
   class TestRouting extends DaemonRouting {
     override async resolve(selected: ConversationAssignment): Promise<ConversationAssignment> {

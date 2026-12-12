@@ -90,7 +90,7 @@ async function daemonFixture(options?: { workspaceAlias: boolean }) {
   let repositoryDirectory = repository;
   if (options?.workspaceAlias) {
     const workspace = await createWorkspace({ globalConfigDirectory: directory, name: 'wait workspace', repositoryDirectories: [repository] });
-    // ゴールの読み取りは .takt より下のシンボリックリンクを拒むため、別名はグローバル設定の .takt の外に置く。
+    // The goal reading is to avoid symlinks below .takt, so the alias is placed outside .takt of the global setting.
     repositoryDirectory = join(dirname(directory), 'saved-repository');
     await symlink(repository, repositoryDirectory, process.platform === 'win32' ? 'junction' : 'dir');
     await writeFile(join(directory, 'workspaces', workspace.id, 'workspace.json'),
@@ -500,13 +500,13 @@ it('rejects paused and missing goals without starting the command', async () => 
 
 it.each([0, 7])('reports shell exit %i once with a bounded output tail', async (exitCode) => {
   const f = await registryFixture();
-  await f.register(node(`process.stdout.write('x'.repeat(100000) + '末尾'); process.exitCode = ${exitCode}`));
+  await f.register(node(`process.stdout.write('x'.repeat(100000) + 'End'); process.exitCode = ${exitCode}`));
   await expect.poll(() => f.events.length).toBe(1);
   expect(f.events[0]!.event).toMatchObject({ kind: 'wait_command_completed', exitCode,
     status: exitCode === 0 ? 'succeeded' : 'failed' });
   const event = f.events[0]!.event;
   if (event.kind !== 'wait_command_completed') throw new Error('Missing completion');
-  expect(event.outputTail.endsWith('末尾')).toBe(true);
+  expect(event.outputTail.endsWith('End')).toBe(true);
   expect(Buffer.byteLength(event.outputTail)).toBeLessThanOrEqual(MAX_WAIT_COMMAND_OUTPUT_BYTES);
   await f.registry.check(); await f.registry.close();
   expect(f.events).toHaveLength(1); expect(f.errors).not.toHaveBeenCalled();
@@ -598,8 +598,8 @@ function leaderExitsFirst(marker: string, release: string, exitCode: number, chi
       if (!['ENOENT', 'ESRCH'].includes((error as NodeJS.ErrnoException).code!)) throw error;
     }
   });
-  // Windows は libuv の leader 固有 Job による子の自動終了を避け、専用 Job の所有を検証する。
-  // POSIX は exec で記録する PID をグループ leader にそろえる。子孫は stdio を継承しない。
+  // Windows avoid auto-ending children by using libuv's personal Jeb, and verify the ownership of the exclusive Jab.
+  // POSIX sets PIDs to be recorded by exec in group tracers. The offspring will not inherit stdio.
   const command = node(`const child = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(childScript)}], {stdio: 'ignore', detached: ${process.platform === 'win32'}}); child.unref(); require('node:fs').writeFileSync(${JSON.stringify(marker)}, JSON.stringify([process.pid, child.pid])); console.log('leader finished'); process.exitCode = ${exitCode}`);
   return process.platform === 'win32' ? command : `exec ${command}`;
 }
@@ -626,7 +626,7 @@ it.each([0, 7])('preserves natural exit %i when goal cancellation races completi
       async wait() {
         const exit = await managed.wait();
         f.goals.read.mockResolvedValue({ ...goalRecord(), executionStatus: 'paused', blockedNotifications: [] });
-        // 自然終了の取得と登録の後片付けの間へ、停止要求を割り込ませる。
+        // Between getting a natural exit and cleaning up the registration, we'll cut in the stop request.
         queueMicrotask(() => { void f.registry.check(); });
         return exit;
       },
@@ -687,7 +687,7 @@ it.each([
   const output = key === undefined ? undefined : boundaryWaitOutput(key, extra);
   const spawn = spawnUtils.spawnManagedProcess;
   vi.spyOn(spawnUtils, 'spawnManagedProcess').mockImplementation((_command, _args, options, abort, lifecycle) => {
-    // C# と Win32 の代わりに、同じ環境と報告プロトコルを使う子プロセスを起動する。
+    // Instead of C# and Win32, the child process using the same environment and reporting protocol is launched.
     return spawn(process.execPath, ['-e', `
       const fs = require('node:fs');
       const input = require('node:readline').createInterface({ input: process.stdin });
@@ -731,7 +731,7 @@ it('retains registrations and pending delivery across unconfirmed Windows superv
   const spawn = spawnUtils.spawnManagedProcess;
   const supervisors: spawnUtils.ManagedProcess[] = [];
   vi.spyOn(spawnUtils, 'spawnManagedProcess').mockImplementation((_command, _args, options, abort, lifecycle) => {
-    // このケースは C# と Win32 を実行せず、実子プロセスとの報告プロトコルを検証する。
+    // This case does not execute C# and Win32, but does test the report protocol with the biological process.
     const supervisor = spawn(process.execPath, ['-e', `
       let lines = 0;
       require('node:readline').createInterface({ input: process.stdin }).on('line', () => {
@@ -758,7 +758,7 @@ it('retains registrations and pending delivery across unconfirmed Windows superv
 });
 
 function disposeUnconfirmedSupervisors(supervisors: spawnUtils.ManagedProcess[]): void {
-  // 原因不明の本番経路には完了手段がない。未配送を検証した後のテスト後片付けだけで所有者を終了する。
+  // There is no way to complete the missing main path. The owner will be finished by simply cleaning up after the test.
   cleanups.push(async () => {
     for (const supervisor of supervisors) {
       if (supervisor.child.exitCode === null && supervisor.child.signalCode === null) await forceTerminateWindowsProcess(supervisor.child.pid);
@@ -774,7 +774,7 @@ function injectWindowsTerminateProcess(body: string, failJob = false): spawnUtil
     const source = Buffer.from(lines[0]!, 'base64').toString('utf8');
     const declaration = '[DllImport("kernel32.dll", SetLastError = true)] static extern bool TerminateProcess(IntPtr process, uint code);';
     expect(source).toContain(declaration);
-    // Win32 呼び出しの境界だけへ失敗・競合を注入し、Job と子プロセスは実物を使う。
+    // Win32 injects failure and competition into only the boundaries of the call, and Jacob and the baby process use the real thing.
     let injected = source.replace(declaration, `
       [DllImport("kernel32.dll", EntryPoint = "TerminateProcess", SetLastError = true)] static extern bool NativeTerminateProcess(IntPtr process, uint code);
       [DllImport("kernel32.dll", SetLastError = true)] static extern void SetLastError(uint code);
@@ -984,7 +984,7 @@ it.skipIf(process.platform !== 'win32')('keeps a natural exit matching the Windo
   const target = join(f.directory, 'collision-target'); const entered = join(f.directory, 'collision-entered');
   const resume = join(f.directory, 'collision-resume'); const observed = join(f.directory, 'collision-observed');
   const supervisors = injectWindowsJobStopRace(target, entered, resume, observed, 'job');
-  // DWORD 0xe0000001 と同じ値で、子孫自身を自然終了させる。
+  // It's the same value as DWORD 0x0000000001 that causes the offspring to end naturally.
   await f.register(leaderExitsFirst(marker, release, 7, 60_000, -536870911), { goalId: goalRecord().id });
   disposeUnconfirmedSupervisors(supervisors);
   cleanups.push(async () => { await writeFile(release, 'release'); await writeFile(resume, 'resume'); });
@@ -1025,8 +1025,8 @@ it.skipIf(process.platform !== 'win32').each(['natural', 'close retry'] as const
       const wait = '[DllImport("kernel32.dll", SetLastError = true)] static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);';
       const close = '[DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);';
       for (const declaration of [accounting, ids, wait, close]) expect(source).toContain(declaration);
-      // Job の集計が先行する順序だけを Win32 境界へ注入する。
-      // 子孫とその handle は実物で、WaitForSingleObject の返り値は変更しない。
+      // Only the order in which Jab's tally precedes it will be injected into the Win32 border.
+      // The offspring and their handles are real, and the return value of the WaterForSingle Object does not change.
       source = source.replace(accounting, `
         [DllImport("kernel32.dll", EntryPoint = "QueryInformationJobObject", SetLastError = true)] static extern bool NativeQueryAccounting(IntPtr job, int infoClass, out Accounting info, int size, IntPtr length);
         static bool QueryInformationJobObject(IntPtr job, int infoClass, out Accounting info, int size, IntPtr length) {
@@ -1075,7 +1075,7 @@ it.skipIf(process.platform !== 'win32').each(['natural', 'close retry'] as const
       return lines.join('\n');
     });
     const id = await f.register(leaderExitsFirst(marker, release, 7, 60_000), { timeoutSeconds: 120 });
-    // 失敗時にも実子孫を解放してから supervisor / registry を回収する。
+    // After releasing the natural descendants in case of failure, recover the supervisor / resistry.
     cleanups.push(async () => { await writeFile(release, 'release'); });
     const pids = await readSurvivingChild(marker, f.events);
     await writeFile(target, String(pids[1]!));
@@ -1115,7 +1115,7 @@ it.skipIf(process.platform !== 'win32')('retains Windows ownership after a super
   const f = await registryFixture(1);
   let discardStop = true;
   interceptWindowsInput((input) => discardStop && input === 'cancelled\n' ? '' : input);
-  // 失敗時の cleanup でも停止要求を再び通せるようにする。
+  // If it fails, it's clean up, but I'm going to make sure that the stop request gets through again.
   cleanups.push(async () => { discardStop = false; });
   const marker = join(f.directory, 'windows-deadline-pids');
   const id = await f.register(leaderExitsFirst(marker, join(f.directory, 'release'), 0), { goalId: goalRecord().id });
@@ -1277,7 +1277,7 @@ it.skipIf(process.platform !== 'win32').each([
     await f.registry.check();
   }
   await expect.poll(async () => readFile(entered, 'utf8').catch(() => ''), { timeout: 15_000 }).toBe('entered');
-  // ネイティブ側が生存確認して handle を保持した後、最後の子孫を自然終了させる。
+  // After the native people check to keep the handles, they will end the last offspring naturally.
   await writeFile(release, 'done');
   await expect.poll(() => {
     try { process.kill(pids[1]!, 0); return true; }
@@ -1495,7 +1495,7 @@ it.each([0, 7])('waits for descendants after leader exit %i and delivers the nat
   await expect.poll(() => f.registry.hasWork).toBe(false);
   f.goals.read.mockResolvedValue({ ...goalRecord(), executionStatus: 'paused', blockedNotifications: [] });
   await f.registry.check();
-  // 元の期限を越えて保持し、遅れて時間切れイベントが届かないことを確認する。
+  // Keep past the original date, and make sure you're late and the events aren't out of time.
   await delay(timeoutSeconds * 1000 + 100);
   await f.registry.check(); await f.registry.close();
   expect(f.events).toHaveLength(1); expect(f.errors).not.toHaveBeenCalled();
@@ -1550,7 +1550,7 @@ it.skipIf(process.platform === 'win32')('serializes daemon shutdown and overlapp
   void first.then(settled, settled); void second.then(settled, settled);
 
   await expect.poll(() => errors.mock.calls.some(([error]) => error === failure.error), { timeout: 5000 }).toBe(true);
-  // close を呼び直さずに再試行する間も、daemon は子孫を所有している。
+  // While retrying the close without calling it back, Daemon owns his offspring.
   await expect.poll(() => failure.stop.mock.calls.filter(([pid]) => pid === pids[0]!).length)
     .toBeGreaterThanOrEqual(2);
   process.kill(pids[1]!, 0);
@@ -1672,7 +1672,7 @@ it.each(['stop', 'delivery'] as const)('retains wait ownership after %s failure 
   const pids = await readPids(marker, []);
   await f.runner.finish(f.active);
   const closeConversations = vi.spyOn(f.conversations, 'close');
-  // 停止済み dispatcher へは再配送できないため、cleanup 後も配送失敗を確認する。
+  // Since you can't resend to the stopped dipper, make sure that the delivery failed after openup.
   cleanups[cleanups.indexOf(f.close)] = async () => { await expect(f.close()).rejects.toBeInstanceOf(AggregateError); };
 
   await expect(f.close()).rejects.toBeInstanceOf(AggregateError);

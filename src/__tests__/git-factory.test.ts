@@ -72,7 +72,7 @@ beforeEach(async () => {
 });
 
 describe('getGitProvider', () => {
-  it('initGitProvider 未呼び出しの場合、自動検出で GitHub プロバイダーを返す', () => {
+  it('initGitProvider In case of uncalled call, automatic detection GitHub I’ll return the provider', () => {
     // Given
     mockDetectVcsProvider.mockReturnValue('github');
 
@@ -84,7 +84,7 @@ describe('getGitProvider', () => {
     expect(MockGitHubProvider).toHaveBeenCalledTimes(1);
   });
 
-  it('initGitProvider 未呼び出し、自動検出で GitLab の場合、GitLab プロバイダーを返す', () => {
+  it('initGitProvider Uncalled, automatic detection GitLab In the case,GitLab I’ll return the provider', () => {
     // Given
     mockDetectVcsProvider.mockReturnValue('gitlab');
 
@@ -96,7 +96,7 @@ describe('getGitProvider', () => {
     expect(MockGitLabProvider).toHaveBeenCalledTimes(1);
   });
 
-  it('自動検出が undefined の場合、GitHub にフォールバックする', () => {
+  it('If autodetect is not defined, fall back to GitHub', () => {
     // Given
     mockDetectVcsProvider.mockReturnValue(undefined);
 
@@ -107,7 +107,7 @@ describe('getGitProvider', () => {
     expect((provider as unknown as { _type: string })._type).toBe('github');
   });
 
-  it('呼び出しのたびに同じインスタンスを返す（シングルトン）', () => {
+  it('Singleton returns the same instance every call)', () => {
     // Given
     mockDetectVcsProvider.mockReturnValue('github');
 
@@ -122,7 +122,7 @@ describe('getGitProvider', () => {
 });
 
 describe('initGitProvider', () => {
-  it('設定に vcsProvider: gitlab が指定されている場合、GitLab プロバイダーを生成する', () => {
+  it('Settings vcsProvider: gitlab if specified GitLab Generating provider', () => {
     // Given
     mockResolveConfigValue.mockReturnValue('gitlab');
 
@@ -135,7 +135,7 @@ describe('initGitProvider', () => {
     expect(mockResolveConfigValue).toHaveBeenCalledWith('/project', 'vcsProvider');
   });
 
-  it('設定に vcsProvider: github が指定されている場合、GitHub プロバイダーを生成する', () => {
+  it('Settings vcsProvider: github if specified GitHub Generating provider', () => {
     // Given
     mockResolveConfigValue.mockReturnValue('github');
 
@@ -147,7 +147,7 @@ describe('initGitProvider', () => {
     expect((provider as unknown as { _type: string })._type).toBe('github');
   });
 
-  it('設定が未指定の場合、自動検出にフォールバックする', () => {
+  it('Fall back to autodetection if configuration is not specified', () => {
     // Given
     mockResolveConfigValue.mockReturnValue(undefined);
     mockDetectVcsProvider.mockReturnValue('gitlab');
@@ -161,7 +161,7 @@ describe('initGitProvider', () => {
     expect(mockDetectVcsProvider).toHaveBeenCalledWith('/project');
   });
 
-  it('設定が自動検出より優先される', () => {
+  it('Settings take priority over autodetection', () => {
     // Given
     mockResolveConfigValue.mockReturnValue('github');
     mockDetectVcsProvider.mockReturnValue('gitlab');
@@ -175,7 +175,7 @@ describe('initGitProvider', () => {
     expect(mockDetectVcsProvider).not.toHaveBeenCalled();
   });
 
-  it('設定・自動検出ともに undefined の場合、GitHub にフォールバックする', () => {
+  it('If not defined, fall back to GitHub', () => {
     // Given
     mockResolveConfigValue.mockReturnValue(undefined);
     mockDetectVcsProvider.mockReturnValue(undefined);
@@ -188,7 +188,7 @@ describe('initGitProvider', () => {
     expect((provider as unknown as { _type: string })._type).toBe('github');
   });
 
-  it('同じプロバイダータイプで再呼び出しした場合、インスタンスを再生成しない', () => {
+  it('Do not play instance when calling again with the same provider type', () => {
     // Given
     mockResolveConfigValue.mockReturnValue('gitlab');
 
@@ -203,7 +203,7 @@ describe('initGitProvider', () => {
     expect(MockGitLabProvider).toHaveBeenCalledTimes(1);
   });
 
-  it('プロバイダータイプが変わった場合、インスタンスを再生成する', () => {
+  it('Re generation instance if server type changes', () => {
     // Given
     mockResolveConfigValue.mockReturnValueOnce('github').mockReturnValueOnce('gitlab');
 
@@ -221,7 +221,7 @@ describe('initGitProvider', () => {
 });
 
 describe('createPullRequestSafely', () => {
-  it('createPullRequest が例外を投げても失敗結果に正規化する', () => {
+  it('createPullRequest regulate failure results even if throwing exceptions', () => {
     mockDetectVcsProvider.mockReturnValue('github');
     const gitProvider = getGitProvider();
     const createPullRequestMock = vi.mocked(gitProvider.createPullRequest);
@@ -241,7 +241,7 @@ describe('createPullRequestSafely', () => {
     });
   });
 
-  it('cwd を指定した場合は createPullRequest にそのまま転送する', () => {
+  it('cwd If you specify createPullRequest Transfer as it is', () => {
     mockDetectVcsProvider.mockReturnValue('github');
     const gitProvider = getGitProvider();
     const createPullRequestMock = vi.mocked(gitProvider.createPullRequest);
@@ -253,7 +253,7 @@ describe('createPullRequestSafely', () => {
     expect(createPullRequestMock).toHaveBeenCalledWith(opts, '/worktree/clone');
   });
 
-  it('cwd 省略時も createPullRequest を正しく呼び出す', () => {
+  it('cwd And when you’re out of time createPullRequest Calling correctly', () => {
     mockDetectVcsProvider.mockReturnValue('github');
     const gitProvider = getGitProvider();
     const createPullRequestMock = vi.mocked(gitProvider.createPullRequest);
@@ -268,7 +268,7 @@ describe('createPullRequestSafely', () => {
 });
 
 describe('resolveIssueTask with cwd', () => {
-  it('cwd を指定した場合は checkCliStatus と fetchIssue に cwd を渡す', () => {
+  it('cwd If you specify checkCliStatus  fetchIssue  cwd Passing', () => {
     mockDetectVcsProvider.mockReturnValue('github');
     const gitProvider = getGitProvider();
     const checkCliStatusMock = vi.mocked(gitProvider.checkCliStatus);

@@ -52,7 +52,7 @@ describe('goal execution MCP operations', () => {
   });
 
   it('aborts with a reason and invalidates the selected goal tasks after saving', async () => {
-    const result = await abortTaktGoal({ ...input, reason: '作業を取りやめます' }, deps, signal);
+    const result = await abortTaktGoal({ ...input, reason: 'Stop working' }, deps, signal);
 
     expect(result.isError).not.toBe(true);
     expect(JSON.parse(firstTextContent(result.content))).toMatchObject({ goalId, executionStatus: 'aborted' });
@@ -74,7 +74,7 @@ describe('goal execution MCP operations', () => {
   describe.each([
     ['pause', (value: typeof input, currentSignal: AbortSignal) => pauseTaktGoal(value, deps, currentSignal)],
     ['resume', (value: typeof input, currentSignal: AbortSignal) => resumeTaktGoal(value, deps, currentSignal)],
-    ['abort', (value: typeof input, currentSignal: AbortSignal) => abortTaktGoal({ ...value, reason: '中止します' }, deps, currentSignal)],
+    ['abort', (value: typeof input, currentSignal: AbortSignal) => abortTaktGoal({ ...value, reason: 'Cancel' }, deps, currentSignal)],
   ] as const)('%s input and failure boundaries', (_name, execute) => {
     it.each([{ ...input, cwd: 'relative' }, { ...input, goalId: 'not-a-goal-id' }])('rejects invalid identity %j before saving', async (value) => {
       const result = await execute(value, signal);

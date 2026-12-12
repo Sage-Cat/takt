@@ -12,8 +12,8 @@ vi.mock('../infra/config/loaders/workflowCallResolver.js', () => ({ resolveWorkf
 describe('workflow detail response', () => {
   it('bounds escaped and multibyte descriptions and marks omissions', () => {
     const workflow: WorkflowConfig = {
-      name: 'large', initialStep: 'work', maxSteps: 10, description: '\0日本語'.repeat(30000),
-      steps: [{ name: 'work', description: '\0日本語'.repeat(30000), personaDisplayName: '', instruction: '',
+      name: 'large', initialStep: 'work', maxSteps: 10, description: '\0 English'.repeat(30000),
+      steps: [{ name: 'work', description: '\0 English'.repeat(30000), personaDisplayName: '', instruction: '',
         rules: [{ condition: { kind: 'when', expression: 'true' }, next: 'COMPLETE' }] }],
     };
     vi.mocked(loadWorkflowByIdentifier).mockReturnValue(workflow);

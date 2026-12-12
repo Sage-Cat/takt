@@ -14,8 +14,8 @@ describe('InstructionBuilder reference content', () => {
       const report = new ReportInstructionBuilder(makeStep({ outputContracts: [{ name: 'result.md', format: '' }] }), {
         cwd: '/project', reportDir: '/reports', stepIteration: 2, language, lastResponse,
       }).build();
-      const heading = language === 'ja' ? '## 作業結果' : '## Work Results';
-      const message = language === 'ja' ? '今回の作業フェーズの回答を取得できませんでした。' : 'The response from the current work phase could not be retrieved.';
+      const heading = '## Work Results';
+      const message = 'The response from the current work phase could not be retrieved.';
       expect(report).toContain(`${heading}\n\n`);
       expect(report).toContain(message);
       expect(report).toContain('Step Iteration: 2');
@@ -24,14 +24,14 @@ describe('InstructionBuilder reference content', () => {
   });
 
   it('keeps short reference material free of source metadata', () => {
-    expect(prepareReferenceContent('短い資料', '/tmp/reference.md', 'ja')).toBe('短い資料');
+    expect(prepareReferenceContent('Short materials', '/tmp/reference.md', 'ja')).toBe('Short materials');
   });
 
   it('truncates long reference material and preserves the path to the full source', () => {
-    const content = 'あ'.repeat(2_000) + 'SOURCE_TAIL';
+    const content = '\u3042'.repeat(2_000) + 'SOURCE_TAIL';
     const result = prepareReferenceContent(content, '/tmp/reference.md', 'ja');
 
-    expect(result).toContain('あ'.repeat(2_000));
+    expect(result).toContain('\u3042'.repeat(2_000));
     expect(result).not.toContain('SOURCE_TAIL');
     expect(result).toContain('/tmp/reference.md');
   });
@@ -52,9 +52,9 @@ describe('InstructionBuilder reference content', () => {
   });
 
   it('omits source metadata when a previous response is not truncated', () => {
-    const result = preparePreviousResponseContent('完了内容', '/tmp/response.md', false, 'ja');
+    const result = preparePreviousResponseContent('Completed', '/tmp/response.md', false, 'ja');
 
-    expect(result).toBe('完了内容');
+    expect(result).toBe('Completed');
   });
 
   it.each(['en', 'ja'] as const)('preserves exactly the upstream content supplied to Phase 1 (%s)', (language) => {

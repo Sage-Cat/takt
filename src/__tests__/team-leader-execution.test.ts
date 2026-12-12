@@ -41,7 +41,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onPlanningError).toHaveBeenCalledTimes(2);
   });
 
-  it('初回5パートを最大2並列で順次実行する', async () => {
+  it('Let’s go ahead and run the first five parts in two rows', async () => {
     const parts = ['p1', 'p2', 'p3', 'p4', 'p5'].map(makePart);
     let activeParts = 0;
     let maxActiveParts = 0;
@@ -73,7 +73,7 @@ describe('runTeamLeaderExecution', () => {
     expect(maxActiveParts).toBe(2);
   });
 
-  it('成功したパートの完了後、running partを含めて追加計画する', async () => {
+  it('After the successful part has been completed, plan additional parts, including running parts', async () => {
     const part1 = makePart('p1');
     const part2 = makePart('p2');
     const part3 = makePart('p3');
@@ -125,7 +125,7 @@ describe('runTeamLeaderExecution', () => {
     expect(result.partResults.some((r) => r.part.id === part3.id)).toBe(true);
   });
 
-  it('一つのpartの完了レビュー待ちでも別の並行partを実行して公開する', async () => {
+  it('We’re going to go through all of this', async () => {
     const part1 = makePart('p1');
     const part2 = makePart('p2');
     let releasePart1Review: (() => void) | undefined;
@@ -175,7 +175,7 @@ describe('runTeamLeaderExecution', () => {
     expect(publishedPartIds).toEqual(['p2', 'p1']);
   });
 
-  it('未完了パートがある間の空の追加計画ではリーダー評価を終了しない', async () => {
+  it('Do not finish leadership review with an empty additional plan while an incomplete part is available', async () => {
     const part1 = makePart('p1');
     const part2 = makePart('p2');
     const part3 = makePart('p3');
@@ -230,7 +230,7 @@ describe('runTeamLeaderExecution', () => {
     expect(result.partResults.map((result) => result.part.id).sort()).toEqual(['p1', 'p2', 'p3']);
   });
 
-  it('追加パートの総数を制限せずリーダーの完了判断まで実行する', async () => {
+  it('Run the total number of additional parts to the leader’s completion decision without limit', async () => {
     const parts = ['p1', 'p2'].map(makePart);
     const runPart = vi.fn(async (part: PartDefinition) => makeResult(part));
     const requestMoreParts = vi.fn()
@@ -268,7 +268,7 @@ describe('runTeamLeaderExecution', () => {
     expect(requestMoreParts).toHaveBeenCalledTimes(2);
   });
 
-  it('全ての並行partを公開するまでTeam完了レビューを開始しない', async () => {
+  it('Do not start Team finish preview until all parallel pants are released', async () => {
     const part1 = makePart('p1');
     const part2 = makePart('p2');
     let releaseSecondPart: (() => void) | undefined;
@@ -322,7 +322,7 @@ describe('runTeamLeaderExecution', () => {
     expect(requestMoreParts).toHaveBeenCalledOnce();
   });
 
-  it('追加計画が失敗した場合は既存パートの結果で終了する', async () => {
+  it('If additional plan fails, exit with the results of the existing part', async () => {
     const parts = ['p1', 'p2'].map(makePart);
     const runPart = vi.fn(async (part: PartDefinition) => makeResult(part));
     const requestMoreParts = vi.fn().mockRejectedValue(new Error('feedback failed'));
@@ -346,7 +346,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onCompletionPlanningFailure).not.toHaveBeenCalled();
   });
 
-  it('Team 完了レビューの失敗を計画失敗後の再レビューとして扱わない', async () => {
+  it('Do not treat the failure of Team completion preview as a re-review after plan failure', async () => {
     const parts = ['p1', 'p2'].map(makePart);
     const reviewError = new Error('completion review failed');
     const reviewCompletion = vi.fn().mockRejectedValue(reviewError);
@@ -376,7 +376,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onCompletionPlanningFailure).not.toHaveBeenCalled();
   });
 
-  it('追加計画の失敗後に Team 指摘を検出した場合は completion failure を確定する', async () => {
+  it('If you detect Tem pointing after additional plans fail', async () => {
     const part = makePart('p1');
     const planningError = new Error('feedback failed');
     const requestMoreParts = vi.fn().mockRejectedValue(planningError);
@@ -405,7 +405,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onCompletionPlanningFailure).toHaveBeenCalledWith(planningError);
   });
 
-  it('Team 指摘の correction planning が失敗した場合は再レビューせず completion failure を確定する', async () => {
+  it('If connection planning of Team points fails, don’t rereview it', async () => {
     const part = makePart('p1');
     const planningError = new Error('correction planning failed');
     const requestMoreParts = vi.fn()
@@ -444,7 +444,7 @@ describe('runTeamLeaderExecution', () => {
 
   it.each([
     {
-      name: 'done を返す',
+      name: 'done return',
       correctionFeedback: {
         done: true,
         reasoning: 'no correction required',
@@ -453,7 +453,7 @@ describe('runTeamLeaderExecution', () => {
       },
     },
     {
-      name: '既存 part ID だけを返す',
+      name: 'Existing part ID Just try',
       correctionFeedback: {
         done: false,
         reasoning: 'repeat the completed part',
@@ -461,7 +461,7 @@ describe('runTeamLeaderExecution', () => {
         parts: [{ id: 'p1', title: 'part p1', instruction: 'run p1' }],
       },
     },
-  ])('Team 指摘後の correction planning が $name 場合は completion failure を確定する', async ({
+  ])('Team after the correction planning  $name If you’re right completion failure That’s what I’m gonna do', async ({
     correctionFeedback,
   }) => {
     const part = makePart('p1');
@@ -507,7 +507,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onPlanningNoNewParts).not.toHaveBeenCalled();
   });
 
-  it('追加計画の provider stream parse failure は fallback と成功集約へ進まない', async () => {
+  it('The additional plan will not proceed to a successful meeting', async () => {
     const parts = ['p1', 'p2'].map(makePart);
     const parseError = createProviderStreamParseError('Failed to parse item: feedback response');
     const runPart = vi.fn(async (part: PartDefinition) => makeResult(part));
@@ -529,7 +529,7 @@ describe('runTeamLeaderExecution', () => {
     expect(onPlanningDone).not.toHaveBeenCalled();
   });
 
-  it('重複IDだけ返された場合は追加せず終了する', async () => {
+  it('If only a duplicate ID is returned, quit instead', async () => {
     const part1 = makePart('p1');
 
     const completionEvents: string[] = [];
@@ -563,7 +563,7 @@ describe('runTeamLeaderExecution', () => {
     expect(completionEvents).toEqual(['review', 'planning-complete']);
   });
 
-  it('terminal correction part の settle 後に通常 planning を再開しない', async () => {
+  it('Do not normally resume planning after setting of the terminal control part', async () => {
     const initialPart = makePart('p1');
     const correctionPart = makePart('p2');
     let markCorrectionStarted: (() => void) | undefined;
@@ -749,7 +749,7 @@ describe('runTeamLeaderExecution', () => {
     expect(parentStage).toBe('terminated');
   });
 
-  it('queued partを取消し、取消済みIDを再利用させない', async () => {
+  it('Do not erase the short part and re-use the deleted ID', async () => {
     const startedPartIds: string[] = [];
     const requestMoreParts = vi.fn()
       .mockResolvedValueOnce({
@@ -783,7 +783,7 @@ describe('runTeamLeaderExecution', () => {
     }));
   });
 
-  it('doneと同時にrunning partを個別中断し、完了結果として公開しない', async () => {
+  it('We’re not going to do that. We’re not going to do that', async () => {
     const receivedSignals = new Map<string, AbortSignal>();
     const result = await runTeamLeaderExecution({
       initialParts: ['p1', 'p2'].map(makePart),
@@ -811,7 +811,7 @@ describe('runTeamLeaderExecution', () => {
     expect(result.partResults.map((partResult) => partResult.part.id)).toEqual(['p1']);
   });
 
-  it('doneでrunning partを取消さない場合はsettlementまで待つ', async () => {
+  it('If we don’t want to remove a part from the list, then we’re going to have to wait until we get to the set element', async () => {
     let releasePart: (() => void) | undefined;
     let markFeedbackRequested: (() => void) | undefined;
     const runningPart = new Promise<void>((resolve) => {
@@ -854,7 +854,7 @@ describe('runTeamLeaderExecution', () => {
     });
   });
 
-  it('親abortと個別取消が競合した場合は親abort理由を送出する', async () => {
+  it('We’re going to return the value of the value of the value of the value', async () => {
     const parentController = new AbortController();
     const parentReason = new Error('parent-stop');
     let cancellationObserved: (() => void) | undefined;
@@ -886,7 +886,7 @@ describe('runTeamLeaderExecution', () => {
     await expect(execution).rejects.toBe(parentReason);
   });
 
-  it('feedback待機中のterminal part失敗でfeedbackを中断する', async () => {
+  it('Stop fetchback with terminal part failure while feeding', async () => {
     const terminal = new Error('terminal failure');
     let failSecondPart: (() => void) | undefined;
     let feedbackStarted: (() => void) | undefined;

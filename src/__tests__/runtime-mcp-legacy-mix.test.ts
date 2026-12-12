@@ -48,16 +48,16 @@ function workflowCallStep(name: string, call: string): WorkflowStep {
 }
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-LEGACY-GATE` (要件18,19,20,21,110,111)
- *   - legacy workflow MCP mode（`mcp_servers`/`workflow_mcp_servers`）と runtime MCP mode の混在を fail-fast
- *   - runtime MCP mode で workflow `mcp_servers` を拒否
- *   - 混在時に該当 workflow/step と移行先を示す
- *   - runtime `mcp` active 判定は `provider` と独立して行う（要件2,101）
+ * Content complete (see plan. md):
+ * - `MCP-LEGACY-GATE` (Requirements 18,19,20,21,110,111)
+ *   - legacy workflow MCP mode(`mcp_servers`/`workflow_mcp_servers`) runtime MCP mode The mix fail-fast
+ *   - runtime MCP mode  workflow `mcp_servers` Deny
+ *   - Show the workflow/step and destination at a time of need.
+ *   - runtime `mcp` active - What’s the verdict? `provider` and independently (requirements)2,101)
  *
- * 反例:
- *   - runtime MCP active 時に workflow `mcp_servers` を黙って無視する
- *   - 混在しても runtime 優先で進む
+ * Examples:
+ *   - runtime MCP active Sometimes workflow `mcp_servers` ignore silently
+ *   - Even if it's mixed, we're going to runtime.
  */
 
 describe('hasActiveMcpSection (MCP-LEGACY-GATE)', () => {

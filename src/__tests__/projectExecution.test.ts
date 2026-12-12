@@ -34,7 +34,7 @@ describe('withProjectExecution', () => {
     sigintBefore = process.rawListeners('SIGINT');
     exitBefore = process.rawListeners('exit');
   });
-  it.each(['run', 'watch'] as const)('%s は正常終了して所有権を解放し、run を自動起動しない', async (kind) => {
+  it.each(['run', 'watch'] as const)('%s It’s not a good idea run Don’t auto-start', async (kind) => {
     await expect(withProjectExecution('/project', kind, async () => 'done')).resolves.toBe('done');
     expect(mocks.release).toHaveBeenCalledOnce();
     expect(mocks.ensure).not.toHaveBeenCalled();
@@ -49,7 +49,7 @@ describe('withProjectExecution', () => {
     await withProjectExecution('/project', kind, execute);
     expect(execute).toHaveBeenCalledOnce();
   });
-  it.each([false, true])('run は正常終了・例外のどちらでも再起動しない: failure=%s', async (failed) => {
+  it.each([false, true])('run does not restart either normally or exceptions: failure=%s', async (failed) => {
     const failure = new Error('execution failed');
     const run = withProjectExecution('/project', 'run', async () => {
       if (failed) throw failure;
@@ -68,7 +68,7 @@ describe('withProjectExecution', () => {
     vi.useRealTimers();
   });
 
-  it.each(['run', 'watch'] as const)('%s は同じ停止信号で停止中に移り、終了まで保持する', async (kind) => {
+  it.each(['run', 'watch'] as const)('%s to stop with the same stop signal and keep it until the end', async (kind) => {
     const result = await withProjectExecution('/project', kind, async (signals) => {
       expect(mocks.update).toHaveBeenLastCalledWith('running');
       expect(signals.schedulingSignal.aborted).toBe(false);
@@ -84,7 +84,7 @@ describe('withProjectExecution', () => {
     expect(mocks.release).toHaveBeenCalledTimes(1);
   });
 
-  it('同期 exit ハンドラが強制終了時の解放を担当する', async () => {
+  it('Sync ext handler is responsible for release when forced kill', async () => {
     await withProjectExecution('/project', 'watch', async () => {
       const handler = process.rawListeners('exit').find((listener) => !exitBefore.includes(listener));
       handler!.call(process, 130);
@@ -93,11 +93,11 @@ describe('withProjectExecution', () => {
   });
 
   it.each([
-    { kind: 'run', trigger: 'SIGINT 再入力' },
-    { kind: 'watch', trigger: 'SIGINT 再入力' },
-    { kind: 'run', trigger: '停止タイムアウト' },
-    { kind: 'watch', trigger: '停止タイムアウト' },
-  ] as const)('$kind の $trigger は OpenCode の後片付けへ委譲し、終了までロックを保持する', async ({ kind, trigger }) => {
+    { kind: 'run', trigger: 'SIGINT Re-enter' },
+    { kind: 'watch', trigger: 'SIGINT Re-enter' },
+    { kind: 'run', trigger: 'Stop timeout' },
+    { kind: 'watch', trigger: 'Stop timeout' },
+  ] as const)('$kind  $trigger  OpenCode delegates to the sashing and keeps the lock until the end', async ({ kind, trigger }) => {
     vi.useFakeTimers();
     vi.stubEnv('TAKT_SHUTDOWN_TIMEOUT_MS', '100');
     mocks.forceExitAfterOpenCodeCleanup.mockReturnValue(new Promise(() => {}));
@@ -109,7 +109,7 @@ describe('withProjectExecution', () => {
       const handler = process.rawListeners('SIGINT').find((listener) => !sigintBefore.includes(listener));
       handler!.call(process, 'SIGINT');
       expect(mocks.forceExitAfterOpenCodeCleanup).not.toHaveBeenCalled();
-      if (trigger === 'SIGINT 再入力') {
+      if (trigger === 'SIGINT Re-enter') {
         handler!.call(process, 'SIGINT');
       } else {
         await vi.advanceTimersByTimeAsync(100);
@@ -130,7 +130,7 @@ describe('withProjectExecution', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it.each(['run', 'watch'] as const)('%s のタスク例外でも強制終了中はプロセス終了まで保持する', async (kind) => {
+  it.each(['run', 'watch'] as const)('%s The task exception is to keep until the end of the process during force termination', async (kind) => {
     mocks.forceExitAfterOpenCodeCleanup.mockReturnValue(new Promise(() => {}));
     const failure = new Error('task failed during forced cleanup');
     let exitHandler: ReturnType<typeof process.rawListeners>[number] | undefined;
@@ -150,11 +150,11 @@ describe('withProjectExecution', () => {
   });
 
   it.each([
-    { kind: 'run', outcome: '失敗' },
-    { kind: 'watch', outcome: '失敗' },
-    { kind: 'run', outcome: 'タイムアウト' },
-    { kind: 'watch', outcome: 'タイムアウト' },
-  ] as const)('$kind の後片付けが $outcome でも終了コード 130 でロックとハンドラーを解放する', async ({ kind, outcome }) => {
+    { kind: 'run', outcome: 'Failed' },
+    { kind: 'watch', outcome: 'Failed' },
+    { kind: 'run', outcome: 'Timeout' },
+    { kind: 'watch', outcome: 'Timeout' },
+  ] as const)('$kind After cleaning $outcome But the end code 130 free lock and handler in', async ({ kind, outcome }) => {
     vi.resetModules();
     vi.useFakeTimers();
     const actual = await vi.importActual<typeof import('../features/tasks/execute/forceShutdown.js')>(
@@ -184,15 +184,15 @@ describe('withProjectExecution', () => {
     expect(process.rawListeners('exit')).toContain(exitHandler);
     expect(process.rawListeners('SIGINT')).toHaveLength(sigintBefore.length + 1);
 
-    if (outcome === '失敗') rejectCleanup(new Error('cleanup failed'));
-    await vi.advanceTimersByTimeAsync(outcome === 'タイムアウト' ? 5_000 : 0);
+    if (outcome === 'Failed') rejectCleanup(new Error('cleanup failed'));
+    await vi.advanceTimersByTimeAsync(outcome === 'Timeout' ? 5_000 : 0);
 
     expect(exit).toHaveBeenCalledExactlyOnceWith(130);
     expect(mocks.release).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('取得拒否では処理もリスナー登録も行わない', async () => {
+  it('It’s not going to be processed or registered', async () => {
     const failure = new Error('conflict');
     mocks.acquire.mockImplementation(() => { throw failure; });
     const execute = vi.fn();
@@ -201,7 +201,7 @@ describe('withProjectExecution', () => {
     expect(mocks.release).not.toHaveBeenCalled();
   });
 
-  it.each(['run', 'watch'] as const)('%s は初回 SIGINT の状態更新失敗を記録して停止と強制終了を続行する', async (kind) => {
+  it.each(['run', 'watch'] as const)('%s First time SIGINT Fix state update failure to stop and force stop', async (kind) => {
     vi.useFakeTimers();
     vi.stubEnv('TAKT_SHUTDOWN_TIMEOUT_MS', '100');
     const failure = new Error('stop write failed');
@@ -232,7 +232,7 @@ describe('withProjectExecution', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('起動時状態更新の例外でも解放する', async () => {
+  it('Release exception for startup state update', async () => {
     const failure = new Error('write failed');
     mocks.update.mockImplementationOnce(() => { throw failure; });
     const execute = vi.fn();
@@ -241,14 +241,14 @@ describe('withProjectExecution', () => {
     expect(mocks.release).toHaveBeenCalledTimes(1);
   });
 
-  it('終了時状態更新の例外でも解放する', async () => {
+  it('Release exception for end state update', async () => {
     const failure = new Error('stop write failed');
     mocks.update.mockImplementation((state: string) => { if (state === 'stopping') throw failure; });
     await expect(withProjectExecution('/project', 'run', async () => undefined)).rejects.toBe(failure);
     expect(mocks.release).toHaveBeenCalledTimes(1);
   });
 
-  it('解放失敗は伝播し、リスナーを後片付けする', async () => {
+  it('The liberation failure will spread, and we will clean up Risner', async () => {
     const failure = new Error('release failed');
     mocks.release.mockImplementation(() => { throw failure; });
     await expect(withProjectExecution('/project', 'watch', async () => undefined)).rejects.toBe(failure);

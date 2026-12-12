@@ -268,9 +268,9 @@ describe('manager question body layout', () => {
   it.each([
     { body: '', width: 4, expected: [''] },
     { body: 'abcdefgh', width: 4, expected: ['abcd', 'efgh'] },
-    { body: 'あe\u0301👩‍💻い', width: 4, expected: ['あe\u0301', '👩‍💻い'] },
+    { body: '\u3042e\u0301👩‍💻\u3044', width: 4, expected: ['\u3042e\u0301', '👩‍💻\u3044'] },
     { body: 'a\r\n\r\nb\tc', width: 8, expected: ['a', '', 'b c'] },
-    { body: '前\x1b[31m赤\x1b[0m', width: 4, expected: ['前赤'] },
+    { body: '\u524d\x1b[31m\u8d64\x1b[0m', width: 4, expected: ['\u524d\u8d64'] },
   ])('wraps $body into display rows of width $width without splitting graphemes', ({ body, width, expected }) => {
     expect(questionBodyLayout.layoutQuestionBody(body, width)).toEqual(expected);
   });

@@ -190,7 +190,7 @@ describe('forceFailRunningTask', () => {
     },
   );
 
-  it('force-failで終端化したrunも重複なくループ分析へ送る', async () => {
+  it('We’re going to have to go through all of the loops', async () => {
     const runSlug = '20260409-loop-analysis';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -223,7 +223,7 @@ describe('forceFailRunningTask', () => {
     expect(mockSpawn).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['file', 'pr-comment'])('ゴールのforce-failでは%sのループ分析workerとジョブを起動しない', async (output) => {
+  it.each(['file', 'pr-comment'])('Goal force-fail All right%s Loop analysis worker and do not start the job', async (output) => {
     const runSlug = '20260409-goal-force-fail';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -257,7 +257,7 @@ describe('forceFailRunningTask', () => {
     expect(mockWarn).not.toHaveBeenCalled();
   });
 
-  it('force-failでPRコメント用ジョブを作成した後、publication markerをsettledにする', async () => {
+  it('After creating a job for public comment in stock-mail, make public Marker set', async () => {
     const runSlug = '20260409-loop-analysis-pr';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -303,7 +303,7 @@ describe('forceFailRunningTask', () => {
       .toMatchObject({ state: 'settled', version: 1 });
   });
 
-  it('bootstrapがmeta作成後かつNDJSON初期化前に停止してもforce-failできる', async () => {
+  it('We’re not going to be able to do that. We’re not going to be able to do that', async () => {
     const runSlug = '20260409-bootstrap-partial';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMetaOnly(projectDir, runSlug, {
@@ -329,7 +329,7 @@ describe('forceFailRunningTask', () => {
     )).toContain('"type":"workflow_abort"');
   });
 
-  it('複数NDJSONがある場合はrun metaとidentityが一致するlogをforce-failする', async () => {
+  it('Let’s go ahead and see how this works', async () => {
     const runSlug = '20260409-multiple-logs';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -362,7 +362,7 @@ describe('forceFailRunningTask', () => {
       .not.toContain('"type":"workflow_abort"');
   });
 
-  it('観測sidecarとdebug prompt logが併存してもsession logをforce-failする', async () => {
+  it('We’re going to have to do this in a couple of different ways', async () => {
     const runSlug = '20260409-usage-sidecar';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -454,7 +454,7 @@ describe('forceFailRunningTask', () => {
     )).toContain('"type":"workflow_abort"');
   });
 
-  it('正常sessionと通常名の破損JSONLが併存する場合はforce-failを拒否する', async () => {
+  it('If normal session and normal name damage is combined, refuse force-mail', async () => {
     const runSlug = '20260409-corrupt-extra-log';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -479,7 +479,7 @@ describe('forceFailRunningTask', () => {
       .toMatchObject({ status: 'running' });
   });
 
-  it('正常sessionと空の通常名JSONLが併存する場合はforce-failを拒否する', async () => {
+  it('If normal expression and normal name JSONL are combined', async () => {
     const runSlug = '20260409-empty-extra-log';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMeta(projectDir, runSlug, {
@@ -503,7 +503,7 @@ describe('forceFailRunningTask', () => {
       .toMatchObject({ status: 'running' });
   });
 
-  it('唯一のsession logが壊れている場合はforce-failを拒否する', async () => {
+  it('If only session log is broken, refuse force-mail', async () => {
     const runSlug = '20260409-corrupt-session';
     const runPaths = buildRunPaths(projectDir, runSlug);
     writeMetaOnly(projectDir, runSlug, {

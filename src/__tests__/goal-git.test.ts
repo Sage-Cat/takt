@@ -100,8 +100,8 @@ describe('Goal Git registration', () => {
   });
 
   it('retains the complete UTF-8 reference and newline for an exact match', async () => {
-    const ref = 'refs/remotes/origin/開発';
-    doubles.detect.mockReturnValue('開発');
+    const ref = 'refs/remotes/origin/Development';
+    doubles.detect.mockReturnValue('Development');
     references.set(ref, `${ref}\n`);
     commits.set(`${ref}^{commit}`, remoteCommit);
 

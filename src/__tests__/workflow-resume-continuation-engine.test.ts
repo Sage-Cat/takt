@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 describe('WorkflowEngine resume occurrence index gate', () => {
-  it('manifest があるのに source resume point を取得できなければ警告する', () => {
+  it('Warn if there is a manifest but no resource return point', () => {
     const cwd = createEngineCwd();
     const reportsDir = join(cwd, '.takt', 'runs', 'target-run', 'reports');
     mkdirSync(reportsDir, { recursive: true });

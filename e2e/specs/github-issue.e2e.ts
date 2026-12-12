@@ -19,7 +19,7 @@ function isGitHubAvailable(): boolean {
   }
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe.skipIf(!isGitHubAvailable())('E2E: GitHub Issue processing', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: TestRepo;

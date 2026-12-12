@@ -93,7 +93,7 @@ function readTaskMeta(repoPath: string, name: string): CompletedTaskMeta {
   return parsed.tasks?.find(task => task.name === name) ?? {};
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: List tasks non-interactive (takt list)', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: TestRepo;

@@ -93,8 +93,8 @@ describe('manager IPC startup and teardown', () => {
     expect(doubles.construct).not.toHaveBeenCalled();
   });
   it.each([true, false])('selects a workspace before connecting, cancelled=%s', async (cancelled) => {
-    const workspace = { id: '550e8400-e29b-41d4-a716-446655440000', name: '開発', repositoryDirectories: ['/canonical/repository'] };
-    const other = { id: '650e8400-e29b-41d4-a716-446655440001', name: '別の担当', repositoryDirectories: ['/other/repository', '/third/repository'] };
+    const workspace = { id: '550e8400-e29b-41d4-a716-446655440000', name: 'Development', repositoryDirectories: ['/canonical/repository'] };
+    const other = { id: '650e8400-e29b-41d4-a716-446655440001', name: 'Another one', repositoryDirectories: ['/other/repository', '/third/repository'] };
     vi.mocked(resolveManagerStartup).mockResolvedValueOnce({ kind: 'selection', workspaces: [workspace, other] });
     vi.mocked(selectOption).mockImplementationOnce(async () => {
       expect(doubles.construct).not.toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe('manager IPC startup and teardown', () => {
     });
     await runManager({ cwd: process.cwd() });
     expect(selectOption).toHaveBeenCalledWith(expect.any(String), [
-      { value: workspace.id, label: '開発 (1)' }, { value: other.id, label: '別の担当 (2)' },
+      { value: workspace.id, label: 'Development (1)' }, { value: other.id, label: 'Another one (2)' },
     ]);
     if (cancelled) expect(doubles.construct).not.toHaveBeenCalled();
     else expect(doubles.construct).toHaveBeenCalledExactlyOnceWith({ kind: 'workspace', workspaceId: other.id }, undefined);
@@ -137,12 +137,12 @@ describe('manager IPC startup and teardown', () => {
     const failure = new Error('startup failed');
     doubles.connect.mockRejectedValueOnce(failure);
     vi.spyOn(turnFailureNotification, 'notifyManagerTurnFailure')
-      .mockResolvedValueOnce('*Manager｜blocked · repository*\nThe conversation failed: startup failed');
+      .mockResolvedValueOnce('*Manager|blocked · repository*\nThe conversation failed: startup failed');
     const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
       await expect(runManager({ cwd: '/repository' })).rejects.toBe(failure);
       expect(stderr.mock.calls.map((call) => String(call[0])).join(''))
-        .toBe(`*Manager｜blocked · repository*\nThe conversation failed: startup failed\n[takt ${version}]\n`);
+        .toBe(`*Manager|blocked · repository*\nThe conversation failed: startup failed\n[takt ${version}]\n`);
     } finally {
       stderr.mockRestore();
     }
@@ -163,8 +163,8 @@ describe('daemon manager runtime preparation', () => {
     doubles.plan.mockReturnValueOnce({ ctx: { lang: 'ja', providerType: 'codex', provider: makeProvider({ preflight: doubles.preflight }) }, strategy: { systemPrompt: 'fixture' } });
     doubles.preflight.mockImplementationOnce(async ({ outputSchema }) => {
       assertStrictStructuredOutputSchema(outputSchema);
-      validateStructuredOutputAgainstSchema({ message: '確認', summary: {
-        title: null, objective: 'CSV出力', outOfScope: [], acceptanceCriteria: ['CSV取得'], repositoryDirectory: null,
+      validateStructuredOutputAgainstSchema({ message: 'Confirm', summary: {
+        title: null, objective: 'CSV Output', outOfScope: [], acceptanceCriteria: ['CSV Fetch'], repositoryDirectory: null,
         startBranch: null, integrationBranch: null, constraints: [], specifications: null,
       } }, outputSchema);
     });

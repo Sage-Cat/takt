@@ -69,11 +69,11 @@ max_steps: 3
 
 steps:
   - name: plan
-    description: タスク計画
+    description: Task Planning
     persona: planner
     instruction: "Plan the task"
   - name: implement
-    description: 実装
+    description: Implement
     persona: coder
     instruction: "Implement"
   - name: review
@@ -89,7 +89,7 @@ steps:
     expect(result.name).toBe('test-workflow');
     expect(result.description).toBe('Test workflow');
     expect(result.workflowStructure).toBe(
-      '1. plan (タスク計画)\n2. implement (実装)\n3. review'
+      '1. plan (Task Planning)\n2. implement (Implement)\n3. review'
     );
     expect(result.stepPreviews).toEqual([]);
   });
@@ -102,11 +102,11 @@ max_steps: 10
 
 steps:
   - name: plan
-    description: タスク計画
+    description: Task Planning
     persona: planner
     instruction: "Plan"
   - name: reviewers
-    description: 並列レビュー
+    description: Parallel Review
     parallel:
       - name: ai_review
         persona: ai-reviewer
@@ -115,7 +115,7 @@ steps:
         persona: arch-reviewer
         instruction: "Architecture review"
   - name: fix
-    description: 修正
+    description: Fix
     persona: coder
     instruction: "Fix"
 `;
@@ -128,11 +128,11 @@ steps:
     expect(result.name).toBe('coding');
     expect(result.description).toBe('Full coding workflow');
     expect(result.workflowStructure).toBe(
-      '1. plan (タスク計画)\n' +
-      '2. reviewers (並列レビュー)\n' +
+      '1. plan (Task Planning)\n' +
+      '2. reviewers (Parallel Review)\n' +
       '   - ai_review\n' +
       '   - arch_review\n' +
-      '3. fix (修正)'
+      '3. fix (Fix)'
     );
     expect(result.stepPreviews).toEqual([]);
   });

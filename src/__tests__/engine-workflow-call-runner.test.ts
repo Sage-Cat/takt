@@ -129,7 +129,7 @@ describe('WorkflowCallRunner integration', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('WorkflowCallRunner は step_transition abort では abortReason 文字列より child の最終出力を優先する', async () => {
+  it('WorkflowCallRunner  step_transition abort All right abortReason From the string child Prioritize the final output', async () => {
     const parentConfig = createParentWorkflow(tmpDir, {
       name: 'parent',
       initial_step: 'delegate',
@@ -303,7 +303,7 @@ describe('WorkflowCallRunner integration', () => {
     });
   });
 
-  it('WorkflowCallRunner は child の rule_no_match abort reason を親の ABORT 応答へ伝播する', async () => {
+  it('WorkflowCallRunner transmits the child rule-no-chatch austrosized source to its parent ABORT response', async () => {
     const parentConfig = createParentWorkflow(tmpDir, {
       name: 'parent',
       initial_step: 'delegate',
@@ -413,7 +413,7 @@ describe('WorkflowCallRunner integration', () => {
     });
   });
 
-  it('resume_point は workflow_ref が一致する child workflow にだけ適用する', async () => {
+  it('The return_point only applies to child workflow, which matches workflow_ref', async () => {
     writeWorkflow(tmpDir, 'child-a.yaml', `name: shared/workflow
 subworkflow:
   callable: true
@@ -570,7 +570,7 @@ steps:
     expect(createEngine.mock.calls[0]?.[3]?.startStep).toBeUndefined();
   });
 
-  it('resume_point の child step が消えていたら agent 開始前に再開を拒否する', async () => {
+  it('If the reg_point child step has disappeared, refuse to resume before the agent starts', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -660,7 +660,7 @@ steps:
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('resume_point の child step が残っていればその step から再開する', async () => {
+  it('Start again from regex_pointed child step if left', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -761,7 +761,7 @@ steps:
 
   it.each([
     {
-      change: '削除',
+      change: 'Remove',
       savedStep: 'review',
       initialStep: 'fix',
       terminalStep: `  - name: fix
@@ -772,7 +772,7 @@ steps:
         next: COMPLETE`,
     },
     {
-      change: '改名',
+      change: 'Name',
       savedStep: 'review',
       initialStep: 'final',
       terminalStep: `  - name: final
@@ -783,7 +783,7 @@ steps:
         next: COMPLETE`,
     },
     {
-      change: 'kind変更',
+      change: 'kind Change',
       savedStep: 'review',
       initialStep: 'review',
       terminalStep: `  - name: review
@@ -792,7 +792,7 @@ steps:
       - condition: when(true)
         next: COMPLETE`,
     },
-  ])('resume_point の深い child step が$changeされていたら下位 workflow を開始せず再開を拒否する', async ({
+  ])('resume_point deep child step $change If it is, lower workflow Disable resume without starting', async ({
     savedStep,
     initialStep,
     terminalStep,
@@ -932,7 +932,7 @@ ${terminalStep}
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('WorkflowCallRunner は child engine に subworkflow report namespace を渡す', async () => {
+  it('WorkflowCallRunner will give child Genine substructivekflow report names', async () => {
     const parentConfig = createParentWorkflow(tmpDir, {
       name: 'parent',
       initial_step: 'delegate',
@@ -1066,7 +1066,7 @@ ${terminalStep}
     );
   });
 
-  it('WorkflowCallRunner は継承した resolver でも nested child の relative call を直近親基準で解決する', async () => {
+  it('WorkflowCallRunner inherits the property, but even the server solves the needed child’s natural call by direct relatives', async () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
 
@@ -1228,7 +1228,7 @@ steps:
     expect(nestedWorkflow?.name).toBe('nested-child');
   });
 
-  it('WorkflowCallRunner は slug が同じ別名でも child namespace を衝突させない', async () => {
+  it('WorkflowCallRunner does not collide with child namesspace even if slug is the same name', async () => {
     const createChildState = () => ({
       workflowName: 'child',
       currentStep: 'review',
@@ -1365,7 +1365,7 @@ steps:
     expect(namespaceA).not.toEqual(namespaceB);
   });
 
-  it('WorkflowCallRunner は同じ workflow_call step を再実行しても child namespace を衝突させない', async () => {
+  it('WorkflowCallRunner does not collide with child space when reruning the same workflow_call step', async () => {
     const childConfig = createParentWorkflow(tmpDir, {
       name: 'takt/coding',
       initial_step: 'review',

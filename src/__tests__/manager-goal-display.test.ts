@@ -12,16 +12,16 @@ describe('manager goal names', () => {
   });
 
   it('normalizes line breaks and repeated whitespace before shortening', () => {
-    expect(formatGoalName('  顧客\r出力\r\nを\n 改善\t  する  ')).toBe('顧客 出力 を 改善 する');
+    expect(formatGoalName('  \u9867\u5BA2\r\u51FA\u529B\r\n\u3092\n \u6539\u5584\t  \u3059\u308B  ')).toBe('\u9867\u5BA2 \u51FA\u529B \u3092 \u6539\u5584 \u3059\u308B');
   });
 
   it.each(['', ' \t\r\n ', '\x1b[31m\x1b[0m'])('shows the same visible empty name for %j', (objective) => {
     expect(formatGoalName(objective)).toBe('—');
   });
 
-  it.each([23, 24, 25])('limits a Japanese goal name of %i graphemes including the ellipsis', (length) => {
-    const objective = '目'.repeat(length);
-    expect(formatGoalName(objective)).toBe(length <= 24 ? objective : '目'.repeat(23) + '…');
+  it.each([23, 24, 25])('limits a double-width goal name of %i graphemes including the ellipsis', (length) => {
+    const objective = '\u76EE'.repeat(length);
+    expect(formatGoalName(objective)).toBe(length <= 24 ? objective : '\u76EE'.repeat(23) + '…');
   });
 
   it.each(['e\u0301', '👩‍💻'])('keeps %s graphemes intact when shortening', (grapheme) => {
@@ -29,13 +29,13 @@ describe('manager goal names', () => {
   });
 
   it('produces the same name on repeated calls and equivalent whitespace', () => {
-    const expected = formatGoalName('同じ目的の表示をすべての一覧で統一するための長い説明');
-    expect(formatGoalName('同じ目的の表示をすべての一覧で統一するための長い説明')).toBe(expected);
-    expect(formatGoalName('  同じ目的の表示をすべての一覧で統一するための長い説明\n')).toBe(expected);
+    const expected = formatGoalName('\u540C\u3058\u76EE\u7684\u306E\u8868\u793A\u3092\u3059\u3079\u3066\u306E\u4E00\u89A7\u3067\u7D71\u4E00\u3059\u308B\u305F\u3081\u306E\u9577\u3044\u8AAC\u660E');
+    expect(formatGoalName('\u540C\u3058\u76EE\u7684\u306E\u8868\u793A\u3092\u3059\u3079\u3066\u306E\u4E00\u89A7\u3067\u7D71\u4E00\u3059\u308B\u305F\u3081\u306E\u9577\u3044\u8AAC\u660E')).toBe(expected);
+    expect(formatGoalName('  \u540C\u3058\u76EE\u7684\u306E\u8868\u793A\u3092\u3059\u3079\u3066\u306E\u4E00\u89A7\u3067\u7D71\u4E00\u3059\u308B\u305F\u3081\u306E\u9577\u3044\u8AAC\u660E\n')).toBe(expected);
   });
 
   it('removes terminal control sequences before applying the name limit', () => {
-    expect(formatGoalName('\x1b[31m顧客\x1b[0m\r\n出力\x07')).toBe('顧客 出力');
+    expect(formatGoalName('\x1b[31m\u9867\u5BA2\x1b[0m\r\n\u51FA\u529B\x07')).toBe('\u9867\u5BA2 \u51FA\u529B');
   });
 });
 
@@ -46,8 +46,8 @@ describe('manager inquiry summaries', () => {
     expect(row).toBe(`${getLabel('manager.inquiryKinds.operation_request', lang)}: Write output · 641a27cb · ${formatGoalName(getLabel('manager.inquiryNoGoal', lang))} · standalone-tools`);
   });
   it.each(['ja', 'en'] as const)('identifies a goal question and uses the common goal name and summary in %s', (lang) => {
-    const objective = '目的'.repeat(30);
-    const body = '要点\n' + '本文'.repeat(40);
+    const objective = '\u76EE\u7684'.repeat(30);
+    const body = '\u8981\u70B9\n' + '\u672C\u6587'.repeat(40);
     const row = formatPendingQuestion({
       goalId: '550e8400-e29b-41d4-a716-446655440000', repositoryDirectory: '/projects/reporting', objective,
       question: { id: '72b5af80-848e-4633-ab44-015fdd91863b', recipient: 'human', status: 'pending', kind: 'question', body },
@@ -56,15 +56,15 @@ describe('manager inquiry summaries', () => {
   });
   it('keeps the body and question ID ahead of a bounded repository name', () => {
     const row = formatPendingQuestion({
-      goalId: null, owner: { kind: 'repository', repositoryDirectory: '/projects/' + '長'.repeat(80) },
+      goalId: null, owner: { kind: 'repository', repositoryDirectory: '/projects/' + '\u9577'.repeat(80) },
       question: { id: '641a27cb-8468-4e9b-ace2-bf5bf516e349', kind: 'question', recipient: 'human', status: 'pending', body: 'Choose the format' },
     }, 'en');
     expect(row).toMatch(/^Question: Choose the format · 641a27cb/u);
-    expect(row).toContain('長'.repeat(23) + '…');
-    expect(row).not.toContain('長'.repeat(24));
+    expect(row).toContain('\u9577'.repeat(23) + '…');
+    expect(row).not.toContain('\u9577'.repeat(24));
   });
   it('normalizes the body into a single line', () => {
-    expect(formatInquirySummary('  保存先\r\n を\t 選ぶ\n  ')).toBe('保存先 を 選ぶ');
+    expect(formatInquirySummary('  \u4FDD\u5B58\u5148\r\n \u3092\t \u9078\u3076\n  ')).toBe('\u4FDD\u5B58\u5148 \u3092 \u9078\u3076');
   });
 
   it.each([39, 40, 41])('limits a body of %i graphemes including the ellipsis', (length) => {

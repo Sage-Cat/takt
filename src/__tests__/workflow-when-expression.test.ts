@@ -384,7 +384,7 @@ describe('workflow rule condition parsing', () => {
 });
 
 describe('generateStatusRulesComponents interactive default', () => {
-  const rules = [interactiveRule('approved'), interactiveRule('ユーザー入力が必要', true)];
+  const rules = [interactiveRule('approved'), interactiveRule('User input required', true)];
 
   it('should exclude interactive-only rules from the criteria table when interactive is unspecified', async () => {
     const { generateStatusRulesComponents } = await import('../core/workflow/instruction/status-rules.js');
@@ -392,7 +392,7 @@ describe('generateStatusRulesComponents interactive default', () => {
     const components = generateStatusRulesComponents('gate', [{ label: 'approved' }], 'ja');
 
     expect(components.criteriaTable).toContain('approved');
-    expect(components.criteriaTable).not.toContain('ユーザー入力が必要');
+    expect(components.criteriaTable).not.toContain('User input required');
   });
 
   it('should include interactive-only rules in the criteria table when interactive is true', async () => {
@@ -400,10 +400,10 @@ describe('generateStatusRulesComponents interactive default', () => {
 
     const components = generateStatusRulesComponents('gate', [
       { label: 'approved' },
-      { label: 'ユーザー入力が必要' },
+      { label: 'User input required' },
     ], 'ja');
 
-    expect(components.criteriaTable).toContain('ユーザー入力が必要');
+    expect(components.criteriaTable).toContain('User input required');
   });
 });
 

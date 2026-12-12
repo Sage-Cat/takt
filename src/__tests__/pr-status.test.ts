@@ -95,7 +95,7 @@ describe('PR status acquisition', () => {
     expect(runs[0]?.[1].slice(-2)).toEqual(['--repo', 'ghe.example.test/acme/target']);
   });
 
-  it('指定PRの現在head・CI結果・マージ可否・承認状況を取得する', async () => {
+  it('Get specified PR currently Head CI result mergeable status', async () => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS')])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ headSha: 'a'.repeat(40),
       ci: { finished: true, passed: true }, mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN',
@@ -105,29 +105,29 @@ describe('PR status acquisition', () => {
     expect(checkGhCli).not.toHaveBeenCalled();
   });
 
-  it.each(['QUEUED', 'IN_PROGRESS'])('CIが%sなら決着・成功扱いにしない', async (running) => {
+  it.each(['QUEUED', 'IN_PROGRESS'])('CI%s If you do not deal with the decision and success', async (running) => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS'), check(running, '')])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ ci: { finished: false, passed: false } });
   });
 
-  it.each(['FAILURE', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED'])('CIの結論%sを成功扱いしない', async (conclusion) => {
+  it.each(['FAILURE', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED'])('CI That’s the conclusion%s Don’t handle success', async (conclusion) => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', conclusion)])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ ci: { finished: true, passed: false } });
   });
 
-  it('従来のStatusContextが未決着ならCheckRun成功だけでマージ可能にしない', async () => {
+  it('If the current statusContext is not resolved, then only the success of the HeckRun will not allow it to merge', async () => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS'),
       { __typename: 'StatusContext', context: 'external-ci', state: 'PENDING', targetUrl: 'https://ci.example.test/1' }])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ ci: { finished: false, passed: false } });
   });
 
-  it('従来のStatusContext失敗を成功扱いしない', async () => {
+  it('Do not deal successfully with the old', async () => {
     response.mockReturnValue(JSON.stringify(status([
       { __typename: 'StatusContext', context: 'external-ci', state: 'FAILURE', targetUrl: 'https://ci.example.test/1' }])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ ci: { finished: true, passed: false } });
   });
 
-  it('同じ取得APIでhead変更後のCIを再取得し古いheadの成功を保持しない', async () => {
+  it('Do not re-re-fetch the CI after change with the same get APl and retain old head success', async () => {
     response.mockReturnValueOnce(JSON.stringify(status([check('COMPLETED', 'SUCCESS')])))
       .mockReturnValueOnce(JSON.stringify(status([check('IN_PROGRESS', '')], { headRefOid: 'b'.repeat(40) })))
       .mockReturnValueOnce(JSON.stringify(status([check('COMPLETED', 'SUCCESS')], { headRefOid: 'b'.repeat(40) })));
@@ -137,27 +137,27 @@ describe('PR status acquisition', () => {
     expect(response).toHaveBeenCalledTimes(3);
   });
 
-  it('マージ未確定とレビュー未承認の値を保持する', async () => {
+  it('Keep unconfirmed and unreviewed values', async () => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS')],
       { mergeable: 'UNKNOWN', mergeStateStatus: 'UNKNOWN', reviewDecision: 'CHANGES_REQUESTED' })));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ mergeable: 'UNKNOWN',
       mergeStateStatus: 'UNKNOWN', reviewDecision: 'CHANGES_REQUESTED' });
   });
 
-  it('外部取得失敗をCI成功へ変換しない', async () => {
+  it('Do not convert external fetch failure to CI success', async () => {
     response.mockImplementationOnce(() => { throw new Error('gh failed'); });
     await expect(fetchPrStatus(123, '/project')).rejects.toThrow();
     expect(response).toHaveBeenCalled();
   });
 
-  it('CI状態が欠損している応答を成功扱いしない', async () => {
+  it('Do not deal successfully with disabled response', async () => {
     const raw = status(undefined);
     response.mockReturnValue(JSON.stringify(raw));
     await expect(fetchPrStatus(123, '/project')).rejects.toThrow();
     expect(response).toHaveBeenCalled();
   });
 
-  it('空のCI一覧は未決着として保持し成功扱いしない', async () => {
+  it('Keep empty cliches unsolved and do not deal with success', async () => {
     response.mockReturnValue(JSON.stringify(status([])));
     expect(await fetchPrStatus(123, '/project')).toMatchObject({ ci: { finished: false, passed: false } });
   });
@@ -169,7 +169,7 @@ describe('PR status acquisition', () => {
     { oldConclusion: 'cancelled', latestConclusion: null, latestStatus: 'in_progress', latestHead: 'a'.repeat(40), workflowId: 100, passed: false, finished: false, superseded: true },
     { oldConclusion: 'cancelled', latestConclusion: 'success', latestStatus: 'completed', latestHead: 'b'.repeat(40), workflowId: 100, passed: false, finished: true, superseded: false },
     { oldConclusion: 'cancelled', latestConclusion: 'success', latestStatus: 'completed', latestHead: 'a'.repeat(40), workflowId: 200, passed: false, finished: true, superseded: false },
-  ])('同名jobを保持しつつ同一workflow・HEADの後続runだけを採用する: $oldConclusion/$latestConclusion/$latestStatus/$workflowId', async ({
+  ])('Name job Same as holding workflow·HEAD Follow run Adopt only: $oldConclusion/$latestConclusion/$latestStatus/$workflowId', async ({
     oldConclusion, latestConclusion, latestStatus, latestHead, workflowId, passed, finished, superseded,
   }) => {
     const old = (job: number) => ({ ...check('COMPLETED', oldConclusion.toUpperCase()), workflowName: 'CI',
@@ -195,7 +195,7 @@ describe('PR status acquisition', () => {
       : [20, 21, 30, 31].map((job) => `https://github.com/org/repo/actions/runs/${job < 30 ? 10 : 11}/job/${job}`));
   });
 
-  it('後続runの同定に失敗した場合は古い失敗を成功へ変換しない', async () => {
+  it('Do not convert old failure to success if persistent run fails', async () => {
     response.mockImplementation((args: string[]) => {
       if (args[0] === 'pr') return JSON.stringify(status([10, 11].map((id) => ({
         ...check('COMPLETED', id === 10 ? 'CANCELLED' : 'SUCCESS'), workflowName: 'CI',
@@ -207,7 +207,7 @@ describe('PR status acquisition', () => {
     await expect(fetchPrStatus(123, '/project')).rejects.toThrow('Actions run details unavailable');
   });
 
-  it('checkとrunのリポジトリが異なる場合は古い失敗を成功へ変換しない', async () => {
+  it('Do not convert old errors to success if check and run are different', async () => {
     response.mockImplementation((args: string[]) => {
       if (args[0] === 'pr') return JSON.stringify(status([10, 11].map((id) => ({
         ...check('COMPLETED', id === 10 ? 'CANCELLED' : 'SUCCESS'), workflowName: 'CI',
@@ -223,7 +223,7 @@ describe('PR status acquisition', () => {
     await expect(fetchPrStatus(123, '/project')).rejects.toThrow('Actions run does not match the check reference');
   });
 
-  it('同名でも種別と参照先を失わず各チェックの成功・失敗・未完了を渡す', async () => {
+  it('The same name will not lose a species or a reference', async () => {
     const failedUrl = 'https://github.com/org/repo/actions/runs/10/job/20';
     response.mockReturnValue(JSON.stringify(status([
       check('COMPLETED', 'SUCCESS'),
@@ -261,7 +261,7 @@ describe('PR status acquisition', () => {
     });
   }
 
-  it('対象HEADの失敗チェックからrun・attempt・jobとテスト名・アサーションを取得する', async () => {
+  it('So let’s go ahead and run this', async () => {
     installFailureResponses([{ ...check('COMPLETED', 'FAILURE'),
       detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' }]);
 
@@ -272,7 +272,7 @@ describe('PR status acquisition', () => {
           log: expect.stringMatching(/math\.test\.ts > adds[\s\S]*expected 2 to equal 3/) }] }], unavailable: [] });
   });
 
-  it('同じrunを参照する失敗チェックが複数あってもrunを重複取得しない', async () => {
+  it('Do not double-check the run even if there are multiple mistakes to refer to the same run', async () => {
     installFailureResponses(['unit', 'lint'].map((name) => ({ ...check('COMPLETED', 'FAILURE'), name,
       detailsUrl: 'https://github.com/org/repo/actions/runs/10' })));
     expect(await failureEvidence()).toMatchObject({ complete: true });
@@ -281,7 +281,7 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls.filter(([, args]) => args.includes('--log-failed'))).toHaveLength(1);
   });
 
-  it('成功チェックを除外し別HEAD・非Actions・参照先欠落の失敗を取得不能として残す', async () => {
+  it('Excluding success checks and leaving an unrecognized failure', async () => {
     installFailureResponses([
       check('COMPLETED', 'SUCCESS'),
       { ...check('COMPLETED', 'FAILURE'), name: 'lint', detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' },
@@ -296,13 +296,13 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls.some(([, args]) => args.includes('--log') || args.includes('--log-failed'))).toBe(false);
   });
 
-  describe('Actionsのログがない失敗チェック', () => {
+  describe('Unlogged Error Check', () => {
     const actionsFailure = { ...check('COMPLETED', 'FAILURE'), detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' };
     const externalStatus = { __typename: 'StatusContext', context: 'Check unresolved comments', state: 'FAILURE',
       targetUrl: 'https://github.com/org/repo/actions/runs/99' };
     const thirdParty = { ...check('COMPLETED', 'FAILURE'), name: 'third-party', detailsUrl: 'https://ci.example.test/builds/1' };
 
-    it('診断できる失敗は、外部の失敗チェックが混ざっても完全な証拠になり、外部の失敗はexternalに残す', async () => {
+    it('If you’re not able to diagnose a failure, it’s going to be complete evidence, even if it’s mixed with an external failure check', async () => {
       installFailureResponses([actionsFailure, externalStatus, thirdParty]);
 
       expect(await failureEvidence()).toMatchObject({ complete: true, unavailable: [],
@@ -311,7 +311,7 @@ describe('PR status acquisition', () => {
           { name: 'third-party', url: 'https://ci.example.test/builds/1' }] });
     });
 
-    it('外部の失敗チェックだけなら、診断できる証拠がないので不完全にする', async () => {
+    it('If you have an external failure check, you have no evidence to diagnose it', async () => {
       installFailureResponses([externalStatus, thirdParty]);
 
       expect(await failureEvidence()).toEqual({ number: 123, headSha: 'a'.repeat(40), complete: false, checks: [],
@@ -321,7 +321,7 @@ describe('PR status acquisition', () => {
       expect(execFile.mock.calls.filter(([, args]) => args[0] === 'run')).toEqual([]);
     });
 
-    it('ActionsのrunのURLなのに読めない形のCheckRunは、外部にせず取得不能にする', async () => {
+    it('We’re going to have to do this in a different way', async () => {
       const detailsUrl = 'https://github.com/org/repo/actions/runs/10/unknown/20';
       installFailureResponses([actionsFailure, { ...check('COMPLETED', 'FAILURE'), name: 'odd', detailsUrl }]);
 
@@ -331,7 +331,7 @@ describe('PR status acquisition', () => {
       expect(evidence).not.toHaveProperty('external');
     });
 
-    it('クエリ文字列にActionsのrunのパスを含むだけの外部URLは、外部の失敗チェックのまま扱う', async () => {
+    it('We’re going to go through all of the URLs in our query string', async () => {
       const detailsUrl = 'https://ci.example.test/builds/1?from=/actions/runs/10';
       installFailureResponses([actionsFailure, { ...thirdParty, detailsUrl }]);
 
@@ -340,7 +340,7 @@ describe('PR status acquisition', () => {
     });
   });
 
-  describe('fail-fastによる実行途中取消のjob', () => {
+  describe('Expire during mail-fast', () => {
     const run = 'https://github.com/org/repo/actions/runs/10';
     const actionsCheck = (name: string, jobId: number, conclusion = 'FAILURE') => ({
       ...check('COMPLETED', conclusion), name, detailsUrl: `${run}/job/${jobId}` });
@@ -404,9 +404,9 @@ describe('PR status acquisition', () => {
     }
 
     it.each([
-      ['失敗チェックが先', [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')]],
-      ['取消チェックが先', [actionsCheck('e2e', 22, 'CANCELLED'), actionsCheck('unit', 20)]],
-    ] as const)('fail-fastで実行途中に取り消されたjobのログが空でも、同じrunの失敗jobと時系列・fail-fast注釈が一致すれば証拠欠落にしない（%s）', async (_label, checks) => {
+      ['Failure check is ahead', [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')]],
+      ['Check the cancellation', [actionsCheck('e2e', 22, 'CANCELLED'), actionsCheck('unit', 20)]],
+    ] as const)('fail-fast And it was erased on the way job the same run Failure job Time Series fail-fast If the annotation matches, it will not fall out of evidence (%s)', async (_label, checks) => {
       install(checks, [
         job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
         job(22, 'e2e', 'cancelled', cancelledMidSteps, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:05Z' }),
@@ -423,7 +423,7 @@ describe('PR status acquisition', () => {
       }
     });
 
-    it('取消jobの注釈が100件を超えても、後続ページのfail-fast注釈まで辿って証拠欠落にしない', async () => {
+    it('Even if there are over a hundred exposés, don’t miss the evidence', async () => {
       const noise = Array.from({ length: 100 }, (_, index) => ({
         path: '.github', annotation_level: 'warning', message: `Node.js 20 deprecation notice ${index}` }));
       install([actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')], [
@@ -439,7 +439,7 @@ describe('PR status acquisition', () => {
       expect(annotationCall?.[1]).toEqual(expect.arrayContaining(['--paginate', '--slurp']));
     });
 
-    it('run単位の失敗チェックにfail-fast取消jobが混在しても、兄弟失敗のログとfail-fast注釈があれば完全になる', async () => {
+    it('If you’ve got a log of a brother’s failure and a folder-fassed statement, it’ll be complete', async () => {
       install([{ ...check('COMPLETED', 'FAILURE'), name: 'CI', detailsUrl: run }], [
         job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
         job(22, 'e2e', 'cancelled', cancelledMidSteps, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:05Z' }),
@@ -452,7 +452,7 @@ describe('PR status acquisition', () => {
         ] }] });
     });
 
-    it('fail-fast条件を満たす取消jobでも--log-failedに本文があればログを保持する', async () => {
+    it('Even if --log-mailed contains a text, it will still hold a log', async () => {
       install([actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')], [
         job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
         job(22, 'e2e', 'cancelled', cancelledMidSteps, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:05Z' }),
@@ -470,7 +470,7 @@ describe('PR status acquisition', () => {
     });
 
     it.each([
-      ['run自体がcancelled（concurrency取消後に集計jobが失敗した形）',
+      ['run In itself cancelled(concurrency Count after excluding job failed form)',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:01:10Z', completedAt: '2026-10-05T12:01:13Z' }),
@@ -479,7 +479,7 @@ describe('PR status acquisition', () => {
         { 20: 'aggregate failed', 22: '' },
         { conclusion: 'cancelled' },
         { 22: concurrencyAnnotations }],
-      ['run自体がcancelled（時刻が重なっていても外部取消）',
+      ['run In itself cancelled(When the time is overlapping, external cancellation)',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -488,7 +488,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'cancelled' },
         { 22: failFastAnnotations }],
-      ['runはfailureだがjob単位concurrencyで取り消された',
+      ['run failure But...job Units concurrency Canceled',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -497,7 +497,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: concurrencyAnnotations }],
-      ['runはfailureだが取消jobがtimeoutで終了した',
+      ['run failure But it’s gone job timeout And that’s it',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -506,7 +506,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: timeoutAnnotations }],
-      ['fail-fastを示す注釈がなく時刻の重なりだけ',
+      ['fail-fast Shows only time overlaps without annotations',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -515,7 +515,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: [{ path: '.github', annotation_level: 'failure', message: 'The operation was canceled.' }] }],
-      ['注釈取得APIが権限エラーで失敗した',
+      ['Get annotation API failed with permission error',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -524,7 +524,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: new Error('HTTP 403: Resource not accessible') }],
-      ['同じrunにfailureの兄弟jobがない',
+      ['Same as run failure brother job Not available',
         [actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(22, 'e2e', 'cancelled', cancelledMidSteps, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:05Z' }),
@@ -532,7 +532,7 @@ describe('PR status acquisition', () => {
         { 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['兄弟jobの失敗より前に取消jobが終了している',
+      ['Brother job Cancel before failure job It’s over',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:02:00Z' }),
@@ -541,7 +541,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['兄弟jobの失敗より後に取消jobが開始している',
+      ['Brother job canceled after failure job is started',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -550,7 +550,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['取消job自身のstepにfailureがある',
+      ['Clear job Your own step failure Contact Us',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -559,7 +559,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['取消jobの時刻が欠落している',
+      ['Clear job The time is missing',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -568,7 +568,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['兄弟失敗jobのログを取得できていない（本命失敗のログ欠落）',
+      ['Brother failure job Unable to fetch log of the person whose life failed)',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -577,7 +577,7 @@ describe('PR status acquisition', () => {
         { 20: '', 22: '' },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-      ['取消jobの--log-failedが権限エラーで失敗した',
+      ['Clear job--log-failed failed with permission error',
         [actionsCheck('unit', 20), actionsCheck('e2e', 22, 'CANCELLED')],
         [
           job(20, 'unit', 'failure', ranStep, { startedAt: '2026-10-05T12:00:00Z', completedAt: '2026-10-05T12:01:00Z' }),
@@ -586,7 +586,7 @@ describe('PR status acquisition', () => {
         { 20: 'expected 2 to equal 3', 22: new Error('HTTP 403: Resource not accessible') },
         { conclusion: 'failure' },
         { 22: failFastAnnotations }],
-    ] as const)('原因不明・条件不一致の実行途中取消（%s）は証拠欠落として止める', async (_label, checks, jobs, logs, runOverrides, annotationsByJob) => {
+    ] as const)('Cause Unknown / Conditions Unmatched%s)Stopping as a lack of evidence', async (_label, checks, jobs, logs, runOverrides, annotationsByJob) => {
       install([...checks], [...jobs], logs as Record<number, string | Error>, runOverrides, annotationsByJob as Record<number, unknown[] | Error>);
 
       const evidence = await failureEvidence() as PrCiFailure;
@@ -598,7 +598,7 @@ describe('PR status acquisition', () => {
       expect(e2eJob).not.toHaveProperty('cancelledBySibling');
     });
 
-    it('別runの失敗jobは取消jobのfail-fast根拠にしない', async () => {
+    it('So we’re going to have to do that. We’re going to do that', async () => {
       const otherRun = 'https://github.com/org/repo/actions/runs/11';
       response.mockImplementation(() => {
         const args = execFile.mock.calls.at(-1)?.[1] as string[];
@@ -631,7 +631,7 @@ describe('PR status acquisition', () => {
     });
   });
 
-  it.each(['', 'HTTP 403: Resource not accessible by integration'])('ログ不足%jを完全な証拠や外部要因へ変換しない', async (log) => {
+  it.each(['', 'HTTP 403: Resource not accessible by integration'])('Log Shortage%j do not convert to complete evidence or external factors', async (log) => {
     installFailureResponses([{ ...check('COMPLETED', 'FAILURE'),
       detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' }], 'a'.repeat(40), log);
     if (log.startsWith('HTTP')) {
@@ -650,7 +650,7 @@ describe('PR status acquisition', () => {
       })]) });
   });
 
-  it('新attempt成功で旧失敗チェックを更新し再実行対象以外の未完了・失敗は保持する', async () => {
+  it('Update old error checks with new success, and keep unfinished or failed except for rerun targets', async () => {
     const provider = new GitHubProvider();
     const headSha = 'a'.repeat(40);
     const url = 'https://github.com/org/repo/actions/runs/10';
@@ -679,7 +679,7 @@ describe('PR status acquisition', () => {
     { workflowId: 100, latestHead: 'a'.repeat(40), latestStatus: 'in_progress', latestConclusion: null, finished: false, passed: false, oldRerunRead: false },
     { workflowId: 200, latestHead: 'a'.repeat(40), latestStatus: 'completed', latestConclusion: 'success', finished: true, passed: false, oldRerunRead: true },
     { workflowId: 100, latestHead: 'b'.repeat(40), latestStatus: 'completed', latestConclusion: 'success', finished: true, passed: false, oldRerunRead: true },
-  ])('後継runで置換済みの再実行だけを無視する: $workflowId/$latestStatus', async ({
+  ])('A successor run So we’re going to ignore the replacement: $workflowId/$latestStatus', async ({
     workflowId, latestHead, latestStatus, latestConclusion, finished, passed, oldRerunRead,
   }) => {
     const headSha = 'a'.repeat(40);
@@ -712,7 +712,7 @@ describe('PR status acquisition', () => {
   it.each([
     { attempt: 1, status: 'completed', conclusion: 'failure' },
     { attempt: 2, status: 'in_progress', conclusion: null },
-  ])('後継runのない再実行はattempt $attempt/$statusの間待機する', async ({ attempt, status: runStatus, conclusion }) => {
+  ])('A successor run No re-run attempt $attempt/$status Waiting for', async ({ attempt, status: runStatus, conclusion }) => {
     const headSha = 'a'.repeat(40);
     const url = 'https://github.com/org/repo/actions/runs/10';
     response.mockImplementation((args: string[]) => args[0] === 'pr'
@@ -727,7 +727,7 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls.filter(([, args]) => args[0] === 'run')).toHaveLength(1);
   });
 
-  it.each(['success', 'failure'])('複数の再実行では置換済みrunだけを除外し残りの%sを反映する', async (conclusion) => {
+  it.each(['success', 'failure'])('We’re going to replace it with a number of loops run Except for the rest%s Contact Us', async (conclusion) => {
     const headSha = 'a'.repeat(40);
     const runUrl = (id: number) => `https://github.com/org/repo/actions/runs/${id}`;
     response.mockImplementation((args: string[]) => {
@@ -752,7 +752,7 @@ describe('PR status acquisition', () => {
       .map(([, args]) => args[2])).toEqual(['11']);
   });
 
-  it('調査対象runのattemptまたはHEADが変わっていれば再実行しない', async () => {
+  it('Do not rerun the target’s ”run” or HERAD if it’s changed', async () => {
     installFailureResponses([{ ...check('COMPLETED', 'FAILURE'),
       detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' }]);
     const provider = new GitHubProvider();
@@ -762,7 +762,7 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls.filter(([, args]) => args[1] === 'rerun')).toHaveLength(0);
   });
 
-  it('受付後のPR HEAD変更は現在のHEADを保持した失敗状態として返す', async () => {
+  it('After receiving, PPR HERAD change returns as a failure state holding the current HAD', async () => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS')], { headRefOid: 'b'.repeat(40) })));
     const result = await new GitHubProvider().fetchPrStatus(123, '/project', {
       rerun: { number: 123, headSha: 'a'.repeat(40), runs: [{ id: 10, attempt: 1 }] },
@@ -772,7 +772,7 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls).toHaveLength(1);
   });
 
-  it.each([1, 2])('各再実行直前に現在PRのHEADを照合する（比較%s回目）', async () => {
+  it.each([1, 2])('Now before each re-run PR HEAD Determine (comparison)%s(Truth)', async () => {
     const headSha = 'b'.repeat(40);
     const changedHead = 'f'.repeat(40);
     for (const timing of ['run-validation', 'between-runs'] as const) {
@@ -817,14 +817,14 @@ describe('PR status acquisition', () => {
     }
   });
 
-  it('HEAD以外の再実行対象PR不一致は状態へ変換せず拒否する', async () => {
+  it('Rerun object PR in conflict except HAD does not convert to state but rejects', async () => {
     response.mockReturnValue(JSON.stringify(status([check('COMPLETED', 'SUCCESS')])));
     await expect(new GitHubProvider().fetchPrStatus(123, '/project', {
       rerun: { number: 456, headSha: 'a'.repeat(40), runs: [{ id: 10, attempt: 1 }] },
     })).rejects.toThrow();
   });
 
-  it.each(['denied', 'wrong-pr', 'invalid-head'])('再実行直前のPR取得が%sなら再実行しない', async (mode) => {
+  it.each(['denied', 'wrong-pr', 'invalid-head'])('Before rerunning PR Getting%s Don’t re-run', async (mode) => {
     installFailureResponses([{ ...check('COMPLETED', 'FAILURE'),
       detailsUrl: 'https://github.com/org/repo/actions/runs/10/job/20' }]);
     const provider = new GitHubProvider();
@@ -841,7 +841,7 @@ describe('PR status acquisition', () => {
     expect(execFile.mock.calls.filter(([, args]) => args[1] === 'rerun')).toHaveLength(0);
   });
 
-  it('複数runの一部だけ再実行を受け付けても全対象と失敗を返して再実行を繰り返さない', async () => {
+  it('If you accept part of the multiple runs, you return the total object and the failure, and do not repeat it again', async () => {
     const provider = new GitHubProvider();
     const headSha = 'a'.repeat(40);
     const evidence: PrCiFailure = { number: 123, headSha, complete: true, unavailable: [],

@@ -1,13 +1,13 @@
 /**
- * Regression: `structured_output` と `output_contracts.report` を併用した step で、
- * report file が Phase 2 の Markdown ではなく Phase 1 の structured output JSON に
- * なる不具合（issue #1242）。
+ * Regression: `structured_output`  `output_contracts.report` with step So...
+ * Report file is not a Markdown in Pasade 2.
+ * (I'm sorry.)
  *
- * step の structured_output は Phase 1 の遷移判定用であり、report phase の成果物では
- * ない。Phase 2 に outputSchema を渡すと provider はスキーマどおりの JSON を本文として
- * 返し、それがそのまま report file になる。ここでは本番の OptionsBuilder が組み立てた
- * options で report phase を回し、スキーマ順守 provider を模した runAgent double で
- * その退行を捕まえる。
+ * We're going to have to do this in a different way.
+ * If you were to pass outputSchema to one of the most important documents in the history of the world, no.
+ * So we're going to return the value of the file and return it as it is.
+ * options  report phase Turn and follow the schema provider That’s what I’m talking about runAgent double
+ * catching the exit.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -93,7 +93,7 @@ function createBuilder(cwd: string, step: WorkflowStep): OptionsBuilder {
   );
 }
 
-/** スキーマを要求されたらスキーマどおりの JSON を本文として返す実 provider の模写。 */
+/** If the schema is requested, the schema is JSON is the actual word provider Comment */
 function stubSchemaHonoringProvider(): void {
   vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) => {
     options?.onPromptResolved?.({
@@ -125,7 +125,7 @@ describe('report phase with structured_output', () => {
   });
 
   it('writes the Phase 2 Markdown report instead of the Phase 1 structured output', async () => {
-    // Given: structured_output と report を併用する step
+    // Given: step with serv_output and report
     const step = createStep();
     const builder = createBuilder(cwd, step);
     stubSchemaHonoringProvider();

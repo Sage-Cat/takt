@@ -4,18 +4,18 @@ import { buildSessionKey } from '../core/workflow/session-key.js';
 import type { WorkflowStep } from '../core/models/types.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-SESSION-ISOLATION` (要件71,72,73,74,75,109)
- *   - effective server 集合は agent/thread/session 開始前に確定する
- *   - session/cache/pool は異なる解決済み MCP server 集合を共有しない
- *   - session/cache/pool の識別情報やログへ token/header/env 解決値を含めない
- *   - session resume 時の集合変更挙動を provider 別に明示する
- *   - identity は server 名と秘密値を除いた server 構造を含む
+ * Content complete (see plan. md):
+ * - `MCP-SESSION-ISOLATION` (Requirements 71,72,73,74,75,109)
+ *   - efficiency server must be established before the agent/thread/ session starts.
+ *   - session/ cache/ pool has been solved differently and does not share MCP server meetings
+ *   - Do not include theken/ header/ env solution value in session/ cache/ pop's identification or log
+ *   - I'm going to make it clear to you otherwise.
+ *   -identity contains a server structure that contains a name and a secret value.
  *
- * 反例:
- *   - session key に MCP 集合を含めない → 異なる集合が同じ session を共有
- *   - resume 時に集合変更を黙って許可する
- *   - identity に秘密値を含める
+ * Examples:
+ *   - session key does not include the MCP assembly
+ *   - Allow me to make a change at the time of the assembly.
+ *   - Include secret values in identity
  */
 
 function createStep(overrides: Partial<WorkflowStep> = {}): WorkflowStep {
@@ -30,7 +30,7 @@ function createStep(overrides: Partial<WorkflowStep> = {}): WorkflowStep {
 }
 
 describe('buildSessionKey with MCP identity (MCP-SESSION-ISOLATION)', () => {
-  it('Given two steps with the same persona/provider but different MCP server sets, Then session keys differ (要件74)', () => {
+  it('Give two sets with the same persona/ support but different MCP server sets, and then session keys differ (1374)', () => {
     const step = createStep({ persona: 'coder', provider: 'claude' });
     const noMcp = buildSessionKey(step, { provider: 'claude' });
     const withMcp = buildSessionKey(step, { provider: 'claude', mcpServerIdentity: 'common:stdio' });
@@ -52,7 +52,7 @@ describe('buildSessionKey with MCP identity (MCP-SESSION-ISOLATION)', () => {
     expect(setA).toBe(setB);
   });
 
-  it('Given a session key with MCP identity, Then the key does NOT contain token/header/env resolved values (要件75)', () => {
+  it('Give a session key with MCP integrity, Then the key doesn’t contain empty / header / env reserved values (reques 75)', () => {
     const step = createStep({ persona: 'coder', provider: 'claude' });
     // The identity may include non-secret server structure, but never secrets.
     const key = buildSessionKey(step, { provider: 'claude', mcpServerIdentity: 'common:stdio' });

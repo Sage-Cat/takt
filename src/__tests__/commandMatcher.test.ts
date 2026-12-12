@@ -121,8 +121,8 @@ describe('start-of-line detection', () => {
 // =================================================================
 describe('end-of-line detection', () => {
   it('should detect /go at the end with preceding text as user note', () => {
-    const result = matchSlashCommand('ここまでの内容で実行して /go');
-    expect(result).toEqual({ command: '/go', text: 'ここまでの内容で実行して' });
+    const result = matchSlashCommand('We’re going to go through all of the elements in the list /go');
+    expect(result).toEqual({ command: '/go', text: 'We’re going to go through all of the elements in the list' });
   });
 
   it('should detect /go at the end without preceding text', () => {
@@ -131,33 +131,33 @@ describe('end-of-line detection', () => {
   });
 
   it('should detect /cancel at the end', () => {
-    const result = matchSlashCommand('やっぱりやめる /cancel');
-    expect(result).toEqual({ command: '/cancel', text: 'やっぱりやめる' });
+    const result = matchSlashCommand('I knew it. I quit /cancel');
+    expect(result).toEqual({ command: '/cancel', text: 'I knew it. I quit' });
   });
 
   it('should detect /retry at the end', () => {
-    const result = matchSlashCommand('もう一回 /retry');
-    expect(result).toEqual({ command: '/retry', text: 'もう一回' });
+    const result = matchSlashCommand('Again /retry');
+    expect(result).toEqual({ command: '/retry', text: 'Again' });
   });
 
   it('should detect /replay at the end', () => {
-    const result = matchSlashCommand('再実行して /replay');
-    expect(result).toEqual({ command: '/replay', text: '再実行して' });
+    const result = matchSlashCommand('Re-run /replay');
+    expect(result).toEqual({ command: '/replay', text: 'Re-run' });
   });
 
   it('should detect /resume at the end', () => {
-    const result = matchSlashCommand('セッション復元 /resume');
-    expect(result).toEqual({ command: '/resume', text: 'セッション復元' });
+    const result = matchSlashCommand('Session Restoration /resume');
+    expect(result).toEqual({ command: '/resume', text: 'Session Restoration' });
   });
 
   it('should detect /accept at the end', () => {
-    const result = matchSlashCommand('この内容で採用 /accept');
-    expect(result).toEqual({ command: '/accept', text: 'この内容で採用' });
+    const result = matchSlashCommand('Contact Us /accept');
+    expect(result).toEqual({ command: '/accept', text: 'Contact Us' });
   });
 
   it('should detect /tell at the end with preceding text as user note', () => {
-    const result = matchSlashCommand('Android 対応は不要と伝えて /tell');
-    expect(result).toEqual({ command: '/tell', text: 'Android 対応は不要と伝えて' });
+    const result = matchSlashCommand('Android Not required /tell');
+    expect(result).toEqual({ command: '/tell', text: 'Android Not required' });
   });
 });
 
@@ -176,7 +176,7 @@ describe('middle-of-text (not recognized)', () => {
   });
 
   it('should not detect /go in the middle of text', () => {
-    const result = matchSlashCommand('テキスト中に /go を含むがコマンドではない文');
+    const result = matchSlashCommand('In text /go Include but not a command');
     expect(result).toBeNull();
   });
 
@@ -212,16 +212,16 @@ describe('middle-of-text (not recognized)', () => {
   });
 
   it.each([
-    'この /issue #456 を説明して',
+    'This /issue #456 Explain',
     '/issueX 456',
   ])('should not treat %s as an /issue command', (input) => {
     expect(matchSlashCommand(input)).toBeNull();
   });
 
   it.each([
-    '説明 /retry の意味',
+    'Description /retry Meaning',
     '`/retry`',
-    '> /retry の説明',
+    '> /retry Description',
     '```text\n/retry\n```',
     '~~~text\n/retry\n~~~',
     '````text\n```text\n/retry\n```\n````',

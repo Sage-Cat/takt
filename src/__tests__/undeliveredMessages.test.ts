@@ -40,11 +40,11 @@ describe('undelivered messages', () => {
   });
 
   it.each([
-    '修正対象\n```ts\nconst x = 1;\n```',
-    '``````text\n```ts\nx\n~~~\ny\n~~~\n未完了',
+    'Revised\n```ts\nconst x = 1;\n```',
+    '``````text\n```ts\nx\n~~~\ny\n~~~\n Not completed',
   ])('should preserve the complete text and keep the current message outside its fence: %s', (text) => {
     const messages = new UndeliveredMessages();
     messages.begin(text).interrupt();
-    expectUndeliveredPrompt(messages.begin('続けて').prompt, [text], '続けて');
+    expectUndeliveredPrompt(messages.begin('Go on').prompt, [text], 'Go on');
   });
 });

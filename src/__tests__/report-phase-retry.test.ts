@@ -98,8 +98,8 @@ function createContext(
     lastResponse: currentLastResponse,
     resolveSessionKey: (step) => step.persona ?? step.name,
     getSessionId: (_persona: string) => currentSessionId,
-    // 本番の OptionsBuilder.buildResumeOptions / buildNewSessionReportOptions と同じく
-    // report phase では outputSchema を渡さない。
+    // RECORD OptionsBuilder.buildResumeOptions / buildNewSessionReportOptions Same as
+    // Do not pass outputSchema at report table.
     buildResumeOptions: (_step, sessionId, overrides) => ({
       cwd: reportDir,
       resolvedProvider: primaryProvider,
@@ -644,7 +644,7 @@ describe('runReportPhase retry with new session', () => {
     expect(ctx.getSessionId('coder')).toBe(sessionId);
   });
 
-  it('deterministic validatorが不正reportをfresh sessionで全文再生成する', async () => {
+  it('The deteristic valueidator regenerates entire sentence in freesh session', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const phase1Result = 'Authoritative Phase 1 result';
@@ -710,7 +710,7 @@ describe('runReportPhase retry with new session', () => {
       .toEqual(['implement:7:2:1', 'implement:7:2:2']);
   });
 
-  it('provider response後のvalidator例外でもusageを失敗attemptへ一度だけ記録する', async () => {
+  it('We’re going to have to write a new function. We’re going to write it down', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(reportDir, 'Authoritative Phase 1 result');
@@ -744,7 +744,7 @@ describe('runReportPhase retry with new session', () => {
     );
   });
 
-  it('provider response取得前の例外はundefined usageで失敗attemptを一度だけ記録する', async () => {
+  it('We’re going to have to add a new variable', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(reportDir, 'Authoritative Phase 1 result');
@@ -762,7 +762,7 @@ describe('runReportPhase retry with new session', () => {
     );
   });
 
-  it('fresh reportも不正なら設定済みfallbackを一度だけ使う', async () => {
+  it('Use preset floorbacks only once if freesh report is invalid', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(
@@ -817,7 +817,7 @@ describe('runReportPhase retry with new session', () => {
       .toEqual(['implement:8:2:1', 'implement:8:2:2', 'implement:8:2:3']);
   });
 
-  it('single-attempt modeはvalidator失敗後に追加report retryを行わない', async () => {
+  it('So let’s go ahead and try this out', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(reportDir, 'Fresh Phase 1 result', 'fresh-phase1-session');
@@ -845,7 +845,7 @@ describe('runReportPhase retry with new session', () => {
     expect(vi.mocked(runAgent)).toHaveBeenCalledOnce();
   });
 
-  it('先行invalidの回復要否を最終fallback provider errorでも保持する', async () => {
+  it('Keep the preinvalid’s recovery value even the last', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(
@@ -890,7 +890,7 @@ describe('runReportPhase retry with new session', () => {
     });
   });
 
-  it('pure provider error列だけならfresh Phase 1回復を要求しない', async () => {
+  it('Do not ask for a freesh Pasade 1 if only a service error string', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(
@@ -937,7 +937,7 @@ describe('runReportPhase retry with new session', () => {
     });
   });
 
-  it('先行tool callの回復要否を後続provider errorでも保持する', async () => {
+  it('Keep previous row ”cool calling or otherwise”', async () => {
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('freeform-review.md');
     const ctx = createContext(
@@ -1243,7 +1243,7 @@ describe('runReportPhase retry with new session', () => {
   });
 
   it('should reject the provider-native StructuredOutput tool in phase 2', async () => {
-    // Given: report phase は構造化出力を要求しないので StructuredOutput は汚染セッション由来の違反
+    // If you want to do this, you have to do it in your browser.
     const reportDir = join(tmpRoot, '.takt', 'runs', 'sample-run', 'reports');
     const step = createStep('plain-report-structured-tool.md');
     const ctx = createContext(reportDir, undefined, 'plain-structured-tool-session');

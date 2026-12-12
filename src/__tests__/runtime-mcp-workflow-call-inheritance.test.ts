@@ -80,7 +80,7 @@ function prepareExecutionRequest(
   } as Parameters<WorkflowCallExecutor['execute']>[0];
 }
 
-describe('WorkflowCallExecutor mcpAssignment inheritance (要件114)', () => {
+describe('WorkflowCallExecutor mcpAssignment inheritance (Requirements 114)', () => {
   it('Given parent WorkflowEngineOptions with mcpAssignment, When execute is called, Then childOptions.mcpAssignment equals the parent section (same reference)', async () => {
     const parentConfig = {
       name: 'parent',

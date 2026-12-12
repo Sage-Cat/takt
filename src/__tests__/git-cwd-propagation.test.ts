@@ -71,7 +71,7 @@ beforeEach(() => {
 
 describe('cwd propagation: routing-inputs', () => {
   describe('resolveIssueInput', () => {
-    it('cwd を指定した場合は checkCliStatus と fetchIssue に cwd を渡す', async () => {
+    it('cwd If you specify checkCliStatus  fetchIssue  cwd Passing', async () => {
       // Given
       const issue = { number: 42, title: 'Test', body: 'Body', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -86,7 +86,7 @@ describe('cwd propagation: routing-inputs', () => {
       expect(mockFetchIssue).toHaveBeenCalledWith(42, '/worktree/clone');
     });
 
-    it('cwd 省略時は checkCliStatus と fetchIssue に cwd を渡さない', async () => {
+    it('cwd When omitted checkCliStatus  fetchIssue  cwd Don’t get it', async () => {
       // Given
       const issue = { number: 10, title: 'Issue', body: '', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -103,7 +103,7 @@ describe('cwd propagation: routing-inputs', () => {
   });
 
   describe('resolvePrInput', () => {
-    it('cwd を指定した場合は checkCliStatus と fetchPrReviewComments に cwd を渡す', async () => {
+    it('cwd If you specify checkCliStatus  fetchPrReviewComments  cwd Passing', async () => {
       // Given
       const prReview = {
         number: 456,
@@ -127,7 +127,7 @@ describe('cwd propagation: routing-inputs', () => {
       expect(mockFetchPrReviewComments).toHaveBeenCalledWith(456, '/worktree/clone');
     });
 
-    it('cwd 省略時は checkCliStatus と fetchPrReviewComments に cwd を渡さない', async () => {
+    it('cwd When omitted checkCliStatus  fetchPrReviewComments  cwd Don’t get it', async () => {
       // Given
       const prReview = {
         number: 100,
@@ -154,29 +154,29 @@ describe('cwd propagation: routing-inputs', () => {
 });
 
 describe('cwd propagation: GitProvider pattern A interface consistency', () => {
-  it('findExistingPr は branch が第1引数、cwd が第2引数（オプショナル）', () => {
+  it('findExistingPr  branch But first...1 arguments,cwd But first...2 Argument (optional)', () => {
     // Given
     const pr = { number: 1, url: 'https://github.com/org/repo/pull/1' };
     mockFindExistingPr.mockReturnValue(pr);
 
-    // When: パターンA（末尾オプショナル）で呼び出す
+    // When: Call with Pattern Abstractive
     const provider = {
       findExistingPr: (branch: string, cwd?: string) =>
         mockFindExistingPr(branch, cwd),
     };
     const result = provider.findExistingPr('feat/branch', '/project');
 
-    // Then: 引数順が (branch, cwd) であること
+    // The argument order is (branch, cwd)
     expect(mockFindExistingPr).toHaveBeenCalledWith('feat/branch', '/project');
     expect(result).toBe(pr);
   });
 
-  it('createPullRequest は options が第1引数、cwd が第2引数（オプショナル）', () => {
+  it('createPullRequest  options But first...1 arguments,cwd But first...2 Argument (optional)', () => {
     // Given
     const prResult = { success: true, url: 'https://github.com/org/repo/pull/1' };
     mockCreatePullRequest.mockReturnValue(prResult);
 
-    // When: パターンA（末尾オプショナル）で呼び出す
+    // When: Call with Pattern Abstractive
     const provider = {
       createPullRequest: (options: { branch: string; title: string; body: string }, cwd?: string) =>
         mockCreatePullRequest(options, cwd),
@@ -184,44 +184,44 @@ describe('cwd propagation: GitProvider pattern A interface consistency', () => {
     const opts = { branch: 'feat/x', title: 'PR', body: 'body' };
     const result = provider.createPullRequest(opts, '/project');
 
-    // Then: 引数順が (options, cwd) であること
+    // The argument order is (options, cwd)
     expect(mockCreatePullRequest).toHaveBeenCalledWith(opts, '/project');
     expect(result).toBe(prResult);
   });
 
-  it('commentOnPr は prNumber が第1引数、body が第2引数、cwd が第3引数（オプショナル）', () => {
+  it('commentOnPr  prNumber But first...1 arguments,body But first...2 arguments,cwd But first...3 Argument (optional)', () => {
     // Given
     const commentResult = { success: true };
     mockCommentOnPr.mockReturnValue(commentResult);
 
-    // When: パターンA（末尾オプショナル）で呼び出す
+    // When: Call with Pattern Abstractive
     const provider = {
       commentOnPr: (prNumber: number, body: string, cwd?: string) =>
         mockCommentOnPr(prNumber, body, cwd),
     };
     const result = provider.commentOnPr(42, 'Updated!', '/project');
 
-    // Then: 引数順が (prNumber, body, cwd) であること
+    // Then: Argument order (prNumber, body, cwd) It’s true
     expect(mockCommentOnPr).toHaveBeenCalledWith(42, 'Updated!', '/project');
     expect(result).toBe(commentResult);
   });
 
-  it('findExistingPr の cwd 省略時は undefined が渡される（provider側で process.cwd() にフォールバック）', () => {
+  it('findExistingPr  cwd When omitted undefined Passed(provider On the side process.cwd() to fallback)', () => {
     // Given
     mockFindExistingPr.mockReturnValue(undefined);
 
-    // When: cwd を省略して呼び出す
+    // When: Call with cwd
     const provider = {
       findExistingPr: (branch: string, cwd?: string) =>
         mockFindExistingPr(branch, cwd),
     };
     provider.findExistingPr('feat/branch');
 
-    // Then: cwd は undefined
+    // Then: cwd is undefined
     expect(mockFindExistingPr).toHaveBeenCalledWith('feat/branch', undefined);
   });
 
-  it('createPullRequest の cwd 省略時は undefined が渡される', () => {
+  it('createPullRequest  cwd When omitted undefined Passed', () => {
     // Given
     mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/1' });
 
@@ -239,7 +239,7 @@ describe('cwd propagation: GitProvider pattern A interface consistency', () => {
     );
   });
 
-  it('commentOnPr の cwd 省略時は undefined が渡される', () => {
+  it('commentOnPr  cwd When omitted undefined Passed', () => {
     // Given
     mockCommentOnPr.mockReturnValue({ success: true });
 
@@ -256,7 +256,7 @@ describe('cwd propagation: GitProvider pattern A interface consistency', () => {
 });
 
 describe('cwd propagation: addTask wiring', () => {
-  it('addTask の PR 取得フローは cwd を checkCliStatus と fetchPrReviewComments に渡す', async () => {
+  it('addTask  PR Get Flow cwd  checkCliStatus  fetchPrReviewComments Pass to', async () => {
     // Given
     const prReview = {
       number: 10,
@@ -327,25 +327,25 @@ describe('cwd propagation: addTask wiring', () => {
   });
 });
 
-describe('cwd propagation: string型引数の位置逆転による誤用検出', () => {
-  it('findExistingPr に旧シグネチャ (cwd, branch) で渡すと意味が逆転する', () => {
-    // Given: 旧パターン B の引数順で呼んでしまった場合
+describe('FALSE detection of cwd procedure: position change of string argument', () => {
+  it('findExistingPr Old Signecha in (cwd, branch) The meaning is reversed when passed with', () => {
+    // If you call it in the order of the old pattern B
     mockFindExistingPr.mockReturnValue(undefined);
 
-    // When: 間違った順番で呼ぶ（cwd が branch 位置に入る）
+    // When: (scwd goes into banch position in wrong order)
     const wrongCall = () => {
-      // 実装後: findExistingPr(branch, cwd?) なので、
-      // 旧パターンの findExistingPr('/project', 'feat/x') は
-      // branch='/project', cwd='feat/x' として解釈される
+      // After implementation: findExistingPr(branch, cwd?) So,
+      // Old Pattern findExistingPr('/project', 'feat/x')
+      // This is called "batch=/project," which is translated as "fwd='feat/x'.
       mockFindExistingPr('/project', 'feat/x');
     };
     wrongCall();
 
-    // Then: 第1引数が branch として使われるため、
-    // '/project' がブランチ名として渡されてしまう
-    // この検証はテストケースのドキュメントとして機能する
+    // So let's go through the code.
+    // '/project' will be passed as a branch name
+    // This confirmation works as a test case document
     expect(mockFindExistingPr).toHaveBeenCalledWith('/project', 'feat/x');
-    // ↑ これは意図的に "間違った" 呼び出しの記録。
-    // 実装者はこのケースに注意すること。
+    // This is deliberately a wrong call record.
+    // The implementation should be careful of this case.
   });
 });

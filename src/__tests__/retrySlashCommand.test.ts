@@ -100,7 +100,7 @@ vi.mock('../shared/prompt/index.js', () => ({
 vi.mock('../shared/i18n/index.js', () => ({
   getLabel: vi.fn((key: string, lang: string) => {
     if (key === 'orderRevision.attachmentsHeading') {
-      return lang === 'ja' ? '添付画像' : 'Attachments';
+      return lang === 'ja' ? 'Attached Images' : 'Attachments';
     }
     return 'Mock label';
   }),
@@ -219,7 +219,7 @@ describe('/retry slash command', () => {
 
   it('should keep /go in prose, quoted text, and a closed code fence out of command handling', async () => {
     setupRawStdin(toRawInputs([
-      '説明 /go の意味',
+      'Description /go Meaning',
       '`/go`',
       '```text\n/go\n```',
       '/cancel',

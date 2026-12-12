@@ -680,10 +680,10 @@ describe('TUI local commands', () => {
   );
 
   it.each([
-    ['assistant description in English', 'en', { enableAssistantRetryCommands: true }, 'Revise a failed task instruction and queue it'],
-    ['assistant description in Japanese', 'ja', { enableAssistantRetryCommands: true }, '失敗タスクの指示書を改訂して再投入'],
-    ['saved-order description in English', 'en', { enableRetryCommand: true }, 'Review and resubmit the saved task instruction'],
-    ['saved-order description in Japanese', 'ja', { enableRetryCommand: true }, '保存済みの指示書を確認して再投入'],
+    ['assistant description with English config', 'en', { enableAssistantRetryCommands: true }, 'Revise a failed task instruction and queue it'],
+    ['assistant description with legacy config', 'ja', { enableAssistantRetryCommands: true }, 'Revise a failed task instruction and queue it'],
+    ['saved-order description with English config', 'en', { enableRetryCommand: true }, 'Review and resubmit the saved task instruction'],
+    ['saved-order description with legacy config', 'ja', { enableRetryCommand: true }, 'Review and resubmit the saved task instruction'],
   ] as const)('uses the operation-specific /retry completion for %s', (_label, lang, availability, expected) => {
     expect(resolveSlashCompletions('/retry', lang, availability)).toEqual([{
       command: '/retry',
@@ -756,7 +756,7 @@ describe('TUI local commands', () => {
         kind: 'handoff',
         text: '#456',
       });
-      expect(conversation.isCommandLine('この /issue #456 を説明して')).toBe(false);
+      expect(conversation.isCommandLine('This /issue #456 Explain')).toBe(false);
       expect(conversation.isCommandLine('/issueX 456')).toBe(false);
       expect(conversation.resolveLocalCommand('/issueX 456')).toBeNull();
       expect(mockCallAIWithRetry).not.toHaveBeenCalled();

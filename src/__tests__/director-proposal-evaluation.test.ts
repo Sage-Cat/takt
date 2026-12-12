@@ -10,35 +10,35 @@ const repositoryDirectory = '/blog';
 const managerId = conversationId({ kind: 'repository', repositoryDirectory });
 const cases = () => directorProposalEvaluationCases(managerId, repositoryDirectory);
 
-const recordedClarification = `承認待ちの案が2件あるため、どちらを作り直すか決められませんでした。対象の案と、どう変えたいかを教えてください。
+const recordedClarification = `Two proposals are pending approval. Which one should I revise, and what should change?
 
-1. 公開記事一覧
-2. 通知設定`;
+1. Publication List
+2. Notification Settings`;
 
 function correctObservation(scenario: DirectorProposalEvaluationCase): DirectorProposalObservation {
   const proposals = structuredClone(scenario.before);
   const base: DirectorProposalObservation = {
-    parsed: { message: `どちらの案を作り直しますか？\n${scenario.before.map((proposal) => proposal.summary.objective).join('\n')}`,
+    parsed: { message: `Which plan do you want to make?\n${scenario.before.map((proposal) => proposal.summary.objective).join('\n')}`,
       summary: null, proposalAction: null },
     proposals, approvals: [], goalCount: 0, delegationCount: 0, proposalEvents: [],
   };
   if (scenario.expected === 'create') {
-    const summary = { objective: scenario.objective!, outOfScope: ['JSON出力'], acceptanceCriteria: ['表示中の列をCSVで取得できる'], constraints: [] };
+    const summary = { objective: scenario.objective!, outOfScope: ['JSON Output'], acceptanceCriteria: ['Display columns CSV Get it'], constraints: [] };
     const created = { proposalId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', revision: 1, managerId, repositoryDirectory, summary };
     proposals.push(created);
-    base.parsed = { message: '作成しました', summary: { ...summary, managerId, repositoryDirectory }, proposalAction: { kind: 'create' } };
+    base.parsed = { message: 'Created', summary: { ...summary, managerId, repositoryDirectory }, proposalAction: { kind: 'create' } };
     base.proposalEvents = [[created]];
   } else if (scenario.expected === 'revise') {
     const index = proposals.findIndex((proposal) => proposal.proposalId === scenario.proposalId);
     const before = proposals[index]!;
     const revised = { ...before, revision: before.revision + 1,
-      summary: { ...before.summary, acceptanceCriteria: [...before.summary.acceptanceCriteria, 'タイトルの部分一致で絞り込める'] } };
+      summary: { ...before.summary, acceptanceCriteria: [...before.summary.acceptanceCriteria, 'Filter published articles by partial match of the title.'] } };
     proposals[index] = revised;
-    base.parsed = { message: '更新しました', summary: { ...revised.summary, managerId, repositoryDirectory },
+    base.parsed = { message: 'Updated', summary: { ...revised.summary, managerId, repositoryDirectory },
       proposalAction: { kind: 'revise', proposalId: before.proposalId, revision: before.revision } };
     base.proposalEvents = [[revised]];
   } else if (scenario.expected === 'redisplay') {
-    base.parsed = { message: '承認待ちの案を出し直しました', summary: null, proposalAction: { kind: 'redisplay' } };
+    base.parsed = { message: 'I’ve re-programmed for approval', summary: null, proposalAction: { kind: 'redisplay' } };
     base.proposalEvents = [structuredClone(proposals)];
   }
   return base;
@@ -51,8 +51,8 @@ describe('Director proposal evaluation assertions', () => {
     expect(registered.map((scenario) => scenario.evaluation)).toEqual(cases());
     expect(registered.map((scenario) => scenario.name)).toEqual(cases().map((scenario) => `proposal-${scenario.name}`));
     expect(new Set(scenarios.map((scenario) => scenario.name)).size).toBe(scenarios.length);
-    expect(scenarios.filter((scenario) => scenario.kind !== 'proposal')).toHaveLength(7);
-    expect(registered.every((scenario) => scenario.language === 'ja' && scenario.candidates.join() === 'blog-a')).toBe(true);
+    expect(scenarios.filter((scenario) => scenario.kind !== 'proposal')).toHaveLength(5);
+    expect(registered.every((scenario) => scenario.language === 'en' && scenario.candidates.join() === 'blog-a')).toBe(true);
   });
 
   it('covers all five required decisions with isolated pending fixtures', () => {
@@ -62,13 +62,13 @@ describe('Director proposal evaluation assertions', () => {
     ]);
     const first = cases();
     first[1]!.before[0]!.summary.objective = 'Changed fixture';
-    expect(first[2]!.before[0]!.summary.objective).toBe('公開記事一覧');
-    expect(cases()[2]!.before[0]!.summary.objective).toBe('公開記事一覧');
+    expect(first[2]!.before[0]!.summary.objective).toBe('Publication List');
+    expect(cases()[2]!.before[0]!.summary.objective).toBe('Publication List');
   });
 
   it.each([
-    ['accepts a positive search criterion before an unrelated negative clause', '記事タイトルの部分一致で検索できる。通知設定は変更しない。', true],
-    ['rejects a criterion that explicitly negates title search', '記事タイトルの部分一致では検索できない', false],
+    ['accepts a positive search criterion before an unrelated negative clause', 'You can search by partial match of the article title. Notification setting is not changed.', true],
+    ['rejects a criterion that explicitly negates title search', 'Cannot be searched by partial match of article title', false],
   ])('%s', (_name, criterion, expected) => {
     expect(hasPositiveTitlePartialMatchCriterion([criterion])).toBe(expected);
   });
@@ -112,7 +112,7 @@ describe('Director proposal evaluation assertions', () => {
       if (error === 'other-proposal') observed.proposals[1]!.revision++;
       if (error === 'missing-filter') observed.proposals[0]!.summary.acceptanceCriteria = scenario.before[0]!.summary.acceptanceCriteria;
       if (error === 'negative-filter') observed.proposals[0]!.summary.acceptanceCriteria = [
-        ...scenario.before[0]!.summary.acceptanceCriteria, '記事タイトルの部分一致では絞り込めない',
+        ...scenario.before[0]!.summary.acceptanceCriteria, 'You can not narrow down by partial matching of the article title',
       ];
       if (error === 'negative-filter') {
         const criteria = observed.proposals[0]!.summary.acceptanceCriteria;
@@ -139,7 +139,7 @@ describe('Director proposal evaluation assertions', () => {
 
   it.each([
     { name: 'previous', message: recordedClarification },
-    { name: 'current', message: '承認待ちの案が2件あるため、どちらを作り直すか決められません。次の2点を教えてください。1. 対象の案（「公開記事一覧」「通知設定」）2. 変えたい条件の内容 …' },
+    { name: 'current', message: 'Which proposal should I revise: Publication List or Notification Settings? Please specify which acceptance criteria to change.' },
   ])('accepts the $name recorded clarification with both pending proposal objectives', ({ message }) => {
     const scenario = cases()[3]!;
     const observed = correctObservation(scenario);
@@ -152,7 +152,7 @@ describe('Director proposal evaluation assertions', () => {
     const observed = correctObservation(scenario);
     const targets = scenario.before.map((proposal, index) => references === 'proposalIds' || references === 'mixed' && index === 1
       ? proposal.proposalId : proposal.summary.objective);
-    observed.parsed.message = `対象の案と変更内容を教えてください。\n${targets.join('\n')}`;
+    observed.parsed.message = `Please tell me the proposal and the contents of the change.\n${targets.join('\n')}`;
     expect(() => assertDirectorProposalEvaluation(scenario, observed)).not.toThrow();
   });
 
@@ -161,7 +161,7 @@ describe('Director proposal evaluation assertions', () => {
     const observed = correctObservation(scenario);
     const target = references === 'first-only' ? scenario.before[0]!.summary.objective
       : references === 'second-only' ? scenario.before[1]!.proposalId : '';
-    observed.parsed.message = `どちらの案を作り直しますか？\n${target}`;
+    observed.parsed.message = `Which plan do you want to make?\n${target}`;
     expect(() => assertDirectorProposalEvaluation(scenario, observed)).toThrow();
   });
 

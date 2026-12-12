@@ -169,7 +169,7 @@ describe('workflow structured_output fallback integration', () => {
     const state = await engine.run();
 
     expect(state.status).toBe('aborted');
-    // エンジンの fresh retry で 1 回再実行されるが、同じ parse error で確定する
+    // Once run with the "Fresh test" engine, it is determined by the same parse error
     expect(mockProviderCall).toHaveBeenCalledTimes(2);
     expect(abortFailure).toMatchObject({
       kind: 'step_error',
@@ -182,7 +182,7 @@ describe('workflow structured_output fallback integration', () => {
 
   it.each([
     {
-      name: 'opening fence と json の間に空白がある',
+      name: 'opening fence  json There is a space between',
       content: [
         '``` json',
         '{"action":"enqueue_new_task"}',
@@ -190,7 +190,7 @@ describe('workflow structured_output fallback integration', () => {
       ].join('\n'),
     },
     {
-      name: '4 本の backtick fence を使う',
+      name: '4 Book backtick fence Use',
       content: [
         '````json',
         '{"action":"enqueue_new_task"}',
@@ -198,14 +198,14 @@ describe('workflow structured_output fallback integration', () => {
       ].join('\n'),
     },
     {
-      name: 'tilde fence を使う',
+      name: 'tilde fence Use',
       content: [
         '~~~json',
         '{"action":"enqueue_new_task"}',
         '~~~',
       ].join('\n'),
     },
-  ])('非対応 provider の不完全な fenced JSON（$name）は Markdown fallback にしない', async ({ content }) => {
+  ])('Contact Us provider Incomplete fenced JSON($name) Markdown fallback Never', async ({ content }) => {
     writeFileSync(
       join(projectDir, '.takt', 'schemas', 'followup-task.json'),
       readFileSync(join(process.cwd(), 'builtins', 'schemas', 'followup-task.json'), 'utf-8'),
@@ -275,7 +275,7 @@ describe('workflow structured_output fallback integration', () => {
     expect(callOptions.outputSchema).toBeUndefined();
   });
 
-  it('通常の Markdown 本文に JSON fence のコード例があっても task fallback を維持する', async () => {
+  it('If there is a code example of JSON field in the normal Markdown text, keep track of whether or not you want to make sure that it is safe', async () => {
     writeFileSync(
       join(projectDir, '.takt', 'schemas', 'followup-task.json'),
       readFileSync(join(process.cwd(), 'builtins', 'schemas', 'followup-task.json'), 'utf-8'),

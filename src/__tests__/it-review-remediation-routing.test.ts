@@ -176,7 +176,7 @@ describe('review-remediation return routing and report handoff', () => {
       expect(review?.text).not.toContain('FIX_REPORT_EVIDENCE');
       expect(review?.text).not.toContain('OTHER_REPORT_fix-verification.md');
       expect(review?.text).toContain(language === 'ja'
-        ? '## 未供給の成果物入力\n- remediation: fix-plan.md, fix-report.md, fix-verification.md; producer未実行、固定版と実行IDは未供給'
+        ? '## Enter unsupply product\n- remediation: fix-plan.md, fix-report.md, fix-verification.md; producer Unrun, fixed and run ID Not supplied'
         : '## Unavailable declared report inputs\n- remediation: fix-plan.md, fix-report.md, fix-verification.md; producer has not run; fixed version and execution ID not supplied');
       expect(prompts.some(prompt => prompt.step === 'fix-plan')).toBe(false);
     },
@@ -386,10 +386,10 @@ describe('review-remediation return routing and report handoff', () => {
       expect(consumer?.text).not.toContain('STALE_REVIEW');
       if (expected === 'partial') {
         expect(consumer?.text).toContain('CURRENT_PARTIAL_REVIEW');
-        expect(consumer?.text).toContain('（参照先の報告 plan.md はこの run に存在しない）');
+        expect(consumer?.text).toContain('(Reporting references plan.md This is run not present)');
         expect(consumer?.text).not.toContain('STALE_PLAN');
       } else if (expected === 'missing') {
-        expect(consumer?.text).toContain('（参照先の報告 review.md はこの run に存在しない）');
+        expect(consumer?.text).toContain('(Reporting references review.md This is run not present)');
         expect(consumer?.text).not.toContain('CURRENT_review.md');
       } else {
         expect(consumer?.text).toContain('Read CURRENT_review.md');
@@ -549,7 +549,7 @@ describe('review-remediation return routing and report handoff', () => {
     const state = await engine.run();
     expect(state.status, reasons.join('; ')).toBe('completed');
     expect(prompts).toHaveLength(1);
-    expect(prompts[0]).toContain('（参照先の報告 review.md はこの run に存在しない）');
+    expect(prompts[0]).toContain('(Reporting references review.md This is run not present)');
     expect(prompts[0]).not.toContain('STALE_PARENT_REVIEW');
   });
 });

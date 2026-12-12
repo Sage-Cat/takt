@@ -769,7 +769,7 @@ isolatedWorkerTest('delivers daemon credentials only to each concurrent task and
     expect(second.pid).not.toBe(first.pid);
     expect(worker.parent()).toMatchObject({ openai: hash('worker-env-value'), git: null });
     const parentSequence = Number(worker.parent().sequence);
-    expect(first.prompt).toContain('$｛REMOTE_PROVIDER_TEST_KEY｝');
+    expect(first.prompt).toContain('${REMOTE_PROVIDER_TEST_KEY}');
     worker.release();
     await vi.waitFor(() => expect(f.store.read().tasks.every((task) => task.status === 'completed'), worker.output()
       + JSON.stringify(f.store.read().tasks.map((task) => task.failure))).toBe(true), { timeout: 30_000 });
@@ -1082,7 +1082,7 @@ isolatedWorkerTest('restarts on another worker from the saved SHA with a new gen
     expect(head.stdout.trim()).toBe(f.originalSha);
     const goal = await new GoalStore(f.project).get(goalRecord().id);
     expect(JSON.stringify(goal.workLog)).toMatch(/w1/);
-    expect(JSON.stringify(goal.workLog)).toMatch(/removed|restart|最初|削除/i);
+    expect(JSON.stringify(goal.workLog)).toMatch(/removed|restart|First|Remove/i);
   } finally { worker.releaseAll(); other?.releaseAll(); await f.close(); }
 });
 
@@ -1282,14 +1282,14 @@ isolatedWorkerTest('preserves an environment reference in task text through inpu
   let f: Awaited<ReturnType<typeof fixture>> | undefined;
   try {
     f = await fixture();
-    const task = '文字列 ${REMOTE_TEST_KEY} を説明する';
+    const task = 'String ${REMOTE_TEST_KEY} I’ll explain';
     f.store.update((current) => ({ tasks: current.tasks.map((record) => ({ ...record, content: task })) }));
     const workflow = 'name: remote-fixture\nsteps:\n  - name: work\n    instruction: "{task}"\n    rules:\n      - condition: when(true)\n        next: COMPLETE\n';
     const result = await configuredRealWorker(f, { workflow });
     expect(result.task.status, result.worker.output()).toBe('completed');
     const agents = result.observed.filter((value) => value.kind === 'agent');
     expect(agents).toHaveLength(1);
-    expect(agents[0]!.prompt).toContain('$｛REMOTE_TEST_KEY｝');
+    expect(agents[0]!.prompt).toContain('${REMOTE_TEST_KEY}');
     expect(agents[0]!.prompt).not.toContain('fake-daemon-value');
     const input = JSON.parse(readFileSync(join(f.project, '.takt/remote-executions', result.task.execution_id!, 'input/execution.json'), 'utf8'));
     expect(input.task).toBe(task);
@@ -1336,7 +1336,7 @@ isolatedWorkerTest.each(['ja', 'en'] as const)('uses daemon %s instructions and 
     const agents = result.observed.filter((value) => value.kind === 'agent');
     expect(agents.length).toBeGreaterThan(1);
     expect(agents[0]!.permission).toBe('edit');
-    expect(agents.map((value) => value.prompt).join('\n')).toContain(language === 'ja' ? '## 作業結果' : '## Work Results');
+    expect(agents.map((value) => value.prompt).join('\n')).toContain(language === 'ja' ? '## Work Results' : '## Work Results');
     for (const agent of agents) { expect(agent.cli).toEqual(Array(6).fill(cliPath)); expect(agent.auth).toEqual(['worker-mcp-auth', 'worker-provider-auth', '/worker-git-auth']); }
   } finally { await f.close(); }
 });
@@ -1463,10 +1463,10 @@ isolatedWorkerTest('delivers an instruction and a stop to the same real executio
     const first = await worker.wait(1);
     await vi.waitFor(() => expect(runPage(f)).toMatchObject({ currentStep: 'work' }), { timeout: 10_000 });
     const runSlug = f.store.read().tasks[0]!.run_slug!;
-    const content = '境界条件を確認する\n' + 'あ'.repeat(50_000);
+    const content = 'Check Boundary Conditions\n' + 'Oh'.repeat(50_000);
     const told = await tellTaktRun({ cwd: f.project, runSlug, content });
     expect(told.isError, firstTextContent(told.content)).not.toBe(true);
-    await vi.waitFor(() => expect(readFileSync(join(f.project, '.takt/runs', runSlug, 'remote-controls.jsonl'), 'utf8')).toContain('境界条件を確認する'), { timeout: 10_000 });
+    await vi.waitFor(() => expect(readFileSync(join(f.project, '.takt/runs', runSlug, 'remote-controls.jsonl'), 'utf8')).toContain('Check Boundary Conditions'), { timeout: 10_000 });
     worker.release(first);
     const second = await worker.wait(2, first.executionId);
     expect(second).toMatchObject({ pid: first.pid, denied: 'EPERM' });
@@ -1525,21 +1525,21 @@ isolatedWorkerTest.each([false, true])('continues the same real executor and tra
     const sequence = await logs.acknowledgedSequence();
     expect(sequence).toBeGreaterThan(0);
     const runSlug = before.run_slug!;
-    const told = await tellTaktRun({ cwd: f.project, runSlug, content: '切断前の指示' });
+    const told = await tellTaktRun({ cwd: f.project, runSlug, content: 'Instructions before cutting' });
     expect(told.isError, firstTextContent(told.content)).not.toBe(true);
     await waitForControlAcknowledgement(f, first.executionId, 1);
     f.disconnect();
-    const pending = await tellTaktRun({ cwd: f.project, runSlug, content: '再接続後に適用する指示' });
+    const pending = await tellTaktRun({ cwd: f.project, runSlug, content: 'Commands left after reconnection' });
     expect(pending.isError, firstTextContent(pending.content)).not.toBe(true);
     if (restart) await f.stopDaemon();
     worker.release(first); const second = await worker.wait(2, first.executionId);
     expect(second.pid).toBe(first.pid);
-    expect(second.prompt).toContain('切断前の指示');
+    expect(second.prompt).toContain('Instructions before cutting');
     worker.release(second);
     const third = await worker.wait(3, first.executionId);
     expect(third).toMatchObject({ pid: first.pid, denied: 'EPERM' });
     expect(third.prompt).toContain('Verify the result');
-    expect(third.prompt).not.toContain('再接続後に適用する指示');
+    expect(third.prompt).not.toContain('Commands left after reconnection');
     expect(JSON.stringify(runPage(f, 'report', 'phase-1.md'))).toContain('remote report 1');
     expect(runPage(f).stepLogs).toEqual([]);
     const deadline = f.store.read().tasks[0]!.remote_assignment!.leaseExpiresAt;
@@ -1561,7 +1561,7 @@ isolatedWorkerTest.each([false, true])('continues the same real executor and tra
     worker.release(third);
     const fourth = await worker.wait(4, first.executionId);
     expect(fourth).toMatchObject({ pid: first.pid, denied: 'EPERM' });
-    expect(fourth.prompt).toContain('再接続後に適用する指示');
+    expect(fourth.prompt).toContain('Commands left after reconnection');
     await vi.waitFor(() => expect(runPage(f)).toMatchObject({ currentStep: 'verify' }), { timeout: 15_000 });
     expect(JSON.stringify(runPage(f, 'log', undefined, workIndex)).match(/remote log 2/g)).toHaveLength(1);
     worker.release(fourth);

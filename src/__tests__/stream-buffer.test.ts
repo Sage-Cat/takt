@@ -6,7 +6,7 @@ describe('LineTimeSliceBuffer', () => {
     vi.useRealTimers();
   });
 
-  it('改行までを返し、残りはバッファする', () => {
+  it('Return to the new line and the rest buffer', () => {
     const flushed: Array<{ key: string; text: string }> = [];
     const buffer = new LineTimeSliceBuffer({
       flushIntervalMs: 100,
@@ -18,7 +18,7 @@ describe('LineTimeSliceBuffer', () => {
     expect(flushed).toEqual([]);
   });
 
-  it('time-slice経過で未改行バッファをflushする', async () => {
+  it('Flash unrelined buffer after time-slice', async () => {
     vi.useFakeTimers();
     const flushed: Array<{ key: string; text: string }> = [];
     const buffer = new LineTimeSliceBuffer({
@@ -34,7 +34,7 @@ describe('LineTimeSliceBuffer', () => {
     expect(flushed).toEqual([{ key: 'a', text: 'partial' }]);
   });
 
-  it('time-slice flush は境界（空白/句読点）までで切る', async () => {
+  it('Time-sliceflush will be cut to border space/ Punctuation', async () => {
     vi.useFakeTimers();
     const flushed: Array<{ key: string; text: string }> = [];
     const buffer = new LineTimeSliceBuffer({
@@ -52,7 +52,7 @@ describe('LineTimeSliceBuffer', () => {
   });
 
   it.each([1, 10, 24, 30])(
-    '先頭の境界文字だけでは切らず、minTimedFlushChars=%s でも同一語を分割しない',
+    'The first boundary character is not cut,minTimedFlushChars=%s But not split the same',
     async (minTimedFlushChars) => {
       vi.useFakeTimers();
       const flushed: Array<{ key: string; text: string }> = [];
@@ -76,7 +76,7 @@ describe('LineTimeSliceBuffer', () => {
     },
   );
 
-  it('境界がない文字列は maxTimedBufferMs 経過後に強制flushする', async () => {
+  it('Without boundaries, strings will be forced to flash after maxTimedBufferMs', async () => {
     vi.useFakeTimers();
     const flushed: Array<{ key: string; text: string }> = [];
     const buffer = new LineTimeSliceBuffer({
@@ -86,15 +86,15 @@ describe('LineTimeSliceBuffer', () => {
       onTimedFlush: (key, text) => flushed.push({ key, text }),
     });
 
-    buffer.push('a', '高松市保育需要');
+    buffer.push('a', 'Takamatsu City Childcare Demand');
     await vi.advanceTimersByTimeAsync(60);
     expect(flushed).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(120);
-    expect(flushed).toEqual([{ key: 'a', text: '高松市保育需要' }]);
+    expect(flushed).toEqual([{ key: 'a', text: 'Takamatsu City Childcare Demand' }]);
   });
 
-  it('flushAllでタイマーを止めて内容を回収する', () => {
+  it('Stop the timer at the flashAll and retrieve the contents', () => {
     const flushed: Array<{ key: string; text: string }> = [];
     const buffer = new LineTimeSliceBuffer({
       flushIntervalMs: 100,

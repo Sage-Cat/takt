@@ -375,7 +375,7 @@ describe('Caccia report lifecycle', () => {
     })) };
 
     const execution = await runReport(JSON.stringify(report), { threadCount: 5, workflowAbort,
-      workResponse: 'ABORT: 5 件中 3 件を修正。残る 2 件は設計判断が必要。' });
+      workResponse: 'ABORT: 5 In Case 3 Fix the case. I’ll stay 2 Design decisions are required.' });
 
     expect(execution.error).toBeInstanceOf(Error);
     const message = (execution.error as Error).message;
@@ -431,7 +431,7 @@ describe('Caccia report lifecycle', () => {
     const policy = readFileSync(new URL(`../../builtins/${language}/facets/policies/caccia-review.md`, import.meta.url), 'utf8').trim();
     mockRunStatusJudgmentPhase.mockResolvedValueOnce({
       label: language === 'ja'
-        ? 'レポートの outcome が complete で、妥当な指摘をすべて修正し、全スレッドの判断がそろった'
+        ? 'Report outcome  complete corrected all reasonable points, and all threads were determined'
         : 'The report outcome is complete, all valid findings are fixed, and every thread has a decision',
       method: 'phase3_tag',
     });

@@ -38,16 +38,16 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
-            { id: 'backend', description: 'API、repository、server-side実装を扱う', knowledge: 'backend-api' },
+            { id: 'backend', description: 'API,repository,server-side Handling implementations', knowledge: 'backend-api' },
             {
               id: 'transaction',
-              description: 'transaction境界、rollback、排他制御を扱う',
+              description: 'transaction boundary,rollback,I’ll handle exclusive control',
               policy: 'transaction-correctness',
               knowledge: 'database-transaction',
             },
             {
               id: 'backward-compatibility',
-              description: '公開APIやschemaの互換性を維持する',
+              description: 'Public API Hey schema Keep compatibility',
               policy: ['backward-compatibility'],
             },
           ],
@@ -60,7 +60,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
-            { id: 'backend', description: 'API、repository、server-side実装を扱う', knowledge: 'backend-api' },
+            { id: 'backend', description: 'API,repository,server-side Handling implementations', knowledge: 'backend-api' },
           ],
         },
       }, [{
@@ -91,14 +91,14 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).not.toThrow();
     });
 
-    it('should reject an empty pool (C-LOAD-FAILFAST: pool が空)', () => {
+    it('Should return an empty bell (C-LOAD-FAILESFAST: empty)', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: { candidates: [] },
       });
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a candidate with a duplicate id (C-LOAD-FAILFAST: candidate ID の重複)', () => {
+    it('Should return a Canadian with a different id (C-LOAD-FAILESFAST: duplicate of the ID)', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -110,7 +110,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow(/duplicate/i);
     });
 
-    it('should reject a candidate with an empty id (C-CANDIDATE-SCHEMA: id は非空)', () => {
+    it('Should return a candid with an empty id (C-CANDIDENTE-SCH: not empty)', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -121,7 +121,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a candidate with an empty description (C-CANDIDATE-SCHEMA: description は非空)', () => {
+    it('Should return a candid with an empty description (C-CANDIDENTE-SCH: is empty)', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -132,7 +132,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a candidate with neither policy nor knowledge (C-CANDIDATE-SCHEMA: 両方欠落)', () => {
+    it('Should report a loss with secondary authority none known (C-CANDIDENTE-SCH: both missing)', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -143,7 +143,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a candidate with an empty policy array (C-CANDIDATE-SCHEMA: 空配列)', () => {
+    it('If the array is empty, then the array will be empty', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -154,7 +154,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a candidate with an empty knowledge array (C-CANDIDATE-SCHEMA: 空配列)', () => {
+    it('If the array is empty, then the array will be empty', () => {
       const raw = baseWorkflowWithFacetPools({
         fix: {
           candidates: [
@@ -225,7 +225,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).not.toThrow();
     });
 
-    it('should reject dynamic_facets on a workflow_call step (C-LOAD-FAILFAST: 通常 agent step 以外)', () => {
+    it('If a workinglow_call step (C-LOAD-FAILFAST: usually except for an agent step)', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{
@@ -253,7 +253,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(nestedRaw)).toThrow();
     });
 
-    it('should reject dynamic_facets on a parallel parent step (C-LOAD-FAILFAST: 通常 agent step 以外)', () => {
+    it('?php $a = $a = array (’r’; $a = array (’r’); $a = array (’r’; $a = array (’r’); $a = array (’r’); $a = array (’r’); $a = array (’r’); $a = array (’a’s); $a = array (a’s); $a = array (a’s); $a = array (a’s); $a = array (a’s); $a = array (a’s); $a = array (a’s); $a = array (a’s); $a = array (a); $a = array (a); $a = array (a); $a = array (a); $a); $b = array (a = array (a); $a); $a); $a); $b = array (a) $a = array (a) $a); $a); $b = $a); $b = $a = $a = array (a = array (a = array', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{
@@ -336,7 +336,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject max_selected of 0 (C-LOAD-FAILFAST: max_selected が不正)', () => {
+    it('should return max_selected of 0 (C-LOAD-FAILFAST: max_selected)', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{
@@ -352,7 +352,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a negative max_selected (C-LOAD-FAILFAST: max_selected が不正)', () => {
+    it('Should return a critical max_select (C-LOAD-FAILIST: max_selected)', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{
@@ -368,7 +368,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject a non-integer max_selected (C-LOAD-FAILFAST: max_selected が不正)', () => {
+    it('Should return a non-arter max_select (C-LOAD-FAILESFAST: max_selected)', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{
@@ -384,7 +384,7 @@ describe('facet_pools schema (C-CANDIDATE-SCHEMA, C-USES-INLINE-MIX, C-EXTERNAL-
       expect(() => WorkflowConfigRawSchema.parse(raw)).toThrow();
     });
 
-    it('should reject dynamic_facets referencing an undefined pool (C-LOAD-FAILFAST: 未知 pool)', () => {
+    it('Should return dynamic_faces referencing an undefined filter (C-LOAD-FAILFAST: unknown filter)', () => {
       const raw = baseWorkflowWithFacetPools(
         { fix: { uses: 'implementation-fix' } },
         [{

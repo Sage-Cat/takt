@@ -10,7 +10,7 @@ import { expect, it } from 'vitest';
 import { createIsolatedEnv, updateIsolatedConfig } from '../helpers/isolated-env.js';
 import { createLocalRepo } from '../helpers/test-repo.js';
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 it.each(['\x07', '\x1b\\'])('pastes a manager image ending in %j at the multiline caret in a real PTY and preserves text on invalid input', async (terminator) => {
   const isolated = createIsolatedEnv(); const repository = createLocalRepo();
   updateIsolatedConfig(isolated.taktDir, { provider: 'mock', language: 'en', manager: { auto_run: false } });
@@ -43,32 +43,32 @@ MockProvider.prototype.setup = function(config) {
     session = startTaktPty({ args: ['manager'], cwd: repository.path, injectProvider: false,
       env: { ...isolated.env, TAKT_MOCK_SCENARIO: scenario, NODE_OPTIONS: `--import=${pathToFileURL(preload).href}` } });
     await session.waitForScreen('manager prompt', (screen) => screen.includes('Discuss your goal'));
-    session.write('\x1b[200~前\n後\x1b[201~');
-    await session.waitForScreen('multiline draft', (screen) => screen.includes('後'));
+    session.write('\x1b[200~Previous\n After\x1b[201~');
+    await session.waitForScreen('multiline draft', (screen) => screen.includes('After'));
     session.write('\x01'); session.write('\x1b]');
     const payload = `1337;File=inline=1:${png.toString('base64')}`;
     session.write(payload.slice(0, 28)); session.write(payload.slice(28));
     if (terminator.startsWith('\x1b')) session.write('\x1b');
-    session.write(terminator.slice(-1) + '末尾');
-    await session.waitForScreen('image at the draft caret', (screen) => screen.includes('[Image #1]末尾後'));
+    session.write(terminator.slice(-1) + 'End');
+    await session.waitForScreen('image at the draft caret', (screen) => screen.includes('[Image #1]After'));
     const canonical = realpathSync(repository.path);
     const images = new ConversationImageStore(canonical, conversationId({ kind: 'repository', repositoryDirectory: canonical }));
     const saved = (await images.read()).images;
     expect(saved).toHaveLength(1);
     session.write('\r');
     await session.waitForScreen('completed image response', (screen) => screen.includes('Image request completed.') && screen.includes('Discuss your goal'));
-    expect(JSON.parse(readFileSync(observed, 'utf8').trim())).toEqual({ text: `前\n[Image #1] (\`${images.path(saved[0]!.fileName)}\`)末尾後`, images: [
+    expect(JSON.parse(readFileSync(observed, 'utf8').trim())).toEqual({ text: `Previous\n[Image #1] (\`${images.path(saved[0]!.fileName)}\`)After`, images: [
       { id: saved[0]!.id, path: images.path(saved[0]!.fileName), readable: true, native: false },
     ] });
-    session.write('本文'); session.write('\x1b]');
+    session.write('Text'); session.write('\x1b]');
     session.write(`1337;File=inline=1:${Buffer.from('invalid').toString('base64')}${terminator}`);
-    await session.waitForScreen('paste failure without payload in the draft', (screen) => screen.includes('The image could not be pasted.') && screen.includes('本文'));
+    await session.waitForScreen('paste failure without payload in the draft', (screen) => screen.includes('The image could not be pasted.') && screen.includes('Text'));
     expect((await session.visibleScreen()).join('\n')).not.toContain('1337;File');
     session.write('\r');
     await session.waitForScreen('text-only draft submitted after image failure', (screen) => screen.includes('Text request completed.') && screen.includes('Discuss your goal'));
     const turns = readFileSync(observed, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
     expect(turns).toHaveLength(2);
-    expect(turns[1]).toEqual({ text: '本文', images: [] });
+    expect(turns[1]).toEqual({ text: 'Text', images: [] });
     session.write('\x03'); expect(await session.waitForExit()).toBe(0);
     expect((await images.read()).images).toEqual(saved);
     expect(readFileSync(images.path(saved[0]!.fileName))).toEqual(png);

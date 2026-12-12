@@ -317,7 +317,7 @@ it('orders repositories in the same conversation by their restored acceptance ti
     { conversationId: 'conversation', repositoryDirectory, intervalSeconds: 1800 },
     { conversationId: 'conversation', repositoryDirectory: olderRepository, intervalSeconds: 1800 },
   ] });
-  // dispatcher と同じく、最初の受付成功後は共有 conversation の枠が埋まる。
+  // Like the depatcher, after the first success of the reception, the frame of shared communication will be filled.
   f.accept.mockImplementation(async (input) => {
     f.setPending(true);
     return { kind: 'accepted', eventId: input.eventId, operationId: input.eventId, acceptedSequence: 1 };

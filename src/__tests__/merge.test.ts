@@ -46,17 +46,17 @@ describe('Merge target selection and execution', () => {
     mocks.provider.mockReturnValue({ checkCliStatus: () => ({ available: true }),
       fetchPrDetails: mocks.details, fetchPrStatus: mocks.status, fetchPrSelectionData: mocks.selectionData });
     mocks.selectionData.mockImplementation((number: number) => ({ number, title: `PR ${number}`, body: 'Description', files: ['docs/guide.md'] }));
-    mocks.agent.mockResolvedValue({ status: 'done', content: '', persona: 'selector', structuredOutput: { selected: true, reason: '意図に合う' } });
+    mocks.agent.mockResolvedValue({ status: 'done', content: '', persona: 'selector', structuredOutput: { selected: true, reason: 'Fits the purpose' } });
     setPrs([pr(123), pr(456)]);
     executePrWorkflow.mockResolvedValue({ success: true, merged: true, outcome: 'merged' });
   });
 
-  it('専用の同時処理数は未設定時2を使う', () => {
+  it('Use unset time2 for custom synchronization count', () => {
     expect(resolveMergeSettings(undefined).concurrency).toBe(2);
     expect(resolveMergeSettings({ concurrency: 5 }).concurrency).toBe(5);
   });
 
-  it.each([2, 3, 4])('実行時並列数%sを設定値より優先して各PRのworkflowへ渡す', async (concurrency) => {
+  it.each([2, 3, 4])('Number of running parallels%s Prioritize each PR workflow Pass to', async (concurrency) => {
     await run({ concurrency }, { concurrency: 7 });
     expect(executePrWorkflow).toHaveBeenCalledTimes(2);
     for (const [request] of executePrWorkflow.mock.calls) {
@@ -64,7 +64,7 @@ describe('Merge target selection and execution', () => {
     }
   });
 
-  it('番号指定時は不一致条件とdraft除外を適用せず指定PRだけを実行する', async () => {
+  it('When specifying a number, execute only a specified PR without applying the incompatibility and draft exception', async () => {
     await run({ prNumber: 123, where: { author: 'other', draft: false } },
       { where: { labels: ['absent'] } });
     expect(processedNumbers()).toEqual([123]);
@@ -74,7 +74,7 @@ describe('Merge target selection and execution', () => {
     expect(mocks.selectionData).not.toHaveBeenCalled();
   });
 
-  it('条件がなければdraft・fork以外のopen PRを一巡して再スキャンしない', async () => {
+  it('Do not rescan around open PR except for Drft-fork without conditions', async () => {
     setPrs([pr(123), pr(456, { draft: true }), pr(789, { same_repository: false })]);
     await run();
     expect(processedNumbers().sort()).toEqual([123]);
@@ -84,7 +84,7 @@ describe('Merge target selection and execution', () => {
     expect(mocks.selectionData).not.toHaveBeenCalled();
   });
 
-  it('既定のproviderへ番号一覧取得を引き継ぐ', async () => {
+  it('Take on number list to the specified provider', async () => {
     setPrs([]);
     mocks.provider.mockReturnValue({ listOpenPrNumbers, fetchPrListItem });
     expect(await runMerge({ projectCwd: '/project', concurrency: 1, settings: resolveMergeSettings(undefined) }))
@@ -92,21 +92,21 @@ describe('Merge target selection and execution', () => {
     expect(listOpenPrNumbers).toHaveBeenCalledWith('/project');
   });
 
-  it('providerが一括取得に未対応なら詳細やworkflowを開始しない', async () => {
+  it('Do not start details or workfrows if proviser is not equal to batch fetching', async () => {
     mocks.provider.mockReturnValue({});
     await expect(runMerge({ projectCwd: '/project', concurrency: 1,
       settings: resolveMergeSettings(undefined) })).rejects.toThrow('does not support bulk');
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('番号一覧の取得失敗では先行番号の詳細やworkflowを開始しない', async () => {
+  it('The number list failed to start with the details of the previous line number or the workfrow', async () => {
     listOpenPrNumbers.mockImplementation(() => { throw new Error('page failed'); });
     await expect(run()).rejects.toThrow('page failed');
     expect(fetchPrListItem).not.toHaveBeenCalled();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('一件の詳細取得失敗を集計し後続PRの処理を続ける', async () => {
+  it('Count the details of a matter and continue processing PR', async () => {
     fetchPrListItem.mockImplementation((number: number) => {
       if (number === 123) throw new Error('details unavailable');
       return pr(number);
@@ -115,37 +115,37 @@ describe('Merge target selection and execution', () => {
     expect(processedNumbers()).toEqual([456]);
   });
 
-  it('includeDraftはdraftと非draftの両方を対象にする', async () => {
+  it('We’re going to have to do that. We’re going to do that', async () => {
     setPrs([pr(123), pr(456, { draft: true })]);
     await run({ includeDraft: true });
     expect(processedNumbers().sort()).toEqual([123, 456]);
   });
 
-  it.each(['CLI', 'config'])('%sのincludeForks指定でforkと同一repositoryを対象にする', async (source) => {
+  it.each(['CLI', 'config'])('%s includeForks In the specification fork Same as repository Contact Us', async (source) => {
     setPrs([pr(123), pr(456, { same_repository: false })]);
     await run(source === 'CLI' ? { includeForks: true } : {}, source === 'config' ? { includeForks: true } : {});
     expect(processedNumbers()).toEqual([123, 456]);
   });
 
-  it('same_repository=falseだけではforkの既定除外を迂回しない', async () => {
+  it('We’re not going to do that', async () => {
     setPrs([pr(123), pr(456, { same_repository: false })]);
     await run({}, { where: { same_repository: false } });
     expect(processedNumbers()).toEqual([]);
   });
 
-  it('CLI条件で設定のfork包含とdraft包含を置換する', async () => {
+  it('Replace fork encapsulated and draft contains with cli conditions', async () => {
     setPrs([pr(123), pr(456, { same_repository: false }), pr(789, { draft: true })]);
     await run({ where: { author: 'alice' } }, { includeForks: true, includeDraft: true });
     expect(processedNumbers()).toEqual([123]);
   });
 
-  it('includeForksだけのCLI条件で設定条件全体を置換する', async () => {
+  it('Replace the whole configuration with a CLI condition for only includeForks', async () => {
     setPrs([pr(123), pr(456, { same_repository: false })]);
     await run({ includeForks: true }, { where: { author: 'absent' } });
     expect(processedNumbers()).toEqual([123, 456]);
   });
 
-  it('設定のdraft条件だけでは既定のdraft除外を迂回しない', async () => {
+  it('Do not bypass the predefined draft condition alone', async () => {
     setPrs([pr(123), pr(456, { draft: true })]);
     await run({}, { where: { draft: true } });
     expect(processedNumbers()).toEqual([]);
@@ -160,37 +160,37 @@ describe('Merge target selection and execution', () => {
     ['head wildcard', { head_branch: 'takt/*' }, { head_branch: 'manual/fix' }],
     ['managed', { managed_by_takt: true }, { managed_by_takt: false }],
     ['repository', { same_repository: true }, { same_repository: false }],
-  ])('%s条件で一致するPRだけを実行する', async (_name, where, mismatch) => {
+  ])('%s Consistent in Conditions PR Run only', async (_name, where, mismatch) => {
     setPrs([pr(123), pr(456, mismatch)]);
     await run({ where });
     expect(processedNumbers()).toEqual([123]);
   });
 
-  it('CLI条件は設定条件全体を置換し未指定項目を混合しない', async () => {
+  it('The CLI condition replaces the entire configuration and does not mix the unspecified items', async () => {
     setPrs([pr(123), pr(456, { author: 'bob', labels: ['different'] })]);
     await run({ where: { author: 'bob' } }, { where: { author: 'alice', labels: ['ready'], base_branch: 'release' } });
     expect(processedNumbers()).toEqual([456]);
   });
 
-  it('includeDraftだけのCLI指定でも設定条件全体を置換する', async () => {
+  it('If you’re using a CLI parameter, you can replace the whole configuration condition with only includeDraft', async () => {
     setPrs([pr(123), pr(456, { draft: true })]);
     await run({ includeDraft: true }, { where: { author: 'absent' } });
     expect(processedNumbers().sort()).toEqual([123, 456]);
   });
 
-  it('workflowだけのCLI指定では設定条件を保持する', async () => {
+  it('Keep configuration conditions for only workingflow CLI specified', async () => {
     setPrs([pr(123), pr(456, { author: 'bob' })]);
     await run({ workflow: 'custom-review' }, { where: { author: 'bob' }, workflow: 'configured-review' });
     expect(processedNumbers()).toEqual([456]);
     expect(executePrWorkflow.mock.calls[0]?.[0]).toMatchObject({ workflow: 'custom-review' });
   });
 
-  it('workflowを省略した場合は設定のworkflowを使う', async () => {
+  it('Use the set’s workflow ’if workingflow is omitted', async () => {
     await run({ prNumber: 123 }, { workflow: 'configured-review' });
     expect(executePrWorkflow.mock.calls[0]?.[0]).toMatchObject({ workflow: 'configured-review' });
   });
 
-  it('設定のconcurrencyまで並列に開始し一件の例外で後続PRを中止しない', async () => {
+  it('Start parallel to configuration and do not stop post-recorded PR with one exception', async () => {
     setPrs([pr(123), pr(456), pr(789)]);
     const releases: Array<() => void> = [];
     let active = 0;
@@ -218,15 +218,15 @@ describe('Merge target selection and execution', () => {
   });
 
   it.each([
-    ['全件マージ', [true, true], 2, 0],
-    ['一件未マージ', [true, false], 1, 1],
-    ['コメントのみでworkflow正常終了', [false, false], 0, 1],
-  ] as const)('%sの実際のマージ件数と終了コードを返す', async (_name, outcomes, mergedCount, exitCode) => {
+    ['All Merges', [true, true], 2, 0],
+    ['Unmarried', [true, false], 1, 1],
+    ['Comments workflow Normal End', [false, false], 0, 1],
+  ] as const)('%s Returns the actual number of merges and end codes', async (_name, outcomes, mergedCount, exitCode) => {
     for (const merged of outcomes) executePrWorkflow.mockResolvedValueOnce({ success: merged, merged, outcome: merged ? 'merged' : 'unresolved' });
     expect(await run()).toMatchObject({ processedCount: 2, mergedCount, exitCode });
   });
 
-  it.each([true, false])('3件のうちPR123のmerged=%sを集計して後続も処理する', async (merged) => {
+  it.each([true, false])('3 Contact Us PR123 merged=%s scaling and processing subsequently', async (merged) => {
     setPrs([pr(123), pr(456), pr(789)]);
     executePrWorkflow.mockImplementation(async ({ prNumber }: { prNumber: number }) => ({
       success: prNumber === 123 ? merged : true,
@@ -236,45 +236,45 @@ describe('Merge target selection and execution', () => {
     expect(processedNumbers()).toEqual([123, 456, 789]);
   });
 
-  it('対象ゼロならworkflowを起動せず成功終了する', async () => {
+  it('If the object is zero, it doesn’t start and it’s finished', async () => {
     setPrs([]);
     expect(await run()).toMatchObject({ processedCount: 0, mergedCount: 0, preparedCount: 0, exitCode: 0 });
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('テキスト指定では機械的条件を通過しAIが選択したPRだけを実行する', async () => {
+  it('If text specified, pass mechanical conditions and execute only PR selected by AI', async () => {
     setPrs([pr(10), pr(11), pr(12, { draft: true }), pr(13, { same_repository: false }), pr(14, { author: 'bob' })]);
-    mocks.agent.mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: true, reason: '文書の変更' } })
-      .mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: false, reason: '実装を含む' } });
-    expect(await run({ selectionText: 'ドキュメントのみ', where: { author: 'alice' } }))
+    mocks.agent.mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: true, reason: 'Document Change' } })
+      .mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: false, reason: 'Includes implementation' } });
+    expect(await run({ selectionText: 'Document only', where: { author: 'alice' } }))
       .toEqual({ processedCount: 1, mergedCount: 1, preparedCount: 0, exitCode: 0 });
     expect(mocks.selectionData.mock.calls.map(([number]) => number)).toEqual([10, 11]);
     expect(mocks.agent).toHaveBeenCalledTimes(2);
     expect(processedNumbers()).toEqual([10]);
   });
 
-  it('テキストだけの指定では設定の選定条件を保持する', async () => {
+  it('Keep selections for settings when only text is specified', async () => {
     setPrs([pr(10), pr(11, { author: 'bob' })]);
-    await run({ selectionText: '文書のみ' }, { where: { author: 'bob' } });
+    await run({ selectionText: 'Document only' }, { where: { author: 'bob' } });
     expect(mocks.selectionData.mock.calls.map(([number]) => number)).toEqual([11]);
     expect(processedNumbers()).toEqual([11]);
   });
 
-  it('テキスト指定のCLI条件は設定条件全体を置換する', async () => {
+  it('Text specified CLI conditions replace entire configuration conditions', async () => {
     setPrs([pr(10), pr(11, { author: 'bob', labels: [] })]);
-    await run({ selectionText: '文書のみ', where: { author: 'bob' } }, { where: { author: 'alice', labels: ['ready'] } });
+    await run({ selectionText: 'Document only', where: { author: 'bob' } }, { where: { author: 'alice', labels: ['ready'] } });
     expect(mocks.selectionData.mock.calls.map(([number]) => number)).toEqual([11]);
     expect(processedNumbers()).toEqual([11]);
   });
 
-  it('テキスト指定でも包含オプションを適用してからAIへ渡す', async () => {
+  it('Even if text specified, apply the include option and then pass it to AI', async () => {
     setPrs([pr(10, { draft: true }), pr(11, { same_repository: false })]);
-    await run({ selectionText: '文書のみ', includeDraft: true, includeForks: true });
+    await run({ selectionText: 'Document only', includeDraft: true, includeForks: true });
     expect(mocks.selectionData.mock.calls.map(([number]) => number)).toEqual([10, 11]);
     expect(processedNumbers()).toEqual([10, 11]);
   });
 
-  it('テキスト選別後に最新のdraftとwhereを再確認してから実行する', async () => {
+  it('Let’s go ahead and run this', async () => {
     const initialPrs = [pr(10), pr(11), pr(12)];
     const latestPrs = new Map([
       [10, pr(10, { draft: true })],
@@ -292,7 +292,7 @@ describe('Merge target selection and execution', () => {
     });
     mocks.agent.mockImplementation(async () => {
       events.push('judge');
-      return { status: 'done', structuredOutput: { selected: true, reason: '文書の変更' } };
+      return { status: 'done', structuredOutput: { selected: true, reason: 'Document Change' } };
     });
     executePrWorkflow.mockImplementation(async ({ prNumber }: { prNumber: number }) => {
       events.push(`execute:${prNumber}`);
@@ -300,13 +300,13 @@ describe('Merge target selection and execution', () => {
     });
 
     const onSelectionResult = vi.fn();
-    await run({ selectionText: '文書のみ', where: { labels: ['ready'] }, onSelectionResult });
+    await run({ selectionText: 'Document only', where: { labels: ['ready'] }, onSelectionResult });
 
     expect(processedNumbers()).toEqual([12]);
     expect(onSelectionResult).toHaveBeenCalledWith([
-      { number: 10, selected: false, reason: '文書の変更' },
-      { number: 11, selected: false, reason: '文書の変更' },
-      { number: 12, selected: true, reason: '文書の変更' },
+      { number: 10, selected: false, reason: 'Document Change' },
+      { number: 11, selected: false, reason: 'Document Change' },
+      { number: 12, selected: true, reason: 'Document Change' },
     ]);
     expect(events).toEqual([
       'fetch:10:1', 'judge', 'fetch:11:1', 'judge', 'fetch:12:1', 'judge',
@@ -315,11 +315,11 @@ describe('Merge target selection and execution', () => {
   });
 
   it.each([
-    { change: 'draft化', where: {}, latestPr: pr(456, { draft: true }) },
-    { change: 'base変更', where: { base_branch: 'main' }, latestPr: pr(456, { base_branch: 'develop' }) },
-    { change: '管理マーカー削除', where: { managed_by_takt: true }, latestPr: pr(456, { managed_by_takt: false }) },
-    { change: 'close済み', where: {}, latestPr: undefined },
-  ])('選択したPRが詳細再取得時に$changeで不適格になったら除外結果を通知する', async ({ where, latestPr }) => {
+    { change: 'draft Entity', where: {}, latestPr: pr(456, { draft: true }) },
+    { change: 'base Change', where: { base_branch: 'main' }, latestPr: pr(456, { base_branch: 'develop' }) },
+    { change: 'Remove management markers', where: { managed_by_takt: true }, latestPr: pr(456, { managed_by_takt: false }) },
+    { change: 'close Okay', where: {}, latestPr: undefined },
+  ])('Selected PR when re-acquiring details$change And if I fail, I’ll inform you of my exception', async ({ where, latestPr }) => {
     const initialPrs = [pr(123), pr(456), pr(789)];
     const fetchCounts = new Map<number, number>();
     const events: string[] = [];
@@ -337,7 +337,7 @@ describe('Merge target selection and execution', () => {
       judgmentIndex += 1;
       events.push(`judge:${candidate.number}`);
       return { status: 'done', structuredOutput: {
-        selected: candidate.number !== 789, reason: '文書の変更',
+        selected: candidate.number !== 789, reason: 'Document Change',
       } };
     });
     const onSelectionResult = vi.fn(() => { events.push('report'); });
@@ -346,13 +346,13 @@ describe('Merge target selection and execution', () => {
       return { success: true, merged: true, outcome: 'merged' };
     });
 
-    await run({ selectionText: '文書のみ', where, onSelectionResult });
+    await run({ selectionText: 'Document only', where, onSelectionResult });
 
     expect(processedNumbers()).toEqual([123]);
     expect(onSelectionResult).toHaveBeenCalledWith([
-      { number: 123, selected: true, reason: '文書の変更' },
-      { number: 456, selected: false, reason: '文書の変更' },
-      { number: 789, selected: false, reason: '文書の変更' },
+      { number: 123, selected: true, reason: 'Document Change' },
+      { number: 456, selected: false, reason: 'Document Change' },
+      { number: 789, selected: false, reason: 'Document Change' },
     ]);
     expect(events).toEqual([
       'fetch:123:1', 'judge:123', 'fetch:456:1', 'judge:456', 'fetch:789:1', 'judge:789',
@@ -360,20 +360,20 @@ describe('Merge target selection and execution', () => {
     ]);
   });
 
-  it.each([false, true])('唯一のAI選択済みPRが再取得時にdraft=%sなら通知と処理件数へ反映する', async (draft) => {
+  it.each([false, true])('It’s the only one AI Selected PR when reacquiring draft=%s If it is reflected in the number of notifications and processing', async (draft) => {
     setPrs([pr(456)]);
     fetchPrListItem.mockReturnValueOnce(pr(456)).mockReturnValueOnce(pr(456, { draft }));
     const onSelectionResult = vi.fn();
 
-    expect(await run({ selectionText: '文書のみ', onSelectionResult }))
+    expect(await run({ selectionText: 'Document only', onSelectionResult }))
       .toEqual({ processedCount: draft ? 0 : 1, mergedCount: draft ? 0 : 1, preparedCount: 0, exitCode: 0 });
     expect(onSelectionResult).toHaveBeenCalledWith([
-      { number: 456, selected: !draft, reason: '意図に合う' },
+      { number: 456, selected: !draft, reason: 'Fits the purpose' },
     ]);
     expect(processedNumbers()).toEqual(draft ? [] : [456]);
   });
 
-  it('テキスト選別後の詳細再取得が失敗したらworkflowを開始しない', async () => {
+  it('Do not start in hewflow after text selection is failed', async () => {
     const initialPrs = [pr(123), pr(456)];
     const fetchCounts = new Map<number, number>();
     setPrs(initialPrs);
@@ -384,82 +384,82 @@ describe('Merge target selection and execution', () => {
       return initialPrs.find((item) => item.number === number);
     });
 
-    await expect(run({ selectionText: '文書のみ' })).rejects.toThrow('latest details unavailable');
+    await expect(run({ selectionText: 'Document only' })).rejects.toThrow('latest details unavailable');
 
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('全候補の判定と結果通知を完了してからワークフローを起動する', async () => {
+  it('We’ll start the workflow after all the candidates have been judged and the result notifications are completed', async () => {
     const events: string[] = [];
     mocks.agent.mockImplementation(async () => {
       events.push('judge');
       expect(executePrWorkflow).not.toHaveBeenCalled();
-      return { status: 'done', structuredOutput: { selected: true, reason: '文書の変更' } };
+      return { status: 'done', structuredOutput: { selected: true, reason: 'Document Change' } };
     });
     const onSelectionResult = vi.fn(() => { events.push('report'); });
     executePrWorkflow.mockImplementation(async () => { events.push('execute'); return { success: true, merged: true, outcome: 'merged' }; });
-    await run({ selectionText: '文書のみ', onSelectionResult });
+    await run({ selectionText: 'Document only', onSelectionResult });
     expect(events).toEqual(['judge', 'judge', 'report', 'execute', 'execute']);
     expect(onSelectionResult).toHaveBeenCalledWith([
-      { number: 123, selected: true, reason: '文書の変更' },
-      { number: 456, selected: true, reason: '文書の変更' },
+      { number: 123, selected: true, reason: 'Document Change' },
+      { number: 456, selected: true, reason: 'Document Change' },
     ]);
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(mocks.confirmWithCancel).not.toHaveBeenCalled();
   });
 
-  it('先行候補を選択した後の判定失敗でも全PRを未処理にする', async () => {
-    mocks.agent.mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: true, reason: '文書の変更' } })
+  it('Unprocess all PRs even if they fail after selecting a leading candidate', async () => {
+    mocks.agent.mockResolvedValueOnce({ status: 'done', structuredOutput: { selected: true, reason: 'Document Change' } })
       .mockRejectedValueOnce(new Error('provider failed'));
     const onSelectionResult = vi.fn();
-    await expect(run({ selectionText: '文書のみ', onSelectionResult })).rejects.toThrow();
+    await expect(run({ selectionText: 'Document only', onSelectionResult })).rejects.toThrow();
     expect(mocks.agent).toHaveBeenCalledTimes(2);
     expect(executePrWorkflow).not.toHaveBeenCalled();
     expect(onSelectionResult).not.toHaveBeenCalled();
   });
 
-  it('先行候補を選択した後の材料取得失敗でも全PRを未処理にする', async () => {
+  it('Unprocess all PR even if the ingredient has failed after the preselecting', async () => {
     mocks.selectionData.mockImplementation((number: number) => {
       if (number === 456) throw new Error('files unavailable');
-      return { number, title: '文書更新', body: '利用手順', files: ['docs/guide.md'] };
+      return { number, title: 'Document Update', body: 'Usage Procedure', files: ['docs/guide.md'] };
     });
     const onSelectionResult = vi.fn();
-    await expect(run({ selectionText: '文書のみ', onSelectionResult })).rejects.toThrow();
+    await expect(run({ selectionText: 'Document only', onSelectionResult })).rejects.toThrow();
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(executePrWorkflow).not.toHaveBeenCalled();
     expect(onSelectionResult).not.toHaveBeenCalled();
   });
 
-  it('テキスト指定の後続PR詳細取得失敗では先行PRも実行しない', async () => {
+  it('Do not run forwardline PR on text-specified subsequent P-Detailing failed', async () => {
     fetchPrListItem.mockImplementation((number: number) => {
       if (number === 456) throw new Error('details unavailable');
       return pr(number);
     });
-    await expect(run({ selectionText: '文書のみ' })).rejects.toThrow();
+    await expect(run({ selectionText: 'Document only' })).rejects.toThrow();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('AIが全候補を除外したら処理ゼロで正常終了し除外結果を通知する', async () => {
-    mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: { selected: false, reason: '実装を含む' } });
+  it('If AI eliminates all candidates, the process ends normally at 0 and informs them of the exception', async () => {
+    mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: { selected: false, reason: 'Includes implementation' } });
     const onSelectionResult = vi.fn();
-    expect(await run({ selectionText: '文書のみ', onSelectionResult }))
+    expect(await run({ selectionText: 'Document only', onSelectionResult }))
       .toEqual({ processedCount: 0, mergedCount: 0, preparedCount: 0, exitCode: 0 });
     expect(executePrWorkflow).not.toHaveBeenCalled();
     expect(onSelectionResult).toHaveBeenCalledWith([
-      { number: 123, selected: false, reason: '実装を含む' },
-      { number: 456, selected: false, reason: '実装を含む' },
+      { number: 123, selected: false, reason: 'Includes implementation' },
+      { number: 456, selected: false, reason: 'Includes implementation' },
     ]);
   });
 
-  it('機械的候補ゼロならテキスト指定でもAIを呼ばず正常終了する', async () => {
+  it('If you’re a mechanical candidate, you’re not going to call text, but you’re not going to call AI', async () => {
     setPrs([pr(10, { draft: true }), pr(11, { same_repository: false })]);
-    expect(await run({ selectionText: '文書のみ' })).toEqual({ processedCount: 0, mergedCount: 0, preparedCount: 0, exitCode: 0 });
+    expect(await run({ selectionText: 'Document only' })).toEqual({ processedCount: 0, mergedCount: 0, preparedCount: 0, exitCode: 0 });
     expect(mocks.selectionData).not.toHaveBeenCalled();
     expect(mocks.agent).not.toHaveBeenCalled();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('テキスト選別後も並列数を守り実際のマージ結果だけを集計する', async () => {
+  it('We’re not going to do that. We’re not going to do that', async () => {
     setPrs([pr(10), pr(11), pr(12)]);
     const releases: Array<() => void> = [];
     let active = 0;
@@ -469,7 +469,7 @@ describe('Merge target selection and execution', () => {
       maxActive = Math.max(maxActive, active);
       releases.push(() => { active -= 1; resolve({ success: prNumber !== 10, merged: prNumber !== 10, outcome: prNumber === 10 ? 'unresolved' : 'merged' }); });
     }));
-    const running = run({ selectionText: '文書のみ' });
+    const running = run({ selectionText: 'Document only' });
     await vi.waitFor(() => expect(releases).toHaveLength(2));
     releases[0]!();
     await vi.waitFor(() => expect(releases).toHaveLength(3));
@@ -481,18 +481,18 @@ describe('Merge target selection and execution', () => {
     expect(processedNumbers()).toEqual([10, 11, 12]);
   });
 
-  it('既定はsimple workflow・squash・自動起動無効・draft除外である', () => {
+  it('We’re going to have to do something about this', () => {
     expect(resolveMergeSettings(undefined)).toMatchObject({ workflow: 'merge-review-fix-simple', prepareWorkflow: 'merge-prepare', method: 'squash', autoStart: false, includeDraft: false,
       includeForks: false, threatCheckMaxDiffBytes: 200_000 });
   });
 
-  it('自動起動が既定で無効ならproviderもPR workflowも起動しない', async () => {
+  it('If autostart is fixed and invalid, neither support nor PR workflow start', async () => {
     await runLinkedMergeSafely('/project', 'https://github.com/org/repo/pull/123');
     expect(mocks.config).toHaveBeenCalledWith('/project', 'merge');
     expect(mocks.provider).not.toHaveBeenCalled();
   });
 
-  it('自動起動のPR URLが不正なら別PRを選定せず終了する', async () => {
+  it('If autostart PR URL is invalid, quit without selecting another PR', async () => {
     mocks.config.mockReturnValue({ autoStart: true });
     await runLinkedMergeSafely('/project', 'https://github.com/org/repo/pull/0');
     expect(mocks.provider).not.toHaveBeenCalled();
@@ -501,18 +501,18 @@ describe('Merge target selection and execution', () => {
   const request = { projectCwd: '/project', prNumber: 123, workflow: 'merge-review',
     settings: resolveMergeSettings(undefined) };
 
-  it('PR実行に必要なCLIが使えなければクローン作成前に拒否する', async () => {
+  it('Deny the required CLI for PR before cloneting', async () => {
     mocks.provider.mockReturnValue({ checkCliStatus: () => ({ available: false, error: 'CLI unavailable' }) });
     await expect(executeRealPrWorkflow(request)).rejects.toThrow('CLI unavailable');
     expect(mocks.details).not.toHaveBeenCalled();
   });
 
-  it('PR状態取得に未対応のproviderを成功扱いしない', async () => {
+  it('Do not deal successfully with unrecognized extensions for getting PR state', async () => {
     mocks.provider.mockReturnValue({ checkCliStatus: () => ({ available: true }) });
     await expect(executeRealPrWorkflow(request)).rejects.toThrow('does not support');
   });
 
-  it('取得したメタデータが別PRならそのheadでworkflowを起動しない', async () => {
+  it('If the meta data you got is different PR, don’t start it with that header', async () => {
     mocks.details.mockResolvedValue({ number: 456 });
     await expect(executeRealPrWorkflow(request)).rejects.toThrow('different PR');
     expect(mocks.status).not.toHaveBeenCalled();

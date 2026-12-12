@@ -253,7 +253,7 @@ describe('WorkflowEngine Integration: Report Phase Blocked Handling', () => {
         content: 'Cursor Agent CLI exited with code 1: Workspace Trust Required',
         error: 'Cursor Agent CLI exited with code 1: Workspace Trust Required',
       }),
-      // エンジンの fresh retry が 1 回走り、同じ error で確定する
+      // Let's go ahead and run this function.
       makeResponse({
         persona: 'implement',
         status: 'error',

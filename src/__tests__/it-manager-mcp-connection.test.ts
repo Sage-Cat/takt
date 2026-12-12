@@ -39,7 +39,7 @@ describe('manager MCP connection confirmation', () => {
   beforeEach(async () => {
     const root = join(process.cwd(), '.tmp');
     mkdirSync(root, { recursive: true });
-    cwd = realpathSync(mkdtempSync(join(root, 'manager-mcp-担当-')));
+    cwd = realpathSync(mkdtempSync(join(root, 'manager-mcp-Officer-')));
     initializeGitFixture(cwd, []);
     mkdirSync(join(cwd, '.takt'));
     writeFileSync(join(cwd, '.takt', 'config.yaml'), 'provider: mock\nmanager:\n  auto_run: false\n');
@@ -56,9 +56,9 @@ describe('manager MCP connection confirmation', () => {
 
   async function epicFixture() {
     const globalConfigDirectory = getGlobalConfigDir();
-    const workspace = await createWorkspace({ globalConfigDirectory, name: '連携確認', repositoryDirectories: [cwd] });
+    const workspace = await createWorkspace({ globalConfigDirectory, name: 'Contact Us', repositoryDirectories: [cwd] });
     const owner = { globalConfigDirectory, workspaceId: workspace.id };
-    const epic = await createEpic({ ...owner, ...epicDefinition(), reason: '連携確認を依頼する' });
+    const epic = await createEpic({ ...owner, ...epicDefinition(), reason: 'Request for cooperation confirmation' });
     const context = { ...owner, epicId: epic.id };
     const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
     await store.update(goalId, () => completedEpicGoal(sha, sha));
@@ -66,7 +66,7 @@ describe('manager MCP connection confirmation', () => {
     const call = (name: string, args: Record<string, unknown> = {}) => connection.client.callTool({
       name, arguments: { cwd, ...(name === 'takt_list_epics' ? {} : { epicId: epic.id }),
         ...(['takt_get_epic', 'takt_list_epics', 'takt_get_epic_verification_recovery'].includes(name)
-          ? {} : { reason: '人の指示で操作する' }), ...args },
+          ? {} : { reason: 'I’ll be able to control it on someone else’s behalf' }), ...args },
     });
     const success = async (name: string, args: Record<string, unknown> = {}) => {
       const result = await call(name, args);
@@ -87,14 +87,14 @@ describe('manager MCP connection confirmation', () => {
         'takt_abort_epic', 'takt_get_epic_verification_recovery',
       ]));
       const created = await f.connection.client.callTool({ name: 'takt_create_epic', arguments: {
-        cwd, ...epicDefinition(), objective: '別の連携確認', reason: '別の確認を依頼する',
+        cwd, ...epicDefinition(), objective: 'I got another link', reason: 'Request another confirmation',
       } });
       expect(created.isError, firstTextContent(created.content)).not.toBe(true);
       const epics = await listEpics(f.owner);
       expect(epics).toHaveLength(2);
       const saved = epics.find(({ id }) => id !== f.context.epicId)!;
-      expect(saved).toMatchObject({ ...epicDefinition(), objective: '別の連携確認', status: 'active',
-        workspaceId: f.owner.workspaceId, changes: [expect.objectContaining({ reason: '別の確認を依頼する' })] });
+      expect(saved).toMatchObject({ ...epicDefinition(), objective: 'I got another link', status: 'active',
+        workspaceId: f.owner.workspaceId, changes: [expect.objectContaining({ reason: 'Request another confirmation' })] });
       for (const name of ['takt_get_epic', 'takt_list_epics']) {
         const result = await f.success(name, name === 'takt_get_epic' ? { epicId: saved.id } : {});
         expect(firstTextContent(result.content)).toContain(saved.id);
@@ -129,21 +129,21 @@ describe('manager MCP connection confirmation', () => {
       const original = await store.get(goalId);
       await store.create({ ...original, id: secondGoalId });
       const replacement = { repositoryDirectory: cwd, goalId: secondGoalId };
-      await f.success('takt_update_epic_definition', { changes: { objective: '更新した連携目的' }, reason: '目的を改訂する' });
-      await f.success('takt_add_epic_member', { member: f.member, reason: '最初の成果を追加する' });
-      await f.success('takt_replace_epic_member', { member: f.member, replacement, reason: '修正成果へ置換する' });
-      await f.success('takt_refresh_epic_targets', { reason: '取り込み後の対象を固定する' });
-      expect(await getEpic(f.context)).toMatchObject({ objective: '更新した連携目的', members: [replacement],
+      await f.success('takt_update_epic_definition', { changes: { objective: 'Updates for the purpose of collaboration' }, reason: 'Revise the purpose' });
+      await f.success('takt_add_epic_member', { member: f.member, reason: 'Adding First Results' });
+      await f.success('takt_replace_epic_member', { member: f.member, replacement, reason: 'Replace with correctional results' });
+      await f.success('takt_refresh_epic_targets', { reason: 'Fixed target after import' });
+      expect(await getEpic(f.context)).toMatchObject({ objective: 'Updates for the purpose of collaboration', members: [replacement],
         targets: [{ ...replacement, targetSha: original.completion!.targetSha }], changes: expect.arrayContaining([
-          expect.objectContaining({ reason: '目的を改訂する' }),
-          expect.objectContaining({ member: f.member, reason: '最初の成果を追加する' }),
-          expect.objectContaining({ member: f.member, replacement, reason: '修正成果へ置換する' }),
+          expect.objectContaining({ reason: 'Revise the purpose' }),
+          expect.objectContaining({ member: f.member, reason: 'Adding First Results' }),
+          expect.objectContaining({ member: f.member, replacement, reason: 'Replace with correctional results' }),
         ]) });
-      await f.success('takt_remove_epic_member', { member: replacement, reason: '対象を外す' });
-      await f.success('takt_abort_epic', { reason: '連携確認を中止する' });
+      await f.success('takt_remove_epic_member', { member: replacement, reason: 'Disable Targets' });
+      await f.success('takt_abort_epic', { reason: 'Stop linking confirmation' });
       expect(await getEpic(f.context)).toMatchObject({ status: 'aborted', members: [], changes: expect.arrayContaining([
-        expect.objectContaining({ member: replacement, reason: '対象を外す' }),
-        expect.objectContaining({ reason: '連携確認を中止する' }),
+        expect.objectContaining({ member: replacement, reason: 'Disable Targets' }),
+        expect.objectContaining({ reason: 'Stop linking confirmation' }),
       ]) });
       expect(await store.get(goalId)).toEqual(original);
       expect(await store.get(secondGoalId)).toEqual({ ...original, id: secondGoalId });
@@ -153,7 +153,7 @@ describe('manager MCP connection confirmation', () => {
   it.each(['unassigned', 'missing', 'duplicate'] as const)('rejects an %s Epic member through MCP without changing successful evidence', async (invalid) => {
     const f = await epicFixture();
     try {
-      await addEpicMember({ ...f.context, member: f.member, reason: '成果を追加する' });
+      await addEpicMember({ ...f.context, member: f.member, reason: 'Add results' });
       const run = await startEpicVerification(f.context);
       await recordEpicVerificationResult({ ...f.context, result: verificationResultFor(run) });
       const before = await getEpic(f.context);
@@ -174,9 +174,9 @@ describe('manager MCP connection confirmation', () => {
   it('rejects foreign workspace Epic reads and writes on the same manager connection', async () => {
     const f = await epicFixture();
     try {
-      const other = await createWorkspace({ globalConfigDirectory: f.owner.globalConfigDirectory, name: '別担当', repositoryDirectories: [] });
+      const other = await createWorkspace({ globalConfigDirectory: f.owner.globalConfigDirectory, name: 'Contact Us', repositoryDirectories: [] });
       const foreignOwner = { ...f.owner, workspaceId: other.id };
-      const foreign = await createEpic({ ...foreignOwner, ...epicDefinition(), reason: '別担当の確認' });
+      const foreign = await createEpic({ ...foreignOwner, ...epicDefinition(), reason: 'I’ll check on the other guy' });
       const before = await getEpic({ ...foreignOwner, epicId: foreign.id });
       for (const name of ['takt_get_epic', 'takt_abort_epic']) {
         expect((await f.call(name, { workspaceId: other.id, epicId: foreign.id })).isError).toBe(true);
@@ -209,7 +209,7 @@ describe('manager MCP connection confirmation', () => {
       expect(old).toBeDefined();
       const recovery = await f.success('takt_get_epic_verification_recovery');
       expect(firstTextContent(recovery.content)).toContain(old.id);
-      await f.success('takt_update_epic_definition', { changes: { verificationProcedure: { version: 2, steps: ['改訂した確認'] } } });
+      await f.success('takt_update_epic_definition', { changes: { verificationProcedure: { version: 2, steps: ['Reconfirmed'] } } });
       await f.success('takt_start_epic_verification');
       const current = (await getEpic(f.context)).runningVerification!;
       await f.success('takt_record_epic_verification_result', { result: verificationResultFor(old) });
@@ -274,7 +274,7 @@ describe('manager MCP connection confirmation', () => {
     turnScope.begin(new AbortController().signal, '650e8400-e29b-41d4-a716-446655440099');
     const connection = await connectManagerMcp(cwd, { kind: 'repository', repositoryDirectory: cwd }, undefined, { turnScope });
     try {
-      const input = { cwd, goalId, kind: 'custom', body: '再配信される通知', severity: 'info' };
+      const input = { cwd, goalId, kind: 'custom', body: 'Notifications re-sended', severity: 'info' };
       const first = await connection.client.callTool({ name: 'takt_notify_goal', arguments: input });
       const replayed = await connection.client.callTool({ name: 'takt_notify_goal', arguments: input });
       expect(first.isError).not.toBe(true);
@@ -293,11 +293,11 @@ describe('manager MCP connection confirmation', () => {
   const seedWork = async (executionStatus: 'active' | 'paused') => {
     await store.update(goalId, (goal) => ({ ...goal, executionStatus, questions: [{
       id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human', kind: 'question',
-      body: '出力形式を選んでください', status: 'pending',
+      body: 'Select the output format', status: 'pending',
     }] }));
     const runner = new TaskRunner(cwd);
-    runner.addTask('未実行の作業', { workflow: 'default', worktree: false, goal_id: goalId,
-      goal_purpose: '結果を確認する', branch: goalRecord().branch });
+    runner.addTask('Unrunning work', { workflow: 'default', worktree: false, goal_id: goalId,
+      goal_purpose: 'Check results', branch: goalRecord().branch });
     saveManagerEvent(cwd, { kind: 'registered', goalId });
     return async () => ({ goal: await store.get(goalId), tasks: runner.listTaskStateItems(), events: readManagerEvents(cwd) });
   };
@@ -312,7 +312,7 @@ describe('manager MCP connection confirmation', () => {
     try {
       await reader.connect(transport);
       expect((await reader.listTools()).tools.map(({ name }) => name)).toEqual(expect.arrayContaining(names));
-      const result = await reader.callTool({ name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: '作業を取りやめます' } : {}) } });
+      const result = await reader.callTool({ name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Stop working' } : {}) } });
       expect(result.isError, firstTextContent(result.content)).not.toBe(true);
       expect((await store.get(goalId)).executionStatus).toBe(expected);
       await transport.terminateSession();
@@ -332,7 +332,7 @@ describe('manager MCP connection confirmation', () => {
       try {
         const response = await fetch(owner.config.url, { method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: {
-            name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: '作業を取りやめます' } : {}) },
+            name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Stop working' } : {}) },
           } }) });
         expect(response.status).toBe(403);
         const body = await response.text();
@@ -352,7 +352,7 @@ describe('manager MCP connection confirmation', () => {
       await reader.connect(transport);
       expect((await reader.listTools()).tools.map(({ name }) => name)).toEqual(expect.arrayContaining(names));
       owner.invalidate();
-      const request = { name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: '作業を取りやめます' } : {}) } };
+      const request = { name, arguments: { cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Stop working' } : {}) } };
       await expect(reader.callTool(request)).rejects.toThrow();
       expect(await snapshot()).toEqual(before);
       await owner.dispose();
@@ -364,7 +364,7 @@ describe('manager MCP connection confirmation', () => {
   });
 
   it('transfers UTF-8 assignments per connection, isolates connections, and restores the workspace on the next turn', async () => {
-    const other = join(cwd, '担当B');
+    const other = join(cwd, 'Officer B');
     mkdirSync(other);
     initializeGitFixture(other, []);
     const otherStore = new GoalStore(other);
@@ -410,7 +410,7 @@ describe('manager MCP connection confirmation', () => {
   it('restores the assignment changed in the provider turn into the next turn HTTP configuration', async () => {
     const assignment = { kind: 'repository' as const, repositoryDirectory: cwd };
     const connection = await connectTestManagerMcp(cwd, assignment, undefined);
-    const other = join(cwd, '担当B');
+    const other = join(cwd, 'Officer B');
     mkdirSync(other); initializeGitFixture(other, []);
     const observed: ManagerAssignmentIdentity[] = [];
     const provider = makeProvider({ setup: () => ({ call: async (_prompt, options) => {
@@ -432,19 +432,19 @@ describe('manager MCP connection confirmation', () => {
         }
         await transport.terminateSession();
       } finally { try { await reader.close(); } finally { await transport.close(); } }
-      return { persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: '担当を更新しました', summary: null }) };
+      return { persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: 'We have updated our staff', summary: null }) };
     } }) });
     const executor = createManagerTurnExecutor(cwd, {
       ctx: { provider, providerType: 'claude', lang: 'ja', model: undefined, mcpServers: connection.servers },
       strategy: { systemPrompt: 'manager fixture' },
     });
     try {
-      const input = { prompt: '担当を追加', instruction: '担当を追加', assignment, sessionId: undefined,
+      const input = { prompt: 'Add a charge', instruction: 'Add a charge', assignment, sessionId: undefined,
         configDirectory: getGlobalConfigDir(), abortSignal: new AbortController().signal };
       const first = await executor.execute(input);
-      expect(first.message).toBe('担当を更新しました');
-      expect(await executor.execute({ ...input, assignment: first.assignment, prompt: '担当を確認' }))
-        .toMatchObject({ message: '担当を更新しました' });
+      expect(first.message).toBe('We have updated our staff');
+      expect(await executor.execute({ ...input, assignment: first.assignment, prompt: 'Check the staff' }))
+        .toMatchObject({ message: 'We have updated our staff' });
       const workspace = (await readWorkspaceRegistry(getGlobalConfigDir()))[0]!;
       expect(observed).toEqual([assignment, { kind: 'workspace', workspaceId: workspace.id }]);
     } finally { await connection.dispose(); invalidateResolvedConfigCache(other); }
@@ -457,11 +457,11 @@ describe('manager MCP connection confirmation', () => {
       { name: 'takt_abort_goal', executionStatus: 'active' },
     ] as const)('rejects $name from the standalone manager entrypoint without changing saved work', async ({ name, executionStatus }) => {
       const question = { id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human' as const,
-        kind: 'question' as const, body: '出力形式を選んでください', status: 'pending' as const };
+        kind: 'question' as const, body: 'Select the output format', status: 'pending' as const };
       await store.update(goalId, (goal) => ({ ...goal, executionStatus, questions: [question] }));
       const runner = new TaskRunner(cwd);
-      runner.addTask('未実行の作業', { workflow: 'default', worktree: false, goal_id: goalId,
-        goal_purpose: '結果を確認する', branch: goalRecord().branch });
+      runner.addTask('Unrunning work', { workflow: 'default', worktree: false, goal_id: goalId,
+        goal_purpose: 'Check results', branch: goalRecord().branch });
       saveManagerEvent(cwd, { kind: 'registered', goalId });
       const before = { goal: await store.get(goalId), tasks: runner.listTaskStateItems(), events: readManagerEvents(cwd) };
       const reader = new Client({ name: 'standalone-manager-test', version: '1' });
@@ -480,7 +480,7 @@ describe('manager MCP connection confirmation', () => {
         const tools = (await reader.listTools()).tools.map(({ name }) => name);
         expect(tools).toContain('takt_list_goals');
         const result = await reader.callTool({ name, arguments: {
-          cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: '作業を取りやめます' } : {}),
+          cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Stop working' } : {}),
         } });
         const after = { goal: await store.get(goalId), tasks: runner.listTaskStateItems(), events: readManagerEvents(cwd) };
         for (const operation of names) expect(tools).not.toContain(operation);

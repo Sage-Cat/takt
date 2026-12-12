@@ -79,10 +79,10 @@ it('executes the real IPC entry without a provider and acknowledges shutdown', a
   }
 }, 40_000);
 
-// SDK などが閉じ忘れたハンドルの代わり。これだけでイベントループは空にならない。
+// Instead of the handles such as SDK has forgotten to close. This alone doesn't make event loops empty.
 const strayHandle = 'data:text/javascript,import{createServer}from"node:http";createServer(()=>{}).listen(0,"127.0.0.1");';
 
-// Windows では SIGTERM が強制終了になり、切断後に残ったハンドルの処理は #353 で扱う。
+// In Windows SIGTERM will be killed and the handles left after the disconnect will be handled at #353.
 for (const trigger of ['SIGTERM', 'disconnect'] as const) {
   const reason = trigger === 'SIGTERM' ? 'Windows sends a forced termination' : 'Windows IPC loss with a retained handle, j5ik2o/takt#353';
   it.skipIf(windows)(`${windows ? `[${reason}] ` : ''}exits after ${trigger} even with a stray handle`, async () => {
@@ -105,7 +105,7 @@ for (const trigger of ['SIGTERM', 'disconnect'] as const) {
       if (trigger === 'SIGTERM') child.kill('SIGTERM');
       else child.disconnect();
       const result = await Promise.race([exit, delay(10_000).then(() => 'still running' as const)]);
-      // 切断では完了通知を送れないため、終了コードは 1 になる。
+      // The end code will be 1 because you can't send the finished notice on the disconnect.
       expect(result).toEqual({ code: trigger === 'SIGTERM' ? 0 : 1, signal: null });
     } finally {
       if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await exit; }
@@ -114,7 +114,7 @@ for (const trigger of ['SIGTERM', 'disconnect'] as const) {
   }, 30_000);
 }
 
-// 本物の入口（daemon-turn/index.ts）を起動し、turnBusiness.js だけを中断に応じない業務に差し替える。
+// Starts the real entry-turn/ index.ts and replaces returnBusiness.js only with a task that will not be interrupted.
 const abortIgnoringBusiness = new URL('./fixtures/abort-ignoring-turn-business.ts', import.meta.url).href;
 const replaceTurnBusiness = `data:text/javascript,${encodeURIComponent(`import{register}from"node:module";register("data:text/javascript,"+encodeURIComponent(${JSON.stringify(
   `export async function resolve(specifier,context,next){if(/\\/daemonTurn\\/turnBusiness\\.[jt]s$/.test(specifier))return{url:${JSON.stringify(abortIgnoringBusiness)},shortCircuit:true};return next(specifier,context);}`,
@@ -146,7 +146,7 @@ for (const { trigger, holdsHandle } of [
     const exit = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
       child.once('exit', (code, signal) => { resolve({ code, signal }); });
     });
-    // Node では child.disconnect() 後に child の close が発火しないことがあるため、exit と stderr の end を両方待つ。
+    // After that, the child close won't fire, so we wait for the end of ext and stderr.
     const exitedWithStderr = Promise.all([exit, stderrEnd]).then(([result]) => result);
     const envelope = { protocolVersion: 1 as const, launchId: 'abort-ignoring-child' };
     const seen = new Map<string, ReturnType<typeof deferred<void>>>([['ready', deferred<void>()], ['turn_progress', deferred<void>()]]);
@@ -168,7 +168,7 @@ for (const { trigger, holdsHandle } of [
       await reach('ready');
       child.send({ ...envelope, kind: 'start_turn', input: start } satisfies DaemonProcessMessage);
       await reach('turn_progress');
-      // 親の daemon が先に落ちた後の状況（IPC 切断、その後の SIGTERM）: 誰も SIGKILL しない。親と同じ 5 秒の猶予に 3 秒の余裕を足して待つ。
+      // After the parents daemon fell, the situation was cut off, and the SIGRM: no one would do SIGKIL.
       if (trigger === 'SIGTERM') child.kill('SIGTERM');
       else child.disconnect();
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -185,9 +185,9 @@ for (const { trigger, holdsHandle } of [
   }, 30_000);
 }
 
-// 親が落ちたあと、ターン用プロセスのグループに残った子孫（detached なしで起こされた子）を、ターン用プロセスが終わる前に止める。
-// 実物と同じく detached: true で起動してグループを率いさせ、cwd と設定ディレクトリは隔離済み tmpdir() 配下にする。
-// cwd が変わるので tsx は絶対 URL で読み込む。
+// After the parent goes down, stop the offspring that were left behind in the turn process group before the turn process was over.
+// Like real-life, detached: start with true to direct the group, and lock cwd and configuration directory under.
+// Since cwd changes, the tsx will be read in the absolute URL.
 const tsxLoader = new URL('../../node_modules/tsx/dist/loader.mjs', import.meta.url).href;
 const descendantSpawningBusiness = new URL('./fixtures/descendant-spawning-turn-business.ts', import.meta.url).href;
 const replaceWithDescendantSpawningBusiness = `data:text/javascript,${encodeURIComponent(`import{register}from"node:module";register("data:text/javascript,"+encodeURIComponent(${JSON.stringify(
@@ -206,18 +206,18 @@ function isProcessRunning(pid: number): boolean {
 
 function killQuietly(target: number): void {
   try { process.kill(target, 'SIGKILL'); } catch (error) {
-    // ESRCH: もういない。EPERM: macOS で未回収ゾンビだけのグループ。
+    // ESRCH: No more.EPERM: macOS So only a group of unrecovered zombies.
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== 'ESRCH' && code !== 'EPERM') throw error;
   }
 }
 
 it.skipIf(windows).each([
-  // 期限切れの exit(1) の直前にグループへ SIGTERM を送る。直す前は子が残る。
+  // Send SIGTERM to the group just before the expired extries 1. Before you fix it, you will have a child.
   { name: 'the turn ignores abort and the deadline fires', abort: 'ignore', dropsSigtermListeners: false, timesOut: true },
-  // 後片付けが shutdown_complete を送れずに期限より前に exit(1) する。期限切れのときだけ送る形では子が残る。
+  // After cleaning up, we'll be able to send an e-mail before the deadline. Only when it expires, we will have a child.
   { name: 'the turn honors abort but cleanup fails before the deadline', abort: 'honor', dropsSigtermListeners: false, timesOut: false },
-  // SDK が SIGTERM のリスナーを外していても、自分に届く SIGTERM でシグナル終了にならない（終了コード 1 のまま）。
+  // Even if SDK takes out the SIGTERM Riener, it will reach you with SIGTERM without closing the signal in code 1.)
   { name: 'the turn ignores abort after its SIGTERM listeners were removed', abort: 'ignore', dropsSigtermListeners: true, timesOut: true },
 ] as const)('signals its own process group before exiting when the parent is gone and $name', async ({ abort, dropsSigtermListeners, timesOut }) => {
   const configDirectory = await mkdtemp(join(tmpdir(), 'takt-turn-child-'));
@@ -268,7 +268,7 @@ it.skipIf(windows).each([
     child.send({ ...envelope, kind: 'start_turn', input: start } satisfies DaemonProcessMessage);
     descendant = await reach('descendant', descendantReported.promise);
     expect(isProcessRunning(descendant)).toBe(true);
-    // 親の daemon が落ちた状況: IPC が切れ、誰もグループを掃除しない。
+    // When the parent daemon fell: The IPPC is out and nobody cleans the group.
     child.disconnect();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const result = await Promise.race([

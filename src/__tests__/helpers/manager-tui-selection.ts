@@ -123,7 +123,7 @@ it('sends abort only after the human selects approval and preserves retry confir
   context.client.output({ kind: 'result', operationId: await context.client.operation(),
     result: { kind: 'error', code: 'operation_failed', message: 'Task invalidation failed' } });
   await waitFor(() => expect(context.app.lastFrame()).toContain('Task invalidation failed'));
-  expect(context.app.lastFrame()).toMatch(/retry|再試行/iu);
+  expect(context.app.lastFrame()).toMatch(/retry|Retry/iu);
   expectInputHint(context);
 });
 

@@ -184,7 +184,7 @@ describe('asynchronous process identity observations', () => {
       vi.mocked(readPrivateFile).mockImplementation(async (path: string) => {
         if (path === '/proc/sys/kernel/random/boot_id') return Buffer.from('01234567-1234-1234-1234-0123456789ab');
         expect(path).toBe('/proc/123/stat');
-        // readPrivateFile は open 時の ENOENT を undefined に変換する。
+        // readPrivateFile  open Time ENOENT  undefined Convert to.
         return undefined;
       });
       const options = { signal: new AbortController().signal, timeoutMs: 1000 };

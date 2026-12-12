@@ -111,7 +111,7 @@ describe('Task PR execution context', () => {
       mocks.threat.mockImplementation(async () => {
         if (condition === 'aborted') controller.abort(new Error('Cancelled after check'));
         return condition === 'passed' ? { passed: true }
-          : { passed: false, comment: '危険な定義: .github/workflows/@org/team' };
+          : { passed: false, comment: 'Dangerous definition: .github/workflows/@org/team' };
       });
       mocks.comment.mockReturnValue(condition === 'comment_failed'
         ? { success: false, error: 'Cannot post comment' } : { success: true });
@@ -122,7 +122,7 @@ describe('Task PR execution context', () => {
       expect(mocks.threat).toHaveBeenCalledWith(expect.objectContaining({ baseRef: 'refs/takt/pr-base/main' }));
       if (condition === 'rejected' || condition === 'comment_failed') {
         expect(mocks.comment).toHaveBeenCalledExactlyOnceWith(123,
-          '危険な定義: .github/workflows/＠org/team', '/project');
+          'Dangerous definition: .github/workflows/\uFF20org/team', '/project');
       } else expect(mocks.comment).not.toHaveBeenCalled();
     });
   it('rejects a clone on another branch', async () => {

@@ -78,7 +78,7 @@ async function fixture(seed?: (directory: string, repository: string) => Promise
   await mkdir(join(repository, '.takt'), { recursive: true });
   await registerProject({ globalConfigDirectory: directory, projectDirectory: repository, command: 'manager', managerUsed: true });
   await seed?.(directory, repository);
-  // 実IPCと同様、接続準備からattachment登録までを初期化中として扱う。
+  // As with IPPC, we treat from connection preparation to attachment registration as being in the middle of initialization.
   ipc.initializingCount++;
   try {
     const runner = new ControlledTurnRunner();
@@ -227,8 +227,8 @@ it.each([
   { source: 'tui' as const, body: 'Which goal should handle this event?', text: 'Use the export goal' },
   { source: 'tui' as const, body: 'Q'.repeat(128 * 1024), text: 'Use the export goal' },
   { source: 'tui' as const, body: 'Q'.repeat(128 * 1024), text: 'A'.repeat(128 * 1024) },
-  { source: 'slack' as const, body: '問'.repeat(128 * 1024), text: 'Use the export goal' },
-  { source: 'slack' as const, body: '問'.repeat(128 * 1024), text: '答'.repeat(128 * 1024) },
+  { source: 'slack' as const, body: 'Q'.repeat(128 * 1024), text: 'Use the export goal' },
+  { source: 'slack' as const, body: 'Q'.repeat(128 * 1024), text: 'ANSWERS'.repeat(128 * 1024) },
 ])('delivers a saved standalone $source answer through the inbox, event store and IPC to the manager executor ($body.length/$text.length characters)', async ({ source, body, text }) => {
   const f = await fixture();
   vi.spyOn(autoRun, 'ensureManagerRun').mockResolvedValue(undefined);
@@ -300,7 +300,7 @@ it.each([
   { publication: 'saved' as const, body: 'Q'.repeat(128 * 1024), text: 'Export' },
   { publication: 'saved' as const, body: 'Q'.repeat(128 * 1024), text: 'A'.repeat(128 * 1024) },
   { publication: 'pending' as const, body: 'Which goal?', text: 'Export' },
-  { publication: 'pending' as const, body: '問'.repeat(128 * 1024), text: 'Export' },
+  { publication: 'pending' as const, body: 'Q'.repeat(128 * 1024), text: 'Export' },
 ])('delivers a $publication repository answer across daemon startup ($body.length/$text.length characters)', async ({ publication, body, text }) => {
   vi.spyOn(autoRun, 'ensureManagerRun').mockResolvedValue(undefined);
   vi.spyOn(workspaceRegistry, 'findWorkspaceForRepository').mockResolvedValue(undefined);
@@ -1414,7 +1414,7 @@ async function slackAuthorizationDaemon(global: Record<string, unknown>) {
 
 function authorizationMessage(channel: string, user: string): slackClient.SlackEvent {
   return { type: 'events_api', body: { team_id: 'T1', event: {
-    type: 'message', channel, user, ts: '1700000000.000001', text: '状況は？',
+    type: 'message', channel, user, ts: '1700000000.000001', text: 'What is the situation?',
   } } };
 }
 
@@ -1449,7 +1449,7 @@ it('delivers the global allowed user as human input to both configured Managers'
     await vi.waitFor(() => expect(f.runner.calls).toHaveLength(index + 1));
     const call = f.runner.calls[index]!;
     expect(call.input.event).toMatchObject({ source: 'slack', conversationId: conversationId({ kind: 'repository', repositoryDirectory: repository }),
-      event: { kind: 'human_command', command: { kind: 'message', text: '状況は？' },
+      event: { kind: 'human_command', command: { kind: 'message', text: 'What is the situation?' },
         speaker: { namespace: 'slack-user', id: JSON.stringify(['T1', 'U_ALLOWED']) } } });
     await f.runner.finish(call);
   }
@@ -1500,7 +1500,7 @@ it('settles interruption after a save commits before its reply reaches the child
     } }),
     transport: { async send(message) {
       if (message.kind === 'daemon_request') {
-        // 書き込みの完了と返信の到着は別に起きる。返信だけを遅らせる。
+        // The completion of the writing and the arrival of the reply occur separately. Only the reply can be delayed.
         void f.dispatcher.request(message.turn, message.request, new AbortController().signal).then(async (reply) => {
           expect(reply).toMatchObject({ kind: 'state_saved', version: 1 });
           committed.resolve();
@@ -1634,8 +1634,8 @@ it.each([false, true])('reads the complete saved result before its event turn (i
   const f = await fixture(async (directory) => { await writeFile(join(directory, 'config.yaml'), 'provider: mock\nlanguage: ja\n'); });
   const assignment = { kind: 'daemon' as const };
   const director = conversationId(assignment);
-  const followUp = '何か結果は届いた？';
-  const reply = `#2043 の調査結果\n${'調査記録'.repeat(90)}\n#2053 の調査結果\n${'確認した受け入れ条件'.repeat(90)}\n以上が2件です。`;
+  const followUp = 'What results did you receive?';
+  const reply = `#2043 Search results\n${'Survey record'.repeat(90)}\n#2053 Search results\n${'Confirmed Acceptance Condition'.repeat(90)}\n That’s it 2 Contact Us`;
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
   const { StreamableHTTPClientTransport } = await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
   const readReply = async (connection: { url: string; headers?: Record<string, string> }, operationId: string, signal: AbortSignal) => {
@@ -1685,9 +1685,9 @@ it.each([false, true])('reads the complete saved result before its event turn (i
     } finally { await business.close(); }
   };
 
-  accepted(await f.dispatcher.accept(input('新しい Issue を調べて', director)));
+  accepted(await f.dispatcher.accept(input('New Issue Search', director)));
   const first = await f.runner.started(1);
-  const request = '最近の Issue を調べて、対応するべき候補を教えてください。';
+  const request = 'Recent Issue How can I find the best candidates to deal with?';
   const receipt = await f.dispatcher.request(first.turn, { kind: 'accept_director_message', conversationId: f.id,
     eventId: 'investigate', requestId: 'investigate', text: request, origin: 'human', occurredAt: '2026-11-03T00:00:00Z' }, first.signal);
   if (receipt.kind !== 'event_accepted') throw new Error('Expected manager acceptance');
@@ -2278,7 +2278,7 @@ it.each([completedGoal, (): Partial<Goal> => ({ executionStatus: 'aborted' })])(
     new WatchObservations(new FileWatchRecords(f.directory), f.dispatcher, Date.now));
   await source().inquiries(); await source().inquiries();
   const blocked = randomUUID();
-  await writeFile(path, JSON.stringify({ ...goal, notifications: [{ id: blocked, kind: 'blocked', body: '作業が停止', recordedAt: '2026-11-03T00:00:00Z' }] }));
+  await writeFile(path, JSON.stringify({ ...goal, notifications: [{ id: blocked, kind: 'blocked', body: 'Stop working', recordedAt: '2026-11-03T00:00:00Z' }] }));
   await source().inquiries();
   const call = await f.runner.started(1);
   expect(call.input.event.event).toMatchObject({ kind: 'watch_observation', observation: { kind: 'director_state_changed', goalId: goal.id } });
@@ -2299,7 +2299,7 @@ it('admits a director event for each new blocked notification and deduplicates i
     new WatchObservations(new FileWatchRecords(f.directory), f.dispatcher, Date.now));
   await source().inquiries(); await f.runner.finish(await f.runner.started(1));
   for (let index = 0; index < 2; index++) {
-    goal.notifications = [...(goal.notifications ?? []), { id: randomUUID(), kind: 'blocked', body: '作業が停止', recordedAt: '2026-11-03T00:00:00Z' }];
+    goal.notifications = [...(goal.notifications ?? []), { id: randomUUID(), kind: 'blocked', body: 'Stop working', recordedAt: '2026-11-03T00:00:00Z' }];
     await writeFile(path, JSON.stringify(goal));
     await source().inquiries();
     const call = await f.runner.started(index + 2);
@@ -2571,7 +2571,7 @@ it('delivers one patrol result to the connected TUI without displaying inspectio
   const path = join(f.repository, '.takt', 'goals', goal.id, 'goal.json');
   await mkdir(join(path, '..'), { recursive: true });
   await writeFile(path, JSON.stringify(goal));
-  const message = '見回り: ゴール 1 件、異常なし';
+  const message = 'Look around: Goal 1 No abnormalities';
   const execute = vi.fn<PreparedConversationRuntime['executor']['execute']>(async () => {
     await writeFile(path, JSON.stringify({ ...goal, workLog: [{ id: randomUUID(), recordedAt: new Date().toISOString(),
       kind: 'patrol', summary: 'Detailed inspection of run records' }] }));
@@ -2679,7 +2679,7 @@ it.each(['verified', 'offline', 'missing-account', 'missing-account-new-run', 's
     let automaticChecksEnabled = false;
     const automaticChecks: Promise<void>[] = [];
     const check = PreparedGoalPrNotices.prototype.check;
-    // 手動で操作するキューへの定期チェックを止め、再起動時の自動処理は実際に通す。
+    // Stop the routine check on the queue you want to operate manually, and the autoprocession on the restart will actually pass.
     vi.spyOn(PreparedGoalPrNotices.prototype, 'check').mockImplementation(function (this: PreparedGoalPrNotices, ...args: Parameters<PreparedGoalPrNotices['check']>) {
       if (this === manualOwner) return check.apply(this, args);
       if (!automaticChecksEnabled) return Promise.resolve();

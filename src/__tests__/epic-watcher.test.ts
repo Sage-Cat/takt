@@ -28,7 +28,7 @@ describe('Epic persisted state watcher', () => {
     const accept = vi.fn<DaemonIngress['accept']>(async (event) => ({ kind: 'accepted', eventId: event.eventId, operationId: verificationRunId, acceptedSequence: 1 }));
     const handler = createDaemonStateRequests({ conversations, ingress: { accept }, connectedPorts: () => [] });
     const turn = { conversationId: conversationId(owner), operationId: verificationRunId, generation: 1 };
-    const request = { kind: 'publish_epic_events' as const, workspaceId: epic.workspaceId, epicId: epic.id, reason: '結果を確認した' };
+    const request = { kind: 'publish_epic_events' as const, workspaceId: epic.workspaceId, epicId: epic.id, reason: 'Check the results' };
     expect(await handler.handle(turn, request, new AbortController().signal)).toEqual({ kind: 'epic_events_published' });
     expect(accept).toHaveBeenCalledWith(expect.objectContaining({ event: expect.objectContaining({ operation: { reason: request.reason }, epicId: epic.id }) }));
     doubles.get.mockClear(); accept.mockClear();

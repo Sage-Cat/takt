@@ -20,8 +20,8 @@ vi.mock('node:os', async (original) => ({ ...(await original<typeof import('node
 
 type App = ReturnType<typeof render>;
 const roots = { claude: '.claude/skills', codex: '.agents/skills', codexSecondary: '.codex/skills', opencode: '.config/opencode/skills' };
-const body = '# Coding\nCODING_BODY\n参照: references/rules.md\n';
-const instruction = 'この関数を見直して';
+const body = '# Coding\nCODING_BODY\n Reference: references/rules.md\n';
+const instruction = 'Review this function';
 const waitFor = (assertion: () => void): Promise<void> => vi.waitFor(assertion, { timeout: 2000 });
 
 function prompt(app: App): string {
@@ -43,7 +43,7 @@ function expectedMessage(tool: string, directory: string, content: string, follo
   return `Skill ${tool}:coding\nSkill directory: ${directory}\n\n<skill>\n${content}\n</skill>${following === '' ? '' : `\n\n${following}`}`;
 }
 
-describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen) => {
+describe.each(['manager', 'director'] as const)('%s Skill Input', (screen) => {
   let home: string;
   let cwd: string;
   let app: App | undefined;
@@ -143,7 +143,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     return { view, question, target };
   }
 
-  it('スキルを展開して送る', async () => {
+  it('I’m going to expand your skills and send it to you', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const view = await mount();
     await submit(view, `/skill:claude:coding ${instruction}`);
@@ -153,24 +153,24 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
   });
 
   it.each([['codex', roots.codex], ['codex', roots.codexSecondary], ['opencode', roots.opencode]] as const)(
-    '%s の固定ルート %s から読み込む', async (tool, root) => {
+    '%s fixed route %s Read from', async (tool, root) => {
       const directory = writeSkill(root, 'coding', body);
       const view = await mount();
-      await submit(view, `/skill:${tool}:coding ../secret を説明して`);
+      await submit(view, `/skill:${tool}:coding ../secret Explain`);
       await waitFor(() => expect(client.commands()).toEqual([
-        { kind: 'message', text: expectedMessage(tool, directory, body, '../secret を説明して') },
+        { kind: 'message', text: expectedMessage(tool, directory, body, '../secret Explain') },
       ]));
     });
 
-  it.each(['claude', 'codex'] as const)('読み込めない %s スキルのエラーと試行パスを表示して送信しない', async (tool) => {
+  it.each(['claude', 'codex'] as const)('Not readable %s Show and send skill errors and trial paths', async (tool) => {
     const view = await mount();
     await submit(view, `/skill:${tool}:no-such-skill`);
     await readFailure(view, tool, 'no-such-skill', tool === 'claude' ? [roots.claude] : [roots.codex, roots.codexSecondary]);
-    await submit(view, '失敗後の通常入力');
-    await waitFor(() => expect(client.commands()).toEqual([{ kind: 'message', text: '失敗後の通常入力' }]));
+    await submit(view, 'Normal input after failure');
+    await waitFor(() => expect(client.commands()).toEqual([{ kind: 'message', text: 'Normal input after failure' }]));
   });
 
-  it('読み取り権限エラーを表示して別ルートへ切り替えず送信しない', async () => {
+  it('Show read permission error and do not switch to separate route before sending it', async () => {
     const directory = writeSkill(roots.codex, 'coding', body);
     writeSkill(roots.codexSecondary, 'coding', 'SECOND_ROOT_BODY');
     const actualRead = fsPromises.readFile;
@@ -185,7 +185,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     expect(read.mock.calls.map(([path]) => String(path))).not.toContain(join(home, roots.codexSecondary, 'coding', 'SKILL.md'));
   });
 
-  it('読み込み中も後続メッセージとの送信順を保つ', async () => {
+  it('Keep the message in order with the following messages while loading', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const path = join(directory, 'SKILL.md');
     const pending = delaySkillRead(path);
@@ -193,18 +193,18 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
       const view = await mount();
       await submit(view, '/skill:claude:coding');
       await waitFor(() => expect(pending.read).toHaveBeenCalledWith(path, 'utf8'));
-      await submit(view, '後続のメッセージ');
+      await submit(view, 'Messages');
       await waitFor(() => expect(prompt(view)).toContain(screen === 'manager' ? 'Discuss your goal' : getLabel('director.placeholder', 'en')));
       expect(client.commands()).toEqual([]);
       pending.release();
       await waitFor(() => expect(client.commands()).toEqual([
         { kind: 'message', text: expectedMessage('claude', directory, body, '') },
-        { kind: 'message', text: '後続のメッセージ' },
+        { kind: 'message', text: 'Messages' },
       ]));
     } finally { pending.release(); }
   });
 
-  it('読み込み中に画面を閉じたら送信しない', async () => {
+  it('Do not send when the screen is closed while loading', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const path = join(directory, 'SKILL.md');
     const pending = delaySkillRead(path);
@@ -221,7 +221,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     } finally { pending.release(); }
   });
 
-  it.each(['../secret', 'nested/secret', 'nested\\secret', 'coding..invalid'])('%s を拒否してスキル本文を読まず送信しない', async (name) => {
+  it.each(['../secret', 'nested/secret', 'nested\\secret', 'coding..invalid'])('%s Don’t send your skill body by tapping', async (name) => {
     writeSkill('.claude', 'secret', 'OUTSIDE_SECRET');
     const reads = observeReads();
     const view = await mount();
@@ -231,7 +231,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     expect(client.submit).not.toHaveBeenCalled();
   });
 
-  it.each(['root', 'directory', 'file'] as const)('外部を指す %s symlink を拒否して本文を読まない', async (location) => {
+  it.each(['root', 'directory', 'file'] as const)('External point %s symlink Don’t read the text by writing', async (location) => {
     const outside = writeSkill('outside', 'coding', 'OUTSIDE_SECRET');
     const root = join(home, roots.claude);
     const directory = join(root, 'coding');
@@ -252,7 +252,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     expect(reads()).not.toContain(join(outside, 'SKILL.md'));
   });
 
-  it('同じ画面でツール名に続けてスキル名をTAB補完する', async () => {
+  it('Completing skill names with tool names on the same screen', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const view = await mount();
     await type(view, '/skill:cl');
@@ -276,7 +276,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     ]));
   });
 
-  it('複数のスキル候補を上下で選択してTABで確定する', async () => {
+  it('Select multiple skill candidates up and down and determine with TB', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     writeSkill(roots.claude, 'copy', 'COPY_BODY');
     const view = await mount();
@@ -294,7 +294,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     ]));
   });
 
-  it('スキル候補がないときはTABで入力を変更しない', async () => {
+  it('Do not change input in TABLE when there are no skill candidates', async () => {
     writeSkill(roots.claude, 'coding', body);
     const view = await mount();
     await type(view, '/skill:claude:unknown');
@@ -305,8 +305,8 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
   });
 
   it.each([
-    '普通の文を送信する',
-    '説明 /skill:claude:coding',
+    'Normal sentences',
+    'Description /skill:claude:coding',
     '`/skill:claude:coding`',
     '> /skill:claude:coding',
     '<!-- /skill:claude:coding -->',
@@ -315,7 +315,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     '~~~\n```\n/skill:claude:coding\n```\n~~~',
     '```\n/skill:claude:coding',
     '~~~\n/skill:claude:coding',
-  ])('通常入力と本文中のスキル指定をそのまま送る: %j', async (text) => {
+  ])('Send the skill specification as it is in the normal input and body: %j', async (text) => {
     writeSkill(roots.claude, 'coding', body);
     const reads = observeReads();
     const view = await mount();
@@ -325,8 +325,8 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
   });
 
   if (screen === 'director') {
-    it.each(['あり', 'なし'] as const)('通常会話の先頭空白付きスキル指定を展開せずtrimして送る（スキル%s）', async (presence) => {
-      if (presence === 'あり') writeSkill(roots.claude, 'coding', body);
+    it.each(['Yes', 'None'] as const)('It’s not a good idea. It’s a good idea trim Send (skills)%s)', async (presence) => {
+      if (presence === 'Yes') writeSkill(roots.claude, 'coding', body);
       const reads = observeReads();
       const view = await mount();
       await submit(view, ' /skill:claude:coding');
@@ -340,17 +340,17 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
       expect(reads().filter((path) => path.endsWith('/SKILL.md'))).toEqual([]);
     });
 
-    it('質問相談でスキル読み込みに失敗しても入力を履歴から回収できる', async () => {
+    it('You can get your input from your history even if you fail to read skills through questions', async () => {
       const { view } = await beginDiscussion();
-      const text = '/skill:claude:no-such-skill 詳しい依頼';
+      const text = '/skill:claude:no-such-skill Detailed request';
       await submit(view, text);
       await readFailure(view, 'claude', 'no-such-skill', [roots.claude]);
       view.stdin.write(UP);
       await waitFor(() => expect(prompt(view)).toContain(`❯ ${text}`));
     });
 
-    it.each(['あり', 'なし'] as const)('質問相談の先頭空白付きスキル指定を展開せずtrimして送る（スキル%s）', async (presence) => {
-      if (presence === 'あり') writeSkill(roots.claude, 'coding', body);
+    it.each(['Yes', 'None'] as const)('Please do not apply the skill set with blank at the beginning of the question consultation trim Send (skills)%s)', async (presence) => {
+      if (presence === 'Yes') writeSkill(roots.claude, 'coding', body);
       const reads = observeReads();
       const { view, question, target } = await beginDiscussion();
       await submit(view, ' /skill:claude:coding');
@@ -364,7 +364,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     });
   }
 
-  it.each(['/make-goal', '/verify', '/clear'])('会話にスラッシュ入力 %s を送信する', async (command) => {
+  it.each(['/make-goal', '/verify', '/clear'])('Slash input to the conversation %s Send', async (command) => {
     const view = await mount();
     await submit(view, command);
     const expected = command !== '/make-goal' ? { kind: 'message', text: command }
@@ -373,7 +373,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     await waitFor(() => expect(client.commands()).toEqual([expected]));
   });
 
-  it('非スキル入力のTAB操作を維持する', async () => {
+  it('Maintain TABLE operations for non-skill input', async () => {
     const view = await mount();
     if (screen === 'manager') {
       await type(view, '/');
@@ -396,7 +396,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     }
   });
 
-  it('質問の相談文を組み立てる前にスキルを展開する', async () => {
+  it('Expand your skills before putting together a question advice sentence', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const { view, question, target } = await beginDiscussion();
     await submit(view, `/skill:claude:coding ${instruction}`);
@@ -409,7 +409,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
     expect(command.text).not.toContain('/skill:claude:coding');
   });
 
-  it('質問の相談入力でスキルをTAB補完する', async () => {
+  it('Completing TABLE skills with query input', async () => {
     const directory = writeSkill(roots.claude, 'coding', body);
     const { view, question, target } = await beginDiscussion();
     await type(view, '/skill:claude:co');
@@ -423,7 +423,7 @@ describe.each(['manager', 'director'] as const)('%s のスキル入力', (screen
   });
 
   if (screen === 'manager') {
-    it('質問相談が閉じた後も通常入力のTAB補完を続けて使える', async () => {
+    it('When the question is closed, you can continue to complete the input and continue to use it', async () => {
       writeSkill(roots.claude, 'coding', body);
       writeSkill(roots.claude, 'copy', 'COPY_BODY');
       const { view } = await beginDiscussion('/ver');

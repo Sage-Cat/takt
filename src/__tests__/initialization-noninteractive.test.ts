@@ -26,7 +26,7 @@ vi.mock('../shared/prompt/index.js', () => ({
 }));
 
 // Import after mocks are set up
-const { initGlobalDirs, needsLanguageSetup } = await import('../infra/config/global/initialization.js');
+const { initGlobalDirs, needsInitialSetup } = await import('../infra/config/global/initialization.js');
 const { getGlobalConfigPath, getGlobalConfigDir } = await import('../infra/config/paths.js');
 
 describe('initGlobalDirs with non-interactive mode', () => {
@@ -42,7 +42,7 @@ describe('initGlobalDirs with non-interactive mode', () => {
   });
 
   it('should skip prompts when nonInteractive is true', async () => {
-    expect(needsLanguageSetup()).toBe(true);
+    expect(needsInitialSetup()).toBe(true);
 
     await initGlobalDirs({ nonInteractive: true });
 

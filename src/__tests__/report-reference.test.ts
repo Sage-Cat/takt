@@ -379,7 +379,7 @@ describe('resolveReportReferenceDetailed', () => {
   });
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    '%s は欠落として分類する',
+    '%s classify as a missing',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -398,7 +398,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    'realpath の %s は欠落として分類する',
+    'realpath  %s classify as a missing',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -419,7 +419,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['EACCES', 'EPERM', 'EIO'])(
-    '%s は元エラーを伝播する',
+    '%s ?php $a = $a = $a; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $bc; $b; $b = $b; $b = $b = $b; $bc; $b; $b = $b; $b = $b; $b; $b = $b = $bc; $b; $b = $b; $b = $b; $b = $b = $b = $b; $b; $b; $b = $b; $b = $b = $b; $b = $b; $b; $b = $b; $b; $b; $b; $b; $b; $b; $b = $r $b',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -440,7 +440,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['EACCES', 'EPERM', 'EIO'])(
-    'realpath の %s は元エラーを伝播し親成果物へフォールバックしない',
+    'realpath  %s We’re going to have to do this in a way that allows us to do this',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -468,7 +468,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    '子 report の lstat が %s の場合だけ親成果物へフォールバックする',
+    'Child report  lstat  %s It’s not a good idea. It’s a good idea',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -490,7 +490,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    '子 report の realpath が %s の場合だけ親成果物へフォールバックする',
+    'Child report  realpath  %s It’s not a good idea. It’s a good idea',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -514,7 +514,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    '子 report の本文読み込みが %s の場合だけ親成果物へフォールバックする',
+    'Child report Read the text %s It’s not a good idea. It’s a good idea',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -536,7 +536,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['EACCES', 'EPERM', 'EIO'])(
-    '子 report の本文読み込みの %s は親成果物へフォールバックせず伝播する',
+    'Child report Read the text %s It’s not going to fall back to the parent product',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, 'reports');
@@ -555,7 +555,7 @@ describe('resolveReportReferenceDetailed', () => {
     },
   );
 
-  it('子レポートの非欠落エラーでは親成果物へフォールバックしない', () => {
+  it('Do not fall back to parent offspring in child report error', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const childReports = join(reports, 'subworkflows', 'child');
@@ -578,7 +578,7 @@ describe('resolveReportReferenceDetailed', () => {
     expect(thrown).toBe(error);
   });
 
-  it('子 report が非通常ファイルの場合は親成果物へフォールバックしない', () => {
+  it('Do not fall back to parent offspring if child report is a normal file', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const childReports = join(reports, 'subworkflows', 'child');
@@ -591,7 +591,7 @@ describe('resolveReportReferenceDetailed', () => {
     })).toThrow();
   });
 
-  it('resume manifest の ENOTDIR は report 欠落として続行する', () => {
+  it('Recipe manifest ENOTDIR continues with report missing', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, '.takt', 'runs', 'run-1', 'reports');
     mkdirSync(reports, { recursive: true });
@@ -609,7 +609,7 @@ describe('resolveReportReferenceDetailed', () => {
     });
   });
 
-  it('current step に同名 report が無い場合は root の同名 report より snapshot exact mapping を優先する', async () => {
+  it('If the current step does not have the same name report, snapshot actual mapping is preferred from the root name report', async () => {
     const root = makeTemporaryDirectory();
     const sourceReports = join(root, '.takt', 'runs', 'source-run', 'reports');
     const exactPath = 'subworkflows/old-peer/review-resolution.md';
@@ -652,7 +652,7 @@ describe('resolveReportReferenceDetailed', () => {
   });
 
   it.each(['EACCES', 'EPERM', 'EIO'])(
-    'resume manifest の %s は元エラーを伝播する',
+    'resume manifest  %s ?php $a = $a = $a; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $bc; $b; $b = $b; $b = $b = $b; $bc; $b; $b = $b; $b = $b; $b; $b = $b = $bc; $b; $b = $b; $b = $b; $b = $b = $b = $b; $b; $b; $b = $b; $b = $b = $b; $b = $b; $b; $b = $b; $b; $b; $b; $b; $b; $b; $b = $r $b',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, '.takt', 'runs', 'run-1', 'reports');
@@ -677,7 +677,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['ENOENT', 'ENOTDIR'])(
-    'resume manifest 読み込みの %s は report 欠落として続行する',
+    'resume manifest Loading %s  report Continue as a missing',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, '.takt', 'runs', 'run-1', 'reports');
@@ -698,7 +698,7 @@ describe('resolveReportReferenceDetailed', () => {
   );
 
   it.each(['EACCES', 'EPERM', 'EIO'])(
-    'resume manifest 読み込みの %s は元エラーを伝播する',
+    'resume manifest Loading %s ?php $a = $a = $a; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $bc; $b; $b = $b; $b = $b = $b; $bc; $b; $b = $b; $b = $b; $b; $b = $b = $bc; $b; $b = $b; $b = $b; $b = $b = $b = $b; $b; $b; $b = $b; $b = $b = $b; $b = $b; $b; $b = $b; $b; $b; $b; $b; $b; $b; $b = $r $b',
     (code) => {
       const root = makeTemporaryDirectory();
       const reports = join(root, '.takt', 'runs', 'run-1', 'reports');
@@ -728,7 +728,7 @@ describe('resolveReportReferenceDetailed', () => {
     return directory;
   }
 
-  it('step 参照の親ディレクトリにある symlink を拒否する', () => {
+  it('Reject smllink in the parent directory of step reference', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const external = join(root, 'external');
@@ -742,7 +742,7 @@ describe('resolveReportReferenceDetailed', () => {
     })).toThrow();
   });
 
-  it('parent-run fallback の親ディレクトリにある symlink を拒否する', () => {
+  it('Reject smllinks from the parent directory for parse-run flyback', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const childReports = join(reports, 'subworkflows', 'child');
@@ -758,7 +758,7 @@ describe('resolveReportReferenceDetailed', () => {
     })).toThrow();
   });
 
-  it('reports root から step reportDir までの祖先 symlink を拒否する', () => {
+  it('Deny the symlink from report’s root to step reportDir', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const external = join(root, 'external-child');
@@ -777,7 +777,7 @@ describe('resolveReportReferenceDetailed', () => {
     )).toThrow();
   });
 
-  it('検証後に祖先が交換されても外部 report 内容を展開しない', () => {
+  it('Do not expand external report even if the ancestors are exchanged after confirmation', () => {
     const root = makeTemporaryDirectory();
     const reports = join(root, 'reports');
     const originalReports = join(root, 'original-reports');

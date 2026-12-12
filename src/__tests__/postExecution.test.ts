@@ -160,7 +160,7 @@ describe('postExecutionFlow', () => {
     });
   });
 
-  it('既存PRがない場合は createPullRequest を呼ぶ', async () => {
+  it('Existing PR If not createPullRequest Contact Us', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow(baseOptions);
@@ -257,14 +257,14 @@ describe('postExecutionFlow', () => {
     }
   });
 
-  it('local taskの親名だけをlinked mergeへ引き継ぐ', async () => {
+  it('Only the name of the parent of the local task takes over to the linge', async () => {
     await postExecutionFlow({ ...baseOptions, parentTaskName: 'task-local' });
     expect(mockRunLinkedMergeSafely).toHaveBeenCalledExactlyOnceWith('/project',
       'https://github.com/org/repo/pull/1', undefined,
       expect.objectContaining({ outputMode: 'terminal' }), 'task-local');
   });
 
-  it('orderContent がある場合は buildPrBody に渡して新規PR本文を構築する', async () => {
+  it('orderContent If you have buildPrBody Send to new PR Build the body', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow({
@@ -280,7 +280,7 @@ describe('postExecutionFlow', () => {
     expect(mockCreatePullRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('managedPr: true の場合だけ hidden marker 付きで新規PRを作成する', async () => {
+  it('managedPr: create new PR with hidden marker only if true', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     const options = { ...baseOptions, managedPr: true };
 
@@ -295,7 +295,7 @@ describe('postExecutionFlow', () => {
     expect(mockBuildTaktManagedPrOptions).toHaveBeenCalledWith('pr-body');
   });
 
-  it('managedPr ではない新規PRは issue 本文に marker があっても本文から除去する', async () => {
+  it('managedPr Not new PR issue Contact Us marker Remove from the body even if there is', async () => {
     mockBuildPrBody.mockImplementation(buildActualPrBody);
     mockFindExistingPr.mockReturnValue(undefined);
     const issues: Issue[] = [{
@@ -316,7 +316,7 @@ describe('postExecutionFlow', () => {
     expect(mockBuildTaktManagedPrOptions).not.toHaveBeenCalled();
   });
 
-  it('autoCommitAndPush に branch パラメータが渡される', async () => {
+  it('autoCommitAndPush  branch Parameters are passed', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     await postExecutionFlow(baseOptions);
     expect(mockAutoCommitAndPush).toHaveBeenCalledWith(
@@ -327,7 +327,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('既存PRがある場合は commentOnPr を呼び createPullRequest は呼ばない', async () => {
+  it('Existing PR If you have commentOnPr Call createPullRequest Not Called', async () => {
     mockBuildPrBody.mockImplementation(buildActualPrBody);
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
 
@@ -349,7 +349,7 @@ describe('postExecutionFlow', () => {
     expect(mockBuildTaktManagedPrOptions).not.toHaveBeenCalled();
   });
 
-  it('既存PR更新でも orderContent を使った Summary をコメント本文に含める', async () => {
+  it('Existing PR Maybe I’ll update orderContent I used it Summary Include in the comment body', async () => {
     mockBuildPrBody.mockImplementation(buildActualPrBody);
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
     const orderContent = '## Task\n\nUse order.md as the PR summary.';
@@ -361,7 +361,7 @@ describe('postExecutionFlow', () => {
     expect(mockCreatePullRequest).not.toHaveBeenCalled();
   });
 
-  it('managedPr: true でも既存PR更新は hidden marker なしのコメントを使う', async () => {
+  it('managedPr: true However,PR Updates hidden marker Use no comments', async () => {
     mockBuildPrBody.mockImplementation(buildActualPrBody);
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
 
@@ -376,7 +376,7 @@ describe('postExecutionFlow', () => {
     expect(mockBuildTaktManagedPrOptions).not.toHaveBeenCalled();
   });
 
-  it('既存PR更新コメントも issue 本文に marker があれば除去する', async () => {
+  it('Remove existing PR update comments if the text has a marker', async () => {
     mockBuildPrBody.mockImplementation(buildActualPrBody);
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
     const issues: Issue[] = [{
@@ -395,7 +395,7 @@ describe('postExecutionFlow', () => {
     expect(commentBody).not.toContain(TAKT_MANAGED_PR_MARKER);
   });
 
-  it('shouldCreatePr が false の場合は PR 関連処理をスキップする', async () => {
+  it('shouldCreatePr  false In the case PR Skip the production process', async () => {
     await postExecutionFlow({ ...baseOptions, shouldCreatePr: false });
 
     expect(mockFindExistingPr).not.toHaveBeenCalled();
@@ -403,7 +403,7 @@ describe('postExecutionFlow', () => {
     expect(mockCreatePullRequest).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, 'abc123'])('公開した HEAD がない場合はコミットの有無によらず後続をスキップする (%s)', async (commitHash) => {
+  it.each([undefined, 'abc123'])('Public HEAD If there is no commit, skip the subsequent (%s)', async (commitHash) => {
     mockAutoCommitAndPush.mockReturnValue({ success: true, commitHash });
 
     await postExecutionFlow(baseOptions);
@@ -413,7 +413,7 @@ describe('postExecutionFlow', () => {
     expect(mockPushBranch).not.toHaveBeenCalled();
   });
 
-  it.each([false, true])('エージェントの公開済み HEAD で push と PR 処理へ進む (existingPr=%s)', async (existing) => {
+  it.each([false, true])('Agents Published HEAD  push  PR Contact Us (existingPr=%s)', async (existing) => {
     mockAutoCommitAndPush.mockReturnValue({ success: true, publishedHead: 'a'.repeat(40) });
     mockBuildPrBody.mockReturnValueOnce('pr-body');
     mockFindExistingPr.mockReturnValue(existing ? { number: 42, url: 'https://github.com/org/repo/pull/42' } : undefined);
@@ -432,7 +432,7 @@ describe('postExecutionFlow', () => {
     ]);
   });
 
-  it('エージェントの公開済み HEAD で PR を作らず origin push できる', async () => {
+  it('An agent’s open HEAD without making PR', async () => {
     mockAutoCommitAndPush.mockReturnValue({ success: true, publishedHead: 'a'.repeat(40) });
 
     expect(await postExecutionFlow({ ...baseOptions, shouldCreatePr: false, shouldPublishBranchToOrigin: true })).toEqual({});
@@ -442,7 +442,7 @@ describe('postExecutionFlow', () => {
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('エージェントの公開済み HEAD を origin push 失敗時の表示に使う', async () => {
+  it('Use agent’s public HEAD for display of origin push when failing', async () => {
     const publishedHead = 'b'.repeat(40);
     mockAutoCommitAndPush.mockReturnValue({ success: true, publishedHead });
     mockPushBranch.mockImplementationOnce(() => { throw new Error('push rejected'); });
@@ -455,7 +455,7 @@ describe('postExecutionFlow', () => {
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it.each([false, true])('エージェントの base 公開失敗を通常失敗として返す (createPr=%s)', async (shouldCreatePr) => {
+  it.each([false, true])('Agents base Returns public failure as normal failure (createPr=%s)', async (shouldCreatePr) => {
     mockAutoCommitAndPush.mockReturnValue({ success: true, localPushFailed: true, message: 'No changes to commit' });
 
     const result = await postExecutionFlow({ ...baseOptions, shouldCreatePr, shouldPublishBranchToOrigin: true });
@@ -467,14 +467,14 @@ describe('postExecutionFlow', () => {
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('branch がない場合は PR 関連処理をスキップする', async () => {
+  it('Skip PR association process if no banch is available', async () => {
     await postExecutionFlow({ ...baseOptions, branch: undefined });
 
     expect(mockFindExistingPr).not.toHaveBeenCalled();
     expect(mockCreatePullRequest).not.toHaveBeenCalled();
   });
 
-  it('draftPr: true の場合、createPullRequest に draft: true が渡される', async () => {
+  it('draftPr: true In the case,createPullRequest  draft: true Passed', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow({ ...baseOptions, draftPr: true });
@@ -485,7 +485,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('draftPr: false の場合、createPullRequest に draft: false が渡される', async () => {
+  it('draftPr: false In the case,createPullRequest  draft: false Passed', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow({ ...baseOptions, draftPr: false });
@@ -496,7 +496,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('PR作成失敗時に prFailed: true を返す', async () => {
+  it('PR When creating failures prFailed: true return', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     mockCreatePullRequest.mockReturnValue({ success: false, error: 'Base ref must be a branch' });
 
@@ -507,7 +507,7 @@ describe('postExecutionFlow', () => {
     expect(result.prUrl).toBeUndefined();
   });
 
-  it('outputMode が silent の場合は PR 作成失敗時も通常 UI ログを出力しない', async () => {
+  it('If outputMode is empty, then the UI log usually does not be printed when it fails to create PR', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     mockCreatePullRequest.mockReturnValue({ success: false, error: 'Base ref must be a branch' });
 
@@ -524,8 +524,8 @@ describe('postExecutionFlow', () => {
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('公開した HEAD があれば PR 作成失敗を prFailed として返す', async () => {
-    // relay push 済みのケースでは、PR 作成まで継続して失敗理由を返す。
+  it('Public HEAD If you have PR Create failure prFailed I’ll give it back', async () => {
+    // In the relay brush case, continue until you create PR and return the reason for the failure.
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -548,7 +548,7 @@ describe('postExecutionFlow', () => {
     expect(result.prError).toContain('Base ref must be a branch');
   });
 
-  it('relay push 失敗時（localPushFailed: true）は shouldCreatePr に関わらず taskFailed: true を返す', async () => {
+  it('relay push Failure localPushFailed: true) shouldCreatePr I don’t care taskFailed: true return', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123',
@@ -564,7 +564,7 @@ describe('postExecutionFlow', () => {
     expect(result.prFailed).toBeUndefined();
   });
 
-  it('auto-commit 失敗時は通常失敗を返し、PR 処理へ進まない', async () => {
+  it('Auto-commit usually returns failure, does not proceed to PR processing', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: false,
       message: 'Auto-commit failed: fatal: refusing to update checked out branch /tmp/project',
@@ -580,7 +580,7 @@ describe('postExecutionFlow', () => {
     expect(result.taskError).toMatch(/\S/u);
   });
 
-  it('shouldCreatePr が false かつ auto-commit 失敗時は pr_failed を返さない', async () => {
+  it('Do not return pr_mail when the shouldCreatePr fails and auto-compute fails', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: false,
       message: 'Auto-commit failed: fatal: refusing to update checked out branch /tmp/project',
@@ -596,7 +596,7 @@ describe('postExecutionFlow', () => {
     expect(result.taskError).toMatch(/\S/u);
   });
 
-  it('shouldCreatePr が false かつローカル push 失敗時は completed にせず通常失敗を返す', async () => {
+  it('normally return failure instead of complete when the shouldCreatePr fails as false and local splash fails', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123',
@@ -614,7 +614,7 @@ describe('postExecutionFlow', () => {
     expect(result.taskError).toMatch(/\S/u);
   });
 
-  it('auto_pr かつ shouldPublishBranchToOrigin では root branch を origin へ push して PR 作成へ進む', async () => {
+  it('auto_pr AND shouldPublishBranchToOrigin All right root branch  origin Hey push Don’t PR Contact Us', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -633,7 +633,7 @@ describe('postExecutionFlow', () => {
     expect(result.prFailed).toBeUndefined();
   });
 
-  it('shouldPublishBranchToOrigin が true のとき root branch を origin へ push して完了できる', async () => {
+  it('shouldPublishBranchToOrigin  true It was root branch  origin Hey push and complete', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -656,7 +656,7 @@ describe('postExecutionFlow', () => {
     expect(result.prFailed).toBeUndefined();
   });
 
-  it('shouldPublishBranchToOrigin が true でローカル push 成功時も root branch を origin へ push する', async () => {
+  it('shouldPublishBranchToOrigin  true Local push Even when succeeded root branch  origin Hey push ', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -676,7 +676,7 @@ describe('postExecutionFlow', () => {
     expect(result.prFailed).toBeUndefined();
   });
 
-  it('shouldPublishBranchToOrigin が true で公開した HEAD がない場合は origin push もしない', async () => {
+  it('shouldPublishBranchToOrigin  true Published HEAD If not origin push No', async () => {
     mockAutoCommitAndPush.mockReturnValue({ success: true, commitHash: undefined });
 
     const options: PostExecutionOptions = {
@@ -690,7 +690,7 @@ describe('postExecutionFlow', () => {
     expect(mockPushBranch).not.toHaveBeenCalled();
   });
 
-  it('shouldPublishBranchToOrigin が true のとき origin push が失敗したら prFailed で prError に伝播する', async () => {
+  it('shouldPublishBranchToOrigin  true It was origin push if failed prFailed  prError It’s passed on', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -765,7 +765,7 @@ describe('postExecutionFlow', () => {
     expect(mockCreatePullRequest).not.toHaveBeenCalled();
   });
 
-  it('shouldCreatePr が true かつ shouldPublishBranchToOrigin で origin push が失敗したら prFailed を返す', async () => {
+  it('shouldCreatePr  true AND shouldPublishBranchToOrigin  origin push if failed prFailed return', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123', publishedHead: 'abc123'.padEnd(40, '0'),
@@ -790,7 +790,7 @@ describe('postExecutionFlow', () => {
     expect(result.taskFailed).toBeUndefined();
   });
 
-  it('root からの origin push が git 整形済み non-fast-forward エラーのとき prError に診断ヒントまで伝播する', async () => {
+  it('root From now on origin push  git He’s been tested non-fast-forward Errors prError I’ll even transmit diagnostic tips to them', async () => {
     const stderr =
       '! [rejected] task/fix-the-bug -> task/fix-the-bug (non-fast-forward)\n' +
       'hint: Updates were rejected because the tip of your current branch is behind its remote counterpart.\n';
@@ -817,7 +817,7 @@ describe('postExecutionFlow', () => {
     expect(result.prError).toContain('stale local branch');
   });
 
-  it('shouldPublishBranchToOrigin が true でもローカル push 失敗時は origin push に進まず taskFailed を返す', async () => {
+  it('shouldPublishBranchToOrigin  true But local push Failure origin push Contact Us taskFailed return', async () => {
     mockAutoCommitAndPush.mockReturnValue({
       success: true,
       commitHash: 'abc123',
@@ -836,7 +836,7 @@ describe('postExecutionFlow', () => {
     expect(result.taskError).toMatch(/\S/u);
   });
 
-  it('createPullRequest が例外を投げた場合も prFailed: true を返す', async () => {
+  it('createPullRequest If the exception is thrown prFailed: true return', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     mockCreatePullRequest.mockImplementation(() => {
       throw new Error('--repo is not supported with GitLab provider. Use cwd context instead.');
@@ -850,7 +850,7 @@ describe('postExecutionFlow', () => {
     expect(mockRunCaccia).not.toHaveBeenCalled();
   });
 
-  it('PRコメント失敗時に prFailed: true を返す', async () => {
+  it('PR In case of comment failure prFailed: true return', async () => {
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
     mockCommentOnPr.mockReturnValue({ success: false, error: 'Permission denied' });
 
@@ -862,7 +862,7 @@ describe('postExecutionFlow', () => {
     expect(mockRunCaccia).not.toHaveBeenCalled();
   });
 
-  it('outputMode が silent の場合は PR コメント失敗時も通常 UI ログを出力しない', async () => {
+  it('If outputMode is empty, the UI log is usually not printed when PPR comment fails', async () => {
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
     mockCommentOnPr.mockReturnValue({ success: false, error: 'Permission denied' });
 
@@ -879,7 +879,7 @@ describe('postExecutionFlow', () => {
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('PRプロバイダーの詳細エラーは UI 用 prError に露出しない', async () => {
+  it('PR We’re going to have to make sure that we’re not doing anything about it UI for prError not exposed to', async () => {
     mockFindExistingPr.mockReturnValue({ number: 42, url: 'https://github.com/org/repo/pull/42' });
     mockCommentOnPr.mockReturnValue({
       success: false,
@@ -895,7 +895,7 @@ describe('postExecutionFlow', () => {
     }
   });
 
-  it('PR作成成功時は prFailed を返さない', async () => {
+  it('PR When creating success prFailed Don’t return', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/1' });
 
@@ -955,7 +955,7 @@ describe('postExecutionFlow', () => {
     expect(completed).toBe(true);
   });
 
-  it('outputMode が silent の場合は通常 UI ログを出力しない', async () => {
+  it('When outputMode is empty, the UI log usually is not printed', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     mockCreatePullRequest.mockReturnValue({ success: true, url: 'https://github.com/org/repo/pull/1' });
 
@@ -975,7 +975,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('issues が渡された場合、PRタイトルにIssue番号プレフィックスが付与される', async () => {
+  it('This is a very simple way of doing it', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow({
@@ -990,7 +990,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('issues が空配列の場合、PRタイトルにプレフィックスは付与されない', async () => {
+  it('If an array is an empty array, no prefix is added to the public title', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow({
@@ -1004,7 +1004,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('issues が undefined の場合、PRタイトルにプレフィックスは付与されない', async () => {
+  it('If an expression is not defined, then no prefix is added to the public title', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
 
     await postExecutionFlow(baseOptions);
@@ -1015,7 +1015,7 @@ describe('postExecutionFlow', () => {
     );
   });
 
-  it('Issueプレフィックス付きタイトルが100文字を超える場合、適切に省略される', async () => {
+  it('If a title with an Issage prefix has more than 100 characters, it’s properly omitted', async () => {
     mockFindExistingPr.mockReturnValue(undefined);
     const longTask = 'A'.repeat(120);
     const expectedTitle = `[#123] ${'A'.repeat(90)}...`;

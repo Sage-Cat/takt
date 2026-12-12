@@ -939,7 +939,7 @@ describe('companion StepExecutor lifecycle', () => {
             ? { error: 'follow-up failed: token=secret at /private/project/file.ts' }
             : {}),
         },
-        // error 終端の follow-up はエンジンの fresh retry が 1 回走るため再試行分も並べる
+        // The following-up at the end of the error also sets up the retry for the engine's freesh retry once.
         ...(status === 'error'
           ? [{
               persona: 'coder',
@@ -1036,7 +1036,7 @@ describe('companion StepExecutor lifecycle', () => {
         content: 'follow-up failed',
         error: 'follow-up failed',
       },
-      // エンジンの fresh retry が 1 回走り、同じ error で確定する
+      // Let's go ahead and run this function.
       {
         persona: 'coder',
         status: 'error',

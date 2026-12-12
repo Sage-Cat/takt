@@ -58,7 +58,7 @@ describe('owned manager MCP sessions', () => {
     const owner = await startManagerMcpConnection('/repository', undefined, undefined, undefined, requestDaemon);
     try {
       expect(await request(owner.config.headers!)).toBe(200);
-      const assignment = { kind: 'repository', repositoryDirectory: '/work/担当A' };
+      const assignment = { kind: 'repository', repositoryDirectory: '/work/Officer A' };
       expect(await request({ ...owner.config.headers!, [MANAGER_ASSIGNMENT_HEADER]: Buffer.from(JSON.stringify(assignment)).toString('base64url') })).toBe(200);
       expect(doubles.createMcp.mock.calls.map(([options]) => options.managerAssignment)).toEqual([
         { kind: 'repository', repositoryDirectory: '/repository' }, assignment,

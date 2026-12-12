@@ -5,7 +5,7 @@ import { createIsolatedEnv, type IsolatedEnv } from '../helpers/isolated-env';
 import { runTakt } from '../helpers/takt-runner';
 import { createLocalRepo, type LocalRepo } from '../helpers/test-repo';
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Reset categories command (takt reset categories)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;

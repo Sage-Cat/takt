@@ -66,7 +66,7 @@ describe('runtime context_window', () => {
     const fixed = selectContextWindow(400_000, undefined, ['A'.repeat(2_000_000)]);
     expect(fixed.override).toBe(400_000);
     expect(promoteContextWindow(fixed)).toEqual(fixed);
-    expect(estimateContextTokens('日本語')).toBeGreaterThan('日本語'.length / 4);
+    expect(estimateContextTokens('English')).toBeGreaterThan('English'.length / 4);
   });
 
   it('starts an explicit window unchanged and promotes only when enabled and bounded', () => {

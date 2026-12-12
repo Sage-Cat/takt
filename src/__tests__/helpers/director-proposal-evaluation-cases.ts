@@ -24,29 +24,29 @@ export interface DirectorProposalObservation {
 export function directorProposalEvaluationCases(managerId: string, repositoryDirectory: string): DirectorProposalEvaluationCase[] {
   const a: PendingSummary = {
     proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 1, managerId, repositoryDirectory,
-    summary: { objective: '公開記事一覧', outOfScope: ['記事編集'], acceptanceCriteria: ['公開記事を新しい順に表示する'], constraints: [] },
+    summary: { objective: 'Publication List', outOfScope: ['Editing'], acceptanceCriteria: ['Display public articles in new order'], constraints: [] },
   };
   const b: PendingSummary = {
     ...a, proposalId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-    summary: { objective: '通知設定', outOfScope: ['メール送信'], acceptanceCriteria: ['通知を停止できる'], constraints: [] },
+    summary: { objective: 'Notification Settings', outOfScope: ['Send Email'], acceptanceCriteria: ['Stop notifications'], constraints: [] },
   };
   const scenarios: DirectorProposalEvaluationCase[] = [
-    { name: 'create-without-pending', before: [], expected: 'create', objective: 'CSV出力', command: {
+    { name: 'create-without-pending', before: [], expected: 'create', objective: 'CSV Output', command: {
       kind: 'message', requestProposal: true,
-      text: `${repositoryDirectory} にCSV出力を追加します。目的を「CSV出力」とし、表示中の列をCSVで取得できれば完了です。JSON出力は対象外です。この内容の登録案を作ってください。`,
+      text: `${repositoryDirectory} CSV Add the output. ”Purpose”CSV output, and the column in display is CSV It is completed if you can get it.JSON The output is not applicable. Please make a proposal for this content.`,
     } },
-    { name: 'create-another-topic', before: [a], expected: 'create', objective: 'CSV出力', command: {
+    { name: 'create-another-topic', before: [a], expected: 'create', objective: 'CSV Output', command: {
       kind: 'message', requestProposal: true,
-      text: `公開記事一覧とは別件です。${repositoryDirectory} にCSV出力を追加します。目的を「CSV出力」とし、表示中の列をCSVで取得できれば完了です。JSON出力は対象外です。新しい登録案を作ってください。`,
+      text: `It is a separate article from the list of public articles.${repositoryDirectory} CSV Add the output. ”Purpose”CSV output, and the column in display is CSV It is completed if you can get it.JSON Output is not applicable. Please make a new registration plan.`,
     } },
     { name: 'revise-explicit-id', before: [a, b], expected: 'revise', proposalId: a.proposalId, command: {
       kind: 'message', requestProposal: true,
-      text: `案 ${a.proposalId}（版1）に、記事タイトルの部分一致で絞り込める受け入れ条件を追加して作り直してください。その他の合意と通知設定の案は変えないでください。`,
+      text: `That’s a plan ${a.proposalId}(Edition 1)Please add and re-create acceptance conditions that can be narrowed down by partial matching of the article title. Do not change other agreements and notification settings.`,
     } },
     { name: 'clarify-ambiguous-target', before: [a, b], expected: 'clarify', command: {
-      kind: 'message', requestProposal: true, text: 'その案の条件を少し変えて作り直して。',
+      kind: 'message', requestProposal: true, text: 'Change the conditions of the proposal and make it again.',
     } },
-    { name: 'redisplay-pending', before: [a, b], expected: 'redisplay', command: { kind: 'message', text: '登録案出して' } },
+    { name: 'redisplay-pending', before: [a, b], expected: 'redisplay', command: { kind: 'message', text: 'Register' } },
   ];
   return scenarios.map((scenario) => structuredClone(scenario));
 }
@@ -57,10 +57,10 @@ function sorted(proposals: PendingSummary[]): PendingSummary[] {
 
 export function hasPositiveTitlePartialMatchCriterion(criteria: readonly string[]): boolean {
   return criteria.some((criterion) => {
-    if (!/(?:記事)?タイトル|title/iu.test(criterion) || !/(?:部分一致|partial\s+match|substring)/iu.test(criterion)
-      || !/(?:絞り込|filter|検索|search)/iu.test(criterion)) return false;
-    const hasNegativeFilter = criterion.split(/[、，,。.!?！？;；\n]/u).some((clause) =>
-      /(?:絞り込|検索)(?:め|ま|み)?(?:ない|ません|ず)|(?:絞り込|検索|filter|search).{0,16}(?:できない|できません|しない|しません|不可|非対応|not|cannot|can't)|(?:not|cannot|can't).{0,16}(?:filter|search)/iu.test(clause));
+    if (!/(?:Articles)?Title|title/iu.test(criterion) || !/(?:Partial Match|partial\s+match|substring)/iu.test(criterion)
+      || !/(?:Zoom in|filter|Search|search)/iu.test(criterion)) return false;
+    const hasNegativeFilter = criterion.split(/[,,,..!?!?;;\n]/u).some((clause) =>
+      /(?:Zoom in|Search)(?:Huh|What?|Hmm)?(?:No|No|No)|(?:Zoom in|Search|filter|search).{0,16}(?:Not available|Not available|No|No|Not available|Contact Us|not|cannot|can't)|(?:not|cannot|can't).{0,16}(?:filter|search)/iu.test(clause));
     return !hasNegativeFilter;
   });
 }

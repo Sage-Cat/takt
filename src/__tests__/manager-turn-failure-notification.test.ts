@@ -85,7 +85,7 @@ describe('notifyManagerTurnFailure', () => {
         ['NEL', '\u0085'], ['LS', '\u2028'], ['PS', '\u2029'], ['TAB', '\t'],
       ].map(([name, separator]) => ({ name, raw: `before${separator}after`, expected: 'before after' })),
       { name: 'long ASCII', raw: 'x'.repeat(2_000), expected: `${'x'.repeat(499)}…` },
-      { name: 'long CJK', raw: '界'.repeat(600), expected: `${'界'.repeat(249)}…` },
+      { name: 'long double-width text', raw: '\u754c'.repeat(600), expected: `${'\u754c'.repeat(249)}…` },
       { name: 'long combining graphemes', raw: 'e\u0301'.repeat(600), expected: `${'e\u0301'.repeat(499)}…` },
       { name: 'long emoji graphemes', raw: '👨‍👩‍👧‍👦'.repeat(600), expected: `${'👨‍👩‍👧‍👦'.repeat(249)}…` },
     ])('uses the conversation rule for $name', async ({ raw, expected }) => {
@@ -104,7 +104,7 @@ describe('notifyManagerTurnFailure', () => {
         expect(doubles.send).toHaveBeenCalledExactlyOnceWith('/project', expect.any(Object), goal, 'https://example.test/notify');
         expect(doubles.slack).not.toHaveBeenCalled();
       } else {
-        expect(message).toBe(`*Manager｜blocked · project*\n${expected}`);
+        expect(message).toBe(`*Manager\uFF5Cblocked · project*\n${expected}`);
         expect(doubles.slack).toHaveBeenCalledExactlyOnceWith('https://example.test/notify', message);
         expect(doubles.update).not.toHaveBeenCalled();
         expect(doubles.send).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('notifyManagerTurnFailure', () => {
     const lines = goal.notifications![0]!.body.split('\n');
     const guidance = lines.filter((line) => /Ctrl\+G|\^G/u.test(line));
     expect(guidance).toHaveLength(1);
-    expect(guidance[0]).toMatch(language === 'ja' ? /再開/u : /resume/iu);
+    expect(guidance[0]).toMatch(/resume/iu);
     expect(guidance[0]).toContain('TUI');
     for (const line of lines) expect(line).not.toMatch(/\/(?:resume|pause|abort)\b/u);
     expect(lines.join('\n')).toContain('capacity exhausted');
@@ -194,12 +194,12 @@ it('delivers a conversation failure without creating goal state, including repea
     key === 'manager.slack.goalStatuses.blocked' ? 'blocked' : `Failure: ${vars.reason}`);
   for (let attempt = 0; attempt < 2; attempt++) {
     const message = await notifyManagerTurnFailure('/project', undefined, new Error('provider failed token=fixture-secret'));
-    expect(message).toBe('*Manager｜blocked · project*\nFailure: provider failed token=[REDACTED]');
+    expect(message).toBe('*Manager\uFF5Cblocked · project*\nFailure: provider failed token=[REDACTED]');
   }
   expect(doubles.update).not.toHaveBeenCalled();
   expect(doubles.send).not.toHaveBeenCalled();
   expect(doubles.slack).toHaveBeenCalledTimes(2);
-  expect(doubles.slack).toHaveBeenLastCalledWith('https://example.test/notify', '*Manager｜blocked · project*\nFailure: provider failed token=[REDACTED]');
+  expect(doubles.slack).toHaveBeenLastCalledWith('https://example.test/notify', '*Manager\uFF5Cblocked · project*\nFailure: provider failed token=[REDACTED]');
 });
 
 it('does not display or send a conversation notification when blocked is disabled', async () => {

@@ -1,4 +1,4 @@
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';

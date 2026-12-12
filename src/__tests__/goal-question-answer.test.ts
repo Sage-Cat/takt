@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 it('saves a human answer with source mcp and records the manager event', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   const before = Date.now();
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: 'CSV' } }, {}, signal);
@@ -55,7 +55,7 @@ it('saves a human answer with source mcp and records the manager event', async (
 });
 
 it('saves a structured report answer for an operation request with source mcp', async () => {
-  goal.questions = [{ id: questionId, kind: 'operation_request', body: 'ビルドを確認してください', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, kind: 'operation_request', body: 'Check the build', recipient: 'human', status: 'pending' }];
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { report: 'completed' } }, {}, signal);
 
@@ -69,7 +69,7 @@ it('saves a structured report answer for an operation request with source mcp', 
 
 it.each(['answered', 'withdrawn'] as const)('rejects answering a %s question without saving an event', async (status) => {
   goal.questions = [{
-    id: questionId, body: '出力形式はどれですか', recipient: 'human', status,
+    id: questionId, body: 'Which output format is', recipient: 'human', status,
     ...(status === 'answered' ? { answer: { answeredBy: 'human' as const, text: 'CSV', source: 'tui', answeredAt: '2026-10-19T01:00:00.000Z' } } : {}),
   }];
   const before = structuredClone(goal);
@@ -83,7 +83,7 @@ it.each(['answered', 'withdrawn'] as const)('rejects answering a %s question wit
 });
 
 it('rejects an answer for a missing question without saving an event', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
 
   const result = await answerTaktGoalQuestion({
     cwd, goalId, questionId: '650e8400-e29b-41d4-a716-446655440042', answer: { text: 'CSV' },
@@ -97,20 +97,20 @@ it('rejects an answer for a missing question without saving an event', async () 
 
 it('rejects answering a retired approval inquiry instead of recording a decision', async () => {
   goal.questions = [{
-    id: questionId, kind: 'approval', body: '操作を許可しますか', recipient: 'human', status: 'pending',
+    id: questionId, kind: 'approval', body: 'Allow operation', recipient: 'human', status: 'pending',
     operation: { toolName: 'Bash', args: 'ls', cwd, argsDigest: 'a'.repeat(64) },
   }];
 
-  const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: '許可します' } }, {}, signal);
+  const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: 'Allow' } }, {}, signal);
 
   expect(result.isError).toBe(true);
-  expect(firstTextContent(result.content)).toMatch(/approval|承認/iu);
+  expect(firstTextContent(result.content)).toMatch(/approval|Acceptable/iu);
   expect(goal.questions![0]!.status).toBe('pending');
   expect(doubles.event).not.toHaveBeenCalled();
 });
 
 it('rejects a report answer for a plain question through the saved question contract', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { report: 'completed' } }, {}, signal);
 
@@ -130,7 +130,7 @@ it('rejects a root outside the MCP scope before reading or answering', async () 
 });
 
 it('does not let the human answer tool claim a director respondent', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   const answer = { text: 'CSV', answeredBy: 'director' };
   const before = structuredClone(goal);
 
@@ -142,7 +142,7 @@ it('does not let the human answer tool claim a director respondent', async () =>
 });
 
 it('reports a persistence failure without saving a manager event', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   doubles.update.mockRejectedValueOnce(new Error('publication failed'));
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: 'CSV' } }, {}, signal);
@@ -152,7 +152,7 @@ it('reports a persistence failure without saving a manager event', async () => {
 });
 
 it('rejects decision and scope fields that this tool cannot record', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   const answer = { decision: 'allow', scope: 'global' } as unknown as AnswerGoalQuestionInput['answer'];
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer }, {}, signal);
@@ -163,7 +163,7 @@ it('rejects decision and scope fields that this tool cannot record', async () =>
 });
 
 it('reports that the answer was saved when recording the manager event fails', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   doubles.event.mockImplementation(() => { throw new Error('event store unavailable'); });
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: 'CSV' } }, {}, signal);
@@ -177,7 +177,7 @@ it('reports that the answer was saved when recording the manager event fails', a
 });
 
 it('rejects a stale human answer when the pending question moves to the director before the locked update', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   const lockedStateReached = vi.fn();
   doubles.update.mockImplementationOnce(async (_directory: string, _id: string, transform: (current: Goal) => Goal) => {
     const moved = GoalQuestionSchema.parse({ ...goal.questions![0], questionType: 'routine', recipient: 'director' });
@@ -197,7 +197,7 @@ it('rejects a stale human answer when the pending question moves to the director
 });
 
 it('keeps the saved-and-pending explanation when the event failure is a permission error', async () => {
-  goal.questions = [{ id: questionId, body: '出力形式はどれですか', recipient: 'human', status: 'pending' }];
+  goal.questions = [{ id: questionId, body: 'Which output format is', recipient: 'human', status: 'pending' }];
   doubles.event.mockImplementation(() => { throw new Error("EACCES: permission denied, open '/config/manager-inbox/x.json'"); });
 
   const result = await answerTaktGoalQuestion({ cwd, goalId, questionId, answer: { text: 'CSV' } }, {}, signal);

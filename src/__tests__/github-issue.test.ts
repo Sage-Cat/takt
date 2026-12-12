@@ -203,7 +203,7 @@ describe('commentOnIssue GitHub boundary', () => {
     execFileSync.mockReset();
   });
 
-  it('gh issue comment にIssue番号・短い本文・cwdを渡して新規コメントを投稿する', () => {
+  it('I’m going to post a new comment by passing the Isage number, short text cwd to gh issuption', () => {
     const body = 'Created an execution issue: #999 (https://example.com/issues/999)';
     execFileSync.mockReturnValue('');
 
@@ -222,7 +222,7 @@ describe('commentOnIssue GitHub boundary', () => {
     }
   });
 
-  it('コメント投稿コマンドの失敗理由を返し、再試行しない', () => {
+  it('Returns the reasons for the failure of the comment post command and does not try again', () => {
     const body = 'secret task instructions';
     const error = Object.assign(new Error(`Command failed: ${body}`), {
       stderr: 'permission denied',
@@ -249,11 +249,11 @@ describe('commentOnIssue GitHub boundary', () => {
   });
 
   it.each([
-    { label: '完全一致', stderr: (body: string) => `permission denied: ${body}` },
-    { label: 'JSONエスケープ', stderr: (body: string) => `permission denied: ${JSON.stringify(body)}` },
-    { label: '部分引用', stderr: (body: string) => `permission denied: "${body.slice(0, 18)}..."` },
-    { label: '切り詰めた本文', stderr: (body: string) => `permission denied: ${body.slice(0, -8)}` },
-  ])('stderrに$labelの本文が含まれる場合は本文を返さない', ({ stderr }) => {
+    { label: 'Full match', stderr: (body: string) => `permission denied: ${body}` },
+    { label: 'JSON Escape', stderr: (body: string) => `permission denied: ${JSON.stringify(body)}` },
+    { label: 'Partial Quote', stderr: (body: string) => `permission denied: "${body.slice(0, 18)}..."` },
+    { label: 'Cut-in body', stderr: (body: string) => `permission denied: ${body.slice(0, -8)}` },
+  ])('stderr$label If the body contains the text, do not return the text', ({ stderr }) => {
     const body = 'secret task "instructions"\nwith private details';
     const error = Object.assign(new Error('command failed'), { stderr: stderr(body) });
     execFileSync
@@ -270,20 +270,20 @@ describe('commentOnIssue GitHub boundary', () => {
   });
 
   it.each([
-    { label: '本文を含む認証ステータス', body: 'ordinary task text', stderr: 'HTTP 401: ordinary task text', expected: 'authentication failed' },
+    { label: 'Authentication Status containing text', body: 'ordinary task text', stderr: 'HTTP 401: ordinary task text', expected: 'authentication failed' },
     { label: '404', body: 'private note', stderr: 'HTTP 404: issue not found', expected: 'issue not found' },
-    { label: '改行を含むネットワーク', body: 'private note', stderr: 'connection\nrefused: github.com', expected: 'network error' },
+    { label: 'Networks with line breaks', body: 'private note', stderr: 'connection\nrefused: github.com', expected: 'network error' },
     { label: 'rate limit', body: 'private note', stderr: 'HTTP 403: API rate limit exceeded', expected: 'rate limit exceeded' },
-    { label: '単独のrate limit言及', body: 'private note', stderr: 'permission denied: Documented rate limit fallback behavior for issue 429.', expected: 'permission denied' },
-    { label: 'helper対象外の429形式', body: 'private note', stderr: 'permission denied: status: 429', expected: 'permission denied' },
-    { label: 'リモートサービス', body: 'private note', stderr: 'HTTP 503: Service Unavailable', expected: 'remote service error' },
-    { label: '裸の401を含むIssue解決エラー', body: 'private note', stderr: 'Could not resolve to an Issue with the number of 401.', expected: 'issue not found' },
-    { label: '8文字未満の部分引用', body: 'XissueY', stderr: 'not found: issue', expected: 'issue not found' },
-    { label: 'フォールバック文字列との衝突', body: 'XIssue comment command failedY', stderr: 'unexpected: Issue comment command failed', expected: 'Issue comment command failed' },
-    { label: '非英語メッセージ', body: 'private note', stderr: '認証が必要です', expected: 'Issue comment command failed' },
-    { label: '未知のエラー', body: 'private note', stderr: 'unexpected: private note details', expected: 'Issue comment command failed' },
-    { label: 'stderr上限超過', body: 'private note', stderr: `${'x'.repeat(20_000)} HTTP 401`, expected: 'Issue comment command failed' },
-  ])('stderrの$labelを固定理由へ分類し、stderrや本文を返さない', ({ body, stderr, expected }) => {
+    { label: 'alone rate limit References', body: 'private note', stderr: 'permission denied: Documented rate limit fallback behavior for issue 429.', expected: 'permission denied' },
+    { label: 'helper Not applicable 429 Format', body: 'private note', stderr: 'permission denied: status: 429', expected: 'permission denied' },
+    { label: 'Remote Service', body: 'private note', stderr: 'HTTP 503: Service Unavailable', expected: 'remote service error' },
+    { label: 'Nude 401 Include Issue Solver Error', body: 'private note', stderr: 'Could not resolve to an Issue with the number of 401.', expected: 'issue not found' },
+    { label: '8 Partial Quotes Less Than Characters', body: 'XissueY', stderr: 'not found: issue', expected: 'issue not found' },
+    { label: 'Collision with fallback string', body: 'XIssue comment command failedY', stderr: 'unexpected: Issue comment command failed', expected: 'Issue comment command failed' },
+    { label: 'unrecognized UTF-8 diagnostic', body: 'private note', stderr: '\u8a8d\u8a3c\u304c\u5fc5\u8981\u3067\u3059', expected: 'Issue comment command failed' },
+    { label: 'Unknown Errors', body: 'private note', stderr: 'unexpected: private note details', expected: 'Issue comment command failed' },
+    { label: 'stderr Overload', body: 'private note', stderr: `${'x'.repeat(20_000)} HTTP 401`, expected: 'Issue comment command failed' },
+  ])('stderr$label to the fixed reason,stderr and not to return the body', ({ body, stderr, expected }) => {
     const error = Object.assign(new Error('command failed'), { stderr });
     execFileSync
       .mockReturnValueOnce('')
@@ -304,7 +304,7 @@ describe('commentOnIssue GitHub boundary', () => {
     new Error('missing stderr'),
     Object.assign(new Error('non-string stderr'), { stderr: 123 }),
     Object.assign(new Error('blank stderr'), { stderr: '  \n  ' }),
-  ])('stderrが利用できない場合は固定の失敗理由を返す', (error) => {
+  ])('stderr If not available, we will explain the reason for fixing failure', (error) => {
     execFileSync.mockImplementation((command: unknown, args: unknown[]) => {
       if (command === 'gh' && args[0] === 'issue') {
         throw error;
@@ -318,7 +318,7 @@ describe('commentOnIssue GitHub boundary', () => {
     });
   });
 
-  it('本文が空の場合も許可済みの失敗理由を返す', () => {
+  it('If the text is empty, return the allowed error', () => {
     const error = Object.assign(new Error('command failed'), { stderr: ' permission denied \n' });
     execFileSync
       .mockReturnValueOnce('')
@@ -330,7 +330,7 @@ describe('commentOnIssue GitHub boundary', () => {
     });
   });
 
-  it('gh CLIが利用できない場合はコメントを投稿しない', () => {
+  it('Do not post comments if gh CLI is not available', () => {
     execFileSync
       .mockImplementationOnce(() => { throw new Error('not authenticated'); })
       .mockReturnValueOnce('gh version 2');

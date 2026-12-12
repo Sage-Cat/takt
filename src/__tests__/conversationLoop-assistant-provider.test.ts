@@ -91,7 +91,7 @@ describe('initializeSession assistant provider resolution', () => {
     expect(mockGetProvider).toHaveBeenCalledWith('opencode');
     expect(ctx.providerType).toBe('opencode');
     expect(ctx.model).toBe('cli-model');
-    expect(ctx.lang).toBe('ja');
+    expect(ctx.lang).toBe('en');
     expect(ctx.providerOptions).toEqual({
       codex: { skills: { repo: true, user: false } },
     });

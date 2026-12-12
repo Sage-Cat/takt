@@ -11,9 +11,9 @@ describe('select description layout', () => {
   it.each([
     { description: 'a'.repeat(74), descriptionRows: 1 },
     { description: 'a'.repeat(75), descriptionRows: 2 },
-    { description: '界'.repeat(37), descriptionRows: 1 },
-    { description: `${'界'.repeat(37)}→>`, descriptionRows: 2 },
-    { description: `${'a'.repeat(73)}界`, descriptionRows: 2 },
+    { description: '\u754c'.repeat(37), descriptionRows: 1 },
+    { description: `${'\u754c'.repeat(37)}→>`, descriptionRows: 2 },
+    { description: `${'a'.repeat(73)}\u754c`, descriptionRows: 2 },
   ])('wraps $descriptionRows description rows without losing characters', ({ description, descriptionRows }) => {
     const option = { label: 'review', value: 'resume', description, descriptionWrapFromColumns: 80 };
     const lines = renderSingleOption(option, true, 80).map(stripVTControlCharacters);

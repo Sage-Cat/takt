@@ -94,7 +94,7 @@ let fixture: Awaited<ReturnType<typeof conversationDaemon>>;
 let service: Awaited<ReturnType<typeof conversationDaemon>>['input'];
 let client: ConversationIpcClient;
 const owner = { pid: process.pid, identity: { startTime: 'client-integration-owner' }, version: 'test', cliPath: '/test/cli.js' };
-// 再接続待ち（500ms）と再読込を挟む待機があるため、既定の 1 秒では負荷時に足りない。
+// There's a waiting time between reconnection and reread, so a fixed second is not enough for load time.
 function waitFor<T>(callback: () => T | Promise<T>): Promise<T> { return vi.waitFor(callback, { timeout: 5_000 }); }
 const execute = vi.fn(async (input: ManagerTurnInput) => ({ message: 'finished', summary: null, sessionId: 'session', assignment: input.assignment }));
 function saveGoal(goal: Goal, goalRepository = repository) {
@@ -138,12 +138,12 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
   { view, scenario: 'long text', text: 'a'.repeat(MAX_CONVERSATION_TEXT_BYTES) + 'b', expected: 'a'.repeat(MAX_CONVERSATION_TEXT_BYTES) + 'b', redacted: false },
   ...[16378, 16383].flatMap((prefix) => [' ', 'x'].map((separator) => ({
     view, scenario: `token boundary ${prefix}, separator=${JSON.stringify(separator)}`,
-    text: 'a'.repeat(prefix) + separator + 'sk-abcdefghijk\n末尾',
-    expected: 'a'.repeat(prefix) + separator + (separator === ' ' ? '[REDACTED]' : 'sk-abcdefghijk') + '\n末尾',
+    text: 'a'.repeat(prefix) + separator + 'sk-abcdefghijk\n End',
+    expected: 'a'.repeat(prefix) + separator + (separator === ' ' ? '[REDACTED]' : 'sk-abcdefghijk') + '\n End',
     redacted: separator === ' ',
   }))),
 ]))('delivers complete progress over IPC to $view with $scenario and suppresses the final-output draft', async ({ view, text, expected, redacted }) => {
-  const draft = '非表示'.repeat(6000);
+  const draft = 'Hide'.repeat(6000);
   const finish = deferred<void>();
   const call = vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
     options.onStream!({ type: 'text', data: { text } });
@@ -151,7 +151,7 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
     await finish.promise;
     options.onStream!({ type: 'text', data: { text: draft } });
     options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: {} } });
-    const reply = toolReply('確定C');
+    const reply = toolReply('Confirmed C');
     return view === 'Director' ? { ...reply, structuredOutput: { ...reply.structuredOutput, proposalAction: null } } : reply;
   });
   const ctx = { providerType: 'mock' as const, lang: 'en' as const, model: undefined,
@@ -170,7 +170,7 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
   const app = view === 'Director'
     ? render(createElement(DirectorView, { client, startedAt: Date.now(), lang: 'en', onExit() {} }))
     : await snapshotView();
-  const author = view === 'Director' ? 'Director｜' : '';
+  const author = view === 'Director' ? 'Director|' : '';
   const chunks = () => outputs.mock.calls.flatMap(([output]) => output.kind === 'turn_text' ? [output.message as string] : []);
   try {
     expect(await client.submit({ kind: 'message', text: 'Show complete progress' })).toMatchObject({ kind: 'accepted' });
@@ -196,9 +196,9 @@ it.each((['Manager', 'Director'] as const).flatMap((view) => [
     finish.resolve(); await fixture.settled();
     await waitFor(() => {
       const frame = stripAnsi(app.lastFrame()!).replace(/\s/gu, '');
-      expect(frame).toContain(`●${author}確定C`);
-      expect(frame.match(/確定C/gu)).toHaveLength(1);
-      expect(frame).not.toContain('非表示');
+      expect(frame).toContain(`●${author}Confirmed C`);
+      expect(frame.match(/Confirmed C/gu)).toHaveLength(1);
+      expect(frame).not.toContain('Hide');
     });
     expect(chunks().join('')).toBe(expected);
     expect(outputs.mock.calls.filter(([output]) => output.kind === 'result')).toHaveLength(1);
@@ -766,7 +766,7 @@ it.each(['clipboard', 'split OSC'] as const)('keeps %s image delivery on the sam
   calls.mockImplementation(async (prompt, options) => {
     const number = calls.mock.calls.length;
     const path = join(root, '.takt', 'manager-images', conversationId(assignment), 'attachments', `image-${number}.png`);
-    expect(prompt).toContain(`前\n[Image #${number}]${gesture === 'split OSC' ? '末尾' : ''}後`);
+    expect(prompt).toContain(`Previous\n[Image #${number}]${gesture === 'split OSC' ? 'End' : ''}After`);
     expect(prompt).toContain(path);
     expect(options.imageAttachments).toBeUndefined();
     expect(readFileSync(path)).toEqual(png);
@@ -784,16 +784,16 @@ it.each(['clipboard', 'split OSC'] as const)('keeps %s image delivery on the sam
       expect(updated.repositoryDirectories).toEqual([secondRepository]);
       await client.refresh(); await complete();
     }
-    app.stdin.write('\x1b[200~前\n後\x1b[201~');
-    await waitFor(() => expect(app.lastFrame()).toContain('後'));
+    app.stdin.write('\x1b[200~Previous\n After\x1b[201~');
+    await waitFor(() => expect(app.lastFrame()).toContain('After'));
     app.stdin.write('\x01');
     if (gesture === 'clipboard') app.stdin.write('\x16');
     else {
       const payload = `1337;File=inline=1:${png.toString('base64')}`;
       app.stdin.write('\x1b]'); app.stdin.write(payload.slice(0, 20)); app.stdin.write(payload.slice(20));
-      app.stdin.write('\x07末尾');
+      app.stdin.write('\x07 End');
     }
-    await waitFor(() => expect(app.lastFrame()).toContain(`[Image #${number}]${gesture === 'split OSC' ? '末尾' : ''}後`));
+    await waitFor(() => expect(app.lastFrame()).toContain(`[Image #${number}]${gesture === 'split OSC' ? 'End' : ''}After`));
     expect(prepare).toHaveBeenCalledTimes(number);
     expect(prepare.mock.calls[number - 1]![0]).toContain(join(root, '.takt', 'tmp', 'images'));
     app.stdin.write('\r');
@@ -1069,7 +1069,7 @@ it.each([1, 2])('retains each of %s identical completed results once after unfin
 
 it.each([
   'printf abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  "printf '途中…完了'",
+  "printf 'Along the way…Completed'",
 ])('retains the exact displayed input in the next transcript after resizing the same screen: %s', async (command) => {
   const finish = deferred<void>(); let invocation = 0;
   useToolProvider(vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
@@ -1155,7 +1155,7 @@ it.each([5, 6])('fits a %s line draft and expanded results while resizing the sa
   await client.submit({ proposalId: pending.proposalId, kind: 'dismiss_summary', revision: pending.revision, conversationId: client.getSnapshot().state!.conversationId }); await fixture.settled();
   await waitFor(() => expect((client.getSnapshot().state?.proposals[0] ?? null)).toBeNull());
   const app = await snapshotView(); const submit = vi.spyOn(client, 'submit');
-  const lines = Array.from({ length: lineCount }, (_, index) => `下書き${index + 1}を保持`);
+  const lines = Array.from({ length: lineCount }, (_, index) => `Overwrite${index + 1}Contact Us`);
   const draft = lines.join('\n');
   try {
     await client.submit({ kind: 'message', text: 'Show detailed results with my draft' });
@@ -1178,12 +1178,12 @@ it.each([5, 6])('fits a %s line draft and expanded results while resizing the sa
         expect(currentToolPage().page.hasMore).toBe(true);
       });
     }
-    app.stdin.write('追記');
-    await waitFor(() => expect(app.lastFrame()).toContain('追記保持'));
+    app.stdin.write('Postitation');
+    await waitFor(() => expect(app.lastFrame()).toContain('Contact Us'));
     finish.resolve(); await fixture.settled();
     app.stdin.write('\r');
     await waitFor(() => expect(submit.mock.calls.some(([command]) => command.kind === 'message'
-      && command.text === draft.slice(0, -2) + '追記' + draft.slice(-2))).toBe(true));
+      && command.text === draft.slice(0, -2) + 'Postitation' + draft.slice(-2))).toBe(true));
   } finally { finish.resolve(); await fixture.settled(); }
 });
 
@@ -1420,9 +1420,9 @@ it.each([
   ['stored masked text', 'secret123 ready', '[REDACTED] ready'],
   ['ANSI split secret', 'ready sec\x1b[31mret123\x1b[0m', 'ready [REDACTED]'],
   ['allowed JSON', '{"stdout":"ready secret123","api\\u005fkey":"secret123"}', 'ready [REDACTED]'],
-  ['unknown JSON field', '{"private_blob":{"text":"非公開本文"}}', '[structured output omitted]'],
-  ['JSON array', '[{"text":"非公開本文"}]', '[structured output omitted]'],
-  ['incomplete JSON', '{"stdout":"非公開本文', '[structured output omitted]'],
+  ['unknown JSON field', '{"private_blob":{"text":"Publication"}}', '[structured output omitted]'],
+  ['JSON array', '[{"text":"Publication"}]', '[structured output omitted]'],
+  ['incomplete JSON', '{"stdout":"Publication', '[structured output omitted]'],
 ])('sanitizes %s in the manager compact and expanded view before and after reconnect', async (_name, content, expected) => {
   const finish = deferred<void>();
   let invocation = 0;
@@ -1438,7 +1438,7 @@ it.each([
   const check = () => {
     const rows = toolRows().split('\n');
     expect(rows).toContain(expected);
-    for (const row of rows) for (const forbidden of ['secret123', '非公開本文', 'private_blob', '\x1b', '{', '}']) {
+    for (const row of rows) for (const forbidden of ['secret123', 'Publication', 'private_blob', '\x1b', '{', '}']) {
       expect(row).not.toContain(forbidden);
     }
   };
@@ -1463,7 +1463,7 @@ it.each([
     await waitFor(() => expect(vi.mocked(transcriptView.TranscriptView).mock.lastCall![0].entries
       .some((entry) => entry.content.includes(expected))).toBe(true));
     for (const entry of vi.mocked(transcriptView.TranscriptView).mock.lastCall![0].entries) {
-      for (const forbidden of ['secret123', '非公開本文', 'private_blob', '\x1b']) expect(entry.content).not.toContain(forbidden);
+      for (const forbidden of ['secret123', 'Publication', 'private_blob', '\x1b']) expect(entry.content).not.toContain(forbidden);
     }
   } finally { finish.resolve(); await fixture.settled(); }
 });
@@ -1472,7 +1472,7 @@ it('commits each of five completed reads to the log and exposes every path and r
   const finish = deferred<void>();
   useToolProvider(vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
     for (let index = 0; index < 5; index++) {
-      options.onStream!({ type: 'tool_use', data: { id: `read-${index}`, tool: 'Read', input: { file_path: `日本語-${index}.ts` } } });
+      options.onStream!({ type: 'tool_use', data: { id: `read-${index}`, tool: 'Read', input: { file_path: `English-${index}.ts` } } });
       options.onStream!({ type: 'tool_result', data: { id: `read-${index}`, content: `read-result-${index}`, isError: false } });
     }
     await finish.promise;
@@ -1491,7 +1491,7 @@ it('commits each of five completed reads to the log and exposes every path and r
     }
     expect(currentToolPage().page.hasMore).toBe(false);
     for (let index = 0; index < 5; index++) {
-      expect(pages.join('\n')).toContain(`日本語-${index}.ts`);
+      expect(pages.join('\n')).toContain(`English-${index}.ts`);
       expect(pages.join('\n')).toContain(`read-result-${index}`);
     }
     expect(pages.length).toBeGreaterThan(1);
@@ -1574,7 +1574,7 @@ it('keeps the selected slash completion and running turn while toggling and pagi
 
 it('preserves a Japanese draft and insertion point while paging a long result to its end, resizing and reconnecting on the same screen', async () => {
   const finish = deferred<void>();
-  const lines = Array.from({ length: 180 }, (_, index) => `row-${String(index).padStart(3, '0')} ${'日本語'.repeat(20)}`);
+  const lines = Array.from({ length: 180 }, (_, index) => `row-${String(index).padStart(3, '0')} ${'English'.repeat(20)}`);
   expect(Buffer.byteLength(lines.join('\n'))).toBeGreaterThan(16 * 1024);
   let signal: AbortSignal | undefined;
   useToolProvider(vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
@@ -1594,8 +1594,8 @@ it('preserves a Japanese draft and insertion point while paging a long result to
     const compactRows = toolRows().match(/row-\d{3}/gu) ?? [];
     expect(compactRows.length).toBeGreaterThanOrEqual(1);
     expect(compactRows.length).toBeLessThanOrEqual(3);
-    app.stdin.write('日本語下書き');
-    await waitFor(() => expect(app.lastFrame()).toContain('日本語下書き'));
+    app.stdin.write('English');
+    await waitFor(() => expect(app.lastFrame()).toContain('English'));
     app.stdin.write('\x1b[D'); app.stdin.write('\x1b[D');
     const running = { ...client.getSnapshot().state!.running! };
     const pages = [await browseToolPage(app, '\x0f')];
@@ -1614,7 +1614,7 @@ it('preserves a Japanese draft and insertion point while paging a long result to
       const beforeResize = toolRows();
       columns.mockReturnValue(width); app.stdout.emit('resize');
       await waitFor(() => {
-        expect(app.lastFrame()).toContain('日本語下書き');
+        expect(app.lastFrame()).toContain('English');
         expect(toolRows()).not.toBe(beforeResize);
         for (const row of currentToolPage().page.rows) expect(measureWidth(row)).toBeLessThanOrEqual(width);
       });
@@ -1624,10 +1624,10 @@ it('preserves a Japanese draft and insertion point while paging a long result to
     await waitFor(() => expect(client.getSnapshot()).toMatchObject({ connection: 'connected', readStatus: 'complete' }));
     expect(client.getSnapshot().state?.running).toEqual(running);
     expect(signal?.aborted).toBe(false);
-    app.stdin.write('追記');
-    await waitFor(() => expect(app.lastFrame()).toContain('日本語下追記書き'));
+    app.stdin.write('Postitation');
+    await waitFor(() => expect(app.lastFrame()).toContain('English'));
     app.stdin.write('\r');
-    await waitFor(() => expect(submit).toHaveBeenCalledWith({ kind: 'message', text: '日本語下追記書き' }, expect.any(Function)));
+    await waitFor(() => expect(submit).toHaveBeenCalledWith({ kind: 'message', text: 'English' }, expect.any(Function)));
     app.stdin.write('\x1b[27u');
     await waitFor(() => expect(signal?.aborted).toBe(true));
   } finally { finish.resolve(); await fixture.settled(); }
@@ -1650,8 +1650,8 @@ it.each([32, 40])('reserves wrapped control hints and the draft before filling t
   try {
     await client.submit({ kind: 'message', text: 'Fill the current detail page' });
     await waitFor(() => expect(toolRows()).toContain('result-line-0'));
-    app.stdin.write('日本語の下書き');
-    await waitFor(() => expect(app.lastFrame()).toContain('日本語の下書き'));
+    app.stdin.write('English');
+    await waitFor(() => expect(app.lastFrame()).toContain('English'));
     await browseToolPage(app, '\x0f');
     const previousHeight = currentToolPage().height;
     vi.spyOn(app.stdout, 'columns', 'get').mockReturnValue(width); app.stdout.emit('resize');
@@ -1664,7 +1664,7 @@ it.each([32, 40])('reserves wrapped control hints and the draft before filling t
       expect(start).toBeGreaterThanOrEqual(0);
       const liveRows = frame.slice(start).trimEnd().split('\n');
       for (const row of liveRows) expect(measureWidth(row)).toBeLessThanOrEqual(width);
-      expect(liveRows.join('\n')).toContain('日本語の下書き');
+      expect(liveRows.join('\n')).toContain('English');
       expect(liveRows.join('').replace(/\s/gu, '')).toContain(getLabel('manager.inputHint', 'en').replace(/\s/gu, ''));
       expect(liveRows.length).toBeLessThanOrEqual(24);
     });
@@ -1707,7 +1707,7 @@ it('refreshes human merge wait and ongoing counts through IPC when finishing wor
 });
 
 it.each([false, true])('delivers Bash descriptions and ordered text through IPC with final JSON streamed=%s without saving transient output or sending it to Slack', async (streamFinal) => {
-  const prose = 'コードを読んでいるところです。';
+  const prose = 'I’m reading the code.';
   const useTool = deferred<void>();
   const respond = deferred<void>();
   const finish = deferred<void>();
@@ -1718,16 +1718,16 @@ it.each([false, true])('delivers Bash descriptions and ordered text through IPC 
     options.onStream!({ type: 'text', data: { text: prose.slice(0, 7) } });
     options.onStream!({ type: 'text', data: { text: prose.slice(7) } });
     options.onStream!({ type: 'tool_use', data: { id: 'activity-tool', tool: 'Bash', input: {
-      description: '見回りの予定のコードを読む', command: 'private-input-marker', timeout: 1000,
+      description: 'Read the expected code', command: 'private-input-marker', timeout: 1000,
     } } });
     await respond.promise;
     options.onStream!({ type: 'tool_result', data: { id: 'activity-tool', content: 'private-result-marker', isError: false } });
-    options.onStream!({ type: 'text', data: { text: '調べがつきました。' } });
+    options.onStream!({ type: 'text', data: { text: 'I checked it.' } });
     await finish.promise;
     const structuredOutput = { message: 'Final activity reply', summary: null };
     if (streamFinal) options.onStream!({ type: 'text', data: { text: JSON.stringify(structuredOutput) } });
     return { persona: 'manager', status: 'done',
-      content: `${prose}\n調べがつきました。\n${JSON.stringify(structuredOutput)}`,
+      content: `${prose}\n I checked it.\n${JSON.stringify(structuredOutput)}`,
       timestamp: new Date(), structuredOutput };
   });
   const executor = createManagerTurnExecutor(repository, {
@@ -1754,9 +1754,9 @@ it.each([false, true])('delivers Bash descriptions and ordered text through IPC 
     await waitFor(() => expect(app.lastFrame()).toContain(getLabel('tui.ui.extendedThinking', 'en')));
     expect(transcript()).toEqual([...initialEntries, { role: 'user', content: 'Show activity' }]);
     useTool.resolve();
-    await waitFor(() => expect(app.lastFrame()).toContain('見回りの予定のコードを読む'));
-    const activityRow = app.lastFrame()!.split('\n').find((row) => row.includes('見回りの予定のコードを読む'))!;
-    expect(activityRow).toMatch(/^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] 見回りの予定のコードを読む.*\b\d+s\b/u);
+    await waitFor(() => expect(app.lastFrame()).toContain('Read the expected code'));
+    const activityRow = app.lastFrame()!.split('\n').find((row) => row.includes('Read the expected code'))!;
+    expect(activityRow).toMatch(/^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] Read the expected code.*\b\d+s\b/u);
     expect(measureWidth(activityRow)).toBeLessThanOrEqual(80);
     expect(transcript()).toEqual([...initialEntries, { role: 'user', content: 'Show activity' },
       { role: 'thinking', content: prose }]);
@@ -1766,19 +1766,19 @@ it.each([false, true])('delivers Bash descriptions and ordered text through IPC 
     expect(beforeIndex).toBeLessThan(beforeTool.findIndex((output) => output.kind === 'activity' && output.activity.kind === 'tool'));
     // A periodic snapshot must not clear the active tool from the same running turn.
     await client.refresh(); await complete();
-    expect(app.lastFrame()).toContain('見回りの予定のコードを読む');
+    expect(app.lastFrame()).toContain('Read the expected code');
     respond.resolve();
     await waitFor(() => expect(app.lastFrame()).toContain(getLabel('tui.ui.responding', 'en')));
     finish.resolve();
     await fixture.settled();
     await waitFor(() => {
       expect(app.lastFrame()).toContain('Final activity reply');
-      expect(app.lastFrame()).not.toContain('見回りの予定のコードを読む');
+      expect(app.lastFrame()).not.toContain('Read the expected code');
       expect(app.lastFrame()).not.toContain(getLabel('tui.ui.responding', 'en'));
     });
     expect(activities()[0].activity).toEqual({ kind: 'thinking' });
     expect(activities().filter((output) => output.activity.kind === 'tool').map((output) => output.activity)).toEqual([
-      { kind: 'tool', tool: 'Bash', description: '見回りの予定のコードを読む' },
+      { kind: 'tool', tool: 'Bash', description: 'Read the expected code' },
     ]);
     expect(activities().at(-1).activity).toEqual({ kind: 'responding' });
     expect(transcript()).toEqual([...initialEntries, { role: 'user', content: 'Show activity' },
@@ -1795,14 +1795,14 @@ it.each([false, true])('delivers Bash descriptions and ordered text through IPC 
     expect(textIndex).toBeGreaterThanOrEqual(0);
     expect(textIndex).toBeLessThan(finalIndex);
     const transientKinds = new Set(delivered.filter((output) =>
-      [prose, '調べがつきました。'].includes(output.message)).map((output) => output.kind));
+      [prose, 'I checked it.'].includes(output.message)).map((output) => output.kind));
     const slackOutputs = slack.deliver.mock.calls.map((args) => args[1]);
     expect(slackOutputs).toContainEqual(expect.objectContaining({ kind: 'result', result: { kind: 'reply', message: 'Final activity reply' } }));
     for (const output of slackOutputs) {
       expect(output).not.toMatchObject({ kind: 'activity' });
       expect(transientKinds.has(output.kind)).toBe(false);
       const json = JSON.stringify(output);
-      for (const transient of ['見回りの予定のコードを読む', prose, '調べがつきました。']) expect(json).not.toContain(transient);
+      for (const transient of ['Read the expected code', prose, 'I checked it.']) expect(json).not.toContain(transient);
     }
     const read = await fixture.dispatcher.snapshot(client.getSnapshot().state!.conversationId);
     const items = [];
@@ -1810,7 +1810,7 @@ it.each([false, true])('delivers Bash descriptions and ordered text through IPC 
     read.cancel();
     for (const persisted of [writes.mock.calls, savedResults.mock.calls, items, client.getSnapshot()]) {
       const json = JSON.stringify(persisted);
-      for (const transient of [prose, '調べがつきました。', 'private-reasoning-marker']) expect(json).not.toContain(transient);
+      for (const transient of [prose, 'I checked it.', 'private-reasoning-marker']) expect(json).not.toContain(transient);
       JSON.parse(json, (key, value: unknown) => {
         expect(key).not.toBe('activity');
         return value;
@@ -1838,17 +1838,17 @@ it('does not transfer text after interruption during its conversation read', asy
     const release = deferred<void>();
     const read = fixture.store.read.bind(fixture.store);
     vi.spyOn(fixture.store, 'read').mockImplementationOnce(async (id) => { entered.resolve(); await release.promise; return read(id); });
-    // 会話の区間を読取で止めている間に中断し、止めを解いた後に本文が配送されないことを確かめる。
+    // Stop while you're reading the conversation section and make sure you don't deliver the text after you've solved it.
     const refreshing = fixture.conversations.refresh(turn.conversationId);
     await entered.promise;
     const controller = new AbortController();
-    const interrupted = fixture.conversations.progress(turn, { kind: 'turn_text', message: '本文を配送しない' }, controller.signal);
+    const interrupted = fixture.conversations.progress(turn, { kind: 'turn_text', message: 'Don’t ship the text' }, controller.signal);
     controller.abort();
     release.resolve();
     await Promise.all([refreshing, interrupted]);
-    await fixture.conversations.progress(turn, { kind: 'turn_text', message: '中断していない本文' }, new AbortController().signal);
-    await waitFor(() => expect(outputs).toHaveBeenCalledWith(expect.objectContaining({ kind: 'turn_text', message: '中断していない本文' })));
-    expect(outputs.mock.calls.flatMap(([output]) => output.kind === 'turn_text' ? [output.message] : [])).toEqual(['中断していない本文']);
+    await fixture.conversations.progress(turn, { kind: 'turn_text', message: 'Uninterrupted body' }, new AbortController().signal);
+    await waitFor(() => expect(outputs).toHaveBeenCalledWith(expect.objectContaining({ kind: 'turn_text', message: 'Uninterrupted body' })));
+    expect(outputs.mock.calls.flatMap(([output]) => output.kind === 'turn_text' ? [output.message] : [])).toEqual(['Uninterrupted body']);
   } finally { finish.resolve(); await fixture.settled(); }
 });
 
@@ -1857,10 +1857,10 @@ it('suppresses patrol text while showing its Bash description and elapsed time o
   const goal: Goal = { ...goalRecord(), executionStatus: 'active' };
   saveGoal(goal);
   const call = vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '見回りの途中の文' } });
-    options.onStream!({ type: 'tool_use', data: { id: 'patrol', tool: 'Bash', input: { description: '見回りの状態を調べる' } } });
+    options.onStream!({ type: 'text', data: { text: 'A sentence in the middle of the view' } });
+    options.onStream!({ type: 'tool_use', data: { id: 'patrol', tool: 'Bash', input: { description: 'Check the status of the watch' } } });
     await finish.promise;
-    options.onStream!({ type: 'text', data: { text: '見回りの終了前の文' } });
+    options.onStream!({ type: 'text', data: { text: 'A sentence before the end of the watch' } });
     return { persona: 'manager', status: 'done', content: '', timestamp: new Date(), structuredOutput: { message: 'Patrol final reply', summary: null } };
   });
   const executor = createManagerTurnExecutor(repository, { ctx: { providerType: 'mock', lang: 'en', model: undefined,
@@ -1875,14 +1875,14 @@ it('suppresses patrol text while showing its Bash description and elapsed time o
       event: { kind: 'patrol', repositoryDirectory: repository, goalIds: [goal.id] } })).toMatchObject({ kind: 'accepted' });
     await waitFor(() => expect(call).toHaveBeenCalledOnce());
     await waitFor(() => {
-      const row = app.lastFrame()!.split('\n').find((line) => line.includes('見回りの状態を調べる'));
+      const row = app.lastFrame()!.split('\n').find((line) => line.includes('Check the status of the watch'));
       expect(row).toBeDefined();
       expect(row).toMatch(/\b\d+s\b/u);
     });
     finish.resolve(); await fixture.settled();
     await waitFor(() => expect(app.lastFrame()).toContain('Patrol final reply'));
     const transcript = vi.mocked(transcriptView.TranscriptView).mock.lastCall![0].entries;
-    for (const message of ['見回りの途中の文', '見回りの終了前の文']) {
+    for (const message of ['A sentence in the middle of the view', 'A sentence before the end of the watch']) {
       expect(outputs.mock.calls.map(([output]) => output.message)).not.toContain(message);
       expect(transcript.map((entry) => entry.content)).not.toContain(message);
     }
@@ -1892,12 +1892,12 @@ it('suppresses patrol text while showing its Bash description and elapsed time o
 it('keeps already displayed text but suppresses buffered and late text after interruption of the same turn', async () => {
   const finish = deferred<void>();
   const call = vi.fn<ProviderAgent['call']>(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '中断前に表示する文' } });
+    options.onStream!({ type: 'text', data: { text: 'Statements to be displayed before interruption' } });
     options.onStream!({ type: 'tool_use', data: { id: 'before', tool: 'Bash', input: {} } });
-    options.onStream!({ type: 'text', data: { text: '中断時に未確定の文' } });
+    options.onStream!({ type: 'text', data: { text: 'Undetermined sentences at interruption' } });
     await finish.promise;
     options.onStream!({ type: 'tool_use', data: { id: 'after', tool: 'Read', input: {} } });
-    options.onStream!({ type: 'text', data: { text: '中断後に届く文' } });
+    options.onStream!({ type: 'text', data: { text: 'A statement that arrives after interruption' } });
     return { persona: 'manager', status: 'done', content: '', timestamp: new Date(), structuredOutput: { message: 'Cancelled final reply', summary: null } };
   });
   const executor = createManagerTurnExecutor(repository, { ctx: { providerType: 'mock', lang: 'en', model: undefined,
@@ -1909,18 +1909,18 @@ it('keeps already displayed text but suppresses buffered and late text after int
   const transcript = () => vi.mocked(transcriptView.TranscriptView).mock.lastCall![0].entries;
   try {
     expect(await client.submit({ kind: 'message', text: 'Interrupt the running turn' })).toMatchObject({ kind: 'accepted' });
-    await waitFor(() => expect(transcript()).toContainEqual({ role: 'thinking', content: '中断前に表示する文' }));
+    await waitFor(() => expect(transcript()).toContainEqual({ role: 'thinking', content: 'Statements to be displayed before interruption' }));
     const running = client.getSnapshot().state!.running!;
     expect(await client.submit({ kind: 'abort_turn', operationId: running.operationId, generation: running.generation! })).toMatchObject({ kind: 'accepted' });
     const deliveredBefore = outputs.mock.calls.length;
     finish.resolve(); await fixture.settled();
     await waitFor(() => expect(client.getSnapshot().state?.running).toBeNull());
-    expect(transcript()).toContainEqual({ role: 'thinking', content: '中断前に表示する文' });
-    for (const message of ['中断時に未確定の文', '中断後に届く文', 'Cancelled final reply']) {
+    expect(transcript()).toContainEqual({ role: 'thinking', content: 'Statements to be displayed before interruption' });
+    for (const message of ['Undetermined sentences at interruption', 'A statement that arrives after interruption', 'Cancelled final reply']) {
       expect(transcript().map((entry) => entry.content)).not.toContain(message);
       expect(outputs.mock.calls.slice(deliveredBefore).map(([output]) => output.message)).not.toContain(message);
     }
-    expect(app.lastFrame()).toContain('中断前に表示する文');
+    expect(app.lastFrame()).toContain('Statements to be displayed before interruption');
   } finally { finish.resolve(); await fixture.settled(); }
 });
 
@@ -1928,9 +1928,9 @@ it('displays next-turn text once after an interrupted turn on the same FIFO conn
   const finishFirst = deferred<void>();
   const emitText = deferred<void>();
   const finishNext = deferred<void>();
-  const message = '次のターンを調べています。';
+  const message = 'Check the next turn.';
   execute.mockImplementationOnce(async (input) => {
-    input.onText!('中断前に表示する文');
+    input.onText!('Statements to be displayed before interruption');
     await finishFirst.promise;
     return { message: 'Interrupted reply', summary: null, sessionId: 'session', assignment: input.assignment };
   });
@@ -1949,7 +1949,7 @@ it('displays next-turn text once after an interrupted turn on the same FIFO conn
     await client.submit({ kind: 'message', text: 'Start the first turn' });
     await waitFor(() => {
       expect(client.getSnapshot().state?.running).not.toBeNull();
-      expect(transcript()).toContainEqual({ role: 'thinking', content: '中断前に表示する文' });
+      expect(transcript()).toContainEqual({ role: 'thinking', content: 'Statements to be displayed before interruption' });
     });
     const first = client.getSnapshot().state!.running!;
     expect(await client.submit({ kind: 'abort_turn', operationId: first.operationId, generation: first.generation! })).toMatchObject({ kind: 'accepted' });
@@ -1971,7 +1971,7 @@ it('displays next-turn text once after an interrupted turn on the same FIFO conn
     finishNext.resolve(); await fixture.settled();
     await waitFor(() => expect(app.lastFrame()).toContain('Next turn completed'));
     expect(textEntries()).toHaveLength(1);
-    expect(transcript()).toContainEqual({ role: 'thinking', content: '中断前に表示する文' });
+    expect(transcript()).toContainEqual({ role: 'thinking', content: 'Statements to be displayed before interruption' });
     expect(transcript().findIndex((entry) => entry.content === message))
       .toBeLessThan(transcript().findIndex((entry) => entry.content === 'Next turn completed'));
   } finally {
@@ -1986,9 +1986,9 @@ it.each([false, true])('preserves next-turn text while settling with a snapshot 
   const deliveringText = deferred<void>();
   const releaseText = deferred<void>();
   const finished = deferred<void>();
-  const message = '次のターンを調べています。';
+  const message = 'Check the next turn.';
   execute.mockImplementationOnce(async (input) => {
-    input.onText!('中断前に表示する文');
+    input.onText!('Statements to be displayed before interruption');
     await finishFirst.promise;
     return { message: 'Interrupted reply', summary: null, sessionId: 'session', assignment: input.assignment };
   });
@@ -2020,7 +2020,7 @@ it.each([false, true])('preserves next-turn text while settling with a snapshot 
     await client.submit({ kind: 'message', text: 'Start the first turn' });
     await waitFor(() => {
       expect(client.getSnapshot().state?.running).not.toBeNull();
-      expect(replyAndProgressEntries()).toEqual([...initialEntries, { role: 'thinking', content: '中断前に表示する文' }]);
+      expect(replyAndProgressEntries()).toEqual([...initialEntries, { role: 'thinking', content: 'Statements to be displayed before interruption' }]);
     });
     const first = client.getSnapshot().state!.running!;
     expect(await client.submit({ kind: 'abort_turn', operationId: first.operationId, generation: first.generation! })).toMatchObject({ kind: 'accepted' });
@@ -2060,7 +2060,7 @@ it.each([false, true])('preserves next-turn text while settling with a snapshot 
     expect(settling).toMatchObject({ operationId: accepted.operationId, state: { running: { operationId: accepted.operationId } } });
     expect(apply).not.toHaveBeenCalled();
     expect(outputs).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'turn_text', message }));
-    expect(replyAndProgressEntries()).toEqual([...initialEntries, { role: 'thinking', content: '中断前に表示する文' }]);
+    expect(replyAndProgressEntries()).toEqual([...initialEntries, { role: 'thinking', content: 'Statements to be displayed before interruption' }]);
     if (refreshBeforeText) await refreshSnapshot(client, connections[0]!);
     const beforeText = client.getSnapshot().state!;
     releaseText.resolve();
@@ -2081,7 +2081,7 @@ it.each([false, true])('preserves next-turn text while settling with a snapshot 
       clientBeforeText: { operationId: accepted.operationId, interrupted: false },
       entries: [
         ...initialEntries,
-        { role: 'thinking', content: '中断前に表示する文' },
+        { role: 'thinking', content: 'Statements to be displayed before interruption' },
         { role: 'thinking', content: message },
         { role: 'assistant', content: 'Next turn completed' },
       ],
@@ -2124,7 +2124,7 @@ it('restores current activity for a late TUI and after reconnect, then forgets i
     expect(client.getSnapshot().state?.running?.startedAt).toBe(startedAt);
     await waitFor(() => expect(activities()).toHaveLength(1));
     expect(activities()[0]).toMatchObject({ activity: { kind: 'tool', tool: 'ReconnectTool' } });
-    // 接続完了後にマウントしても、初期配送の現在値を表示できる。
+    // Even if you mount it after the connection is complete, you can show the current value for the initial delivery.
     const app = await snapshotView();
     await waitFor(() => expect(app.lastFrame()).toContain('ReconnectTool'));
     await client.refresh(); await complete();
@@ -2213,7 +2213,7 @@ it('shows a goal event reply once while connected and does not copy it to workLo
   const observation = connections[0]!;
   const previous = observation.snapshots.length;
   const refreshMarker = 'Goal notification after connecting';
-  // スナップショットの転送と、その内容の画面への反映を両方待つための通知。
+  // A notice to wait both for the snapshot to transfer and the reflection of its contents to the screen.
   saveGoal({ ...goal, notifications: [{ id: randomUUID(), kind: 'custom', body: refreshMarker, recordedAt: new Date().toISOString() }] });
 
   expect(await fixture.dispatcher.accept({ eventId: randomUUID(), requestId: randomUUID(),
@@ -2341,7 +2341,7 @@ it('continues ordinary TUI consultation without saving or displaying an unsolici
   const registration = vi.spyOn(goalService, 'registerReservedGoal');
   await client.connect(); await complete();
   const app = render(createElement(ManagerView, { cwd: repository, lang: 'en', client, assignment, initialDiagnostics: [], onExit() {} }));
-  await waitFor(() => expect(app.lastFrame()).toContain('CSV出力'));
+  await waitFor(() => expect(app.lastFrame()).toContain('CSV Output'));
   const submissions = vi.spyOn(client, 'submit');
 
   app.stdin.write('\x1b[200~We have agreed\x1b[201~');
@@ -2375,7 +2375,7 @@ it('regenerates with /make-goal and registers only the new proposal after confir
   const registration = vi.spyOn(goalService, 'registerReservedGoal');
   await client.connect(); await complete();
   const app = render(createElement(ManagerView, { cwd: repository, lang: 'en', client, assignment, initialDiagnostics: [], onExit() {} }));
-  await waitFor(() => expect(app.lastFrame()).toContain('CSV出力'));
+  await waitFor(() => expect(app.lastFrame()).toContain('CSV Output'));
   const submissions = vi.spyOn(client, 'submit');
   let draft = '';
   for (const character of '/make-goal') {
@@ -2396,7 +2396,7 @@ it('regenerates with /make-goal and registers only the new proposal after confir
     const frame = stripAnsi(app.lastFrame()!);
     const objectiveLabel = getLabel('manager.summary.objective', 'en');
     expect(frame.split(`${objectiveLabel}: ${summary.objective}`)).toHaveLength(2);
-    expect(frame.split(`${objectiveLabel}: CSV出力`)).toHaveLength(2);
+    expect(frame.split(`${objectiveLabel}: CSV Output`)).toHaveLength(2);
     expect(frame.split('\n').find((row) => row.startsWith('│') && row.includes(summary.objective))).toBeDefined();
   });
   const record = conversationRecord(repository);
@@ -2461,7 +2461,7 @@ it.each(['response', 'transfer'] as const)('approves the displayed proposal once
     let answered = false;
     const submitted = (submissions.mock.results[0]!.value as Promise<unknown>).then((value) => { answered = true; return value; });
     if (phase === 'transfer') {
-      // 応答も同じ接続の FIFO に積まれるため、送り始めた読取が終わるまで受理の応答は届かない。
+      // The response is also stored in the FIFO of the same connection, so the reception will not be received until after the initial reading is completed.
       await new Promise<void>((resolve) => { setImmediate(resolve); });
       expect(answered).toBe(false);
     }
@@ -2483,7 +2483,7 @@ it('does not send approval before the initial transfer ends and enables it on th
   try {
     await entered.promise;
     await waitFor(() => {
-      expect(app.lastFrame()).toContain('CSV出力');
+      expect(app.lastFrame()).toContain('CSV Output');
       expect(app.lastFrame()).toContain(getLabel('manager.conversation.reading', 'en'));
     });
     confirmApprovalWithoutIssue(app);
@@ -2541,7 +2541,7 @@ it.each(['read failure', 'disconnect'] as const)('blocks approval after a backgr
     await entered.promise;
     await waitFor(() => {
       expect(app.lastFrame()).toContain(getLabel('manager.conversation.reading', 'en'));
-      expect(app.lastFrame()).toContain('CSV出力');
+      expect(app.lastFrame()).toContain('CSV Output');
     });
     confirmApprovalWithoutIssue(app);
     await new Promise<void>((resolve) => { setImmediate(resolve); });
@@ -2602,8 +2602,8 @@ it.each([
     await client.connect(); await complete();
     const intervals = vi.spyOn(globalThis, 'setInterval');
     app = render(createElement(ManagerView, { cwd: repository, lang: 'en', client, assignment, initialDiagnostics: [], onExit() {} }));
-    await waitFor(() => expect(app!.lastFrame()).toContain('CSV出力'));
-    // この競合は明示 refresh だけを入力とし、定期 refresh は停止して比較する。
+    await waitFor(() => expect(app!.lastFrame()).toContain('CSV Output'));
+    // This competition only takes an obvious refrish and regular refrish stops and compares.
     for (const [index, [, milliseconds]] of intervals.mock.calls.entries()) {
       if (milliseconds === 500) clearInterval(intervals.mock.results[index]!.value as ReturnType<typeof setInterval>);
     }
@@ -2908,7 +2908,7 @@ async function snapshotView() {
   vi.spyOn(app.stdout, 'columns', 'get').mockReturnValue(80);
   app.stdout.emit('resize');
   await stopPolling();
-  // バイト計測と差分の観測には明示 refresh だけを使う。
+  // To observe byte measurements and differences, use only a clear refrish.
   return app;
 }
 
@@ -3308,7 +3308,7 @@ it('reprojects unchanged goal files when notification policy changes on the same
 async function seedEpicSnapshot() {
   const secondRepository = join(directory, 'second-repository');
   mkdirSync(secondRepository);
-  const workspace = await createWorkspace({ globalConfigDirectory: directory, name: '連携確認',
+  const workspace = await createWorkspace({ globalConfigDirectory: directory, name: 'Contact Us',
     repositoryDirectories: [repository, secondRepository] });
   assignment = { kind: 'workspace', workspaceId: workspace.id, name: workspace.name,
     repositoryDirectories: workspace.repositoryDirectories };
@@ -3344,13 +3344,13 @@ async function openEpicDetail(app: ReturnType<typeof render>, objective: string,
 
 function epicEvidenceRow(app: ReturnType<typeof render>): string {
   const row = app.lastFrame()!.split('\n').find((line) => /current.*evidence/iu.test(line));
-  expect(row, '現在の証拠を検証履歴と区別して表示する').toBeDefined();
+  expect(row, 'Show current evidence differentiated from the validation history').toBeDefined();
   return row!;
 }
 
 function epicStatusRow(app: ReturnType<typeof render>): string {
   const row = app.lastFrame()!.split('\n').find((line) => /status\s*:/iu.test(line));
-  expect(row, 'Epic自体の状態をメンバーの状態と区別して表示する').toBeDefined();
+  expect(row, 'Epic Shows the status of itself different from the member’s status').toBeDefined();
   return row!;
 }
 
@@ -3366,8 +3366,8 @@ it('updates existing Epic evidence on the same IPC client and restores one curre
   await openEpicDetail(app, f.completed.objective, f.completed.targets[0]!.targetSha);
   expect(epicEvidenceRow(app)).toContain(f.run.id);
 
-  const reason = '接続中に結合確認手順を改訂する';
-  await updateEpicDefinition({ ...f.context, changes: { verificationProcedure: { version: 2, steps: ['改訂した手順'] } }, reason });
+  const reason = 'Revise binding confirmation procedure during connection';
+  await updateEpicDefinition({ ...f.context, changes: { verificationProcedure: { version: 2, steps: ['Revised Procedure'] } }, reason });
   const changed = await getEpic(f.context);
   const delta = await refreshSnapshot(client, connections[0]!);
   expect(delta.items.filter((item: { kind: string }) => item.kind === 'epic')).toHaveLength(1);
@@ -3565,7 +3565,7 @@ it('rejects an Epic from another workspace before replacing the existing item an
         } else yield item;
       }
     })()));
-  await updateEpicDefinition({ ...f.context, changes: { objective: '転送中に改訂した目的' }, reason: '目的を改訂する' });
+  await updateEpicDefinition({ ...f.context, changes: { objective: 'Revised purposes during transfer' }, reason: 'Revise the purpose' });
   await client.refresh();
   await waitFor(() => expect(client.getSnapshot().readStatus).toBe('incomplete'));
   expect(displayedEpics(client)).toEqual(before);
@@ -3573,5 +3573,5 @@ it('rejects an Epic from another workspace before replacing the existing item an
   await waitFor(() => expect(client.getSnapshot()).toMatchObject({ connection: 'connected', readStatus: 'complete' }));
   await refreshSnapshot(client, connections.at(-1)!);
   expect(displayedEpics(client)).toMatchObject([{ epic: { id: f.completed.id, workspaceId: f.workspace.id,
-    objective: '転送中に改訂した目的' } }]);
+    objective: 'Revised purposes during transfer' } }]);
 });

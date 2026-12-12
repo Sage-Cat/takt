@@ -64,13 +64,13 @@ describe('PR status system input target ownership', () => {
     return Reflect.apply(service.resolveSystemInput, service, [{ type: 'pr_status', source: 'current_pr', as: 'status' }]);
   }
 
-  it('実行contextのPR番号を元リポジトリで取得しbranchの別PRへ置き換えない', async () => {
+  it('Do not get a PR number for runcontext in the original repository and replace it with another PR for banch', async () => {
     expect(await resolve(services(true))).toMatchObject({ number: 123, ci: { finished: false, passed: false } });
     expect(fetchPrStatus).toHaveBeenCalledWith(123, '/project', { signal: undefined });
     expect(findExistingPr).not.toHaveBeenCalled();
   });
 
-  it('同じサービスで新headのCI実行中から成功まで最新状態を返す', async () => {
+  it('Use the same service to return the latest state from the new heid CI running to the success', async () => {
     const service = services(true);
     const headSha = 'b'.repeat(40);
     fetchPrStatus.mockResolvedValueOnce({ number: 123, headSha, ci: { finished: false, passed: false } })
@@ -80,19 +80,19 @@ describe('PR status system input target ownership', () => {
     expect(fetchPrStatus).toHaveBeenCalledTimes(2);
   });
 
-  it('PR実行contextがなければ暗黙のPR検索や成功値で補完しない', () => {
+  it('Do not complete it with a closed PR search or success value if there is no PR context', () => {
     expect(() => resolve(services(false))).toThrow();
     expect(fetchPrStatus).not.toHaveBeenCalled();
     expect(findExistingPr).not.toHaveBeenCalled();
   });
 
-  it('取得例外をCI成功に変換しない', async () => {
+  it('Do not convert get exception to CI success', async () => {
     fetchPrStatus.mockRejectedValue(new Error('status unavailable'));
     await expect(resolve(services(true))).rejects.toThrow();
     expect(fetchPrStatus).toHaveBeenCalledWith(123, '/project', { signal: undefined });
   });
 
-  it('取得期限とsignalをProviderへ渡す', async () => {
+  it('Passing creation date and signar to theProvier', async () => {
     const service = services(true);
     const prStatusFetchOptions = { timeoutMs: 100, signal: new AbortController().signal };
     await service.resolveSystemInput({ type: 'pr_status', source: 'current_pr', as: 'status' }, undefined, 'wait', {
@@ -132,7 +132,7 @@ describe('PR status system input target ownership', () => {
     } } } });
   }
 
-  it('スレッドの取得中にheadが変わると新headのCI状態を返す', async () => {
+  it('When head changes while fetching thread, return a new head Cylinder state', async () => {
     const refreshedStatus = { ...passedStatus, headSha: changedHeadSha, ci: { finished: false, passed: false } };
     fetchPrStatus.mockResolvedValueOnce(passedStatus).mockResolvedValueOnce(refreshedStatus);
     replyWithChangedReviewHead();
@@ -144,7 +144,7 @@ describe('PR status system input target ownership', () => {
     expect(fetchPrStatus.mock.calls[1]?.[2].timeoutMs).toBeLessThanOrEqual(1000);
   });
 
-  it('スレッド照会でheadが変わりPR状態に旧headが残る間はCI待機を再試行する', async () => {
+  it('If you want to make sure that the old heads are in position for the thread check, retry the cliche while the old head is in state PR', async () => {
     fetchPrStatus.mockResolvedValue(passedStatus);
     replyWithChangedReviewHead();
 
@@ -152,7 +152,7 @@ describe('PR status system input target ownership', () => {
     expect(fetchPrStatus).toHaveBeenCalledTimes(2);
   });
 
-  it('スレッド照会のCLIが期限切れになるとCI待機を再試行する', async () => {
+  it('Retry the CLI wait when thread inspection expires', async () => {
     fetchPrStatus.mockResolvedValue(passedStatus);
     ghCommand.mockImplementationOnce((_file, _args, _options, callback) => {
       callback(Object.assign(new Error('gh timed out'), { killed: true, signal: 'SIGKILL' }), '');
@@ -206,7 +206,7 @@ describe('CI failure system input and rerun effect', () => {
     return { service, state, fetchPrStatus, fetchPrCiFailure, rerunPrCi };
   }
 
-  it('再実行前は通常pollingを保ち実行後は保存したPR・HEAD・旧attemptを状態取得へ渡す', async () => {
+  it('We’re going to have to do this in our browser. We’re going to do this in our browser', async () => {
     const h = fixture();
     const statusInput: WorkflowSystemInput = { type: 'pr_status', source: 'current_pr', as: 'status',
       rerun_from: '{effect:rerun_ci.rerun_ci.rerun}' };
@@ -218,7 +218,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.fetchPrStatus).toHaveBeenLastCalledWith(123, '/project', { signal: undefined, rerun });
   });
 
-  it('再実行が失敗して結果にrerunがない場合も現在のPR状態を取得する', async () => {
+  it('We’re going to get the current state', async () => {
     const h = fixture();
     h.state.effectResults.set('rerun_ci', { rerun_ci: { success: false, failed: true, headChanged: true } });
     const statusInput: WorkflowSystemInput = { type: 'pr_status', source: 'current_pr', as: 'status',
@@ -228,7 +228,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.fetchPrStatus).toHaveBeenCalledWith(123, '/project', { signal: undefined });
   });
 
-  it('停止コメント用の参照情報にログ全文を複製せず再実行エラーは調査へ渡す', async () => {
+  it('If the reference information for stop comment does not copy the full log sentence, rerun error will be passed to the investigation', async () => {
     const h = fixture();
     h.state.stepIterations.set('rerun_ci', 1);
     h.state.effectResults.set('rerun_ci', { rerun_ci: { success: false, error: 'HTTP 403: rerun denied' } });
@@ -240,7 +240,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(Object.hasOwn(details.checks[0].jobs[0], 'log')).toBe(false);
   });
 
-  it('保存した索引とjobログを再取得後も同じrunから参照できる', async () => {
+  it('We’re going to go through all of the links in the list', async () => {
     const h = fixture();
     const first = await h.service.resolveSystemInput(input, h.state) as { promptEvidence: string };
     const indexPath = /^Evidence index: (.+)$/m.exec(first.promptEvidence)?.[1];
@@ -259,7 +259,7 @@ describe('CI failure system input and rerun effect', () => {
       .filter((name) => name.endsWith('.log'))).toHaveLength(1);
   });
 
-  it('別Gitリポジトリの原本とnested workspaceの表示viewをgit add -Aから保護する', async () => {
+  it('Protect the view of the Nessified Workspace with the original Git Repository', async () => {
     const projectRoot = join(runDirectory, 'project');
     const cloneRoot = join(runDirectory, 'clone');
     mkdirSync(projectRoot);
@@ -286,7 +286,7 @@ describe('CI failure system input and rerun effect', () => {
     }
   });
 
-  it.each(['canonical', 'view'] as const)('%sのGit ignoreを拒否されたら両方の保存先に証拠本文を残さない', async (rejected) => {
+  it.each(['canonical', 'view'] as const)('%s Git ignore Do not leave the text of evidence to both destinations if it is placed', async (rejected) => {
     const projectRoot = join(runDirectory, 'project');
     const cloneRoot = join(runDirectory, 'clone');
     mkdirSync(projectRoot);
@@ -309,7 +309,7 @@ describe('CI failure system input and rerun effect', () => {
     }
   });
 
-  it('jobログの書込が途中で失敗しても不完全な最終ファイルを公開せず同じrunで再試行できる', async () => {
+  it('If you’re writing a job log, you can try again in the same run instead of publishing an incomplete final file', async () => {
     const h = fixture();
     failFirstEvidenceWrite = true;
     try {
@@ -330,7 +330,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(readFileSync(manifest.checks[0]!.jobs[0]!.logPath, 'utf8')).toBe(failure().checks[0]!.jobs[0]!.log);
   });
 
-  it('索引を保存できなければ不完全な証拠として再実行を拒否する', async () => {
+  it('If index cannot be saved, rerun as incomplete evidence', async () => {
     const blocked = join(runDirectory, 'blocked');
     writeFileSync(blocked, 'file');
     const h = fixture(true, blocked);
@@ -343,7 +343,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it('clone側の表示viewを作れなければ原本への保存前に再実行を拒否する', async () => {
+  it('If you do not create a close-side view, refuse to rerun before saving to the original text', async () => {
     const h = fixture();
     writeFileSync(join(runDirectory, 'clone', '.takt'), 'blocked');
     const result = await h.service.resolveSystemInput(input, h.state);
@@ -357,7 +357,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it('clone側の既存logがsymlinkなら外部の証拠を参照せず不完全とする', async () => {
+  it('We’re going to have to go through all of these', async () => {
     const h = fixture();
     const first = await h.service.resolveSystemInput(input, h.state) as { promptEvidence: string };
     const indexPath = /^Evidence index: (.+)$/m.exec(first.promptEvidence)![1]!;
@@ -376,7 +376,7 @@ describe('CI failure system input and rerun effect', () => {
       unavailable: expect.arrayContaining([expect.objectContaining({ name: 'CI evidence storage' })]) });
   });
 
-  it('取得した失敗jobにログが欠ける場合は索引に理由を残しcompleteをfalseにする', async () => {
+  it('We’re going to go through all of the errors that we’ve got, and we’re going to go through them', async () => {
     const h = fixture();
     h.fetchPrCiFailure.mockResolvedValue({ ...failure(), checks: [{ ...failure().checks[0]!,
       jobs: [{ id: 20, name: 'unit', url: 'https://github.com/org/repo/actions/runs/10/job/20', log: '' }] }] });
@@ -392,14 +392,14 @@ describe('CI failure system input and rerun effect', () => {
     expect(index.checks[0]!.jobs[0]!.logPath).toBeNull();
   });
 
-  describe('兄弟失敗取消と外部の失敗チェックを含む証拠', () => {
+  describe('Evidence that contains brother cancellation and external failure checks', () => {
     const run = failure().checks[0]!.run;
     const cancelledBySiblingJob = { id: 22, name: 'e2e', url: `${run.url}/job/22`, cancelledBySibling: true };
     const external = [{ name: 'third-party', url: 'https://ci.example.test/builds/1' }];
     const mixedWithFailFast = (): PrCiFailure => ({ ...failure(),
       checks: [...failure().checks, { name: 'e2e', run, jobs: [cancelledBySiblingJob] }] });
 
-    it('外部の失敗チェックを不足証拠にせず、索引・調査prompt・停止コメント用の情報へ区別して渡す', async () => {
+    it('Pass external failure checks separated from information for index investigations and stop comment', async () => {
       const h = fixture();
       h.fetchPrCiFailure.mockResolvedValue({ ...failure(), external });
 
@@ -420,7 +420,7 @@ describe('CI failure system input and rerun effect', () => {
       expect(JSON.parse(result.details)).toMatchObject({ external, unavailable: [] });
     });
 
-    it('兄弟失敗取消と外部の失敗チェックがない証拠のpromptには区別の注記を足さない', async () => {
+    it('So let’s go back to the previous example', async () => {
       const h = fixture();
       const result = await h.service.resolveSystemInput(input, h.state) as { promptEvidence: string };
       expect(result.promptEvidence).toContain('cancelled by sibling jobs=0');
@@ -429,7 +429,7 @@ describe('CI failure system input and rerun effect', () => {
       expect(result.promptEvidence.split('\n')).toHaveLength(2);
     });
 
-    it('外部要因と判断された証拠は、外部の失敗チェックが混ざっていても再実行できる', async () => {
+    it('Evidence that is considered an external factor can be rerun even when external failure checks are mixed', async () => {
       const h = fixture();
       h.fetchPrCiFailure.mockResolvedValue({ ...failure(), external });
       const collected = await h.service.resolveSystemInput(input, h.state) as PrCiFailure;
@@ -441,7 +441,7 @@ describe('CI failure system input and rerun effect', () => {
       expect(h.rerunPrCi).toHaveBeenCalledOnce();
     });
 
-    it('兄弟jobの失敗で取り消されたjobを不足証拠にせず索引と調査promptへ区別して渡し再実行も許可する', async () => {
+    it('If you don’t want to do it, you can do it', async () => {
       const h = fixture();
       h.fetchPrCiFailure.mockResolvedValue(mixedWithFailFast());
 
@@ -475,7 +475,7 @@ describe('CI failure system input and rerun effect', () => {
       expect(h.rerunPrCi).toHaveBeenCalledOnce();
     });
 
-    it('同じrunに兄弟失敗ログがないcancelledBySiblingだけの証拠は不完全のまま再実行しない', async () => {
+    it('If you’re a brother, you’re a brother. You’re a brother', async () => {
       const h = fixture();
       const orphanCancelled: PrCiFailure = { ...failure(), checks: [{ name: 'e2e', run, jobs: [cancelledBySiblingJob] }] };
       h.fetchPrCiFailure.mockResolvedValue(orphanCancelled);
@@ -495,7 +495,7 @@ describe('CI failure system input and rerun effect', () => {
     });
   });
 
-  it('jobのない複数checkを原本とclone側で同じ不足証拠として保持し再保存しても増やさない', async () => {
+  it('If you’re using the same method, you can use the same method to store multiple checks without job on the original page', async () => {
     const h = fixture();
     const run = failure().checks[0]!.run;
     h.fetchPrCiFailure.mockResolvedValue({ ...failure(), checks: [
@@ -530,7 +530,7 @@ describe('CI failure system input and rerun effect', () => {
     }
   });
 
-  it('同じjob URLの取得失敗理由をcheckごとに原本とclone側へ一度だけ保存する', async () => {
+  it('We’re going to save the same Job URL for every checker and only once to the original text and the clone side', async () => {
     const h = fixture();
     const original = failure();
     const run = original.checks[0]!.run;
@@ -566,7 +566,7 @@ describe('CI failure system input and rerun effect', () => {
     }
   });
 
-  it('証拠保存前のキャンセルを証拠不足へ変換しない', async () => {
+  it('Do not convert pre-save cancel to lack of evidence', async () => {
     const h = fixture();
     const controller = new AbortController();
     controller.abort();
@@ -576,7 +576,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(readdirSync(runDirectory)).toEqual(['clone']);
   });
 
-  it('再実行後の失敗調査にも旧attemptの識別情報を渡して最新の失敗を取得する', async () => {
+  it('We’re going to have to do the same thing', async () => {
     const h = fixture();
     const rerun = { number: 123, headSha, runs: [{ id: 10, attempt: 1 }] };
     h.state.effectResults.set('rerun_ci', { rerun_ci: { success: true, rerun } });
@@ -584,7 +584,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.fetchPrCiFailure).toHaveBeenCalledWith(123, headSha, '/project', { signal: undefined, rerun });
   });
 
-  it('Cacciaが新HEADを返した後は古い再実行情報をpollingと失敗証拠へ渡さず使用済み予算は保持する', async () => {
+  it('After Capcia returns the new HEAD, the old rerun information will be put to play and to hold the spent budget without passing to the failed evidence', async () => {
     const h = fixture();
     const statusInput: WorkflowSystemInput = { type: 'pr_status', source: 'current_pr', as: 'status',
       rerun_from: '{effect:rerun_ci.rerun_ci.rerun}' };
@@ -614,7 +614,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it('別名ステップの再実行結果も回数とエラーに反映する', async () => {
+  it('It’s a very simple thing to do', async () => {
     const h = fixture();
     h.state.effectResults.set('retry_ci', { rerun_ci: { success: false, error: 'HTTP 403: rerun denied' } });
     expect(await h.service.resolveSystemInput(input, h.state)).toMatchObject({
@@ -622,14 +622,14 @@ describe('CI failure system input and rerun effect', () => {
     });
   });
 
-  it('初期contextのHEADを使わず失敗した最新HEADと対象PRをProviderへ渡す', async () => {
+  it('We’re going to have to do this in a way that’s not going to work', async () => {
     const h = fixture();
     const result = await h.service.resolveSystemInput(input, h.state, 'collect_ci_failure');
     expect(result).toMatchObject(failure());
     expect(h.fetchPrCiFailure).toHaveBeenCalledWith(123, headSha, '/project', expect.anything());
   });
 
-  it('初回pushとCacciaを修正予算に数えずHEAD更新後も回復pushの2周を保持する', async () => {
+  it('First, hold two laps of hash after HAD update on the fixed budget', async () => {
     const h = fixture();
     h.state.stepIterations.set('push', 1);
     h.state.stepIterations.set('caccia', 3);
@@ -638,13 +638,13 @@ describe('CI failure system input and rerun effect', () => {
       .toMatchObject({ fixRounds: 2, rerunCount: 0 });
   });
 
-  it('未対応Providerを具体的な証拠不足として返す', async () => {
+  it('Returns an unrecognizedProvier as a lack of concrete evidence', async () => {
     const h = fixture(false);
     expect(await h.service.resolveSystemInput(input, h.state, 'collect_ci_failure'))
       .toMatchObject({ complete: false, unavailable: expect.arrayContaining([expect.objectContaining({ reason: expect.any(String) })]) });
   });
 
-  it('外部要因判断なら修正2周後も失敗runの再実行を受け付ける', async () => {
+  it('If an external factor is determined, you will still accept the failure execution after two corrections', async () => {
     const h = fixture();
     h.state.stepIterations.set('push_ci_fix', 2);
     h.state.stepIterations.set('rerun_ci', 1);
@@ -653,7 +653,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).toHaveBeenCalledOnce();
   });
 
-  it('別名ステップで再実行済みなら新しいattemptの証拠でも二度目を拒否する', async () => {
+  it('We’re not going to do it again', async () => {
     const h = fixture();
     h.state.currentStep = 'retry_ci_again';
     h.state.stepIterations.set('retry_ci_again', 1);
@@ -667,7 +667,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.fetchPrStatus).not.toHaveBeenCalled();
   });
 
-  it('別名ステップの二周目は保存結果がなくても再実行しない', async () => {
+  it('The second loop of an alias doesn’t run again even if it doesn’t result in saving', async () => {
     const h = fixture();
     h.state.currentStep = 'retry_ci';
     h.state.stepIterations.set('retry_ci', 2);
@@ -676,7 +676,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it('現在HEADが変わっていれば再実行前に拒否する', async () => {
+  it('Reject before rerun if HERAD has changed', async () => {
     const h = fixture();
     h.fetchPrStatus.mockResolvedValueOnce({ number: 123, headSha: 'c'.repeat(40), ci: { finished: true, passed: true },
       mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: 'APPROVED', merged: false });
@@ -686,7 +686,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.fetchPrStatus).toHaveBeenCalledWith(123, '/project', { signal: undefined });
   });
 
-  it('現在HEADの取得失敗を一致扱いにせず再実行を拒否する', async () => {
+  it('Deny reruns while currently failing to match get HEAD', async () => {
     const h = fixture();
     h.fetchPrStatus.mockRejectedValueOnce(new Error('HTTP 403'));
     expect(await h.service.executeEffect(effect, { type: 'rerun_ci', pr: 123, failure: failure() }, h.state))
@@ -694,7 +694,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it.each(['defect', 'insufficient_evidence'])('判断が%sなら再実行を拒否する', async (verdict) => {
+  it.each(['defect', 'insufficient_evidence'])('It’s my call%s If you want to re-run', async (verdict) => {
     const h = fixture();
     h.state.structuredOutputs.set('investigate_ci', { verdict, summary: 'Not an external outage' });
     expect(await h.service.executeEffect(effect, { type: 'rerun_ci', pr: 123, failure: failure() }, h.state))
@@ -702,7 +702,7 @@ describe('CI failure system input and rerun effect', () => {
     expect(h.rerunPrCi).not.toHaveBeenCalled();
   });
 
-  it.each(['wrong-pr', 'incomplete-evidence', 'already-rerun', 'partial-rerun'])('%sではCI再実行を開始しない', async (condition) => {
+  it.each(['wrong-pr', 'incomplete-evidence', 'already-rerun', 'partial-rerun'])('%s All right CI Don’t start re-running', async (condition) => {
     const h = fixture();
     const evidence = failure();
     if (condition === 'incomplete-evidence') evidence.complete = false;

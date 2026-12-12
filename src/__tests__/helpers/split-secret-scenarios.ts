@@ -1,4 +1,4 @@
-/** 同じ物理行にあるキーと値が通知の境目で分割されるケース。 */
+/** A case that is divided by the border of the key and minor notification in the same physical line. */
 export interface SplitSecretScenario {
   readonly name: string;
   readonly chunks: readonly string[];

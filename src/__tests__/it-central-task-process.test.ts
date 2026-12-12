@@ -46,9 +46,9 @@ function waitForExit(child: ReturnType<typeof spawn>): Promise<void> {
 
 describe('central task process ownership', () => {
   it.each((['activeExecution', 'drainingExecution'] as const).flatMap((field) => [
-    '日 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage',
+    'Day 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage',
     'ps-lstart-utc-v1:Sun Feb 29 10:28:57 2026', '2026-02-29T14:23:40.1234567Z',
-  ].map((startTime) => ({ field, startTime }))))('旧形式・不正な開始時刻 $startTime の生存 $field を回収せず次の実行を拒否する', async ({ field, startTime }) => {
+  ].map((startTime) => ({ field, startTime }))))('Old format / Unauthorized start time $startTime Survival $field to avoid the next execution without recovering', async ({ field, startTime }) => {
     const { repository } = await setup();
     expect(getProcessIdentity(process.pid)).toBeDefined();
     const started = await repository.enqueueAndClaim({ task: 'legacy worker', workflow: 'default', worktree: false });
@@ -150,7 +150,7 @@ describe('central task process ownership', () => {
     ]);
   });
 
-  it.each([undefined, '日 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('終了済み PID の central lock は開始時刻 %j でも回収する', async (startTime) => {
+  it.each([undefined, 'Day 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('Ended PID  central lock Start time %j But it is recovered', async (startTime) => {
     const { globalConfigDirectory, project, repository } = await setup();
     const lockPath = join(repository.paths.locksDirectory, 'state.lock');
     await writeFile(lockPath, JSON.stringify({
@@ -184,7 +184,7 @@ describe('central task process ownership', () => {
     const { globalConfigDirectory, project, repository } = await setup();
     const lockPath = join(repository.paths.locksDirectory, 'state.lock');
     const processIdentity = format === 'current' ? getProcessIdentity(process.pid) : {
-      startTime: format === 'legacy' ? '日 10/ 4 19:28:57 2026'
+      startTime: format === 'legacy' ? 'Day 10/ 4 19:28:57 2026'
         : format === 'invalid-unix' ? 'ps-lstart-utc-v1:garbage' : '2026-02-29T14:23:40.1234567Z',
     };
     expect(getProcessIdentity(process.pid)).toBeDefined();
@@ -216,7 +216,7 @@ describe('central task process ownership', () => {
     await expect(readFile(lockPath, 'utf8').then(JSON.parse)).resolves.toMatchObject({ processIdentity });
   });
 
-  it.each(['日 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('生存する旧形式・不正な開始時刻 %s の回収 claim を消さずロックを維持する', async (startTime) => {
+  it.each(['Day 10/ 4 19:28:57 2026', 'ps-lstart-utc-v1:garbage', '2026-02-29T14:23:40.1234567Z'])('Surviving old format and unauthorised start time %s Recall claim Keep the lock without turning it off', async (startTime) => {
     const { repository } = await setup();
     expect(getProcessIdentity(process.pid)).toBeDefined();
     const lockPath = join(repository.paths.locksDirectory, 'state.lock');

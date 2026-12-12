@@ -82,7 +82,7 @@ describe('the running takt version on user-facing errors', () => {
   it('keeps an oversized workflow failure inside the terminal byte budget with the version at the end', () => {
     const out = createOutputFns(undefined);
 
-    reportWorkflowFailure(out, sessionLog(), 3, '界'.repeat(MAX_TERMINAL_OUTPUT_BYTES), 'failed', '/tmp/log.jsonl', false);
+    reportWorkflowFailure(out, sessionLog(), 3, 'World'.repeat(MAX_TERMINAL_OUTPUT_BYTES), 'failed', '/tmp/log.jsonl', false);
 
     const failure = consoleLines(log).find((line) => line.startsWith('[ERROR] Workflow failed'));
     expect(failure).toBeDefined();

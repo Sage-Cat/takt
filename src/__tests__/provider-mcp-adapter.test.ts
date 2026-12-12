@@ -9,20 +9,20 @@ import {
 } from '../infra/providers/mcp/index.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ADAPTER-SPLIT` (要件22,23,24,27)
- *   - `McpAssignmentPolicy` と `ProviderMcpAdapter` を分離する
- *   - workflow engine は provider 固有の MCP 設定形式を認識しない
- *   - provider adapter は target の解決規則を認識しない
- *   - adapter が一時ファイル/引数/SDK option/cleanup を所有する
+ * Content complete (see plan. md):
+ * - `MCP-ADAPTER-SPLIT` (Requirements 22,23,24,27)
+ *   - `McpAssignmentPolicy`  `ProviderMcpAdapter` separating
+ *   - Workflow engine doesn't recognize its own MCP configuration form.
+ *   -Provider arget doesn't recognize the solution rule.
+ *   - akiter owns temporary files/ arguments/ SDK options/ cleanup
  *
- * 反例:
- *   - engine 側で provider 名で分岐して MCP 設定を構築する
- *   - adapter が target selector を読む
+ * Examples:
+ *   - We'll branch out by the name of the provier to build the M.C.P. configuration.
+ *   - a program reads target selector
  *
- * 証拠:
- *   - engine 側コード（OptionsBuilder, engine-provider-options）に provider 固定 MCP 形式名が出現しない
- *   - adapter 単体テストが target context なしで動く
+ * Evidence:
+ *   There is no new MCP format in the genine side code
+ *   - a program test works without target context
  */
 
 function resolvedServers(): ResolvedMcpServers {

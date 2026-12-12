@@ -5,23 +5,23 @@ import { createMcpAdapter, type ResolvedMcpServers, type ProviderMcpContext } fr
 import { interpolateMcpEnv } from '../infra/config/runtime-provider/mcp-schema.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-CLAUDE-SDK` (要件31,32,33)
- *   - `claude-sdk` が SDK の `mcpServers` option へ解決済み server を渡す
- *   - `strictMcpConfig: true` を設定する
- *   - stdio/SSE/Streamable HTTP の変換と validation を行う
- * - `MCP-CLAUDE-HEADLESS` (要件34,35,36)
- *   - `claude-headless` が既存の一時 `--mcp-config` 生成を runtime resolver へ接続する
- *   - `--strict-mcp-config` を併用する
- *   - 一時ディレクトリと設定ファイルを成功・失敗・abort 時に削除する
- * - `MCP-CLAUDE-TERMINAL` (要件37,38,39)
- *   - `claude-terminal` が既存の一時 `--mcp-config` 生成を runtime resolver へ接続する
- *   - `--strict-mcp-config` を併用する
- *   - terminal session の開始失敗や中断を含めて cleanup する
+ * Content complete (see plan. md):
+ * - `MCP-CLAUDE-SDK` (Requirements 31,32,33)
+ *   - `claude-sdk`  SDK  `mcpServers` option Resolved server Passing
+ *   - `strictMcpConfig: true` Configure
+ *   - Convert and value of stdio/ SSE/ streamable HTTP
+ * - `MCP-CLAUDE-HEADLESS` (Requirements 34,35,36)
+ *   - `claude-headless` but the existing `--mcp-config` I’m gonna need you to produce it runtime resolver Contact Us
+ *   - `--strict-mcp-config` Use with
+ *   - Successfully delete temporary directory and configuration file at failed time
+ * - `MCP-CLAUDE-TERMINAL` (Requirements 37,38,39)
+ *   - `claude-terminal` but the existing `--mcp-config` I’m gonna need you to produce it runtime resolver Contact Us
+ *   - `--strict-mcp-config` Use with
+ *   - Clearup, including the start and break of terminal session.
  *
- * 反例:
- *   - runtime MCP でも `strictMcpConfig` を付けない
- *   - abort 時に一時ファイルが残存する
+ * Examples:
+ *   - runtime MCP But... `strictMcpConfig` Not attached
+ *   - Sometimes temporary files remain
  */
 
 function resolvedServers(): ResolvedMcpServers {

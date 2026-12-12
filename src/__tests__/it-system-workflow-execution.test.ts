@@ -304,7 +304,7 @@ describe('system workflow execution integration', () => {
     return received;
   }
 
-  it('repository_identity を宣言したワークフローには、リポジトリ識別情報を渡す', async () => {
+  it('Adds the repository identity to the workflow which declared postitory_unity', async () => {
     const received = await captureSystemStepChildProcessEnv(
       { repository_identity: true },
       { repositoryIdentityEnv: { GH_REPO: 'github.com/owner/repo' } },
@@ -313,7 +313,7 @@ describe('system workflow execution integration', () => {
     expect(received).toEqual({ GH_REPO: 'github.com/owner/repo' });
   });
 
-  it('repository_identity を宣言しないワークフローには、解決済みでも渡さない', async () => {
+  it('Do not pass it to workflows that do not declare status', async () => {
     const received = await captureSystemStepChildProcessEnv(
       {},
       { repositoryIdentityEnv: { GH_REPO: 'github.com/owner/repo' } },
@@ -322,7 +322,7 @@ describe('system workflow execution integration', () => {
     expect(received).toBeUndefined();
   });
 
-  it('宣言しないワークフローは、親から受け継いだ識別情報も落とす', async () => {
+  it('Undeclared Workflow will also lose the identification you received from your parents', async () => {
     // A called workflow inherits the parent's snapshot; its own declaration decides.
     const received = await captureSystemStepChildProcessEnv(
       {},
@@ -335,7 +335,7 @@ describe('system workflow execution integration', () => {
     expect(received).toEqual({ TAKT_OBSERVABILITY: '{}' });
   });
 
-  it('system input と structured output を経由して COMPLETE できる', async () => {
+  it('COMPLETE via system input and compiled out', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -427,7 +427,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('deterministic when を持つ structured_output step を Phase 3 なしで遷移できる', async () => {
+  it('If you’re not sure how to do this, you’re going to be able to do that', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -489,7 +489,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('wait_before_next_scan は exclude_current_task 指定時に他の running task がなければ route_context に戻る', async () => {
+  it('If you want to use this function, you can use this function if you want to use this function', async () => {
     mockTaskRunnerListAllTaskItems.mockReturnValue([
       {
         name: 'orchestration-loop',
@@ -555,7 +555,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it.each(['en', 'ja'] as const)('実 builtin の空キュー時に wait_before_next_scan から route_context へ遷移する (%s)', async (language) => {
+  it.each(['en', 'ja'] as const)('Fruits builtin When the empty queue wait_before_next_scan from route_context Contact Us (%s)', async (language) => {
     const builtinPath = join(process.cwd(), 'builtins', language, 'workflows', 'auto-improvement-loop.yaml');
     const builtin = parse(readFileSync(builtinPath, 'utf-8')) as {
       steps: Array<Record<string, unknown>>;
@@ -587,7 +587,7 @@ describe('system workflow execution integration', () => {
     expect(visitedSteps).toEqual(['wait_before_next_scan', 'route_context']);
   });
 
-  it('agent instruction でも context と structured を補間できる', async () => {
+  it('I’m not going to do that. I’m not going to do that', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -669,7 +669,7 @@ describe('system workflow execution integration', () => {
     expect(instructions[0]).toContain('Comment: Please update the tests.');
   });
 
-  it('agent step でも delay_before_ms を実行前に待機する', async () => {
+  it('We’re going to go through all of the elements in the list', async () => {
     vi.useFakeTimers();
     setMockScenario([
       {
@@ -726,7 +726,7 @@ describe('system workflow execution integration', () => {
     expect(state.status).toBe('completed');
   });
 
-  it('system step でも delay_before_ms を実行前に待機する', async () => {
+  it('If you don’t want to run the program, you’re not going to have to do it', async () => {
     vi.useFakeTimers();
     const createServices = vi.fn((options: Parameters<typeof createDefaultSystemStepServices>[0]) =>
       createDefaultSystemStepServices(options),

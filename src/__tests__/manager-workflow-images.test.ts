@@ -52,11 +52,11 @@ it('rewrites selected saved paths into readable task attachment references witho
 });
 
 it('selects and rewrites a saved image after a full-width colon', () => {
-  const text = `確認画像：${path} と \`${path}\``;
-  expect(selectWorkflowImagePaths(`確認画像：${path}`, directory)).toEqual([path]);
+  const text = `Confirmed image:${path}  \`${path}\``;
+  expect(selectWorkflowImagePaths(`Confirmed image:${path}`, directory)).toEqual([path]);
   expect(selectWorkflowImagePaths(text, directory)).toEqual([path]);
   expect(normalizeWorkflowImagePaths(text, [{ path, fileName: 'image-1.png' }]))
-    .toBe('確認画像：`attachments/image-1.png` と `attachments/image-1.png`');
+    .toBe('Confirmed image:`attachments/image-1.png`  `attachments/image-1.png`');
 });
 
 it('rejects an outside destination before creating a private directory', () => {

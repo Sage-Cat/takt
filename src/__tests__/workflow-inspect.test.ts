@@ -380,7 +380,7 @@ workflow_mcp_servers:
     invalidateAllResolvedConfigCache();
   });
 
-  it('agent step の設定と解決ソースを表示する', async () => {
+  it('Show agent step configuration and solution source', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     expect(output).not.toMatch(/^\s*\{/m);
     const richAgentBlock = stepBlock(output, 'rich-agent');
@@ -428,7 +428,7 @@ workflow_mcp_servers:
     expectResolvedLine(richAgentBlock, 'permissionMode', 'edit', 'default');
   });
 
-  it('dynamic parallel の固定・pool step と selector を表示する', async () => {
+  it('Show fixed filter step and selection for dynamic parallel', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     const dynamicReviewBlock = stepBlock(output, 'dynamic-review');
     for (const [field, value] of [
@@ -467,7 +467,7 @@ workflow_mcp_servers:
     expect(output).not.toContain('pool review');
   });
 
-  it('system step の入力と effect を表示する', async () => {
+  it('Show system step input and frame', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     const systemStepBlock = stepBlock(output, 'system-step');
     for (const [field, value] of [
@@ -482,7 +482,7 @@ workflow_mcp_servers:
     }
   });
 
-  it('arpeggio step の入出力設定を表示する', async () => {
+  it('Show anapeggio step output settings', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     const batchStepBlock = stepBlock(output, 'batch-step');
     expectField(batchStepBlock, 'arpeggio', 'csv');
@@ -501,7 +501,7 @@ workflow_mcp_servers:
     }
   });
 
-  it('team leader step の設定を表示する', async () => {
+  it('Show team leftr step settings', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     const teamStepBlock = stepBlock(output, 'team-step');
     for (const [field, value] of [
@@ -518,7 +518,7 @@ workflow_mcp_servers:
     }
   });
 
-  it('workflow の全ステップと loop monitor を表示し本文を漏らさない', async () => {
+  it('Show all workflow steps and localmentors and do not leak the text', async () => {
     const output = await inspectRichWorkflow(projectDir, globalDir);
     expect(output).toContain('rich-inspect');
     for (const stepName of [
@@ -548,7 +548,7 @@ workflow_mcp_servers:
     expect(output).not.toContain('global-knowledge global facet');
   });
 
-  it('inline persona は各表示経路で本文ではなく参照情報を表示する', async () => {
+  it('Inline charactera shows reference information instead of text in each display path', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/inline-personas.yaml', `name: inline-personas
 initial_step: inline-step
 max_steps: 3
@@ -643,7 +643,7 @@ steps:
     expect(loopMonitorBlock).toContain('source: fragment');
   });
 
-  it('required permission の昇格を step source として表示する', async () => {
+  it('Show required permissions as step source', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/permission-source.yaml', `name: permission-source
 initial_step: inspect
 max_steps: 1
@@ -680,7 +680,7 @@ provider_profiles:
     expect(renderedOutput()).toContain('permissionMode: full (source: project)');
   });
 
-  it('persona の別名を全表示入口で解決先と分離して表示する', async () => {
+  it('Show photonames of persona separated from the solution at all view entrances', async () => {
     const personaPath = writeProjectFacet(projectDir, 'personas', 'lead', 'Lead persona body');
     const workflowPath = writeFile(projectDir, '.takt/workflows/persona-alias.yaml', `name: persona-alias
 personas:
@@ -766,7 +766,7 @@ steps:
     expect(output).not.toContain('Lead persona body');
   });
 
-  it('別名経由の inline persona は別名を表示して本文を含めない', async () => {
+  it('Inline persona by aliases does not contain the text', async () => {
     const personaBody = 'You are the lead reviewer';
     const workflowPath = writeFile(projectDir, '.takt/workflows/persona-inline-alias.yaml', `name: persona-inline-alias
 personas:
@@ -792,7 +792,7 @@ steps:
     expect(output).not.toContain(personaBody);
   });
 
-  it('名前と本文が一致する named facet を inline と誤表示しない', async () => {
+  it('Do not miss the name facet that matches name and text as inline', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/named-equal-content.yaml', `name: named-equal-content
 policies:
   exact: exact
@@ -829,7 +829,7 @@ steps:
     expect(candidateBlock).toContain('source: fragment');
   });
 
-  it('dynamic_facets 単独でも selector の値と解決ソースを表示する', async () => {
+  it('Show selection values and solution sources even if dynamic_faces alone', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/dynamic-facets-selector.yaml', `name: dynamic-facets-selector
 initial_step: select
 max_steps: 1
@@ -860,7 +860,7 @@ steps:
     expect(output).toContain('selectorPermission: readonly (source: synthetic)');
   });
 
-  it('runtime-v1 の selector permission は explicit source で表示する', async () => {
+  it('Selector permissions for runtime-v1 display in explicable source', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -901,7 +901,7 @@ steps:
     expect(output).toContain('selectorPermission: edit (source: explicit)');
   });
 
-  it('selector 非該当の workflow では selector の解決値を表示しない', async () => {
+  it('Do not show selection resolution on non-selector workflow', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/ordinary.yaml', `name: ordinary
 initial_step: work
 max_steps: 1
@@ -921,7 +921,7 @@ steps:
     expect(output).not.toContain('selectorPermission:');
   });
 
-  it('facet の参照名、解決先パス、出所を表示する', async () => {
+  it('Show facet reference name, destination path, and source', async () => {
     const projectPersonaPath = writeProjectFacet(projectDir, 'personas', 'project-persona');
     const globalInstructionPath = writeGlobalFacet(globalDir, 'instructions', 'global-instruction');
     const builtinPolicyPath = join('builtins', 'en', 'facets', 'policies', 'architecture.md');
@@ -986,7 +986,7 @@ steps:
     expect(output).not.toContain('external guide body');
   });
 
-  it('inline policy/knowledge は step と facet pool の両方で本文を表示しない', async () => {
+  it('Inline directory/ knownge does not show the text in both step and facet filter', async () => {
     const inlineStepPolicy = 'Keep the step policy private';
     const inlineStepKnowledge = 'Prefer existing step helpers';
     const inlinePoolPolicy = 'Always check pool invariants';
@@ -1035,7 +1035,7 @@ steps:
     expect(pool).toContain('source: fragment');
   });
 
-  it('output contract の inline order は本文を表示せず inline として表示する', async () => {
+  it('Output connection inline order does not show the text as inline', async () => {
     const orderBody = 'Write the summary section first';
     writeProjectFacet(projectDir, 'output-contracts', 'simple-format');
     const workflowPath = writeFile(projectDir, '.takt/workflows/order-inline.yaml', `name: order-inline
@@ -1064,7 +1064,7 @@ steps:
     }
   });
 
-  it('output contract の order 参照は参照名・出所・パスを表示し本文を表示しない', async () => {
+  it('Note order reference does not show the reference name, source path', async () => {
     const orderBody = 'SECRET ORDER FACET BODY';
     const orderPath = writeProjectFacet(projectDir, 'output-contracts', 'order-facet', orderBody);
     writeProjectFacet(projectDir, 'output-contracts', 'simple-format');
@@ -1095,7 +1095,7 @@ steps:
     }
   });
 
-  it('report_formats セクションの order キーはキー名と出所を表示し本文を表示しない', async () => {
+  it('The order in the report_formats section shows the key name and origin and does not show the text', async () => {
     const orderBody = 'SECTION ORDER BODY MARKER';
     writeProjectFacet(projectDir, 'output-contracts', 'simple-format');
     const workflowPath = writeFile(projectDir, '.takt/workflows/order-section.yaml', `name: order-section
@@ -1126,7 +1126,7 @@ steps:
     }
   });
 
-  it('単一トークンの order は本文を表示せず inline として表示する', async () => {
+  it('Orders of single token do not display the text as inline', async () => {
     writeProjectFacet(projectDir, 'output-contracts', 'simple-format');
     const workflowPath = writeFile(projectDir, '.takt/workflows/order-token.yaml', `name: order-token
 initial_step: report-step
@@ -1154,7 +1154,7 @@ steps:
     }
   });
 
-  it('selector/judge/retry instruction は正規化した参照名と解決元を表示する', async () => {
+  it('Selector/ Judge/ retineration shows regularized reference names and solutions', async () => {
     const judgeInstructionPath = writeProjectFacet(projectDir, 'instructions', 'judge-instruction', 'Judge the loop state');
     const retryInstructionPath = writeProjectFacet(projectDir, 'instructions', 'retry-instruction', 'Retry only the failed checks');
     const workflowPath = writeFile(projectDir, '.takt/workflows/specialized-instructions.yaml', `name: specialized-instructions
@@ -1228,7 +1228,7 @@ steps:
     expect(loopMonitor).toContain(judgeInstructionPath);
   });
 
-  it('同一本文の複数 instruction ref では指定した retry ref を維持する', async () => {
+  it('If you want to do this, you’ll have to do it again', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/duplicate-instructions.yaml', `name: duplicate-instructions
 instructions:
   retry-a: Same retry content
@@ -1253,7 +1253,7 @@ steps:
     expect(renderedOutput()).not.toContain('Same retry content');
   });
 
-  it('inline selector/judge/retry instruction は本文を表示せず inline として表示する', async () => {
+  it('Inline selector/ Judge/ retries as inline', async () => {
     const selectorInstruction = 'Pick the safest candidate';
     const judgeInstruction = 'Judge only the reported loop state';
     const retryInstruction = 'Retry the failed completion checks';
@@ -1308,7 +1308,7 @@ steps:
     expect(loopMonitor).toContain('source: fragment');
   });
 
-  it('provider、model、permission の解決結果と解決ソースを CLI override と未指定の両方で表示する', async () => {
+  it('Show solutions and solution sources for profiler, model, and permutation both in LLI override and unspecified', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -1355,7 +1355,7 @@ steps:
     expectResolvedLine(overriddenStepBlock, 'permissionMode', 'edit', 'default');
   });
 
-  it('provider のみの CLI override 指定時は model が not configured、permissionMode が default ソースで表示される', async () => {
+  it('provider Just one CLI override When specified model  not configured,permissionMode  default Shown in source', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -1390,7 +1390,7 @@ steps:
     expectResolvedLine(overriddenStepBlock, 'permissionMode', 'edit', 'default');
   });
 
-  it('provider_routing の model と異なる CLI provider では inspect が model 未指定を表示する', async () => {
+  it('In CLIProvider, which is different from the mode of profiler_routing, inspire undefined mode', async () => {
     writeFile(projectDir, '.takt/config.yaml', `language: en
 provider: mock
 model: config-model
@@ -1424,7 +1424,7 @@ steps:
     expect(planBlock).not.toContain('opus');
   });
 
-  it('model のみの CLI override 指定時は runtime の provider と permissionMode を保持して表示する', async () => {
+  it('If specified, hold runtime profile and permissionMode', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -1459,7 +1459,7 @@ steps:
     expectResolvedLine(overriddenStepBlock, 'permissionMode', 'edit', 'runtime-v1');
   });
 
-  it('team leader の実効 persona による provider、model、permission の解決結果を表示する', async () => {
+  it('Show solution results for profilers, model, and perssation by team root', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeProjectFacet(projectDir, 'personas', 'outer-coder');
     writeProjectFacet(projectDir, 'personas', 'leader-coder');
@@ -1534,7 +1534,7 @@ steps:
     expectResolvedLine(inheritedTeamStepBlock, 'permissionMode', 'edit', 'persona_providers');
   });
 
-  it('persona_providers の provider、model、permission の解決結果と source を表示する', async () => {
+  it('Show solution and source for parent, mode, and persusion', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -1573,7 +1573,7 @@ steps:
     expectResolvedLine(inspectStepBlock, 'permissionMode', 'readonly', 'persona_providers');
   });
 
-  it('global config の provider、model、permission の解決結果と source を表示する', async () => {
+  it('Show global file resolution, model, and persusion resolution and source', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(globalDir, 'config.yaml', `provider: mock
 model: global-model
@@ -1602,7 +1602,7 @@ steps:
     expectResolvedLine(inspectStepBlock, 'permissionMode', 'readonly', 'global');
   });
 
-  it('workflow名付き provider_routing と auto rule の解決結果を値と source の組で表示する', async () => {
+  it('Show solution results with workflow name and auto rule in the value and source combination', async () => {
     writeFile(projectDir, '.takt/config.yaml', `language: en
 provider: mock
 model: default-model
@@ -1649,7 +1649,7 @@ steps:
     expectResolvedLine(unqualifiedBlock, 'model', 'default-model', 'project');
   });
 
-  it('pool割当の auto rule で provider と model の source を表示する', async () => {
+  it('Show source of profiler and model with the auto rule on the filter', async () => {
     writeFile(projectDir, '.takt/config.yaml', `language: en
 provider: mock
 model: default-model
@@ -1695,7 +1695,7 @@ steps:
     expectResolvedLine(autoBlock, 'permissionMode', 'edit', 'default');
   });
 
-  it('pool割当で rule に一致しない場合は fallback candidate を auto.fallback で表示する', async () => {
+  it('If the filter value does not match the rule, then the crash can be seen in auto. floorback', async () => {
     writeFile(projectDir, '.takt/config.yaml', `language: en
 provider: mock
 model: default-model
@@ -1739,7 +1739,7 @@ steps:
     expect(autoBlock).not.toContain('not configured (source: unresolved)');
   });
 
-  it('検証 error がある場合は診断を表示してカルテを表示せず非ゼロ終了する', async () => {
+  it('If there is a test error, show a diagnosis and do not show the chart but exit zero', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/invalid.yaml', `name: invalid-inspect
 initial_step: broken
 max_steps: 1
@@ -1759,7 +1759,7 @@ steps:
     expect(renderedOutput()).not.toContain('Workflow inspect: invalid-inspect');
   });
 
-  it('warning のみの場合は警告をカルテ先頭に併記して exit 0 で表示する', async () => {
+  it('Show warnings at the beginning of the chart for writing only', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/warning.yaml', `name: cycle-warning-inspect
 initial_step: warning-step
 max_steps: 1
@@ -1786,7 +1786,7 @@ steps:
     expect(output).toContain('ghost-report.md');
   });
 
-  it('workflow_call の子ワークフローを全段再帰展開する', async () => {
+  it('Recursive all workflows of workflow_call', async () => {
     writeFile(projectDir, '.takt/workflows/grandchild.yaml', `name: grandchild
 subworkflow:
   callable: true
@@ -1880,7 +1880,7 @@ steps:
     expect(contentIndent(grandchildHeaderEvent!)).toBeGreaterThan(contentIndent(childHeaderEvent!));
   });
 
-  it('child と grandchild の agent step の provider、model、permission を override 未指定時と provider のみの override 伝播時に表示する', async () => {
+  it('Show agent step for child and children when overrider, model, and permutation is only overrider and overrunner', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -1964,7 +1964,7 @@ steps:
     }
   });
 
-  it('child workflow の provider 解決 error はカルテを出さず診断を表示して非ゼロ終了する', async () => {
+  it('child workflow solution error shows a diagnosis without showing a chart and exiting zero', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -2020,7 +2020,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('grandchild workflow の provider 解決 error もカルテを出さず診断を表示して非ゼロ終了する', async () => {
+  it('Also show diagnostics and exit zero', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -2089,7 +2089,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('child workflow の parallel pool sub-step の provider 解決 error もカルテを出さず診断を表示して非ゼロ終了する', async () => {
+  it('Error for childwork sub-step resolution is also displayed without a chart and no zero finish', async () => {
     writeFile(projectDir, '.takt/config.yaml', 'language: en\n');
     writeFile(projectDir, '.takt/runtime.yaml', `version: 1
 provider:
@@ -2153,7 +2153,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('static parallel substep の workflow_call を子カルテへ展開する', async () => {
+  it('Continue workinglow_call for parallel substep', async () => {
     writeFile(projectDir, '.takt/workflows/parallel-child.yaml', `name: parallel-child
 subworkflow:
   callable: true
@@ -2202,8 +2202,8 @@ steps:
 
   it.each([
     { label: 'callable: false', subworkflow: 'subworkflow:\n  callable: false\n' },
-    { label: 'callable 省略', subworkflow: '' },
-  ])('非 callable child（$label）はカルテ表示前に診断して非ゼロ終了する', async ({ subworkflow }) => {
+    { label: 'callable Expire', subworkflow: '' },
+  ])('Not callable child($label)It’s a non-zero-stop diagnosis before displaying the chart', async ({ subworkflow }) => {
     writeFile(projectDir, '.takt/workflows/non-callable-target.yaml', `name: resolved-non-callable-child
 ${subworkflow}initial_step: child-step
 max_steps: 1
@@ -2238,7 +2238,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('未知の named workflow_call target はカルテ表示前に診断して非ゼロ終了する', async () => {
+  it('Unknown named workflow_calltarget will be diagnosed before displaying chart', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/missing-named-parent.yaml', `name: missing-named-parent
 initial_step: missing-call
 max_steps: 1
@@ -2261,7 +2261,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('static parallel 内の未知の path workflow_call target はカルテ表示前に診断して非ゼロ終了する', async () => {
+  it('Unknown path worklow_call target in still_parall', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/missing-parallel-parent.yaml', `name: missing-parallel-parent
 initial_step: parent-step
 max_steps: 1
@@ -2289,7 +2289,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('nested child 内の未知の scope workflow_call target は親カルテ表示前に診断して非ゼロ終了する', async () => {
+  it('Unknown scope worklow_call target within a parent’s file', async () => {
     writeFile(projectDir, '.takt/workflows/missing-scope-child.yaml', `name: missing-scope-child
 subworkflow:
   callable: true
@@ -2326,7 +2326,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('workflow_call target の解決例外は原因を診断してカルテ表示前に非ゼロ終了する', async () => {
+  it('The solution exception for workingflow_calltarget will diagnose the cause and terminate zero before displaying the chart', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/invalid-call-parent.yaml', `name: invalid-call-parent
 initial_step: invalid-call
 max_steps: 1
@@ -2349,7 +2349,7 @@ steps:
     expect(mockSuccess).not.toHaveBeenCalled();
   });
 
-  it('循環する workflow_call を検出して再帰展開を打ち切る', async () => {
+  it('Find the workflow_call to cycle and break up the regression', async () => {
     writeFile(projectDir, '.takt/workflows/cycle-a.yaml', `name: cycle-a
 subworkflow:
   callable: true
@@ -2388,10 +2388,10 @@ steps:
     expect(mockError).toHaveBeenCalled();
   });
 
-  it('path-based workflow_call の循環もロード時に検出して fail-fast する', async () => {
-    // 相対パス参照の循環もロード時の cycle 検出で error になる。
-    // buildInspectPlan 側の循環ガードは load 側の検出が変わった場合の
-    // 二重防護で、公開経路からは到達しない。
+  it('Also detect the path-based workflow_call cycle on loading, and it will be sent-fort', async () => {
+    // The cycle of relative path references is also a load detection error.
+    // buildInspectPlan circulating guard on the side load When the detection of the side changes
+    // Double protection won't make it through the public path.
     const workflowPath = writeFile(projectDir, '.takt/workflows/path-cycle-a.yaml', `name: path-cycle-a
 subworkflow:
   callable: true
@@ -2429,7 +2429,7 @@ steps:
     expect(output).not.toContain('Workflow inspected:');
   });
 
-  it('必須引数を持つ callable workflow を discovery mode で表示する', async () => {
+  it('Show callable workflow with required arguments in Cisco mode', async () => {
     const workflowPath = writeFile(projectDir, '.takt/workflows/required-callable.yaml', `name: required-callable
 subworkflow:
   callable: true
@@ -2456,7 +2456,7 @@ steps:
     expect(mockError).not.toHaveBeenCalled();
   });
 
-  it('非循環の workflow_call chain を深度上限で停止する', async () => {
+  it('Stop non-circle workflow_call chain at a depth limit', async () => {
     for (let index = 0; index <= 6; index += 1) {
       const stepName = `w${index}-step`;
       const content = index < 6
@@ -2520,7 +2520,7 @@ steps:
     expect(output).not.toContain('circular reference detected');
   });
 
-  it('ターゲット省略時は default ワークフローだけを解決する', async () => {
+  it('If the target is omitted, only default workflow will be solved', async () => {
     writeFile(projectDir, '.takt/workflows/default.yaml', `name: default
 initial_step: default-step
 max_steps: 1

@@ -27,7 +27,7 @@ it.each(['ja', 'en'] as const)('formats a standalone question with the same %s d
   const goal = { ...goalRecord(), questions: [question] };
   const goalText = formatGoalNotification(goal, { kind: 'question', body: formatGoalQuestionNotification(question, language) }, language, 'project').split('\n');
   const standaloneText = formatStandaloneQuestionNotification(question, language, 'project').split('\n');
-  expect(standaloneText[0]).toContain('Manager｜');
+  expect(standaloneText[0]).toContain('Manager|');
   expect(standaloneText[0]).toContain('project');
   expect(standaloneText).toContain(question.body);
   expect(standaloneText).toContain(getLabel('manager.slack.inquiryId', language, { id: question.id }));
@@ -129,7 +129,7 @@ it.each(['ja', 'en'] as const)('delivers %s text with the repository or workspac
   expect(url).toBe('https://example.test/secret');
   const lines = text.split('\n');
   expect(lines[0]).toContain('customer-workspace');
-  expect(lines[0]).toMatch(language === 'ja' ? /お知らせ|通知/u : /notification|update/iu);
+  expect(lines[0]).toMatch(/notification|update/iu);
   expect(lines[0]).toContain(current.objective);
   expect(text).not.toContain(current.id.slice(0, 8));
   expect(lines).toContain(notice.body);
@@ -137,7 +137,7 @@ it.each(['ja', 'en'] as const)('delivers %s text with the repository or workspac
 });
 
 it('delivers the saved human question with localized details with its saved ID and answer guidance', async () => {
-  const question = { id: '650e8400-e29b-41d4-a716-446655440003', body: '出力形式はどれですか',
+  const question = { id: '650e8400-e29b-41d4-a716-446655440003', body: 'Which output format is',
     options: ['CSV', 'JSON'], recommendation: 'CSV', recipient: 'human' as const, status: 'pending' as const };
   const current = { ...goalRecord(), questions: [question], notifications: [{ ...notice,
     kind: 'question' as const, body: `${question.id}: ${question.body}\nOptions: CSV, JSON\nRecommendation: CSV` }] };
@@ -146,7 +146,7 @@ it('delivers the saved human question with localized details with its saved ID a
   const text = doubles.send.mock.calls[0]![1] as string;
   expect(text.split('\n')[0]).toContain('customer-export');
   expect(text).toContain(question.body);
-  expect(text.split('\n')).toContain('1. CSV（推奨）');
+  expect(text.split('\n')).toContain('1. CSV (recommended)');
   expect(text.split('\n')).toContain('2. JSON');
   const guidance = text.split('\n').filter((line) => /Ctrl\+R|\^R/u.test(line));
   expect(guidance).toHaveLength(1);
@@ -189,8 +189,8 @@ it.each([
   { language: 'ja' as const, kind: 'custom' as const }, { language: 'en' as const, kind: 'custom' as const },
 ])('delivers a shortened $kind body with $language guidance while keeping the saved body complete', async ({ language, kind }) => {
   doubles.language.mockReturnValue(language);
-  const reason = language === 'ja' ? '認証に失敗しました。' : 'Authentication failed.';
-  const action = language === 'ja' ? '検証用の認証情報を更新してください。' : 'Update test credentials.';
+  const reason = language === 'ja' ? 'Authentication failed.' : 'Authentication failed.';
+  const action = language === 'ja' ? 'Please update the verification information.' : 'Update test credentials.';
   const body = `${reason}\n${'x'.repeat(620)}\n${action}`;
   const current = { ...goalRecord(), notifications: [{ ...notice, kind, body }] };
   const before = structuredClone(current);
@@ -205,7 +205,7 @@ it.each([
   expect(lines[0]).toContain('customer-export');
   expect(lines.slice(2, 4).join('\n')).toBe(`${reason}\n${'x'.repeat(599 - reason.length - 1)}…`);
   const guidance = lines.slice(4).join('\n');
-  if (kind === 'custom') expect(guidance).toMatch(language === 'ja' ? /会話.*作業状態/u : /conversation.*work state/iu);
+  if (kind === 'custom') expect(guidance).toMatch(/conversation.*work state/iu);
   expect(guidance).not.toMatch(/Ctrl\+N|\^N/u);
   if (kind === 'custom') expect(guidance).toContain('TUI');
   expect(guidance).toContain('takt manager');

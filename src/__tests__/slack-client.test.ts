@@ -51,7 +51,7 @@ it('posts a channel parent with blocks and preserves the returned timestamp as a
 it('passes the original Markdown block and fallback text to chat.postMessage in the reply thread', async () => {
   const client = createSlackClient({ appToken: 'app', botToken: 'bot' });
   const thread = { channelId: 'C0123', parentTs: '1700000000.000001' };
-  const text = '## 結果\n**説明** [手順 > 詳細](https://example.test)\n`**/*.ts`';
+  const text = '## Result\n**Description** [Steps > Details](https://example.test)\n`**/*.ts`';
   const block: MarkdownBlock = { type: 'markdown', text };
   try {
     expect(await client.postThreadMessage(thread, text, [block])).toEqual({ kind: 'delivered' });

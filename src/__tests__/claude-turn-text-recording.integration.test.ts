@@ -10,9 +10,9 @@ vi.mock('@anthropic-ai/claude-agent-sdk', async (original) => ({
 }));
 
 it.each(['Read', 'StructuredOutput'])('retains raw fullContent while masking or suppressing progress before %s', async (tool) => {
-  const draft = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + '記録本文'.repeat(2000);
-  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + '記録本文'.repeat(2000);
-  const structuredOutput = { message: '確定した返答C', summary: null };
+  const draft = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + 'Record Body'.repeat(2000);
+  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + 'Record Body'.repeat(2000);
+  const structuredOutput = { message: 'Confirmed Answer C', summary: null };
   const toolInput = tool === 'Read' ? { file_path: 'source.ts' } : structuredOutput;
   const messages = [
     { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: draft } } },

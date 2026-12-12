@@ -5,7 +5,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('waitForRateLimitRetry', () => {
   it.each([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000].map((delay, index) => ({ retry: index + 1, delay })))(
-    '$retry回目は$delay msの境界で待機を終える', async ({ retry, delay }) => {
+    '$retry What’s the turn?$delay ms boundary', async ({ retry, delay }) => {
       vi.useFakeTimers();
       const completed = vi.fn();
       const pending = waitForRateLimitRetry(retry, undefined).then(completed);
@@ -18,7 +18,7 @@ describe('waitForRateLimitRetry', () => {
     },
   );
 
-  it.each([false, true])('中断時はタイマーとlistenerを解放する（中断済み: %s）', async (alreadyAborted) => {
+  it.each([false, true])('When interrupted, timer and listener We’ve been interrupted: %s)', async (alreadyAborted) => {
     vi.useFakeTimers();
     const controller = new AbortController();
     const reason = new Error('cancelled');
@@ -35,7 +35,7 @@ describe('waitForRateLimitRetry', () => {
     expect(remove).toHaveBeenCalledWith('abort', expect.any(Function));
   });
 
-  it('正常終了後もabort listenerを残さない', async () => {
+  it('We’re going to have to do this in our browser. We’re going to do this in our browser', async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
     const remove = vi.spyOn(controller.signal, 'removeEventListener');

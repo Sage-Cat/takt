@@ -50,8 +50,8 @@ describe('OpenCodeClient stream cleanup', () => {
     resetSharedServer();
   });
 
-  // タイマー駆動の待ち（retry backoff・permission タイムアウト）を
-  // fake timers で実時間ゼロに圧縮する。アサーションは実時間版と同一。
+  // So let's go back to our example.
+  // The assertion will be forced to zero on fake timers.
   let pump: { stop: () => Promise<void> };
 
   beforeEach(() => {
@@ -635,8 +635,8 @@ describe('OpenCodeClient stream cleanup', () => {
   });
 
   it('should consume stream events while promptAsync is still pending', async () => {
-    // promptAsync を手動 resolve するまで宙吊りにするテストなので、pump が
-    // fake 時間を進めると prompt 完了タイムアウトが先に発火してしまう。実時間で走らせる。
+    // promptAsync Manual resolve It is a test to make a space suspension,pump
+    // If you go on with fake time, the complete timeout will start first. - Let it run in real time.
     await pump.stop();
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
     const stream = new MockEventStream([
@@ -1043,7 +1043,7 @@ describe('OpenCodeClient stream cleanup', () => {
       };
     };
     const permissionReply = vi.fn().mockImplementation(() => {
-      // 最初の（そして唯一の）イベント処理後に外部 abort を発生させる
+      // Start external abreast after the first event (and only) process
       queueMicrotask(() => abortController.abort());
       return Promise.resolve({ data: {} });
     });
@@ -1148,7 +1148,7 @@ describe('OpenCodeClient stream cleanup', () => {
     const sessionAbort = successfulSessionAbort();
     const promptAsync = vi.fn().mockImplementation(() => {
       controller.abort(new Error('parent deadline reached'));
-      return new Promise(() => { /* 中断 signal に任せる */ });
+      return new Promise(() => { /* Suspend signal Contact Us */ });
     });
     createOpencodeMock.mockResolvedValue({
       client: {

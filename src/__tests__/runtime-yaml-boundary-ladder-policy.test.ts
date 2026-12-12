@@ -5,7 +5,7 @@ import type { RuntimeProviderSection } from '../infra/config/runtime-provider/sc
 /**
  * Issue #1208 Stage 1 — ladder profile references are validated at load time.
  *
- * Contract (plan.md 完了契約):
+ * CONCERN (plan. md completed):
  * - Every profile named in a `ladder` must resolve to a defined profile with a provider;
  *   model omission follows the runtime profile policy.
  *

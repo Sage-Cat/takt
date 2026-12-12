@@ -18,18 +18,18 @@ const __dirname = dirname(__filename);
 const PHASE1_STRUCTURED_JSON = '{"status":"COMPLETE"}';
 
 /**
- * E2E: `structured_output` と `output_contracts.report` の併用（issue #1242）。
+ * E2E: `structured_output`  `output_contracts.report` It’s a joint operation issue #1242).
  *
- * step の structured_output は Phase 1 の遷移判定用、report は Phase 2 の成果物、
- * という役割分担がリリースゲートで恒久的に踏まれるようにする。
+ * We're going to have to do this in a different way.
+ * It's going to be a permanent step in the release gate.
  *
- * mock provider は outputSchema を無視して scenario の content をそのまま返すため、
- * この spec は「修正を外すと赤になる」ガードではない（その役割は
- * src/__tests__/report-phase-structured-output-report.test.ts が担う）。ここでは
- * 組合せが実際の CLI 実行で成立すること — report file が Phase 2 の Markdown であり
- * Phase 1 の JSON でないこと、when(structured.<step>.…) の遷移が効くこと — を確認する。
+ * mock provider  outputSchema ignore scenario  content to keep it
+ * This is a word that's not a red guard when you remove the fix.
+ * (Scrc/ testes_report-precided-output-report. test.ts)
+ * So if you have a list of all the links that you're going to have, then you're going to have to have a union that's actually running with the real cl.
+ * See if the transition works.
  */
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: structured_output + report output contract (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;
@@ -90,8 +90,8 @@ describe('E2E: structured_output + report output contract (mock)', () => {
     const report = readFileSync(reportPath, 'utf-8');
     expect(report).not.toContain(PHASE1_STRUCTURED_JSON);
 
-    // Phase 1 の structured output で when(structured.researcher.status == "COMPLETE")
-    // （rule index 0）が決定的に一致したこと。when 一致は auto_select として記録される。
+    // (Passe 1's modified output when modified.researcher.status = "COMPLETE")
+    // When unity is recorded as auto_select.
     const records = readSessionRecords(repo.path);
     expect(records.find((r) => r.type === 'workflow_complete')).toBeDefined();
     const stepComplete = records.find((r) => r.type === 'step_complete');

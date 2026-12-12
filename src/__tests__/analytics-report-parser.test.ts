@@ -84,18 +84,18 @@ describe('parseFindingsFromReport', () => {
 
   it('should handle mixed sections in one report', () => {
     const report = [
-      '## 今回の指摘（new）',
-      '| # | finding_id | カテゴリ | 場所 | 問題 | 修正案 |',
+      '## Comment()new)',
+      '| # | finding_id | Price: $100.00 | Location | Issue | The amendment |',
       '|---|------------|---------|------|------|--------|',
       '| 1 | AA-001 | DRY | `src/foo.ts:1` | Dup | Fix |',
       '',
-      '## 継続指摘（persists）',
-      '| # | finding_id | 前回根拠 | 今回根拠 | 問題 | 修正案 |',
+      '## (Applause)persists)',
+      '| # | finding_id | Previous Next | This is the basis | Issue | The amendment |',
       '|---|------------|----------|----------|------|--------|',
       '| 1 | AA-002 | Was bad | Still bad | Issue | Fix |',
       '',
-      '## 解消済み（resolved）',
-      '| finding_id | 解消根拠 |',
+      '## Dissolved resolved)',
+      '| finding_id | Reasons for Resolvement |',
       '|------------|---------|',
       '| AA-003 | Fixed |',
       '',
@@ -130,7 +130,7 @@ describe('parseFindingsFromReport', () => {
       '|---|------------|---------|------|------|-----|',
       '| 1 | QA-001 | Bug | `src/a.ts` | Bad | Fix |',
       '',
-      '## REJECT判定条件',
+      '## REJECT Criteria',
       '| Condition | Result |',
       '|-----------|--------|',
       '| Has findings | Yes |',
@@ -191,7 +191,7 @@ describe('parseFindingsFromReport', () => {
 
 describe('extractDecisionFromReport', () => {
   it('should return reject when report says REJECT', () => {
-    const report = '## 結果: REJECT\n\nSome content';
+    const report = '## Result: REJECT\n\nSome content';
     expect(extractDecisionFromReport(report)).toBe('reject');
   });
 

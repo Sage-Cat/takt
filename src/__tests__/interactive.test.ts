@@ -1006,7 +1006,7 @@ describe('interactiveMode', () => {
   });
 
   it('should route direct instruct /verify through the verifier', async () => {
-    const taskContent = '形式仕様検証を追加する';
+    const taskContent = 'Add format specification validation';
     setupRawStdin(toRawInputs(['/verify', '/cancel']));
     const { provider } = createMockProvider([
       '```quint\nmodule directInstructAgreement {}\n```',

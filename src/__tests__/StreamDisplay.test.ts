@@ -93,7 +93,7 @@ describe('StreamDisplay', () => {
   describe('model terminal output', () => {
     it.each([
       { model: 'demo', expected: 'demo' },
-      { model: 'モデル/demo-1', expected: 'モデル/demo-1' },
+      { model: 'Models/demo-1', expected: 'Models/demo-1' },
       { model: 'demo52;c;c2FmZQ==', expected: 'demo52;c;c2FmZQ==' },
       { model: 'demo\x1b]52;c;c2FmZQ==\x07', expected: 'demo' },
       { model: 'demo\x1b[2JX', expected: 'demoX' },

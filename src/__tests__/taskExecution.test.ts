@@ -505,7 +505,7 @@ describe('executeAndCompleteTask', () => {
     const result = await executeTaskAndCompleteWithDetails(task, createTaskRunnerMock() as never, '/project', executor);
     expect(executor).not.toHaveBeenCalled();
     expect(result).toMatchObject({ success: false, runSlug: expect.any(String), completion: {
-      success: false, interrupted: true, workflowResult: 'error', failureReason: expect.stringMatching(/goal.*abort|ゴール.*中止/iu),
+      success: false, interrupted: true, workflowResult: 'error', failureReason: expect.stringMatching(/goal.*abort|Goal.*Cancel/iu),
       shaUnavailableReason: expect.any(String),
     } });
     expect(mockPersistTaskError).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ runSlug: result.runSlug }), expect.any(String), expect.any(String), expect.anything(), expect.objectContaining({ completion: result.completion }));
@@ -533,7 +533,7 @@ describe('executeAndCompleteTask', () => {
       work.resolve({ success: false, interrupted: true, reason: 'Workflow interrupted' });
       const result = await execution;
       expect(result).toMatchObject({ success: false, runSlug: '20260216-task', completion: {
-        success: false, interrupted: true, workflowResult: 'aborted', failureReason: expect.stringMatching(/goal.*abort|ゴール.*中止/iu),
+        success: false, interrupted: true, workflowResult: 'aborted', failureReason: expect.stringMatching(/goal.*abort|Goal.*Cancel/iu),
       } });
       expect(mockPersistTaskResult).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ success: false, response: result.failureReason, completion: result.completion }), expect.anything());
     } finally {
@@ -559,7 +559,7 @@ describe('executeAndCompleteTask', () => {
       saved = { ...saved, executionStatus: 'aborted' };
       await vi.waitFor(() => expect(mockPostExecutionFlow.mock.calls[0]![0].abortSignal?.aborted).toBe(true), { timeout: 2000 });
       post.resolve({});
-      expect(await execution).toMatchObject({ success: false, completion: { success: false, interrupted: true, failureReason: expect.stringMatching(/goal.*abort|ゴール.*中止/iu) } });
+      expect(await execution).toMatchObject({ success: false, completion: { success: false, interrupted: true, failureReason: expect.stringMatching(/goal.*abort|Goal.*Cancel/iu) } });
       for (const call of mockPersistTaskResult.mock.calls) expect(call[1].success).toBe(false);
     } finally { post.resolve({}); await execution; }
   });
@@ -593,7 +593,7 @@ describe('executeAndCompleteTask', () => {
 
       expect(result).toMatchObject({ success: false, runSlug: resolved.reportDirName, completion: {
         success: false, interrupted: true, workflowResult: 'aborted', branch: 'task/abort', sha: 'a'.repeat(40),
-        failureReason: expect.stringMatching(/goal.*abort|ゴール.*中止/iu),
+        failureReason: expect.stringMatching(/goal.*abort|Goal.*Cancel/iu),
       } });
       expect(mockPersistTaskError).toHaveBeenCalledExactlyOnceWith(
         expect.anything(), expect.objectContaining({ runSlug: result.runSlug, data: task.data }),

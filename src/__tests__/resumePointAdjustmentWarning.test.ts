@@ -34,7 +34,7 @@ describe('warnIfResumePointAdjusted', () => {
     mockWarn.mockClear();
   });
 
-  it('trim時に元stack・採用stack・startStepを警告する', () => {
+  it('Warn on trim: extack portstartStep', () => {
     const original = resumePoint(['delegate', 'review']);
     const accepted = {
       ...original,
@@ -59,7 +59,7 @@ describe('warnIfResumePointAdjusted', () => {
     );
   });
 
-  it('drop時も空の採用stackとfallback startStepを警告する', () => {
+  it('Warn empty recruits stack and crash start', () => {
     const original = resumePoint(['removed-step']);
 
     warnIfResumePointAdjusted({
@@ -79,7 +79,7 @@ describe('warnIfResumePointAdjusted', () => {
     );
   });
 
-  it('同じprefixをそのまま採用した場合は警告しない', () => {
+  it('Do not warn if you adopt the same prefix as it is', () => {
     const original = resumePoint(['delegate', 'review']);
 
     warnIfResumePointAdjusted({
@@ -94,7 +94,7 @@ describe('warnIfResumePointAdjusted', () => {
     expect(mockWarn).not.toHaveBeenCalled();
   });
 
-  it('silent出力ではresume pointを調整してもUI警告を出さない', () => {
+  it('If you change the return point in the string, you don’t get UI warnings', () => {
     const original = resumePoint(['delegate', 'review']);
 
     warnIfResumePointAdjusted({

@@ -53,15 +53,15 @@ describe('buildSummaryPrompt', () => {
       const note = 'Add audit logs and explain /go.';
       const prompt = buildConversationSummaryPrompt(history, note, lang, undefined, false, { userNoteSource: 'acp' });
       const headings = prompt.split('\n').filter((line) => /^## /u.test(line));
-      expect(headings).toContain(lang === 'ja' ? '## ACP から来た発話' : '## Utterance from ACP');
-      expect(headings).not.toContain(lang === 'ja' ? '## /go から来た発話' : '## Utterance from /go');
+      expect(headings).toContain(lang === 'ja' ? '## ACP A story coming from' : '## Utterance from ACP');
+      expect(headings).not.toContain(lang === 'ja' ? '## /go A story coming from' : '## Utterance from /go');
       const empty = buildConversationSummaryPrompt(history, '  ', lang, undefined, false, { userNoteSource: 'acp' });
       expect(empty.split('\n').filter((line) => /^## .*ACP/u.test(line))).toEqual([]);
     });
   });
   describe.each(['en', 'ja'] as const)('inline /go utterance in %s', (lang) => {
     it.each([false, true])('renders the utterance once separately from history when history=%s', (hasHistory) => {
-      const note = lang === 'ja' ? 'それでお願いします' : 'That works for me.';
+      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
       const history = hasHistory ? [{ role: 'assistant' as const, content: 'Use iOS only.' }] : [];
       const prompt = buildConversationSummaryPrompt(history, note, lang);
       if (hasHistory) {
@@ -87,9 +87,9 @@ describe('buildSummaryPrompt', () => {
     const preview = { name: 'worker', personaDisplayName: 'Worker', personaContent: '', instructionContent: '', canEdit: false };
     const defaults = formatStepPreviews([preview], lang);
     const empty = formatStepPreviews([{ ...preview, allowedTools: [] }], lang);
-    expect(defaults).toContain(lang === 'ja' ? '未指定（provider標準）' : 'Unspecified (provider defaults)');
-    expect(empty).not.toContain(lang === 'ja' ? '未指定（provider標準）' : 'Unspecified (provider defaults)');
-    expect(empty).toContain(lang === 'ja' ? 'なし' : 'None');
+    expect(defaults).toContain(lang === 'ja' ? 'Unspecified provider Standard)' : 'Unspecified (provider defaults)');
+    expect(empty).not.toContain(lang === 'ja' ? 'Unspecified provider Standard)' : 'Unspecified (provider defaults)');
+    expect(empty).toContain(lang === 'ja' ? 'None' : 'None');
   });
   it('includes taskHistory context when provided', () => {
     const history: TaskHistorySummaryItem[] = [
@@ -187,10 +187,10 @@ describe('normal post-summary action selection', () => {
     await selector('ja')('Keep the agreed task');
 
     expect(promptMocks.select.mock.calls[0]?.[1]).toEqual([
-      { label: 'タスクにつむ', value: 'save_task' },
-      { label: 'Issueを建てる', value: 'create_issue' },
-      { label: 'その場で実行する', value: 'execute' },
-      { label: '会話を続ける', value: 'continue' },
+      { label: 'Connect to tasks', value: 'save_task' },
+      { label: 'Issue Build it', value: 'create_issue' },
+      { label: 'Run on the spot', value: 'execute' },
+      { label: 'Continue conversation', value: 'continue' },
     ]);
     expect(promptMocks.confirm).not.toHaveBeenCalled();
   });
@@ -221,7 +221,7 @@ describe('normal post-summary action selection', () => {
     const [message, defaultYes] = promptMocks.confirm.mock.calls[0]!;
     expect(defaultYes).toBe(true);
     expect(message).not.toMatch(/\[[Yy]\/[Nn]\]/u);
-    if (lang === 'ja') expect(message).toBe('タスクにつみますか？');
+    if (lang === 'ja') expect(message).toBe('How do I connect to tasks?');
     else expect(message).toMatch(/task/i);
   });
 
@@ -252,9 +252,9 @@ describe('normal post-summary action selection', () => {
     expect(message).toContain('takt run');
     expect(message).not.toMatch(/\[[Yy]\/[Nn]\]/u);
     if (lang === 'ja') {
-      expect(message).toContain('ワークフローが終わるまで');
-      expect(message).toContain('使えなく');
-      expect(message).toContain('タスクにつんで');
+      expect(message).toContain('Until the workflow ends');
+      expect(message).toContain('Not available');
+      expect(message).toContain('Connect to tasks');
     } else {
       expect(message).toMatch(/until.*workflow|workflow.*(?:finish|complet)/i);
       expect(message).toMatch(/(?:unavailable|unusable|cannot.*use|can't.*use)/i);

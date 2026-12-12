@@ -96,8 +96,8 @@ it('retires an old Manager handoff without assigning an ID to its approved propo
     source: 'director', occurredAt: '2026-12-06T00:00:00.000Z', acceptedSequence: 1, lane: 'other',
     event: { kind: 'director_message', directorConversationId: director, text: 'Previously approved', origin: 'human',
       repositoryDirectory: '/blog', registration: { directorConversationId: director, managerId: manager,
-        revision: 4, repositoryDirectory: '/blog', summary: { objective: '記事一覧', outOfScope: [],
-          acceptanceCriteria: ['一覧できる'], constraints: [] } } } };
+        revision: 4, repositoryDirectory: '/blog', summary: { objective: 'List of articles', outOfScope: [],
+          acceptanceCriteria: ['Can Be Listed'], constraints: [] } } } };
   expect(isRetiredProposalEvent(saved)).toBe(true);
   const { operationId: _operationId, acceptedSequence: _acceptedSequence, lane: _lane, ...input } = saved;
   expect(EventInputSchema.safeParse(input).success).toBe(false);

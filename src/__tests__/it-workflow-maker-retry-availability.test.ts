@@ -300,7 +300,7 @@ describe('Workflow Maker assistant retry command availability integration', () =
         expect(prompt).not.toContain('{{');
         expect(prompt).not.toContain(lang === 'en'
           ? 'Web UI cannot change task state'
-          : 'Web UI からタスク状態を変更できない');
+          : 'Web UI Cannot change the task state from');
       }
     },
   );

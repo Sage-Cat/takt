@@ -38,7 +38,7 @@ describe('readPackageInfo', () => {
     mkdirSync(packageDir, { recursive: true });
     writeFileSync(
       join(packageDir, 'takt-repertoire.yaml'),
-      'description: フルスタック開発ワークフロー\n',
+      'description: Full-Stack Development Workflow\n',
     );
     writeFileSync(
       join(packageDir, '.takt-repertoire-lock.yaml'),
@@ -54,7 +54,7 @@ imported_at: 2026-02-20T12:00:00.000Z
 
     // Then: description, ref, and truncated commit are returned
     expect(info.scope).toBe('@nrslib/takt-fullstack');
-    expect(info.description).toBe('フルスタック開発ワークフロー');
+    expect(info.description).toBe('Full-Stack Development Workflow');
     expect(info.ref).toBe('v1.2.0');
     expect(info.commit).toBe('abc1234'); // first 7 chars
   });

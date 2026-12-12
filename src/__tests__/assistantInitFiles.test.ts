@@ -98,7 +98,7 @@ describe('loadAssistantInitContext', () => {
     mkdirSync(join(projectDir, 'docs'), { recursive: true });
     writeProjectConfig(['docs']);
 
-    expect(() => loadAssistantInitContext(projectDir)).toThrow(/docs|directory|ディレクトリ/i);
+    expect(() => loadAssistantInitContext(projectDir)).toThrow(/docs|directory|Directory/i);
   });
 
   it('should reject an unreadable configured file', () => {
@@ -191,13 +191,13 @@ describe('loadAssistantInitContext', () => {
     const absolutePath = resolve(projectDir, 'docs', 'assistant-context.md');
     writeProjectConfig([absolutePath]);
 
-    expect(() => loadAssistantInitContext(projectDir)).toThrow(/absolute|絶対パス/i);
+    expect(() => loadAssistantInitContext(projectDir)).toThrow(/absolute|Absolutely pass/i);
   });
 
   it('should reject paths outside the project root', () => {
     writeProjectConfig(['../outside.md']);
 
-    expect(() => loadAssistantInitContext(projectDir)).toThrow(/outside|project root|プロジェクトルート/i);
+    expect(() => loadAssistantInitContext(projectDir)).toThrow(/outside|project root|Project Routes/i);
   });
 
   it('should reject symlinks that resolve outside the project root', () => {
@@ -208,7 +208,7 @@ describe('loadAssistantInitContext', () => {
     writeProjectConfig(['linked-context.md']);
 
     try {
-      expect(() => loadAssistantInitContext(projectDir)).toThrow(/outside|project root|プロジェクトルート/i);
+      expect(() => loadAssistantInitContext(projectDir)).toThrow(/outside|project root|Project Routes/i);
     } finally {
       rmSync(outsideDir, { recursive: true, force: true });
     }

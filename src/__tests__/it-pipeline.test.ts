@@ -842,7 +842,7 @@ describe('Pipeline Integration Tests', () => {
     const order = readFileSync(join(execCwd, orderRel), 'utf-8');
     expect(order).toContain(syntax);
     expect(order).toMatch(/\)\s*\[Image #1\]/);
-    expect(order).toContain('## 添付画像');
+    expect(order).toContain('## Attached Images');
     const listedPaths = Array.from(order.matchAll(/^- \[Image #\d+\]: `([^`]+)`/gm), (match) => match[1]);
     expect(listedPaths).toEqual([imageRel]);
     expect(readFileSync(join(execCwd, listedPaths[0]!))).toEqual(png);

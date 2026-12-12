@@ -113,7 +113,7 @@ export function registerManagerTypedAnswerTests(): void {
 
     async function openAnswer(summary: string): Promise<void> {
       await session!.refresh();
-      await waitFor(() => expect(frame()).not.toMatch(/処理中|Working/u));
+      await waitFor(() => expect(frame()).not.toMatch(/Contact Us|Working/u));
       press('\x12');
       await waitFor(() => expect(boxes().some((box) => box.includes(formatInquirySummary(summary)) && /↑|↓/u.test(box))).toBe(true));
       press(ENTER);
@@ -138,11 +138,11 @@ export function registerManagerTypedAnswerTests(): void {
         press(DOWN);
         await waitFor(() => expect(selectedRows()).not.toEqual(previous));
       }
-      throw new Error(`選択肢が見つかりません: ${label}`);
+      throw new Error(`No options found: ${label}`);
     }
 
     async function comment(text: string): Promise<void> {
-      await waitFor(() => expect(frame()).toMatch(/comment|コメント/iu));
+      await waitFor(() => expect(frame()).toMatch(/comment|Comment/iu));
       if (text !== '') {
         press(text);
         await waitFor(() => expect(prompt()).toContain(text));
@@ -273,21 +273,21 @@ export function registerManagerTypedAnswerTests(): void {
       { lang: 'ja', report: 'completed' }, { lang: 'ja', report: 'unable' },
       { lang: 'en', report: 'completed' }, { lang: 'en', report: 'unable' },
     ] as const)('displays the human procedure and saves the explicit $report report in $lang', async ({ lang, report }) => {
-      await putGoal({ kind: 'operation_request', body: '1. 認証を更新する\n2. 接続を確認する' });
+      await putGoal({ kind: 'operation_request', body: '1. Update authentication\n2. Check the connection' });
       await mount(lang);
-      await openAnswer('1. 認証を更新する');
-      await waitFor(() => expect(frame()).toContain('2. 接続を確認する'));
-      await choose(report === 'completed' ? /^(?:Completed|Done|実施した)$/u : /^(?:Unable|Cannot complete|対応できない)$/u);
-      await comment('作業結果');
-      await expectAnswer({ report, text: '作業結果' });
+      await openAnswer('1. Update authentication');
+      await waitFor(() => expect(frame()).toContain('2. Check the connection'));
+      await choose(report === 'completed' ? /^(?:Completed|Done|Contact Us)$/u : /^(?:Unable|Cannot complete|Not supported)$/u);
+      await comment('Work Results');
+      await expectAnswer({ report, text: 'Work Results' });
     });
 
     it.each(['typed', 'pasted'] as const)('does not interpret %s report text as a completed operation', async (delivery) => {
-      const question = await putGoal({ kind: 'operation_request', body: '1. 認証を更新する' });
+      const question = await putGoal({ kind: 'operation_request', body: '1. Update authentication' });
       await mount();
       const conversation = spyConversationCommand(session!, 'message');
       await openAnswer(question.body);
-      press(delivery === 'typed' ? '実施した' : '\x1b[200~実施した\x1b[201~');
+      press(delivery === 'typed' ? 'Contact Us' : '\x1b[200~Contact Us\x1b[201~');
       press(ENTER);
       await new Promise<void>((resolve) => setImmediate(resolve));
       await waitFor(() => expect(frame()).not.toContain('Working'));
@@ -316,7 +316,7 @@ export function registerManagerTypedAnswerTests(): void {
       const secondStore = new GoalStore(second);
       await secondStore.create({ ...goalRecord(), objective: 'Second repository goal', questions: [question] });
       await mount('en', true);
-      await waitFor(() => expect(frame()).not.toMatch(/処理中|Working/u));
+      await waitFor(() => expect(frame()).not.toMatch(/Contact Us|Working/u));
       press('\x12');
       await waitFor(() => {
         const rows = frame().split('\n').filter((row) => row.includes(question.body));
@@ -351,7 +351,7 @@ export function registerManagerTypedAnswerTests(): void {
         kind: 'question', body: 'Standalone summary\nSTANDALONE_DETAIL', options: ['STANDALONE_OPTION'], recommendation: 'STANDALONE_RECOMMENDATION',
       });
       await mount('en', true);
-      await waitFor(() => expect(frame()).not.toMatch(/処理中|Working/u));
+      await waitFor(() => expect(frame()).not.toMatch(/Contact Us|Working/u));
       press('\x12');
       await waitFor(() => {
         const list = boxes().find((box) => /↑|↓/u.test(box) && box.includes('Standalone summary'))!;

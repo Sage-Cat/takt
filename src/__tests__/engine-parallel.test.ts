@@ -539,7 +539,7 @@ describe('WorkflowEngine Integration: Parallel Step Aggregation', () => {
     expect(reviewersOutput!.matchedRuleMethod).toBe('aggregate');
   });
 
-  it('parallel substep reportへsubstep自身のproviderとcanonical execution contextを載せる', async () => {
+  it('We’re going to have to add a new element to the list. We’re going to add a new element', async () => {
     const reportName = 'architecture-review.md';
     const reportPath = join(
       tmpDir,
@@ -730,7 +730,7 @@ describe('WorkflowEngine Integration: Parallel Step Aggregation', () => {
     execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', 'commit', '--quiet', '-m', 'initial'], { cwd: tmpDir });
     const reportDirectory = join(tmpDir, '.takt', 'runs', 'test-report-dir', 'reports');
     mkdirSync(reportDirectory, { recursive: true });
-    writeFileSync(join(reportDirectory, 'prior.md'), '界'.repeat(100), 'utf-8');
+    writeFileSync(join(reportDirectory, 'prior.md'), 'World'.repeat(100), 'utf-8');
     writeFileSync(join(reportDirectory, 'review-resolution.md'), 'unresolved finding from security review', 'utf-8');
     writeFileSync(join(reportDirectory, 'unrelated.md'), 'unrelated report must not reach the selector', 'utf-8');
     mkdirSync(join(reportDirectory, 'subworkflows'), { recursive: true });
@@ -3043,7 +3043,7 @@ describe('WorkflowEngine Integration: Parallel Step Partial Failure', () => {
     }
   });
 
-  it('ignoreIterationLimit 下でも persistent parallel error retry を明示上限で abort する', async () => {
+  it('ignoreIterationLimit Underwear persistent parallel error retry to the specified limit abort ', async () => {
     const config = buildParallelOnlyConfig();
     config.maxSteps = 1;
     config.steps[0]!.rules = [
@@ -3142,20 +3142,20 @@ describe('WorkflowEngine Integration: Parallel Step Partial Failure', () => {
     });
 
     mockRuleEvaluationSequence([
-      { index: 0, method: 'phase3_tag' }, // arch-review（再試行後）→ approved
+      { index: 0, method: 'phase3_tag' }, // arch-review(Retry)→ approved
       { index: 0, method: 'phase3_tag' }, // security-review → approved
-      { index: 0, method: 'aggregate' },  // 親 reviewers → done
+      { index: 0, method: 'aggregate' },  // Parents reviewers → done
       { index: 0, method: 'phase3_tag' }, // done → COMPLETE
     ]);
 
     const state = await engine.run();
     const archRunCalls = mock.mock.calls.filter(([persona]) => String(persona).includes('arch-review'));
 
-    // 1席の一過性エラーで走行が落ちず、再試行で完走する
+    // A single super error keeps the track running and completes the retry
     expect(state.status).toBe('completed');
     expect(nextArchResponse).toHaveBeenCalledTimes(2);
     expect(archRunCalls).toHaveLength(2);
-    // 再試行は resume を切った新しいセッションで行われる
+    // Retry will be done in a new session that has been closed.
     expect(archRunCalls[1]?.[2]?.sessionId).toBeUndefined();
     expect(archAttemptsAtRetryStart).toHaveBeenCalledWith(1);
     expect(delegatedAgentUsage.mock.calls

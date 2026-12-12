@@ -266,7 +266,7 @@ describe('system workflow execution integration', () => {
     );
   }
 
-  it('followup-task の structured output が不正な場合は fallback せず abort する', async () => {
+  it('If the following-task failed output is not setback, then it will be abbb', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -343,7 +343,7 @@ describe('system workflow execution integration', () => {
     expect(mockSaveTaskFile).not.toHaveBeenCalled();
   });
 
-  it('followup-task の structured output 欠落時は missing としてログに残す', async () => {
+  it('Follow-task missing output will be left in log as msing', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -413,7 +413,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('followup-task の provider error は本文があっても fallback せず abort する', async () => {
+  it('If there is a text, it’s going to be an error', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -430,7 +430,7 @@ describe('system workflow execution integration', () => {
           },
         }),
       },
-      // エンジンの fresh retry でも同じ error を返して abort を検証する
+      // Returns the same error for the engine's flex retry to verify the preg.
       {
         persona: 'planner',
         status: 'error',
@@ -529,7 +529,7 @@ describe('system workflow execution integration', () => {
       failureCategory: 'part_timeout' as const,
       error: 'part timeout',
     },
-  ])('followup-task の $name は本文があっても fallback せず abort する', async (input) => {
+  ])('followup-task  $name is a body fallback No abort ', async (input) => {
     setMockScenario([
       {
         persona: 'planner',
@@ -538,7 +538,7 @@ describe('system workflow execution integration', () => {
         error: input.error,
         failureCategory: input.failureCategory,
       },
-      // エンジンの fresh retry でも同じ error を返して abort を検証する
+      // Returns the same error for the engine's flex retry to verify the preg.
       {
         persona: 'planner',
         status: 'error',
@@ -635,7 +635,7 @@ describe('system workflow execution integration', () => {
       expectedReason: 'timeout',
       error: 'part timeout before content',
     },
-  ])('followup-task の $name は本文が空なら fallback せず abort する', async (input) => {
+  ])('followup-task  $name If the body is empty fallback No abort ', async (input) => {
     setMockScenario([
       {
         persona: 'planner',
@@ -644,7 +644,7 @@ describe('system workflow execution integration', () => {
         error: input.error,
         failureCategory: input.failureCategory,
       },
-      // エンジンの fresh retry でも同じ error を返して abort を検証する
+      // Returns the same error for the engine's flex retry to verify the preg.
       {
         persona: 'planner',
         status: 'error',
@@ -694,7 +694,7 @@ describe('system workflow execution integration', () => {
       expectedReason: 'timeout',
       error: 'Codex part timeout',
     },
-  ])('followup-task の $name は content が error と同一なら fallback せず abort する', async (input) => {
+  ])('followup-task  $name  content  error Same as fallback No abort ', async (input) => {
     setMockScenario([
       {
         persona: 'planner',
@@ -703,7 +703,7 @@ describe('system workflow execution integration', () => {
         error: input.error,
         failureCategory: input.failureCategory,
       },
-      // エンジンの fresh retry でも同じ error を返して abort を検証する
+      // Returns the same error for the engine's flex retry to verify the preg.
       {
         persona: 'planner',
         status: 'error',
@@ -734,7 +734,7 @@ describe('system workflow execution integration', () => {
     );
   });
 
-  it('followup-task の schema error が fallback 不能な場合も失敗理由をログに残す', async () => {
+  it('Keep error reasons for followup-task schema error in log even if it is impossible to fallback', async () => {
     setMockScenario([
       {
         persona: 'planner',

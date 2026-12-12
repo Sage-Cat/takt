@@ -174,15 +174,15 @@ steps:
   });
 
   it.each([
-    ['required-output-heading', '**必須出力（見出しを含める）**'],
+    ['required-output-heading', '**Required output (including headings)**'],
     ['required-output-heading-with-article', '**Required output (include the headings)**'],
-    ['required-output-section', '## 必須出力'],
+    ['required-output-section', '## Required Output'],
     ['required-output-decorated-section-en', '## **Required Output**'],
-    ['required-output-decorated-section-ja', '## **必須出力**'],
+    ['required-output-decorated-section-ja', '## **Required Output**'],
     ['required-output-link-section-en', '## [Required Output](https://example.com/output)'],
-    ['required-output-link-section-ja', '## [必須出力](https://example.com/output)'],
+    ['required-output-link-section-ja', '## [Required Output](https://example.com/output)'],
     ['required-output-html-section-en', '## Required <strong>Output</strong>'],
-    ['required-output-html-section-ja', '## 必須<strong>出力</strong>'],
+    ['required-output-html-section-ja', '## Required<strong>Output</strong>'],
     ['report-reference', 'Previous result: {report:previous.md}'],
   ])('rejects %s in a rule file and identifies the source file', (ref, content) => {
     const rulesDir = join(projectDir, '.takt', 'workflows', 'rules');

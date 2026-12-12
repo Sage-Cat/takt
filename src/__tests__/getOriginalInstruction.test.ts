@@ -22,11 +22,11 @@ describe('getOriginalInstruction', () => {
   it('should extract instruction from branch entry commit via reflog', () => {
     mockExecFileSync
       .mockReturnValueOnce('last789\nfirst456\nbase123\n')
-      .mockReturnValueOnce('takt: 認証機能を追加する\n');
+      .mockReturnValueOnce('takt: Adding authentication function\n');
 
     const result = getOriginalInstruction('/project', 'main', 'takt/20260128-fix-auth');
 
-    expect(result).toBe('認証機能を追加する');
+    expect(result).toBe('Adding authentication function');
     expect(mockExecFileSync).toHaveBeenCalledWith(
       'git',
       ['reflog', 'show', '--format=%H', 'takt/20260128-fix-auth'],

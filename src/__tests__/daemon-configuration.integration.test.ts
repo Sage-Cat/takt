@@ -110,7 +110,7 @@ it.each([
 function yamlWithBytes(size: number): string {
   const prefix = `${yaml}#`;
   const padding = size - Buffer.byteLength(prefix);
-  return `${prefix}${'あ'.repeat(Math.floor(padding / 3))}${'x'.repeat(padding % 3)}`;
+  return `${prefix}${'Oh'.repeat(Math.floor(padding / 3))}${'x'.repeat(padding % 3)}`;
 }
 
 describe.each(['global', 'project'] as const)('%s daemon configuration', (scope) => {
@@ -343,7 +343,7 @@ describe.each(['global', 'project'] as const)('%s daemon configuration', (scope)
     await expect(read()).rejects.toThrow(expect.objectContaining({
       message: expect.stringContaining(configPath),
     }));
-    await expect(read()).rejects.toThrow(/broken|dangling|リンク切れ/i);
+    await expect(read()).rejects.toThrow(/broken|dangling|Link Out/i);
   });
 
   it('rejects a directory symlink with the configuration path and file type cause', async () => {
@@ -353,7 +353,7 @@ describe.each(['global', 'project'] as const)('%s daemon configuration', (scope)
     await expect(read()).rejects.toThrow(expect.objectContaining({
       message: expect.stringContaining(configPath),
     }));
-    await expect(read()).rejects.toThrow(/regular file|not a file|directory|invalid private file|通常ファイル|ディレクトリ/i);
+    await expect(read()).rejects.toThrow(/regular file|not a file|directory|invalid private file|Normal files|Directory/i);
   });
 
   it('accepts a symlink target at the 262144 byte limit', async () => {
@@ -371,7 +371,7 @@ describe.each(['global', 'project'] as const)('%s daemon configuration', (scope)
     await symlink(targetPath, configPath, 'file');
 
     expect(Buffer.byteLength(content)).toBe(capacity + 1);
-    await expect(read()).rejects.toThrow(/oversized|exceeds capacity|too large|サイズ|上限/i);
+    await expect(read()).rejects.toThrow(/oversized|exceeds capacity|too large|Size:|Upper limit/i);
   });
 
   it('uses defaults when the configuration file is absent', async () => {

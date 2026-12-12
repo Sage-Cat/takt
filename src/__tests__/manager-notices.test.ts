@@ -94,7 +94,7 @@ describe.each(['ja', 'en'] as const)('TUI notice formatting in %s', (lang) => {
       ]);
       expect(lines.slice(3, 6)).toEqual(body.split('\n').slice(0, 3));
       expect(lines[6]).not.toMatch(/Ctrl\+N|\^N/u);
-      expect(lines[6]).toMatch(lang === 'ja' ? /省略/u : /omitted/iu);
+      expect(lines[6]).toMatch(/omitted/iu);
       expect(lines.slice(7)).toEqual(kind === 'blocked'
         ? [getLabel('manager.notificationBlockedAction', lang, { project: 'fixture' })] : []);
     },
@@ -118,7 +118,7 @@ describe.each(['ja', 'en'] as const)('TUI notice formatting in %s', (lang) => {
     const lines = formatGoalNotification(goal, { kind: 'awaiting_merge', body: 'Unused notification body' }, lang, 'fixture', 'tui').split('\n');
 
     expect(lines.slice(2, 5)).toEqual(summary.split('\n').slice(0, 3));
-    expect(lines[5]).toMatch(lang === 'ja' ? /省略/u : /omitted/iu);
+    expect(lines[5]).toMatch(/omitted/iu);
     expect(lines[5]).not.toMatch(/Ctrl\+N|\^N/u);
     expect(lines[6]).toBe(getLabel('manager.notificationMerge', lang, { branch: 'main' }));
     expect(lines.slice(7)).toEqual(instructions);

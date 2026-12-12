@@ -63,7 +63,7 @@ async function waitForFiles(paths: string[], children: ChildProcess[], timeoutMs
   }
 }
 
-describe('プロジェクト実行ロックの保存と所有権', () => {
+describe('Save and Owner Project Runlock', () => {
   let projectDir: string;
   const children: ChildProcess[] = [];
 
@@ -107,7 +107,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     return identity!;
   }
 
-  it('取得直後の完成した記録を同じ所有者の実行中・停止中へ更新する', () => {
+  it('Update completed records immediately after acquisition while the same owner is running and stopping', () => {
     const lock = acquireProjectExecutionLock(projectDir, 'watch');
     const starting = readOwner(projectDir);
     expect(starting).toMatchObject({ pid: process.pid, processIdentity: selfIdentity(), kind: 'watch', state: 'starting' });
@@ -121,7 +121,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     next.release();
   });
 
-  it.each(['starting', 'running', 'stopping'] as const)('生存所有者が %s でも後発を拒否して記録を保持する', (state) => {
+  it.each(['starting', 'running', 'stopping'] as const)('Survival Owner %s but keep the record for the latter', (state) => {
     const first = acquireProjectExecutionLock(projectDir, 'watch');
     first.updateState(state);
     const before = readOwner(projectDir);
@@ -130,7 +130,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     first.release();
   });
 
-  it('生存所有者と生成した所有者 ID が衝突しても記録を上書きしない', () => {
+  it('Do not overwrite the records when the owner and the generated owner I.D. collide', () => {
     const ownerId: ReturnType<typeof randomUUID> = '550e8400-e29b-41d4-a716-446655440000';
     vi.mocked(randomUUID).mockReturnValue(ownerId);
     const first = acquireProjectExecutionLock(projectDir, 'watch');
@@ -141,7 +141,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     first.release();
   });
 
-  it('PID は生存していても開始時刻が異なれば新しい所有者 ID で引き継ぐ', () => {
+  it('PID takes over with the new owner ID if it starts at a different start time even if it is still alive', () => {
     const old: OwnerRecord = { ownerId: '550e8400-e29b-41d4-a716-446655440000', pid: process.pid,
       processIdentity: { startTime: process.platform === 'win32' ? '2000-01-01T00:00:00.0000000Z'
         : process.platform === 'linux' ? selfIdentity().startTime.replace(/[0-9a-f]$/, (value) => value === '0' ? '1' : '0')
@@ -154,7 +154,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     lock.release();
   });
 
-  it('専用FDのない生存プロセスへのPID再利用で実行ロックを回収する', async () => {
+  it('Re-recognize the runlocks to survival processes without special FD', async () => {
     const child = spawn(process.execPath, ['-e', "process.stdout.write('ready'); setInterval(() => {}, 1000)"], {
       stdio: ['ignore', 'pipe', 'ignore'],
     });
@@ -178,9 +178,9 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     expect(child.exitCode).toBeNull();
   });
 
-  it('旧形式の記録は生存 PID から引き継がない', () => {
+  it('Old-fashioned records are still alive. They’re not going to take over from PID', () => {
     const old: OwnerRecord = { ownerId: '550e8400-e29b-41d4-a716-446655440000', pid: process.pid,
-      processIdentity: { startTime: '日 10/ 4 19:28:57 2026' }, kind: 'run', state: 'running' };
+      processIdentity: { startTime: 'Day 10/ 4 19:28:57 2026' }, kind: 'run', state: 'running' };
     seedOwner(old);
     expect(() => acquireProjectExecutionLock(projectDir, 'watch')).toThrow();
     expect(readOwner(projectDir)).toEqual(old);
@@ -189,7 +189,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
   it.each([
     'ps-lstart-utc-v1:garbage', 'ps-lstart-utc-v1:Sun Feb 29 10:28:57 2026',
     '2026-02-29T14:23:40.1234567Z', '2026-04-31T14:23:40.1234567Z',
-  ])('不正な開始時刻 %s の生存 PID は記録ごと保持する', (startTime) => {
+  ])('Unauthorized start time %s Survival PID keeps track', (startTime) => {
     const owner: OwnerRecord = { ownerId: randomUUID(), pid: process.pid,
       processIdentity: { startTime }, kind: 'run', state: 'running' };
     seedOwner(owner);
@@ -197,7 +197,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     expect(readOwner(projectDir)).toEqual(owner);
   });
 
-  it('異なるロケールとタイムゾーンの別プロセスが保持するロックを引き継がない', async () => {
+  it('If the lock is not set, the lock will not be removed', async () => {
     const fixture = fileURLToPath(new URL('./fixtures/project-execution-lock-child.ts', import.meta.url));
     const ready = join(projectDir, 'ready');
     const start = join(projectDir, 'start');
@@ -222,7 +222,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     }
   });
 
-  it('実 OS の開始時刻で生存中の子プロセスのロックを拒否し、終了後に引き継ぐ', async () => {
+  it('Denied to lock the surviving child process at the start time of the operating OS and take over after the end', async () => {
     const processes = await vi.importActual<typeof import('../infra/task/process.js')>('../infra/task/process.js');
     vi.mocked(getProcessIdentity).mockImplementation(processes.getProcessIdentity);
     vi.mocked(getSelfProcessIdentity).mockImplementation(processes.getSelfProcessIdentity);
@@ -277,7 +277,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     next.release();
   });
 
-  it('終了済み run の記録を新しい watch の所有者 ID とプロセス識別情報へ引き継ぐ', () => {
+  it('Pass the completed run record to the new watch owner ID and process identification', () => {
     const terminated = spawnSync(process.execPath, ['-e', ''], { timeout: 5_000 });
     expect(terminated.status).toBe(0);
     expect(getProcessIdentity(terminated.pid)).toBeUndefined();
@@ -291,7 +291,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     lock.release();
   });
 
-  it('生存中の既存所有者の開始時刻が不明なら引き継がない', () => {
+  it('If we don’t know when the live owners start, we won’t take over', () => {
     const first = acquireProjectExecutionLock(projectDir, 'watch');
     const before = readOwner(projectDir);
     vi.mocked(getProcessIdentity).mockReturnValue(undefined);
@@ -300,14 +300,14 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     first.release();
   });
 
-  it('自分の開始時刻が不明なら記録を公開しない', () => {
+  it('If you don’t know your start time, you won’t release the record', () => {
     vi.mocked(getSelfProcessIdentity).mockReturnValue(undefined);
     vi.mocked(getProcessIdentity).mockReturnValue(undefined);
     expect(() => acquireProjectExecutionLock(projectDir, 'run')).toThrow();
     expect(existsSync(join(projectDir, '.takt', 'execution.lock'))).toBe(false);
   });
 
-  it('不正な所有者記録を死亡済みとして消さない', () => {
+  it('I’m not going to erase the records of the corrupt owner', () => {
     const directory = join(projectDir, '.takt', 'execution.lock');
     mkdirSync(directory, { recursive: true });
     const path = join(directory, 'owner-broken.json');
@@ -316,7 +316,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     expect(readFileSync(path, 'utf8')).toBe('{');
   });
 
-  it('別プロジェクトは独立し、解放済み旧所有者は新所有者を消さない', () => {
+  it('Another project is independent. Free old owners don’t erase their new owners', () => {
     const first = acquireProjectExecutionLock(projectDir, 'run');
     const other = acquireProjectExecutionLock(join(projectDir, 'other'), 'watch');
     first.release();
@@ -329,7 +329,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     other.release();
   });
 
-  it('ロック位置が別所有者へ置換された後の旧解放は新所有者を消さない', () => {
+  it('The old liberation after the lock position has been replaced by another owner does not erase the new owner', () => {
     const first = acquireProjectExecutionLock(projectDir, 'run');
     renameSync(join(projectDir, '.takt', 'execution.lock'), join(projectDir, '.takt', 'old.lock'));
     const next = acquireProjectExecutionLock(projectDir, 'watch');
@@ -339,7 +339,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     next.release();
   });
 
-  it('保持中でも本番 MCP 投入とキュー読取が保存済みタスクを返す', async () => {
+  it('The MCP and queue-read tasks are returned while holding them', async () => {
     const lock = acquireProjectExecutionLock(projectDir, 'watch');
     const before = readOwner(projectDir);
     const result = await enqueueTaktTask({ cwd: projectDir, task: 'MCP during watch',
@@ -354,7 +354,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     lock.release();
   });
 
-  it.each([true, false])('取得結果=%s の JSON は書込完了後にだけ公開される', async (acquired) => {
+  it.each([true, false])('Result=%s  JSON will be published only after writing', async (acquired) => {
     const existing = acquired ? undefined : acquireProjectExecutionLock(projectDir, 'run');
     const fixture = fileURLToPath(new URL('./fixtures/project-execution-lock-child.ts', import.meta.url));
     const ready = join(projectDir, 'ready');
@@ -394,7 +394,7 @@ describe('プロジェクト実行ロックの保存と所有権', () => {
     }
   });
 
-  it.each(['empty', 'dead', 'interrupted-update'] as const)('ロック状態 %s で複数プロセスが同時取得しても成功は一つ', async (initialState) => {
+  it.each(['empty', 'dead', 'interrupted-update'] as const)('Lock state %s It’s not going to work. It’s going to work', async (initialState) => {
     const fixture = fileURLToPath(new URL('./fixtures/project-execution-lock-child.ts', import.meta.url));
     const start = join(projectDir, 'start');
     const readyFiles = [0, 1, 2].map((index) => join(projectDir, `ready-${index}`));

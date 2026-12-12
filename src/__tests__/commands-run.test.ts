@@ -76,7 +76,7 @@ describe('CLI run command', () => {
     }
   });
 
-  it('run コマンドに --ignore-exceed オプションを登録する', () => {
+  it('Enroll --ignore-exceedd options to the run command', () => {
     const runCommand = commandMocks.get('root.run');
 
     expect(runCommand).toBeTruthy();
@@ -86,7 +86,7 @@ describe('CLI run command', () => {
     );
   });
 
-  it('run 実行時に --ignore-exceed 指定がある場合だけ ignoreExceed を渡す', async () => {
+  it('run When I run it --ignore-exceed Only if there is a specification ignoreExceed Passing', async () => {
     mockProgramOpts.provider = 'openai';
     mockProgramOpts.model = 'gpt-5';
     mockRunCommandOpts.ignoreExceed = true;
@@ -105,7 +105,7 @@ describe('CLI run command', () => {
     });
   });
 
-  it('run 実行時に --ignore-exceed 未指定なら config 値を潰す false を渡さない', async () => {
+  it('When running --ignore-exceeded, do not pass the false to crush the conf value', async () => {
     mockProgramOpts.provider = 'openai';
 
     const runAction = commandActions.get('root.run');

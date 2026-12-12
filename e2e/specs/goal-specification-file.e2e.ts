@@ -34,7 +34,7 @@ function toolInputPaths(value: unknown): string[] {
   return [];
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Goal specification file', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;
@@ -128,11 +128,11 @@ describe('E2E: Goal specification file', () => {
     for (const call of toolCalls) {
       expect(call.data.tool).toEqual(expect.any(String));
       expect(call.data.input).toEqual(expect.any(Object));
-      // 明示されたゴール記録のパスも補助的に検査する。
+      // We will also examine the path of the defined goal records in an auxiliary way.
       expect(toolInputPaths(call.data.input).some((path) => /(?:^|\/)\.takt\/goals(?:\/|$)/i.test(path)),
         JSON.stringify(call)).toBe(false);
     }
-    // 後から仕様を読んでも、別経路で先に得た値の出所は証明できない。
+    // Even if you read the specs later, you can't prove the source of the value you got on the other path.
     const firstValueEventIndex = events.findIndex((event) => JSON.stringify(event.data).includes(answer));
     expect(firstValueEventIndex,
       `No event contained the AC-2 value in ${runPaths.logsAbs}`).toBeGreaterThanOrEqual(0);

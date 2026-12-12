@@ -41,7 +41,7 @@ describe('handleBlocked', () => {
     const onUserInput = vi.fn().mockResolvedValue('user response');
     const result = await handleBlocked(
       makeStep(),
-      makeResponse('質問: どうしますか？'),
+      makeResponse('Question: How do I do?'),
       makeOptions({ onUserInput }),
     );
 
@@ -68,7 +68,7 @@ describe('handleBlocked', () => {
     const question = 'environment question';
     await handleBlocked(
       makeStep(),
-      makeResponse(`質問: ${question}`),
+      makeResponse(`Question: ${question}`),
       makeOptions({ onUserInput }),
     );
 

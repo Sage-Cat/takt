@@ -122,9 +122,9 @@ function writeConfigForCase(rootCase: WorktreeRootCase): void {
 
 describe('workflow doctor', () => {
   let projectDir: string;
-  // 共有 tmp 直下（../takt-worktrees）に作った branch dir の追跡リスト。
-  // afterEach で「自分が作った dir だけ」を削除する（並走テストの dir には
-  // 触れない）。
+  // The share is directly below./ takt-tektrees) a tracking list of the banch dirs created in.
+  // afterEach I made it dir It’s just a little bit more complicated dir I’m sorry
+  // not touched).
   let createdWorktreeDirs: string[] = [];
   const previousConfigDir = process.env.TAKT_CONFIG_DIR;
 
@@ -829,9 +829,9 @@ steps:
     expect(mockError).not.toHaveBeenCalled();
   });
 
-  // codex 指摘 (b): loop monitor の judge は cycle 完走後にしか発火しないため、
-  // judge エッジは cycle 最後のステップからのみ張る。cycle 後半のステップが
-  // 生成するレポートを judge の遷移先が参照しても偽陽性を出さない。
+  // Codex & point:
+  // And then we're going to start with the judge edge that's going to be stuck in the last step.
+  // Even if Judge's transitions refer to the report to be generated, they won't give false positives.
   it('does not warn when a judge target references a report produced by the last cycle step', async () => {
     writeWorkflow(projectDir, '.takt/facets/output-contracts/simple-report.md', 'Write a short report.');
     const filePath = writeWorkflow(projectDir, '.takt/workflows/report-ref-cycle-late-producer.yaml', `name: report-ref-cycle-late-producer
@@ -879,8 +879,8 @@ steps:
     expect(mockError).not.toHaveBeenCalled();
   });
 
-  // 予約名の強制（codex 3巡目）: resume-artifacts.json は resume スナップショット
-  // manifest の内部予約名。出力契約に使うとロード時（Zod 検証）に落ちる。
+  // Subtitles: @marlonrock1986
+  // The internal name of the manifest. If used for the output contract, it will fall into the load Zad test.
   it('rejects workflows whose output contract uses the reserved resume-artifacts.json name', async () => {
     writeWorkflow(projectDir, '.takt/facets/output-contracts/simple-report.md', 'Write a short report.');
     const filePath = writeWorkflow(projectDir, '.takt/workflows/reserved-contract-name.yaml', `name: reserved-contract-name
@@ -2489,7 +2489,7 @@ steps:
   });
 
   it('inspects privileged builtin workflows without downgrading them to project trust', () => {
-    const builtinPath = join(process.cwd(), 'builtins', 'ja', 'workflows', 'auto-improvement-loop.yaml');
+    const builtinPath = join(process.cwd(), 'builtins', 'en', 'workflows', 'auto-improvement-loop.yaml');
 
     const report = inspectWorkflowFile(builtinPath, process.cwd());
 
@@ -2656,9 +2656,9 @@ steps:
       writeConfigForCase(rootCase);
       const { rootDirRelativePath } = rootCase;
       const rootDir = join(projectDir, rootDirRelativePath);
-      // 共有 tmp 配下（../takt-worktrees は $TMPDIR 直下で全テストファイルが
-      // 同一パスを共有する）での並走衝突を避けるため、branch dir 名は
-      // テストごとに一意にする。
+      // It's the same thing as the previous one. &gt;&gt; Shared tmp under.
+      // So we're going to use the same name as before.
+      // Unique for each test.
       const worktreeDir = join(rootDir, `feature-branch-${randomUUID()}`);
       createdWorktreeDirs.push(worktreeDir);
       const worktreeWorkflowPath = join(worktreeDir, '.takt', 'workflows', 'prepare.yaml');
@@ -2692,9 +2692,9 @@ steps:
       writeConfigForCase(rootCase);
       const { rootDirRelativePath } = rootCase;
       const rootDir = join(projectDir, rootDirRelativePath);
-      // 共有 tmp 配下（../takt-worktrees は $TMPDIR 直下で全テストファイルが
-      // 同一パスを共有する）での並走衝突を避けるため、branch dir 名は
-      // テストごとに一意にする。
+      // It's the same thing as the previous one. &gt;&gt; Shared tmp under.
+      // So we're going to use the same name as before.
+      // Unique for each test.
       const worktreeDir = join(rootDir, `feature-branch-${randomUUID()}`);
       createdWorktreeDirs.push(worktreeDir);
       const worktreeWorkflowPath = join(worktreeDir, '.takt', 'workflows', 'commit.yaml');
@@ -2726,9 +2726,9 @@ steps:
       const validateContractsSpy = vi.spyOn(workflowResolver, 'validateWorkflowCallContracts');
       const { rootDirRelativePath } = rootCase;
       const rootDir = join(projectDir, rootDirRelativePath);
-      // 共有 tmp 配下（../takt-worktrees は $TMPDIR 直下で全テストファイルが
-      // 同一パスを共有する）での並走衝突を避けるため、branch dir 名は
-      // テストごとに一意にする。
+      // It's the same thing as the previous one. &gt;&gt; Shared tmp under.
+      // So we're going to use the same name as before.
+      // Unique for each test.
       const worktreeDir = join(rootDir, `feature-branch-${randomUUID()}`);
       createdWorktreeDirs.push(worktreeDir);
       const worktreeWorkflowPath = join(worktreeDir, '.takt', 'workflows', 'parent.yaml');
@@ -2781,9 +2781,9 @@ steps:
       writeConfigForCase(rootCase);
       const { rootDirRelativePath } = rootCase;
       const rootDir = join(projectDir, rootDirRelativePath);
-      // 共有 tmp 配下（../takt-worktrees は $TMPDIR 直下で全テストファイルが
-      // 同一パスを共有する）での並走衝突を避けるため、branch dir 名は
-      // テストごとに一意にする。
+      // It's the same thing as the previous one. &gt;&gt; Shared tmp under.
+      // So we're going to use the same name as before.
+      // Unique for each test.
       const worktreeDir = join(rootDir, `feature-branch-${randomUUID()}`);
       createdWorktreeDirs.push(worktreeDir);
       const worktreeWorkflowPath = join(worktreeDir, '.takt', 'workflows', 'parent.yaml');

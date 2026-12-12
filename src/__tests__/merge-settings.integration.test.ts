@@ -22,7 +22,7 @@ describe('Merge settings persistence', () => {
     rmSync(project, { recursive: true, force: true });
   });
 
-  it.each(['project', 'global'])('%s設定を読込・保存・再読込してmerge条件と方式を保持する', (scope) => {
+  it.each(['project', 'global'])('%s Read, Save, and Reload Settings merge Keep condition and method', (scope) => {
     const rawMerge = { workflow: 'custom-merge', prepare_workflow: 'custom-prepare', method: 'rebase', auto_start: true, include_draft: true,
       include_forks: true, threat_check_max_diff_bytes: 512,
       where: { author: 'alice', labels: ['ready', 'automation'], head_branch: 'takt/*', same_repository: true } };
@@ -44,7 +44,7 @@ describe('Merge settings persistence', () => {
     expect(load()).toEqual(first);
   });
 
-  it('projectのmerge設定をprovenance付きで読みglobal設定より優先して実行入口へ解決する', () => {
+  it('Resolve the run-in before the global setting with the program’s current settings', () => {
     const globalConfigPath = getGlobalConfigPath();
     const projectConfigPath = join(project, '.takt', 'config.yaml');
     writeFileSync(globalConfigPath, stringify({ merge: { method: 'rebase', workflow: 'global-review', prepare_workflow: 'global-prepare' } }));

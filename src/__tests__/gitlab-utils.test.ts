@@ -39,12 +39,12 @@ beforeEach(() => {
 });
 
 describe('parseJson', () => {
-  it('有効な JSON をパースする', () => {
+  it('Pass a valid JSON', () => {
     const result = parseJson<{ key: string }>('{"key":"value"}', 'test');
     expect(result).toEqual({ key: 'value' });
   });
 
-  it('無効な JSON の場合はコンテキスト付きエラーをスローする', () => {
+  it('Drop error with context for invalid JSON', () => {
     expect(() => parseJson('not json', 'test context')).toThrow(
       'glab returned invalid JSON (test context)',
     );
@@ -52,11 +52,11 @@ describe('parseJson', () => {
 });
 
 describe('checkGlabCli', () => {
-  describe('ホスト名が取得できる場合（ホスト単位判定）', () => {
-    it('対象ホストが認証済みの場合は available: true を返す', () => {
-      // Given: remote URL から gitlab.example.com が取得できる
+  describe('If hostname can be retrieved (sertified)', () => {
+    it('If the object host is certified, return available: True', () => {
+      // Given: request URL to gitab. example.com
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
-      // glab auth status --hostname gitlab.example.com が成功
+      // gab ath state --hostname gitb. example. com succeeded
       mockExecFileSync.mockReturnValue('');
 
       // When
@@ -66,7 +66,7 @@ describe('checkGlabCli', () => {
       expect(result).toEqual({ available: true });
     });
 
-    it('glab auth status に --hostname オプションを付与して呼び出す', () => {
+    it('Call gab ath state --hostname option', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
       mockExecFileSync.mockReturnValue('');
@@ -83,13 +83,13 @@ describe('checkGlabCli', () => {
       expect(call[1]).toContain('gitlab.example.com');
     });
 
-    it('対象ホストが未認証の場合は available: false と認証エラーを返す', () => {
+    it('If the object host is unsurpassed, return available: full and authentication error', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
-      // glab auth status --hostname gitlab.example.com が失敗
+      // gab ath state --hostname gitb. example. com failed
       mockExecFileSync
         .mockImplementationOnce(() => { throw new Error('not logged in'); })
-        // glab --version は成功（インストール済み）
+        // gab --version is successful and installed)
         .mockReturnValueOnce('glab version 1.36.0');
 
       // When
@@ -99,10 +99,10 @@ describe('checkGlabCli', () => {
       expect(result).toMatchObject({ available: false, error: expect.stringContaining('not authenticated') });
     });
 
-    it('glab 未インストールの場合は available: false とインストールエラーを返す', () => {
+    it('If not installed, return available: fose and installation error', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
-      // glab auth status と glab --version の両方が失敗
+      // both gab aus state and gab-version failed
       mockExecFileSync
         .mockImplementationOnce(() => { throw new Error('command not found'); })
         .mockImplementationOnce(() => { throw new Error('command not found'); });
@@ -114,7 +114,7 @@ describe('checkGlabCli', () => {
       expect(result).toMatchObject({ available: false, error: expect.stringContaining('not installed') });
     });
 
-    it('cwd を getRemoteHostname に渡す', () => {
+    it('cwd  getRemoteHostname Pass to', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
       mockExecFileSync.mockReturnValue('');
@@ -126,7 +126,7 @@ describe('checkGlabCli', () => {
       expect(mockGetRemoteHostname).toHaveBeenCalledWith('/my/project/path');
     });
 
-    it('execFileSync に cwd を渡す', () => {
+    it('execFileSync  cwd Passing', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue('gitlab.example.com');
       mockExecFileSync.mockReturnValue('');
@@ -134,17 +134,17 @@ describe('checkGlabCli', () => {
       // When
       checkGlabCli('/worktree/clone');
 
-      // Then: glab auth status の execFileSync に cwd が渡されていること
+      // Then: glab auth status  execFileSync  cwd Contact Us
       const call = mockExecFileSync.mock.calls[0]!;
       expect(call[2]).toHaveProperty('cwd', '/worktree/clone');
     });
   });
 
-  describe('ホスト名が取得できない場合（フォールバック）', () => {
-    it('glab auth status（全体）にフォールバックし、成功すれば available: true を返す', () => {
-      // Given: ホスト名取得に失敗
+  describe('(If hostname cannot be retrieved, fallback)', () => {
+    it('Fall back to (all gab ath status) and return available: True', () => {
+      // Given: Fetching host name failed
       mockGetRemoteHostname.mockReturnValue(undefined);
-      // glab auth status（引数なし）が成功
+      // successful (noath status arguments)
       mockExecFileSync.mockReturnValue('');
 
       // When
@@ -154,7 +154,7 @@ describe('checkGlabCli', () => {
       expect(result).toEqual({ available: true });
     });
 
-    it('フォールバック時に --hostname オプションを付与しない', () => {
+    it('Do not grant --hostname option on fallback', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue(undefined);
       mockExecFileSync.mockReturnValue('');
@@ -170,7 +170,7 @@ describe('checkGlabCli', () => {
       expect(call[1]).not.toContain('--hostname');
     });
 
-    it('フォールバック時に認証失敗すれば認証エラーを返す', () => {
+    it('If authentication fails on fallback, return authentication error', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue(undefined);
       mockExecFileSync
@@ -184,7 +184,7 @@ describe('checkGlabCli', () => {
       expect(result).toMatchObject({ available: false, error: expect.stringContaining('not authenticated') });
     });
 
-    it('フォールバック時に glab 未インストールならインストールエラーを返す', () => {
+    it('If not installed, return installation error on fallback', () => {
       // Given
       mockGetRemoteHostname.mockReturnValue(undefined);
       mockExecFileSync
@@ -201,7 +201,7 @@ describe('checkGlabCli', () => {
 });
 
 describe('fetchAllPages', () => {
-  it('1ページで完了する場合はそのまま返す', () => {
+  it('If completed on page, return it as it is', () => {
     const items = [{ id: 1 }, { id: 2 }];
     mockExecFileSync.mockReturnValueOnce(JSON.stringify(items));
 
@@ -211,7 +211,7 @@ describe('fetchAllPages', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(1);
   });
 
-  it('複数ページを取得する', () => {
+  it('Get multiple pages', () => {
     const page1 = Array.from({ length: 100 }, (_, i) => ({ id: i }));
     const page2 = [{ id: 100 }, { id: 101 }];
     mockExecFileSync
@@ -224,7 +224,7 @@ describe('fetchAllPages', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(2);
   });
 
-  it('page パラメータが正しく増加する', () => {
+  it('Page parameters will grow correctly', () => {
     const page1 = Array.from({ length: 10 }, (_, i) => ({ id: i }));
     const page2 = [{ id: 10 }];
     mockExecFileSync
@@ -239,7 +239,7 @@ describe('fetchAllPages', () => {
     expect(getApiPath(call2)).toContain('page=2');
   });
 
-  it('pagination link が無ければ件数に関係なく終了する', () => {
+  it('Quit regardless of how many cases you have without pagination link', () => {
     const fullPage = Array.from({ length: 5 }, (_, index) => ({ id: index }));
     mockExecFileSync
       .mockReturnValueOnce(withGlabApiResponse(fullPage));
@@ -250,7 +250,7 @@ describe('fetchAllPages', () => {
     expect(result).toEqual(fullPage);
   });
 
-  it('endpoint に既にクエリパラメータがある場合は & で結合する', () => {
+  it('If endpoint already has a query parameter, connect with &', () => {
     mockExecFileSync.mockReturnValueOnce(JSON.stringify([]));
 
     fetchAllPages<unknown>('projects/:id/test?sort=asc', 50, 'test', '/project');
@@ -260,7 +260,7 @@ describe('fetchAllPages', () => {
     expect(apiPath).toContain('?sort=asc&per_page=50&page=1');
   });
 
-  it('endpoint にクエリパラメータがない場合は ? で結合する', () => {
+  it('If you don’t have a query parameter in the endpoint?', () => {
     mockExecFileSync.mockReturnValueOnce(JSON.stringify([]));
 
     fetchAllPages<unknown>('projects/:id/test', 50, 'test', '/project');
@@ -270,7 +270,7 @@ describe('fetchAllPages', () => {
     expect(apiPath).toContain('projects/:id/test?per_page=50&page=1');
   });
 
-  it('不正な JSON の場合はコンテキスト付きエラーをスローする', () => {
+  it('Drop error with context for invalid JSON', () => {
     mockExecFileSync.mockReturnValueOnce('invalid');
 
     expect(() => fetchAllPages<unknown>('endpoint', 50, 'my context', '/project')).toThrow(
@@ -278,7 +278,7 @@ describe('fetchAllPages', () => {
     );
   });
 
-  it('cwd を execFileSync に渡す', () => {
+  it('cwd  execFileSync Pass to', () => {
     // Given
     mockExecFileSync.mockReturnValueOnce(JSON.stringify([]));
 
@@ -290,7 +290,7 @@ describe('fetchAllPages', () => {
     expect(call[2]).toHaveProperty('cwd', '/worktree/clone');
   });
 
-  it('複数ページ取得時にすべてのページで cwd を execFileSync に渡す', () => {
+  it('on all pages when you get multiple pages cwd  execFileSync Pass to', () => {
     // Given
     const page1 = Array.from({ length: 10 }, (_, i) => ({ id: i }));
     const page2 = [{ id: 10 }];
@@ -307,7 +307,7 @@ describe('fetchAllPages', () => {
     }
   });
 
-  it('pagination link が上限を超えて続く場合は明示エラーにする', () => {
+  it('Clear error if verbinization link goes beyond the limit', () => {
     let page = 1;
     mockExecFileSync.mockImplementation(() => {
       const response = withGlabApiResponse(

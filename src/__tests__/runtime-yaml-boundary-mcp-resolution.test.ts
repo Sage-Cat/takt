@@ -6,7 +6,7 @@ import type { AgentWorkflowStep } from '../core/models/index.js';
  * Issue #1208 Stage 1 — `mcp:` reference resolution against workflow top-level `mcp_servers`
  * (the consumption side of CT-MCP-1/2).
  *
- * Contracts (plan.md 完了契約):
+ * Contents (plan. md completed):
  * - CT-MCP-3 a `mcp:` reference resolves against the workflow-bundled `mcp_servers` definitions; an
  *   unresolved name fails fast at load time (order.md:110). The runtime.yaml override layer is a
  *   later stage; the workflow-bundled default is the resolution source here.

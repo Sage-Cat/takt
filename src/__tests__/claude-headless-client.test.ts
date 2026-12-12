@@ -502,7 +502,7 @@ describe('callClaudeHeadless', () => {
     expect(res.content).toContain('partial answer');
   });
 
-  it('CLI stderr が rate limit を示す場合は rate_limited を返す', async () => {
+  it('Returns rate_limited if the CLI stderr indicates rate limit', async () => {
     stubSpawn({
       stderrChunks: ["You're out of extra usage · resets 2:30pm (Asia/Tokyo)"],
       closeCode: 1,
@@ -515,7 +515,7 @@ describe('callClaudeHeadless', () => {
     expect(res.content).toBe('');
   });
 
-  it('CLI stderr が subscription の weekly limit を示す場合は rate_limited を返す', async () => {
+  it('Returns rate_liquid if the CLI stderr shows the subsert week limit', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     const onStream = vi.fn();
     stubSpawn({
@@ -545,7 +545,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('CLI stdout の subscription limit 本文を非ゼロ終了時にも rate_limited 応答へ保持する', async () => {
+  it('Keep line_rolled response even when closing CLI stdout', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     stubSpawn({
       stdoutChunks: [limitText],
@@ -564,7 +564,7 @@ describe('callClaudeHeadless', () => {
     expect(res.rateLimitInfo?.resetAtRaw).toBe('Aug 16 at 1am (Asia/Tokyo)');
   });
 
-  it('CLI stdout の subscription limit は stderr の通常診断と混在しても本文を保持する', async () => {
+  it('The CLI stdout submit retains the text even though it is mixed with stderr’s usual diagnosis', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     const onStream = vi.fn();
     stubSpawn({
@@ -596,7 +596,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('構造化 result error の正規化済み本文を raw JSON より優先する', async () => {
+  it('Set normalized text of the structural error result error before raw JSON', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     const onStream = vi.fn();
     stubSpawn({
@@ -634,7 +634,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('CLI stdout の通常の weekly limit 言及は rate_limited に分類しない', async () => {
+  it('Normal CLI stdout weekly references do not be classed as rate_limited', async () => {
     const ordinaryText = 'The documentation mentions a weekly limit.';
     const onStream = vi.fn();
     stubSpawn({
@@ -665,7 +665,7 @@ describe('callClaudeHeadless', () => {
   });
 
   it.each(['stdout', 'stderr'] as const)(
-    '%s の max-buffer error は weekly limit 本文より優先する',
+    '%s  max-buffer error  weekly limit Priority from the body',
     async (stream) => {
       const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
       const maxBufferBytes = 10 * 1024 * 1024;
@@ -698,7 +698,7 @@ describe('callClaudeHeadless', () => {
     },
   );
 
-  it('abort error は収集済み stdout の weekly limit 本文より優先する', async () => {
+  it('This is a good way to do this', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     const abortController = new AbortController();
     const onStream = vi.fn();
@@ -732,7 +732,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('成功 result 本文が rate limit を示す場合は rate_limited を返す', async () => {
+  it('Returns rate_limited if the success result text indicates rate limit', async () => {
     stubSpawn({
       stdoutChunks: [
         `${JSON.stringify({
@@ -752,7 +752,7 @@ describe('callClaudeHeadless', () => {
     expect(res.rateLimitInfo?.source).toBe('stream_marker');
   });
 
-  it('ストリーム中の rate limit marker を検出した時点で child process を停止して返す', async () => {
+  it('Stop the child process at the end of the search', async () => {
     const markerText = "You're out of extra usage · resets 2:30pm (Asia/Tokyo)";
     const onStream = vi.fn();
     stubSpawn({
@@ -784,10 +784,10 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('tool_result に rate limit 通知と同じ語が含まれていても CLI を止めず done を返す', async () => {
-    // #1674: ファイル内容を Read した結果と、その内容を引用した応答
-    const fileContent = 'テスト用ファイルです。\nこのリポジトリの検出パターンは usage_limit_exceeded です。\n';
-    const reply = `marker.txt の内容:\n${fileContent}`;
+  it('Tool_result may contain the same word as the normal license notification, but it will not stop cli and return done', async () => {
+    // #1674: The result of using the file contents and the response that quoted them.
+    const fileContent = 'This is a test file.\n This repository detection pattern is usage_limit_exceeded That’s right.\n';
+    const reply = `marker.txt Contents:\n${fileContent}`;
     const onStream = vi.fn();
     stubSpawn({
       stdoutChunks: [
@@ -819,7 +819,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('stderr の行が通知文を文中で含むだけなら rate_limited にしない', async () => {
+  it('Do not use rate_liquid if the line in stderr contains only a notification statement in a sentence', async () => {
     stubSpawn({
       stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' })}\n`],
       stderrChunks: ['warning: pattern usage_limit_exceeded is deprecated\n'],
@@ -833,7 +833,7 @@ describe('callClaudeHeadless', () => {
     expect(lastKill).not.toHaveBeenCalled();
   });
 
-  it('stderr の通知文が改行なしで終わっても close 時に rate_limited として返す', async () => {
+  it('Returns rate_liquid on close when stderr notification statement ends without a new line', async () => {
     const markerText = "You're out of extra usage · resets 2:30pm (Asia/Tokyo)";
     stubSpawn({
       stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' })}\n`],
@@ -851,8 +851,8 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('stderr の行がチャンク境界で分割されても、確定した行全体で判定する', async () => {
-    // 'usage_limit_exceeded' だけの断片で止めてしまうと、続きが来た時点で通常の行だったと分かる
+  it('We’re going to have to figure out how to do this. We’re going to do that', async () => {
+    // If you stop with only a fragment of 'message' then you will find that the rest was a normal line when it arrived
     stubSpawn({
       stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' })}\n`],
       stderrChunks: ['usage_limit_exceeded', '_count = 0\n'],
@@ -866,9 +866,9 @@ describe('callClaudeHeadless', () => {
     expect(lastKill).not.toHaveBeenCalled();
   });
 
-  it('通知文のマルチバイト文字がチャンク境界で分割されても、ストリーム側の UTF-8 デコードで検出する', async () => {
-    // 実環境と同じく PassThrough に write して流す（setEncoding('utf8') の経路を通す）。
-    // ’ (U+2019, 3 バイト) の途中でチャンクを切る。
+  it('UTF-8 decoding on streams even when multibyte characters of the notification are split by the chang border', async () => {
+    // Same as the real environment PassThrough  write I’m gonna run it out setEncoding('utf8') path).
+    // I'm going to cut the rocks in the middle of the citrus (U+2019, 3 byte).
     const markerText = 'You’re out of extra usage · resets 2:30pm (Asia/Tokyo)';
     const line = Buffer.from(`${JSON.stringify({
       type: 'assistant',
@@ -903,7 +903,7 @@ describe('callClaudeHeadless', () => {
     expect(lastKill).toHaveBeenCalledWith('SIGTERM');
   });
 
-  it('result の errors[] に通知文が入っている場合は stream_marker として返す', async () => {
+  it('Returns stream_marker if the result errors[] is included', async () => {
     const markerText = "You're out of extra usage · resets 2:30pm (Asia/Tokyo)";
     stubSpawn({
       stdoutChunks: [
@@ -922,7 +922,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('stderr の rate limit marker を stdout より優先して stream_marker として返す', async () => {
+  it('Returns stream_marker as stream_marker, with the stderr’s level limit above stdout', async () => {
     const markerText = 'usage_limit_exceeded: resets 12:30pm';
     stubSpawn({
       stdoutChunks: ['stdout diagnostic'],
@@ -943,7 +943,7 @@ describe('callClaudeHeadless', () => {
     });
   });
 
-  it('CLI の例外本文だけが rate limit を示す場合は sdk_error として返す', async () => {
+  it('If only a CLI exception text indicates rate limit, return sdk_error', async () => {
     const limitText = "You've hit your weekly limit · resets Aug 16 at 1am (Asia/Tokyo)";
     const error = new Error(limitText) as NodeJS.ErrnoException;
     stubSpawn({ error });
@@ -967,7 +967,7 @@ describe('callClaudeHeadless', () => {
     expect(result.status).toBe('rate_limited'); expect(spawn).toHaveBeenCalledOnce();
   });
 
-  it('失敗resultの429は8回の待機後に error_text source で返す', async () => {
+  it('The error result is 429, and the failure result is returned by error_text source eight times', async () => {
     vi.useFakeTimers();
     stubSpawn({
       stdoutChunks: [
@@ -1001,7 +1001,7 @@ describe('callClaudeHeadless', () => {
   });
 
   it.each(['result', 'stderr', 'exception'] as const)(
-    '%s の429を2回再試行して成功しMCPと実行制約を最終試行まで保持する', async (channel) => {
+    '%s 429 2 Retry and succeed MCP Keep execution constraints until the final test', async (channel) => {
       vi.useFakeTimers();
       const failure: SpawnPlan = channel === 'result'
         ? { stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'error', errors: ['HTTP 429: Too Many Requests'], result: 'failed answer' })}\n`] }
@@ -1042,7 +1042,7 @@ describe('callClaudeHeadless', () => {
     },
   );
 
-  it('新規セッションの429再試行で使用済みsession-idを新規作成に再利用しない', async () => {
+  it('Do not restart session-id for new creation in 429 retry in new session', async () => {
     vi.useFakeTimers();
     vi.mocked(randomUUID).mockReturnValueOnce('11111111-1111-4111-8111-111111111111')
       .mockReturnValue('22222222-2222-4222-8222-222222222222');
@@ -1066,7 +1066,7 @@ describe('callClaudeHeadless', () => {
     { event: 'tool_result', closeCode: 0 },
     { event: 'tool_use', closeCode: 1 },
     { event: 'tool_result', closeCode: 1 },
-  ] as const)('$event観測後の終了コード$closeCodeによる429では新規セッションで再実行しない', async ({ event, closeCode }) => {
+  ] as const)('$event Post-observation exit code$closeCode Depends 429 does not re-run in new sessions', async ({ event, closeCode }) => {
     vi.useFakeTimers();
     const toolEvent = event === 'tool_use'
       ? { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'tool-1', name: 'Bash', input: { command: 'touch marker' } }] } }
@@ -1088,7 +1088,7 @@ describe('callClaudeHeadless', () => {
     expect(spawn).toHaveBeenCalledOnce();
   });
 
-  it('本文中のtool_use文字列だけなら429を再試行する', async () => {
+  it('We’re going to try 429 times', async () => {
     vi.useFakeTimers();
     stubSpawn([
       { stdoutChunks: [
@@ -1108,14 +1108,14 @@ describe('callClaudeHeadless', () => {
     'usage_limit_exceeded',
     'HTTP 429: Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace. Increase your spend cap to continue. HTTP 429',
-  ])('失敗resultの使い切りは即終了する: %s', async (message) => {
+  ])('Failed result The end of the mission will be immediate: %s', async (message) => {
     stubSpawn({ stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'error', errors: [message] })}\n`] });
     const result = await callClaudeHeadless('agent', 'prompt', { cwd: '/tmp' });
     expect(result).toMatchObject({ status: 'rate_limited', content: '', errorKind: 'rate_limit' });
     expect(spawn).toHaveBeenCalledOnce();
   });
 
-  it('429の再試行中に使い切り通知を受けたら即終了する', async () => {
+  it('If I get a notice to use during the 429 retry, it’ll be over immediately', async () => {
     vi.useFakeTimers();
     stubSpawn(['HTTP 429: Too Many Requests', 'HTTP 429: usage_limit_exceeded'].map((message) => ({
       stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'error', errors: [message] })}\n`],
@@ -1127,7 +1127,7 @@ describe('callClaudeHeadless', () => {
     expect(spawn).toHaveBeenCalledTimes(2);
   });
 
-  it('非ゼロ終了のstderrに429と失敗resultに使い切りがある場合は使い切りを優先する', async () => {
+  it('We’re going to have to make sure that we’re not going to do that', async () => {
     stubSpawn({ closeCode: 1, stderrChunks: ['HTTP 429: Too Many Requests'], stdoutChunks: [
       `${JSON.stringify({ type: 'result', subtype: 'error', errors: ["You've hit your weekly limit"] })}\n`,
     ] });
@@ -1136,7 +1136,7 @@ describe('callClaudeHeadless', () => {
     expect(spawn).toHaveBeenCalledOnce();
   });
 
-  it('429の待機中に中断したらCLIを追加起動しない', async () => {
+  it('If we stop while 429 is waiting, we won’t launch additional CLI', async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
     const preparedMcp = { args: [], dispose: vi.fn(async () => {}) };
@@ -1151,7 +1151,7 @@ describe('callClaudeHeadless', () => {
     expect(preparedMcp.dispose).toHaveBeenCalledOnce();
   });
 
-  it('通常の失敗resultは再試行せず終端イベントの部分本文を保持する', async () => {
+  it('Normal failure result keeps the subtext of the end event without retrying', async () => {
     const onStream = vi.fn();
     stubSpawn({ stdoutChunks: [
       `${JSON.stringify({ type: 'result', subtype: 'error', result: 'partial answer', errors: ['permission denied'] })}\n`,
@@ -1164,7 +1164,7 @@ describe('callClaudeHeadless', () => {
     } });
   });
 
-  it('非ゼロ終了でもtool出力の429を失敗resultの原因へ混ぜない', async () => {
+  it('We’re not going to have to do that', async () => {
     vi.useFakeTimers();
     stubSpawn({ closeCode: 1, stdoutChunks: [
       `${JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'tool', content: 'HTTP 429: Too Many Requests' }] } })}\n`,
@@ -1184,9 +1184,9 @@ describe('callClaudeHeadless', () => {
     '```text\nusage_limit_exceeded\n```',
     '~~~text\nusage_limit_exceeded\n~~~',
     '> > usage_limit_exceeded',
-    '説明:\n    usage_limit_exceeded\n以上',
+    'Description:\n    usage_limit_exceeded\n More',
     '```text\nusage_limit_exceeded',
-  ])('成功本文とtool出力の通知の引用を失敗扱いしない: %s', async (text) => {
+  ])('I’m going to show you how to do that tool Do not handle output notification quotes fail: %s', async (text) => {
     stubSpawn({ stdoutChunks: [
       `${JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'tool', content: text }] } })}\n`,
       `${JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text }] } })}\n`,
@@ -1199,7 +1199,7 @@ describe('callClaudeHeadless', () => {
     expect(lastKill).not.toHaveBeenCalled();
   });
 
-  it('成功 result 本文の一般的な rate limit / 429 記述は done のまま返す', async () => {
+  it('Returns a general rate limit / 429 account of success message as done', async () => {
     stubSpawn({
       stdoutChunks: [
         `${JSON.stringify({
@@ -2069,7 +2069,7 @@ describe('callClaudeHeadless', () => {
     expect(lastSpawnEnv?.ANTHROPIC_API_KEY).toBe('sk-ant-from-config');
   });
 
-  it('baseUrl を ANTHROPIC_BASE_URL として subprocess env に注入し childProcessEnv より優先する', async () => {
+  it('baseUrl  ANTHROPIC_BASE_URL Let’s go subprocess env Injected to childProcessEnv More priority', async () => {
     stubSpawn({
       stdoutChunks: [`${JSON.stringify({ type: 'result', subtype: 'success', result: 'ok' })}\n`],
       closeCode: 0,

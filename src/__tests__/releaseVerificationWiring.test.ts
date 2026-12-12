@@ -685,7 +685,7 @@ describe('release verification wiring', () => {
   it.each([
     { check: 'build', input: 'src/added file.ts', withBaseline: false },
     { check: 'lint', input: 'scripts/daemon-lint-rules.mjs', withBaseline: true },
-    { check: 'build', input: 'src/shared/prompts/ja/perform_phase1_message.md', withBaseline: true },
+    { check: 'build', input: 'src/shared/prompts/en/perform_phase1_message.md', withBaseline: true },
     { check: 'lint', input: 'package-lock.json', withBaseline: false },
     { check: 'build', input: 'web-ui/src/features/conversation/conversation.tsx', withBaseline: true },
     { check: 'lint', input: 'web-ui/src/features/conversation/conversation.tsx', withBaseline: false },

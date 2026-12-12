@@ -84,9 +84,9 @@ describe('TUI editor state', () => {
     });
 
     it('should strip a trailing CR from committed text without creating an empty line', () => {
-      const state = press(createEditorState(''), { kind: 'insert', text: 'やあ、てすと\r' });
-      expect(state.text).toBe('やあ、てすと');
-      expect(state.cursor).toBe('やあ、てすと'.length);
+      const state = press(createEditorState(''), { kind: 'insert', text: '\u3084\u3042\u3001\u3066\u3059\u3068\r' });
+      expect(state.text).toBe('\u3084\u3042\u3001\u3066\u3059\u3068');
+      expect(state.cursor).toBe('\u3084\u3042\u3001\u3066\u3059\u3068'.length);
     });
 
     it('should strip NUL and preserve tabs while normalizing pasted CR line breaks', () => {
@@ -309,10 +309,10 @@ describe('TUI editor state', () => {
     });
 
     it('should keep the display column across a row of full-width characters', () => {
-      // 'あいう' is six columns, so it wraps after 'あい'.
-      const state = { ...createEditorState('あいうabc'), cursor: 5 };
+      // '\u3042\u3044\u3046' is six columns, so it wraps after '\u3042\u3044'.
+      const state = { ...createEditorState('\u3042\u3044\u3046abc'), cursor: 5 };
       const up = press(state, { kind: 'up', contentWidth: NARROW });
-      // Column 4 on the row above is past 'あい', which is where the caret goes.
+      // Column 4 on the row above is past '\u3042\u3044', which is where the caret goes.
       expect(up.cursor).toBe(2);
     });
 

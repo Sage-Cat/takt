@@ -22,7 +22,7 @@ describe('OpenCode real E2E conversation', () => {
       systemPrompt: 'You are a concise assistant. Keep all responses under 20 words.',
     });
 
-    // 1ターン目
+    // 1 Turns
     const result1 = await agent.call('Say only the word "apple".', {
       cwd: process.cwd(),
       model: MODEL,
@@ -31,7 +31,7 @@ describe('OpenCode real E2E conversation', () => {
     expect(result1.status, result1.error).toBe('done');
     expect(result1.sessionId).toBeDefined();
 
-    // 2ターン目: sessionId を引き継いで送る（conversationLoop と同じ）
+    // 2 Turns: sessionId Send by inheriting conversationLoop same)
     const result2 = await agent.call('What fruit did I ask you about?', {
       cwd: process.cwd(),
       model: MODEL,
@@ -39,9 +39,9 @@ describe('OpenCode real E2E conversation', () => {
     });
 
     expect(result2.status, result2.error).toBe('done');
-    // 同じセッションを再利用している
+    // I'm re-useing the same session.
     expect(result2.sessionId).toBe(result1.sessionId);
-    // 会話が引き継がれていれば "apple" に言及するはず
+    // If there's a conversation going on, we'll refer to the apple.
     expect(result2.content.toLowerCase()).toContain('apple');
   }, 120_000);
 
@@ -73,11 +73,11 @@ describe('OpenCode real E2E conversation', () => {
       prevSessionId = result.sessionId;
     }
 
-    // すべてのターンが同じセッションを使っている
+    // All turns are using the same session
     expect(results[1].sessionId).toBe(results[0].sessionId);
     expect(results[2].sessionId).toBe(results[0].sessionId);
 
-    // 会話が引き継がれている
+    // The conversation has been passed down
     expect(results[1].content).toMatch(/42/);
     expect(results[2].content).toMatch(/84/);
   }, 180_000);
@@ -103,8 +103,8 @@ describe('OpenCode real E2E conversation', () => {
     if (!sessionId) {
       throw new Error('OpenCode session ID is required for permission verification');
     }
-    // セッション permission は edit/write を許可し external_directory を deny する
-    // 緩和済みルールセット（フェーズ制限は per-prompt tools マップが担う）
+    // Session permission allows edit/ write and denies
+    // Recipeded ruleset phase limit is supported by per-prompt tools map
     expect(streamEvents).toContainEqual({
       type: 'permission_summary',
       data: expect.objectContaining({
@@ -132,13 +132,13 @@ describe('OpenCode real E2E conversation', () => {
     );
 
     expect(result2.status, result2.error).toBe('done');
-    // セッションは再作成されず、同一 ID のまま継続する
+    // The session will not be re-created and will continue with the same ID
     expect(result2.sessionId).toBe(sessionId);
-    // 再開ターンでは permission_summary は再発行されない（セッション権限は不変）
+    // In the return return, permission_summary will not be reprinted.
     const secondTurnEvents = streamEvents.slice(secondTurnStartIndex);
     expect(secondTurnEvents.some((event) => event.type === 'permission_summary')).toBe(false);
-    // tools マップにより read が不可視になっている。文字列不在ではなく、
-    // 記録されたメッセージ（観測単位）でターン2にツールパートが一切ないことを検証する
+    // If you look at the text, you can see that the text is not visible by the source maps.
+    // Confirm that there is no tool part in turn 2 with the recorded message measurement unit
     expect(result2.content).toContain('NO-READ-TOOL');
     const messages = await getOpenCodeSessionMessages(MODEL, sessionId, process.cwd());
     const lastUserIndex = messages.reduce(

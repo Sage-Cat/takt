@@ -1105,7 +1105,7 @@ describe('workflow_call schema', () => {
     }, '/tmp')).toThrow();
   });
 
-  it('workflow_call v2 DSL を保持できる', () => {
+  it('You can keep workingflow_call v2 DSL', () => {
     const callableResult = WorkflowConfigRawSchema.safeParse({
       name: 'shared/review-loop',
       subworkflow: {
@@ -1205,7 +1205,7 @@ describe('workflow_call schema', () => {
     expect(parentResult.success).toBe(true);
   });
 
-  it('subworkflow callable と workflow_call step の DSL を保持できる', () => {
+  it('You can hold dSL for subsynckflow and workflow_call step', () => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'takt/coding',
       subworkflow: {
@@ -1243,7 +1243,7 @@ describe('workflow_call schema', () => {
     expect('overrides' in steps[0]!).toBe(false);
   });
 
-  it.each(['COMPLETE', 'ABORT'])('subworkflow.returns で予約語 %s を reject する', (reservedResult) => {
+  it.each(['COMPLETE', 'ABORT'])('subworkflow.returns BOOK NOW %s  reject ', (reservedResult) => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'shared/review-loop',
       subworkflow: {
@@ -1282,7 +1282,7 @@ describe('workflow_call schema', () => {
     'any("needs_fix")',
     'approved && when(true)',
     'ai("approved")',
-  ])('subworkflow.returns でcondition予約構文 %s を reject する', (reservedResult) => {
+  ])('subworkflow.returns condition Reservation syntax %s  reject ', (reservedResult) => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'shared/review-loop',
       subworkflow: {
@@ -1314,7 +1314,7 @@ describe('workflow_call schema', () => {
     'all("COMPLETE")',
     'any("ABORT")',
     'approved && when(true)',
-  ])('workflow全体のworkflow_callで非semantic condition %s をrejectする', (condition) => {
+  ])('workflow Total workflow_call Not in semantic condition %s reject', (condition) => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'parent',
       initial_step: 'delegate',
@@ -1338,7 +1338,7 @@ describe('workflow_call schema', () => {
   });
 
   it.each(workflowCallForbiddenFieldCases)(
-    'workflow_call step で $field を reject する',
+    'workflow_call step  $field  reject ',
     ({ field, value }) => {
       const result = WorkflowStepRawSchema.safeParse(createWorkflowCallStep({
         [field]: value,
@@ -1351,7 +1351,7 @@ describe('workflow_call schema', () => {
     },
   );
 
-  it('workflow_call step で call 欠落を reject する', () => {
+  it('Returns call missing with workflow_call step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'delegate',
       kind: 'workflow_call',
@@ -1371,7 +1371,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step で COMPLETE と ABORT の rules を許可する', () => {
+  it('Allow COMPLETE and ABORT rules with workflow_call step', () => {
     const result = WorkflowStepRawSchema.safeParse(createWorkflowCallStep({
       rules: [
         {
@@ -1388,7 +1388,7 @@ describe('workflow_call schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('workflow_call step で when rule を reject する', () => {
+  it('When rule is returned with workflow_call step', () => {
     const result = WorkflowStepRawSchema.safeParse(createWorkflowCallStep({
       rules: [
         {
@@ -1408,7 +1408,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step で ai() condition を reject する', () => {
+  it('Returns workflow_call step (i) condition', () => {
     const result = WorkflowStepRawSchema.safeParse(createWorkflowCallStep({
       rules: [
         {
@@ -1428,7 +1428,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step で COMPLETE と ABORT 以外の condition を reject する', () => {
+  it('Use workflow_call step to return an extension other than COMPLETE and ABORT', () => {
     const result = WorkflowStepRawSchema.safeParse(createWorkflowCallStep({
       rules: [
         {
@@ -1448,7 +1448,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('output_contracts.report.order で $param を reject する', () => {
+  it('$param at output_connectes.report.order', () => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'shared/review-loop',
       subworkflow: {
@@ -1506,7 +1506,7 @@ describe('workflow_call schema', () => {
     },
   });
 
-  it('異なる step が同一 report identity を継続更新することを許可する', () => {
+  it('Allow different steps to continue the same report status', () => {
     expect(WorkflowConfigRawSchema.safeParse({
       name: 'report-identity',
       steps: [
@@ -1519,7 +1519,7 @@ describe('workflow_call schema', () => {
   it.each([
     ['Unicode full case-fold', 'Straße.md', 'STRASSE.md'],
     ['NFC/NFD', 'réview.md', 're\u0301view.md'],
-  ])('%s の portable identity 衝突を reject する', (_label, firstName, secondName) => {
+  ])('%s  portable identity Clashes reject ', (_label, firstName, secondName) => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'report-identity',
       steps: [
@@ -1541,7 +1541,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('非canonicalな Windows separator を書き換えず reject する', () => {
+  it('Recurrence non-canonical Windows parameter', () => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'report-separator',
       steps: [reportProducer('review', 'nested\\review.md')],
@@ -1558,7 +1558,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('同一 step 内の同名 report を reject する', () => {
+  it('rereport same name in the same step', () => {
     const producer = reportProducer('review', 'review.md');
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'report-identity',
@@ -1584,7 +1584,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('同時実行可能な parallel sibling 間の同名 report を reject する', () => {
+  it('Returns the same name report between the parallel shing that can be executed simultaneously', () => {
     const result = WorkflowConfigRawSchema.safeParse({
       name: 'report-identity',
       steps: [{
@@ -1599,7 +1599,7 @@ describe('workflow_call schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('parallel block と外側の逐次 step 間では同一 report の継続更新を許可する', () => {
+  it('Allow continuing update of the same report between the parallel block and the outer end of the row', () => {
     expect(WorkflowConfigRawSchema.safeParse({
       name: 'report-identity',
       steps: [
@@ -1613,7 +1613,7 @@ describe('workflow_call schema', () => {
     }).success).toBe(true);
   });
 
-  it('return と next の同時指定を reject する', () => {
+  it('Returns return and next synchronization', () => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'shared/review-loop',
@@ -1641,7 +1641,7 @@ describe('workflow_call schema', () => {
     )).toThrow(/return/i);
   });
 
-  it('callable subworkflow 外の return を reject する', () => {
+  it('Returns a return callable substrengkflow', () => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'parent',
@@ -1665,7 +1665,7 @@ describe('workflow_call schema', () => {
     )).toThrow(/return/i);
   });
 
-  it('callable subworkflow で未宣言の return を reject する', () => {
+  it('Returns undeclared return in callable substructokflow', () => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'shared/review-loop',
@@ -1692,7 +1692,7 @@ describe('workflow_call schema', () => {
     )).toThrow(/undeclared value/i);
   });
 
-  it.each(['COMPLETE', 'ABORT'])('callable subworkflow で予約語 return %s を reject する', (reservedResult) => {
+  it.each(['COMPLETE', 'ABORT'])('callable subworkflow BOOK NOW return %s  reject ', (reservedResult) => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'shared/review-loop',
@@ -1727,7 +1727,7 @@ describe('workflow_call schema', () => {
         next: 'plan',
       },
     },
-  ])('workflow 全体の正規化で不正な workflow_call $label を reject する', ({ rule }) => {
+  ])('workflow Total normalization and fraudulent workflow_call $label  reject ', ({ rule }) => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'parent',
@@ -1746,7 +1746,7 @@ describe('workflow_call schema', () => {
     )).toThrow();
   });
 
-  it.each(['agent', 'system'] as const)('%s step で call を reject する', (kind) => {
+  it.each(['agent', 'system'] as const)('%s step  call  reject ', (kind) => {
     const baseStep = kind === 'agent'
       ? {
           name: 'implement',
@@ -1783,7 +1783,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step は step-local execution fields を internal model に積まない', () => {
+  it('Workflow_call step does not store step-range extensions in internal model', () => {
     const normalized = normalizeWorkflowConfig(
       {
         name: 'parent',
@@ -1815,7 +1815,7 @@ describe('workflow_call schema', () => {
     expect('providerOptions' in delegate).toBe(false);
   });
 
-  it('agent step で overrides を reject する', () => {
+  it('Recurrence overrides at agent step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'implement',
       persona: 'coder',
@@ -1837,7 +1837,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step で空の overrides を reject する', () => {
+  it('Returns an empty hyperdrive with workflow_call step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'delegate',
       kind: 'workflow_call',
@@ -1860,7 +1860,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('workflow_call step で未知キーを含む overrides を reject する', () => {
+  it('Returns an extra path containing unknown key in workflow_call step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'delegate',
       kind: 'workflow_call',
@@ -1886,7 +1886,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('call を持つ step を workflow_call として正規化する', () => {
+  it('normalize step with call as workflow_call', () => {
     const normalized = normalizeWorkflowConfig(
       {
         name: 'parent',
@@ -1941,7 +1941,7 @@ describe('workflow_call schema', () => {
     expect('persona' in routeContext).toBe(false);
   });
 
-  it('mode: agent を reject する', () => {
+  it('mode: return agent', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'implement',
       mode: 'agent',
@@ -1961,7 +1961,7 @@ describe('workflow_call schema', () => {
     }
   });
 
-  it('kind と mode の併存を reject する', () => {
+  it('Reassembles the presence of kind and mode', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       kind: 'system',
@@ -1987,7 +1987,7 @@ describe('workflow_call schema', () => {
     ['provider', 'codex'],
     ['model', 'gpt-5-codex'],
     ['provider_options', { codex: { network_access: true } }],
-  ] as const)('callable subworkflow で workflow_config.%s を拒否する', (field, value) => {
+  ] as const)('callable subworkflow  workflow_config.%s Contact Us', (field, value) => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'takt/coding',
@@ -2006,7 +2006,7 @@ describe('workflow_call schema', () => {
     )).toThrow(/runtime\.yaml/);
   });
 
-  it('callable subworkflow で workflow-level runtime を保持する', () => {
+  it('Keep workflow-level runtime with callable substructkflow', () => {
     const workflow = normalizeWorkflowConfig(
       {
         name: 'takt/coding',
@@ -2047,7 +2047,7 @@ describe('workflow_call schema', () => {
     ['workflow_call override', 'provider', 'codex'],
     ['workflow_call override', 'model', 'gpt-5-codex'],
     ['workflow_call override', 'provider_options', { codex: { network_access: true } }],
-  ] as const)('callable subworkflow で %s の %s を拒否する', (location, field, value) => {
+  ] as const)('callable subworkflow  %s  %s Contact Us', (location, field, value) => {
     const review = {
       name: 'review',
       persona: 'reviewer',
@@ -2077,7 +2077,7 @@ describe('workflow_call schema', () => {
     )).toThrow(/runtime\.yaml/);
   });
 
-  it('callable subworkflow で parallel substep の return を reject する', () => {
+  it('Returns the parameter substep return in callable substrkflow', () => {
     expect(() => normalizeWorkflowConfig(
       {
         name: 'takt/coding',
@@ -2123,7 +2123,7 @@ describe('workflow_call schema', () => {
     ['loop monitor judge', 'provider', 'codex'],
     ['loop monitor judge', 'model', 'gpt-5-codex'],
     ['loop monitor judge', 'provider_options', { codex: { network_access: true } }],
-  ] as const)('callable subworkflow で %s の %s を拒否する', (location, field, value) => {
+  ] as const)('callable subworkflow  %s  %s Contact Us', (location, field, value) => {
     const parallel = location === 'parallel substep'
       ? [{
           name: 'security',

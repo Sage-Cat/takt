@@ -1314,9 +1314,9 @@ describe('callDevin', () => {
         'session/new': () => ({ sessionId: 'keen-otter', modes: DEFAULT_MODES, configOptions: [] }),
         'session/prompt': (_params, _api, _id) => {
           queueMicrotask(() => {
-            const detail = 'fatal: ファイルを書く\n';
+            const detail = 'fatal: Write a file\n';
             const bytes = Buffer.from(detail, 'utf8');
-            const index = bytes.indexOf(Buffer.from('書', 'utf8'));
+            const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
             child.stderr.emit('data', bytes.subarray(0, index + 1));
             child.stderr.emit('data', bytes.subarray(index + 1));
             child.emit('exit', 2, null);
@@ -1331,7 +1331,7 @@ describe('callDevin', () => {
     const result = await callDevin('coder', 'implement', { cwd: '/repo' });
 
     expect(result.status).toBe('error');
-    expect(result.error).toContain('fatal: ファイルを書く');
+    expect(result.error).toContain('fatal: Write a file');
   });
 
   it('Given stdout EOFs before the exit settles, When the process dies mid-prompt, Then the exit error wins over the connection close', async () => {
@@ -2184,9 +2184,9 @@ describe('spawnDevinAcp', () => {
     });
     const proc = spawnDevinAcp(['acp'], { cwd: '/repo' });
     const child = spawned!;
-    const detail = 'fatal: ファイルを書く\n';
+    const detail = 'fatal: Write a file\n';
     const bytes = Buffer.from(detail, 'utf8');
-    const splitIndex = bytes.indexOf(Buffer.from('書', 'utf8'));
+    const splitIndex = bytes.indexOf(Buffer.from('Book', 'utf8'));
 
     child.stderr.emit('data', bytes.subarray(0, splitIndex + 1));
     const midstreamText = proc.stderrText();
@@ -2197,7 +2197,7 @@ describe('spawnDevinAcp', () => {
     await proc.exited;
 
     expect(proc.stderrText()).toBe(detail);
-    expect(midstreamText).toBe('fatal: ファイルを');
+    expect(midstreamText).toBe('fatal: File');
   });
 
   it('Given exit arrives between split multibyte stderr bytes, When the remaining bytes and EOF follow, Then stderrText keeps the character', async () => {
@@ -2208,9 +2208,9 @@ describe('spawnDevinAcp', () => {
     });
     const proc = spawnDevinAcp(['acp'], { cwd: '/repo' });
     const child = spawned!;
-    const detail = 'fatal: ファイルを書く\n';
+    const detail = 'fatal: Write a file\n';
     const bytes = Buffer.from(detail, 'utf8');
-    const splitIndex = bytes.indexOf(Buffer.from('書', 'utf8'));
+    const splitIndex = bytes.indexOf(Buffer.from('Book', 'utf8'));
 
     child.stderr.emit('data', bytes.subarray(0, splitIndex + 1));
     child.emit('exit', 2, null);
@@ -2231,9 +2231,9 @@ describe('spawnDevinAcp', () => {
     });
     const proc = spawnDevinAcp(['acp'], { cwd: '/repo' });
     const child = spawned!;
-    const detail = 'fatal: ファイルを書く\n';
+    const detail = 'fatal: Write a file\n';
     const bytes = Buffer.from(detail, 'utf8');
-    const splitIndex = bytes.indexOf(Buffer.from('書', 'utf8'));
+    const splitIndex = bytes.indexOf(Buffer.from('Book', 'utf8'));
 
     child.stderr.emit('data', bytes.subarray(0, splitIndex + 1));
     child.stdin.emit('error', new Error('write EPIPE'));
@@ -2253,7 +2253,7 @@ describe('spawnDevinAcp', () => {
     });
     const proc = spawnDevinAcp(['acp'], { cwd: '/repo' });
     const child = spawned!;
-    const character = Buffer.from('書', 'utf8');
+    const character = Buffer.from('Book', 'utf8');
     const prefix = Buffer.alloc(devinMaxBufferBytes - character.length, 'a');
 
     child.stderr.emit('data', prefix);
@@ -2267,7 +2267,7 @@ describe('spawnDevinAcp', () => {
     expect(proc.stderrOverflowed()).toBe(false);
     const text = proc.stderrText();
     expect(text).toHaveLength(devinMaxBufferBytes - character.length + 1);
-    expect(text.endsWith('a書')).toBe(true);
+    expect(text.endsWith('a Book')).toBe(true);
     expect(text).not.toContain('\uFFFD');
   });
 

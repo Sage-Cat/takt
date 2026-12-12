@@ -40,7 +40,7 @@ describe('E2E: Team leader running-part cancellation', () => {
     try { isolatedEnv.cleanup(); } catch { /* best-effort */ }
   });
 
-  it('最初の正常完了後にfeedbackを開始し、遅いrunning partを集約せず中断する', () => {
+  it('When the program is complete, the program will start with the ”Fileback” program', () => {
     const workflowPath = copyWorkflowFixtureToRepo(
       repo.path,
       resolve(__dirname, '../fixtures/workflows/team-leader-batch-barrier.yaml'),

@@ -60,7 +60,7 @@ import { CentralTaskRepository } from '../infra/task/centralStateRepository.js';
 import { createSharedClone } from '../infra/task/index.js';
 import { buildExecutionTrace } from '../../web-ui/public/execution-model.js';
 
-// ESM の組み込み名前空間を直接変更せずに、filesystem 操作をテストで差し替える。
+// Without directly changing the built-in namespace of the ESM, the file system operation will be replaced by a test.
 vi.mock('node:fs/promises', async (importOriginal) => ({
   ...await importOriginal<typeof import('node:fs/promises')>(),
 }));
@@ -2918,7 +2918,7 @@ describe('Web UI HTTP boundary', () => {
       create: (_directory, request) => ({
         id: 'chat-session-1',
         ...request,
-        intro: '相談内容を教えてください。',
+        intro: 'Please tell me the details of the consultation.',
         provider: 'codex',
         model: 'gpt-5',
       }),
@@ -2927,7 +2927,7 @@ describe('Web UI HTTP boundary', () => {
         return {
           id: sessionId,
           ...request,
-          intro: '切り替えました。',
+          intro: 'I switched.',
           provider: 'codex',
           model: 'gpt-5',
         };
@@ -2938,16 +2938,16 @@ describe('Web UI HTTP boundary', () => {
           id: sessionId,
           workflow: 'review',
           mode: 'grill-me',
-          intro: '新しい会話です。',
+          intro: 'A new conversation.',
           provider: 'codex',
           model: 'gpt-5',
         };
       },
       send: async (sessionId, text, onThinking) => {
         messages.push({ sessionId, text });
-        onThinking?.('確認しています。');
-        if (text === '失敗する') throw new Error('provider failed');
-        return { kind: 'assistant_response', content: '回答です。' };
+        onThinking?.('I confirm.');
+        if (text === 'Failure') throw new Error('provider failed');
+        return { kind: 'assistant_response', content: 'Contact Us' };
       },
       commitTaskAction: () => {},
       releaseTaskAction: () => {},
@@ -2958,8 +2958,8 @@ describe('Web UI HTTP boundary', () => {
       getWorkflowCatalog: () => ({
         categories: [{
           id: 'development',
-          label: '開発',
-          workflows: [{ id: 'default', description: '標準', source: 'builtin' }],
+          label: 'Development',
+          workflows: [{ id: 'default', description: 'Standard', source: 'builtin' }],
         }],
         warnings: [],
       }),
@@ -2971,8 +2971,8 @@ describe('Web UI HTTP boundary', () => {
     await expect((await fetch(`${origin}/api/workflows?project=${project.id}`)).json()).resolves.toEqual({
       categories: [{
         id: 'development',
-        label: '開発',
-        workflows: [{ id: 'default', description: '標準', source: 'builtin' }],
+        label: 'Development',
+        workflows: [{ id: 'default', description: 'Standard', source: 'builtin' }],
       }],
       warnings: [],
     });
@@ -3042,16 +3042,16 @@ describe('Web UI HTTP boundary', () => {
         'Content-Type': 'application/json',
         'X-TAKT-Web-Token': token,
       },
-      body: JSON.stringify({ text: '相談したい' }),
+      body: JSON.stringify({ text: 'I want to consult' }),
     });
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('application/x-ndjson; charset=utf-8');
     const records = (await response.text()).trim().split('\n').map((line) => JSON.parse(line) as unknown);
     expect(records).toEqual([
-      { type: 'thinking', content: '確認しています。' },
-      { type: 'reply', reply: { kind: 'assistant_response', content: '回答です。' } },
+      { type: 'thinking', content: 'I confirm.' },
+      { type: 'reply', reply: { kind: 'assistant_response', content: 'Contact Us' } },
     ]);
-    expect(messages).toEqual([{ sessionId: 'chat-session-1', text: '相談したい' }]);
+    expect(messages).toEqual([{ sessionId: 'chat-session-1', text: 'I want to consult' }]);
 
     const failedResponse = await fetch(`${origin}/api/chat/sessions/chat-session-1/messages`, {
       method: 'POST',
@@ -3059,12 +3059,12 @@ describe('Web UI HTTP boundary', () => {
         'Content-Type': 'application/json',
         'X-TAKT-Web-Token': token,
       },
-      body: JSON.stringify({ text: '失敗する' }),
+      body: JSON.stringify({ text: 'Failure' }),
     });
     const failedRecords = (await failedResponse.text()).trim().split('\n')
       .map((line) => JSON.parse(line) as unknown);
     expect(failedRecords).toEqual([
-      { type: 'thinking', content: '確認しています。' },
+      { type: 'thinking', content: 'I confirm.' },
       { type: 'error', message: 'provider failed' },
     ]);
   });

@@ -62,7 +62,7 @@ describe('schema-loader', () => {
     readFileSyncMock.mockClear();
   });
 
-  it('同じスキーマを複数回ロードしても readFileSync は1回だけ', async () => {
+  it('You can load the same scheme multiple times, but only readFileSync once', async () => {
     const { loadJudgmentSchema } = await import('../infra/resources/schema-loader.js');
 
     const first = loadJudgmentSchema();
@@ -73,7 +73,7 @@ describe('schema-loader', () => {
     expect(readFileSyncMock).toHaveBeenCalledWith('/mock/resources/schemas/judgment.json', 'utf-8');
   });
 
-  it('loadDecompositionSchema は指定された初回part数を maxItems に設定する', async () => {
+  it('loadDecompositionSchema is specified first time part Numbers maxItems Set to', async () => {
     const { loadDecompositionSchema } = await import('../infra/resources/schema-loader.js');
 
     const first = loadDecompositionSchema(2);
@@ -87,7 +87,7 @@ describe('schema-loader', () => {
     expect(readFileSyncMock).toHaveBeenCalledTimes(1);
   });
 
-  it('loadDecompositionSchema は未指定時にpart数を制限しない', async () => {
+  it('loadDecompositionSchema not specified part No limits', async () => {
     const { loadDecompositionSchema } = await import('../infra/resources/schema-loader.js');
 
     const schema = loadDecompositionSchema();
@@ -96,14 +96,14 @@ describe('schema-loader', () => {
     expect(parts.maxItems).toBeUndefined();
   });
 
-  it('loadDecompositionSchema は不正な maxInitialParts を拒否する', async () => {
+  it('loadDecompositionSchema is unfair maxInitialParts Contact Us', async () => {
     const { loadDecompositionSchema } = await import('../infra/resources/schema-loader.js');
 
     expect(() => loadDecompositionSchema(0)).toThrow('maxInitialParts must be a positive integer: 0');
     expect(() => loadDecompositionSchema(-1)).toThrow('maxInitialParts must be a positive integer: -1');
   });
 
-  it('loadMorePartsSchema は追加part数を制限しない', async () => {
+  it('loadMorePartsSchema Add part No limits', async () => {
     const { loadMorePartsSchema } = await import('../infra/resources/schema-loader.js');
 
     const first = loadMorePartsSchema();

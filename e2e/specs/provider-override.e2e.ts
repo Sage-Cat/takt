@@ -35,7 +35,7 @@ function createLocalWorkflowFixture(repoPath: string, fixtureName: string): stri
   return localWorkflowPath;
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: --provider option override (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;

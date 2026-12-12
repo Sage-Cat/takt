@@ -90,7 +90,7 @@ vi.mock('../shared/utils/index.js', async (importOriginal) => ({
   createLogger: vi.fn(() => mockLogger),
 }));
 
-// CodexClient は @openai/codex-sdk をインポートするため、mock 後にインポート
+// IndexCligent will import @openai/codex-sdk, post-mock
 const { CodexClient } = await import('../infra/codex/client.js');
 
 function derivedReadonlyProfileName(options: CodexOptions | undefined): string | undefined {
@@ -106,7 +106,7 @@ function codexConfigOverridesText(options: CodexOptions | undefined): string {
   return (options?.configOverrides ?? []).join('\n').replace(/[ \t]+/g, ' ');
 }
 
-describe('CodexClient — structuredOutput 抽出', () => {
+describe('CodexClient — structuredOutput Extraction', () => {
   it.each([undefined, 'existing-thread'])('sends the current TAKT instructions under the session developer contract on %s', async (sessionId) => {
     mockEvents = [
       { type: 'item.completed', item: { type: 'agent_message', text: 'review complete' } },
@@ -735,7 +735,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     },
   );
 
-  it('通常のタスク実行には manager のフック設定を追加しない', async () => {
+  it('Do not add manager hook settings for normal task execution', async () => {
     mockEvents = [{ type: 'turn.completed' }];
     const result = await new CodexClient().call('coder', 'prompt', { cwd: '/tmp', fastMode: true });
     expect(result.status).toBe('done');
@@ -746,7 +746,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(lastThreadOptions?.approvalPolicy).toBe('never');
   });
 
-  it('strict-readonly の判断役では fast_mode を維持して hooks を無効にする', async () => {
+  it('If you’re using fast_mode, you’re going to have to use fast_mode', async () => {
     mockEvents = [{ type: 'turn.completed' }];
     const options: CodexCallOptions & { internalAgentIsolation: 'strict-readonly' } = {
       cwd: '/tmp', fastMode: true, permissionMode: 'readonly', internalAgentIsolation: 'strict-readonly',
@@ -827,7 +827,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     ]);
   });
 
-  it('MCP-only の一覧取得とセッションに同じ CLI・環境・設定を渡し、既存 MCP をすべて無効にする', async () => {
+  it('List MCP-only and pass the same CLI environment configuration to the session and disable all existing MCPs', async () => {
     mockEvents = [{ type: 'turn.completed' }];
     mockBuildCodexSkillConfig.mockReturnValue({ skills: { config: [{ path: '/skills/a', enabled: false }] } });
     vi.mocked(runCodexMcpList).mockResolvedValue(JSON.stringify([
@@ -870,7 +870,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     ]);
   });
 
-  it.each([true, false])('MCP-only の同名サーバーが enabled=%s の場合、SDK セッション開始前に失敗する', async (enabled) => {
+  it.each([true, false])('MCP-only the same name server enabled=%s In the case,SDK Failed before the session starts', async (enabled) => {
     vi.mocked(runCodexMcpList).mockResolvedValue(JSON.stringify([{ name: 'unique_manager', enabled }]));
     const result = await new CodexClient().call('manager', 'prompt', {
       cwd: '/tmp', codexPathOverride: '/opt/codex', mcpOnlySideEffects: true,
@@ -884,7 +884,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
   });
 
   it.each(['not-json', '{}', '[{"name":"extra"}]', '[{"enabled":true}]', '[{"name":"extra","enabled":"true"}]', '[null]'])
-  ('MCP-only の一覧が不正な場合、SDK セッション開始前に失敗する: %s', async (json) => {
+  ('MCP-only If the list is incorrect,SDK Failed before the session starts: %s', async (json) => {
     vi.mocked(runCodexMcpList).mockResolvedValue(json);
     const result = await new CodexClient().call('manager', 'prompt', {
       cwd: '/tmp', codexPathOverride: '/opt/codex', mcpOnlySideEffects: true,
@@ -895,7 +895,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(mockStartThread).not.toHaveBeenCalled();
   });
 
-  it('MCP-only の一覧取得が失敗した場合、provider error を返して SDK セッションを開始しない', async () => {
+  it('Do not start SDK session when the MCP-only list failed', async () => {
     vi.mocked(runCodexMcpList).mockRejectedValue(new Error('list failed'));
     const onStream = vi.fn();
 
@@ -914,7 +914,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(mockStartThread).not.toHaveBeenCalled();
   });
 
-  it('outputSchema 指定時に agent_message の JSON テキストを structuredOutput として返す', async () => {
+  it('outputSchema When specified agent_message  JSON Text structuredOutput I’ll give it back', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     const onStream = vi.fn();
     mockEvents = [
@@ -942,7 +942,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('複数の agent_message JSON がある場合は最後の JSON を structuredOutput として返す', async () => {
+  it('More agent_message JSON If there is the last JSON  structuredOutput I’ll give it back', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -964,7 +964,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 2, reason: 'final' });
   });
 
-  it('最後の agent_message が JSON でない場合は途中の JSON を structuredOutput として採用しない', async () => {
+  it('Last agent_message  JSON If not, the middle JSON  structuredOutput Not employed as', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -986,7 +986,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('item.updated の agent_message JSON は structuredOutput として採用しない', async () => {
+  it('item.updated  agent_message JSON  structuredOutput Not employed as', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1005,7 +1005,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('複数の agent_message がある場合は途中のメッセージを除き、最後の agent_message だけを content として返す', async () => {
+  it('If there are multiple agent_messages, return only the last agent_message as a connection', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1027,7 +1027,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.content).toBe('{"step": 2, "reason": "final"}');
   });
 
-  it('ファイル変更で終わるターンは、その前の agent_message JSON を content にも structuredOutput にも使わない', async () => {
+  it('Turns that end with file changes agent_message JSON  content I don’t know structuredOutput Not used', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1049,7 +1049,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('outputSchema なしの場合はテキストを JSON パースしない', async () => {
+  it('If you don’t have outputSchema, you don’t want text to skip JSON', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       {
@@ -1066,7 +1066,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('run-local observability snapshot だけを Codex CLI env に渡す', async () => {
+  it('Only run-state obsurbability snapshot to Index CLI env', async () => {
     process.env.TAKT_OBSERVABILITY = '{"enabled":false}';
     process.env.OTEL_EXPORTER_OTLP_ENDPOINT = 'https://ambient-user:pass@collector.example.test';
     mockEvents = [
@@ -1092,7 +1092,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(env?.OTEL_EXPORTER_OTLP_ENDPOINT).toBe('https://snapshot-collector.example.test');
   });
 
-  it('agent_message が JSON でない場合は undefined', async () => {
+  it('If agent_message is not JSON', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1110,7 +1110,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('JSON が配列の場合は無視する', async () => {
+  it('Ignore JSON if it’s an array', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1127,7 +1127,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('agent_message がない場合は structuredOutput なし', async () => {
+  it('agent_message If not structuredOutput None', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1141,7 +1141,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('outputSchema 付きで呼び出して structuredOutput が返る', async () => {
+  it('outputSchema Call with structuredOutput Returns', async () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1161,7 +1161,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 1 });
   });
 
-  it('read-only structured callをsandboxとapproval policyへ反映する', async () => {
+  it('We’re going to go through all the links in the list', async () => {
     const schema = { type: 'object', additionalProperties: false };
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
@@ -1186,7 +1186,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(lastTurnOptions).toMatchObject({ outputSchema: schema });
   });
 
-  it('permission_control=codex は sandbox と network の指定を省略し approval policy は維持する', async () => {
+  it('This is the same as the previous one, but it’s not the same', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1210,7 +1210,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     { networkAccess: true, sessionId: 'existing-thread' },
     { networkAccess: false, sessionId: 'existing-thread' },
   ])(
-    'permission_control=codex は network_access=$networkAccess の権限値を新規・再開 thread に渡さない (sessionId=$sessionId)',
+    'permission_control=codex  network_access=$networkAccess Resume new permissions thread Don’t pass (sessionId=$sessionId)',
     async ({ networkAccess, sessionId }) => {
       mockEvents = [
         { type: 'thread.started', thread_id: 'thread-1' },
@@ -1250,7 +1250,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     },
   );
 
-  it('debug 診断に機密入力を含めず config profile と permission control だけを含める', async () => {
+  it('Include only the file file and permission control in Debug diagnosis, not including classified input', async () => {
     const sensitivePrompt = 'prompt-secret-1539';
     const sensitiveSystemPrompt = 'system-secret-1539';
     const sensitiveCwd = '/private/absolute/path-1539';
@@ -1326,7 +1326,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     }
   });
 
-  it('provider_options.codex.network_access が ThreadOptions に反映される', async () => {
+  it('This is the first time you have read the code that you’ve written', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1343,7 +1343,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('permission_control 省略時は従来どおり TAKT sandbox mapping を使う', async () => {
+  it('Use TAKT sandbox mapping as usual when permission_control omitted', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1359,7 +1359,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(lastThreadOptions).not.toHaveProperty('networkAccessEnabled');
   });
 
-  it.each([undefined, 'takt'] as const)('permission_control=%s は readonly と network_access=true を権限プロファイルで渡す', async (permissionControl) => {
+  it.each([undefined, 'takt'] as const)('permission_control=%s  readonly  network_access=true Passing with permission profile', async (permissionControl) => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1381,7 +1381,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('permission_control 省略時も network_access=false を ThreadOptions に反映する', async () => {
+  it('Even when permission_Control is omitted, network_access=False is reflected in the ReadOperations', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1401,7 +1401,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('Codex への権限制御委譲時も非権限制御 option を適用する', async () => {
+  it('Use non-authorized options when it comes to control control control of the Codex', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1438,7 +1438,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('provider_options.codex.reasoningEffort が安全な config override に反映される', async () => {
+  it('provider_options.codex.reasoningEffort Safe config override reflected in', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1459,7 +1459,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(lastThreadOptions).not.toHaveProperty('modelReasoningEffort');
   });
 
-  it('reasoningEffort がなくても Codex config に reasoning summary を設定する', async () => {
+  it('reasoningEffort Even without it Codex config  reasoning summary Configure', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1475,7 +1475,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it.each([true, false])('fastMode=%s は Codex config の features.fast_mode に反映される', async (fastMode) => {
+  it.each([true, false])('fastMode=%s  Codex config  features.fast_mode reflected in', async (fastMode) => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1507,7 +1507,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('fastMode 未指定時は Codex config に features.fast_mode を追加しない', async () => {
+  it('fastMode Unspecified Codex config  features.fast_mode Don’t add', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1537,7 +1537,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     expect(lastCodexConstructorOptions?.config).not.toHaveProperty('features.fast_mode');
   });
 
-  it('codexPathOverride が Codex constructor options に反映される', async () => {
+  it('codexPathOverride  Codex constructor options reflected in', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1554,7 +1554,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('baseUrl が Codex constructor options に反映される', async () => {
+  it('baseUrl  Codex constructor options reflected in', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed', usage: { input_tokens: 0, cached_input_tokens: 0, output_tokens: 0 } },
@@ -1572,7 +1572,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('turn.completed の usage を providerUsage として返す', async () => {
+  it('turn.completed  usage  providerUsage I’ll give it back', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       {
@@ -1594,7 +1594,7 @@ describe('CodexClient — structuredOutput 抽出', () => {
     });
   });
 
-  it('turn.completed に usage がない場合は usageMissing=true と reason を返す', async () => {
+  it('turn.completed  usage If not usageMissing=true  reason return', async () => {
     mockEvents = [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'turn.completed' },

@@ -216,7 +216,7 @@ it('does not issue stalled observations for real pending inquiries after weeks o
       expectNoRetiredObservations();
     }
     expect(publish).not.toHaveBeenCalled();
-    // 読取経路が動作していることを、同じ pending inquiry の内容変更の配信で確かめる。
+    // See that the reading path is working by reporting changes in the same writing inquiry.
     await writePrivateFile(inquiryPath, JSON.stringify({ ...question, body: 'Updated question' }));
     watchers.changed();
     await watchers.drain();

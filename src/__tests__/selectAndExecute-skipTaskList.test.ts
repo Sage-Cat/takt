@@ -119,7 +119,7 @@ function createTempProject(): string {
 }
 
 describe('skipTaskList option in selectAndExecuteTask', () => {
-  it('skipTaskList: true の場合はタスクリストに追加しない', async () => {
+  it('skipTaskList: true If not added to the task list', async () => {
     await selectAndExecuteTask('/project', 'test task', {
       workflow: 'default',
       skipTaskList: true,
@@ -130,7 +130,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockExecuteTask).toHaveBeenCalled();
   });
 
-  it('skipTaskList: true の直接実行では trace task context を executeTask metadata に変換する', async () => {
+  it('skipTaskList: true in direct execution trace task context  executeTask metadata Convert to', async () => {
     const options = {
       workflow: 'default',
       skipTaskList: true,
@@ -166,7 +166,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     });
   });
 
-  it('skipTaskList: true の直接実行では providerProfileOverrides を executeTask に転送する', async () => {
+  it('skipTaskList: true in direct execution providerProfileOverrides  executeTask Transfer to', async () => {
     const providerProfileOverrides = {
       claude: {
         defaultPermissionMode: 'edit',
@@ -189,7 +189,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(executeArg.providerProfileOverrides).toEqual(providerProfileOverrides);
   });
 
-  it('skipTaskList: false の場合はタスクリストに追加する', async () => {
+  it('skipTaskList: false Add to task list if', async () => {
     await selectAndExecuteTask('/project', 'test task', {
       workflow: 'default',
       skipTaskList: false,
@@ -201,7 +201,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockExecuteTask).toHaveBeenCalled();
   });
 
-  it('skipTaskList 未指定の場合はタスクリストに追加する', async () => {
+  it('skipTaskList Add to task list if not specified', async () => {
     await selectAndExecuteTask('/project', 'test task', {
       workflow: 'default',
     });
@@ -211,7 +211,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockExecuteTask).toHaveBeenCalled();
   });
 
-  it('skipTaskList: true でエラー時は persistTaskError を呼ばない', async () => {
+  it('skipTaskList: true Errors persistTaskError Not Called', async () => {
     mockExecuteTask.mockRejectedValue(new Error('Task execution failed'));
 
     await expect(
@@ -225,7 +225,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockPersistTaskError).not.toHaveBeenCalled();
   });
 
-  it('attachments 付き skipTaskList: true では予約前の task spec を executeTask に渡す', async () => {
+  it('attachments Frequency skipTaskList: true Before booking task spec  executeTask Pass to', async () => {
     const projectCwd = createTempProject();
     const tempAttachmentDir = path.join(projectCwd, 'tmp-attachments');
     fs.mkdirSync(tempAttachmentDir, { recursive: true });
@@ -272,7 +272,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(fs.existsSync(path.join(projectCwd, '.takt', 'tasks'))).toBe(false);
   });
 
-  it('attachments 付き skipTaskList: false では task record が参照する task spec を残す', async () => {
+  it('attachments Frequency skipTaskList: false All right task record See task spec Leave', async () => {
     const projectCwd = createTempProject();
     const tempAttachmentDir = path.join(projectCwd, 'tmp-attachments');
     fs.mkdirSync(tempAttachmentDir, { recursive: true });
@@ -315,7 +315,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockPersistTaskResult).toHaveBeenCalled();
   });
 
-  it('attachments 付き skipTaskList: false の連続実行では run context を再利用しない', async () => {
+  it('attachments Frequency skipTaskList: false In continuous execution run context Don’t reuse', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-02-16T01:02:03.000Z'));
     vi.spyOn(Math, 'random')
@@ -360,7 +360,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(fs.existsSync(path.join(projectCwd, '.takt', 'runs'))).toBe(false);
   });
 
-  it('attachments 付き skipTaskList: true で executeTask が失敗しても prepared task spec を削除する', async () => {
+  it('attachments Frequency skipTaskList: true  executeTask If failed prepared task spec Delete', async () => {
     const projectCwd = createTempProject();
     const tempAttachmentDir = path.join(projectCwd, 'tmp-attachments');
     fs.mkdirSync(tempAttachmentDir, { recursive: true });
@@ -386,7 +386,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockPersistTaskError).not.toHaveBeenCalled();
   });
 
-  it('attachments 付き skipTaskList: true で taskSuccess が false でも prepared task spec を削除する', async () => {
+  it('attachments Frequency skipTaskList: true  taskSuccess  false But... prepared task spec Delete', async () => {
     const projectCwd = createTempProject();
     const tempAttachmentDir = path.join(projectCwd, 'tmp-attachments');
     fs.mkdirSync(tempAttachmentDir, { recursive: true });
@@ -419,7 +419,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockPersistTaskResult).not.toHaveBeenCalled();
   });
 
-  it('attachments 付き skipTaskList: false で addTask が失敗した場合は prepared spec を削除する', async () => {
+  it('attachments Frequency skipTaskList: false  addTask if failed prepared spec Delete', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-02-16T01:02:03.000Z'));
 
@@ -453,7 +453,7 @@ describe('skipTaskList option in selectAndExecuteTask', () => {
     expect(mockExecuteTask).not.toHaveBeenCalled();
   });
 
-  it('skipTaskList: false でエラー時は persistTaskError を呼ぶ', async () => {
+  it('skipTaskList: false Errors persistTaskError Contact Us', async () => {
     mockExecuteTask.mockRejectedValue(new Error('Task execution failed'));
 
     await expect(

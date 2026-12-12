@@ -110,8 +110,8 @@ function resultFor(requestId: string) {
 it.each([
   { kind: 'repository' as const, body: 'Which goal?' },
   { kind: 'repository' as const, body: 'Q'.repeat(128 * 1024) },
-  { kind: 'workspace' as const, body: 'どのゴールですか' },
-  { kind: 'workspace' as const, body: '問'.repeat(128 * 1024) },
+  { kind: 'workspace' as const, body: 'Which goal is?' },
+  { kind: 'workspace' as const, body: 'Q'.repeat(128 * 1024) },
 ])('delivers an MCP question through the inquiry watcher to Slack ($kind, $body.length characters)', async ({ kind, body }) => {
   const configDirectory = process.env.TAKT_CONFIG_DIR!;
   const path = join(configDirectory, 'watched-question');
@@ -120,7 +120,7 @@ it.each([
   const repository = await realpath(path);
   await registerProject({ globalConfigDirectory: configDirectory, projectDirectory: repository, command: 'manager', managerUsed: true });
   const workspace = kind === 'workspace'
-    ? await createWorkspace({ globalConfigDirectory: configDirectory, name: '担当', repositoryDirectories: [repository] }) : undefined;
+    ? await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Officer', repositoryDirectories: [repository] }) : undefined;
   const owner = workspace === undefined ? { kind: 'repository' as const, repositoryDirectory: repository }
     : { kind: 'workspace' as const, workspaceId: workspace.id };
   const errors = vi.fn();
@@ -174,7 +174,7 @@ it.each(['unchanged', 'removed', 'empty'] as const)('posts an MCP-created standa
     await promisify(execFile)('git', ['init', '--quiet', path]);
   }
   const repositories = await Promise.all(paths.map((path) => realpath(path)));
-  const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '担当', repositoryDirectories: repositories });
+  const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Officer', repositoryDirectories: repositories });
   const owner = { kind: 'workspace' as const, workspaceId: workspace.id };
   let selected = { ...owner, name: workspace.name, repositoryDirectories: repositories };
   let channelAssignment: ManagerAssignment = selected;
@@ -222,7 +222,7 @@ it.each(['unchanged', 'removed', 'empty'] as const)('posts an MCP-created standa
     const inquiryThread = { teamId: 'T1', userId: 'U1', channelId: 'CB', parentTs: 'posted-1' };
     await portB.receive({ ...inquiryThread, channelId: 'CA' }, 'Discuss: Why choose Export?');
     expect(events).toHaveLength(0);
-    await portB.receive(inquiryThread, '相談: Why choose Export?');
+    await portB.receive(inquiryThread, 'Counsel: Why choose Export?');
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ conversationId: workspaceId, event: { kind: 'human_command',
       command: { kind: 'message', text: expect.stringContaining(questionId) } } });

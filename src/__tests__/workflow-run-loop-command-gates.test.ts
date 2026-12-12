@@ -2301,7 +2301,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('claude-terminal は新 guard 未指定時に旧 timeoutMs を互換値として使う', () => {
+  it('Claude-Terminial uses old timeoutMs as a compatible value when new guard is not specified', () => {
     expect(resolveWorkflowStepCallTimeoutMs('claude-terminal', {
       claudeTerminal: { timeoutMs: 10_000 },
     })).toBe(10_000);
@@ -2313,13 +2313,13 @@ describe('WorkflowRunLoop step deadline', () => {
     })).toBe(MINUTE * 2);
   });
 
-  it('devin の guards.callTimeoutMs が無応答期限として解決される', () => {
+  it('devin’s guards. callTimeoutMs will be resolved as an unresponsive term', () => {
     expect(resolveWorkflowStepCallTimeoutMs('devin', {
       devin: { guards: { callTimeoutMs: MINUTE * 2 } },
     })).toBe(MINUTE * 2);
   });
 
-  it('fallback の試行境界で同一 occurrence の無応答期限をリセットする', async () => {
+  it('Resets the same occurrence time limit on the falback test boundary', async () => {
     vi.useFakeTimers();
     const step = makeStep('work', {
       rules: [makeRule('done', 'COMPLETE')],
@@ -2401,7 +2401,7 @@ describe('WorkflowRunLoop step deadline', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('parallel の auto-routing 後に解決された provider の期限をサブステップへ適用する', async () => {
+  it('Apply the time limit of the profiler that was resolved after the parallel auto-routing', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-parallel-deadline-'));
     const longProviderTimeout = THREE_HOURS;
@@ -2494,7 +2494,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('parallel auto-routing 自体を router provider の無応答期限スコープで実行する', async () => {
+  it('Run the parallel auto-routing itself in the router’s non-responsive scope', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-parallel-routing-deadline-'));
     let routingSignal: AbortSignal | undefined;
@@ -2562,7 +2562,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('team leader auto-routing 自体を router provider の無応答期限スコープで実行する', async () => {
+  it('Run team leaving auto-routing itself in the unrecognizable router scope', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-leader-routing-deadline-'));
     let routingSignal: AbortSignal | undefined;
@@ -2632,7 +2632,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('通常ステップの auto-routing 後に解決された provider の期限を適用する', async () => {
+  it('Apply the formulaer’s time limit that was resolved after the normal step auto-routing', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-normal-deadline-'));
     const longProviderTimeout = THREE_HOURS;
@@ -2708,7 +2708,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('実 dynamic facet selector へ通常ステップの deadline signal を伝播する', async () => {
+  it('So let’s go ahead and do that', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-dynamic-facet-deadline-'));
     let selectorSignal: AbortSignal | undefined;
@@ -2793,7 +2793,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('OpenCode tool 実行中は1倍の親期限で生存し、6倍の stale 上限で PART_TIMEOUT にする', async () => {
+  it('When running OpenCode tool, it will survive at a parent’s time and at six times the limit it will be at PATH_TIMOUUT', async () => {
     vi.useFakeTimers();
     const tmpDir = mkdtempSync(join(tmpdir(), 'takt-opencode-tool-deadline-'));
     let providerSignal: AbortSignal | undefined;
@@ -2852,7 +2852,7 @@ describe('WorkflowRunLoop step deadline', () => {
     }
   });
 
-  it('deadline の dispose 後は親 signal の abort listener と timer を残さない', () => {
+  it('Do not leave a parent’s signer and timer after deadline deposé', () => {
     vi.useFakeTimers();
     const parent = new AbortController();
     const deadline = createWorkflowStepCompositeDeadline([

@@ -345,13 +345,13 @@ describe('Merge PR persistent clone ownership', () => {
       return { persona: 'conflict-resolver', status: 'done', content: 'resolved', timestamp: new Date() };
     }
 
-    it('同じheadなら同じcloneと保存済みの再開位置から継続する', async () => {
+    it('We’re going to go through all of the elements in the list', async () => {
       const context = await prepareRetry(() => {});
       await expectContinued(context);
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('未pushのマージコミットを保持し保存済みの再開位置から継続する', async () => {
+    it('Keep unpush merges and continue from saved resume position', async () => {
       const context = await prepareRetry((cwd, request) => {
         request.prMergePushRecorder!.record(prHead, baseHead, request.prExecutionContext!);
         commitFile(project, 'base-work.txt', 'previous base work\n');
@@ -369,7 +369,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('PR側だけが進んだ場合は最新headへfast-forwardして継続する', async () => {
+    it('We’re going to go ahead and do the same thing', async () => {
       const context = await prepareRetry(() => {});
       advancePr('remote-only.txt', 'new remote work\n');
       const execute = mocks.workflow.getMockImplementation()!;
@@ -382,7 +382,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('再試行で取り込んだremote headの履歴が次の再試行前に書き換わったら停止する', async () => {
+    it('Stop when the remeter’s history is changed before the next retry', async () => {
       const originalRemoteHead = prHead;
       const context = await prepareRetry((cwd) => {
         commitFile(cwd, 'local-only.txt', 'unpushed local work\n');
@@ -431,7 +431,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(git(fork, 'rev-parse', 'refs/heads/feature/pr')).toBe(prHead);
     });
 
-    it('分岐したPR headを取り込み双方のコミットと内容を保持する', async () => {
+    it('Take branched PATH and hold both commitments and content', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'local-only.txt', 'unpushed local work\n'); });
       advancePr('remote-only.txt', 'new remote work\n');
       commitFile(project, 'later-base.txt', 'base work after the interrupted run\n');
@@ -447,7 +447,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('分岐したheadの衝突をAIが編集した後に検証してマージを完了する', async () => {
+    it('After AI edits the branched hash conflicts, the merge will be completed', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'code.txt', 'local resolution\n'); });
       advancePr('code.txt', 'remote change\n');
       useSameRepository();
@@ -464,7 +464,7 @@ describe('Merge PR persistent clone ownership', () => {
     });
 
     it.each(['error response', 'exception', 'unresolved markers'] as const)(
-      'AIの%sではworkflowを開始せず失敗を保存し今回のマージを中止する', async (failure) => {
+      'AI%s All right workflow Save failure and stop this merge', async (failure) => {
         const context = await prepareRetry((cwd) => { commitFile(cwd, 'code.txt', 'local resolution\n'); });
         advancePr('code.txt', 'remote change\n');
         useSameRepository();
@@ -479,7 +479,7 @@ describe('Merge PR persistent clone ownership', () => {
         expect(readFileSync(join(context.clone, 'code.txt'), 'utf8')).toBe('local resolution\n');
       });
 
-    it('メタデータ取得後にPR headが動いたらfetch結果を拒否する', async () => {
+    it('Deny the result of PDP after fetching metadata', async () => {
       const context = await prepareRetry(() => {});
       const snapshot = mocks.details.getMockImplementation()!;
       mocks.details.mockImplementationOnce(() => {
@@ -491,7 +491,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('AI解消中にPR headがさらに動いたらworkflowを開始しない', async () => {
+    it('Do not start workingkflow when the PUT is still active while EI resolution is enabled', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'code.txt', 'local resolution\n'); });
       advancePr('code.txt', 'remote change\n');
       useSameRepository();
@@ -510,14 +510,14 @@ describe('Merge PR persistent clone ownership', () => {
       expect(git(fork, 'rev-parse', 'refs/heads/feature/pr')).toBe(prHead);
     });
 
-    it('forkの衝突はAI解消前に停止してマージを中止する', async () => {
+    it('The fork collision will stop before the AI resolution and abort the merge', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'code.txt', 'local resolution\n'); });
       advancePr('code.txt', 'remote change\n');
       await expectPreparationFailed(context);
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('force-pushで削除されたremote履歴を再導入せず停止する', async () => {
+    it('Stop the remote history deleted with ”force-push” without reinsertion', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'local-only.txt', 'local work\n'); });
       const author = join(root, 'author');
       git(author, 'reset', '--hard', baseHead);
@@ -529,7 +529,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(mocks.resolver).not.toHaveBeenCalled();
     });
 
-    it('取り込んだforkの変更を脅威検査し拒否時はworkflowを開始しない', async () => {
+    it('If you want to check for additional changes, check for a threat, and do not start with the ”Flyflow” option', async () => {
       const context = await prepareRetry((cwd) => { commitFile(cwd, 'local-only.txt', 'unpushed local work\n'); });
       advancePr('remote-only.txt', 'new remote work\n');
       const check = vi.spyOn(threatCheck, 'checkForkThreats').mockImplementation(async (options) => {
@@ -548,7 +548,7 @@ describe('Merge PR persistent clone ownership', () => {
     });
 
     it.each(['PR number', 'head branch', 'clone branch', 'origin remote', 'base remote'] as const)(
-      '%sが別の識別情報なら同期とworkflowを開始しない', async (identity) => {
+      '%s but if you have another identifying information, you can workflow Don’t start', async (identity) => {
         const context = await prepareRetry(() => {});
         if (identity === 'PR number' || identity === 'head branch') {
           const details = mocks.details.getMockImplementation()!();
@@ -566,7 +566,7 @@ describe('Merge PR persistent clone ownership', () => {
       });
     });
 
-  it.each(['Requeue', 'Retry'])('%sでもCLIの実行並列数から決まる取り込み直し上限を設定変更後まで保持する', async (mode) => {
+  it.each(['Requeue', 'Retry'])('%s But...CLI The number of running columns determines the re-recognition limit until change is done', async (mode) => {
     mkdirSync(join(project, '.takt'), { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), 'provider: mock\nmerge:\n  concurrency: 2\n');
     const execute = mocks.workflow.getMockImplementation()!;
@@ -625,7 +625,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(new TaskRunner(project).listAllTaskItems().filter((task) => task.kind === 'completed')).toHaveLength(1);
   });
 
-  it('同秒の再投入でもプロジェクト側の既存runを避け、保存値とtaskSpecを同じslugで実行する', async () => {
+  it('The second time the project is re-invented, the project side is still running', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-02-16T01:02:03.000Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -758,7 +758,7 @@ describe('Merge PR persistent clone ownership', () => {
     mocks.workflow.mockImplementation((request: WorkflowExecutionRequest) => actual.runWorkflowExecution({
       ...request, agentOverrides: { provider: 'mock' }, outputMode: 'silent',
     }));
-    const content = 'merge の再開後も保存した指示を読む';
+    const content = 'merge Read the saved instructions even after resume';
     const reads: string[] = [];
     let issued = false;
     vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) => {
@@ -808,7 +808,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(resumed.runSlug).not.toBe(failed.runSlug);
     expect(readFileSync(buildRunPaths(project, resumed.runSlug!).contextTaskOrderAbs, 'utf8')).toContain(content);
   });
-  it('forkのheadを専用cloneで実行しABORTならcloneを保持する', async () => {
+  it('We’re going to have to run this function for the first time', async () => {
     const result = await run();
     expect(mocks.workflow).toHaveBeenCalledOnce();
     expect(executedCwd).toBeDefined();
@@ -820,7 +820,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(mocks.status).toHaveBeenCalled();
   });
 
-  it('workflow例外後もcloneとrootのreportを保持する', async () => {
+  it('We’re not going to have to do that. We’re going to have to do that', async () => {
     const execute = mocks.workflow.getMockImplementation()!;
     mocks.workflow.mockImplementation(async (request: WorkflowExecutionRequest) => {
       await execute(request);
@@ -833,7 +833,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(git(project, 'rev-parse', 'HEAD')).toBe(baseHead);
   });
 
-  it('workflow成功だけではなくPRの実際のmerged状態を集計する', async () => {
+  it('We’re not going to do that. We’re not going to do that', async () => {
     const execute = mocks.workflow.getMockImplementation()!;
     mocks.workflow.mockImplementation(async (request: WorkflowExecutionRequest) => ({ ...await execute(request), success: true }));
     mocks.status.mockResolvedValue({ number: 123, headSha: prHead, ci: { finished: true, passed: true },
@@ -842,7 +842,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(executedCwd!)).toBe(false);
   });
 
-  it('失敗後の新規mergeは別タスクとcloneを作り、listのRequeueは元のcloneを再開する', async () => {
+  it('We’re going to have to do it again. We’re going to do it again', async () => {
     expect(await run()).toMatchObject({ processedCount: 1, mergedCount: 0, exitCode: 1 });
     const runner = new TaskRunner(project);
     const failed = runner.listFailedTasks()[0]!;
@@ -880,7 +880,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(completed?.worktreePath).toBeUndefined();
   });
 
-  it('clone準備中断後は変更のない未完成cloneだけを作り直して再開する', async () => {
+  it('We’re going to go through the process. We’re going to go through the process', async () => {
     const clone = cloneExec.cloneAndIsolateAbortable;
     const interrupted = vi.spyOn(cloneExec, 'cloneAndIsolateAbortable').mockImplementationOnce(async (...args) => {
       await clone(...args);
@@ -902,7 +902,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(failed.worktreePath!)).toBe(false);
   });
 
-  it('clone作成前の失敗でもlist用の再試行準備とRequeueから再開できる', async () => {
+  it('We’re not going to be able to do that. We’re going to be able to do that', async () => {
     const workflowDir = join(project, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), 'provider: mock\n');
@@ -930,7 +930,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(await executePersistedPrMergeTask(claimed, runner, project)).toMatchObject({ success: true, merged: true, outcome: 'merged' });
   });
 
-  it('別forkの同名head branchは許可し同番号PRと同repoの同名branchは拒否する', () => {
+  it('”I don’t know,” said Mr. Marvel', () => {
     const runner = new TaskRunner(project);
     const start = (number: number, repository: string) => runner.startPrMergeTask({
       prNumber: number, headBranch: 'main', baseBranch: 'main', headSha: prHead,
@@ -944,7 +944,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(() => start(125, '/fork-one')).toThrow('Active task target already exists');
   });
 
-  it('新規mergeが実行中なら旧失敗タスクのRequeueとRetryを拒否する', async () => {
+  it('If a newmerge is running, refuse to requeue and retry the old failure task', async () => {
     expect(await run()).toMatchObject({ exitCode: 1 });
     const runner = new TaskRunner(project);
     const failed = runner.listFailedTasks()[0]!;
@@ -963,7 +963,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(failed.worktreePath!)).toBe(true);
   });
 
-  it('未完成cloneに利用者の変更がある場合は再作成せず保持する', async () => {
+  it('If there are changes in the user’s use, keep them in the open list', async () => {
     const clone = cloneExec.cloneAndIsolateAbortable;
     const interrupted = vi.spyOn(cloneExec, 'cloneAndIsolateAbortable').mockImplementationOnce(async (...args) => {
       await clone(...args);
@@ -982,7 +982,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(readFileSync(localFile, 'utf8')).toBe('keep this\n');
   });
 
-  it('同じbranchの実行中タスクからの自動起動だけを許可する', async () => {
+  it('Allow only autostarting from a task running the same bannch', async () => {
     const runner = new TaskRunner(project);
     const parent = runner.addTask('Build feature', { branch: 'feature/pr', worktree: true });
     runner.claimNextTasks(1);
@@ -996,7 +996,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(runner.listFailedTasks().some((task) => task.data?.merge_task === true)).toBe(true);
   });
 
-  it('相対workflow pathを元リポジトリから解決してclone実行へ渡す', async () => {
+  it('Resolves relative workflow path from the original repository and then passes it to clone execution', async () => {
     mocks.workflow.mockResolvedValue({ success: true });
     mocks.status.mockResolvedValue({ merged: true });
     expect(await runMerge({ projectCwd: project, prNumber: 123, concurrency: 1,
@@ -1009,7 +1009,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(request.cwd)).toBe(false);
   });
 
-  it('最終状態取得の期限切れでは失敗を集計してcloneとreportを保持する', async () => {
+  it('If the final state expires, count the failure and hold the cellone and report', async () => {
     mocks.status.mockRejectedValue(new PrStatusTimeoutError());
     expect(await run()).toMatchObject({ processedCount: 1, mergedCount: 0, exitCode: 1 });
     expect(mocks.status).toHaveBeenCalledWith(123, project, { signal: expect.any(AbortSignal) });
@@ -1019,7 +1019,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(git(project, 'rev-parse', 'HEAD')).toBe(baseHead);
   });
 
-  it('最終状態取得中の外部abortを伝播してcloneを保持する', async () => {
+  it('We’re going to have to do something like this. We’re going to have to do this', async () => {
     const controller = new AbortController();
     const reason = new Error('cancelled during PR status');
     let observedSignal: AbortSignal | undefined;
@@ -1043,7 +1043,7 @@ describe('Merge PR persistent clone ownership', () => {
 
   it.each([
     ['smudge', false], ['smudge', true], ['process', false], ['process', true],
-  ] as const)('PR checkoutは%s filterを許可設定%sでも実行しない', async (kind, allowGitFilters) => {
+  ] as const)('PR checkout%s filter Allow Settings%s But not run', async (kind, allowGitFilters) => {
     const author = join(root, 'author');
     writeFileSync(join(author, '.gitattributes'), 'code.txt filter=probe\n');
     git(author, 'add', '.gitattributes');
@@ -1077,13 +1077,13 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(executedCwd!)).toBe(false);
   });
 
-  it('自動起動設定を省略した場合はPRがあってもworkflowを起動しない', async () => {
+  it('If autostart settings are omitted, do not start the ”workflow” even if there is a PR', async () => {
     await runLinkedMergeSafely(project, 'https://github.com/org/repo/pull/123');
     expect(mocks.workflow).not.toHaveBeenCalled();
     expect(mocks.details).not.toHaveBeenCalled();
   });
 
-  it('caccia無効でもmerge自動起動設定が有効なら同じPRのworkflowを起動する', async () => {
+  it('If the autostart setting is enabled even when capocia is disabled, start the same PR workingkflow', async () => {
     mkdirSync(join(project, '.takt'), { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), 'merge:\n  auto_start: true\n  workflow: merge-review-fix-simple\ncaccia:\n  enabled: false\n');
     await runLinkedMergeSafely(project, 'https://github.com/org/repo/pull/123');
@@ -1093,7 +1093,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(executedCwd!)).toBe(true);
   });
 
-  it.each(['terminal', 'silent'] as const)('自動mergeの子workflowへ親の%s表示設定を引き継ぐ', async (outputMode) => {
+  it.each(['terminal', 'silent'] as const)('Automatic merge Child workflow Parents%s Override the display settings', async (outputMode) => {
     mkdirSync(join(project, '.takt'), { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), 'merge:\n  auto_start: true\n  workflow: merge-review-fix-simple\n');
     const display = { outputMode, taskPrefix: 'parent-task', taskColorIndex: 2, taskDisplayLabel: 'parent-label' };
@@ -1116,7 +1116,7 @@ describe('Merge PR persistent clone ownership', () => {
     return paths;
   }
 
-  it.each(['reject', 'error', 'safe'] as const)('脅威判定の%s時に中断したらコメント・本体・状態取得を開始せずcloneを保持する', async (outcome) => {
+  it.each(['reject', 'error', 'safe'] as const)('Threat Detection%s If you stop at the time, you will not start getting the comment, body, and state clone Keep', async (outcome) => {
     const paths = observeClone();
     const controller = new AbortController();
     const reason = new Error('cancelled during threat check');
@@ -1139,21 +1139,21 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(paths[0]!)).toBe(true);
   });
 
-  it.each(['reject', 'error'] as const)('未中断の脅威判定%sは確認コメントを投稿してcloneを保持する', async (outcome) => {
+  it.each(['reject', 'error'] as const)('Uninterrupted Threat Detection%s I’m going to post a confirmation comment clone Keep', async (outcome) => {
     const paths = observeClone();
     if (outcome === 'reject') mocks.agent.mockRejectedValue(new Error('provider failed'));
     else mocks.agent.mockResolvedValue({ status: 'error' });
     expect(await executePrWorkflow({ projectCwd: project, prNumber: 123, workflow: 'merge-review-fix-simple',
       settings: resolveMergeSettings(undefined), abortSignal: new AbortController().signal })).toMatchObject({ success: false, merged: false, outcome: 'unresolved' });
     expect(mocks.comment).toHaveBeenCalledOnce();
-    expect(mocks.comment.mock.calls[0]?.[1]).toContain('人間による確認');
+    expect(mocks.comment.mock.calls[0]?.[1]).toContain('Human Verification');
     expect(mocks.workflow).not.toHaveBeenCalled();
     expect(mocks.status).not.toHaveBeenCalled();
     expect(existsSync(paths[0]!)).toBe(true);
   });
 
   it.each([[true, true], [false, true], [true, false], [false, false]])(
-    'helperのpassed=%s・中断=%sをコメントと本体の開始前に確認する', async (passed, aborted) => {
+    'helper passed=%s- Interrupt=%s Comment and check before starting the main body', async (passed, aborted) => {
       const paths = observeClone();
       const controller = new AbortController();
       const reason = new Error('cancelled after helper');
@@ -1173,7 +1173,7 @@ describe('Merge PR persistent clone ownership', () => {
       expect(existsSync(paths[0]!)).toBe(true);
     });
 
-  it('自動起動の脅威判定中断でも追加コメントと本体を開始せず未マージを記録する', async () => {
+  it('Record unsurpassed merges without starting additional comments and bodies when the auto-starting threat is determined', async () => {
     const paths = observeClone();
     const controller = new AbortController();
     mkdirSync(join(project, '.takt'), { recursive: true });
@@ -1192,7 +1192,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(paths[0]!)).toBe(true);
   });
 
-  it.each(['test.yml', '@org/team'])('番号指定のforkで累積指示・CI変更%sを安全にコメントし本体を停止する', async (fileName) => {
+  it.each(['test.yml', '@org/team'])('Number specification fork cumulative instructions CI Change%s Safely comment and stop the main body', async (fileName) => {
     const author = join(root, 'author');
     const workflowPath = `.github/workflows/${fileName}`;
     for (const file of ['CLAUDE.md', workflowPath]) {
@@ -1209,13 +1209,13 @@ describe('Merge PR persistent clone ownership', () => {
     expect(mocks.comment).toHaveBeenCalledOnce();
     const [number, comment, cwd] = mocks.comment.mock.calls[0]!;
     expect(number).toBe(123); expect(cwd).toBe(project);
-    expect(comment).toContain('CLAUDE.md'); expect(comment).toContain(workflowPath.replaceAll('@', '＠'));
+    expect(comment).toContain('CLAUDE.md'); expect(comment).toContain(workflowPath.replaceAll('@', '@'));
     expect(comment).not.toContain('@');
     expect(mocks.agent).not.toHaveBeenCalled(); expect(mocks.workflow).not.toHaveBeenCalled();
     expect(paths).toHaveLength(1); expect(existsSync(paths[0]!)).toBe(true);
   });
 
-  it('実cloneのcore.sshCommandキーを検出し二層目と本体を呼ばない', async () => {
+  it('The second layer and the body were not found', async () => {
     const paths = observeClone((cwd) => git(cwd, 'config', 'core.sshCommand', 'ssh'));
     await run();
     expect(mocks.comment.mock.calls[0]?.[1]).toMatch(/core\.sshcommand/iu);
@@ -1223,7 +1223,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(existsSync(paths[0]!)).toBe(true);
   });
 
-  it('同一repositoryはfork検査を省略してcloneで本体を実行する', async () => {
+  it('We’re going to do the same thing', async () => {
     mocks.details.mockReturnValue({ number: 123, headBranch: 'feature/pr', baseBranch: 'main', headSha: prHead,
       headRepositoryUrl: fork, headRepositoryPushUrls: [fork], sameRepository: true });
     await run();
@@ -1231,7 +1231,7 @@ describe('Merge PR persistent clone ownership', () => {
     expect(mocks.workflow).toHaveBeenCalledOnce(); expect(existsSync(executedCwd!)).toBe(true);
   });
 
-  it.each([false, true])('merge-review-ciのfork包含=%sで既存の選択と実cloneの脅威検査を通す', async (includeForks) => {
+  it.each([false, true])('merge-review-ci fork Embedded=%s In Existing Choices and Real clone Threat Inspection', async (includeForks) => {
     const check = vi.spyOn(threatCheck, 'checkForkThreats');
     mocks.workflow.mockImplementation(async (request: WorkflowExecutionRequest) => {
       expect(request.workflowIdentifier).toBe('merge-review-ci');
@@ -1254,10 +1254,10 @@ describe('Merge PR persistent clone ownership', () => {
     expect(mocks.comment).not.toHaveBeenCalled();
   });
 
-  it('merge-review-ciでも脅威検査が拒否した番号指定forkの本体を開始しない', async () => {
+  it('Do not start the body of the specified number fork which refused to be tested for threat', async () => {
     const check = vi.spyOn(threatCheck, 'checkForkThreats');
     mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: {
-      suspicious: true, reason: '認証情報を送信する', files: ['code.txt'] } });
+      suspicious: true, reason: 'Send authentication information', files: ['code.txt'] } });
     const result = await runMerge({ projectCwd: project, prNumber: 123, concurrency: 1,
       workflow: 'merge-review-ci', settings: resolveMergeSettings(undefined) });
     expect(result).toMatchObject({ processedCount: 1, mergedCount: 0, exitCode: 1 });
@@ -1265,26 +1265,26 @@ describe('Merge PR persistent clone ownership', () => {
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(mocks.workflow).not.toHaveBeenCalled();
     expect(mocks.comment).toHaveBeenCalledExactlyOnceWith(123,
-      expect.stringContaining('認証情報を送信する'), project);
+      expect.stringContaining('Send authentication information'), project);
   });
 
-  it.each(['suspicious', 'invalid', 'overflow'])('%sのforkを未マージとして集計し理由を投稿する', async (kind) => {
+  it.each(['suspicious', 'invalid', 'overflow'])('%s fork Post reasons for counting as unspecified', async (kind) => {
     const paths = observeClone();
     if (kind === 'suspicious') mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: {
-      suspicious: true, reason: '認証情報を送信する', files: ['code.txt'] } });
-    if (kind === 'invalid') mocks.agent.mockResolvedValue({ status: 'done', content: '安全です' });
+      suspicious: true, reason: 'Send authentication information', files: ['code.txt'] } });
+    if (kind === 'invalid') mocks.agent.mockResolvedValue({ status: 'done', content: 'Safe' });
     expect(await runMerge({ projectCwd: project, prNumber: 123, concurrency: 1,
       settings: resolveMergeSettings({ workflow: 'merge-review-fix-simple', threatCheckMaxDiffBytes: kind === 'overflow' ? 1 : 200_000 }) }))
       .toMatchObject({ processedCount: 1, mergedCount: 0, exitCode: 1 });
     expect(mocks.workflow).not.toHaveBeenCalled();
-    expect(mocks.comment.mock.calls[0]?.[1]).toContain(kind === 'suspicious' ? '認証情報を送信する' : '人間による確認');
+    expect(mocks.comment.mock.calls[0]?.[1]).toContain(kind === 'suspicious' ? 'Send authentication information' : 'Human Verification');
     expect(mocks.agent).toHaveBeenCalledTimes(kind === 'overflow' ? 0 : 1);
     expect(existsSync(paths[0]!)).toBe(true);
   });
 
-  it('一括のforkコメント失敗後も同一repositoryのPRを実行して集計する', async () => {
+  it('We’re going to do the same thing. We’re going to do the same thing', async () => {
     const paths = observeClone();
-    mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: { suspicious: true, reason: '危険な変更', files: ['code.txt'] } });
+    mocks.agent.mockResolvedValue({ status: 'done', structuredOutput: { suspicious: true, reason: 'Dangerous Changes', files: ['code.txt'] } });
     mocks.comment.mockReturnValue({ success: false, error: 'comment denied' });
     mocks.details.mockImplementation((number: number) => ({ number, headBranch: 'feature/pr', baseBranch: 'main', headSha: prHead,
       headRepositoryUrl: fork, headRepositoryPushUrls: [fork], sameRepository: number === 456 }));
@@ -1669,7 +1669,7 @@ describe('Merge PR persistent clone ownership', () => {
         git(clone, 'config', 'status.showUntrackedFiles', 'no');
         expect(git(clone, 'status', '--porcelain')).toBe('');
       }
-      const input = { cwd: project, goalId: goal.id, taskName: queued.taskName, reason: '片付け' };
+      const input = { cwd: project, goalId: goal.id, taskName: queued.taskName, reason: 'Clean up' };
       const signal = new AbortController().signal;
       const before = await new GoalStore(project).get(goal.id);
       expect((await removeTaktGoalTask(input, {}, signal)).isError).toBe(true);
@@ -1696,7 +1696,7 @@ describe('Merge PR persistent clone ownership', () => {
       const clone = runner.listAllTaskItems()[0]!.worktreePath!;
       expect(existsSync(clone)).toBe(true);
       git(clone, 'push', 'origin', 'HEAD:refs/heads/feature/pr');
-      expect((await removeTaktGoalTask({ cwd: project, goalId: goal.id, taskName: queued.taskName, reason: '片付け' },
+      expect((await removeTaktGoalTask({ cwd: project, goalId: goal.id, taskName: queued.taskName, reason: 'Clean up' },
         {}, new AbortController().signal)).isError).toBeUndefined();
       expect(existsSync(clone)).toBe(false);
       expect(runner.listAllTaskItems()).toHaveLength(0);

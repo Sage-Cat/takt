@@ -10,7 +10,7 @@ export function conversationRecord(repositoryDirectory: string): ConversationRec
     counterpart: actor, lastSpeaker: actor, provider: 'mock', model: null, sessionId: 'provider-session',
     bindings: [{ port: 'tui', key: JSON.stringify(conversationIdentity(assignment)), counterpart: actor }],
     revision: 4, proposals: [{ proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory, summary: {
-      objective: 'CSV出力', outOfScope: [], acceptanceCriteria: ['出力できる'], constraints: [],
+      objective: 'CSV Output', outOfScope: [], acceptanceCriteria: ['Output'], constraints: [],
     } }], approvals: [], running: null };
 }
 

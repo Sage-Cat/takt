@@ -489,7 +489,7 @@ function createResultMessage(
   };
 }
 
-describe('SdkOptionsBuilder — outputFormat 変換', () => {
+describe('SdkOconsBuddur ü outputFormat conversion', () => {
   it('does not restore original servers after the prepared MCP set has excluded every server', () => {
     const sdkOptions = buildSdkOptions({
       cwd: '/tmp',
@@ -504,19 +504,19 @@ describe('SdkOptionsBuilder — outputFormat 変換', () => {
     expect(Object.keys(sdkOptions.mcpServers ?? {})).toEqual([]);
   });
 
-  it('effort が SDK options に直接反映される', () => {
+  it('Effort directly reflects SDK options', () => {
     const sdkOptions = buildSdkOptions({ cwd: '/tmp', effort: 'medium' });
 
     expect(sdkOptions.effort).toBe('medium');
   });
 
-  it('provider が定義する effort 文字列を SDK options へそのまま渡す', () => {
+  it('Passs the effort string as defined by the interpreter to SDK options', () => {
     const sdkOptions = buildSdkOptions({ cwd: '/tmp', effort: 'provider-defined' });
 
     expect(sdkOptions.effort).toBe('provider-defined');
   });
 
-  it('outputSchema が outputFormat に変換される', () => {
+  it('outputSchema converted to outputFormat', () => {
     const schema = { type: 'object', properties: { step: { type: 'integer' } } };
     const sdkOptions = buildSdkOptions({ cwd: '/tmp', outputSchema: schema });
 
@@ -526,12 +526,12 @@ describe('SdkOptionsBuilder — outputFormat 変換', () => {
     });
   });
 
-  it('outputSchema 未設定なら outputFormat は含まれない', () => {
+  it('If outputSchema is not set, outputFormat is not included', () => {
     const sdkOptions = buildSdkOptions({ cwd: '/tmp' });
     expect(sdkOptions).not.toHaveProperty('outputFormat');
   });
 
-  it('現在の Node.js 実行ディレクトリを PATH の先頭に追加する', () => {
+  it('Add the current Node. js running directory to the beginning of PATH', () => {
     const originalPath = process.env.PATH;
     try {
       process.env.PATH = ['/usr/bin', '/bin'].join(delimiter);
@@ -550,7 +550,7 @@ describe('SdkOptionsBuilder — outputFormat 変換', () => {
     }
   });
 
-  it('Anthropic API key を env に引き継ぐ', () => {
+  it('Env with analytic APlI key', () => {
     const sdkOptions = buildSdkOptions({
       cwd: '/tmp',
       anthropicApiKey: 'test-key',
@@ -559,7 +559,7 @@ describe('SdkOptionsBuilder — outputFormat 変換', () => {
     expect(sdkOptions.env?.ANTHROPIC_API_KEY).toBe('test-key');
   });
 
-  it('baseUrl を ANTHROPIC_BASE_URL として SDK env に注入し ambient env より優先する', () => {
+  it('Put baseUrl as ANTHOPIC_BASE_URL into SDK env and give it priority over ambient env', () => {
     const originalBaseUrl = process.env.ANTHROPIC_BASE_URL;
     try {
       process.env.ANTHROPIC_BASE_URL = 'http://ambient.example.test';
@@ -581,12 +581,12 @@ describe('SdkOptionsBuilder — outputFormat 変換', () => {
   });
 });
 
-describe('QueryExecutor — structuredOutput 抽出', () => {
+describe('QueryExecutor — structuredOutput Extraction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('result メッセージの structured_output (snake_case) を抽出する', async () => {
+  it('The result message’s modified_output (snake_case)', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'done', structured_output: { step: 2 } },
     ]));
@@ -598,7 +598,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 2 });
   });
 
-  it('result メッセージの structuredOutput (camelCase) を抽出する', async () => {
+  it('result Messages structuredOutput (camelCase) Extract', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'done', structuredOutput: { step: 3 } },
     ]));
@@ -609,7 +609,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 3 });
   });
 
-  it('structured_output が snake_case 優先 (snake_case と camelCase 両方ある場合)', async () => {
+  it('structured_output  snake_case Preferred (snake_case  camelCase If both are)', async () => {
     queryMock.mockReturnValue(createMockQuery([
       {
         type: 'result',
@@ -626,7 +626,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 1 });
   });
 
-  it('structuredOutput がない場合は undefined', async () => {
+  it('structuredOutput If not undefined', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'plain text' },
     ]));
@@ -637,7 +637,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('structured_output が配列の場合は無視する', async () => {
+  it('Note that this is not the case', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'done', structured_output: [1, 2, 3] },
     ]));
@@ -648,7 +648,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('structured_output が null の場合は無視する', async () => {
+  it('Ignore when empty_output is empty', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'done', structured_output: null },
     ]));
@@ -659,7 +659,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('assistant テキストと structured_output を同時に取得する', async () => {
+  it('Get an assistant text and prepared_output at once', async () => {
     queryMock.mockReturnValue(createMockQuery([
       {
         type: 'assistant',
@@ -681,9 +681,9 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result.structuredOutput).toEqual({ step: 1, reason: 'approved' });
   });
 
-  it('最終出力ツール直前の本文を fullContent とストリームイベントに保持する', async () => {
-    const draft = '表示しない返答案B';
-    const structuredOutput = { message: '確定した返答C', summary: null };
+  it('The text just before the final output tool fullContent and keep track of stream events', async () => {
+    const draft = 'Not displaying answers B';
+    const structuredOutput = { message: 'Confirmed Answer C', summary: null };
     queryMock.mockReturnValue(createMockQuery([
       { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: draft } } },
       { type: 'assistant', message: { content: [
@@ -703,7 +703,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     ]);
   });
 
-  it('成功 result が空なら、進捗メモを含む前の assistant message ではなく最後の message を content にする', async () => {
+  it('If the success result is empty, then the last message will be accepted instead of the previous statement containing the progress note', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'assistant', message: { content: [{ type: 'text', text: 'Checked input.ts. Remaining: answer.' }] } },
       { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'read-1', name: 'Read', input: { file_path: 'a.ts' } }] } },
@@ -717,7 +717,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result).toMatchObject({ success: true, content: '{"step": 1}', structuredOutput: { step: 1 } });
   });
 
-  it('成功 result が空でツール呼び出しの後に本文がなければ、ツール前の進捗メモを content にせず空にする', async () => {
+  it('If the success result is empty and there is no text after the tool call, leave the progress note before the tool empty instead', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'assistant', message: { content: [{ type: 'text', text: 'Progress note: editing retry.ts.' }] } },
       { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'edit-1', name: 'Edit', input: { file_path: 'retry.ts' } }] } },
@@ -730,7 +730,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     expect(result).toMatchObject({ success: true, content: '' });
   });
 
-  it('result メッセージの usage を providerUsage として抽出する', async () => {
+  it('result Messages usage  providerUsage Extract as', async () => {
     queryMock.mockReturnValue(createMockQuery([
       {
         type: 'result',
@@ -760,7 +760,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     });
   });
 
-  it('usage が存在しない場合は usageMissing=true と reason を返す', async () => {
+  it('usage If there is no usageMissing=true  reason return', async () => {
     queryMock.mockReturnValue(createMockQuery([
       { type: 'result', subtype: 'success', result: 'done' },
     ]));
@@ -775,7 +775,7 @@ describe('QueryExecutor — structuredOutput 抽出', () => {
     });
   });
 
-  it('usage に必須 token が欠ける場合は usage_tokens_missing を返す', async () => {
+  it('If message must be empty, return message_tokens_msing', async () => {
     queryMock.mockReturnValue(createMockQuery([
       {
         type: 'result',
@@ -803,7 +803,7 @@ describe('QueryExecutor abortSignal wiring', () => {
     queryMock.mockReset().mockImplementation(() => createInterruptibleQuery());
   });
 
-  it('中断対象のqueryだけを停止し同時実行中の別queryを最後まで実行する', async () => {
+  it('We’re not going to do anything about it', async () => {
     const controller = new AbortController();
     const siblingController = new AbortController();
     let finishSibling!: () => void;
@@ -838,7 +838,7 @@ describe('QueryExecutor abortSignal wiring', () => {
     }
   });
 
-  it('abortSignal 発火時に query.interrupt() を呼ぶ', async () => {
+  it('abortSignal When fire query.interrupt() Contact Us', async () => {
     const controller = new AbortController();
     const executor = new QueryExecutor();
 
@@ -1164,7 +1164,7 @@ describe('QueryExecutor abortSignal wiring', () => {
     }
   });
 
-  it('abort後はinterruptとiteratorの終了完了までquery registryから外さない', async () => {
+  it('We’re going to go through all of those', async () => {
     const controller = new AbortController();
     let resolveInterrupt!: () => void;
     let resolveReturn!: () => void;
@@ -1220,7 +1220,7 @@ describe('QueryExecutor abortSignal wiring', () => {
     expect(getActiveQueryCount()).toBe(activeBefore);
   });
 
-  it('abort後のSDK cleanupがハングしても有限時間でqueryを解放する', async () => {
+  it('If SDK closeup hangs, free the query in finite time', async () => {
     vi.useFakeTimers();
     try {
       const controller = new AbortController();
@@ -1265,7 +1265,7 @@ describe('QueryExecutor transient throttling', () => {
   });
 
   it.each(['result', 'exception', 'assistant'] as const)(
-    'tool_use後の%sによる429では同じpromptを再実行しない', async (channel) => {
+    'tool_use Later%s Depends 429 Same as prompt Don’t re-run', async (channel) => {
       const toolUse = {
         type: 'assistant', message: { content: [{ type: 'tool_use', id: 'tool-1', name: 'Bash', input: { command: 'touch marker' } }] },
         session_id: 'failed-session',
@@ -1284,7 +1284,7 @@ describe('QueryExecutor transient throttling', () => {
     },
   );
 
-  it('本文中のtool_use文字列だけなら429を再試行する', async () => {
+  it('We’re going to try 429 times', async () => {
     queryMock.mockReturnValueOnce(createMockQuery([
       createAssistantTextMessage('The literal string tool_use appears here.'),
       createAssistantRateLimitMessage(),
@@ -1297,7 +1297,7 @@ describe('QueryExecutor transient throttling', () => {
   });
 
   it.each(['exception', 'result', 'assistant', 'rate_limit_event'] as const)(
-    '%s の429を2回再試行し実行制約と成功結果を保持する', async (channel) => {
+    '%s 429 2 Retry and hold execution constraints and success results', async (channel) => {
       const makeFailure = () => {
         if (channel === 'exception') return createMockQuery([], new Error('HTTP 429: Too Many Requests'));
         if (channel === 'result') return createMockQuery([createResultMessage({
@@ -1354,7 +1354,7 @@ describe('QueryExecutor transient throttling', () => {
     'usage_limit_exceeded',
     'HTTP 429: Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace. Increase your spend cap to continue. HTTP 429',
-  ])('失敗resultの使い切りは再試行しない: %s', async (message) => {
+  ])('Failed result No retry: %s', async (message) => {
     queryMock.mockReturnValue(createMockQuery([createResultMessage({
       subtype: 'error_during_execution', is_error: true, errors: [message],
     })]));
@@ -1363,7 +1363,7 @@ describe('QueryExecutor transient throttling', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('429の再試行中に使い切りを受けたら追加queryを作らない', async () => {
+  it('If you get cut off during 429 retrys, do not make additional query', async () => {
     queryMock.mockReturnValueOnce(createMockQuery([], new Error('HTTP 429: Too Many Requests')))
       .mockReturnValue(createMockQuery([createRateLimitEventMessage({ status: 'rejected' })]));
     const pending = new QueryExecutor().execute('prompt', { cwd: '/tmp/project' });
@@ -1373,7 +1373,7 @@ describe('QueryExecutor transient throttling', () => {
     expect(queryMock).toHaveBeenCalledTimes(2);
   });
 
-  it('429の待機中に中断したらqueryを追加せず登録を解放する', async () => {
+  it('If we stop while 429 wait, we’ll release the registration without adding the query', async () => {
     queryMock.mockReturnValue(createMockQuery([], new Error('HTTP 429: Too Many Requests')));
     const controller = new AbortController();
     const activeBefore = getActiveQueryCount();
@@ -1388,7 +1388,7 @@ describe('QueryExecutor transient throttling', () => {
 });
 
 describe('QueryExecutor rate limit cause preservation', () => {
-  it('通常のis_error resultに含まれる既存の構造化出力を保持する', async () => {
+  it('Keep the existing structure output contained in the normal i_error result', async () => {
     queryMock.mockReturnValue(createMockQuery([createResultMessage({
       is_error: true, result: 'partial answer', structured_output: { partial: true },
     })]));
@@ -1398,7 +1398,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledOnce();
   });
 
-  it('is_error resultの429は予算後の終端イベントでも失敗として返す', async () => {
+  it('This function returns the value of the value of the value of the value of the value of the value', async () => {
     vi.useFakeTimers();
     queryMock.mockReturnValue(createMockQuery([createResultMessage({ is_error: true, result: 'HTTP 429: Too Many Requests' })]));
     const onStream = vi.fn();
@@ -1413,7 +1413,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     vi.useRealTimers();
   });
 
-  it('api_error_statusだけの429を再試行して成功する', async () => {
+  it('We’re going to use api_error_status', async () => {
     vi.useFakeTimers();
     queryMock.mockReturnValueOnce(createMockQuery([createResultMessage({ is_error: true, api_error_status: 429, result: 'request rejected' })]))
       .mockReturnValueOnce(createMockQuery([createResultMessage({ result: 'final answer' })]));
@@ -1426,22 +1426,22 @@ describe('QueryExecutor rate limit cause preservation', () => {
     vi.useRealTimers();
   });
 
-  it('api_error_statusの429に使い切りが伴う場合は即終了する', async () => {
+  it('We’re going to call this api_error_status', async () => {
     queryMock.mockReturnValue(createMockQuery([createResultMessage({ is_error: true, api_error_status: 429, result: 'usage_limit_exceeded' })]));
     expect(await new QueryExecutor().execute('prompt', { cwd: '/tmp/project' })).toMatchObject({ success: false, errorKind: 'rate_limit' });
     expect(queryMock).toHaveBeenCalledOnce();
   });
 
-  it('成功resultのapi_error_statusは失敗入力として分類しない', async () => {
+  it('The result api_error_status will not be classified as a failure input', async () => {
     queryMock.mockReturnValue(createMockQuery([createResultMessage({ is_error: false, api_error_status: 429, result: 'final answer' })]));
     expect(await new QueryExecutor().execute('prompt', { cwd: '/tmp/project' })).toMatchObject({ success: true, content: 'final answer' });
     expect(queryMock).toHaveBeenCalledOnce();
   });
 
-  it('本文の引用と後続の空のrate_limit属性を混同せず再試行する', async () => {
+  it('Retry text quotes without confusing empty-lit attribute', async () => {
     vi.useFakeTimers();
     queryMock.mockReturnValueOnce(createMockQuery([
-      createAssistantTextMessage('説明: usage_limit_exceeded'), createAssistantRateLimitMessage(),
+      createAssistantTextMessage('Description: usage_limit_exceeded'), createAssistantRateLimitMessage(),
     ])).mockReturnValueOnce(createMockQuery([createResultMessage({ result: 'final answer' })]));
     const pending = new QueryExecutor().execute('prompt', { cwd: '/tmp/project' });
     await vi.advanceTimersByTimeAsync(999);
@@ -1451,7 +1451,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
   });
-  it('最終result callbackの失敗を応答に保持してquery登録を解放する', async () => {
+  it('Free the query registration by holding the last result callrback failure in response', async () => {
     const activeBefore = getActiveQueryCount();
     queryMock.mockReturnValue(createMockQuery([createResultMessage({ result: 'done' })]));
     const result = await new QueryExecutor().execute('prompt', { cwd: '/tmp/project', onStream: (event) => {
@@ -1465,7 +1465,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     vi.clearAllMocks();
   });
 
-  it('assistant.error の rate_limit は8回再試行後に exit code 1 より優先する', async () => {
+  it('ansistant.error’s rate_litit ’prefers to extcode 1 after eight retrys', async () => {
     vi.useFakeTimers();
     // Given
     queryMock.mockReturnValue(
@@ -1485,7 +1485,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(9);
   });
 
-  it('rate_limit_event が観測された場合は SDK event の詳細を返す', async () => {
+  it('Returns the details of SDKent if rate_limit_event is observed', async () => {
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1505,9 +1505,9 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('status=allowed なら overageStatus=rejected でも rate_limit 扱いせずリクエストを完走させる', async () => {
-    // overage 未提供の組織では overageStatus が恒常的に 'rejected' になるが、
-    // ベース status が 'allowed' であればリクエストは成功するため rate_limit ではない。
+  it('status=allowed Okay overageStatus=rejected But... rate_limit Complete requests without handling', async () => {
+    // overage Not provided by organizations overageStatus but always 'rejected' It’s gonna be
+    // If base status is 'subspected' the request will succeed, so the request will not be rate_litit.
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1531,7 +1531,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('status=rejected でも overageStatus=allowed なら overage で救済されるので rate_limit 扱いしない', async () => {
+  it('status=rejected But... overageStatus=allowed Okay overage and remedy rate_limit Don’t handle', async () => {
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1555,7 +1555,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('Claude response の result 文面が rate limit を示す場合はその文面を返す', async () => {
+  it('Returns the statement if the result statement of the Clade request is shown by the line limit', async () => {
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1577,7 +1577,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('Claude SDK の HTTP 429 は8回の待機後に sdk_error の rate_limited を返す', async () => {
+  it('Brad SDK HTTP 429 returns normal_release of sdk_error eight times', async () => {
     vi.useFakeTimers();
     // Given
     queryMock.mockReturnValue(
@@ -1605,7 +1605,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(9);
   });
 
-  it('assistant text のみで rate limit が示された場合はその文面を返す', async () => {
+  it('Returns the text if the line limit is shown only in an ansistant text', async () => {
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1624,7 +1624,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('assistant text の一般的な rate limit / 429 記述は rate_limited にしない', async () => {
+  it('General line limit / 429 text does not set rate_limited', async () => {
     // Given
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1646,9 +1646,9 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(result.errorKind).toBeUndefined();
   });
 
-  it('assistant text が通知文を引用しているだけなら rate_limited にしない', async () => {
-    // Given: ファイル内容の報告に rate limit 通知と同じ語が含まれる (#1674)
-    const reply = 'marker.txt の内容: このリポジトリの検出パターンは usage_limit_exceeded です。';
+  it('Do not use line_limited if extant text only quotes notifications', async () => {
+    // Given: File contents report contains the same word as rate license notification (#1674)
+    const reply = 'marker.txt Contents: This repository detection pattern is usage_limit_exceeded That’s right.';
     queryMock.mockReturnValue(
       createMockQuery([
         createAssistantTextMessage(reply),
@@ -1667,12 +1667,12 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(result.rateLimitInfo).toBeUndefined();
   });
 
-  it('複数行の assistant text の一部が通知文と同じ形でも rate_limited にしない', async () => {
-    // Given: 通知文を 1 行まるごと引用した上で説明を続けている
+  it('Do not allow part of multiple lines of ansistant text to have the same shape as the notification statement', async () => {
+    // Given: Continues the description by quoting every line of notifications
     const reply = [
-      'Claude CLI は上限到達時に次の文面を返します。',
+      'Claude CLI returns the following statement when the upper limit is reached.',
       "You're out of extra usage · resets 2:30pm (Asia/Tokyo)",
-      'この文面を検出対象に追加してください。',
+      'Please add this statement to the detection object.',
     ].join('\n');
     queryMock.mockReturnValue(
       createMockQuery([
@@ -1690,11 +1690,11 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(result.errorKind).toBeUndefined();
   });
 
-  it('前の assistant message が通常の本文でも、後続の通知文だけの message は rate_limited として検出する', async () => {
-    // Given: 通常の応答の後に通知文が単独 message として届く
+  it('Even if the previous ansistant message is a normal text, the post-recorded message will be detected as rate_required', async () => {
+    // After a normal response, a notification message will be delivered as a single message
     const query = createMockQueryThatFailsAfterFirstMessage(
       createAssistantTextMessage("You're out of extra usage · resets 2:30pm (Asia/Tokyo)"),
-      [createAssistantTextMessage('ファイルを確認しています。')],
+      [createAssistantTextMessage('Check the file.')],
     );
     queryMock.mockReturnValue(query);
     const executor = new QueryExecutor();
@@ -1709,7 +1709,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(result.rateLimitInfo?.source).toBe('stream_marker');
   });
 
-  it('stream 本文の rate limit マーカーを検出した時点で購読を打ち切り rate_limited として返す', async () => {
+  it('When the stream text is detected, stop subscribed as rate_limited', async () => {
     // Given
     const query = createMockQueryThatFailsAfterFirstMessage(
       createAssistantTextMessage("You're out of extra usage · resets 2:30pm (Asia/Tokyo)"),
@@ -1729,7 +1729,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(queryMock).toHaveBeenCalledTimes(1);
   });
 
-  it('sessionId 付きの一時的な RateLimit は resume を保持して8回再試行する', async () => {
+  it('A temporary LatLitmite with sessionId holds the return and retrys eight times', async () => {
     vi.useFakeTimers();
     // Given
     queryMock.mockImplementation(() => (
@@ -1754,7 +1754,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     }
   });
 
-  it('sessionId 付き実行で rejected の rate_limit_event を観測した場合も no-resume retry を行わない', async () => {
+  it('sessionId In Pre run rejected  rate_limit_event If you observe no-resume retry Don’t do', async () => {
     // Given
     queryMock.mockImplementation(() => (
       createMockQuery([
@@ -1778,7 +1778,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     ).toBe('resume-session-1');
   });
 
-  it('RateLimit シグナルがない generic exit code error は既存どおり no-resume retry する', async () => {
+  it('No RedLime signal', async () => {
     // Given
     queryMock.mockImplementation(() => createMockQuery([], new Error(EXIT_CODE_MESSAGE)));
     const executor = new QueryExecutor();
@@ -1808,7 +1808,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     ).toBeUndefined();
   });
 
-  it('tool_use後のexit code errorではsessionを外して同じpromptを再実行しない', async () => {
+  it('We’re not going to do the same procedure again', async () => {
     const toolUse = {
       type: 'assistant', message: { content: [{ type: 'tool_use', id: 'tool-1', name: 'Bash', input: { command: 'touch marker' } }] },
       session_id: 'resume-session-1',
@@ -1827,7 +1827,7 @@ describe('QueryExecutor rate limit cause preservation', () => {
     expect(onActivity).toHaveBeenCalledOnce();
   });
 
-  it('Skills 無効の resume 失敗を再試行するときも、SDK の空の Skill allowlist を維持する', async () => {
+  it('Keep SDK’s empty kill permission list even when trying to retry invalid return failures', async () => {
     queryMock.mockImplementation(() => createMockQuery([], new Error(EXIT_CODE_MESSAGE)));
     const executor = new QueryExecutor();
 
@@ -1846,14 +1846,14 @@ describe('QueryExecutor rate limit cause preservation', () => {
     ['allowed', 'allowed'],
     ['allowed_warning', 'allowed_warning'],
     ['allowed', 'allowed_warning'],
-    // overage 未提供のため overageStatus が恒常的に rejected だが、ベースは通っている
+    // overage Not available overageStatus but always rejected but the base is running
     ['allowed', 'rejected'],
     ['allowed_warning', 'rejected'],
-    // ベースは超過しているが overage で救済される
+    // The base is over-extended, but the upper-age will save you.
     ['rejected', 'allowed'],
     ['rejected', 'allowed_warning'],
   ] as const)(
-    'rate_limit_event status=%s overageStatus=%s は失敗扱いせず generic error と no-resume retry を維持する',
+    'rate_limit_event status=%s overageStatus=%s does not handle failure generic error  no-resume retry Keep me in touch',
     async (status, overageStatus) => {
       // Given
       queryMock.mockImplementation(() => (
@@ -1937,7 +1937,7 @@ describe('sdkMessageToStreamEvent', () => {
     }]]);
   });
 
-  it('assistant.error を assistant_error イベントとして流す', () => {
+  it('exports ansistant. error as an assistant_error event', () => {
     const callback = vi.fn<(event: StreamEvent) => void>();
 
     sdkMessageToStreamEvent(
@@ -1962,7 +1962,7 @@ describe('sdkMessageToStreamEvent', () => {
     });
   });
 
-  it('rate_limit_event を rate_limit イベントとして流す', () => {
+  it('Release rate_limit_event as the rate_libmit event', () => {
     const callback = vi.fn<(event: StreamEvent) => void>();
 
     sdkMessageToStreamEvent(

@@ -251,7 +251,7 @@ describe('run-meta lookup', () => {
     });
   });
 
-  it('occurrenceが欠けたresume_pointを補完せず拒否する', () => {
+  it('Uncompletionated return_point missing', () => {
     const metaPath = path.join(
       projectDir,
       '.takt',

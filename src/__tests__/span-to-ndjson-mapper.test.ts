@@ -72,7 +72,7 @@ describe('span-to-ndjson mapper', () => {
     });
   });
 
-  it('canonical workflow stack frameにoccurrenceが欠けたspanはfail-fastする', () => {
+  it('If you’re not sure how to do this, you can do it', () => {
     const span: SpanSnapshot = {
       name: 'step.implement',
       startTime: [1_778_777_200, 0],

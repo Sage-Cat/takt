@@ -174,7 +174,7 @@ describe('Web UI chat input', () => {
   });
 
   it('normalizes a chat message', () => {
-    expect(parseWebChatMessage({ text: '  相談したい  ' })).toBe('相談したい');
+    expect(parseWebChatMessage({ text: '  I want to consult  ' })).toBe('I want to consult');
     expect(parseWebChatMessageRequest({
       text: '  /go  ',
       taskActionOptionId: 'restart:plan',
@@ -297,12 +297,12 @@ describe('Web UI chat input', () => {
       task: 'original order',
       status: 'failed',
     });
-    await expect(service.send(created.id, 'さらに修正')).resolves.toEqual({
+    await expect(service.send(created.id, 'More fixes')).resolves.toEqual({
       kind: 'assistant_response',
       content: 'continue editing',
     });
     expect(session.handleUserMessage).toHaveBeenNthCalledWith(1, { text: '/go' });
-    expect(session.handleUserMessage).toHaveBeenNthCalledWith(2, { text: 'さらに修正' });
+    expect(session.handleUserMessage).toHaveBeenNthCalledWith(2, { text: 'More fixes' });
   });
 
   it('rejects Continue and Cancel while a Retry finalization reservation is held', async () => {
@@ -453,7 +453,7 @@ describe('Web UI chat input', () => {
       retrySelection: { kind: 'restart' },
     });
     expect(firstClaim.reservationToken).toEqual(expect.any(String));
-    await expect(service.send(created.id, 'もう一度')).rejects.toThrow('already been finalized');
+    await expect(service.send(created.id, 'Again')).rejects.toThrow('already been finalized');
     expect(() => service.claimTaskAction!(created.id, 'restart:plan'))
       .toThrow('already been finalized');
     expect(() => service.releaseTaskAction!(created.id, 'wrong-reservation'))
@@ -462,7 +462,7 @@ describe('Web UI chat input', () => {
     const reclaimed = service.claimTaskAction(created.id, 'restart:plan');
     expect(reclaimed.reservationToken).not.toBe(firstClaim.reservationToken);
     service.commitTaskAction(created.id, reclaimed.reservationToken);
-    await expect(service.send(created.id, 'もう一度')).rejects.toThrow('already been finalized');
+    await expect(service.send(created.id, 'Again')).rejects.toThrow('already been finalized');
     expect(() => service.restart!(created.id)).toThrow('already been finalized');
     expect(() => service.releaseTaskAction!(created.id, reclaimed.reservationToken))
       .toThrow('not owned');
@@ -535,14 +535,14 @@ describe('Web UI chat input', () => {
     mockCreateConversationSession.mockReturnValue(session);
     const service = createWebChatService();
     const created = service.create('/repo', { workflow: 'default', mode: 'assistant' });
-    const pending = service.send(created.id, '待機');
+    const pending = service.send(created.id, 'Stand by');
     await Promise.resolve();
 
     for (let index = 0; index < 20; index += 1) {
       service.create('/repo', { workflow: 'default', mode: 'assistant' });
     }
 
-    await expect(service.send(created.id, '再送')).rejects.toThrow('busy');
+    await expect(service.send(created.id, 'Resend')).rejects.toThrow('busy');
     resolveMessage();
     await expect(pending).resolves.toEqual({ kind: 'assistant_response', content: 'response' });
   });
@@ -591,8 +591,8 @@ describe('Web UI chat input', () => {
 describe('Web UI chat session settings', () => {
   it('rebuilds with TUI-compatible handoff history and keeps the session id', () => {
     const history = [
-      { role: 'user' as const, content: '認証を追加したい' },
-      { role: 'assistant' as const, content: '方式を確認します。' },
+      { role: 'user' as const, content: 'Want to add authentication' },
+      { role: 'assistant' as const, content: 'Check the method.' },
     ];
     const initialSession = createSessionDouble(history);
     const switchedSession = createSessionDouble(history);
@@ -653,11 +653,11 @@ describe('Web UI chat session settings', () => {
 
     expect(() => service.reconfigure(created.id, { workflow: 'review', mode: 'assistant' }))
       .toThrow('rebuild failed');
-    await expect(service.send(created.id, '続ける')).resolves.toEqual({
+    await expect(service.send(created.id, 'Contact Us')).resolves.toEqual({
       kind: 'assistant_response',
       content: 'response',
     });
-    expect(initialSession.handleUserMessage).toHaveBeenCalledWith({ text: '続ける' });
+    expect(initialSession.handleUserMessage).toHaveBeenCalledWith({ text: 'Contact Us' });
   });
 
   it('discards a Retry draft only after a successful restart and accepts a new draft', async () => {
@@ -713,9 +713,9 @@ describe('Web UI chat session settings', () => {
   it('forwards only provider thinking events to the Web UI stream', async () => {
     const session = createSessionDouble();
     session.handleUserMessage.mockImplementationOnce(async (input) => {
-      input.onStream?.({ type: 'thinking', data: { thinking: '調査中' } });
-      input.onStream?.({ type: 'text', data: { text: '回答の断片' } });
-      input.onStream?.({ type: 'thinking', data: { thinking: 'です。' } });
+      input.onStream?.({ type: 'thinking', data: { thinking: 'Contact Us' } });
+      input.onStream?.({ type: 'text', data: { text: 'Response fragments' } });
+      input.onStream?.({ type: 'thinking', data: { thinking: 'That’s right.' } });
       return { kind: 'assistant_response', content: 'response' };
     });
     mockCreateConversationSession.mockReturnValue(session);
@@ -723,10 +723,10 @@ describe('Web UI chat session settings', () => {
     const created = service.create('/repo', { workflow: 'default', mode: 'assistant' });
     const thinking: string[] = [];
 
-    await expect(service.send(created.id, '相談', (content) => thinking.push(content)))
+    await expect(service.send(created.id, 'Counsel', (content) => thinking.push(content)))
       .resolves.toEqual({ kind: 'assistant_response', content: 'response' });
-    expect(thinking).toEqual(['調査中', 'です。']);
-    await expect(service.send(created.id, '通常会話', undefined, 'restart:plan'))
+    expect(thinking).toEqual(['Contact Us', 'That’s right.']);
+    await expect(service.send(created.id, 'Regular Conversation', undefined, 'restart:plan'))
       .rejects.toThrow('only valid for task action conversations');
   });
 });

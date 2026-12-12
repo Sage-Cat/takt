@@ -10,7 +10,7 @@ vi.mock('../infra/goals/store.js', () => ({ GoalStore: class { getSync = doubles
 
 const member = { repositoryDirectory: '/repositories/api', goalId: goalRecord().id };
 const target = { ...member, targetSha: 'b'.repeat(40) };
-const workspace = { id: epicWorkspaceId, name: '連携', repositoryDirectories: [member.repositoryDirectory] };
+const workspace = { id: epicWorkspaceId, name: 'Contact Us', repositoryDirectories: [member.repositoryDirectory] };
 
 beforeEach(() => {
   vi.resetAllMocks();

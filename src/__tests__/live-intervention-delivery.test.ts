@@ -11,7 +11,7 @@ describe('live intervention delivery settlement', () => {
       read: () => ({
         ...createLiveInterventionState(), issuedTotal: 2, pending: 1, deliveredNextStep: 1,
         instructions: [
-          { instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs は変えない', state: 'deliveredNextStep' },
+          { instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs not changed', state: 'deliveredNextStep' },
           { instructionId: 2, issuedAt: '2026-10-29T00:00:01.000Z', content: 'later instruction', state: 'pending' },
         ],
       }),
@@ -33,7 +33,7 @@ describe('live intervention delivery settlement', () => {
 
   it('exposes delivered history to a child while keeping unrelated pending instructions and delivery ownership in the parent', async () => {
     let state = reduceLiveInterventionEvent(createLiveInterventionState(), {
-      type: 'issued', instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs は変えない',
+      type: 'issued', instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs not changed',
     });
     state = reduceLiveInterventionEvent(state, {
       type: 'delivered', instructionIds: [1], deliveredAt: '2026-10-29T00:00:01.000Z',
@@ -70,7 +70,7 @@ describe('live intervention delivery settlement', () => {
     expect(parent.commitDelivery).not.toHaveBeenCalled();
     const prepared = await child.prepareDelivery({ mode: 'next_step', step: 'adjudicate', phase: 1 });
     expect(prepared.instructionIds).toEqual([2]);
-    for (const content of ['docs は変えない', 'run the focused tests']) {
+    for (const content of ['docs not changed', 'run the focused tests']) {
       expect(prepared.prompt.split(content)).toHaveLength(2);
     }
     await child.commitDelivery(prepared);

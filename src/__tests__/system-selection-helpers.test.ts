@@ -24,7 +24,7 @@ function createWorkflowState(): WorkflowState {
 }
 
 describe('system-selection-helpers', () => {
-  it('candidate snapshot を resolution context 内で一度だけ評価する', () => {
+  it('We’re going to have to do this in our browser', () => {
     const loadCandidates = vi.fn(() => [{ number: 587 }, { number: 586 }]);
     const resolutionContext = {
       cache: new Map<string, unknown>(),
@@ -38,14 +38,14 @@ describe('system-selection-helpers', () => {
     expect(first).toBe(second);
   });
 
-  it('前回選択番号の次候補へ巡回する', () => {
+  it('Walk to the next candidate for last selection number', () => {
     expect(selectNextCandidate(
       [{ number: 587 }, { number: 586 }],
       587,
     )).toEqual({ number: 586 });
   });
 
-  it('workflow state から前回選択番号を読む', () => {
+  it('Read last selection from workingspace state', () => {
     const state = createWorkflowState();
     state.systemContexts.set('route_context', {
       selected_issue: { exists: true, number: 586 },
@@ -54,7 +54,7 @@ describe('system-selection-helpers', () => {
     expect(readPreviousSelectedNumber(state, 'route_context', 'selected_issue')).toBe(586);
   });
 
-  it('resolution context から同一 step の解決済み番号を読む', () => {
+  it('Reads the same step number from connection context', () => {
     const resolutionContext = {
       cache: new Map<string, unknown>(),
       resolvedBindings: new Map<string, unknown>([

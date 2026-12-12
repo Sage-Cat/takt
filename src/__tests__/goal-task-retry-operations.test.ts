@@ -25,13 +25,13 @@ beforeEach(() => {
   doubles.get.mockImplementation(async (id: string) => ({ ...goal, id }));
   doubles.update.mockImplementation(async (_id: string, transform: (goal: Goal) => Goal) => { goal = transform(goal); return goal; });
   doubles.states.mockImplementation(() => [state]);
-  doubles.tasks.mockImplementation(() => [{ ...state, content: '元の指示', data: { task: '元の指示', start_step: 'implement', retry_note: '以前の注意' } }]);
+  doubles.tasks.mockImplementation(() => [{ ...state, content: 'Original Instruction', data: { task: 'Original Instruction', start_step: 'implement', retry_note: 'Previous Notes' } }]);
   doubles.exceeded.mockImplementation(() => { state = { ...state, kind: 'pending', status: 'pending' }; });
   doubles.remove.mockReturnValue(true); doubles.included.mockResolvedValue(true); doubles.sha.mockResolvedValue('b'.repeat(40));
 });
 it('resumes exceeded work using its saved stop and does nothing on a repeated request', async () => {
-  expect((await requeueTaktGoalTask({ ...input, retryNote: '追加の注意' }, {}, signal)).isError).toBeUndefined();
-  expect(state.status).toBe('pending'); expect(doubles.exceeded).toHaveBeenCalledExactlyOnceWith('task-a', { retryNote: expect.stringContaining('追加の注意') });
+  expect((await requeueTaktGoalTask({ ...input, retryNote: 'Additional Notes' }, {}, signal)).isError).toBeUndefined();
+  expect(state.status).toBe('pending'); expect(doubles.exceeded).toHaveBeenCalledExactlyOnceWith('task-a', { retryNote: expect.stringContaining('Additional Notes') });
   expect(goal.workLog).toHaveLength(1); expect(doubles.ensure).toHaveBeenCalledExactlyOnceWith(input.cwd);
   expect((await requeueTaktGoalTask(input, {}, signal)).isError).toBeUndefined(); expect(doubles.exceeded).toHaveBeenCalledOnce();
 });
@@ -50,7 +50,7 @@ it('rejects a runtime assignment outside the manager candidates on requeue', asy
 });
 it.each(['pending', 'running', 'completed'] as const)('leaves a %s task unchanged on retry', async (status) => {
   state = { ...state, kind: status, status };
-  expect((await retryTaktGoalTask({ ...input, task: '修正した指示' }, {}, signal)).isError).toBeUndefined();
+  expect((await retryTaktGoalTask({ ...input, task: 'Corrected instructions' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.exceeded).not.toHaveBeenCalled(); expect(doubles.update).not.toHaveBeenCalled();
 });
 it('rejects another goal and invalid exceeded restart choices', async () => {
@@ -60,22 +60,22 @@ it('rejects another goal and invalid exceeded restart choices', async () => {
 });
 it.each(['failed', 'exceeded'] as const)('removes stopped %s work without a saved result and records the reason', async (status) => {
   state = { ...state, kind: status, status };
-  expect((await removeTaktGoalTask({ ...input, reason: '別の方法に変更' }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Change to another method' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.remove).toHaveBeenCalledWith(expect.objectContaining({ name: 'task-a', kind: status }), { quiet: true, requireCleanupSuccess: true });
-  expect(goal.workLog).toEqual([expect.objectContaining({ summary: expect.stringContaining('別の方法に変更') })]);
+  expect(goal.workLog).toEqual([expect.objectContaining({ summary: expect.stringContaining('Change to another method') })]);
   doubles.states.mockReturnValue([]);
-  expect((await removeTaktGoalTask({ ...input, reason: '別の方法に変更' }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Change to another method' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.remove).toHaveBeenCalledOnce(); expect(goal.workLog).toHaveLength(1);
 });
 it.each(['running', 'unmerged', 'other goal'] as const)('rejects removal of %s work before resource deletion', async (condition) => {
   if (condition === 'running') state = { ...state, kind: 'running', status: 'running' };
   if (condition === 'other goal') state = { ...state, goalId: 'other' };
   if (condition === 'unmerged') { state = { ...state, kind: 'completed', status: 'completed', completion: { success: true, interrupted: false, sha: 'a'.repeat(40) } }; doubles.included.mockResolvedValue(false); }
-  expect((await removeTaktGoalTask({ ...input, reason: '片付け' }, {}, signal)).isError).toBe(true); expect(doubles.remove).not.toHaveBeenCalled();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Clean up' }, {}, signal)).isError).toBe(true); expect(doubles.remove).not.toHaveBeenCalled();
 });
 it.each(['completed', 'pr_failed', 'failed', 'exceeded'] as const)('checks Git containment before cleaning up a saved %s result', async (status) => {
   state = { ...state, kind: status, status, completion: { success: status === 'completed', interrupted: false, sha: 'a'.repeat(40) } };
-  expect((await removeTaktGoalTask({ ...input, reason: '取り込み済み' }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'RECRUIT' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.sha).toHaveBeenCalledExactlyOnceWith(input.cwd, goal.branch, signal);
   expect(doubles.included).toHaveBeenCalledWith('/project', 'a'.repeat(40), 'b'.repeat(40), signal);
   expect(doubles.remove).toHaveBeenCalledWith(expect.objectContaining({ name: input.taskName, kind: status }), { quiet: true, requireCleanupSuccess: true });
@@ -84,24 +84,24 @@ it.each(['completed', 'pr_failed', 'failed', 'exceeded'] as const)('checks Git c
 it('cancels pending work while its goal is paused and records the reason', async () => {
   goal.executionStatus = 'paused';
   state = { ...state, kind: 'pending', status: 'pending' };
-  doubles.tasks.mockReturnValue([{ name: input.taskName, kind: 'pending', content: '予定作業' }]);
-  expect((await removeTaktGoalTask({ ...input, reason: '不要になった予定を取消' }, {}, signal)).isError).toBeUndefined();
+  doubles.tasks.mockReturnValue([{ name: input.taskName, kind: 'pending', content: 'Scheduled work' }]);
+  expect((await removeTaktGoalTask({ ...input, reason: 'Cancel a schedule that is no longer needed' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.remove).toHaveBeenCalledWith(expect.objectContaining({ kind: 'pending' }), { quiet: true, requireCleanupSuccess: true });
   expect(goal.executionStatus).toBe('paused');
-  expect(goal.workLog.at(-1)!.summary).toContain('不要になった予定を取消');
+  expect(goal.workLog.at(-1)!.summary).toContain('Cancel a schedule that is no longer needed');
 });
 
 it.each(['completed', 'pr_failed', 'failed', 'exceeded'] as const)('discards an unintegrated %s result only with an explicit discard flag', async (status) => {
   state = { ...state, kind: status, status, completion: { success: status === 'completed', interrupted: false, sha: 'a'.repeat(40) } };
   doubles.included.mockResolvedValue(false);
-  expect((await removeTaktGoalTask({ ...input, reason: '不要な成果' }, {}, signal)).isError).toBe(true);
-  expect((await removeTaktGoalTask({ ...input, reason: '不要な成果', discardUnmerged: false }, {}, signal)).isError).toBe(true);
+  expect((await removeTaktGoalTask({ ...input, reason: 'I don’t want to do this' }, {}, signal)).isError).toBe(true);
+  expect((await removeTaktGoalTask({ ...input, reason: 'I don’t want to do this', discardUnmerged: false }, {}, signal)).isError).toBe(true);
   expect(doubles.remove).not.toHaveBeenCalled();
   expect(doubles.update).not.toHaveBeenCalled();
-  expect((await removeTaktGoalTask({ ...input, reason: '人の破棄指示', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Destruction of a person', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
   expect(doubles.remove).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: input.taskName, kind: status }), { quiet: true, requireCleanupSuccess: true });
   expect(goal.workLog.at(-1)!.summary).toContain('discardUnmerged: true');
-  expect(goal.workLog.at(-1)!.summary).toContain('人の破棄指示');
+  expect(goal.workLog.at(-1)!.summary).toContain('Destruction of a person');
 });
 
 it.each([
@@ -110,11 +110,11 @@ it.each([
   ['failed', 'completed'],
 ] as const)('requires explicit discard for a %s result without a saved SHA (workflow: %s)', async (status, workflowResult) => {
   state = { ...state, kind: status, status, completion: { success: status === 'completed', interrupted: false, workflowResult, shaUnavailableReason: 'SHA unavailable' } };
-  expect((await removeTaktGoalTask({ ...input, reason: '片付け' }, {}, signal)).isError).toBe(true);
+  expect((await removeTaktGoalTask({ ...input, reason: 'Clean up' }, {}, signal)).isError).toBe(true);
   expect(doubles.included).not.toHaveBeenCalled();
   expect(doubles.remove).not.toHaveBeenCalled();
   expect(doubles.update).not.toHaveBeenCalled();
-  expect((await removeTaktGoalTask({ ...input, reason: '人の破棄指示', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Destruction of a person', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
   expect(doubles.remove).toHaveBeenCalledOnce();
   expect(goal.workLog.at(-1)!.summary).toContain('discardUnmerged: true');
 });
@@ -123,7 +123,7 @@ it.each(['running', 'other goal', 'cleanup failure'] as const)('does not bypass 
   if (condition === 'running') state = { ...state, kind: 'running', status: 'running' };
   if (condition === 'other goal') state = { ...state, goalId: 'other' };
   if (condition === 'cleanup failure') doubles.remove.mockReturnValue(false);
-  expect((await removeTaktGoalTask({ ...input, reason: '片付け', discardUnmerged: true }, {}, signal)).isError).toBe(true);
+  expect((await removeTaktGoalTask({ ...input, reason: 'Clean up', discardUnmerged: true }, {}, signal)).isError).toBe(true);
   expect(goal.workLog).toHaveLength(0);
   if (condition !== 'cleanup failure') expect(doubles.remove).not.toHaveBeenCalled();
 });
@@ -146,7 +146,7 @@ it.each(['pending', 'completed'] as const)('removes a %s PR merge task without t
   goal = { ...goal, status: 'awaiting_merge' };
   state = { ...state, kind: status, status, mergeTask: true,
     ...(status === 'completed' ? { completion: { success: true, interrupted: false, mergeOutcome: 'prepared' } } : {}) };
-  expect((await removeTaktGoalTask({ ...input, reason: '仕上げタスクの片付け' }, {}, signal)).isError).toBeUndefined();
+  expect((await removeTaktGoalTask({ ...input, reason: 'Finishing task cleaning' }, {}, signal)).isError).toBeUndefined();
   expect(doubles.sha).not.toHaveBeenCalled();
   expect(doubles.included).not.toHaveBeenCalled();
   expect(doubles.remove).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: input.taskName, kind: status }), { quiet: true, requireCleanupSuccess: true });
@@ -159,13 +159,13 @@ it.each(['pending', 'completed', 'failed', 'exceeded', 'pr_failed'] as const)(
     doubles.lstat.mockReturnValue({});
     doubles.unpublished.mockResolvedValue(true);
     for (const discardUnmerged of [undefined, false]) {
-      expect((await removeTaktGoalTask({ ...input, reason: '片付け', discardUnmerged }, {}, signal)).isError).toBe(true);
+      expect((await removeTaktGoalTask({ ...input, reason: 'Clean up', discardUnmerged }, {}, signal)).isError).toBe(true);
     }
     expect(doubles.assertWorktree).toHaveBeenCalledWith(input.cwd, '/clone');
     expect(doubles.unpublished).toHaveBeenCalledWith('/clone', goal.branch, undefined, signal);
     expect(doubles.remove).not.toHaveBeenCalled();
     expect(doubles.update).not.toHaveBeenCalled();
-    expect((await removeTaktGoalTask({ ...input, reason: '破棄', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
+    expect((await removeTaktGoalTask({ ...input, reason: 'Discard', discardUnmerged: true }, {}, signal)).isError).toBeUndefined();
     expect(doubles.remove).toHaveBeenCalledOnce();
     expect(goal.workLog.at(-1)!.summary).toContain('discardUnmerged: true');
   },
@@ -179,7 +179,7 @@ it.each(['published', 'missing', 'inspection failure', 'invalid path'] as const)
     if (condition === 'inspection failure') doubles.unpublished.mockRejectedValue(new Error('Git unavailable'));
     if (condition === 'invalid path') doubles.assertWorktree.mockImplementation(() => { throw new Error('Invalid path'); });
     const rejected = condition === 'inspection failure' || condition === 'invalid path';
-    expect((await removeTaktGoalTask({ ...input, reason: '片付け' }, {}, signal)).isError).toBe(rejected ? true : undefined);
+    expect((await removeTaktGoalTask({ ...input, reason: 'Clean up' }, {}, signal)).isError).toBe(rejected ? true : undefined);
     expect(doubles.remove).toHaveBeenCalledTimes(rejected ? 0 : 1);
     expect(doubles.update).toHaveBeenCalledTimes(rejected ? 0 : 1);
     if (condition === 'missing' || condition === 'invalid path') expect(doubles.unpublished).not.toHaveBeenCalled();

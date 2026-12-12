@@ -69,42 +69,42 @@ describe('run report summary', () => {
     const summary = summarizeRunReports([{
       filename: 'review-resolution.md',
       content: [
-        '## 要件との照合',
-        '| 対象 | 状態 | 根拠 |',
+        '## \u8981\u4ef6\u3068\u306e\u7167\u5408',
+        '| \u5bfe\u8c61 | \u72b6\u614b | \u6839\u62e0 |',
         '|---|---|---|',
-        '| 設定値を正規化する | 充足 | src/config.ts:10 |',
-        '## 指摘ごとの判断',
-        '| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |',
+        '| \u8a2d\u5b9a\u5024\u3092\u6b63\u898f\u5316\u3059\u308b | \u5145\u8db3 | src/config.ts:10 |',
+        '## \u6307\u6458\u3054\u3068\u306e\u5224\u65ad',
+        '| finding ID / \u51fa\u5178 | \u6280\u8853\u7684\u306a\u78ba\u8a8d\u7d50\u679c | \u4eca\u56de\u306e\u6271\u3044 | \u5bfe\u5fdc\u3059\u308b\u554f\u984cID | \u7406\u7531\u3068\u6839\u62e0 |',
         '|---|---|---|---|---|',
-        '| CONFIG-1 | 確認済み | 修正する | config-normalization | src/config.ts:10 |',
+        '| CONFIG-1 | \u78ba\u8a8d\u6e08\u307f | \u4fee\u6b63\u3059\u308b | config-normalization | src/config.ts:10 |',
       ].join('\n'),
     }]);
 
-    expect(summary?.fulfilledRequirements).toEqual(['設定値を正規化する']);
+    expect(summary?.fulfilledRequirements).toEqual(['\u8a2d\u5b9a\u5024\u3092\u6b63\u898f\u5316\u3059\u308b']);
     expect(summary?.unresolvedFindingCount).toBe(1);
   });
 
   it.each([
     {
       language: 'ja',
-      result: '結果: 修正対象あり',
-      decision: '判定の要約',
-      inherited: '引き継いだ問題の状態',
-      inheritedHeader: '| 問題ID | 元の受入条件 | 現在の状態 | 採用した確認結果と対象コード状態 | 解消状態の判定に残る確認・矛盾 |',
-      inheritedRow: '| CONFIG-OLD | 設定の互換性 | 解消済み | verify.md のコード状態で確認 | なし |',
-      repairs: '修正する問題',
-      repairsHeader: '| 問題ID | 関係する指摘 | 破られる条件 | 原因 | 関係する経路 | 根拠 | 受入条件 | 修正範囲 |',
-      references: '固定版の参照先',
-      referencesHeader: '| 問題ID | 実行識別と順序 | 計画・修正・検証の参照先 | 欠落・未完了 |',
-      findings: '指摘ごとの判断',
-      findingsHeader: '| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |',
-      treatments: ['修正する', '同じ問題へ統合', '外部確認待ち', '環境上確認不能', '持ち越す', '今回の修正対象にする', '根拠なし'],
-      external: '外部確認待ち',
-      externalHeader: '| 問題ID | 未確認の受入条件 | 要求上の根拠 | この環境で完了した修正と検証（対象のコード状態を含む） | 確認先と方法 | 確定に必要な証拠 |',
-      environment: '環境上確認不能',
-      environmentHeader: '| 指摘ID / 出典 | 未確認の条件 | この環境で確認できない理由 | 確定に必要な証拠 |',
-      premises: '未解決の前提',
-      premisesHeader: '| 指摘ID / 出典 | 確認済みの事実 | 採否・受入条件を決めるための未確定事項 | 次に必要な確認・判断 | 渡し先 |',
+      result: '\u7d50\u679c: \u4fee\u6b63\u5bfe\u8c61\u3042\u308a',
+      decision: '\u5224\u5b9a\u306e\u8981\u7d04',
+      inherited: '\u5f15\u304d\u7d99\u3044\u3060\u554f\u984c\u306e\u72b6\u614b',
+      inheritedHeader: '| \u554f\u984cID | \u5143\u306e\u53d7\u5165\u6761\u4ef6 | \u73fe\u5728\u306e\u72b6\u614b | \u63a1\u7528\u3057\u305f\u78ba\u8a8d\u7d50\u679c\u3068\u5bfe\u8c61\u30b3\u30fc\u30c9\u72b6\u614b | \u89e3\u6d88\u72b6\u614b\u306e\u5224\u5b9a\u306b\u6b8b\u308b\u78ba\u8a8d\u30fb\u77db\u76fe |',
+      inheritedRow: '| CONFIG-OLD | \u8a2d\u5b9a\u306e\u4e92\u63db\u6027 | \u89e3\u6d88\u6e08\u307f | verify.md \u306e\u30b3\u30fc\u30c9\u72b6\u614b\u3067\u78ba\u8a8d | \u306a\u3057 |',
+      repairs: '\u4fee\u6b63\u3059\u308b\u554f\u984c',
+      repairsHeader: '| \u554f\u984cID | \u95a2\u4fc2\u3059\u308b\u6307\u6458 | \u7834\u3089\u308c\u308b\u6761\u4ef6 | \u539f\u56e0 | \u95a2\u4fc2\u3059\u308b\u7d4c\u8def | \u6839\u62e0 | \u53d7\u5165\u6761\u4ef6 | \u4fee\u6b63\u7bc4\u56f2 |',
+      references: '\u56fa\u5b9a\u7248\u306e\u53c2\u7167\u5148',
+      referencesHeader: '| \u554f\u984cID | \u5b9f\u884c\u8b58\u5225\u3068\u9806\u5e8f | \u8a08\u753b\u30fb\u4fee\u6b63\u30fb\u691c\u8a3c\u306e\u53c2\u7167\u5148 | \u6b20\u843d\u30fb\u672a\u5b8c\u4e86 |',
+      findings: '\u6307\u6458\u3054\u3068\u306e\u5224\u65ad',
+      findingsHeader: '| finding ID / \u51fa\u5178 | \u6280\u8853\u7684\u306a\u78ba\u8a8d\u7d50\u679c | \u4eca\u56de\u306e\u6271\u3044 | \u5bfe\u5fdc\u3059\u308b\u554f\u984cID | \u7406\u7531\u3068\u6839\u62e0 |',
+      treatments: ['\u4fee\u6b63\u3059\u308b', '\u540c\u3058\u554f\u984c\u3078\u7d71\u5408', '\u5916\u90e8\u78ba\u8a8d\u5f85\u3061', '\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd', '\u6301\u3061\u8d8a\u3059', '\u4eca\u56de\u306e\u4fee\u6b63\u5bfe\u8c61\u306b\u3059\u308b', '\u6839\u62e0\u306a\u3057'],
+      external: '\u5916\u90e8\u78ba\u8a8d\u5f85\u3061',
+      externalHeader: '| \u554f\u984cID | \u672a\u78ba\u8a8d\u306e\u53d7\u5165\u6761\u4ef6 | \u8981\u6c42\u4e0a\u306e\u6839\u62e0 | \u3053\u306e\u74b0\u5883\u3067\u5b8c\u4e86\u3057\u305f\u4fee\u6b63\u3068\u691c\u8a3c\uff08\u5bfe\u8c61\u306e\u30b3\u30fc\u30c9\u72b6\u614b\u3092\u542b\u3080\uff09 | \u78ba\u8a8d\u5148\u3068\u65b9\u6cd5 | \u78ba\u5b9a\u306b\u5fc5\u8981\u306a\u8a3c\u62e0 |',
+      environment: '\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd',
+      environmentHeader: '| \u6307\u6458ID / \u51fa\u5178 | \u672a\u78ba\u8a8d\u306e\u6761\u4ef6 | \u3053\u306e\u74b0\u5883\u3067\u78ba\u8a8d\u3067\u304d\u306a\u3044\u7406\u7531 | \u78ba\u5b9a\u306b\u5fc5\u8981\u306a\u8a3c\u62e0 |',
+      premises: '\u672a\u89e3\u6c7a\u306e\u524d\u63d0',
+      premisesHeader: '| \u6307\u6458ID / \u51fa\u5178 | \u78ba\u8a8d\u6e08\u307f\u306e\u4e8b\u5b9f | \u63a1\u5426\u30fb\u53d7\u5165\u6761\u4ef6\u3092\u6c7a\u3081\u308b\u305f\u3081\u306e\u672a\u78ba\u5b9a\u4e8b\u9805 | \u6b21\u306b\u5fc5\u8981\u306a\u78ba\u8a8d\u30fb\u5224\u65ad | \u6e21\u3057\u5148 |',
     },
     {
       language: 'en',
@@ -182,7 +182,7 @@ describe('run report summary', () => {
   });
 
   it.each([
-    ['結果: 修正対象なし', '引き継いだ問題の状態', '指摘ごとの判断', '| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |', '確認後は問題なし'],
+    ['\u7d50\u679c: \u4fee\u6b63\u5bfe\u8c61\u306a\u3057', '\u5f15\u304d\u7d99\u3044\u3060\u554f\u984c\u306e\u72b6\u614b', '\u6307\u6458\u3054\u3068\u306e\u5224\u65ad', '| finding ID / \u51fa\u5178 | \u6280\u8853\u7684\u306a\u78ba\u8a8d\u7d50\u679c | \u4eca\u56de\u306e\u6271\u3044 | \u5bfe\u5fdc\u3059\u308b\u554f\u984cID | \u7406\u7531\u3068\u6839\u62e0 |', '\u78ba\u8a8d\u5f8c\u306f\u554f\u984c\u306a\u3057'],
     ['Result: No problems require repair', 'Inherited Problem Status', 'Decision for Each Finding', '| Finding ID / Source | Technical Check | Treatment in This Task | Problem ID | Reason and Evidence |', 'No issue after verification'],
   ])('reads %s with no inherited problems or repairs', (result, inherited, findings, header, treatment) => {
     const summary = summarizeRunReports([{
@@ -207,7 +207,7 @@ describe('run report summary', () => {
   });
 
   it.each([
-    ['指摘ごとの判断', '| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |', '持ち越す'],
+    ['\u6307\u6458\u3054\u3068\u306e\u5224\u65ad', '| finding ID / \u51fa\u5178 | \u6280\u8853\u7684\u306a\u78ba\u8a8d\u7d50\u679c | \u4eca\u56de\u306e\u6271\u3044 | \u5bfe\u5fdc\u3059\u308b\u554f\u984cID | \u7406\u7531\u3068\u6839\u62e0 |', '\u6301\u3061\u8d8a\u3059'],
     ['Decision for Each Finding', '| Finding ID / Source | Technical Check | Treatment in This Task | Problem ID | Reason and Evidence |', 'Carry forward'],
   ])('does not count %s carry-forward notes as unresolved findings', (findings, header, treatment) => {
     const summary = summarizeRunReports([{
@@ -216,7 +216,7 @@ describe('run report summary', () => {
         `## ${findings}`,
         header,
         '|---|---|---|---|---|',
-        `| PLAN-1 / plan.md | 未確認 | ${treatment} | none | 次の工程で扱う留意点 |`,
+        `| PLAN-1 / plan.md | \u672a\u78ba\u8a8d | ${treatment} | none | \u6b21\u306e\u5de5\u7a0b\u3067\u6271\u3046\u7559\u610f\u70b9 |`,
       ].join('\n'),
     }]);
 
@@ -224,7 +224,7 @@ describe('run report summary', () => {
   });
 
   it.each([
-    ['要件充足チェック', '| # | 要件 | 出典 | 状態 | 根拠 |', '充足', '環境上確認不能', '| 指摘ID / 出典 | 未確認の条件 | この環境で確認できない理由 | 確定に必要な証拠 |'],
+    ['\u8981\u4ef6\u5145\u8db3\u30c1\u30a7\u30c3\u30af', '| # | \u8981\u4ef6 | \u51fa\u5178 | \u72b6\u614b | \u6839\u62e0 |', '\u5145\u8db3', '\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd', '| \u6307\u6458ID / \u51fa\u5178 | \u672a\u78ba\u8a8d\u306e\u6761\u4ef6 | \u3053\u306e\u74b0\u5883\u3067\u78ba\u8a8d\u3067\u304d\u306a\u3044\u7406\u7531 | \u78ba\u5b9a\u306b\u5fc5\u8981\u306a\u8a3c\u62e0 |'],
     ['Requirements Fulfillment Check', '| # | Requirement | Source | Status | Evidence |', 'Fulfilled', 'Cannot Verify in This Environment', '| Finding ID / Source | Unverified Condition | Why It Cannot Be Verified in This Environment | Evidence Needed to Decide |'],
   ])('preserves %s environmental verification limits even when approved', (requirements, header, status, environment, environmentHeader) => {
     const row = '| ENV-1 / testing-review.md | target code state | environment unavailable | external observation |';
@@ -250,22 +250,22 @@ describe('run report summary', () => {
   });
 
   it.each([
-    ['同じ問題へ統合', '同じ問題へ統合'],
-    ['環境上確認不能', '環境上確認不能'],
+    ['\u540c\u3058\u554f\u984c\u3078\u7d71\u5408', '\u540c\u3058\u554f\u984c\u3078\u7d71\u5408'],
+    ['\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd', '\u74b0\u5883\u4e0a\u78ba\u8a8d\u4e0d\u80fd'],
     ['Merge into same problem', 'Merge into same problem'],
     ['Cannot verify in this environment', 'Cannot verify in this environment'],
   ])('counts %s as unresolved in a natural-language decision', (_label, treatment) => {
     const summary = summarizeRunReports([{
       filename: 'review-resolution.md',
       content: [
-        '## 要件との照合',
-        '| 対象 | 状態 | 根拠 |',
+        '## \u8981\u4ef6\u3068\u306e\u7167\u5408',
+        '| \u5bfe\u8c61 | \u72b6\u614b | \u6839\u62e0 |',
         '|---|---|---|',
-        '| 設定値を正規化する | 充足 | src/config.ts:10 |',
-        '## 指摘ごとの判断',
-        '| finding ID / 出典 | 技術的な確認結果 | 今回の扱い | 対応する問題ID | 理由と根拠 |',
+        '| \u8a2d\u5b9a\u5024\u3092\u6b63\u898f\u5316\u3059\u308b | \u5145\u8db3 | src/config.ts:10 |',
+        '## \u6307\u6458\u3054\u3068\u306e\u5224\u65ad',
+        '| finding ID / \u51fa\u5178 | \u6280\u8853\u7684\u306a\u78ba\u8a8d\u7d50\u679c | \u4eca\u56de\u306e\u6271\u3044 | \u5bfe\u5fdc\u3059\u308b\u554f\u984cID | \u7406\u7531\u3068\u6839\u62e0 |',
         '|---|---|---|---|---|',
-        `| CONFIG-1 | 未確認 | ${treatment} | config-normalization | 根拠 |`,
+        `| CONFIG-1 | \u672a\u78ba\u8a8d | ${treatment} | config-normalization | \u6839\u62e0 |`,
       ].join('\n'),
     }]);
 

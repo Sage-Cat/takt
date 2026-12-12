@@ -26,9 +26,9 @@ describe('prompt layout', () => {
   });
 
   it('should count a full-width character as two columns', () => {
-    // Five CJK characters fill the ten columns a row holds.
-    const layout = layoutPromptRows('あいうえおかきくけこ', 0, WIDTH);
-    expect(layout.rows).toEqual(['あいうえお', 'かきくけこ']);
+    // Five double-width characters fill the ten columns a row holds.
+    const layout = layoutPromptRows('\u3042\u3044\u3046\u3048\u304a\u304b\u304d\u304f\u3051\u3053', 0, WIDTH);
+    expect(layout.rows).toEqual(['\u3042\u3044\u3046\u3048\u304a', '\u304b\u304d\u304f\u3051\u3053']);
     expect(layout.rowStarts).toEqual([0, 5]);
   });
 
@@ -71,9 +71,9 @@ describe('prompt layout', () => {
   });
 
   it('should count each preserved tab as one displayed space when wrapping', () => {
-    const text = 'ab\t日z';
+    const text = 'ab\t\u65e5z';
     const layout = layoutPromptRows(text, text.length, 6);
-    expect(layout.rows).toEqual(['ab\t日', 'z']);
+    expect(layout.rows).toEqual(['ab\t\u65e5', 'z']);
     expect(layout.rowStarts).toEqual([0, 4]);
     expect(layout.cursorRow).toBe(1);
     expect(layout.cursorColumn).toBe(1);
@@ -97,7 +97,7 @@ describe('emoji widths', () => {
   const FAMILY = '👨\u200D👩\u200D👧';
 
   it('should measure a ZWJ sequence as one two-column cell', () => {
-    // Five families fill the ten columns a row holds, exactly like five CJK
+    // Five families fill the ten columns a row holds, exactly like five double-width
     // characters do; counting their code points would wrap after the first.
     const layout = layoutPromptRows(FAMILY.repeat(6), 0, WIDTH);
     expect(layout.rows).toEqual([FAMILY.repeat(5), FAMILY]);
@@ -146,11 +146,11 @@ describe('caret movement by row', () => {
   });
 
   it('should keep the display column over full-width characters', () => {
-    // Six columns per row: 'あいう' then 'え'. The caret at the end of the last
+    // Six columns per row: '\u3042\u3044\u3046' then '\u3048'. The caret at the end of the last
     // row is at display column 2, which is one character in on the row above.
-    expect(moveCaretByRow('あいうえ', 4, 7, 'up')).toBe(1);
-    // The same column going the other way lands after 'え'.
-    expect(moveCaretByRow('あいうえ', 1, 7, 'down')).toBe(4);
+    expect(moveCaretByRow('\u3042\u3044\u3046\u3048', 4, 7, 'up')).toBe(1);
+    // The same column going the other way lands after '\u3048'.
+    expect(moveCaretByRow('\u3042\u3044\u3046\u3048', 1, 7, 'down')).toBe(4);
   });
 
   it('should preserve the displayed column across tabs without changing buffer offsets', () => {

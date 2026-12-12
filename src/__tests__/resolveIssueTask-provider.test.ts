@@ -44,7 +44,7 @@ beforeEach(async () => {
 });
 
 describe('resolveIssueTask (inlined in git/index.ts)', () => {
-  it('イシュー参照を解決する際に getGitProvider() 経由でプロバイダーを取得する', () => {
+  it('Resolving issue reference getGitProvider() Get providers via', () => {
     // Given: gh auth status succeeds, gh issue view returns issue data
     mockExecFileSync
       .mockReturnValueOnce('') // gh auth status
@@ -64,7 +64,7 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
     expect(result).toContain('Test Issue');
   });
 
-  it('CLI が利用不可の場合にエラーをスローする', () => {
+  it('Slow error if CLI is not available', () => {
     // Given: gh auth status fails, gh --version also fails
     mockExecFileSync
       .mockImplementationOnce(() => { throw new Error('not logged in'); })
@@ -74,7 +74,7 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
     expect(() => resolveIssueTask('#10')).toThrow();
   });
 
-  it('イシュー参照でない文字列はプロバイダーを呼び出さずそのまま返す', () => {
+  it('Returns non-system string without calling the provider', () => {
     // When
     const result = resolveIssueTask('Fix the bug');
 
@@ -84,7 +84,7 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
     expect(mockExecFileSync).not.toHaveBeenCalled();
   });
 
-  it('複数のイシュー参照を解決する', () => {
+  it('Resolve multiple Ish-references', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('') // gh auth status
@@ -112,8 +112,8 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
     expect(result).toContain('---');
   });
 
-  describe('cwd パラメータ伝搬', () => {
-    it('cwd を指定した場合は checkCliStatus と fetchIssue に cwd が渡される', () => {
+  describe('Cwd parameter transport', () => {
+    it('cwd If you specify checkCliStatus  fetchIssue  cwd Passed', () => {
       // Given
       mockExecFileSync
         .mockReturnValueOnce('') // gh auth status
@@ -148,7 +148,7 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
       expect(issueCall![2]).toEqual(expect.objectContaining({ cwd: '/worktree/clone' }));
     });
 
-    it('cwd 省略時はプロバイダーのフォールバックに任せる', () => {
+    it('If cwd is omitted, leave it to the provider’s fallback', () => {
       // Given
       mockExecFileSync
         .mockReturnValueOnce('') // gh auth status
@@ -163,11 +163,11 @@ describe('resolveIssueTask (inlined in git/index.ts)', () => {
       // When
       const result = resolveIssueTask('#10');
 
-      // Then: 正常に動作する
+      // It's not going to work.
       expect(result).toContain('Issue');
     });
 
-    it('イシュー参照でない文字列は cwd を渡してもプロバイダーを呼び出さない', () => {
+    it('A non-system string does not call a provider when passing cwd', () => {
       // When
       const result = resolveIssueTask('Fix the bug', '/worktree/clone');
 

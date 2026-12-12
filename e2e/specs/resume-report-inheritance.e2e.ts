@@ -36,12 +36,12 @@ function readMeta(repoPath: string, slug: string): RunMetaJson {
   ) as RunMetaJson;
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 //
-// v3-r4 の resume 境界バグの再現条件そのものを固定する:
-// producer（first-review）がレポートを書いた後、consumer（arbitrate）で abort。
-// resume（新 run slug）で resume 位置が consumer 自身になるため、旧 run の
-// reports/ を継承しないと {report:first-review.md} が構造的に解決不能になる。
+// Set the re-regulation of the border bug itself:
+// After the report was written by the prodcers first-reviewer, we're going to have abbreviate.
+// I'm not going to be able to do it again.
+// If you don't inherit report/ inheritance, then {report: first-review. md} will be systematically impossible to solve.
 describe('E2E: Resume inherits the source run report snapshot (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;
@@ -60,16 +60,16 @@ describe('E2E: Resume inherits the source run report snapshot (mock)', () => {
   });
 
   it('should resume the arbitrate step with the inherited report from the aborted run', () => {
-    // `takt resume` は meta.workflow の識別子（= ファイル basename）で
-    // ワークフローを再解決するため、プロジェクトの workflows 直下へ置く
-    // （copyWorkflowFixtureToRepo の e2e-fixtures 配下では発見できない）。
+    // We're going to have to return the value of the variable name.
+    // Place workflow directly below the project to re-solve workflow
+    // (copyWorkflowFixtureToRepo  e2e-fixtures can not be found under the distribution.
     const workflowPath = join(repo.path, '.takt', 'workflows', 'resume-arbitrate.yaml');
     mkdirSync(dirname(workflowPath), { recursive: true });
     writeFileSync(workflowPath, readFileSync(
       resolve(__dirname, '../fixtures/workflows/resume-arbitrate.yaml'),
     ));
 
-    // 1走目: first-review がレポートを書き、arbitrate でプロバイダ失敗 → abort。
+    // First line: First-review wrote a report and provider failed at earlier.
     const firstRun = runTakt({
       args: [
         '--task', 'Resume inheritance repro',
@@ -94,8 +94,8 @@ describe('E2E: Resume inherits the source run report snapshot (mock)', () => {
     expect(existsSync(sourceReport)).toBe(true);
     const sourceReportContent = readFileSync(sourceReport, 'utf-8');
 
-    // 2走目: takt resume（非TTYでは先頭アクション Requeue が自動選択される）。
-    // resume 位置は abort したステップ（arbitrate = consumer 自身）。
+    // The second line: "takt resemination non-TTY" automatically selects the lead action query.
+    // The location of the return is a pre-programmed step.
     const resumeRun = runTakt({
       args: ['resume'],
       cwd: repo.path,
@@ -112,15 +112,15 @@ describe('E2E: Resume inherits the source run report snapshot (mock)', () => {
     const resumedSlug = newSlugs[0]!;
     const resumedMeta = readMeta(repo.path, resumedSlug);
 
-    // 新 run は旧 run の reports/ を継承したスナップショットを持つ。
+    // The new run has a snapshot that inherits old runs 'reports / '.
     const inheritedReport = join(repo.path, '.takt', 'runs', resumedSlug, 'reports', 'first-review.md');
     expect(existsSync(inheritedReport)).toBe(true);
     expect(readFileSync(inheritedReport, 'utf-8')).toBe(sourceReportContent);
 
-    // meta.json は source と manifest への参照を持ち、manifest（SSOT）に
-    // 継承ファイルが記録されている。
+    // We're going to go through all of the elements in the list.
+    // The inheritance file has been recorded.
     expect(resumedMeta.source_run_slug).toBe(sourceSlug);
-    // manifest は reports スナップショットの内側の予約名（単一 rename 公開）。
+    // The manifest is reserved name inside the reportshot.
     expect(resumedMeta.resume_artifacts).toBe(`.takt/runs/${resumedSlug}/reports/resume-artifacts.json`);
     const manifest = JSON.parse(readFileSync(
       join(repo.path, '.takt', 'runs', resumedSlug, 'reports', 'resume-artifacts.json'),
@@ -129,7 +129,7 @@ describe('E2E: Resume inherits the source run report snapshot (mock)', () => {
     expect(manifest.sourceRunSlug).toBe(sourceSlug);
     expect(manifest.files.some((file) => file.path === 'first-review.md')).toBe(true);
 
-    // consumer 自身から resume して完走する（v3-r4 では構造的に不可能だった）。
+    // It was essentially impossible at v3-r4 to return and finish from the consomer himself.
     expect(resumedMeta.status).toBe('completed');
   }, 480_000);
 });

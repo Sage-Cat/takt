@@ -802,7 +802,7 @@ describe('central task CAS repository', () => {
       version: number;
       tasks: Array<{ failure: { message: string } }>;
     };
-    ledger.tasks[0]!.failure.message = '旧障害'.repeat(MAX_PERSISTED_FAILURE_ERROR_BYTES);
+    ledger.tasks[0]!.failure.message = 'Old Disability'.repeat(MAX_PERSISTED_FAILURE_ERROR_BYTES);
     const serialized = JSON.stringify(ledger);
     await writeFile(repository.paths.tasksFile, serialized);
 

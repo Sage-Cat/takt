@@ -3,8 +3,8 @@ import { composeSkillMessage, isValidSkillName, parseSkillCompletion, parseSkill
 
 describe('skill input', () => {
   it.each(['claude', 'codex', 'opencode'])('parses a leading %s skill and preserves the following instruction', (tool) => {
-    expect(parseSkillInput(`/skill:${tool}:review-helper ../secret\n次の行`)).toEqual({
-      kind: 'skill', tool, name: 'review-helper', instruction: '../secret\n次の行',
+    expect(parseSkillInput(`/skill:${tool}:review-helper ../secret\n Next Line`)).toEqual({
+      kind: 'skill', tool, name: 'review-helper', instruction: '../secret\n Next Line',
     });
   });
 
@@ -29,7 +29,7 @@ describe('skill input', () => {
     expect(parseSkillInput(`/skill:claude:${name}`)).toEqual({ kind: 'error', code: 'name' });
   });
 
-  it.each(['review-helper', 'review_helper', 'レビュー', 'v1.0', '.hidden'])('allows a safe single name %s', (name) => {
+  it.each(['review-helper', 'review_helper', 'Review', 'v1.0', '.hidden'])('allows a safe single name %s', (name) => {
     expect(isValidSkillName(name)).toBe(true);
   });
 
@@ -42,12 +42,12 @@ describe('skill input', () => {
   });
 
   it('builds an outgoing message containing the complete skill, directory and following instruction', () => {
-    const message = composeSkillMessage({ kind: 'skill', tool: 'claude', name: 'review', instruction: 'この差分を見て' }, {
+    const message = composeSkillMessage({ kind: 'skill', tool: 'claude', name: 'review', instruction: 'Look at this difference' }, {
       directory: '/home/test/.claude/skills/review', content: '# Review\nSee references/rules.md\n',
     });
     expect(message).toContain('# Review\nSee references/rules.md\n');
     expect(message).toContain('/home/test/.claude/skills/review');
-    expect(message).toContain('この差分を見て');
+    expect(message).toContain('Look at this difference');
   });
 
   it('builds a message for a skill with no following instruction', () => {

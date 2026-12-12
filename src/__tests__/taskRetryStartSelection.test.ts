@@ -982,7 +982,7 @@ describe('resume checkpoint is preserved across the tree picker', () => {
 
   it.each([
     { name: 'delegate\n\r\t\x00\x07\x1f\x7f\x80\x9b\x9f', visible: 'delegate\\n\\r\\t\\x00\\x07\\x1f\\x7f\\x80\\x9b\\x9f' },
-    { name: 'delegate"\\x1b[2J 日本語', visible: 'delegate"\\x1b[2J 日本語' },
+    { name: 'delegate"\\x1b[2J English', visible: 'delegate"\\x1b[2J English' },
   ])('should preserve ordinary characters and visualize heading controls in $visible', async ({ name, visible }) => {
     const root = makeWorkflow({
       name: 'root', ref: 'project:root', steps: [agentStep('plan'), callStep(name, 'missing')],
@@ -1093,8 +1093,8 @@ describe('task retry start options without terminal selection', () => {
   it.each([true, false])('keeps authored descriptions on their own restart and resume paths: heading=%s', async (onHeading) => {
     const child = makeWorkflow({ name: 'child', ref: 'project:child', callable: true, steps: [agentStep('final-gate')] });
     const makeRoot = (described: boolean): WorkflowConfig => makeWorkflow({ name: 'default', ref: 'project:root', steps: [
-      { ...agentStep('final-gate'), ...(!onHeading && described ? { description: '再レビュー' } : {}) },
-      { ...callStep('delegate', 'child'), ...(onHeading && described ? { description: '再レビュー' } : {}) },
+      { ...agentStep('final-gate'), ...(!onHeading && described ? { description: 'Re-review' } : {}) },
+      { ...callStep('delegate', 'child'), ...(onHeading && described ? { description: 'Re-review' } : {}) },
     ] });
     mockResolveWorkflowCallTarget.mockReturnValue(child);
     const resumePoint: WorkflowResumePoint = {
@@ -1108,7 +1108,7 @@ describe('task retry start options without terminal selection', () => {
     const root = makeRoot(true);
     const catalog = buildTaskRetryStartOptions(root, selectionOptions);
     const baseline = buildTaskRetryStartOptions(makeRoot(false), selectionOptions);
-    const headings = [{ path: '"default" > "delegate"', ...(onHeading ? { description: '再レビュー' } : {}) }];
+    const headings = [{ path: '"default" > "delegate"', ...(onHeading ? { description: 'Re-review' } : {}) }];
 
     for (const id of ['restart:1.0', 'resume-checkpoint']) {
       expect(catalog.options.find((option) => option.id === id)).toMatchObject({

@@ -58,17 +58,17 @@ describe('debug logging', () => {
     const logger = createLogger('conversation-fixture');
     let release!: () => void;
     const privateCall = withoutDiagnosticLogging(async () => {
-      logger.debug('あいことばキリン', { reply: '返事の本文シマウマ' });
+      logger.debug('Ai Word Kirin', { reply: 'The answer, the stripe' });
       await new Promise<void>((resolve) => { release = resolve; });
-      logger.error('返事の本文シマウマ');
+      logger.error('The answer, the stripe');
     });
     try { logger.info('visible parallel event'); }
     finally { release(); }
     await privateCall;
     const persisted = readFileSync(path, 'utf8');
     expect(persisted).toContain('visible parallel event');
-    expect(persisted).not.toContain('あいことばキリン');
-    expect(persisted).not.toContain('返事の本文シマウマ');
+    expect(persisted).not.toContain('Ai Word Kirin');
+    expect(persisted).not.toContain('The answer, the stripe');
   });
   beforeEach(() => {
     resetDebugLogger();

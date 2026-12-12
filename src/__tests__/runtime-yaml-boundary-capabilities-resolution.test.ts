@@ -8,7 +8,7 @@ import type { AgentWorkflowStep } from '../core/models/index.js';
 /**
  * Issue #1208 Stage 1 — `capabilities:` reference resolution (the consumption side of CT-CAP-1).
  *
- * Contracts (plan.md 完了契約):
+ * Contents (plan. md completed):
  * - CT-CAP-2 a `capabilities` reference resolves via the reused provider-options resolver; an
  *   unresolved name fails fast at load time (order.md:41,157).
  * - CT-CAP-3 through the `capabilities` path only capability leaves (allowed_tools / network_access /
@@ -113,8 +113,8 @@ describe('CT-CAP-5 removed workflow provider options', () => {
 });
 
 describe('capabilities reach the engine provider-options layers', () => {
-  // 検出済みの後退: capabilities は step.providerOptions にだけ畳み込まれ、エンジンが実際に
-  // 読む layer 側に乗らず実行時 no-op になっていた。このテストは実行時経路そのものを固定する。
+  // Found Fallback: capabilities  step.providerOptions The engine is actually folded
+  // You were no-op when you ran it instead of riding the mouse side. This test sets the running path itself.
   it('should expose the resolved capability options on the runtime layer merge when a step declares capabilities', async () => {
     const { mergeStepProviderOptionsLayers, resolveStepCapabilityProviderOptions } = await import(
       '../infra/config/providerOptions.js'

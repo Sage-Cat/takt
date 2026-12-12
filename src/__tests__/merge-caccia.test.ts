@@ -123,7 +123,7 @@ describe('Merge workflows own Caccia execution', () => {
     return { goals, runner, claimed: runner.claimNextTasks(1)[0]!, worktreePath };
   }
 
-  it.each(['prepare', 'merge'] as const)('%s 実行中にゴールを created へ戻すと中断理由を保存し clone を保持する', async (until) => {
+  it.each(['prepare', 'merge'] as const)('%s Goal while running created Restore and save the reason for interruption clone Keep', async (until) => {
     const { goals, runner, claimed, worktreePath } = await claimGoalMergeTask(until);
     const stop = vi.spyOn(GoalAbortMonitor.prototype, 'stop');
     const unpublished = vi.spyOn(goalGit, 'hasUnpublishedPrWork').mockResolvedValue(false);
@@ -169,7 +169,7 @@ describe('Merge workflows own Caccia execution', () => {
     }
   });
 
-  it.each(['prepare', 'merge'] as const)('%s 実行中も awaiting_merge のままなら監視後に正常完了する', async (until) => {
+  it.each(['prepare', 'merge'] as const)('%s It’s still running awaiting_merge Normally complete after monitoring', async (until) => {
     const { goals, runner, claimed } = await claimGoalMergeTask(until);
     const reads = vi.spyOn(GoalStore.prototype, 'getSync');
     vi.spyOn(goalGit, 'hasUnpublishedPrWork').mockResolvedValue(false);
@@ -193,7 +193,7 @@ describe('Merge workflows own Caccia execution', () => {
     } finally { release(); await execution; }
   });
 
-  it('マージ成功後にゴールが completed になってもタスクを正常完了として保存する', async () => {
+  it('Even when the goal becomes complete after the merge success', async () => {
     vi.useFakeTimers();
     try {
       const { goals, runner, claimed } = await claimGoalMergeTask('merge');
@@ -224,7 +224,7 @@ describe('Merge workflows own Caccia execution', () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it('監視周期の前にゴールが戻っても完了前の確認で中断し失敗結果を保存する', async () => {
+  it('If the goal is returned before the surveillance cycle, stop at the confirmation before completion and save the failure results', async () => {
     vi.useFakeTimers();
     try {
       const { goals, runner, claimed } = await claimGoalMergeTask('merge');
@@ -275,7 +275,7 @@ describe('Merge workflows own Caccia execution', () => {
       completion: { success: true, workflowResult: 'completed', mergeOutcome: 'prepared' } });
   });
 
-  it.each(['paused', 'aborted'] as const)('ゴールの %s でマージを止め、監視を解放して clone を保持する', async (status) => {
+  it.each(['paused', 'aborted'] as const)('Goal %s stop merge, free monitoring clone Keep', async (status) => {
     mocks.workflow.mockRejectedValueOnce(new Error('initial failure'));
     await expect(run()).rejects.toThrow('initial failure');
     const prUrl = `https://github.com/org/repo/pull/${details.number}`;
@@ -336,7 +336,7 @@ describe('Merge workflows own Caccia execution', () => {
     }
   });
 
-  it.each([false, true])('直接開始したマージの停止要求を監視して監視を終了する (stop=%s)', async (stopRequested) => {
+  it.each([false, true])('Watch the directly started stop request for merge and exit the surveillance (stop=%s)', async (stopRequested) => {
     const release = deferred<void>();
     const ready = deferred<WorkflowExecutionRequest>();
     const stop = vi.spyOn(GoalAbortMonitor.prototype, 'stop');
@@ -373,7 +373,7 @@ describe('Merge workflows own Caccia execution', () => {
     } finally { release.resolve(); await settled; }
   });
 
-  it('再キューされたマージ実行は停止を検知し、処理終了を待って停止理由付きで保存する', async () => {
+  it('Re-couped merge execution will detect a stop and save with a stop reason', async () => {
     mocks.workflow.mockRejectedValueOnce(new Error('initial failure'));
     await expect(run()).rejects.toThrow('initial failure');
     const runner = new TaskRunner(project);
@@ -404,7 +404,7 @@ describe('Merge workflows own Caccia execution', () => {
     } finally { release(); await settled; }
   });
 
-  it.each([true, false])('マージ終端保存直前の停止を同じ停止理由で保存する (merged=%s)', async (merged) => {
+  it.each([true, false])('Save the last stop before the merge ends (merged=%s)', async (merged) => {
     mocks.workflow.mockRejectedValueOnce(new Error('initial failure'));
     await expect(run()).rejects.toThrow('initial failure');
     const runner = new TaskRunner(project);
@@ -424,14 +424,14 @@ describe('Merge workflows own Caccia execution', () => {
     expect(saved.completion).toMatchObject({ success: false, interrupted: true, failureReason: saved.failure!.error });
   });
 
-  it('設定が有効でも効果のないworkflowは通常のpushだけを実行する', async () => {
+  it('If the configuration is valid but it does not work, WKflow will run only regular splashes', async () => {
     expect(await run()).toMatchObject({ success: true, merged: true, outcome: 'merged' });
     expect(mocks.operations.push).toHaveBeenCalledExactlyOnceWith('HEAD:refs/heads/feature/pr');
     expect(mocks.caccia).not.toHaveBeenCalled();
     expect(mocks.reviewStatus).not.toHaveBeenCalled();
   });
 
-  it('効果のないworkflowはpush後にcloneのexpected SHAでmergeする', async () => {
+  it('So, we’re going to go to the top of the screen and we’re going to go to the top', async () => {
     mocks.workflow.mockImplementation(async (request: WorkflowExecutionRequest) => {
       await request.prGitOperations!.push('HEAD:refs/heads/feature/pr');
       const services = createDefaultSystemStepServices({ ...request, task: request.task });
@@ -444,7 +444,7 @@ describe('Merge workflows own Caccia execution', () => {
     expect(mocks.caccia).not.toHaveBeenCalled();
   });
 
-  it('失敗したworkflowの再開では専用のCaccia待機を追加せず同じcloneを使う', async () => {
+  it('Use the same cclone instead of adding a single Capaia holder for the failure of Workflow', async () => {
     mocks.workflow.mockImplementationOnce(async (request: WorkflowExecutionRequest) => {
       await request.prGitOperations!.push('HEAD:refs/heads/feature/pr');
       throw new Error('workflow failed after push');
@@ -461,7 +461,7 @@ describe('Merge workflows own Caccia execution', () => {
     expect(mocks.operations.push).toHaveBeenCalledOnce();
   });
 
-  it('再開前にPR headが進んでいても取り込んで同じcloneでworkflowを実行する', async () => {
+  it('We’re not going to do that. We’re not going to do that', async () => {
     mocks.workflow.mockRejectedValueOnce(new Error('workflow failed'));
     await expect(run()).rejects.toThrow('workflow failed');
     const runner = new TaskRunner(project);
@@ -477,7 +477,7 @@ describe('Merge workflows own Caccia execution', () => {
     expect(mocks.caccia).not.toHaveBeenCalled();
   });
 
-  it.each(['manual', 'caccia'] as const)('pushの生成元%sでも先行したcloneを保持して再試行する', async (source) => {
+  it.each(['manual', 'caccia'] as const)('push Source of%s But it’s time clone Hold and retry', async (source) => {
     mocks.workflow.mockRejectedValueOnce(new Error('workflow failed'));
     await expect(run()).rejects.toThrow();
     const runner = new TaskRunner(project);

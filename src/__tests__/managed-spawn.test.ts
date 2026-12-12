@@ -66,7 +66,7 @@ describe('spawnManagedProcess', () => {
         expect(isProcessRunning(pids.leader)).toBe(false);
         expect(isProcessRunning(pids.grandchild)).toBe(true);
 
-        // macOS で孫が SIGKILL のあと未回収ゾンビだけになったグループに当たっても、EPERM を漏らさない。
+        // Even if you hit a group whose grandchild has turned out to be only an unrecovered zombie at the macOS, you won't leak an EPERM.
         await expect(managed.terminate()).resolves.toBeUndefined();
 
         await vi.waitFor(() => expect(isProcessRunning(pids.grandchild)).toBe(false));
@@ -362,18 +362,18 @@ it('cleans up managed providers while leaving independently spawned runs alive',
   } finally { run.kill('SIGKILL'); await once(run, 'exit'); await provider.terminate(); }
 });
 
-// macOS（XNU）では、残るメンバーがすべて未回収ゾンビのグループへの kill(-pgid, sig)（sig=0 を含む）が ESRCH ではなく EPERM を返す。
-// Linux では同じ状況で送信が成功する。どちらも回収されたあとは ESRCH になる。
+// In macOS_XNU, all remaining members will kill-pgid, sig) will return ESRM instead of ESRCH.
+// In Linux, the transmission succeeds under the same circumstances. Both become ESRCH after they are recovered.
 describe('terminatePosixProcessTree on a group whose members are unreaped zombies', () => {
   const holders: { holder: ChildProcess; pgid?: number }[] = [];
   afterEach(() => {
-    // 子は別のグループにいる（setpgrp）。準備の途中で失敗しても子が残らないよう、
-    // グループごと終わらせてから親（perl）を落とす。
+    // (Laughter)
+    // After each group has finished, the parent drops.
     for (const { holder, pgid } of holders.splice(0)) {
       if (pgid !== undefined) {
         try { process.kill(-pgid, 'SIGKILL'); } catch { /* already gone */ }
       } else {
-        // PGID の通知前でも、子は stdin の EOF で終了する。
+        // Even before the PGID notification, the child will end with an OF of stdin.
         holder.stdin?.destroy();
       }
       holder.kill('SIGKILL');
@@ -390,10 +390,10 @@ describe('terminatePosixProcessTree on a group whose members are unreaped zombie
   }
 
   /**
-   * perl の親は子を回収しない（SIGCHLD の既定の動作）。子は自分のグループを作って率いる。
-   * `exit`: 子はすぐ終わり、グループには未回収ゾンビだけが残る。
-   * `wait-for-term`: 子は SIGTERM の既定の動作で終わるまで、または stdin が閉じるまで待つ。
-   * 親は SIGUSR1 を受けると子を回収して `reaped` を出す。
+   * The parent of perl doesn't recover the child.
+   * `exit`: The child is soon finished, and only unrecovered zombies remain in the group.
+   * `wait-for-term`: Child SIGTERM until the default operation is finished, or stdin wait until it is closed.
+   * Parents SIGUSR1 When the child is received, the child is recovered `reaped` Contact Us
    */
   async function startUnreapedGroupLeader(behavior: 'exit' | 'wait-for-term'): Promise<{ pgid: number; requestReap(): void; reaped: Promise<void> }> {
     const script = [
@@ -481,7 +481,7 @@ describe('terminatePosixProcessTree on a group whose members are unreaped zombie
   );
 });
 
-// kill(-pgid, ...) の結果を差し替えて、OS ごとの EPERM の扱いを確かめる。差し替えた番号には本物のシグナルを送らない。
+// Replace the results of the kill-pgid, and make sure that the OS is handled by EPERM.
 describe('terminatePosixProcessTree EPERM handling by platform', () => {
   const fakeGroup = 4_193_987;
   const originalPlatform = process.platform;
@@ -543,7 +543,7 @@ describe('terminatePosixProcessTree EPERM handling by platform', () => {
 
     await expect(terminatePosixProcessTree(fakeGroup)).rejects.toMatchObject({ code: 'EPERM' });
 
-    // TERMINATION_SETTLE_TIMEOUT_MS（2 秒）まで ESRCH への遷移を待つ。
+    // Waiting for ESRCH to move to TERMINATION_SETTLE_TIMOUT_MS2 seconds.
     expect(Date.now() - startedAt).toBeGreaterThanOrEqual(1_900);
     expect(calls.filter((signal) => signal === 0).length).toBeGreaterThan(1);
   }, 10_000);

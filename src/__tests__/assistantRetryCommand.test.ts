@@ -788,9 +788,9 @@ describe('runAssistantRetryCommand', () => {
     it('distinguishes the last format failure, unknown task and unknown start in manual menu messages', async () => {
       const messages: string[] = [];
       for (const [stage, last, pattern] of [
-        ['task', 'not JSON', lang === 'ja' ? /形式|JSON/u : /format|JSON/iu],
-        ['task', '{"taskName":"missing"}', lang === 'ja' ? /タスク名/u : /task name/iu],
-        ['start', '{"startOptionId":"missing"}', lang === 'ja' ? /開始位置.*ID/u : /start.*ID/iu],
+        ['task', 'not JSON', /format|JSON/iu],
+        ['task', '{"taskName":"missing"}', /task name/iu],
+        ['start', '{"startOptionId":"missing"}', /start.*ID/iu],
       ] as const) {
         mocks.listAllTaskItems.mockReturnValue(stage === 'task' ? [task, { ...task, name: 'other' }] : [task]);
         setStartResponse(last === 'not JSON' ? '{"taskName":"missing-first"}' : 'not JSON');
@@ -1175,7 +1175,7 @@ describe('runAssistantRetryCommand', () => {
       true, false,
     ])('keeps /retry guidance in selection and order revision when history=%s', async (hasHistory) => {
       const command = 'retry';
-      const note = lang === 'ja' ? '訂正、Androidも対象にしてください' : 'Correction: include Android too.';
+      const note = lang === 'ja' ? 'Contact Us Android Contact Us' : 'Correction: include Android too.';
       const history = hasHistory ? [{ role: 'user' as const, content: 'Support iOS.' }] : [];
       mocks.listAllTaskItems.mockReturnValue([task, { ...task, name: 'another-task' }]);
       if (hasHistory) setStartResponse('Support iOS.');
@@ -1463,7 +1463,7 @@ describe('runAssistantRetryCommand', () => {
     it.each([true, false])('passes free text with the agreement to both independent queries without mutating history when history=%s', async (hasHistory) => {
       const history = hasHistory ? [{ role: 'user' as const, content: 'Use fix-quint-diagnostics.' }] : [];
       const originalHistory = structuredClone(history);
-      const note = lang === 'ja' ? '前に話した件を見直してから再開して' : 'Revisit the earlier issue before resuming.';
+      const note = lang === 'ja' ? 'I re-start to re-start my previous story' : 'Revisit the earlier issue before resuming.';
       mocks.listAllTaskItems.mockReturnValue([task, { ...task, name: 'another-task' }]);
       if (hasHistory) setStartResponse('Use fix-quint-diagnostics.');
       setStartResponse('{"taskName":"fix-quint-diagnostics"}');

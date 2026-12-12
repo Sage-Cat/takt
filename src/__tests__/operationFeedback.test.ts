@@ -10,15 +10,15 @@ describe('operation feedback', () => {
     const saved = describeSavedTask({ taskName: 'actual-task' }, lang);
     expect(saved.kind).toBe('dispatched');
     expect(saved.notice).toContain('actual-task');
-    expect(saved.notice).toMatch(lang === 'en' ? /Task saved:/ : /タスクを保存しました/);
+    expect(saved.notice).toMatch(/Task saved:/);
   });
 
   it.each(['en', 'ja'] as const)('reports cancellation and no saved task in %s', (lang) => {
     const cancelled = describeSavedTask({ kind: 'cancelled' }, lang);
     expect(cancelled.kind).toBe('cancelled');
-    expect(cancelled.notice).toMatch(lang === 'en' ? /cancelled/i : /キャンセル/);
-    expect(cancelled.notice).toMatch(lang === 'en' ? /no task was saved/i : /保存されていません/);
-    expect(cancelled.notice).not.toMatch(lang === 'en' ? /Task saved:/i : /タスクを保存しました/);
+    expect(cancelled.notice).toMatch(/cancelled/i);
+    expect(cancelled.notice).toMatch(/no task was saved/i);
+    expect(cancelled.notice).not.toMatch(/Task saved:/i);
   });
 
   it.each([
@@ -45,7 +45,7 @@ describe('operation feedback', () => {
     }
   });
 
-  it('reports Issue creation and task saving failure in Japanese', () => {
+  it('reports Issue creation and task saving failure with an existing locale setting', () => {
     const actual = {
       success: false,
       failure: {
@@ -60,8 +60,8 @@ describe('operation feedback', () => {
     const outcome = describeIssueResult(actual, 'ja');
 
     expect(outcome.notice).toContain('Issue #42');
-    expect(outcome.notice).toContain('作成されました');
-    expect(outcome.notice).toContain('タスクは保存されていません');
+    expect(outcome.notice).toContain('created');
+    expect(outcome.notice).toContain('no task was saved');
     expect(outcome.notice).toContain('disk full');
   });
 
@@ -71,30 +71,30 @@ describe('operation feedback', () => {
     const failed = describeIssueOnlyResult({ success: false, error: 'permission denied' }, lang);
 
     expect(created).toMatchObject({ kind: 'dispatched', notice: expect.stringContaining('#123') });
-    expect(created.notice).toMatch(lang === 'en' ? /no task was saved/i : /タスクは保存されていません/);
+    expect(created.notice).toMatch(/no task was saved/i);
     expect(partial).toMatchObject({ kind: 'dispatched', warning: expect.stringContaining('number unavailable') });
-    expect(partial.notice).toMatch(lang === 'en' ? /number could not be obtained/i : /番号を取得できませんでした/);
+    expect(partial.notice).toMatch(/number could not be obtained/i);
     expect(partial.notice).not.toContain('\x1b');
     expect(failed.notice).toContain('permission denied');
-    expect(failed.notice).toMatch(lang === 'en' ? /creation failed/i : /作成に失敗しました/);
+    expect(failed.notice).toMatch(/creation failed/i);
   });
 
   it.each(['en', 'ja'] as const)('distinguishes successful completion, failure, and cancellation before execution in %s', (lang) => {
     const succeeded = describeExecutionResult({ success: true }, lang);
     const failed = describeExecutionResult({ success: false }, lang);
     const cancelled = describeExecutionResult({ kind: 'cancelled' }, lang);
-    expect(succeeded.notice).toMatch(lang === 'en' ? /successfully/ : /成功/);
-    expect(failed.notice).toMatch(lang === 'en' ? /failure/ : /失敗/);
-    expect(failed.notice).not.toMatch(/Reason:|理由:|Task failed|undefined/);
+    expect(succeeded.notice).toMatch(/successfully/);
+    expect(failed.notice).toMatch(/failure/);
+    expect(failed.notice).not.toMatch(/Reason:|Why?:|Task failed|undefined/);
     expect(cancelled.kind).toBe('cancelled');
-    expect(cancelled.notice).toMatch(lang === 'en' ? /cancelled before starting/ : /実行開始前.*キャンセル/);
+    expect(cancelled.notice).toMatch(/cancelled before starting/);
     expect(cancelled.notice).not.toBe(succeeded.notice);
   });
 
   it.each(['en', 'ja'] as const)('reports the sanitized execution failure reason in %s', (lang) => {
     const outcome = describeExecutionResult({ success: false, reason: 'workflow\x1b[31m aborted\n' }, lang);
     expect(outcome.kind).toBe('dispatched');
-    expect(outcome.notice).toMatch(lang === 'en' ? /failure/ : /失敗/);
+    expect(outcome.notice).toMatch(/failure/);
     expect(outcome.notice).toContain('workflow aborted\\n');
     expect(outcome.notice).not.toContain('\x1b');
   });

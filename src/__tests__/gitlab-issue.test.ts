@@ -114,7 +114,7 @@ beforeEach(() => {
 });
 
 describe('fetchIssue', () => {
-  it('glab issue view と glab api notes を統合して Issue 型にマッピングする', () => {
+  it('I’m going to use the same method for mapping', () => {
     // Given: glab issue view returns issue metadata (without notes)
     const glabIssueResponse = {
       iid: 42,
@@ -147,7 +147,7 @@ describe('fetchIssue', () => {
     });
   });
 
-  it('glab issue view を正しい引数で呼び出す', () => {
+  it('Call gab isuseview with correct arguments', () => {
     // Given
     const glabIssueResponse = {
       iid: 10,
@@ -170,7 +170,7 @@ describe('fetchIssue', () => {
     expect(call[1]).toContain('10');
   });
 
-  it('glab api で notes エンドポイントを呼び出す', () => {
+  it('Call noes endpoint with gab api', () => {
     // Given
     const glabIssueResponse = {
       iid: 10,
@@ -198,7 +198,7 @@ describe('fetchIssue', () => {
     expect(apiPath).toContain('per_page=100');
   });
 
-  it('description が null の場合は空文字にマッピングする', () => {
+  it('Map to empty character if design is null', () => {
     // Given
     const glabIssueResponse = {
       iid: 5,
@@ -217,7 +217,7 @@ describe('fetchIssue', () => {
     expect(result.body).toBe('');
   });
 
-  it('system ノートはスキップする', () => {
+  it('System, skip notes', () => {
     // Given
     const glabIssueResponse = {
       iid: 7,
@@ -243,7 +243,7 @@ describe('fetchIssue', () => {
     ]);
   });
 
-  it('glab CLI がエラーの場合は例外を投げる', () => {
+  it('Throw exceptions in case of error', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('glab: issue not found'); });
 
@@ -251,7 +251,7 @@ describe('fetchIssue', () => {
     expect(() => fetchIssue(999, '/project')).toThrow();
   });
 
-  it('glab issue view が不正な JSON を返した場合は明確なエラーメッセージをスローする', () => {
+  it('Drop a specific error message if the bug isuse view returns invalid JSON', () => {
     // Given
     mockExecFileSync.mockReturnValue('<html>500 Internal Server Error</html>');
 
@@ -259,7 +259,7 @@ describe('fetchIssue', () => {
     expect(() => fetchIssue(42, '/project')).toThrow('glab returned invalid JSON');
   });
 
-  it('notes API が不正な JSON を返した場合は明確なエラーメッセージをスローする', () => {
+  it('Drops a specific error message if notes APl returns an invalid JSON', () => {
     // Given
     const glabIssueResponse = {
       iid: 42,
@@ -275,7 +275,7 @@ describe('fetchIssue', () => {
     expect(() => fetchIssue(42, '/project')).toThrow('glab returned invalid JSON');
   });
 
-  it('notes が空の場合は空配列を返す', () => {
+  it('Returns an empty array if noes is empty', () => {
     // Given
     const glabIssueResponse = {
       iid: 3,
@@ -294,7 +294,7 @@ describe('fetchIssue', () => {
     expect(result.comments).toEqual([]);
   });
 
-  it('notes が100件ちょうどの場合は次ページを取得する（ページネーション）', () => {
+  it('(notes gets next page if exactly 100)', () => {
     // Given
     const glabIssueResponse = {
       iid: 50,
@@ -327,7 +327,7 @@ describe('fetchIssue', () => {
     expect(result.comments[100]).toEqual({ author: 'user100', body: 'Note 101' });
   });
 
-  it('notes のページネーションで page パラメータが正しく増加する', () => {
+  it('The page parameter will grow correctly with the ”nots” pagenation', () => {
     // Given
     const glabIssueResponse = {
       iid: 50,
@@ -364,7 +364,7 @@ describe('fetchIssue', () => {
     expect(apiPath2).toContain('page=2');
   });
 
-  it('notes が100件未満の場合は追加ページを取得しない', () => {
+  it('Do not get additional pages if not less than 100', () => {
     // Given
     const glabIssueResponse = {
       iid: 51,
@@ -388,7 +388,7 @@ describe('fetchIssue', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(2);
   });
 
-  it('cwd を glab issue view の execFileSync に渡す', () => {
+  it('cwd  glab issue view  execFileSync Pass to', () => {
     // Given
     const glabIssueResponse = {
       iid: 10,
@@ -403,12 +403,12 @@ describe('fetchIssue', () => {
     // When
     fetchIssue(10, '/worktree/clone');
 
-    // Then: glab issue view に cwd が渡される
+    // Then: cwd is passed to gab issue view
     const issueViewCall = getMockCall(0);
     expect(issueViewCall[2]).toHaveProperty('cwd', '/worktree/clone');
   });
 
-  it('cwd を fetchAllPages（notes 取得）にも伝搬する', () => {
+  it('cwd  fetchAllPages(notes I’ll take it to the fetcher', () => {
     // Given
     const glabIssueResponse = {
       iid: 10,
@@ -423,14 +423,14 @@ describe('fetchIssue', () => {
     // When
     fetchIssue(10, '/worktree/clone');
 
-    // Then: glab api（notes）にも cwd が渡される
+    // Then: cwd is also passed to gab apisnotes
     const notesCall = getMockCall(1);
     expect(notesCall[2]).toHaveProperty('cwd', '/worktree/clone');
   });
 });
 
 describe('listOpenIssues', () => {
-  it('open issue list エンドポイントを複数ページ取得し iid と updated_at をマッピングする', () => {
+  it('We’re going to go through each page, and then we’re going to go through each page', () => {
     mockExecFileSync
       .mockReturnValueOnce(withGlabApiResponse(
         [
@@ -464,7 +464,7 @@ describe('listOpenIssues', () => {
     ]);
   });
 
-  it('open issue が1ページ未満なら追加ページを取得しない', () => {
+  it('Do not get additional pages if open issue is less than one page', () => {
     mockExecFileSync.mockReturnValueOnce(withGlabApiResponse([
       { iid: 586, title: 'Repo issue', labels: ['takt-managed'], updated_at: '2026-04-20T12:00:00Z' },
     ]));
@@ -479,7 +479,7 @@ describe('listOpenIssues', () => {
 });
 
 describe('createIssue', () => {
-  it('成功時は success: true と URL を返す', () => {
+  it('When successful, return success: true and URL', () => {
     // Given: getRemoteHostname (git remote), checkGlabCli (glab auth), then createIssue
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -497,7 +497,7 @@ describe('createIssue', () => {
     });
   });
 
-  it('--description オプションで body を渡す（--body ではない）', () => {
+  it('--description, passing body in options (not --body)', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -513,7 +513,7 @@ describe('createIssue', () => {
     expect(createCall[1]).not.toContain('--body');
   });
 
-  it('ラベル付きの場合 --label オプションを使う', () => {
+  it('Use --label options for labels', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -528,7 +528,7 @@ describe('createIssue', () => {
     expect(createCall[1]).toContain('--label');
   });
 
-  it('glab CLI が利用不可の場合は success: false を返す', () => {
+  it('If gabCLI is not available, return success: fose', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -546,7 +546,7 @@ describe('createIssue', () => {
     expect(result.error).toBeDefined();
   });
 
-  it('glab issue create が失敗した場合は success: false を返す', () => {
+  it('If gab isose create failed, return success: fose', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -564,7 +564,7 @@ describe('createIssue', () => {
     expect(result.error).toBeDefined();
   });
 
-  it('glab issue create が数値で終わらない URL を返した場合は success: false を返す', () => {
+  it('If gab issue create returns a URL that does not end with a number, then success: false', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -587,7 +587,7 @@ describe('createIssue', () => {
     );
   });
 
-  it('glab issue create が trailing slash 付き URL を返した場合は success: false を返す', () => {
+  it('If gab issue create returns a stringing slash URL', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -603,7 +603,7 @@ describe('createIssue', () => {
     });
   });
 
-  it('cwd を checkGlabCli に転送する', () => {
+  it('cwd  checkGlabCli Transfer to', () => {
     // Given
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n') // git remote get-url origin
@@ -624,7 +624,7 @@ describe('createIssue', () => {
 });
 
 describe('closeIssue', () => {
-  it('成功時は issue note を追加してから issue close を実行する', () => {
+  it('When successful, run isue close after adding isue not', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -648,7 +648,7 @@ describe('closeIssue', () => {
     );
   });
 
-  it('glab CLI が利用不可の場合は issue note と close を実行しない', () => {
+  it('Do not run isenot and close if gab CLI is not available', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockImplementationOnce(() => { throw new Error('not logged in'); })
@@ -664,7 +664,7 @@ describe('closeIssue', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(3);
   });
 
-  it('glab issue note が失敗した場合は success: false を返す', () => {
+  it('If gab isusenote fails, return success: fose', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -681,7 +681,7 @@ describe('closeIssue', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(3);
   });
 
-  it('glab issue close が失敗した場合は note 作成済みの partial result を返す', () => {
+  it('If gab is close, return the created partal result', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -699,7 +699,7 @@ describe('closeIssue', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(4);
   });
 
-  it('cwd を checkGlabCli と issue note / close に伝搬する', () => {
+  it('cwd  checkGlabCli  issue note / close Propagation to', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockReturnValueOnce('')
@@ -720,7 +720,7 @@ describe('commentOnIssue', () => {
     mockExecFileSync.mockReset();
   });
 
-  it('glab api にIssue IID・短い本文・cwdを渡して新規コメントを投稿する', () => {
+  it('Post a new comment by passing the IID short text cwd to gab api', () => {
     const body = 'Created an execution issue: #999 (https://example.com/issues/999)';
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
@@ -752,7 +752,7 @@ describe('commentOnIssue', () => {
     }
   });
 
-  it('コメント投稿コマンドの失敗理由を返し、再試行しない', () => {
+  it('Returns the reasons for the failure of the comment post command and does not try again', () => {
     const body = 'secret task instructions';
     const error = Object.assign(new Error(`Command failed: ${body}`), {
       stderr: 'permission denied',
@@ -780,11 +780,11 @@ describe('commentOnIssue', () => {
   });
 
   it.each([
-    { label: '完全一致', stderr: (body: string) => `permission denied: ${body}` },
-    { label: 'JSONエスケープ', stderr: (body: string) => `permission denied: ${JSON.stringify(body)}` },
-    { label: '部分引用', stderr: (body: string) => `permission denied: "${body.slice(0, 18)}..."` },
-    { label: '切り詰めた本文', stderr: (body: string) => `permission denied: ${body.slice(0, -8)}` },
-  ])('stderrに$labelの本文が含まれる場合は本文を返さない', ({ stderr }) => {
+    { label: 'Full match', stderr: (body: string) => `permission denied: ${body}` },
+    { label: 'JSON Escape', stderr: (body: string) => `permission denied: ${JSON.stringify(body)}` },
+    { label: 'Partial Quote', stderr: (body: string) => `permission denied: "${body.slice(0, 18)}..."` },
+    { label: 'Cut-in body', stderr: (body: string) => `permission denied: ${body.slice(0, -8)}` },
+  ])('stderr$label If the body contains the text, do not return the text', ({ stderr }) => {
     const body = 'secret task "instructions"\nwith private details';
     const error = Object.assign(new Error('command failed'), { stderr: stderr(body) });
     mockExecFileSync
@@ -802,20 +802,20 @@ describe('commentOnIssue', () => {
   });
 
   it.each([
-    { label: '本文を含む認証ステータス', body: 'ordinary task text', stderr: 'HTTP 401: ordinary task text', expected: 'authentication failed' },
+    { label: 'Authentication Status containing text', body: 'ordinary task text', stderr: 'HTTP 401: ordinary task text', expected: 'authentication failed' },
     { label: '404', body: 'private note', stderr: 'HTTP 404: issue not found', expected: 'issue not found' },
-    { label: '改行を含むネットワーク', body: 'private note', stderr: 'connection\nrefused: gitlab.com', expected: 'network error' },
+    { label: 'Networks with line breaks', body: 'private note', stderr: 'connection\nrefused: gitlab.com', expected: 'network error' },
     { label: 'rate limit', body: 'private note', stderr: 'HTTP 403: API rate limit exceeded', expected: 'rate limit exceeded' },
-    { label: '単独のrate limit言及', body: 'private note', stderr: 'permission denied: Documented rate limit fallback behavior for issue 429.', expected: 'permission denied' },
-    { label: 'helper対象外の429形式', body: 'private note', stderr: 'permission denied: status: 429', expected: 'permission denied' },
-    { label: 'リモートサービス', body: 'private note', stderr: 'HTTP 503: Service Unavailable', expected: 'remote service error' },
-    { label: '裸の401を含むIssue解決エラー', body: 'private note', stderr: 'Could not resolve to an Issue with the number of 401.', expected: 'issue not found' },
-    { label: '8文字未満の部分引用', body: 'XissueY', stderr: 'not found: issue', expected: 'issue not found' },
-    { label: 'フォールバック文字列との衝突', body: 'XIssue comment command failedY', stderr: 'unexpected: Issue comment command failed', expected: 'Issue comment command failed' },
-    { label: '非英語メッセージ', body: 'private note', stderr: '認証が必要です', expected: 'Issue comment command failed' },
-    { label: '未知のエラー', body: 'private note', stderr: 'unexpected: private note details', expected: 'Issue comment command failed' },
-    { label: 'stderr上限超過', body: 'private note', stderr: `${'x'.repeat(20_000)} HTTP 401`, expected: 'Issue comment command failed' },
-  ])('stderrの$labelを固定理由へ分類し、stderrや本文を返さない', ({ body, stderr, expected }) => {
+    { label: 'alone rate limit References', body: 'private note', stderr: 'permission denied: Documented rate limit fallback behavior for issue 429.', expected: 'permission denied' },
+    { label: 'helper Not applicable 429 Format', body: 'private note', stderr: 'permission denied: status: 429', expected: 'permission denied' },
+    { label: 'Remote Service', body: 'private note', stderr: 'HTTP 503: Service Unavailable', expected: 'remote service error' },
+    { label: 'Nude 401 Include Issue Solver Error', body: 'private note', stderr: 'Could not resolve to an Issue with the number of 401.', expected: 'issue not found' },
+    { label: '8 Partial Quotes Less Than Characters', body: 'XissueY', stderr: 'not found: issue', expected: 'issue not found' },
+    { label: 'Collision with fallback string', body: 'XIssue comment command failedY', stderr: 'unexpected: Issue comment command failed', expected: 'Issue comment command failed' },
+    { label: 'unrecognized UTF-8 diagnostic', body: 'private note', stderr: '\u8a8d\u8a3c\u304c\u5fc5\u8981\u3067\u3059', expected: 'Issue comment command failed' },
+    { label: 'Unknown Errors', body: 'private note', stderr: 'unexpected: private note details', expected: 'Issue comment command failed' },
+    { label: 'stderr Overload', body: 'private note', stderr: `${'x'.repeat(20_000)} HTTP 401`, expected: 'Issue comment command failed' },
+  ])('stderr$label to the fixed reason,stderr and not to return the body', ({ body, stderr, expected }) => {
     const error = Object.assign(new Error('command failed'), { stderr });
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
@@ -837,7 +837,7 @@ describe('commentOnIssue', () => {
     new Error('missing stderr'),
     Object.assign(new Error('non-string stderr'), { stderr: 123 }),
     Object.assign(new Error('blank stderr'), { stderr: '  \n  ' }),
-  ])('stderrが利用できない場合は固定の失敗理由を返す', (error) => {
+  ])('stderr If not available, we will explain the reason for fixing failure', (error) => {
     mockExecFileSync.mockImplementation((command: unknown, args: unknown[]) => {
       if (command === 'git') {
         return 'https://gitlab.com/org/repo.git\n';
@@ -854,7 +854,7 @@ describe('commentOnIssue', () => {
     });
   });
 
-  it('本文が空の場合も許可済みの失敗理由を返す', () => {
+  it('If the text is empty, return the allowed error', () => {
     const error = Object.assign(new Error('command failed'), { stderr: ' permission denied \n' });
     mockExecFileSync.mockImplementation((command: unknown, args: unknown[]) => {
       if (command === 'git') {
@@ -872,7 +872,7 @@ describe('commentOnIssue', () => {
     });
   });
 
-  it('glab CLIが利用できない場合はコメントを投稿しない', () => {
+  it('Do not post comments if gab CLI is not available', () => {
     mockExecFileSync
       .mockReturnValueOnce('https://gitlab.com/org/repo.git\n')
       .mockImplementationOnce(() => { throw new Error('not authenticated'); })

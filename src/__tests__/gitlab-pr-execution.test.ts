@@ -30,7 +30,7 @@ describe('GitLab PR execution adapter', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('SCN-CODE-NEW-src-features-merge-index-L68-P1: 現在headの成功を返す', async () => {
+  it('SCN-CODE-NEW-Fiftys-merge-indics-L68-P1: returns the success of head now', async () => {
     expect(await provider.fetchPrStatus(123, '/project')).toMatchObject({ number: 123, headSha: head,
       ci: { finished: true, passed: true }, mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', merged: false });
     expect(mocks.exec.mock.calls[2]?.slice(0, 3)).toMatchObject(['glab', ['api', '--hostname', 'gitlab.example',
@@ -42,7 +42,7 @@ describe('GitLab PR execution adapter', () => {
     ['waiting_for_resource', false, false], ['preparing', false, false], ['waiting_for_callback', false, false],
     ['manual', false, false], ['scheduled', false, false], ['canceling', false, false],
     ['success', true, true], ['failed', true, false], ['canceled', true, false], ['skipped', true, false],
-  ])('pipelineの%sを正規化する', async (status, finished, passed) => {
+  ])('pipeline%s Normalize', async (status, finished, passed) => {
     mocks.exec.mockImplementation((command, args, _options, callback) => {
       queueMicrotask(() => callback(null, command === 'git' ? origin
         : args[0] === 'config' ? '' : JSON.stringify(mr({ head_pipeline: { ...mr().head_pipeline, status } }))));
@@ -52,7 +52,7 @@ describe('GitLab PR execution adapter', () => {
   });
 
   it.each([null, { ...mr().head_pipeline, sha: old }, { ...mr().head_pipeline, project_id: 9 }])(
-    'SCN-CODE-NEW-src-features-merge-index-L68-N1: 未作成・古いhead・別projectを成功にしない: %j', async (pipeline) => {
+    'SCN-CODE-NEW-src-features-merge-index-L68-N1: Unauthorized head- No project Don’t succeed: %j', async (pipeline) => {
       mocks.exec.mockImplementation((command, args, _options, callback) => {
         queueMicrotask(() => callback(null, command === 'git' ? origin : args[0] === 'config' ? '' : JSON.stringify(mr({ head_pipeline: pipeline }))));
         return { kill: mocks.kill };
@@ -60,7 +60,7 @@ describe('GitLab PR execution adapter', () => {
       expect((await provider.fetchPrStatus(123, '/project')).ci).toEqual({ finished: false, passed: false });
     });
 
-  it.each([head, old])('統合結果pipelineは第2親が現在source headである場合だけ採用する: %s', async (sourceHead) => {
+  it.each([head, old])('Result pipeline No 2 Parents source head If you are only hiring: %s', async (sourceHead) => {
     mocks.exec.mockImplementation((command, args, _options, callback) => {
       const output = command === 'git' ? origin : args[0] === 'config' ? '' : args.at(-1).includes('/repository/commits/')
         ? JSON.stringify({ id: merge, parent_ids: ['d'.repeat(40), sourceHead] })
@@ -75,7 +75,7 @@ describe('GitLab PR execution adapter', () => {
   });
 
   it.each([{ iid: 124 }, { sha: 'invalid' }, { source_project_id: undefined }, { head_pipeline: {} }])(
-    '壊れた応答を拒否する: %j', async (changed) => {
+    'Fix broken responses: %j', async (changed) => {
       mocks.exec.mockImplementation((command, args, _options, callback) => {
         queueMicrotask(() => callback(null, command === 'git' ? origin : args[0] === 'config' ? '' : JSON.stringify(mr(changed))));
         return { kill: mocks.kill };
@@ -83,7 +83,7 @@ describe('GitLab PR execution adapter', () => {
       await expect(provider.fetchPrStatus(123, '/project')).rejects.toThrow();
     });
 
-  it('認証・通信失敗を成功へ変換しない', async () => {
+  it('Do not convert authentication and communication failure to success', async () => {
     mocks.exec.mockImplementation((command, args, _options, callback) => {
       queueMicrotask(() => callback(command === 'git' || args[0] === 'config' ? null : new Error('authentication failed'), command === 'git' ? origin : ''));
       return { kill: mocks.kill };
@@ -93,7 +93,7 @@ describe('GitLab PR execution adapter', () => {
 
   it.each((['timeout', 'abort'] as const).flatMap((mode) =>
     (['config', 'api'] as const).map((stage) => ({ mode, stage }))))(
-    '$stageの$mode時はkill後の終了callbackまで取得を完了しない', async ({ mode, stage }) => {
+    '$stage$mode It’s time kill Post-end callback Don’t complete the acquisition until', async ({ mode, stage }) => {
     vi.useFakeTimers();
     const controller = new AbortController();
     const callbacks: Array<(error: Error | null, output: string) => void> = [];
@@ -124,7 +124,7 @@ describe('GitLab PR execution adapter', () => {
     expect(mocks.exec).toHaveBeenCalledTimes(stage === 'config' ? 2 : 3);
   });
 
-  it('中断済みsignalでは子プロセスを開始しない', async () => {
+  it('Do not start a child process with interrupted signall', async () => {
     const controller = new AbortController();
     controller.abort();
     await expect(provider.fetchPrStatus(123, '/project', { signal: controller.signal })).rejects.toBe(controller.signal.reason);
@@ -149,12 +149,12 @@ describe('GitLab PR execution adapter', () => {
     ['git@gitlab.example:org/repo.git', 'git@gitlab.example:alice/nested/repo.git'],
     ['ssh://git@gitlab.example:2222/org/repo.git', 'ssh://git@gitlab.example:2222/alice/nested/repo.git'],
     ['https://user@gitlab.example/org/repo.git', 'https://user@gitlab.example/alice/nested/repo.git'],
-  ])('forkのsource projectとGit transportを保持する: %s', async (remote, expectedUrl) => {
+  ])('fork source project Git transport Keep: %s', async (remote, expectedUrl) => {
     detailResponses(remote);
     expect(await provider.fetchPrDetails(123, '/project')).toEqual({ number: 123, headBranch: 'feature/pr', baseBranch: 'main',
       headSha: head, headRepositoryUrl: expectedUrl, headRepositoryPushUrls: [expectedUrl], sameRepository: false });
   });
-  it('同一projectでは設定済みのoriginと複数push先を保持する', async () => {
+  it('In the sameprobation, keep configured origin and multiple splash destinations', async () => {
     detailResponses(origin, 1);
     const implementation = mocks.exec.getMockImplementation()!;
     mocks.exec.mockImplementation((command, args, options, callback) => {
@@ -167,13 +167,13 @@ describe('GitLab PR execution adapter', () => {
     expect(await provider.fetchPrDetails(123, '/project')).toMatchObject({ sameRepository: true, headRepositoryUrl: origin,
       headRepositoryPushUrls: [origin, 'git@gitlab.example:org/repo.git'] });
   });
-  it('source projectが削除済みならbase repositoryで代用しない', async () => {
+  it('If the source procedure has been deleted, it will not be used by the base request', async () => {
     detailResponses(origin, null);
     await expect(provider.fetchPrDetails(123, '/project')).rejects.toThrow();
     expect(mocks.exec).toHaveBeenCalledTimes(3);
   });
 
-  it('open MRの全ページを作成順で取得する', () => {
+  it('Get all pages of open MR in order', () => {
     mocks.sync.mockImplementation((command, args) => command === 'git' ? origin
       : args[0] === 'config' ? '' : JSON.stringify(args.at(-1).endsWith('page=1') ? Array.from({ length: 100 }, (_, index) => ({ iid: index + 1 })) : [{ iid: 123 }]));
     expect(provider.listOpenPrNumbers('/project')).toEqual([...Array.from({ length: 100 }, (_, index) => index + 1), 123]);
@@ -181,14 +181,14 @@ describe('GitLab PR execution adapter', () => {
       'projects/org%2Frepo/merge_requests?state=opened&order_by=created_at&sort=asc&per_page=100&page=1']);
     expect(mocks.sync.mock.calls[3]?.[1].at(-1)).toContain('page=2');
   });
-  it.each(['opened', 'closed', 'merged'])('詳細取得時の%sを選定へ返す', (state) => {
+  it.each(['opened', 'closed', 'merged'])('For more details%s Selected', (state) => {
     mocks.sync.mockImplementation((command, args) => command === 'git' ? origin : args[0] === 'config' ? '' : JSON.stringify(mr({ state })));
     expect(provider.fetchPrListItem(123, '/project')).toEqual(state === 'opened'
       ? { number: 123, author: 'alice', base_branch: 'main', head_branch: 'feature/pr', managed_by_takt: false,
         labels: ['ready'], same_repository: true, draft: false, updated_at: '2026-10-16T00:00:00Z' } : undefined);
   });
 
-  it.each(['gitlab', ''])('同じHTTPS remoteの詳細取得は配置設定%jに従う', async (subfolder) => {
+  it.each(['gitlab', ''])('Same as HTTPS remote Detailing is set%j Follow Us', async (subfolder) => {
     const remote = 'https://gitlab.example/gitlab/group/project.git';
     const projectPath = subfolder === '' ? 'gitlab/group/project' : 'group/project';
     detailResponses(remote, 2, subfolder, projectPath, 'alice/project');
@@ -203,15 +203,15 @@ describe('GitLab PR execution adapter', () => {
   it.each([
     ['SCN-CODE-NEW-src-infra-gitlab-pr-execution-L93-P1', 'https://gitlab.example/apps/gitlab/group/project.git',
       '/apps/gitlab/', 'group/project', 'alice/project', 'https://gitlab.example/apps/gitlab/alice/project.git'],
-    ['namespace内の同名パス', 'http://gitlab.example/gitlab/group/gitlab/project.git',
+    ['namespace Same name path in', 'http://gitlab.example/gitlab/group/gitlab/project.git',
       'gitlab', 'group/gitlab/project', 'alice/gitlab/project', 'http://gitlab.example/gitlab/alice/gitlab/project.git'],
-    ['完全なパス要素だけを除去', 'https://gitlab.example/gitlab-team/project.git',
+    ['Remove only complete path elements', 'https://gitlab.example/gitlab-team/project.git',
       'gitlab', 'gitlab-team/project', 'alice/project', 'https://gitlab.example/alice/project.git'],
     ['SCN-CODE-NEW-src-infra-gitlab-pr-execution-L93-N1', 'git@gitlab.example:gitlab/group/project.git',
       'gitlab', 'gitlab/group/project', 'gitlab/alice/project', 'git@gitlab.example:gitlab/alice/project.git'],
-    ['SSH URLのnamespace', 'ssh://git@gitlab.example:2222/gitlab/group/project.git',
+    ['SSH URL namespace', 'ssh://git@gitlab.example:2222/gitlab/group/project.git',
       'gitlab', 'gitlab/group/project', 'gitlab/alice/project', 'ssh://git@gitlab.example:2222/gitlab/alice/project.git'],
-  ])('%s: 配置とnamespaceを区別してfork URLを返す', async (_scenario, remote, subfolder, target, source, expected) => {
+  ])('%s: Contact Us namespace I’ll tell you what fork URL return', async (_scenario, remote, subfolder, target, source, expected) => {
     detailResponses(remote, 2, subfolder, target, source);
     expect(await provider.fetchPrDetails(123, '/project')).toMatchObject({ headRepositoryUrl: expected,
       headRepositoryPushUrls: [expected], sameRepository: false });
@@ -223,7 +223,7 @@ describe('GitLab PR execution adapter', () => {
     }
   });
 
-  it.each([false, true])('配置ありのHTTPS・SSH混在push先を保持する: 同一project=%s', async (sameProject) => {
+  it.each([false, true])('Contact Us HTTPS·SSH Close push Keep ahead: Same project=%s', async (sameProject) => {
     const remote = 'https://gitlab.example/apps/gitlab/group/project.git';
     const pushes = ['https://user@gitlab.example/apps/gitlab/group/project.git',
       'git@gitlab.example:group/project.git', 'ssh://git@gitlab.example:2222/group/project.git'];
@@ -234,13 +234,13 @@ describe('GitLab PR execution adapter', () => {
         'git@gitlab.example:alice/project.git', 'ssh://git@gitlab.example:2222/alice/project.git'] });
   });
 
-  it('配置を除いたproject pathが応答と違えば詳細を返さない', async () => {
+  it('Do not return details if the path is not the same as the response', async () => {
     detailResponses('https://gitlab.example/gitlab/group/project.git', 2, 'gitlab', 'other/project', 'alice/project');
     await expect(provider.fetchPrDetails(123, '/project')).rejects.toThrow();
     expect(mocks.exec.mock.calls.some(([command, args]) => command === 'git' && args.includes('--push'))).toBe(false);
   });
 
-  it.each(['gitlab', ''])('同じHTTPS remoteの状態取得は配置設定%jに従う', async (subfolder) => {
+  it.each(['gitlab', ''])('Same as HTTPS remote Configure the state acquisition%j Follow Us', async (subfolder) => {
     mocks.exec.mockImplementation((command, args, _options, callback) => {
       const output = command === 'git' ? 'https://gitlab.example/gitlab/group/project.git'
         : args[0] === 'config' ? subfolder : JSON.stringify(mr());
@@ -254,7 +254,7 @@ describe('GitLab PR execution adapter', () => {
   });
 
   it.each(['gitlab', ''].flatMap((subfolder) => [99, 100].map((count) => ({ subfolder, count }))))(
-    '一覧の全ページで配置設定$subfolderを分離し$count件のページ境界を守る', ({ subfolder, count }) => {
+    'All pages in the list are set$subfolder separating$count Protect page boundaries', ({ subfolder, count }) => {
       const firstPage = Array.from({ length: count }, (_, index) => ({ iid: index + 1 }));
       mocks.sync.mockImplementation((command, args) => command === 'git' ? 'https://gitlab.example/gitlab/group/project.git'
         : args[0] === 'config' ? subfolder : JSON.stringify(args.at(-1).endsWith('page=1') ? firstPage : [{ iid: 123 }]));
@@ -267,7 +267,7 @@ describe('GitLab PR execution adapter', () => {
     });
 
   it.each(['gitlab', ''].flatMap((subfolder) => ['opened', 'closed'].map((state) => ({ subfolder, state }))))(
-    '選定の詳細取得で配置設定$subfolderを分離し$stateを扱う', ({ subfolder, state }) => {
+    'Setting by acquiring the selection details$subfolder separating$state Contact Us', ({ subfolder, state }) => {
       mocks.sync.mockImplementation((command, args) => command === 'git' ? 'https://gitlab.example/gitlab/group/project.git'
         : args[0] === 'config' ? subfolder : JSON.stringify(mr({ state })));
       expect(provider.fetchPrListItem(123, '/project')).toEqual(state === 'opened'
@@ -277,7 +277,7 @@ describe('GitLab PR execution adapter', () => {
         `projects/${subfolder === '' ? 'gitlab%2F' : ''}group%2Fproject/merge_requests/123`]);
     });
 
-  it.each(['details', 'status', 'numbers', 'listItem'] as const)('%sでは設定取得失敗を伝播してAPIを開始しない', async (operation) => {
+  it.each(['details', 'status', 'numbers', 'listItem'] as const)('%s We’re going to go through all of those. We’re going to go through all of them API Don’t start', async (operation) => {
     const failure = new Error('config unavailable');
     mocks.exec.mockImplementation((command, _args, _options, callback) => {
       queueMicrotask(() => callback(command === 'glab' ? failure : null, command === 'git' ? origin : ''));

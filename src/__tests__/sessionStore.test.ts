@@ -20,7 +20,7 @@ vi.mock('node:fs', async (importOriginal) => {
 });
 
 describe('resolvePersonaSessionId', () => {
-  it('scoped keyが存在する場合はscoped keyを優先する', () => {
+  it('If the scooped key exists, then we’re going to need to put it first', () => {
     const sessions = {
       'interactive:claude-sdk': 'scoped-session',
       interactive: 'legacy-session',
@@ -29,7 +29,7 @@ describe('resolvePersonaSessionId', () => {
     expect(resolvePersonaSessionId(sessions, 'interactive', 'claude')).toBe('scoped-session');
   });
 
-  it('scoped keyがない場合はlegacy keyへフォールバックする', () => {
+  it('If there is no scaled key, fall back to the original key', () => {
     const sessions = {
       interactive: 'legacy-session',
     };
@@ -37,7 +37,7 @@ describe('resolvePersonaSessionId', () => {
     expect(resolvePersonaSessionId(sessions, 'interactive', 'claude')).toBe('legacy-session');
   });
 
-  it('provider未指定時はlegacy keyのみを参照する', () => {
+  it('If not specified, refer only to ”regeal” key', () => {
     const sessions = {
       'interactive:claude-sdk': 'scoped-session',
       interactive: 'legacy-session',
@@ -68,7 +68,7 @@ describe('updatePersonaSession', () => {
     createdDirs.length = 0;
   });
 
-  it('provider指定時はlegacy/scoped keyを同時に更新する', () => {
+  it('We’re going to update the new key at the same time', () => {
     const testDir = join(tmpdir(), `takt-session-store-${randomUUID()}`);
     createdDirs.push(testDir);
     mkdirSync(testDir, { recursive: true });
@@ -137,7 +137,7 @@ describe('updatePersonaSession', () => {
     expect(loadPersonaSessions(testDir, 'codex').interactive).toBe('new-session');
   });
 
-  it('sessionIdがundefinedの場合はlegacy/scoped keyを同時に削除する', () => {
+  it('If sessionId is non-defined, then we’re going to remove the ”regee” key at once', () => {
     const testDir = join(tmpdir(), `takt-session-store-${randomUUID()}`);
     createdDirs.push(testDir);
     mkdirSync(testDir, { recursive: true });
@@ -152,7 +152,7 @@ describe('updatePersonaSession', () => {
     expect(data.personaSessions['interactive:claude-sdk']).toBeUndefined();
   });
 
-  it('scoped key入力でもprovider付きlegacy/scoped keyを両方削除する', () => {
+  it('If you’re using ”scraped key,” you’re going to remove both ”regeal” and ”scraped key” key', () => {
     const testDir = join(tmpdir(), `takt-session-store-${randomUUID()}`);
     createdDirs.push(testDir);
     mkdirSync(testDir, { recursive: true });
@@ -167,7 +167,7 @@ describe('updatePersonaSession', () => {
     expect(data.personaSessions['coder:opencode:opencode']).toBeUndefined();
   });
 
-  it('worktree sessionIdがundefinedの場合はlegacy/scoped keyを同時に削除する', () => {
+  it('We’re going to have to remove the workspace session', () => {
     const testDir = join(tmpdir(), `takt-session-store-${randomUUID()}`);
     const worktreePath = join(testDir, 'worktree');
     createdDirs.push(testDir);

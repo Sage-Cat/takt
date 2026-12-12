@@ -58,7 +58,7 @@ describe('@scope reference resolution', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U34: persona @scope 解決
+  // U34: Persona @cope solution
   // Input:  "@nrslib/takt-ensemble-fixture/expert-coder" (personas field)
   // Expect: resolves to {repertoireDir}/@nrslib/takt-ensemble-fixture/facets/personas/expert-coder.md
   it('should resolve persona @scope reference to repertoire faceted path', () => {
@@ -71,7 +71,7 @@ describe('@scope reference resolution', () => {
     expect(resolved).toBe(expected);
   });
 
-  // U35: policy @scope 解決
+  // U35: Cooperary @cope solution
   // Input:  "@nrslib/takt-ensemble-fixture/strict-coding" (policies field)
   // Expect: resolves to {repertoireDir}/@nrslib/takt-ensemble-fixture/facets/policies/strict-coding.md
   it('should resolve policy @scope reference to repertoire faceted path', () => {
@@ -84,7 +84,7 @@ describe('@scope reference resolution', () => {
     expect(resolved).toBe(expected);
   });
 
-  // U36: 大文字正規化
+  // U36: Uppercase Normalization
   // Input:  "@NrsLib/Takt-Ensemble-Fixture/expert-coder"
   // Expect: owner and repo lowercase-normalized; name kept as-is (must already be lowercase per spec)
   it('should normalize uppercase @scope references to lowercase before resolving', () => {
@@ -101,7 +101,7 @@ describe('@scope reference resolution', () => {
     expect(resolved).toBe(expected);
   });
 
-  // U37: 存在しないスコープは解決失敗（ファイル不在のため undefined）
+  // U37: Unspecified because no scopes have failed.
   // Input:  "@nonexistent/package/facet"
   // Expect: resolveFacetPath returns undefined (file not found at resolved path)
   it('should throw error when @scope reference points to non-existent package', () => {
@@ -249,18 +249,18 @@ describe('@scope reference resolution', () => {
 });
 
 describe('@scope name constraints', () => {
-  // U38: owner 名前制約: 有効
+  // U38: Lander name constraint: enabled
   // Input:  "@nrslib"
-  // Expect: バリデーション通過
+  // Expired: Breakthrough
   it('should accept valid owner name matching /^[a-z0-9][a-z0-9-]*$/', () => {
     expect(() => validateScopeOwner('nrslib')).not.toThrow();
     expect(() => validateScopeOwner('my-org')).not.toThrow();
     expect(() => validateScopeOwner('org123')).not.toThrow();
   });
 
-  // U39: owner 名前制約: 大文字は正規化後に有効
+  // U39: Lander Name Constraint: Capital character is valid after normalization
   // Input:  "@NrsLib" → normalized to "@nrslib"
-  // Expect: バリデーション通過（小文字正規化後）
+  // Expired: Breakout Precision
   it('should normalize uppercase owner to lowercase and pass validation', () => {
     const ref = '@NrsLib/repo/facet';
     const scopeRef = parseScopeRef(ref);
@@ -271,25 +271,25 @@ describe('@scope name constraints', () => {
     expect(() => validateScopeOwner(scopeRef.owner)).not.toThrow();
   });
 
-  // U40: owner 名前制約: 無効（先頭ハイフン）
+  // U40: Lander Name Constraint: Invalid lead hyphen)
   // Input:  "@-invalid"
-  // Expect: バリデーションエラー
+  // Expired: devaluation error
   it('should reject owner name starting with a hyphen', () => {
     expect(() => validateScopeOwner('-invalid')).toThrow();
   });
 
-  // U41: repo 名前制約: ドット・アンダースコア許可
+  // U41: Repo Name Constraint: dot underscore permission
   // Input:  "@nrslib/my.repo_name"
-  // Expect: バリデーション通過
+  // Expired: Breakthrough
   it('should accept repo name containing dots and underscores', () => {
     expect(() => validateScopeRepo('my.repo_name')).not.toThrow();
     expect(() => validateScopeRepo('repo.name')).not.toThrow();
     expect(() => validateScopeRepo('repo_name')).not.toThrow();
   });
 
-  // U42: facet 名前制約: 無効（ドット含む）
+  // U42: facet Name Constraint: Invalid dot include)
   // Input:  "@nrslib/repo/facet.name"
-  // Expect: バリデーションエラー
+  // Expired: devaluation error
   it('should reject facet name containing dots', () => {
     expect(() => validateScopeFacetName('facet.name')).toThrow();
   });
@@ -306,10 +306,10 @@ describe('facet resolution chain: package-local layer', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  // U43: パッケージローカルが最優先
-  // Given: package-local, project, user, builtin の全層に同名ファセットが存在
-  // When:  パッケージ内ワークフローからファセット解決
-  // Then:  package-local 層のファセットが返る
+  // U43: Package local priority
+  // Given: All layers of package-countl, project, user, and builtit have a name set.
+  // When: Fade from package inflow
+  // Then: Package- local
   it('should prefer package-local facet over project/user/builtin layers', () => {
     const repertoireDir = join(tempDir, 'repertoire');
     const packageWorkflowsDir = join(repertoireDir, '@nrslib', 'takt-ensemble-fixture', 'workflows');
@@ -334,10 +334,10 @@ describe('facet resolution chain: package-local layer', () => {
     expect(candidateDirs[0]).toBe(packageFacetDir);
   });
 
-  // U44: package-local にない場合は project に落ちる
-  // Given: package-local にファセットなし、project にあり
-  // When:  ファセット解決
-  // Then:  project 層のファセットが返る
+  // U44: fall to protocol if not in pack-state
+  // Now, I'm going to show you how to do this.
+  // When: Fade solution
+  // Then: support layer set returned
   it('should fall back to project facet when package-local does not have it', () => {
     const repertoireDir = join(tempDir, 'repertoire');
     const packageWorkflowsDir = join(repertoireDir, '@nrslib', 'takt-ensemble-fixture', 'workflows');
@@ -359,10 +359,10 @@ describe('facet resolution chain: package-local layer', () => {
     expect(resolved).toBe(projectFacetFile);
   });
 
-  // U45: 非パッケージワークフローは package-local を使わない
-  // Given: package-local にファセットあり、非パッケージワークフローから解決
-  // When:  ファセット解決
-  // Then:  package-local は無視。project → user → builtin の3層で解決
+  // U45: Unpackage Workflow does not use pack-place
+  // Given: Package- locale set, solution from non-package workflow
+  // When: Fade solution
+  // Thenn: Ignore pack-countl.
   it('should not consult package-local layer for non-package workflows', () => {
     const repertoireDir = join(tempDir, 'repertoire');
     const packageFacetDir = join(repertoireDir, '@nrslib', 'takt-ensemble-fixture', 'facets', 'personas');
@@ -385,10 +385,10 @@ describe('facet resolution chain: package-local layer', () => {
 });
 
 describe('package workflow detection', () => {
-  // U46: パッケージ所属は workflowDir パスから判定
-  // Given: workflowDir が {repertoireDir}/@nrslib/repo/workflows/ 配下
-  // When:  isPackageWorkflow(workflowDir) 呼び出し
-  // Then:  true が返る
+  // U46: The package's assigned to workflowDir pass.
+  // Given: workflowDir  {repertoireDir}/@nrslib/repo/workflows/ He’s here
+  // When:  isPackageWorkflow(workflowDir) Calls
+  // Then: true returns
   it('should return true for workflowDir under repertoire/@scope/repo/workflows/', () => {
     const repertoireDir = '/home/user/.takt/repertoire';
     const workflowDir = '/home/user/.takt/repertoire/@nrslib/takt-ensemble-fixture/workflows';
@@ -396,10 +396,10 @@ describe('package workflow detection', () => {
     expect(isPackageWorkflow(workflowDir, repertoireDir)).toBe(true);
   });
 
-  // U47: 非パッケージ workflowDir は false
-  // Given: workflowDir が ~/.takt/workflows/ 配下
-  // When:  isPackageWorkflow(workflowDir) 呼び出し
-  // Then:  false が返る
+  // U47: Nonpackaging workflowDir is false
+  // Given: workflowDir  ~/.takt/workflows/ He’s here
+  // When:  isPackageWorkflow(workflowDir) Calls
+  // Then: false return
   it('should return false for workflowDir under global workflows directory', () => {
     const repertoireDir = '/home/user/.takt/repertoire';
     const workflowDir = '/home/user/.takt/workflows';

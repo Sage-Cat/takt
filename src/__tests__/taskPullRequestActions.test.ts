@@ -133,11 +133,11 @@ const failedTask: TaskListItem = {
   name: 'failed-task',
   createdAt: '2026-08-15T00:00:00.000Z',
   filePath: '/project/.takt/tasks/failed-task.md',
-  content: '修正する',
+  content: 'I’ll fix it',
   runSlug: 'failed-run',
   branch: 'takt/failed-task',
   worktreePath: '/worktree/failed-task',
-  data: { task: '修正する\n追加条件を確認する' },
+  data: { task: 'I’ll fix it\n Check Additional Terms' },
 };
 
 const oldHeadSha = 'a'.repeat(40);
@@ -159,7 +159,7 @@ const mergeTask: TaskListItem = {
 };
 
 const runSessionContext = {
-  task: '修正する',
+  task: 'I’ll fix it',
   workflow: 'default',
   status: 'failed',
   stepLogs: [],
@@ -169,7 +169,7 @@ const runSessionContext = {
       '## Requirement Decision Grounds',
       '| Subject | Status | Grounds |',
       '|---|---|---|',
-      '| failed instruct が worktree で実行できる | Fulfilled | peer-review: APPROVE |',
+      '| failed instruct worktree can be executed | Fulfilled | peer-review: APPROVE |',
       '## Finding Dispositions',
       '| Finding ID / Source | Disposition | Basis |',
       '|---|---|---|',
@@ -189,7 +189,7 @@ describe('createPullRequestForTask', () => {
     mockConfirmWithCancel.mockResolvedValue({ kind: 'value', value: true });
     mockStageAndCommit.mockResolvedValue('commit-123');
     mockCreatePullRequestSafely.mockReturnValue({ success: true, url: 'https://example.test/pr/1' });
-    mockFindExistingPr.mockReturnValue(undefined);
+    mockFindExistingPr.mockReset().mockReturnValue(undefined);
     mockCompletePublishedTask.mockReset();
     mockResolveAutoCommitOptions.mockReturnValue({
       allowGitHooks: false,
@@ -241,7 +241,7 @@ describe('createPullRequestForTask', () => {
     mockCheckForkThreats.mockResolvedValue({ passed: true });
   });
 
-  it('承認後に failed task の commit、公開、PR作成を順に実行する', async () => {
+  it('commits, pushes and creates the PR with the saved report after confirmation', async () => {
     const events: string[] = [];
     mockStageAndCommit.mockImplementation(async () => {
       events.push('commit');
@@ -300,14 +300,14 @@ describe('createPullRequestForTask', () => {
       string,
     ];
     expect(prOptions.branch).toBe('takt/failed-task');
-    expect(prOptions.body).toContain('failed instruct が worktree で実行できる');
+    expect(prOptions.body).toContain('failed instruct worktree can be executed');
     expect(prOptions.body).toContain('npm run test:e2e:mock');
-    expect(prOptions.body).toContain('後続ゲートは PR CI');
+    expect(prOptions.body).toContain('The remaining checks will run in the pull request CI.');
     expect(prCwd).toBe('/project');
     expect(mockInfo.mock.calls.map(([message]) => String(message)).join('\n')).toContain(prOptions.body);
   });
 
-  it('failed merge task は保存後にHEADが動いても記録したSHAをpushする', async () => {
+  it('pushes the recorded commit to the existing PR even when the worktree HEAD moves', async () => {
     const movedHeadSha = 'c'.repeat(40);
     let currentHeadSha = newHeadSha;
     const runGit = mockRunGitCommandAbortable.getMockImplementation()!;
@@ -327,7 +327,7 @@ describe('createPullRequestForTask', () => {
     expect(await createPullRequestForTask('/project', mergeTask)).toBe(true);
 
     expect(mockAssertReusableWorktreePath).toHaveBeenCalledWith('/project', mergeTask.worktreePath);
-    expect(mockConfirmWithCancel).toHaveBeenCalledWith(expect.stringContaining('既存の PR を更新'), false);
+    expect(mockConfirmWithCancel).toHaveBeenCalledWith('Update existing PR for merge-pr-123?', false);
     expect(mockStageAndCommit).toHaveBeenCalledOnce();
     expect(mockCreatePrCloneGitOperations).toHaveBeenCalledWith(expect.objectContaining({
       cwd: mergeTask.worktreePath,
@@ -344,7 +344,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCompletePublishedTask).not.toHaveBeenCalled();
   });
 
-  it('failed merge task をキャンセルするとcommitとpushを行わない', async () => {
+  it('Canceling failedmerge task does not perform limit and splash', async () => {
     mockConfirmWithCancel.mockResolvedValue({ kind: 'cancelled' });
 
     expect(await createPullRequestForTask('/project', mergeTask)).toBe(false);
@@ -355,7 +355,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCreatePullRequestSafely).not.toHaveBeenCalled();
   });
 
-  it('複数公開先の途中でpushが失敗してもretry用のheadを保存する', async () => {
+  it('If the hash fails in the middle of multiple public destinations, we save the hash for retry', async () => {
     const pushedUrls: string[] = [];
     const task = { ...mergeTask, data: {
       ...mergeTask.data!,
@@ -380,7 +380,7 @@ describe('createPullRequestForTask', () => {
     expect(mockFetchPrDetails).toHaveBeenCalledTimes(2);
   });
 
-  it('push後のPR head再取得に失敗してもretry用のheadを保存する', async () => {
+  it('If the post-push is not available, save the hash for retry', async () => {
     const fetchPrDetails = mockFetchPrDetails.getMockImplementation()!;
     mockFetchPrDetails.mockImplementationOnce(fetchPrDetails)
       .mockImplementationOnce(fetchPrDetails)
@@ -395,7 +395,7 @@ describe('createPullRequestForTask', () => {
     expect(mockFetchPrDetails).toHaveBeenCalledTimes(3);
   });
 
-  it('PR headが確認後に変わった場合はfailed merge taskからpushしない', async () => {
+  it('If the PUT changes after confirmation, do not brush from the list', async () => {
     mockFetchPrDetails.mockImplementationOnce(async () => ({
       number: 123, headBranch: 'feature/pr-123', baseBranch: 'main', headSha: oldHeadSha,
       headRepositoryUrl: 'https://example.test/fork.git',
@@ -412,7 +412,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCreatePullRequestSafely).not.toHaveBeenCalled();
   });
 
-  it('保存済みPRのhead repositoryが変わった場合は確認前に停止する', async () => {
+  it('Stop before checking if the saved PR header has changed', async () => {
     mockFetchPrDetails.mockResolvedValue({
       number: 123, headBranch: 'feature/pr-123', baseBranch: 'main', headSha: oldHeadSha,
       headRepositoryUrl: 'https://example.test/other.git',
@@ -425,7 +425,7 @@ describe('createPullRequestForTask', () => {
     expect(mockPushPrMergeHead).not.toHaveBeenCalled();
   });
 
-  it('merge cloneのoriginが保存済みPRと違う場合は確認前に停止する', async () => {
+  it('If you want to check whether or not the value of the new entry is valid, check to see if it is not in the saved or saved PR', async () => {
     const runGit = mockRunGitCommandAbortable.getMockImplementation()!;
     mockRunGitCommandAbortable.mockImplementation(async (cwd, args, ...rest) => {
       if (cwd === mergeTask.worktreePath && (args as string[]).join(' ') === 'remote get-url origin') {
@@ -440,7 +440,7 @@ describe('createPullRequestForTask', () => {
     expect(mockPushPrMergeHead).not.toHaveBeenCalled();
   });
 
-  it('fork PRの脅威検査が通らない場合はpushせず既存PRを保持する', async () => {
+  it('Keep existing PR without splashing if the fork PR threat test cannot pass', async () => {
     mockFetchPrDetails.mockImplementation(async () => ({
       number: 123, headBranch: 'feature/pr-123', baseBranch: 'main', headSha: oldHeadSha,
       headRepositoryUrl: 'https://example.test/fork.git',
@@ -458,7 +458,7 @@ describe('createPullRequestForTask', () => {
     expect(mockError).toHaveBeenCalledWith('Threat check failed: @org/team');
   });
 
-  it('fork PRは保存済みheadの公開先へ脅威検査後にpushする', async () => {
+  it('Fork PR will pop the threat to the public destination of saved head', async () => {
     mockFetchPrDetails.mockImplementation(async () => ({
       number: 123, headBranch: 'feature/pr-123', baseBranch: 'main',
       headSha: mockPushPrMergeHead.mock.calls.length > 0 ? newHeadSha : oldHeadSha,
@@ -494,7 +494,7 @@ describe('createPullRequestForTask', () => {
     )).toBe(false);
   });
 
-  it('previewだけをterminal-safeにし、PR APIには元の本文を渡す', async () => {
+  it('We’re going to have to make sure that we’re not doing anything about it', async () => {
     const hostileBranch = 'takt/failed-task\x1b]0;title\x07';
     const hostileFile = 'src/unsafe\x1b]0;title\x07.ts';
     const hostileBody = 'fulfilled requirement\x1b[2Jbody';
@@ -543,7 +543,7 @@ describe('createPullRequestForTask', () => {
     expect(prOptions.body).toContain(hostileBody);
   });
 
-  it('cleanな completed task は新規commitなしで既存branchを公開してPRを作成する', async () => {
+  it('Cleared search will open and create PR without a new extension', async () => {
     const completedTask: TaskListItem = {
       ...failedTask,
       kind: 'completed',
@@ -572,10 +572,10 @@ describe('createPullRequestForTask', () => {
       { branch: string; body: string },
     ];
     expect(prOptions.branch).toBe('takt/completed-task');
-    expect(prOptions.body).not.toContain('後続ゲートは PR CI');
+    expect(prOptions.body).not.toContain('The remaining checks will run in the pull request CI.');
   });
 
-  it('previewを拒否した場合は commit、fetch、push、PR作成を実行しない', async () => {
+  it('If you refuse to see, do not execute any of the previews', async () => {
     mockConfirmWithCancel.mockResolvedValue({ kind: 'value', value: false });
 
     await createPullRequestForTask('/project', failedTask);
@@ -623,7 +623,7 @@ describe('createPullRequestForTask', () => {
       .toBeLessThan(mockCompletePublishedTask.mock.invocationCallOrder[0]!);
     const failureMessage = String(mockError.mock.calls[0]?.[0]);
     expect(failureMessage).toContain(task.name);
-    expect(failureMessage).toContain('completed');
+    expect(failureMessage).toContain('could not be marked complete');
     expect(failureMessage).toContain('pr_failed');
     expect(failureMessage).toContain('disk full');
     expect(failureMessage).not.toMatch(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/);
@@ -663,7 +663,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCompletePublishedTask).not.toHaveBeenCalled();
   });
 
-  it('projectのcommit policyを具体値のままstageAndCommitへ渡す', async () => {
+  it('We’re going to have to add a new variable to our function', async () => {
     mockResolveAutoCommitOptions.mockReturnValue({
       allowGitHooks: true,
       allowGitFilters: true,
@@ -682,7 +682,7 @@ describe('createPullRequestForTask', () => {
   it.each([
     ['LF', 'first line  \nsecond line'],
     ['CRLF', 'first line  \r\nsecond line'],
-  ])('summaryがない場合は task.content の%s先頭行をPRタイトルにする', async (_label, content) => {
+  ])('summary If not task.content %s First line PR Title', async (_label, content) => {
     await createPullRequestForTask('/project', {
       ...failedTask,
       summary: undefined,
@@ -696,7 +696,7 @@ describe('createPullRequestForTask', () => {
     expect(prOptions.title).toBe('first line');
   });
 
-  it('summaryがない場合もPRタイトルの100文字制限を維持する', async () => {
+  it('If there is no sumary, maintain a 100 character limit on the title', async () => {
     const firstLine = 'x'.repeat(120);
 
     await createPullRequestForTask('/project', {
@@ -713,7 +713,7 @@ describe('createPullRequestForTask', () => {
     expect(prOptions.title).toHaveLength(100);
   });
 
-  it('stageAndCommit の失敗をPR作成境界で報告し、PR APIを呼ばない', async () => {
+  it('stageAndCommit Failure PR Report on the creation boundary,PR API Not Called', async () => {
     mockStageAndCommit.mockRejectedValue(new Error('commit failed'));
 
     const result = await createPullRequestForTask('/project', failedTask);
@@ -723,7 +723,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCreatePullRequestSafely).not.toHaveBeenCalled();
   });
 
-  it('publishTaskBranch の失敗をPR作成境界で報告し、PR APIを呼ばない', async () => {
+  it('publishTaskBranch Failure PR Report on the creation boundary,PR API Not Called', async () => {
     mockExecFileSync.mockImplementation((_command, args, _options) => {
       const gitArgs = args as string[];
       if (gitArgs[0] === 'rev-parse' && gitArgs.includes('--abbrev-ref')) {
@@ -750,7 +750,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCreatePullRequestSafely).not.toHaveBeenCalled();
   });
 
-  it('PR作成準備の失敗を報告し、確認や副作用を開始しない', async () => {
+  it('Report the failure in preparation for PR and do not start checking or side effects', async () => {
     mockCollectTaskWorktreeSummary.mockImplementation(() => {
       throw new Error('summary failed\x1b]0;injected\x07');
     });
@@ -766,7 +766,7 @@ describe('createPullRequestForTask', () => {
     expect(commands.every((args) => !['fetch', 'push', 'commit'].includes(args[0]!))).toBe(true);
   });
 
-  it('commit失敗の表示から端末制御文字を除去し、PR APIを呼ばない', async () => {
+  it('Remove terminal control character from display of limit failure and do not call PR APPI', async () => {
     mockStageAndCommit.mockRejectedValue(new Error('commit failed\x1b]0;injected\x07'));
 
     const result = await createPullRequestForTask('/project', failedTask);
@@ -778,7 +778,7 @@ describe('createPullRequestForTask', () => {
     expect(mockCreatePullRequestSafely).not.toHaveBeenCalled();
   });
 
-  it('run_slugがない場合も全文task一致runを検索して本文のreportを解決する', async () => {
+  it('looks up the report by full task text when there is no saved run slug', async () => {
     const taskWithoutRunSlug: TaskListItem = {
       ...failedTask,
       runSlug: undefined,
@@ -789,17 +789,17 @@ describe('createPullRequestForTask', () => {
 
     expect(mockFindRunForTask).toHaveBeenCalledWith(
       '/worktree/failed-task',
-      '修正する\n追加条件を確認する',
+      'I’ll fix it\n Check Additional Terms',
     );
     expect(mockLoadRunSessionContext).toHaveBeenCalledWith('/worktree/failed-task', 'fallback-run');
     const [, prOptions] = mockCreatePullRequestSafely.mock.calls[0] as [
       unknown,
       { body: string },
     ];
-    expect(prOptions.body).toContain('failed instruct が worktree で実行できる');
+    expect(prOptions.body).toContain('failed instruct worktree can be executed');
   });
 
-  it('表示prefixだけが一致する別runのreportを本文へ含めない', async () => {
+  it('Do not include a separate run port in the text that matches only the display prefix', async () => {
     const fullTask = 'x'.repeat(81);
     const taskWithoutRunSlug: TaskListItem = {
       ...failedTask,
@@ -820,14 +820,14 @@ describe('createPullRequestForTask', () => {
       unknown,
       { body: string },
     ];
-    expect(prOptions.body).not.toContain('failed instruct が worktree で実行できる');
-    expect(prOptions.body).not.toContain('後続ゲートは PR CI');
+    expect(prOptions.body).not.toContain('failed instruct worktree can be executed');
+    expect(prOptions.body).not.toContain('The remaining checks will run in the pull request CI.');
   });
 
   it.each([
-    ['別のbranch', 'takt/other'],
+    ['Another one branch', 'takt/other'],
     ['detached HEAD', 'HEAD'],
-  ])('branch identityが%sなら副作用を開始しない', async (_label, currentBranch) => {
+  ])('branch identity%s If you do not start side effects', async (_label, currentBranch) => {
     mockExecFileSync.mockImplementation((_, args) => {
       const gitArgs = args as string[];
       if (gitArgs[0] === 'rev-parse' && gitArgs.includes('--abbrev-ref')) {
@@ -847,7 +847,7 @@ describe('createPullRequestForTask', () => {
     expect(commands.every((args) => !['fetch', 'push', 'commit'].includes(args[0]!))).toBe(true);
   });
 
-  it('branch未設定なら例外や副作用を発生させずに拒否する', async () => {
+  it('Reject banch unset without exception or side effects', async () => {
     const result = await createPullRequestForTask('/project', {
       ...failedTask,
       branch: undefined,

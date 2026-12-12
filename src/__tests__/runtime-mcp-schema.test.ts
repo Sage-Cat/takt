@@ -4,22 +4,22 @@ import { describe, expect, it } from 'vitest';
 import { RuntimeProviderFileSchema } from '../infra/config/runtime-provider/schema.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-SCHEMA` (要件1,2,3,101,103,104)
- *   - `mcp` セクションは `provider` と並ぶトップレベル sibling として parse される
- *   - `mcp` セクションは `provider` なしで単独 active 判定可能な shape を保持する
- *   - `mcp.servers` で stdio/sse/http server を定義できる
- *   - `mcp.defaults.servers` で string 配列を受け付ける
- *   - `mcp.targets` は personas/tags/steps/internal_agents の 4 種のみ許可する
- *   - `internal_agents` target は `selector` キー配下の `exclude` のみを持つ
- *   - `mcp` セクションを `provider.targets` 配下に置くことは不可
+ * Content complete (see plan. md):
+ * - `MCP-SCHEMA` (Requirements 1,2,3,101,103,104)
+ *   - `mcp` section `provider` Top Levels sibling Let’s go parse Done
+ *   - `mcp` section `provider` Without alone active Can be judged shape Keep
+ *   - `mcp.servers`  stdio/sse/http server I can define
+ *   - `mcp.defaults.servers`  string Get an array
+ *   - `mcp.targets`  personas/tags/steps/internal_agents  4 Only Seeds Allowed
+ *   - `internal_agents` target  `selector` Key Distribution `exclude` only
+ *   - `mcp` section `provider.targets` Not allowed to be placed under the distribution
  *
- * 反例:
- *   - `mcp` を `provider.targets` 配下に置く → reject
- *   - `mcp` active に `provider` active を必須にする → この schema では検査しないが、
- *     `mcp` 単独で parse 成功することで `hasActiveMcpSection` 側で分離できる
- *   - 未知の target selector（`models` など）→ reject
- *   - `internal_agents.selector.exclude` 以外の `internal_agents` フィールド → reject
+ * Examples:
+ *   - `mcp`  `provider.targets` Contact Us → reject
+ *   - `mcp` active  `provider` active Must → This schema not inspected
+ *     `mcp` alone parse by success `hasActiveMcpSection` Can be separated by side
+ *   - Unknown target selector(`models` etc.)→ reject
+ *   - `internal_agents.selector.exclude` Other `internal_agents` Fields → reject
  */
 
 type LooseMcpDoc = {
@@ -62,7 +62,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given mcp without provider, When parsed, Then it is accepted (mcp independent from provider, 要件2)', () => {
+  it('Give mcp without profile, when parsed, then it is accepted (mmp inappended from agent, requirements2)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -73,7 +73,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given a stdio server, When parsed, Then it is accepted (要件3)', () => {
+  it('Give a stdio server, when parsed, Then it is accepted (reques 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -83,7 +83,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given an sse server, When parsed, Then it is accepted (要件3)', () => {
+  it('Given an sser server, when parsed, Then it is accepted (reques 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -93,7 +93,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given an http server, When parsed, Then it is accepted (要件3)', () => {
+  it('Given an http server, when parsed, Then it is accepted (reques 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -103,7 +103,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given a stdio server without explicit type, When parsed, Then it defaults to stdio (要件3)', () => {
+  it('Give a stderio server with out application type, when parsed, then it defaults to stdio (Q3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { s: { command: 'srv' } } },
@@ -111,7 +111,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given mcp.defaults.servers as string array, When parsed, Then it is accepted (要件4)', () => {
+  it('Give mcp. defaults. server as string array, when parsed, and then it is accepted (4)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { a: { command: 'x' } }, defaults: { servers: ['a'] } },
@@ -119,7 +119,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given targets.personas with servers array, When parsed, Then it is accepted (要件5)', () => {
+  it('Given arguments. personas with server array, when parsed, Then it is accepted (May 5)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -130,7 +130,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given targets.personas with exclude array, When parsed, Then it is accepted (要件5)', () => {
+  it('Given arguments. personas with Excluded array, when parsed, Then it is accepted (May 5)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -141,7 +141,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given targets.tags with servers+exclude, When parsed, Then it is accepted (要件6)', () => {
+  it('Given arguments. tag with server+exclude, when parsed, Then it is accepted (request 6)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -152,7 +152,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given targets.steps with fully-qualified-name key, When parsed, Then it is accepted (要件7)', () => {
+  it('Given arguments. steps with full-qualified-name key, when parsed, then it is accepted (requested)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -163,7 +163,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given targets.internal_agents.selector.exclude, When parsed, Then it is accepted (要件8,104)', () => {
+  it('Given arguments. internal_gas. selection.exclude, when parsed, then it is accepted (15,8,104)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: {
@@ -174,28 +174,28 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('Given mcp.targets with an unknown selector, When parsed, Then it is rejected (要件103)', () => {
+  it('Give mcp.targets with an unknown selector, when parsed, and then it is returned (Q.103)', () => {
     const doc = fullMcpExample();
     (doc.mcp!.targets as { models?: unknown }).models = { foo: { servers: ['x'] } };
     const result = RuntimeProviderFileSchema.safeParse(doc);
     expect(result.success).toBe(false);
   });
 
-  it('Given internal_agents with servers (instead of selector.exclude), When parsed, Then it is rejected (要件104)', () => {
+  it('Given internal_asses with users (instruction of selector.exclude), when parsed, and then it is returned (requested 104)', () => {
     const doc = fullMcpExample();
     (doc.mcp!.targets!.internal_agents as { servers?: unknown }) = { servers: ['x'] };
     const result = RuntimeProviderFileSchema.safeParse(doc);
     expect(result.success).toBe(false);
   });
 
-  it('Given internal_agents with exclude at top level (not under selector), When parsed, Then it is rejected (要件104)', () => {
+  it('If you want to know how to use this function, you need to know how to use this function', () => {
     const doc = fullMcpExample();
     (doc.mcp!.targets!.internal_agents as { exclude?: unknown }) = { exclude: ['x'] };
     const result = RuntimeProviderFileSchema.safeParse(doc);
     expect(result.success).toBe(false);
   });
 
-  it('Given mcp under provider.targets, When parsed, Then it is rejected (要件2: mcp is top-level sibling)', () => {
+  it('Give mcp under threat.targets, when parsed, and then it is returned (request 2: mcp is top-growing)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       provider: { targets: { mcp: { servers: { a: { command: 'x' } } } } },
@@ -203,7 +203,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('Given an unknown transport type, When parsed, Then it is rejected (要件3)', () => {
+  it('Given an unknown transfer type, when parsed, Then it is returned (request 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { s: { type: 'websocket', url: 'ws://x' } } },
@@ -211,7 +211,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('Given an empty stdio command, When parsed, Then it is rejected (要件3)', () => {
+  it('Give an empty stone command, when parsed, Then it is returned (reques 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { s: { type: 'stdio', command: '' } } },
@@ -219,7 +219,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('Given an sse server missing url, When parsed, Then it is rejected (要件3)', () => {
+  it('Give an sser server msing url, when parsed, Then it is returned (required 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { s: { type: 'sse' } } },
@@ -227,7 +227,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('Given an http server with empty url, When parsed, Then it is rejected (要件3)', () => {
+  it('Give an http server with penty url, when parsed, Then it is returned (request 3)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { servers: { s: { type: 'http', url: '' } } },
@@ -261,7 +261,7 @@ describe('RuntimeProviderFileSchema — mcp section (MCP-SCHEMA)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('Given mcp.defaults.servers as a non-array, When parsed, Then it is rejected (要件4)', () => {
+  it('Give mcp. defaults. server as a non-array, when parsed, and then it is returned (8)', () => {
     const result = RuntimeProviderFileSchema.safeParse({
       version: 1,
       mcp: { defaults: { servers: 'invalid' } },

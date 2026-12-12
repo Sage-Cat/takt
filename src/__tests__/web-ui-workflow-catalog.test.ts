@@ -5,25 +5,25 @@ import { flattenWorkflowCategories } from '../features/web-ui/workflow-catalog.j
 describe('Web UI workflow catalog', () => {
   it('flattens nested categories while preserving qualified workflow ids', () => {
     const categories: WorkflowCategoryNode[] = [{
-      name: '開発',
+      name: 'Development',
       workflows: ['default'],
       children: [{ name: 'Frontend', workflows: ['frontend'], children: [] }],
     }];
     const workflows = new Map<string, WorkflowWithSource>([
-      ['default', { config: { name: 'default', description: '標準' }, source: 'builtin' }],
+      ['default', { config: { name: 'default', description: 'Standard' }, source: 'builtin' }],
       ['frontend', { config: { name: 'frontend' }, source: 'project' }],
     ]);
 
-    expect(flattenWorkflowCategories(categories, workflows, { frontend: '画面開発' })).toEqual([
+    expect(flattenWorkflowCategories(categories, workflows, { frontend: 'Screen Development' })).toEqual([
       {
-        id: '開発',
-        label: '開発',
-        workflows: [{ id: 'default', description: '標準', source: 'builtin' }],
+        id: 'Development',
+        label: 'Development',
+        workflows: [{ id: 'default', description: 'Standard', source: 'builtin' }],
       },
       {
-        id: '開発/Frontend',
-        label: '開発 / Frontend',
-        workflows: [{ id: 'frontend', description: '画面開発', source: 'project' }],
+        id: 'Development/Frontend',
+        label: 'Development / Frontend',
+        workflows: [{ id: 'frontend', description: 'Screen Development', source: 'project' }],
       },
     ]);
   });

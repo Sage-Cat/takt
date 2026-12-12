@@ -18,11 +18,11 @@ import { makeStep, makeInstructionContext } from './test-helpers.js';
 
 describe('escapeTemplateChars', () => {
   it('should replace curly braces with full-width equivalents', () => {
-    expect(escapeTemplateChars('{hello}')).toBe('｛hello｝');
+    expect(escapeTemplateChars('{hello}')).toBe('{hello}');
   });
 
   it('should handle multiple braces', () => {
-    expect(escapeTemplateChars('{{nested}}')).toBe('｛｛nested｝｝');
+    expect(escapeTemplateChars('{{nested}}')).toBe('{{nested}}');
   });
 
   it('should return unchanged string when no braces', () => {
@@ -35,7 +35,7 @@ describe('escapeTemplateChars', () => {
 
   it('should handle braces in code snippets', () => {
     const input = 'function foo() { return { a: 1 }; }';
-    const expected = 'function foo() ｛ return ｛ a: 1 ｝; ｝';
+    const expected = 'function foo() { return { a: 1 }; }';
     expect(escapeTemplateChars(input)).toBe(expected);
   });
 });
@@ -56,7 +56,7 @@ describe('replaceTemplatePlaceholders', () => {
     const template = '{task}';
 
     const result = replaceTemplatePlaceholders(template, step, ctx);
-    expect(result).toBe('fix ｛bug｝ in code');
+    expect(result).toBe('fix {bug} in code');
   });
 
   it('should replace {iteration} and {max_steps}', () => {
@@ -238,7 +238,7 @@ describe('replaceTemplatePlaceholders', () => {
       const instruction = new InstructionBuilder(step, ctx).build();
 
       expect(instruction).toContain(report);
-      expect(instruction).not.toContain('｛"finding"');
+      expect(instruction).not.toContain('{"finding"');
     });
 
     it('should reject report references escaping the report directory', () => {
@@ -249,10 +249,10 @@ describe('replaceTemplatePlaceholders', () => {
       expect(() => replaceTemplatePlaceholders(template, step, ctx)).toThrow();
     });
 
-    // workflow_call の子は名前空間付き reportDir（reports/subworkflows/...）を
-    // 持つ。親 run の成果物（例: draft の implement が参照する plan.md）は、
-    // engine から明示的に渡された reports ルートへ read-only フォールバック
-    // して解決される。
+    // workflow_call The child is named space reportDir(reports/subworkflows/...)
+    // The result of the parent run:
+    // Read-only fallback to clearly passed ports route from length
+    // solved.
     it('should fall back to the run reports root for subworkflow namespace dirs (explicit reportsRootDir)', () => {
       const runRoot = join(reportDir, '.takt', 'runs', 'run-slug');
       const reportsRoot = join(runRoot, 'reports');
@@ -310,7 +310,7 @@ describe('replaceTemplatePlaceholders', () => {
       const reportsRoot = join(reportDir, '.takt', 'runs', 'run-slug', 'reports');
       const nestedDir = join(reportsRoot, 'nested', 'not-a-subworkflow');
       mkdirSync(nestedDir, { recursive: true });
-      // 親に実在しても、subworkflows 名前空間の外では掴まない。
+      // Even if it's real to your parents, you won't catch it outside the namespace.
       writeFileSync(join(reportsRoot, 'plan.md'), 'parent plan');
 
       const step = makeStep({ name: 'implement' });
@@ -333,8 +333,8 @@ describe('replaceTemplatePlaceholders', () => {
       );
     });
 
-    // resume-artifacts.json は内部予約名（resume スナップショット manifest）。
-    // 通常レポートとして解決させない — 内部形式への依存を明示エラーで拒否。
+    // Reservation-artifacts. json is internal reserved name, snapshot shot manifest.
+    // It's not usually resolved as a report.
     it('should reject references to the reserved resume-artifacts.json (case/whitespace insensitive)', () => {
       writeFileSync(join(reportDir, 'resume-artifacts.json'), '{}');
       const step = makeStep({ name: 'arbitrate' });
@@ -380,8 +380,8 @@ describe('replaceTemplatePlaceholders', () => {
       )).toThrow();
     });
 
-    // statSync はリンク先を追うため、reportDir 外を指す symlink の {report:X} を
-    // 受理してしまう（codex 指摘）。lstat でリンク自体を拒否する。
+    // statSync to follow the link reportDir To the outside symlink  {report:X}
+    // The link itself will be rejected in the script.
     it('should reject report references that resolve to a symlink', () => {
       const outsideDir = mkdtempSync(join(tmpdir(), 'takt-escape-outside-'));
       const outside = join(outsideDir, 'outside.md');

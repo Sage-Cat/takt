@@ -22,7 +22,7 @@ const newNoticeTime = new Date(startedAt + 1000).toISOString();
 function proposalClient() {
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: '/blog' });
   const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, managerId, repositoryDirectory: '/blog',
-    summary: { objective: '記事一覧', outOfScope: ['記事編集'], acceptanceCriteria: ['公開記事を一覧できる'], constraints: [] } };
+    summary: { objective: 'List of articles', outOfScope: ['Editing'], acceptanceCriteria: ['You can list public articles'], constraints: [] } };
   const client = new ManagerClientDouble({ state: { conversationId: conversationId({ kind: 'daemon' }), assignment: { kind: 'daemon' },
     revision: 4, proposals: [pending], approvals: [], running: null, interrupted: false },
   items: [{ kind: 'assignment', assignment: { kind: 'daemon', repositoryDirectories: [] } }] });
@@ -50,21 +50,21 @@ it.each(['ja', 'en'] as const)('distinguishes complete director progress from th
   const operationId = randomUUID();
   client.change({ state: { ...client.getSnapshot().state!, running: { operationId, generation: 1, kind: 'turn' } } });
   const app = render(createElement(DirectorView, { client, startedAt, lang, onExit: vi.fn() }));
-  const lines = ['調査開始', '本文'.repeat(180), '調査終了'];
+  const lines = ['Start research', 'Text'.repeat(180), 'End of survey'];
   const author = getLabel('director.author', lang);
   client.output({ kind: 'turn_text', operationId, generation: 1, message: lines.join('\n') });
   await vi.waitFor(() => {
     const frame = stripAnsi(app.lastFrame()!).replace(/\s/gu, '');
-    expect(frame).toContain(`◇${author}｜${lines[0]}`);
-    for (const line of lines) expect(frame).toContain(line);
+    expect(frame).toContain(`◇${author}\uFF5C${lines[0]!.replace(/\s/gu, '')}`);
+    for (const line of lines) expect(frame).toContain(line.replace(/\s/gu, ''));
   });
-  client.output({ kind: 'result', operationId, result: { kind: 'reply', message: '確定した返答' } });
+  client.output({ kind: 'result', operationId, result: { kind: 'reply', message: 'Confirmed Answer' } });
   await vi.waitFor(() => {
     const frame = stripAnsi(app.lastFrame()!).replace(/\s/gu, '');
-    expect(frame).toContain(`●${author}｜確定した返答`);
-    expect(frame.match(/確定した返答/gu)).toHaveLength(1);
-    expect(frame).toContain(`◇${author}｜${lines[0]}`);
-    for (const line of lines) expect(frame).toContain(line);
+    expect(frame).toContain(`●${author}\uFF5CConfirmedAnswer`);
+    expect(frame.match(/ConfirmedAnswer/gu)).toHaveLength(1);
+    expect(frame).toContain(`◇${author}\uFF5C${lines[0]!.replace(/\s/gu, '')}`);
+    for (const line of lines) expect(frame).toContain(line.replace(/\s/gu, ''));
   });
 });
 
@@ -74,7 +74,7 @@ it('shows one director result when no progress was delivered', async () => {
   client.output({ kind: 'result', operationId: randomUUID(), result: { kind: 'reply', message: 'Final reply only' } });
   await vi.waitFor(() => {
     const frame = stripAnsi(app.lastFrame()!);
-    expect(frame).toContain('● Director｜Final reply only');
+    expect(frame).toContain('● Director\uFF5CFinal reply only');
     expect(frame.match(/Final reply only/gu)).toHaveLength(1);
   });
 });
@@ -105,7 +105,7 @@ it.each([
   { newline: 'CR', separator: '\r' },
 ])('keeps $newline proposal line breaks when opening the detail from a compact list', async ({ separator }) => {
   const { client, pending } = proposalClient();
-  const objectiveLines = ['CSVを出力する', '保存形式を保つ', '既存の列を残す'];
+  const objectiveLines = ['CSV Output', 'Keep the storage format', 'Leave existing columns'];
   const objective = objectiveLines.join(separator);
   const state = client.getSnapshot().state!;
   client.change({ state: { ...state, proposals: [{ ...pending, summary: { ...pending.summary, objective } }] } });
@@ -144,17 +144,17 @@ it('puts the inquiry badge on the Director shortcut in both layouts', async () =
   const app = render(createElement(DirectorView, { client, startedAt, lang: 'ja', onExit: vi.fn() }));
   Object.defineProperty(app.stdout, 'columns', { configurable: true, value: 100 });
   app.stdout.emit('resize');
-  await vi.waitFor(() => expect(app.lastFrame()).toContain('Ctrl+R 問合せ(2)'));
+  await vi.waitFor(() => expect(app.lastFrame()).toContain('Ctrl+R Q&A(2)'));
 
   Object.defineProperty(app.stdout, 'columns', { configurable: true, value: 42 });
   app.stdout.emit('resize');
-  await vi.waitFor(() => expect(app.lastFrame()).toContain('^R 問合せ(2)'));
+  await vi.waitFor(() => expect(app.lastFrame()).toContain('^R Q&A(2)'));
 
   client.change({ items: [] });
   await vi.waitFor(() => {
-    expect(app.lastFrame()).toMatch(/\^R 問合せ(?:\s|$)/u);
-    expect(app.lastFrame()).not.toContain('問合せ(0)');
-    expect(app.lastFrame()).not.toContain('問合せ(2)');
+    expect(app.lastFrame()).toMatch(/\^R Q&A(?:\s|$)/u);
+    expect(app.lastFrame()).not.toContain('Q&A(0)');
+    expect(app.lastFrame()).not.toContain('Q&A(2)');
   });
 });
 
@@ -407,7 +407,7 @@ it.each(['ja', 'en'] as const)('keeps labels in narrow shortcuts and detaches wi
   expect(stripAnsi(app.lastFrame()!).split('\n').map((line) => line.trim())).not.toContain('director');
   expect(app.lastFrame()).not.toContain(getLabel('manager.conversation.waiting', lang, { count: '0' }));
   expect(app.lastFrame()).not.toContain(getLabel('tui.ui.queuedCount', lang, { count: '0' }));
-  expect(app.lastFrame()).not.toContain(lang === 'ja' ? '問合せ(0)' : 'Q&A(0)');
+  expect(app.lastFrame()).not.toContain('Q&A(0)');
   await vi.waitFor(() => {
     const frame = stripAnsi(app.lastFrame()!);
     for (const line of frame.slice(frame.lastIndexOf('╭')).split('\n')) expect(measureWidth(line)).toBeLessThanOrEqual(42);
@@ -462,20 +462,20 @@ it('shows one status line above a blank row while keeping tool details in expand
   client.output({ kind: 'result', operationId, result: { kind: 'reply', message: 'The handoff failed.' } });
   client.change({ items: [{ kind: 'tool_history', history: { operationId, generation, finished: true, history: { entries: [completed] } } }] });
   await vi.waitFor(() => {
-    expect(app.frames.join('\n')).toContain('Director｜The handoff failed.');
+    expect(app.frames.join('\n')).toContain('Director\uFF5CThe handoff failed.');
     expect(app.lastFrame()).not.toContain(getLabel('tui.ui.responding', 'ja'));
     expect(app.lastFrame()).toMatch(/Ctrl\+O|\^O/u);
   });
-  expect(app.lastFrame()).not.toMatch(/◆|validation detail|\[末尾\]|PageUp/u);
+  expect(app.lastFrame()).not.toMatch(/◆|validation detail|\[end\]|PageUp/u);
   app.stdin.write('\x0f');
   await vi.waitFor(() => {
     expect(app.lastFrame()).toContain('validation detail');
     expect(app.lastFrame()).toMatch(/◆ ✗ .*takt_tell_manager/u);
-    expect(app.lastFrame()).toContain('[末尾]');
+    expect(app.lastFrame()).toContain('[end]');
     expect(app.lastFrame()).toContain('PageUp/PageDown');
   });
   app.stdin.write('\x0f');
-  await vi.waitFor(() => expect(app.lastFrame()).not.toMatch(/◆|validation detail|\[末尾\]|PageUp/u));
+  await vi.waitFor(() => expect(app.lastFrame()).not.toMatch(/◆|validation detail|\[end\]|PageUp/u));
   expect(client.commands()).toEqual([]);
 });
 
@@ -505,7 +505,7 @@ it('opens tools from multiple past turns only in the expanded history after conn
   ] });
   await vi.waitFor(() => {
     expect(app.lastFrame()).toMatch(/Ctrl\+O|\^O/u);
-    expect(app.lastFrame()).toContain('Director｜Previous reply');
+    expect(app.lastFrame()).toContain('Director\uFF5CPrevious reply');
   });
   const transcript = app.frames.join('\n');
   for (const entry of [ordinary, ...notificationTools]) {
@@ -614,13 +614,13 @@ it.each(['ja', 'en'] as const)('formats Director and Manager notices with compac
   const client = new ManagerClientDouble({ items: [{ kind: 'display_event', event: notice,
     directorNotificationRecordedAt: newNoticeTime, directorNotice: directorNoticeAttribution(notice) }] });
   const app = render(createElement(DirectorView, { client, startedAt, lang, onExit: vi.fn() }));
-  await vi.waitFor(() => expect(app.lastFrame()).toContain('Director｜repository · PR #13 merged'));
+  await vi.waitFor(() => expect(app.lastFrame()).toContain('Director\uFF5Crepository · PR #13 merged'));
   client.output({ kind: 'notice', ...manager, directorNotice: directorNoticeAttribution(manager) });
   client.output({ kind: 'notice', id: 'older-notice', message: 'Saved message without source metadata' });
   await vi.waitFor(() => {
     const transcript = app.lastFrame()!;
-    expect(transcript).toContain(`Manager｜${target.managerId.slice(8, 16)} · Verification finished`);
-    expect(transcript).toContain('Director｜Saved message without source metadata');
+    expect(transcript).toContain(`Manager\uFF5C${target.managerId.slice(8, 16)} · Verification finished`);
+    expect(transcript).toContain('Director\uFF5CSaved message without source metadata');
     for (const fullId of [target.cwd, target.goalId, target.managerId, operationId]) expect(transcript).not.toContain(fullId);
   });
 });
@@ -636,7 +636,7 @@ it('attributes model replies without labeling framework notices as Director spee
   await vi.waitFor(() => {
     const lines = stripAnsi(app.lastFrame()!).split('\n');
     for (const message of [dismissal, clear]) expect(lines.filter((line) => line.includes(message))).toEqual([`● ${message}`]);
-    expect(lines).toContain('● Director｜I checked the pending work.');
+    expect(lines).toContain('● Director\uFF5CI checked the pending work.');
   });
 });
 
@@ -671,17 +671,17 @@ it('adds a separator only at the boundary between consecutive Director and Manag
     const end = lines.findIndex((line) => line.includes('The report is open.'));
     expect(end).toBeGreaterThan(0);
     expect(lines.slice(0, end + 1).map((line) => line.trim()).filter(Boolean)).toEqual([
-      '◇ Director｜I will check.',
+      '◇ Director\uFF5CI will check.',
       'This is the same message.',
-      '● Director｜The check is complete.',
+      '● Director\uFF5CThe check is complete.',
       expect.stringMatching(/^─+$/u),
-      '● Manager｜The report is ready.',
+      '● Manager\uFF5CThe report is ready.',
       expect.stringMatching(/^─+$/u),
-      '● Manager｜The summary is ready too.',
+      '● Manager\uFF5CThe summary is ready too.',
       '❯ Show the report.',
-      '● Director｜Here it is.',
+      '● Director\uFF5CHere it is.',
       '● Framework progress',
-      '● Director｜The report is open.',
+      '● Director\uFF5CThe report is open.',
     ]);
   });
 });

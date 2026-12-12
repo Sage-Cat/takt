@@ -143,10 +143,10 @@ describe('confirmAndCreateWorktree', () => {
     });
 
     // When
-    await confirmAndCreateWorktree('/project', '認証機能を追加する', true);
+    await confirmAndCreateWorktree('/project', 'Adding authentication function', true);
 
     // Then
-    expect(mockSummarizeTaskName).toHaveBeenCalledWith('認証機能を追加する', { cwd: '/project' });
+    expect(mockSummarizeTaskName).toHaveBeenCalledWith('Adding authentication function', { cwd: '/project' });
     expect(mockCreateSharedClone).toHaveBeenCalledWith('/project', {
       worktree: true,
       taskSlug: 'add-auth',

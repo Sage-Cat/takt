@@ -124,14 +124,14 @@ describe('buildDynamicSelectorInstruction', () => {
           name: 'backend',
           personaDisplayName: 'backend',
           instruction: 'review',
-          description: 'API とドメインロジックをレビューする',
+          description: 'API Review domain logic with',
         },
         {
           name: 'security',
           personaDisplayName: 'security',
           instruction: 'review',
-          description: '秘密情報と権限にかかわる変更をレビューする',
-          selectionHint: '認証・権限にかかわる変更がある場合に選ぶ',
+          description: 'Review the changes that are related to confidential information and permissions',
+          selectionHint: 'Select if there is a change in the authentication / authority',
         },
       ],
       selection: { mode: 'replace' },
@@ -143,9 +143,9 @@ describe('buildDynamicSelectorInstruction', () => {
       'Each candidate line states what the reviewer does. When a candidate has a "Selection hint", follow it to decide whether to select that candidate; otherwise decide from what the reviewer does.',
     ]);
     expect(instruction.split('Candidates:\n')[1]).toBe([
-      '- backend: API とドメインロジックをレビューする',
-      '- security: 秘密情報と権限にかかわる変更をレビューする',
-      '  Selection hint: 認証・権限にかかわる変更がある場合に選ぶ',
+      '- backend: API Review domain logic with',
+      '- security: Review the changes that are related to confidential information and permissions',
+      '  Selection hint: Select if there is a change in the authentication / authority',
     ].join('\n'));
   });
 });

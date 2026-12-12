@@ -323,10 +323,10 @@ describe('IT: failed retry order revision queueing in terminal worktree', () => 
         '  - name: fix', '    persona: ./personas/fixer.md', '    instruction: Fix',
         '    rules:', '      - condition: when(true)', '        next: COMPLETE',
         '  - name: final-gate', '    persona: ./personas/root-gate.md', '    instruction: Root gate',
-        ...(!onHeading ? ['    description: 最終確認'] : []),
+        ...(!onHeading ? ['    description: Final confirmation'] : []),
         '    rules:', '      - condition: when(true)', '        next: COMPLETE',
         '  - name: develop', '    kind: workflow_call', '    call: development-core',
-        '    description: 再レビュー',
+        '    description: Re-review',
         '    rules:', '      - condition: COMPLETE', '        next: COMPLETE',
       ].join('\n');
       const coreYaml = [
@@ -334,7 +334,7 @@ describe('IT: failed retry order revision queueing in terminal worktree', () => 
         '  - name: review', '    persona: ./personas/fixer.md', '    instruction: Review',
         '    rules:', '      - condition: when(true)', '        next: COMPLETE',
         '  - name: peer-review', '    kind: workflow_call', '    call: review-suite',
-        ...(onHeading ? ['    description: 最終確認'] : []),
+        ...(onHeading ? ['    description: Final confirmation'] : []),
         '    rules:', '      - condition: COMPLETE', '        next: COMPLETE',
         '  - name: unavailable', '    kind: workflow_call', '    call: missing-workflow',
         '    rules:', '      - condition: COMPLETE', '        next: COMPLETE',
@@ -421,8 +421,8 @@ describe('IT: failed retry order revision queueing in terminal worktree', () => 
           expect.objectContaining({ id: chosenId, path: `"failed-retry-it" > "develop" → "development-core" > "peer-review" → "review-suite" > "${gateName}"` }),
         ]));
         const expectedHeadings = [
-          { path: '"failed-retry-it" > "develop"', description: '再レビュー' },
-          { path: '"failed-retry-it" > "develop" → "development-core" > "peer-review"', ...(onHeading ? { description: '最終確認' } : {}) },
+          { path: '"failed-retry-it" > "develop"', description: 'Re-review' },
+          { path: '"failed-retry-it" > "develop" → "development-core" > "peer-review"', ...(onHeading ? { description: 'Final confirmation' } : {}) },
         ];
         for (const id of [chosenId, 'resume-checkpoint']) {
           const option = payload.startOptions.find((candidate) => candidate.id === id);
@@ -624,7 +624,7 @@ describe('IT: failed retry order revision queueing in terminal worktree', () => 
     }
   });
 
-  it('failed Retryの/go→タスクにつむ後に更新orderを保存してpendingにする', async () => {
+  it('Save the update order after a failed retry/ go-thing', async () => {
     expect(loadWorkflowByIdentifier('failed-retry-it', environment.projectDir)).not.toBeNull();
     const taskDirRelative = '.takt/tasks/failed-retry-terminal-task';
     const originalOrder = '# Original task order';

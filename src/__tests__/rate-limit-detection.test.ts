@@ -22,7 +22,7 @@ import {
 
 describe('classifyRateLimitError', () => {
   it.each(['HTTP 429', 'Too Many Requests', 'rate limit exceeded', 'rate_limit_error'])(
-    '一時的な失敗を分類する: %s', (message) => {
+    '\u4e00\u6642\u7684\u306a\u5931\u6557\u3092\u5206\u985e\u3059\u308b: %s', (message) => {
       expect(classifyRateLimitError(message)).toBe('Transient');
     },
   );
@@ -33,20 +33,20 @@ describe('classifyRateLimitError', () => {
     'Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace.',
     'Your spend cap has been reached.',
-  ])('使い切りは429との出現順によらず優先する: %s', (message) => {
+  ])('\u4f7f\u3044\u5207\u308a\u306f429\u3068\u306e\u51fa\u73fe\u9806\u306b\u3088\u3089\u305a\u512a\u5148\u3059\u308b: %s', (message) => {
     expect(classifyRateLimitError(message)).toBe('Exhausted');
     expect(classifyRateLimitError(`HTTP 429: ${message}`)).toBe('Exhausted');
     expect(classifyRateLimitError(`${message} HTTP 429`)).toBe('Exhausted');
     expect(classifyRateLimitError(message, 429)).toBe('Exhausted');
     expect(classifyRateLimitError(message, '429')).toBe('Exhausted');
   });
-  it.each([429, '429'] as const)('構造化statusCode=%sを分類する', (status) => {
+  it.each([429, '429'] as const)('\u69cb\u9020\u5316statusCode=%s\u3092\u5206\u985e\u3059\u308b', (status) => {
     expect(classifyRateLimitError('request rejected', status)).toBe('Transient');
   });
-  it('余额を含むだけの429は一時的な失敗として分類する', () => {
-    expect(classifyRateLimitError('HTTP 429: 余额不足')).toBe('Transient');
+  it('\u4f59\u989d\u3092\u542b\u3080\u3060\u3051\u306e429\u306f\u4e00\u6642\u7684\u306a\u5931\u6557\u3068\u3057\u3066\u5206\u985e\u3059\u308b', () => {
+    expect(classifyRateLimitError('HTTP 429: \u4f59\u989d\u4e0d\u8db3')).toBe('Transient');
   });
-  it('rate limit以外の失敗は分類しない', () => {
+  it('rate limit\u4ee5\u5916\u306e\u5931\u6557\u306f\u5206\u985e\u3057\u306a\u3044', () => {
     expect(classifyRateLimitError('permission denied')).toBe('NotRateLimit');
     expect(classifyRateLimitError('Permission denied while reading the spend cap setting')).toBe('NotRateLimit');
     expect(classifyRateLimitError('HTTP 429 while reading the spend cap setting')).toBe('Transient');
@@ -129,9 +129,9 @@ describe('isRateLimitMarkerNotice', () => {
     '```text\nusage_limit_exceeded\n```',
     '~~~text\nusage_limit_exceeded\n~~~',
     '> > usage_limit_exceeded',
-    '説明:\n    usage_limit_exceeded\n以上',
+    '\u8aac\u660e:\n    usage_limit_exceeded\n\u4ee5\u4e0a',
     '```text\nusage_limit_exceeded',
-  ])('コードや引用に含まれる通知を全文通知と区別する: %s', (text) => {
+  ])('\u30b3\u30fc\u30c9\u3084\u5f15\u7528\u306b\u542b\u307e\u308c\u308b\u901a\u77e5\u3092\u5168\u6587\u901a\u77e5\u3068\u533a\u5225\u3059\u308b: %s', (text) => {
     expect(isRateLimitMarkerNotice(text)).toBe(false);
     expect(isRateLimitNoticeResponse(text)).toBe(false);
     expect(resolveRateLimitTextSource(text)).toBeUndefined();
@@ -163,14 +163,14 @@ describe('isRateLimitMarkerNotice', () => {
     expect(resolveRateLimitTextSource(text)).toBeUndefined();
   });
 
-  // 通知文と同じ語を本文の一部に含むだけのテキスト (#1674)。
-  // ファイル内容の報告、diff の 1 行、通知文を引用した複数行の説明は通知ではない。
+  // Just text (#1674) that contains the same word as the notification sentence in part of the text.
+  // The description of multiple lines that have quoted file content reports, diff lines, and notifications is not a notification.
   it.each([
-    'このリポジトリの検出パターンは usage_limit_exceeded です。',
+    '\u3053\u306e\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u691c\u51fa\u30d1\u30bf\u30fc\u30f3\u306f usage_limit_exceeded \u3067\u3059\u3002',
     '+  /usage_limit_exceeded/i,',
     "const patterns = [/out of extra usage/i, /usage_limit_exceeded/i];",
-    "Claude CLI は上限到達時に You're out of extra usage · resets 2:30pm (Asia/Tokyo) と返します。",
-    "説明:\nYou're out of extra usage · resets 2:30pm (Asia/Tokyo)\nこの文面を検出対象に追加してください。",
+    "Claude CLI \u306f\u4e0a\u9650\u5230\u9054\u6642\u306b You're out of extra usage · resets 2:30pm (Asia/Tokyo) \u3068\u8fd4\u3057\u307e\u3059\u3002",
+    "\u8aac\u660e:\nYou're out of extra usage · resets 2:30pm (Asia/Tokyo)\n\u3053\u306e\u6587\u9762\u3092\u691c\u51fa\u5bfe\u8c61\u306b\u8ffd\u52a0\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
     'usage_limit_exceeded_count = 0',
     'usage_limit_exceeded: this is a configuration key',
     'out of extra usage occurs in this documentation',

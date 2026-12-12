@@ -21,11 +21,11 @@ vi.mock('node:os', async () => {
 
 // Mock the prompt to avoid interactive input
 vi.mock('../shared/prompt/index.js', () => ({
-  selectOptionWithDefault: vi.fn().mockResolvedValue('ja'),
+  selectOptionWithDefault: vi.fn().mockResolvedValue('claude-sdk'),
 }));
 
 // Import after mocks are set up
-const { needsLanguageSetup, promptProviderSelection } = await import('../infra/config/global/initialization.js');
+const { needsInitialSetup, promptProviderSelection } = await import('../infra/config/global/initialization.js');
 const { getGlobalConfigPath } = await import('../infra/config/paths.js');
 const { copyProjectResourcesToDir, getLanguageResourcesDir, getProjectResourcesDir } = await import('../infra/resources/index.js');
 const { selectOptionWithDefault } = await import('../shared/prompt/index.js');
@@ -43,15 +43,15 @@ describe('initialization', () => {
     }
   });
 
-  describe('needsLanguageSetup', () => {
+  describe('needsInitialSetup', () => {
     it('should return true when config.yaml does not exist', () => {
-      expect(needsLanguageSetup()).toBe(true);
+      expect(needsInitialSetup()).toBe(true);
     });
 
     it('should return false when config.yaml exists', () => {
       mkdirSync(testTaktDir, { recursive: true });
       writeFileSync(getGlobalConfigPath(), 'language: en\n', 'utf-8');
-      expect(needsLanguageSetup()).toBe(false);
+      expect(needsInitialSetup()).toBe(false);
     });
   });
 
@@ -110,8 +110,8 @@ describe('getLanguageResourcesDir', () => {
     expect(path).toContain(join('builtins', 'en'));
   });
 
-  it('should return correct path for Japanese', () => {
+  it('uses the English resources for an existing language preference', () => {
     const path = getLanguageResourcesDir('ja');
-    expect(path).toContain(join('builtins', 'ja'));
+    expect(path).toContain(join('builtins', 'en'));
   });
 });

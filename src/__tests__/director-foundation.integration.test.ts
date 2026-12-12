@@ -600,8 +600,8 @@ it('exposes saved director delegations and notifications with complete text thro
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: cwd });
   const events = new FileEventStore(directory);
   const notifications = new DaemonNotifications(directory);
-  const request = 'この件を調べてください。📌\n'.repeat(350);
-  const reply = '確認済みの事項と根拠 📝 "\u0000"\n'.repeat(550);
+  const request = 'Please check this issue.📌\n'.repeat(350);
+  const reply = 'Verified matters and grounds 📝 "\u0000"\n'.repeat(550);
   const delegated = {
     ...humanRouteEvent(), conversationId: managerId, source: 'director', lane: 'other',
     event: { kind: 'director_message', directorConversationId: directorId, text: request, origin: 'human' },
@@ -647,7 +647,7 @@ it('exposes saved director delegations and notifications with complete text thro
   const workspaceOperationId = randomUUID();
   const workspaceResultId = managerResultNotificationId(workspaceOperationId);
   const workspaceManager = conversationId({ kind: 'workspace', workspaceId: randomUUID() });
-  const workspaceReply = `${workspaceManager} (${workspaceOperationId}): ${'問い合わせへの回答を受け取りました。\n'.repeat(350)}`;
+  const workspaceReply = `${workspaceManager} (${workspaceOperationId}): ${'I received a response to the inquiry.\n'.repeat(350)}`;
   const legacyKey = createHash('sha256').update(workspaceResultId).digest('hex');
   const legacyPath = join(directory, 'director-notifications', `${legacyKey}.json`);
   writeFileSync(legacyPath, JSON.stringify({
@@ -933,7 +933,7 @@ it('reads human answered history through director tools with question paging and
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: repository });
   const goal = saveGoal(repository, 'created', 'active');
   const questionId = goal.questions[0]!.id;
-  const answerText = '日本語の回答'.repeat(20);
+  const answerText = 'Japanese Answers'.repeat(20);
   const file = join(repository, '.takt', 'goals', goal.id, 'goal.json');
   const saved = JSON.stringify({ ...goal, questions: [{ ...goal.questions[0], status: 'answered',
     answer: { answeredBy: 'human' as const, text: answerText, source: 'mcp', answeredAt: '2026-11-18T00:00:00.000Z' } }] });
@@ -950,9 +950,9 @@ it('reads human answered history through director tools with question paging and
   expect(decoded(detail)).toMatchObject({ value: { source: 'mcp', answeredBy: 'human', text: answerText } });
   const textArgs = { ...args, path: 'questions.answer.text', recordId: questionId, maxBytes: 9 };
   const first = decoded(await client.callTool({ name: 'takt_get_goal', arguments: textArgs }));
-  expect(first).toMatchObject({ content: '日本語', nextOffset: 9, truncated: true });
+  expect(first).toMatchObject({ content: 'English', nextOffset: 9, truncated: true });
   expect(decoded(await client.callTool({ name: 'takt_get_goal', arguments: { ...textArgs, textOffset: first.nextOffset } })))
-    .toMatchObject({ content: 'の回答', offset: 9 });
+    .toMatchObject({ content: 'Contact Us', offset: 9 });
   expect((await client.callTool({ name: 'takt_get_goal', arguments: { ...args, cwd: join(directory, 'unassigned'), path: 'questions' } })).isError).toBe(true);
   expect(readFileSync(file, 'utf8')).toBe(saved);
 });

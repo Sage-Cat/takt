@@ -219,10 +219,10 @@ describe('WorkflowEngine persona_providers override', () => {
     await engine.run();
 
     const calls = vi.mocked(runAgent).mock.calls;
-    // Plan step: planner not in persona_providers → resolvedProvider は claude
+    // Plan step: planner not in persona_providers → resolvedProvider  claude
     expect(calls[0][2].provider).toBeUndefined();
     expect(calls[0][2].resolvedProvider).toBe('claude');
-    // Implement step: coder in persona_providers → resolvedProvider は codex
+    // Implement step: coder in persona_providers → resolvedProvider  codex
     expect(calls[1][2].provider).toBeUndefined();
     expect(calls[1][2].resolvedProvider).toBe('codex');
   });

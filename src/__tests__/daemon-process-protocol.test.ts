@@ -50,7 +50,7 @@ describe('daemon turn process protocol', () => {
     for (const event of [
       { type: 'tool_use', data: { id: toolId, tool: 'Read', input: { file_path: 'a.ts' } }, toolActivity },
       { type: 'tool_output', data: { id: toolId, tool: 'Read', output: 'stream' }, toolActivity },
-      { type: 'tool_result', data: { id: toolId, completedToolIds: [toolId, 'second'], content: '日'.repeat(MAX_PROCESS_PROGRESS_BYTES), isError: true }, toolActivity },
+      { type: 'tool_result', data: { id: toolId, completedToolIds: [toolId, 'second'], content: '\u20AC'.repeat(MAX_PROCESS_PROGRESS_BYTES), isError: true }, toolActivity },
       { type: 'tool_result', data: { id: 'patch', content: 'update: a.ts', isError: false, fileChangeApplied: true }, toolActivity },
     ]) {
       const message = { ...common, kind: 'turn_progress', turn, message: { kind: 'tool_event', eventId: 'event', event } };
@@ -154,18 +154,18 @@ describe('daemon turn process protocol', () => {
     const value = { ...common, kind: 'turn_progress', turn,
       message: { kind: 'turn_text', message: 'a'.repeat(MAX_PROCESS_PROGRESS_BYTES) } };
     expect(parseTurnProcessMessage(value, common.launchId)).toEqual(value);
-    const over = { ...value, message: { kind: 'turn_text', message: 'あ'.repeat(Math.ceil(MAX_PROCESS_PROGRESS_BYTES / 3)) } };
+    const over = { ...value, message: { kind: 'turn_text', message: '\u20AC'.repeat(Math.ceil(MAX_PROCESS_PROGRESS_BYTES / 3)) } };
     expect(parseTurnProcessMessage(over, common.launchId)).toEqual(over);
     expect(() => parseTurnProcessMessage({ ...value, message: { kind: 'turn_text', message: 'safe', input: { command: 'private' } } }, common.launchId)).toThrow();
   });
 
-  it.each(['コードを読む', 'あ'.repeat(256)])('accepts a bounded Bash description: %s', (description) => {
+  it.each(['Read the Code', '\u20AC'.repeat(256)])('accepts a bounded Bash description: %s', (description) => {
     const value = { ...common, kind: 'turn_progress', turn, message: { kind: 'tool', tool: 'Bash', description } };
     expect(parseTurnProcessMessage(JSON.parse(JSON.stringify(value)), common.launchId)).toEqual(value);
   });
 
   it.each([
-    { kind: 'tool', tool: 'Bash', description: 'あ'.repeat(257) },
+    { kind: 'tool', tool: 'Bash', description: '\u20AC'.repeat(257) },
     { kind: 'tool', tool: 'Bash', description: 'line\nline' },
     { kind: 'tool', tool: 'Bash', description: '\u001b[31mred' },
     { kind: 'tool', tool: 'Bash', description: 'line\u2028line' },
@@ -261,7 +261,7 @@ describe('daemon turn process protocol', () => {
 
   it('preserves a created goal proposal through IPC send and receive validation and storage', () => {
     const outcome = { kind: 'completed', result: { kind: 'proposal_created',
-      proposal: { revision: 7, repositoryDirectory: '/repository' }, message: 'ゴール案を作成しました' } };
+      proposal: { revision: 7, repositoryDirectory: '/repository' }, message: 'Created a goal' } };
     const message = { ...common, kind: 'turn_finished', turn, outcome };
     const sent = parseTurnProcessMessage(message, common.launchId);
     expect(parseTurnProcessMessage(JSON.parse(JSON.stringify(sent)), common.launchId)).toEqual(message);
@@ -285,7 +285,7 @@ describe('daemon turn process protocol', () => {
     { extra: true },
   ])('rejects malformed created goal proposal results at the IPC and storage boundaries: %#', (invalid) => {
     const result = { kind: 'proposal_created', proposal: { revision: 7, repositoryDirectory: '/repository' },
-      message: 'ゴール案を作成しました', ...invalid };
+      message: 'Created a goal', ...invalid };
     expect(() => parseTurnProcessMessage({ ...common, kind: 'turn_finished', turn,
       outcome: { kind: 'completed', result } }, common.launchId)).toThrow();
     expect(() => StoredResultSchema.parse({ ...turn, event: acceptedEvent,

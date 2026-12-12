@@ -18,18 +18,18 @@ import { callClaudeHeadless } from '../infra/claude-headless/client.js';
 import { CursorProvider } from '../infra/providers/cursor.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-CLEANUP` (要件28)
- *   - agent 実行後、失敗・abort・timeout を含むすべての経路で cleanup する
- *   - 一時ファイル、引数、環境変数、SDK option を adapter が所有する
+ * Content complete (see plan. md):
+ * - `MCP-CLEANUP` (Requirements 28)
+ *   - Cleanup in all paths, including agent run and failure
+ *   - Owner of temporary files, arguments, environment variables and SDK options
  *
- * 反例:
- *   - 成功時だけ cleanup する
- *   - abort 時に一時ディレクトリが残存する
+ * Examples:
+ *   - Only clean up on success.
+ *   - A temporary directory will remain at abbb
  *
- * 検証方針:
- *   - prepare で一時ディレクトリが作られる provider で、dispose 呼出後にパスが消えることを確認
- *   - abort / timeout を模擬した dispose 呼出でも cleanup される
+ * Probing Policy:
+ *   - A temporary directory is created in preare in the provier and make sure the path disappears after the call.
+ *   - Clear up even the deposé calls that mimics abt / timeout
  */
 
 let workDir: string;

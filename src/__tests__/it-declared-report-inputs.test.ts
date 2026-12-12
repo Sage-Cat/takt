@@ -196,7 +196,7 @@ describe('declared report inputs', () => {
       reportDir: f.reportDir, language, declaredReportInputs: [inputs],
     })).prepare().text;
     expect(prompt).toContain('review from call 1');
-    expect(prompt).toContain(language === 'ja' ? '元の完了実行の固定版と実行IDは未供給' : 'Original completed execution version and ID not supplied');
+    expect(prompt).toContain(language === 'ja' ? 'Fixed version and execution of original completion execution ID Not supplied' : 'Original completed execution version and ID not supplied');
   });
 
   it.each(['ja', 'en'] as const)('distinguishes a host snapshot of a long legacy report from the original version (%s)', (language) => {
@@ -211,8 +211,8 @@ describe('declared report inputs', () => {
       reportDir: f.reportDir, language, declaredReportInputs: [inputs],
     })).prepare().text;
     expect(prompt).toContain(snapshot);
-    expect(prompt).toContain(language === 'ja' ? '今回作成したsnapshot' : 'snapshot created for this call');
-    expect(prompt).toContain(language === 'ja' ? '元の完了実行の固定版と実行IDは未供給' : 'Original completed execution version and ID not supplied');
+    expect(prompt).toContain(language === 'ja' ? 'Created this snapshot' : 'snapshot created for this call');
+    expect(prompt).toContain(language === 'ja' ? 'Fixed version and execution of original completion execution ID Not supplied' : 'Original completed execution version and ID not supplied');
   });
 
   it('does not fall back to an older completed call when the current call is pending', () => {
@@ -543,7 +543,7 @@ describe('declared report inputs', () => {
         makeInstructionContext({ reportDir: f.reportDir, declaredReportInputs: [declared!] }),
       ).prepare();
       expect(prepared.text).toContain(formatMissingReportReference('review.md'));
-      expect(prepared.text).toMatch(/producer has not run|producer未実行/);
+      expect(prepared.text).toMatch(/producer has not run|producer Unrun/);
       expect(prepared.text).toContain('LOCAL-NOTE');
       expect(prepared.text).not.toContain('UNRELATED-REVIEW');
     },

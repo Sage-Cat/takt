@@ -14,7 +14,7 @@ vi.mock('../features/mcp/operations.js', async (importOriginal) => ({
 const input = { cwd: '/project', goalId: goalRecord().id };
 const signal = new AbortController().signal;
 it('accepts human verification steps without discarding their whitespace', () => {
-  const completion = { ...input, expectedSha: 'a'.repeat(40), summary: 'evidence', humanChecks: '  画面を開く\n結果を確認する  ' };
+  const completion = { ...input, expectedSha: 'a'.repeat(40), summary: 'evidence', humanChecks: '  Open screen\n Check results  ' };
   expect(completeGoalInputSchema.parse(completion)).toEqual(completion);
 });
 

@@ -80,7 +80,7 @@ describe('bounded command runner', () => {
 
   it('retains complete UTF-8 characters when the byte limit splits a character', async () => {
     const running = runBoundedCommand(options);
-    child.stdout.write('x'.repeat(65535) + '界');
+    child.stdout.write('x'.repeat(65535) + '\u754c');
     child.emit('close', 0);
     expect(await running).toMatchObject({
       stdout: 'x'.repeat(65535) + '\n[OUTPUT TRUNCATED: exceeded 65536 bytes]',

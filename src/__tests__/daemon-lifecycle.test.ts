@@ -263,8 +263,8 @@ it.each([{ version: 'old-version' }, { cliPath: '/old/cli.js' }])('stops the old
 });
 
 /**
- * 版別の配置 `takt-custom-a` / `takt-custom-b` と、切替用リンク `takt-custom`（最初は a を指す）を隔離領域に作る。
- * Node はモジュールの URL を実パスに解決するため、呼出し側がリンクのパスを持つのは、起動後にその場所がリンクへ置き換わった場合である。
+ * Plate-by-plate placement `takt-custom-a` / `takt-custom-b` and switch link `takt-custom`(First a It’s a quarantine area.
+ * Note to resolve the module URLs to the real path. The call side has a link path if the location has been replaced by a link after the start.
  */
 async function installations() {
   const root = join(dirname(process.env.TAKT_CONFIG_DIR!), 'local');

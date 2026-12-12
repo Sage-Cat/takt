@@ -1,9 +1,9 @@
 /**
- * 権限プロファイル解決の回帰テスト。
+ * The regression test for the authorised profile solution.
  *
- * 実障害: ユーザーが一部プロバイダだけ provider_profiles を書くと、
- * デフォルト表が丸ごと置き換わり、未記載プロバイダ（opencode 等）が
- * readonly に落ちて edit: true のステップが書き込みツールなしで走った。
+ * It's a little bit more complicated than that.
+ * We're going to go through all of those.
+ * I fell down and edit: True step ran without writing tools.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -14,7 +14,7 @@ import {
 
 describe('resolveStepPermissionMode with partial user profiles', () => {
   it('should keep the default mode for providers the user did not configure when profiles are merged', () => {
-    // runner が実際に使うマージ関数を通す（再現コードではなく実装をテストする）
+    // (test implementation rather than a reconstruction code through the actual merge function used by runner.)
     const merged = mergeGlobalPermissionProfiles({
       claude: { defaultPermissionMode: 'full' },
     });

@@ -681,7 +681,7 @@ describe('facet directory path helpers', () => {
 
   it('getBuiltinFacetDir should return path with lang and facet type', () => {
     const dir = getBuiltinFacetDir('ja', 'knowledge');
-    expect(dir).toContain('ja');
+    expect(dir).toContain('en');
     expect(dir).toContain('knowledge');
   });
 

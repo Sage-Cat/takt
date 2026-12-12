@@ -10,7 +10,7 @@ const imageId = '11111111-1111-4111-8111-111111111111';
 const otherImageId = '22222222-2222-4222-8222-222222222222';
 
 function message() {
-  return { kind: 'message' as const, text: '前\n[Image #2] と [Image #1]\n後',
+  return { kind: 'message' as const, text: 'Previous\n[Image #2]  [Image #1]\n After',
     imageAttachmentIds: [otherImageId, imageId] };
 }
 

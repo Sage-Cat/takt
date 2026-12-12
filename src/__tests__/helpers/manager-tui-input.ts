@@ -3,12 +3,12 @@ import { expect, it } from 'vitest';
 import { mount, promptFrame, waitFor, typeAndSubmit, showProposal, summaryA, managerConversationId, ENTER, ESC, approveSummary } from './manager-tui-fixtures.js';
 import { getLabel } from '../../shared/i18n/index.js';
 
-it.each(['/help', '/make-goal extra', '説明 /make-goal', '> /make-goal', '`/make-goal`', '~~~\n/make-goal\n~~~', '```\n/make-goal\n```', '```\n/make-goal', '````\n```\n/make-goal\n```\n````', '/go', '  /go  ', '/go extra', '/answer ID', '/pause ID', '/resume ID', '/abort ID', '/goal', '> /go', '説明 /go', '\x60\x60\x60\n/go\n\x60\x60\x60'])(
+it.each(['/help', '/make-goal extra', 'Description /make-goal', '> /make-goal', '`/make-goal`', '~~~\n/make-goal\n~~~', '```\n/make-goal\n```', '```\n/make-goal', '````\n```\n/make-goal\n```\n````', '/go', '  /go  ', '/go extra', '/answer ID', '/pause ID', '/resume ID', '/abort ID', '/goal', '> /go', 'Description /go', '\x60\x60\x60\n/go\n\x60\x60\x60'])(
   'sends slash and quoted input unchanged as a message: %j', async (text) => {
     const context = mount();
     await typeAndSubmit(context, text);
     await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text }]));
-    expect(context.app.lastFrame()).not.toMatch(/Queued messages|送信待ち/u);
+    expect(context.app.lastFrame()).not.toMatch(/Queued messages|Waiting for sending/u);
   });
 
 it.each(['separate CR', 'character with CR', 'character with LF', 'character with CRLF'])(
@@ -24,11 +24,11 @@ it.each(['separate CR', 'character with CR', 'character with LF', 'character wit
 
 it.each(['bracketed', 'unbracketed', 'separate Enter'] as const)('submits a long %s paste once without shortening it', async (delivery) => {
   const context = mount();
-  const text = '長い貼り付け本文'.repeat(180) + '末尾';
+  const text = 'Long Paste Body'.repeat(180) + 'End';
   if (delivery === 'bracketed') context.app.stdin.write('\x1b[200~' + text + '\x1b[201~');
   else context.app.stdin.write(text + (delivery === 'unbracketed' ? '\r' : ''));
   if (delivery !== 'unbracketed') {
-    await waitFor(() => expect(promptFrame(context)).toContain('末尾'));
+    await waitFor(() => expect(promptFrame(context)).toContain('End'));
     context.app.stdin.write(ENTER);
   }
   await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text }]));
@@ -46,18 +46,18 @@ it.each(['\n', '\r'])('keeps a bracketed paste containing %j as an unsent draft 
 
 it('keeps Ctrl+A, Ctrl+E, Ctrl+K and cursor editing in the conversation draft', async () => {
   const context = mount('ja');
-  context.app.stdin.write('あいう');
-  await waitFor(() => expect(promptFrame(context)).toContain('あいう'));
+  context.app.stdin.write('Yes');
+  await waitFor(() => expect(promptFrame(context)).toContain('Yes'));
   context.app.stdin.write('\x01');
-  context.app.stdin.write('前');
+  context.app.stdin.write('Previous');
   context.app.stdin.write('\x05');
-  context.app.stdin.write('後');
-  await waitFor(() => expect(promptFrame(context)).toContain('前あいう後'));
+  context.app.stdin.write('After');
+  await waitFor(() => expect(promptFrame(context)).toContain('After what happened,'));
   context.app.stdin.write('\x01');
   context.app.stdin.write('\x1b[C');
   context.app.stdin.write('\x0b');
   context.app.stdin.write(ENTER);
-  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: '前' }]));
+  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: 'Previous' }]));
 });
 
 it('keeps an unsent draft and Shift+Enter newline across completion of the active operation', async () => {
@@ -86,7 +86,7 @@ it.each(['message', 'approve_summary'] as const)('never resends input rejected w
   await waitFor(() => expect(promptFrame(context)).toContain('Unsent draft'));
   await context.client.refresh();
   expect(context.client.commands()).toEqual([{ kind: 'message', text: 'Rejected input' }]);
-  expect(context.app.lastFrame()).not.toMatch(/Queued messages|送信待ち/u);
+  expect(context.app.lastFrame()).not.toMatch(/Queued messages|Waiting for sending/u);
 });
 
 it.each(['', '/'])('aborts only the authoritative running operation on Escape with draft %j', async (draft) => {

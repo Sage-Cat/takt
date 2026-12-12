@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { createMcpAdapter, type ResolvedMcpServers, type ProviderMcpContext } from '../infra/providers/mcp/index.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ERROR-CATEGORY` (要件76)
- *   - startup failure/tool failure/abort/timeout を provider error category へ正しく変換する
+ * Content complete (see plan. md):
+ * - `MCP-ERROR-CATEGORY` (Requirements 76)
+ *   - Startup file / cool file / port/ timeout correctly converted to the test error object
  *
- * 反例:
- *   - MCP 起動失敗を generic error に変換する
- *   - abort を無視する
+ * Examples:
+ *   - Convert MCP startup failure to a generating error
+ *   - Ignore abb
  *
- * 補足:
- *   各 provider adapter は MCP 起動失敗を provider の failure category へ分類する。
- *   識別可能な failure category は AgentFailureCategory に従う:
+ * Addition:
+ *   The MCP startup failure is classified by each profiler as the failure of the MCP.
+ *   Unidentified fail_catagery follows Agent FmailureCatequry:
  *     - external_abort, part_timeout, provider_error, stream_idle_timeout
  */
 

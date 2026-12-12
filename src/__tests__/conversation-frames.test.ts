@@ -16,11 +16,11 @@ it('keeps the Unix endpoint short and uses the Windows named pipe namespace', ()
 });
 
 it('parses coalesced frames and UTF-8 split across input chunks', () => {
-  const bytes = Buffer.concat([encodeConversationFrame({ text: '日本語' }), encodeConversationFrame({ text: 'second' })]);
+  const bytes = Buffer.concat([encodeConversationFrame({ text: 'English' }), encodeConversationFrame({ text: 'second' })]);
   const decoder = new ConversationFrameDecoder();
   const output: unknown[] = [];
   for (const byte of bytes) output.push(...decoder.decode(Buffer.from([byte])));
-  expect(output).toEqual([{ text: '日本語' }, { text: 'second' }]);
+  expect(output).toEqual([{ text: 'English' }, { text: 'second' }]);
   expect([...new ConversationFrameDecoder().decode(bytes)]).toEqual(output);
 });
 

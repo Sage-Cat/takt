@@ -119,10 +119,10 @@ describe('Phase1ExecutionLog', () => {
 
   it('preserves Unicode word boundaries around short sensitive values', () => {
     const log = new Phase1ExecutionLog();
-    log.recordEvent({ type: 'text', data: { text: 'password=短\n独短\n短\n' } });
+    log.recordEvent({ type: 'text', data: { text: 'password=\u77ed\n\u72ec\u77ed\n\u77ed\n' } });
 
     const entries = log.toReportInput().trim().split('\n').map((line) => JSON.parse(line));
-    expect(entries[0].event.data.text).toBe('password=[REDACTED]\n独短\n[REDACTED]\n');
+    expect(entries[0].event.data.text).toBe('password=[REDACTED]\n\u72ec\u77ed\n[REDACTED]\n');
   });
 
   it('does not combine text fragments from different sources or attempts', () => {
@@ -240,7 +240,7 @@ describe('Phase1ExecutionLog', () => {
   });
   it('splits a multi-megabyte event into searchable masked chunks without losing Unicode text', () => {
     const log = new Phase1ExecutionLog();
-    const content = `${'あ'.repeat(1_000_000)} observation-middle: current.ts:42 ${'😀'.repeat(500_000)}`;
+    const content = `${'\u3042'.repeat(1_000_000)} observation-middle: current.ts:42 ${'😀'.repeat(500_000)}`;
     log.recordEvent({ type: 'tool_result', data: { id: 'huge', content, isError: false } });
     log.recordResult({ status: 'done', content: 'password=synthetic-secret' });
     const output = log.toReportInput();

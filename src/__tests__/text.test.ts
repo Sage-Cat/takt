@@ -37,26 +37,26 @@ describe('isFullWidth', () => {
     expect(isFullWidth(' '.codePointAt(0)!)).toBe(false);
   });
 
-  it('should return true for CJK ideographs', () => {
-    expect(isFullWidth('漢'.codePointAt(0)!)).toBe(true);
-    expect(isFullWidth('字'.codePointAt(0)!)).toBe(true);
+  it('should return true for double-width code points', () => {
+    expect(isFullWidth('\u6f22'.codePointAt(0)!)).toBe(true);
+    expect(isFullWidth('\u5b57'.codePointAt(0)!)).toBe(true);
   });
 
-  it('should return true for Hangul syllables', () => {
-    expect(isFullWidth('한'.codePointAt(0)!)).toBe(true);
+  it('should return true for double-width syllable blocks', () => {
+    expect(isFullWidth('\ud55c'.codePointAt(0)!)).toBe(true);
   });
 
   it('should return true for fullwidth ASCII variants', () => {
-    expect(isFullWidth('Ａ'.codePointAt(0)!)).toBe(true);
+    expect(isFullWidth('\uff21'.codePointAt(0)!)).toBe(true);
   });
 
-  it('should return true for Hangul Jamo', () => {
-    // U+1100 (ᄀ) is in Hangul Jamo range
+  it('should return true for double-width letters in the U+1100 range', () => {
+    // U+1100 (\u1100) is in double-width letters in the U+1100 range range
     expect(isFullWidth(0x1100)).toBe(true);
   });
 
-  it('should return true for CJK radicals', () => {
-    // U+2E80 is in CJK radicals range
+  it('should return true for double-width radicals', () => {
+    // U+2E80 is in double-width radicals range
     expect(isFullWidth(0x2E80)).toBe(true);
   });
 
@@ -76,14 +76,14 @@ describe('getDisplayWidth', () => {
     expect(getDisplayWidth('abc123')).toBe(6);
   });
 
-  it('should count CJK characters as width 2', () => {
-    expect(getDisplayWidth('漢字')).toBe(4);
-    expect(getDisplayWidth('テスト')).toBe(6);
+  it('should count double-width characters as width 2', () => {
+    expect(getDisplayWidth('\u6f22\u5b57')).toBe(4);
+    expect(getDisplayWidth('\u30c6\u30b9\u30c8')).toBe(6);
   });
 
-  it('should handle mixed ASCII and CJK', () => {
-    expect(getDisplayWidth('hello漢字')).toBe(9); // 5 + 4
-    expect(getDisplayWidth('AB漢C')).toBe(5); // 1+1+2+1
+  it('should handle mixed ASCII and double-width characters', () => {
+    expect(getDisplayWidth('hello\u6f22\u5b57')).toBe(9); // 5 + 4
+    expect(getDisplayWidth('AB\u6f22C')).toBe(5); // 1+1+2+1
   });
 
   it('matches Node readline for an emoji-containing failure header', () => {
@@ -111,8 +111,8 @@ describe('sanitizeTerminalText', () => {
 
 describe('sanitizeTerminalStreamText', () => {
   it('preserves ordinary Unicode and stream whitespace while removing complete ANSI sequences', () => {
-    expect(sanitizeTerminalStreamText('日本語 safe 52;c;c2FmZQ==\n\r\t\x1b[31mnext\x1b[0m'))
-      .toBe('日本語 safe 52;c;c2FmZQ==\n\tnext');
+    expect(sanitizeTerminalStreamText('\u65e5\u672c\u8a9e safe 52;c;c2FmZQ==\n\r\t\x1b[31mnext\x1b[0m'))
+      .toBe('\u65e5\u672c\u8a9e safe 52;c;c2FmZQ==\n\tnext');
     expect(sanitizeTerminalStreamText('safe \x1b]52;c;payload\x07next')).toBe('safe next');
   });
 
@@ -156,7 +156,7 @@ describe('truncateUtf8PreservingMarker', () => {
   it('should preserve an existing marker within the UTF-8 byte limit', () => {
     const marker = '[TRUNCATED: 12000 bytes, full text: .takt/runs/test/failures/provider-failure.txt]';
     const result = truncateUtf8PreservingMarker(
-      `${'あ'.repeat(5000)}${marker}`,
+      `${'\u3042'.repeat(5000)}${marker}`,
       MAX_AGENT_FAILURE_MESSAGE_BYTES,
     );
 
@@ -184,9 +184,9 @@ describe('truncateUtf8PreservingMarker', () => {
   );
 
   it.each([
-    [`${'界'.repeat(2730)}a`, false],
-    [`${'界'.repeat(2730)}ab`, false],
-    [`${'界'.repeat(2730)}abc`, true],
+    [`${'\u754c'.repeat(2730)}a`, false],
+    [`${'\u754c'.repeat(2730)}ab`, false],
+    [`${'\u754c'.repeat(2730)}abc`, true],
   ] as const)('should preserve UTF-8 boundaries around the byte limit', (input, shouldTruncate) => {
     const result = truncateUtf8PreservingMarker(input, MAX_AGENT_FAILURE_MESSAGE_BYTES);
 
@@ -216,16 +216,16 @@ describe('truncateText', () => {
     expect(getDisplayWidth(result)).toBeLessThanOrEqual(6);
   });
 
-  it('should handle CJK characters correctly when truncating', () => {
-    // Each CJK char is width 2, so "漢字テスト" = 10 width
-    const result = truncateText('漢字テスト', 5);
+  it('should handle double-width characters correctly when truncating', () => {
+    // The five double-width characters require ten columns.
+    const result = truncateText('\u6f22\u5b57\u30c6\u30b9\u30c8', 5);
     // Should fit within 5 columns including ellipsis
     expect(getDisplayWidth(result)).toBeLessThanOrEqual(5);
     expect(result.endsWith('…')).toBe(true);
   });
 
   it('should handle mixed content', () => {
-    const result = truncateText('AB漢字CD', 5);
+    const result = truncateText('AB\u6f22\u5b57CD', 5);
     expect(getDisplayWidth(result)).toBeLessThanOrEqual(5);
     expect(result.endsWith('…')).toBe(true);
   });

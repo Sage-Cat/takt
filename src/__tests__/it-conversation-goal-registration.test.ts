@@ -389,8 +389,8 @@ async function directorRegistrationFixture(registrationContext?: 'forward' | 'om
   const managerRuntime = registrationContext === undefined ? undefined : createConversationRuntime(directory);
   await registerProject({ globalConfigDirectory: directory, projectDirectory: repository, command: 'manager', managerUsed: true });
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: repository });
-  const summary = { ...goalInput(), acceptanceCriteria: ['公開記事を一覧できる', '非公開記事は表示されない'],
-    constraints: ['既存の公開 API を維持する'], specifications: { gherkin: 'Feature: 記事一覧\n  Scenario: 公開記事だけを表示する\n    Then 非公開記事は表示されない' },
+  const summary = { ...goalInput(), acceptanceCriteria: ['You can list public articles', 'Unpublished articles are not displayed'],
+    constraints: ['Existing Publication API Keep me in touch'], specifications: { gherkin: 'Feature: List of articles\n  Scenario: Show only public articles\n    Then Unpublished articles are not displayed' },
     managerId, repositoryDirectory: repository, startBranch: 'main', integrationBranch: 'main' };
   const actions: DirectorStateActions = { setQuestionRoute: vi.fn(), authorizeAddManager: vi.fn(), addManager: vi.fn(),
     setManagerGithubAccount: vi.fn(),
@@ -400,11 +400,11 @@ async function directorRegistrationFixture(registrationContext?: 'forward' | 'om
       const prepared = await prepareDirectorTurn(directory, actions, input.abortSignal, {});
       return prepared.executor.execute(input);
     }
-    return { message: input.eventTurn ? '' : '登録案', summary: input.eventTurn ? null : summary,
+    return { message: input.eventTurn ? '' : 'Proposal', summary: input.eventTurn ? null : summary,
       proposalAction: input.eventTurn ? null : { kind: 'create' },
       sessionId: undefined, assignment: undefined };
   });
-  const managerExecute = vi.fn<PreparedConversationRuntime['executor']['execute']>(async () => ({ message: '作業を開始します', summary: null, sessionId: undefined, assignment: undefined }));
+  const managerExecute = vi.fn<PreparedConversationRuntime['executor']['execute']>(async () => ({ message: 'Start working', summary: null, sessionId: undefined, assignment: undefined }));
   const runtime: ConversationRuntime = { close: async () => { await managerRuntime?.close(); },
     async resolve(assignment, signal, overrides) {
       if (assignment.kind !== 'daemon' && managerRuntime !== undefined) {
@@ -491,8 +491,8 @@ it('TUI approval durably hands the unchanged proposal to the selected manager wi
 });
 
 it('delivers the returned proposal and reason to the director through manager result history', async () => {
-  const reason = '受け入れ条件を維持するには担当外のリポジトリの変更が必要です。'.repeat(30) + '原案を見直してください';
-  const inquiry = { name: 'takt_ask_standalone_question', arguments: { cwd: repository, body: '担当リポジトリを追加しますか' } };
+  const reason = 'You need to change the repository outside of your office to maintain your acceptance conditions.'.repeat(30) + 'Please review the draft';
+  const inquiry = { name: 'takt_ask_standalone_question', arguments: { cwd: repository, body: 'Do you want to add the project repository?' } };
   const f = await directorRegistrationFixture('forward', { decision: { kind: 'return', reason }, readHistory: true,
     beforeRegistrationTool: inquiry, followUpTool: inquiry });
   try {
@@ -523,7 +523,7 @@ it('delivers the returned proposal and reason to the director through manager re
 
 it('starts a new handoff only after approval of the revised proposal and ignores the returned revision', async () => {
   const directorId = conversationId({ kind: 'daemon' });
-  const decision = { kind: 'return' as const, reason: '取得 API の担当を確定できないため案の修正が必要です' };
+  const decision = { kind: 'return' as const, reason: 'Fetch API You need to modify the proposal because you can’t confirm the person in charge' };
   const f = await directorRegistrationFixture('forward', { decision });
   try {
     const original = await f.propose();
@@ -534,14 +534,14 @@ it('starts a new handoff only after approval of the revised proposal and ignores
     expect(f.toolResults[0]!.isError, firstTextContent(f.toolResults[0]!.content)).not.toBe(true);
     const saved = await savedDirectorProposal(f.directory, f.managerId);
     const returned = await f.daemon().events.readDirectorRegistration(saved.event.operationId, new AbortController().signal);
-    f.directorExecute.mockResolvedValueOnce({ message: '一覧表示に絞った修正案です', proposalAction: { kind: 'create' },
-      summary: { ...f.summary, objective: '記事一覧のみ', acceptanceCriteria: ['公開記事を一覧できる'],
-        outOfScope: [...f.summary.outOfScope, '取得 API'] },
+    f.directorExecute.mockResolvedValueOnce({ message: 'It is a revision narrowed down to the list display', proposalAction: { kind: 'create' },
+      summary: { ...f.summary, objective: 'List of articles', acceptanceCriteria: ['You can list public articles'],
+        outOfScope: [...f.summary.outOfScope, 'Fetch API'] },
       sessionId: undefined, assignment: undefined });
     await f.submit(makeGoalRequest('ja'));
     await f.daemon().settled();
     const revised = ((await f.daemon().store.read(directorId))?.state.proposals[0] ?? null);
-    expect(revised).toMatchObject({ summary: { objective: '記事一覧のみ', acceptanceCriteria: ['公開記事を一覧できる'] } });
+    expect(revised).toMatchObject({ summary: { objective: 'List of articles', acceptanceCriteria: ['You can list public articles'] } });
     if (revised == null) throw new Error('Expected a revised director proposal');
     expect(revised.proposalId).not.toBe(original.proposalId);
     expect(revised.revision).toBe(1);
@@ -577,7 +577,7 @@ it('starts a new handoff only after approval of the revised proposal and ignores
 });
 
 it('preserves a saved return across interrupted settlement and daemon restart without retrying registration', async () => {
-  const decision = { kind: 'return' as const, reason: '担当外のリポジトリが必要です' };
+  const decision = { kind: 'return' as const, reason: 'Repositories outside of operations required' };
   const f = await directorRegistrationFixture('forward', { decision });
   const stored = deferred<void>();
   f.afterRegistration.mockImplementationOnce(async (signal) => {

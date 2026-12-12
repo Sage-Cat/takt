@@ -63,13 +63,13 @@ it('normalizes a selected task, reserves its ownership before publication and ke
     });
   });
   const result = await withManagerImageTask({ imageRoot: root, conversationId: cid, repositoryDirectory: root,
-    task: `確認画像：${source} と \`${source}\``, saveTaskFile: save }, async (task, publish, selectedImagePaths) => {
+    task: `Confirmed image:${source}  \`${source}\``, saveTaskFile: save }, async (task, publish, selectedImagePaths) => {
     expect(selectedImagePaths).toEqual([source]);
     expect(io.metadata.workflows).toBeUndefined();
     return publish(root, task);
   });
   expect(result.taskName).toBe('task-a');
-  expect(save.mock.calls[0]).toEqual([root, '確認画像：`attachments/image-1.png` と `attachments/image-1.png`', undefined, undefined, undefined, expect.any(Function)]);
+  expect(save.mock.calls[0]).toEqual([root, 'Confirmed image:`attachments/image-1.png`  `attachments/image-1.png`', undefined, undefined, undefined, expect.any(Function)]);
   expect(io.resolve).toHaveBeenCalledExactlyOnceWith(root, source);
   expect(io.cleanup).not.toHaveBeenCalled();
   expect(io.metadata.workflows?.[0]?.imageIds).toEqual([id]);
@@ -149,12 +149,12 @@ it('leaves an unselected task unchanged without reserving or copying images', as
 it('restores task reference metadata and normalizes retry instructions without embedding image bytes', () => {
   expect(readManagerImageTask(taskDirectory)).toEqual(marker);
   expect(normalizeManagerImageTaskOrder(taskDirectory, `Inspect \`${source}\``)).toBe('Inspect `attachments/image-1.png`');
-  expect(normalizeManagerImageTaskOrder(taskDirectory, `確認画像：${source} と \`${source}\``))
-    .toBe('確認画像：`attachments/image-1.png` と `attachments/image-1.png`');
+  expect(normalizeManagerImageTaskOrder(taskDirectory, `Confirmed image:${source}  \`${source}\``))
+    .toBe('Confirmed image:`attachments/image-1.png`  `attachments/image-1.png`');
   const other = source.replace('image-1.png', 'image-2.png');
   expect(() => normalizeManagerImageTaskOrder(taskDirectory, `Inspect \`${other}\``))
     .toThrow('Corrected task references a manager image that is not saved with this task');
-  expect(() => normalizeManagerImageTaskOrder(taskDirectory, `確認画像：${other}`))
+  expect(() => normalizeManagerImageTaskOrder(taskDirectory, `Confirmed image:${other}`))
     .toThrow('Corrected task references a manager image that is not saved with this task');
   expect(() => normalizeManagerImageTaskOrder(taskDirectory, `Inspect \`${source.replace(root, '/other/project')}\``))
     .toThrow('Corrected task references a manager image that is not saved with this task');

@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it.each(['ja', 'en'] as const)('shows a saved custom permission notice in %s for its goal through the existing display events', async (language) => {
-  const body = language === 'ja' ? '人の確認待ち (Bash): 送信先を選択してください'
+  const body = language === 'ja' ? 'Waiting for people (Bash): Please select the destination'
     : 'Waiting for human confirmation (Bash): Choose a destination';
   const goal: Goal = { ...goalRecord(), notifications: [{
     id: '650e8400-e29b-41d4-a716-446655440003', kind: 'custom', body, recordedAt: '2026-10-17T00:00:00Z',
@@ -37,7 +37,7 @@ it.each(['ja', 'en'] as const)('shows a saved custom permission notice in %s for
 });
 
 it.each(['ja', 'en'] as const)('displays a goal-less permission notice in %s during a successful conversation and accepts the next message', async (language) => {
-  const notice = language === 'ja' ? '人の確認待ち (Bash): 外部送信先の選択が必要です'
+  const notice = language === 'ja' ? 'Waiting for people (Bash): External destination selection is required'
     : 'Waiting for human confirmation (Bash): Choose an external destination';
   const snapshot: ConversationClientSnapshot = { connection: 'connected', readStatus: 'complete', state: null, items: [], error: null };
   const listeners = new Set<(output: Exclude<PortOutput, { kind: 'snapshot' }>) => void>();
@@ -47,7 +47,7 @@ it.each(['ja', 'en'] as const)('displays a goal-less permission notice in %s dur
     onAccepted?.(operationId);
     for (const listener of listeners) {
       listener({ kind: 'progress', operationId, message: notice });
-      listener({ kind: 'result', operationId, result: { kind: 'reply', message: '会話を続けます' } });
+      listener({ kind: 'result', operationId, result: { kind: 'reply', message: 'Continue conversation' } });
     }
     return { kind: 'accepted' as const, operationId };
   });
@@ -60,12 +60,12 @@ it.each(['ja', 'en'] as const)('displays a goal-less permission notice in %s dur
     cwd: '/fixture/manager', lang: language, client, assignment: { kind: 'repository', repositoryDirectory: '/fixture/manager', repositoryDirectories: ['/fixture/manager'] }, initialDiagnostics: [], onExit: vi.fn(),
   }));
   try {
-    for (const text of ['最初の相談', '確認後の相談']) {
+    for (const text of ['First Consultation', 'Consultation after confirmation']) {
       app.stdin.write(text);
       await vi.waitFor(() => expect(app.lastFrame()).toContain(text));
       app.stdin.write('\r');
       await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ kind: 'message', text }, expect.any(Function)));
-      await vi.waitFor(() => expect(app.lastFrame()).toContain('会話を続けます'));
+      await vi.waitFor(() => expect(app.lastFrame()).toContain('Continue conversation'));
     }
     expect(submit).toHaveBeenCalledTimes(2);
     expect(app.lastFrame()).toContain(notice);

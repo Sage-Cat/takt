@@ -30,7 +30,7 @@ describe('manager provider output schema', () => {
   ])('rejects a non-strict generated Codex schema before calling the provider: %j', async (invalidSchema) => {
     vi.resetModules();
     const { StructuredOutputSchemaError } = await import('../core/workflow/engine/structured-output-schema-validator.js');
-    // 変換ライブラリの出力が退行しても、本番の送信前検証で止まることを確認する。
+    // Make sure that the conversion library's output is turned off by verifying before sending the message.
     const conversion = vi.fn(() => invalidSchema);
     vi.doMock('zod', async () => {
       const actual = await vi.importActual<typeof import('zod')>('zod');
@@ -38,7 +38,7 @@ describe('manager provider output schema', () => {
     });
     const call = vi.fn<ProviderAgent['call']>().mockResolvedValue({
       persona: 'manager', status: 'done', timestamp: new Date(),
-      content: JSON.stringify({ message: '相談', summary: null }), structuredOutput: { message: '相談', summary: null },
+      content: JSON.stringify({ message: 'Counsel', summary: null }), structuredOutput: { message: 'Counsel', summary: null },
     });
     let failure: unknown;
     try {
@@ -48,7 +48,7 @@ describe('manager provider output schema', () => {
           provider: makeProvider({ supportsStructuredOutput: true, setup: () => ({ call }) }) },
         strategy: { systemPrompt: 'manager fixture' },
       });
-      await executor.execute({ prompt: '相談', sessionId: undefined,
+      await executor.execute({ prompt: 'Counsel', sessionId: undefined,
         assignment: undefined, abortSignal: new AbortController().signal });
     } catch (error) { failure = error; }
     expect(conversion).toHaveBeenCalled();

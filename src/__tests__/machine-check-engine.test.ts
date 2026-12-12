@@ -1423,7 +1423,7 @@ process.exit(count % 2 === 1 ? 7 : 0);
       options.onPromptResolved?.({ systemPrompt: '', userInstruction: 'Run parallel work' });
       siblingCalls += persona === 'sibling' ? 1 : 0;
       if (persona === 'sibling' && siblingCalls === 1) {
-        return makeResponse({ persona, status: 'blocked', content: '質問: Continue?' });
+        return makeResponse({ persona, status: 'blocked', content: 'Question: Continue?' });
       }
       return makeResponse({ persona, content: 'done' });
     });
@@ -2417,17 +2417,17 @@ steps:
       resultPath: expect.stringContaining('/result.json'),
     });
     expect(readResult(initialResult!.latest_result.inputPath!).changed_files).toContain('input.ts');
-    expect(before).toContain(`Machine Checked（id: ${check.uses}） — .ts`);
+    expect(before).toContain(`Machine Checked(id: ${check.uses}) — .ts`);
     expect(before).not.toContain(jsTs);
     expect(before?.split('Match the policy’s Machine Checked ID to check_id below.')).toHaveLength(2);
     expect(before).toContain(common);
     expect(writing).toContain(jsTs);
-    expect(writing).not.toContain('Machine Checked（id:');
+    expect(writing).not.toContain('Machine Checked(id:');
     expect(initialResult?.latest_result).not.toHaveProperty('sourceFingerprint');
     const { verified_current_source: _verified, verified_source_extensions: _extensions, ...historicalResult } = initialResult!;
     expect(instructionReviewView(after!).upstream_results).toEqual([historicalResult]);
     expect(after).toContain(jsTs);
-    expect(after).not.toContain('Machine Checked（id:');
+    expect(after).not.toContain('Machine Checked(id:');
     expect(after).toContain(common);
     const { attempts } = readSummary();
     expect(attempts).toHaveLength(1);
@@ -2478,7 +2478,7 @@ steps:
     });
     expect(prompt).toContain(guidance.localized.en!.languages.python!);
     expect(prompt).not.toContain(guidance.localized.en!.languages.typescript!);
-    expect(prompt).not.toContain('Machine Checked（id:');
+    expect(prompt).not.toContain('Machine Checked(id:');
   });
 
   const pythonAvailable = spawnSync('python3', ['--version'], { timeout: 4000 }).status === 0;
@@ -2688,7 +2688,7 @@ console.log('Python executor inspected source.py');
     expect(editPrompt).toContain('JS/TS scoped example.');
     expect(editPrompt).toContain('Python scoped example.');
     expect(reviewPrompt).toContain('Preserve the behavior of omitted arguments.');
-    expect(reviewPrompt).toContain(`Machine Checked（id: ${uses}） — .ts`);
+    expect(reviewPrompt).toContain(`Machine Checked(id: ${uses}) — .ts`);
     expect(reviewPrompt).not.toContain('JS/TS scoped example.');
     expect(reviewPrompt).toContain('Python scoped example.');
   });
@@ -3358,8 +3358,8 @@ export function run(input: string, format?: string): void {
     { encoding: 'UTF-16BE', bom: [0xfe, 0xff] },
   ])('required builtin check with $encoding source', ({ encoding, bom }) => {
     it.each([
-      { status: 'PASS', sourceText: 'export const label = "日本語";\n' },
-      { status: 'FAIL', sourceText: 'export const label = "日本語";\nif (opt) f(a, {opt}); else f(a);\n' },
+      { status: 'PASS', sourceText: 'export const label = "English";\n' },
+      { status: 'FAIL', sourceText: 'export const label = "English";\nif (opt) f(a, {opt}); else f(a);\n' },
     ] as const)('records $status after decoding the source', async ({ status, sourceText }) => {
       const source = Buffer.from(sourceText, 'utf16le');
       writeFileSync(join(cwd, 'input.ts'), Buffer.concat([Buffer.from(bom), encoding === 'UTF-16BE' ? source.swap16() : source]));

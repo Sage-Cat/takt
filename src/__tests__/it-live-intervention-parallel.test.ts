@@ -99,7 +99,7 @@ describe('ParallelRunner live intervention integration', () => {
 
   it('passes previously delivered instructions once to parallel agents and every workflow_call child step', async () => {
     const store = new LiveInterventionFileStore(projectCwd, REPORT_DIR);
-    const content = 'docs は変えない';
+    const content = 'docs not changed';
     await store.issue(content);
     const childConfig: WorkflowConfig = {
       name: 'history-child', subworkflow: { callable: true }, maxSteps: 4, initialStep: 'adjudicate',

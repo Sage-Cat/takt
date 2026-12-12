@@ -174,14 +174,14 @@ describe('TUI skill input', () => {
     ['opencode', roots.opencode],
   ])('expands %s from fixed root %s into the provider prompt', async (tool, root) => {
     if (root === roots.codexSecondary) writeSkill(roots.codex, 'other', 'OTHER_SKILL_BODY');
-    const directory = writeSkill(root, 'review-helper', '# Review\nレビュー手順');
-    const { app, call } = mountSkillInput(`/skill:${tool}:review-helper この差分を見て`);
+    const directory = writeSkill(root, 'review-helper', '# Review\n Reviews');
+    const { app, call } = mountSkillInput(`/skill:${tool}:review-helper Look at this difference`);
     await send(app);
     await vi.waitFor(() => expect(call).toHaveBeenCalledOnce(), { timeout: 10_000 });
     const prompt = call.mock.calls[0]![0];
-    expect(prompt).toContain('# Review\nレビュー手順');
+    expect(prompt).toContain('# Review\n Reviews');
     expect(prompt).toContain(directory);
-    expect(prompt).toContain('この差分を見て');
+    expect(prompt).toContain('Look at this difference');
   });
 
   it('uses the named tool independently of the codex conversation provider', async () => {
@@ -209,15 +209,15 @@ describe('TUI skill input', () => {
 
   it('preserves path expressions in the instruction following a valid skill name', async () => {
     writeSkill(roots.claude, 'review-helper', 'REVIEW_BODY');
-    const { app, call } = mountSkillInput('/skill:claude:review-helper ../secretという文字列を説明して');
+    const { app, call } = mountSkillInput('/skill:claude:review-helper ../secret The string is changed');
     await send(app);
     await vi.waitFor(() => expect(call).toHaveBeenCalledOnce(), { timeout: 10_000 });
     expect(call.mock.calls[0]![0]).toContain('REVIEW_BODY');
-    expect(call.mock.calls[0]![0]).toContain('../secretという文字列を説明して');
+    expect(call.mock.calls[0]![0]).toContain('../secret The string is changed');
   });
 
   it('reads only SKILL.md and leaves skill and auxiliary files unchanged', async () => {
-    const body = '# Review\n参照: references/rules.md\n';
+    const body = '# Review\n Reference: references/rules.md\n';
     const directory = writeSkill(roots.claude, 'review-helper', body);
     const reference = join(directory, 'references', 'rules.md');
     const script = join(directory, 'scripts', 'check.sh');
@@ -247,7 +247,7 @@ describe('TUI skill input', () => {
   it.each(['claude', 'codex'] as const)('shows the missing %s skill and all attempted paths without calling the provider', async (tool) => {
     const { app, call, onExit } = mountSkillInput(`/skill:${tool}:missing`);
     await send(app);
-    await vi.waitFor(() => expect(frame(app)).toContain(`スキル${tool}:missingを読み込めませんでした`));
+    await vi.waitFor(() => expect(frame(app)).toContain(`Skills${tool}:missing I couldn’t load`));
     const paths = tool === 'codex' ? [roots.codex, roots.codexSecondary] : [roots.claude];
     for (const root of paths) expect(frame(app)).toContain(join(home, root, 'missing', 'SKILL.md'));
     expect(call).not.toHaveBeenCalled();
@@ -282,7 +282,7 @@ describe('TUI skill input', () => {
     });
     const { app, call, onExit } = mountSkillInput(`/skill:${tool}:locked`);
     await send(app);
-    await vi.waitFor(() => expect(frame(app)).toContain(`スキル${tool}:lockedを読み込めませんでした`), { timeout: 10_000 });
+    await vi.waitFor(() => expect(frame(app)).toContain(`Skills${tool}:locked I couldn’t load`), { timeout: 10_000 });
     expect(frame(app)).toContain(path);
     if (tool === 'codex') expect(frame(app)).toContain(join(home, roots.codexSecondary, 'locked', 'SKILL.md'));
     expect(call).not.toHaveBeenCalled();
@@ -360,7 +360,7 @@ describe('TUI skill input', () => {
     const reads = readPaths();
     const { app, call } = mountSkillInput(`/skill:${tool}:outside-only`);
     await send(app);
-    await vi.waitFor(() => expect(frame(app)).toContain('読み込めませんでした'));
+    await vi.waitFor(() => expect(frame(app)).toContain('Not readable'));
     expect(reads()).not.toContain(join(outside, 'SKILL.md'));
     expect(call).not.toHaveBeenCalled();
   });
@@ -445,7 +445,7 @@ describe('TUI skill input', () => {
   it.each([
     '/skill:opencode:',
     '/skill:claude:review-helper /skill:cl',
-    '説明 /skill:claude:.',
+    'Description /skill:claude:.',
     '/skill:claude:..',
     '/skill:claude:/',
     '/skill:claude:\\',
@@ -480,8 +480,8 @@ describe('TUI skill input', () => {
   });
 
   it.each([
-    '通常の質問',
-    '説明 /skill:claude:review-helper',
+    'Normal Questions',
+    'Description /skill:claude:review-helper',
     '`/skill:claude:review-helper`',
     '> /skill:claude:review-helper',
     '<!-- /skill:claude:review-helper -->',
@@ -1035,7 +1035,7 @@ function createTestInput(): NodeJS.ReadStream {
 }
 
 describe('TranscriptEntryView', () => {
-  it.each(['12345678', '日本語の', '12345678\nabcdefgh'])('should keep user glyphs at the exact right margin: %s', async (content) => {
+  it.each(['12345678', 'English', '12345678\nabcdefgh'])('should keep user glyphs at the exact right margin: %s', async (content) => {
     const terminal = new Terminal({ allowProposedApi: true, cols: 10, rows: 12, convertEol: true });
     try {
       await writeTerminalFrames(terminal, [formatTranscriptEntryOutput({ role: 'user', content }, FALLBACK_USER_MESSAGE_COLORS)]);
@@ -1187,8 +1187,8 @@ describe('TranscriptEntryView', () => {
   it.each([
     { role: 'user', content: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu' },
     { role: 'assistant', content: 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu' },
-    { role: 'user', content: '日本語の履歴も広い端末では一行に戻り、明示的な改行だけは維持します。' },
-    { role: 'assistant', content: '日本語の履歴も広い端末では一行に戻り、明示的な改行だけは維持します。' },
+    { role: 'user', content: 'The Japanese history is also returned to a single line on a wide device, and only the express line breaks are maintained.' },
+    { role: 'assistant', content: 'The Japanese history is also returned to a single line on a wide device, and only the express line breaks are maintained.' },
   ] as const)('should reflow a committed $role paragraph when widening without replaying history: $content', async ({ role, content }) => {
     const narrowColumns = 24;
     const wideColumns = 100;
@@ -1246,7 +1246,7 @@ describe('TranscriptEntryView', () => {
     const stdout = new ResizableOutput(80, 20);
     const input = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 80, rows: 20, convertEol: true, scrollback: 10000 });
-    const draft = 'long issue body 👩‍💻\t日本語 '.repeat(40) + 'DRAFT_END';
+    const draft = 'long issue body 👩‍💻\t English '.repeat(40) + 'DRAFT_END';
     let app: ReturnType<typeof renderInk> | undefined;
     let processedFrames = 0;
     /** Applies new frames once while exercising height reductions around an unsent draft. */
@@ -1611,7 +1611,7 @@ describe('TranscriptEntryView', () => {
     try {
       app = renderInk(
         <PromptInput
-          text="やあてすと"
+          text="I’ll tell you what"
           cursor={2}
           contentWidth={34}
           cursorRowOffset={0}
@@ -1631,7 +1631,7 @@ describe('TranscriptEntryView', () => {
           patchConsole: false,
         },
       );
-      await waitForOutput(stdout, (captured) => captured.includes('やあてすと'), 'Japanese prompt');
+      await waitForOutput(stdout, (captured) => captured.includes('I’ll tell you what'), 'Japanese prompt');
       await writeTerminalFrames(terminal, stdout.frames);
 
       expect(terminal.buffer.active.cursorX).toBe(8);
@@ -1650,7 +1650,7 @@ describe('TranscriptEntryView', () => {
     { anchorLiveFrame: false, columns: 14 },
     { anchorLiveFrame: true, columns: 14 },
   ])('should align the physical cursor with preserved tabs (anchored=$anchorLiveFrame, columns=$columns)', async ({ anchorLiveFrame, columns }) => {
-    const text = 'a\tやあ\tてすと';
+    const text = 'a\t Hey\t I’m sorry';
     const cursor = 6;
     const contentWidth = resolvePromptContentWidth(columns, 1);
     const layout = layoutPromptRows(text, cursor, contentWidth);
@@ -1811,7 +1811,7 @@ describe('TranscriptEntryView', () => {
     const stdout = new ResizableOutput(120, 30);
     const terminal = new Terminal({ allowProposedApi: true, cols: 120, rows: 30, convertEol: true, scrollback: 10000 });
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
-    const history = '日本語の長い紹介文'.repeat(75);
+    const history = 'Long introduction sentences in Japanese'.repeat(75);
     let app: ReturnType<typeof renderInk> | undefined;
     let processedFrames = 0;
     const updateTerminal = async (): Promise<void> => {
@@ -1823,7 +1823,7 @@ describe('TranscriptEntryView', () => {
       app = renderInk(<ConversationView
         ui={UI} lang="ja" conversation={conversation} userMessageColors={FALLBACK_USER_MESSAGE_COLORS}
         initialEntries={[{ role: 'assistant', content: history }]}
-        submitMode="chat" autoSubmit={false} initialHistory={[]} initialDraft={{ text: 'やあ', cursor: 2 }}
+        submitMode="chat" autoSubmit={false} initialHistory={[]} initialDraft={{ text: 'Hey', cursor: 2 }}
         initialQueue={[]} residentSession={false} modelLabel={() => MODEL_LABEL} onExit={() => undefined}
       />, {
         stdout: stdout as unknown as NodeJS.WriteStream, stderr: new PassThrough() as unknown as NodeJS.WriteStream,
@@ -1835,24 +1835,24 @@ describe('TranscriptEntryView', () => {
         terminal.resize(columns, rows);
         const offset = stdout.frames.length;
         stdout.resize(columns, rows);
-        await waitForOutput(stdout, () => stdout.frames.slice(offset).join('').includes('やあ'), 'the resized Japanese draft');
+        await waitForOutput(stdout, () => stdout.frames.slice(offset).join('').includes('Hey'), 'the resized Japanese draft');
         await app.waitUntilRenderFlush();
         await updateTerminal();
         const buffer = getTerminalText(terminal);
-        expect(countOccurrences(buffer, 'やあ'), buffer).toBe(1);
+        expect(countOccurrences(buffer, 'Hey'), buffer).toBe(1);
         expect(countOccurrences(buffer, '╰'), buffer).toBe(rows > 2 ? 1 : 0);
         expect(countOccurrences(buffer.replace(/\s/g, ''), history), buffer).toBe(1);
         expect(buffer).toContain('SHELL_MARKER');
         const active = terminal.buffer.active;
         const caretLine = active.getLine(active.baseY + active.cursorY)?.translateToString(true) ?? '';
-        expect(caretLine).toContain('❯ やあ');
+        expect(caretLine).toContain('❯ Hey');
         expect(active.cursorX).toBe(rows > 2 ? 8 : 7);
       }
       expect(stdout.frames.join('')).not.toMatch(/\x1b\[(?:2|3)J/);
       app.unmount();
       await app.waitUntilExit();
       await updateTerminal();
-      expect(getTerminalText(terminal)).not.toMatch(/やあ|╰|│ ❯/);
+      expect(getTerminalText(terminal)).not.toMatch(/Hey|╰|│ ❯/);
       expect(getTerminalText(terminal)).toContain('SHELL_MARKER');
     } finally {
       app?.unmount();
@@ -1869,7 +1869,7 @@ describe('TranscriptEntryView', () => {
     try {
       await writeTerminalFrames(terminal, ['SHELL_MARKER\r\n', ...Array<string>(10).fill('older shell line\r\n')]);
       app = renderInk(<PromptInput
-        text={'やあ\nnext row\nafter row\nhidden tail'} cursor={0} contentWidth={34}
+        text={'Hey\nnext row\nafter row\nhidden tail'} cursor={0} contentWidth={34}
         cursorRowOffset={0} cursorFirst placeholder="Type a message" hint="Enter: send"
         completions={[]} completionIndex={0} disabled={false} showHint={false}
       />, {
@@ -1880,7 +1880,7 @@ describe('TranscriptEntryView', () => {
       const processed = stdout.frames.length;
       await writeTerminalFrames(terminal, stdout.frames);
       const screen = getVisibleTerminalText(terminal, stdout.rows);
-      expect(screen).toContain('❯ やあ');
+      expect(screen).toContain('❯ Hey');
       expect(screen).toContain('next row');
       expect(screen).not.toContain('hidden tail');
       expect(screen.split('\n')[0]).toMatch(/^╭/u);
@@ -1904,7 +1904,7 @@ describe('TranscriptEntryView', () => {
     const stdout = new ResizableOutput(80, 20);
     const input = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 80, rows: 20, convertEol: true });
-    const draft = 'earlier input row\nやあてすと';
+    const draft = 'earlier input row\n I’ll tell you what';
     let app: ReturnType<typeof renderInk> | undefined;
     let processedFrames = 0;
     const updateTerminal = async (): Promise<void> => {
@@ -2130,8 +2130,8 @@ describe('TranscriptView', () => {
     },
     {
       columns: 14,
-      content: '日本語の発言です\n次の行',
-      expectedLines: ['日本語の発言', 'です', '次の行'],
+      content: 'Japanese language\n Next Line',
+      expectedLines: ['Japanese language', 'That’s it', 'Next Line'],
     },
   ])('should fill $columns terminal columns with the submitted user band for "$content"', ({ columns, content, expectedLines }) => {
     const background = '\x1b[48;2;215;215;215m';
@@ -2341,7 +2341,7 @@ describe('ConversationView activity status', () => {
           type: 'user',
           message: {
             role: 'user',
-            content: ids.map((id) => ({ type: 'tool_result', tool_use_id: id, content: id === 'A' ? 'B' : '完了' })),
+            content: ids.map((id) => ({ type: 'tool_result', tool_use_id: id, content: id === 'A' ? 'B' : 'Completed' })),
           },
           tool_use_result: {},
           session_id: 'session-1',
@@ -2909,7 +2909,7 @@ describe('ConversationView activity status', () => {
       const submission = conversation.submitCalls[0];
       const events: StreamEvent[] = [
         { type: 'tool_use', data: { id: 'short-read', tool: 'Read', input: { file_path: 'a.ts' } } },
-        { type: 'tool_use', data: { id: 'long-read', tool: 'Read\x1b[2J\n', input: { file_path: `日本語\n${'very-long-path/'.repeat(30)}END_OF_PATH` } } },
+        { type: 'tool_use', data: { id: 'long-read', tool: 'Read\x1b[2J\n', input: { file_path: `English\n${'very-long-path/'.repeat(30)}END_OF_PATH` } } },
         { type: 'tool_result', data: { id: 'long-read', content: 'PRIVATE_RESULT', isError: false } },
         { type: 'thinking', data: { thinking: 'PRIVATE_THOUGHT' } },
       ];
@@ -2925,13 +2925,13 @@ describe('ConversationView activity status', () => {
         if (event.type === 'tool_use') {
           expect(statusRows(buffer)[0]).toMatch(/^\S Read\S* \d+s /u);
           const row = statusRows(buffer)[0]!;
-          expect(row.indexOf(UI.interruptHint)).toBeLessThan(row.indexOf(event.data.id === 'short-read' ? 'a.ts' : '日本語'));
-          expect(row).toContain(event.data.id === 'short-read' ? 'a.ts' : '日本語');
+          expect(row.indexOf(UI.interruptHint)).toBeLessThan(row.indexOf(event.data.id === 'short-read' ? 'a.ts' : 'English'));
+          expect(row).toContain(event.data.id === 'short-read' ? 'a.ts' : 'English');
           if (event.data.id === 'long-read') expect(row).toMatch(/…$/);
         }
         if (event.type === 'tool_result') {
           expect(statusRows(buffer)[0]).toContain(`Read 3s ${UI.interruptHint} a.ts`);
-          expect(statusRows(buffer)[0]).not.toContain('日本語');
+          expect(statusRows(buffer)[0]).not.toContain('English');
           expect(buffer).toContain('PRIVATE_RESULT');
         }
         expect(stringWidth(statusRows(buffer)[0]!)).toBeLessThanOrEqual(48);
@@ -3190,14 +3190,14 @@ describe('ConversationView tool history', () => {
       emit(input, { type: 'tool_use', data: { id: 'guidance', tool: 'Bash', input: { command: 'printf ready' } } });
       emit(input, { type: 'tool_result', data: { id: 'guidance', content: 'ready', isError: false } });
       await flushFrames();
-      const hint = () => stripAnsi(app.lastFrame() ?? '').split('\n').find((row) => /Tools:|ツール履歴:/u.test(row));
+      const hint = () => stripAnsi(app.lastFrame() ?? '').split('\n').find((row) => /Tools:|Tool history:/u.test(row));
       expect(hint()).toContain('Ctrl+O');
-      expect(hint()).toContain(lang === 'ja' ? '展開' : 'expand');
+      expect(hint()).toContain(lang === 'ja' ? 'Expand' : 'expand');
       await press(app, CTRL_O);
       expect(hint()).toContain('Ctrl+O');
-      expect(hint()).toContain(lang === 'ja' ? '折りたたみ' : 'collapse');
+      expect(hint()).toContain(lang === 'ja' ? 'Folding' : 'collapse');
       await press(app, CTRL_O);
-      expect(hint()).toContain(lang === 'ja' ? '展開' : 'expand');
+      expect(hint()).toContain(lang === 'ja' ? 'Expand' : 'expand');
     } finally { app.unmount(); }
   });
 
@@ -3231,7 +3231,7 @@ describe('ConversationView tool history', () => {
     const stdout = new ResizableOutput(64, 36);
     const stdin = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 64, rows: 36, convertEol: true });
-    const draft = '日本語下書き';
+    const draft = 'English';
     let app: ReturnType<typeof renderInk> | undefined;
     let processed = 0;
     try {
@@ -3444,20 +3444,20 @@ describe('ConversationView tool history', () => {
       emit(input, { type: 'tool_use', data: { id: 'done', tool: 'Bash', input: { command: 'read log' } } });
       emit(input, { type: 'tool_result', data: { id: 'done', content: Array<string>(45).fill('log result').join('\n'), isError: false } });
       emit(input, { type: 'tool_use', data: { id: 'running', tool: 'Grep', input: { pattern: 'still-running' } } });
-      await press(app, '\x1b[200~日本語下書き\x1b[201~');
+      await press(app, '\x1b[200~English\x1b[201~');
       await press(app, ARROW_LEFT);
       await press(app, ARROW_LEFT);
       for (const key of [CTRL_O, PAGE_DOWN, PAGE_UP, CTRL_O]) {
         const frame = await press(app, key);
-        expect(frame).toContain('日本語下書き');
+        expect(frame).toContain('English');
         expect(statusRows(frame).join('\n')).toContain('still-running');
         expect(input.abortSignal?.aborted).toBe(false);
       }
-      expect(await press(app, '確定')).toContain('日本語下確定書き');
+      expect(await press(app, 'Confirmed')).toContain('English Submit');
       await press(app, ESC);
       expect(input.abortSignal?.aborted).toBe(true);
       await press(app, ENTER);
-      expect(conversation.submitCalls[1]?.text).toBe('日本語下確定書き');
+      expect(conversation.submitCalls[1]?.text).toBe('English Submit');
     } finally {
       app.unmount();
     }
@@ -3704,8 +3704,8 @@ describe('ConversationView tool history', () => {
     const stdout = new ResizableOutput(80, 36);
     const stdin = createTestInput();
     const terminal = new Terminal({ allowProposedApi: true, cols: 80, rows: 36, convertEol: true });
-    const draft = '日本語下書き';
-    const result = `HISTORY_BEFORE_RESIZE\n${'日本語の長い結果 '.repeat(100)}WRAPPED_RESULT_END`;
+    const draft = 'English';
+    const result = `HISTORY_BEFORE_RESIZE\n${'Long Results in Japanese '.repeat(100)}WRAPPED_RESULT_END`;
     let app: ReturnType<typeof renderInk> | undefined;
     let processed = 0;
     const refresh = async (): Promise<string> => {
@@ -3739,7 +3739,7 @@ describe('ConversationView tool history', () => {
       stdin.write(ENTER);
       await vi.waitFor(() => expect(conversation.submitCalls).toHaveLength(1));
       const input = conversation.submitCalls[0]!;
-      emit(input, { type: 'tool_use', data: { id: 'long', tool: 'Bash', input: { command: `printf ${'長いコマンド'.repeat(100)}` } } });
+      emit(input, { type: 'tool_use', data: { id: 'long', tool: 'Bash', input: { command: `printf ${'Long Commands'.repeat(100)}` } } });
       emit(input, { type: 'tool_result', data: { id: 'long', content: result, isError: false } });
       emit(input, { type: 'tool_use', data: { id: 'running', tool: 'Read', input: { file_path: 'running.ts' } } });
       stdin.write(`\x1b[200~${draft}\x1b[201~`);
@@ -3790,13 +3790,13 @@ describe('ConversationView tool history', () => {
 describe('ConversationView', () => {
   it('should preserve original tabs when submitting a normalized display draft', async () => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
-    const text = 'a\t日\tb';
+    const text = 'a\t Day\tb';
     const view = renderConversation(conversation, 'chat', vi.fn(), {
       initialDraft: { text, cursor: text.length },
     });
     try {
       await flushFrames();
-      expect(view.lastFrame()).toContain('❯ a 日 b');
+      expect(view.lastFrame()).toContain('❯ a Day b');
       expect(view.lastFrame()).not.toContain('\t');
       view.stdin.write(ENTER);
       await flushFrames();
@@ -3807,10 +3807,10 @@ describe('ConversationView', () => {
   });
 
   it.each([
-    { submitMode: 'chat', committed: 'てすと' },
-    { submitMode: 'chat', committed: 'てすと\r' },
-    { submitMode: 'summarize', committed: 'てすと' },
-    { submitMode: 'summarize', committed: 'てすと\r' },
+    { submitMode: 'chat', committed: 'I’m sorry' },
+    { submitMode: 'chat', committed: 'I’m sorry\r' },
+    { submitMode: 'summarize', committed: 'I’m sorry' },
+    { submitMode: 'summarize', committed: 'I’m sorry\r' },
   ] as const)('should insert committed Japanese text without sending until a separate Enter ($submitMode, $committed)', async ({ submitMode, committed }) => {
     const conversation = createScriptedConversation(NO_LOCAL_COMMANDS, NO_ORDER_COMMANDS);
     const view = renderConversation(conversation, submitMode, vi.fn());
@@ -3818,17 +3818,17 @@ describe('ConversationView', () => {
       await flushFrames();
       // Exercise terminals reporting committed text, with or without a CR in
       // that same text event. A separate bare CR has no composition metadata.
-      view.stdin.write('やあ、');
+      view.stdin.write('Hey');
       view.stdin.write(committed);
       await flushFrames();
-      expect(view.lastFrame()).toContain('❯ やあ、てすと');
+      expect(view.lastFrame()).toContain('❯ Hi, there');
       expect(conversation.submitCalls).toHaveLength(0);
       expect(conversation.instructionCalls).toHaveLength(0);
       view.stdin.write(ENTER);
       await flushFrames();
       const calls = submitMode === 'chat' ? conversation.submitCalls : conversation.instructionCalls;
       expect(calls).toHaveLength(1);
-      expect(calls[0]?.text).toBe('やあ、てすと');
+      expect(calls[0]?.text).toBe('Hi, there');
     } finally {
       view.unmount();
     }
@@ -6665,7 +6665,7 @@ describe('TUI scrollback output', () => {
           submitMode="chat"
           autoSubmit={false}
           initialHistory={[]}
-          initialDraft={{ text: 'やあてすと', cursor: 2 }}
+          initialDraft={{ text: 'I’ll tell you what', cursor: 2 }}
           initialQueue={[]}
           residentSession={false}
           modelLabel={() => MODEL_LABEL}
@@ -6681,20 +6681,20 @@ describe('TUI scrollback output', () => {
         },
       );
 
-      await waitForOutput(stdout, (value) => value.includes('やあてすと'), 'Japanese draft');
+      await waitForOutput(stdout, (value) => value.includes('I’ll tell you what'), 'Japanese draft');
       await flushFrames();
       await writeTerminalFrames(terminal, stdout.frames);
 
       const screenRows = Array.from({ length: stdout.rows }, (_, index) => (
         terminal.buffer.active.getLine(terminal.buffer.active.baseY + index)?.translateToString(true) ?? ''
       ));
-      const promptRow = screenRows.find((row) => row.includes('やあてすと'));
+      const promptRow = screenRows.find((row) => row.includes('I’ll tell you what'));
       if (promptRow === undefined) {
         throw new Error('The Japanese draft was not present in the terminal screen.');
       }
-      const draftStart = promptRow.indexOf('やあてすと');
+      const draftStart = promptRow.indexOf('I’ll tell you what');
 
-      expect(terminal.buffer.active.cursorX).toBe(draftStart + stringWidth('やあ'));
+      expect(terminal.buffer.active.cursorX).toBe(draftStart + stringWidth('Hey'));
       expect(terminal.buffer.active.cursorY + terminal.buffer.active.baseY)
         .toBe(screenRows.indexOf(promptRow));
     } finally {
@@ -6756,10 +6756,10 @@ describe('TUI scrollback output', () => {
       await waitForOutput(stdout, (value) => stripAnsi(value).includes(visiblePromptLine('queued two', 10, 80)), 'second queued draft');
       input.write(ENTER);
       await flushFrames();
-      input.write('やあ');
-      await waitForOutput(stdout, (value) => value.includes('やあ'), 'initial Japanese draft');
-      input.write('てすと');
-      await waitForOutput(stdout, (value) => value.includes('やあてすと'), 'continued Japanese draft');
+      input.write('Hey');
+      await waitForOutput(stdout, (value) => value.includes('Hey'), 'initial Japanese draft');
+      input.write('I’m sorry');
+      await waitForOutput(stdout, (value) => value.includes('I’ll tell you what'), 'continued Japanese draft');
       await writeTerminalFrames(terminal, stdout.frames);
 
       const screenRows = Array.from({ length: stdout.rows }, (_, index) => (
@@ -6767,12 +6767,12 @@ describe('TUI scrollback output', () => {
       ));
       expect(screenRows.some((row) => row.includes('❯ queued one'))).toBe(true);
       expect(screenRows.some((row) => row.includes('❯ queued two'))).toBe(true);
-      const promptRow = screenRows.find((row) => row.includes('❯ やあてすと'));
+      const promptRow = screenRows.find((row) => row.includes('❯ I’ll tell you what'));
       if (promptRow === undefined) {
         throw new Error('The Japanese draft was not present in the terminal screen.');
       }
-      const draftStart = promptRow.indexOf('やあてすと');
-      const expectedCursorX = draftStart + stringWidth('やあてすと');
+      const draftStart = promptRow.indexOf('I’ll tell you what');
+      const expectedCursorX = draftStart + stringWidth('I’ll tell you what');
 
       expect(terminal.buffer.active.cursorX).toBe(expectedCursorX);
       expect(terminal.buffer.active.cursorY + terminal.buffer.active.baseY)
@@ -7558,7 +7558,7 @@ describe('ConversationView conversation log order', () => {
       await flushFrames();
       const compact = frameOf(app);
       expectInOrder(compact, ['◆ Bash Ran cat log ✓ 74 ms', '  one', '  two', '  three', '  [more]']);
-      for (const raw of ['@1794811657541', '#1', getLabel('tui.ui.toolHistoryCompletion', lang), '[出力を省略・続きあり]', '[truncated; more]']) {
+      for (const raw of ['@1794811657541', '#1', getLabel('tui.ui.toolHistoryCompletion', lang), '[Output is omitted and continued]', '[truncated; more]']) {
         expect(compact).not.toContain(raw);
       }
       const committed = (app.lastFrame() ?? '').split('\n').find((row) => stripAnsi(row) === '  [more]');

@@ -75,7 +75,7 @@ it.each((['director', 'manager'] as const).flatMap((agent) =>
       await vi.waitFor(() => expect(stdout, stderr).toContain('slack-pending\n'), { timeout: 5_000 });
       const owner = (await readDaemonOwner(directory))!;
       expect(owner.pid).toBe(child.pid);
-      // 所有者登録前の ensureDaemon は、このテストと無関係な追加起動を発生させる。
+      // Before the owner registration ensureDaemon generates an additional startup that is unrelated to this test.
       await ensureDaemon();
       expect(child.exitCode, stderr).toBeNull();
       expect((await readDaemonOwner(directory))?.pid).toBe(owner.pid);
@@ -130,7 +130,7 @@ it.each(['manager', 'director'] as const)('keeps Slack credentials out of %s pro
       return {
         async start(receive) {
           setImmediate(() => void receive({ type: 'events_api', body: { team_id: 'T1', event: {
-            type: 'message', channel: 'C0123', user: 'U0AAA', text: '子プロセスの環境を確認', ts: '1700000000.000001'
+            type: 'message', channel: 'C0123', user: 'U0AAA', text: 'Check the environment of child process', ts: '1700000000.000001'
           } } }));
         },
         async postThreadMessage(thread, text) {
@@ -185,7 +185,7 @@ it.each(['manager', 'director'] as const)('keeps Slack credentials out of %s pro
       expect(posts[1]!.channelId).toBe('C0123');
       expect(posts[1]!.thread).toBeUndefined();
     } else {
-      expect(posts[0]!.text).toBe('受け付けて保存しました。');
+      expect(posts[0]!.text).toBe('Contact Us');
       expect(posts[1]!.thread).toMatchObject({ channelId: 'C0123', parentTs: '1700000000.000001' });
     }
     expect(JSON.parse(replyBody(posts[1]!.text))).toEqual({

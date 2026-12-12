@@ -102,11 +102,11 @@ describe('tool activity presentation', () => {
 
   it.each([
     { tool: 'Bash', input: { command: 'npm test' }, action: 'Ran', expected: 'npm test' },
-    { tool: 'Read', input: { file_path: '日本語.ts' }, action: 'Read', expected: '日本語.ts' },
+    { tool: 'Read', input: { file_path: '\u65e5\u672c\u8a9e.ts' }, action: 'Read', expected: '\u65e5\u672c\u8a9e.ts' },
     { tool: 'Grep', input: { pattern: 'target.*' }, action: 'Used Grep', expected: 'target.*' },
     { tool: 'Edit', input: { file_path: 'file.ts', old_string: 'private edit body' }, action: 'Edit', expected: 'file.ts' },
     { tool: 'bash', input: { command: 'npm test' }, action: 'Ran', expected: 'npm test' },
-    { tool: 'read', input: { filePath: '日本語.ts' }, action: 'Read', expected: '日本語.ts' },
+    { tool: 'read', input: { filePath: '\u65e5\u672c\u8a9e.ts' }, action: 'Read', expected: '\u65e5\u672c\u8a9e.ts' },
     { tool: 'edit', input: { filePath: 'file.ts', oldString: 'private edit body' }, action: 'Edit', expected: 'file.ts' },
     { tool: 'grep', input: { pattern: 'target.*' }, action: 'Used Grep', expected: 'target.*' },
   ])('should select meaningful input and action for $tool', ({ tool, input, action, expected }) => {
@@ -120,9 +120,9 @@ describe('tool activity presentation', () => {
   });
 
   it('should group the same read operation across provider spellings while retaining both paths', () => {
-    const reads = [entry({ tool: 'read', input: { filePath: '日本語.ts' } }), entry({ tool: 'Read', input: { file_path: 'other.ts' } })];
+    const reads = [entry({ tool: 'read', input: { filePath: '\u65e5\u672c\u8a9e.ts' } }), entry({ tool: 'Read', input: { file_path: 'other.ts' } })];
     expect(groupToolActivities(reads)).toEqual([expect.objectContaining({ summary: 'Read 2 files', entries: expect.any(Array) })]);
-    expect(groupToolActivities(reads)[0]!.entries.map((item) => item.input)).toEqual(['日本語.ts', 'other.ts']);
+    expect(groupToolActivities(reads)[0]!.entries.map((item) => item.input)).toEqual(['\u65e5\u672c\u8a9e.ts', 'other.ts']);
   });
 
   it('should not invent content or execution time for missing result and start', () => {
@@ -143,11 +143,11 @@ describe('tool activity presentation', () => {
   });
 
   it('should expose finite successive pages without dropping or repeating lines', () => {
-    const value = entry({ result: '一\n二\n三\n四\n五\n六' });
+    const value = entry({ result: '\u4e00\n\u4e8c\n\u4e09\n\u56db\n\u4e94\n\u516d' });
     const first = toolActivityDetail(value, 0, 3, 1024);
     const second = toolActivityDetail(value, first.nextOffset, 3, 1024);
-    expect(first).toMatchObject({ text: '一\n二\n三', hasMore: true });
-    expect(second).toMatchObject({ text: '四\n五\n六', hasMore: false });
+    expect(first).toMatchObject({ text: '\u4e00\n\u4e8c\n\u4e09', hasMore: true });
+    expect(second).toMatchObject({ text: '\u56db\n\u4e94\n\u516d', hasMore: false });
     expect(toolActivityDetail(value, second.nextOffset).text).toBe('');
   });
 
@@ -199,8 +199,8 @@ describe('tool activity presentation', () => {
     }
   });
 
-  it('should limit a giant single Japanese line by bytes and continue without broken characters', () => {
-    const result = '日本語😀'.repeat(10_000);
+  it('should limit a long single line of multi-byte characters by bytes and continue without broken characters', () => {
+    const result = '\u65e5\u672c\u8a9e😀'.repeat(10_000);
     const value = entry({ result });
     const compact = projectToolActivity(value);
     expect(Buffer.byteLength(compact.result.text)).toBeLessThanOrEqual(COMPACT_RESULT_BYTES);
@@ -225,14 +225,14 @@ describe('tool activity presentation', () => {
   });
 
   it('should retain output-only results and keep huge commands finite', () => {
-    const projection = projectToolActivity(entry({ result: '', output: 'output-only', input: { command: '日本語'.repeat(10_000) } }), 'expanded');
+    const projection = projectToolActivity(entry({ result: '', output: 'output-only', input: { command: '\u65e5\u672c\u8a9e'.repeat(10_000) } }), 'expanded');
     expect(projection.result.text).toBe('output-only');
     expect(Buffer.byteLength(projection.input)).toBeLessThanOrEqual(DETAIL_RESULT_BYTES);
     expect(projection.input).toContain('truncated');
   });
 
   it('should bound unknown tool and action names without losing the result', () => {
-    const projection = projectToolActivity(entry({ tool: 'Custom' + '日'.repeat(10_000) }), 'expanded');
+    const projection = projectToolActivity(entry({ tool: 'Custom' + '\u65e5'.repeat(10_000) }), 'expanded');
     for (const label of [projection.tool, projection.action]) {
       expect(Buffer.byteLength(label)).toBeLessThanOrEqual(COMPACT_INPUT_BYTES);
       expect(label).toContain('Custom');

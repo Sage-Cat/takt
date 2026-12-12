@@ -51,12 +51,12 @@ vi.mock('../features/tui/TranscriptEntryView.js', async (original) => {
 
 const questionId = '650e8400-e29b-41d4-a716-446655440001';
 const nextQuestionId = '650e8400-e29b-41d4-a716-446655440002';
-const objective = '共通のゴール名をすべての一覧で同じように短く表示するための長い目的';
+const objective = 'Long purpose for displaying common goal names as short as all lists';
 const shortName = [...objective].slice(0, 23).join('') + '…';
-const body = '出力形式を選んでください。\n' + '詳細な条件を確認します。'.repeat(6) + '本文の末尾';
+const body = 'Please select the output format.\n' + 'Check the detailed conditions.'.repeat(6) + 'The end of the body';
 const question = (overrides: Partial<GoalQuestion>): GoalQuestion => ({
   id: questionId, recipient: 'human', status: 'pending', body,
-  options: ['CSV形式', 'JSON形式'], recommendation: 'CSV形式を推奨します', ...overrides,
+  options: ['CSV Format', 'JSON Format'], recommendation: 'CSV Recommended format', ...overrides,
 });
 
 function boxes(frame: string): string[] {
@@ -167,18 +167,18 @@ describe('manager summary transcript and terminal height', () => {
   it.each(['ja', 'en'] as const)('shows Ctrl+O history guidance and opens Epics with Ctrl+T in %s', async (lang) => {
     const context = mountTerminal(lang, null, 160, historyClient());
     try {
-      const hint = async () => (await context.viewport()).split('\n').find((row) => /Tools:|ツール履歴:/u.test(row));
+      const hint = async () => (await context.viewport()).split('\n').find((row) => /Tools:|Tool history:/u.test(row));
       await waitFor(async () => {
         expect(await hint()).toContain('Ctrl+O');
-        expect(await hint()).toContain(lang === 'ja' ? '展開' : 'expand');
+        expect(await hint()).toContain(lang === 'ja' ? 'Expand' : 'expand');
       });
       context.stdin.write('\x0f');
       await waitFor(async () => {
         expect(await hint()).toContain('Ctrl+O');
-        expect(await hint()).toContain(lang === 'ja' ? '折りたたみ' : 'collapse');
+        expect(await hint()).toContain(lang === 'ja' ? 'Folding' : 'collapse');
       });
       context.stdin.write('\x0f');
-      await waitFor(async () => expect(await hint()).toContain(lang === 'ja' ? '展開' : 'expand'));
+      await waitFor(async () => expect(await hint()).toContain(lang === 'ja' ? 'Expand' : 'expand'));
       context.stdin.write('\x14');
       await waitFor(async () => expect(await context.viewport()).toContain(getLabel('manager.epics.listTitle', lang)));
       expect(context.client.submit).not.toHaveBeenCalled();
@@ -461,7 +461,7 @@ describe('manager summary transcript and terminal height', () => {
       await h.dispatcher.accept({ ...input('result-retry', record.id, kind === 'patrol' ? 'other' : 'human'),
         ...(kind === 'patrol' ? { event: { kind: 'patrol' as const, repositoryDirectory: summaryRepository, goalIds: [randomUUID()] } } : {}) });
       const turn = await h.runner.started(1);
-      const message = '見回り: ゴール1件、異常なし';
+      const message = 'Look around: Goal 1 No abnormalities';
       await h.runner.finish(turn, { kind: 'completed', result: { kind: 'reply', message } });
       await conversations.close();
       await waitFor(() => expect(transcript().filter((entry) => entry.content === message)).toHaveLength(1));
@@ -543,7 +543,7 @@ describe('manager summary transcript and terminal height', () => {
       expect(entries).toHaveLength(1);
       const content = entries[0]!.content;
       for (const value of summaryValues(summary)) expect(content.split(value)).toHaveLength(2);
-      const sections = lang === 'ja' ? ['範囲外', '受け入れ条件', '作業の制約'] : ['Out of scope', 'Acceptance criteria', 'Work constraints'];
+      const sections = lang === 'ja' ? ['Out of range', 'Acceptance criteria', 'Work Constraint'] : ['Out of scope', 'Acceptance criteria', 'Work constraints'];
       for (const section of sections) expect(content).toContain(section);
       const { history } = proposalDisplay(await context.text(), lang);
       for (const value of summaryValues(summary)) expect(history.split(value)).toHaveLength(2);
@@ -655,7 +655,7 @@ describe('manager polling and answer cancellation', () => {
     rmSync(cwd, { recursive: true, force: true });
   });
 
-  async function mount(lang: 'ja' | 'en', assignment?: ManagerAssignment, initialDiagnostics: readonly string[] = ['会話ログの目印']) {
+  async function mount(lang: 'ja' | 'en', assignment?: ManagerAssignment, initialDiagnostics: readonly string[] = ['Signing of Conversation Logs']) {
     vi.spyOn(repositories, 'resolveGitRepositoryDirectory').mockImplementation(async (directory) => directory);
     if (assignment?.kind === 'workspace') {
       const path = join(getGlobalConfigDir(), 'workspaces', assignment.workspaceId);
@@ -682,15 +682,15 @@ describe('manager polling and answer cancellation', () => {
 
   const prompt = () => vi.mocked(PromptInput).mock.calls.at(-1)![0];
   const transcript = () => vi.mocked(TranscriptView).mock.calls.at(-1)![0].entries;
-  const answerDialogs = () => boxes(app!.lastFrame()!).filter((box) => box.includes('本文の末尾')
-    && /Free text|Enter your answer|自由記述|回答を入力してください/u.test(box));
+  const answerDialogs = () => boxes(app!.lastFrame()!).filter((box) => box.includes('The end of the body')
+    && /Free text|Enter your answer|Free Description|Please enter the answer/u.test(box));
 
   async function openAnswer(): Promise<void> {
     app!.stdin.write('\x12');
     await waitFor(() => expect(boxes(app!.lastFrame()!).some((box) => /↑|↓/u.test(box) && /Enter/u.test(box) && /Esc/u.test(box))).toBe(true));
     app!.stdin.write('\r');
     await waitFor(() => {
-      expect(prompt().placeholder).toMatch(/Enter your answer|回答を入力してください/u);
+      expect(prompt().placeholder).toMatch(/Enter your answer|Please enter the answer/u);
       expect(answerDialogs()).toHaveLength(1);
     });
   }
@@ -745,11 +745,11 @@ describe('manager polling and answer cancellation', () => {
   });
 
   async function createGoalsWithHistory() {
-    return Promise.all(['最初のゴール', '次のゴール'].map((name, goalIndex) => store.create({
+    return Promise.all(['First goal', 'Next goal'].map((name, goalIndex) => store.create({
       ...goalRecord(), id: `750e8400-e29b-41d4-a716-44665544000${goalIndex}`, objective: name,
       workLog: Array.from({ length: 30 }, (_, index) => ({
         id: `850e8400-e29b-41d4-a716-${String(goalIndex * 30 + index).padStart(12, '0')}`, recordedAt: '2026-10-14T00:00:00Z',
-        summary: `起動前の記録${name}${index}: ${'過去の作業内容。'.repeat(20)}記録末尾${index}`,
+        summary: `Record before starting${name}${index}: ${'Past work contents.'.repeat(20)}Recording end${index}`,
       })),
     })));
   }
@@ -779,7 +779,7 @@ describe('manager polling and answer cancellation', () => {
     const polls = read.mock.calls.length;
     await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(polls));
     for (const [props] of vi.mocked(TranscriptView).mock.calls) {
-      expect(props.entries.some((entry) => entry.content.includes('起動前の記録'))).toBe(false);
+      expect(props.entries.some((entry) => entry.content.includes('Record before starting'))).toBe(false);
     }
     expect(transcript().filter((entry) => entry.content.includes(failure === 'goal' ? goalFile : 'repository read failed'))).toHaveLength(1);
   });
@@ -787,10 +787,10 @@ describe('manager polling and answer cancellation', () => {
   it.each([true, false])('hides work logs and displays only new notifications after an initial read fails (saved before startup=%s)', async (beforeStartup) => {
     const goals = await createGoalsWithHistory();
     const goalId = goals[0]!.id;
-    const summary = '作業報告\n詳細';
+    const summary = 'Work Report\n Details';
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-21T09:59:59Z'));
-    const notification = { id: randomUUID(), kind: 'progress' as const, body: '人向けの進捗通知' };
+    const notification = { id: randomUUID(), kind: 'progress' as const, body: 'Human progress notification' };
     const save = () => store.update(goalId, (goal) => ({ ...appendGoalWorkLog(goal, { summary }),
       notifications: [{ ...notification, recordedAt: new Date().toISOString() }] }));
     if (beforeStartup) await save();
@@ -815,7 +815,7 @@ describe('manager polling and answer cancellation', () => {
     const polls = read.mock.calls.length;
     await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(polls + 1));
     for (const [props] of vi.mocked(TranscriptView).mock.calls) {
-      expect(props.entries.some((entry) => entry.content.includes('起動前の記録'))).toBe(false);
+      expect(props.entries.some((entry) => entry.content.includes('Record before starting'))).toBe(false);
       expect(props.entries.some((entry) => entry.content.includes(summary))).toBe(false);
       expect(props.entries.filter((entry) => entry.content.includes(notification.body)).length).toBeLessThanOrEqual(beforeStartup ? 0 : 1);
     }
@@ -827,7 +827,7 @@ describe('manager polling and answer cancellation', () => {
     mkdirSync(added);
     const addedStore = new GoalStore(added);
     const addedGoal = await addedStore.create({ ...goalRecord(), id: randomUUID(), workLog: goals[0]!.workLog });
-    const notification = { id: randomUUID(), kind: 'progress' as const, body: '起動前の進捗', recordedAt: '2026-10-14T00:00:00Z' };
+    const notification = { id: randomUUID(), kind: 'progress' as const, body: 'Pre-start progress', recordedAt: '2026-10-14T00:00:00Z' };
     await store.update(goals[0]!.id, (goal) => ({ ...goal, notifications: [notification] }));
     await addedStore.update(addedGoal.id, (goal) => ({ ...goal, notifications: [notification] }));
     const assignment = { kind: 'workspace' as const, workspaceId: randomUUID(), name: 'Startup workspace',
@@ -844,7 +844,7 @@ describe('manager polling and answer cancellation', () => {
 
   it.each(['ja', 'en'] as const)('hides work logs and historical notices but keeps diagnostics and new notifications in the same screen in %s', async (lang) => {
     const goals = await createGoalsWithHistory();
-    const notice = '起動前に保存した通知';
+    const notice = 'Notifications saved before startup';
     await store.update(goals[0]!.id, (goal) => ({ ...goal, notifications: [{
       id: randomUUID(), recordedAt: '2026-10-14T00:00:00Z', kind: 'custom', body: notice,
     }] }));
@@ -858,8 +858,8 @@ describe('manager polling and answer cancellation', () => {
       expect(transcript().some((entry) => entry.content.includes(brokenFile))).toBe(true);
     });
 
-    const newSummary = '起動後に届いた作業の全文\n' + '新着の詳細。'.repeat(30) + '新着末尾';
-    const newNotice = '起動後に届いた人向け通知';
+    const newSummary = 'Full statement of work arrived after startup\n' + 'New arrival details.'.repeat(30) + 'New Arrival';
+    const newNotice = 'Notifications for those who received after launching';
     await store.update(goals[1]!.id, (goal) => ({ ...appendGoalWorkLog(goal, { summary: newSummary }),
       notifications: [{ id: randomUUID(), kind: 'progress', body: newNotice, recordedAt: new Date().toISOString() }] }));
     writeFileSync(brokenFile, JSON.stringify(broken));
@@ -869,7 +869,7 @@ describe('manager polling and answer cancellation', () => {
 
     for (const [props] of vi.mocked(TranscriptView).mock.calls) {
       for (const entry of props.entries) {
-        expect(entry.content).not.toContain('起動前の記録');
+        expect(entry.content).not.toContain('Record before starting');
         expect(entry.content).not.toContain(newSummary);
       }
     }
@@ -884,7 +884,7 @@ describe('manager polling and answer cancellation', () => {
 
   const countLine = (lang: 'ja' | 'en'): string => {
     const rows = app!.lastFrame()!.split('\n')
-      .filter((row) => (lang === 'ja' ? /\| 進行中/u : /\| (?:in progress|ongoing|active)/iu).test(row));
+      .filter((row) => (lang === 'ja' ? /\| In progress/u : /\| (?:in progress|ongoing|active)/iu).test(row));
     expect(rows).toHaveLength(1);
     return rows[0]!;
   };
@@ -894,12 +894,12 @@ describe('manager polling and answer cancellation', () => {
     await store.create({ ...goalRecord(), id: randomUUID(), executionStatus: 'paused',
       questions: [question({ id: randomUUID() })] });
     await new StandaloneInquiryStore(getGlobalConfigDir(), { kind: 'repository', repositoryDirectory: cwd })
-      .create({ body: 'ゴールなしの問い合わせ' });
+      .create({ body: 'Contact without goal' });
     await mount(lang, undefined, []);
     await waitFor(() => {
       const line = countLine(lang);
-      expect(line).toMatch(lang === 'ja' ? /進行中\s*2/u : /(?:in progress|ongoing|active)\s*:?\s*2/iu);
-      expect(line).toMatch(lang === 'ja' ? /未回答\s*4/u : /(?:pending|unanswered)\s*:?\s*4/iu);
+      expect(line).toMatch(lang === 'ja' ? /In progress\s*2/u : /(?:in progress|ongoing|active)\s*:?\s*2/iu);
+      expect(line).toMatch(lang === 'ja' ? /not answered\s*4/u : /(?:pending|unanswered)\s*:?\s*4/iu);
       expect(app!.lastFrame()!.split('\n').at(-1)).toBe(line);
       expect(line).not.toMatch(/\^|Enter|Esc|Ctrl/u);
     });
@@ -908,7 +908,7 @@ describe('manager polling and answer cancellation', () => {
   it.each(['ja', 'en'] as const)('keeps zero counts on the bottom status line without key guidance in %s', async (lang) => {
     await mount(lang, undefined, []);
     await waitFor(() => {
-      expect(countLine(lang)).toMatch(lang === 'ja' ? /進行中\s*0.*未回答\s*0/u
+      expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*0.*not answered\s*0/u
         : /(?:in progress|ongoing|active)\s*:?\s*0.*(?:pending|unanswered)\s*:?\s*0/iu);
       expect(app!.lastFrame()!.split('\n').at(-1)).toBe(countLine(lang));
       expect(countLine(lang)).not.toMatch(/\^|Enter|Esc|Ctrl/u);
@@ -921,8 +921,8 @@ describe('manager polling and answer cancellation', () => {
     app!.stdout.emit('resize');
     await waitFor(() => {
       const rows = app!.lastFrame()!.split('\n');
-      expect(rows.at(-1)).toBe(`担当: ${basename(cwd)} | 進行中 0 ／ マージ待ち 0 ／ 未回答 0`);
-      expect(rows.slice(0, -1).join('\n')).not.toMatch(/担当:|進行中/u);
+      expect(rows.at(-1)).toBe(`Officer: ${basename(cwd)} | In progress 0 / Waiting for Merge 0 / not answered 0`);
+      expect(rows.slice(0, -1).join('\n')).not.toMatch(/Officer:|In progress/u);
       expect(rows.join('')).not.toContain(cwd);
       for (const row of rows) {
         expect(row).not.toMatch(/^manager\s*—/u);
@@ -933,36 +933,36 @@ describe('manager polling and answer cancellation', () => {
   it('shows the repository name and remaining repository count instead of the workspace name', async () => {
     const directories = [cwd, join(cwd, 'docs'), join(cwd, 'site')];
     for (const directory of directories.slice(1)) mkdirSync(directory);
-    await mount('ja', { kind: 'workspace', workspaceId: randomUUID(), name: '作業用workspace', repositoryDirectories: directories }, []);
+    await mount('ja', { kind: 'workspace', workspaceId: randomUUID(), name: 'For work workspace', repositoryDirectories: directories }, []);
     await waitFor(() => {
-      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(`担当: ${basename(cwd)} ほか 2 件 | 進行中 0 ／ マージ待ち 0 ／ 未回答 0`);
+      expect(app!.lastFrame()!.split('\n').at(-1)).toBe(`Officer: ${basename(cwd)} Other 2 Subject | In progress 0 / Waiting for Merge 0 / not answered 0`);
     });
   });
 
   it.each([1, 3])('keeps short and long repository headings on one line for %i assigned repositories at width 80', async (count) => {
-    for (const name of ['開発-0-作業', `開発-0-${'作業'.repeat(30)}`]) {
+    for (const name of ['Development-0-Work', `Development-0-${'Work'.repeat(30)}`]) {
       const directories = [join(cwd, name), ...Array.from({ length: count - 1 }, (_, index) => join(cwd, `other-${index}`))];
       for (const directory of directories) mkdirSync(directory, { recursive: true });
-      await mount('ja', { kind: 'workspace', workspaceId: randomUUID(), name: '開発担当', repositoryDirectories: directories }, []);
+      await mount('ja', { kind: 'workspace', workspaceId: randomUUID(), name: 'Contact Us', repositoryDirectories: directories }, []);
       vi.spyOn(app!.stdout, 'columns', 'get').mockReturnValue(80);
       app!.stdout.emit('resize');
       await waitFor(() => {
         const rows = app!.lastFrame()!.split('\n');
         const status = rows.at(-1)!;
-        expect(status).toMatch(/^担当: 開発-0-/u);
-        expect(status).toContain(' | 進行中 0 ／ マージ待ち 0 ／ 未回答 0');
+        expect(status).toMatch(/^Officer: Development-0-/u);
+        expect(status).toContain(' | In progress 0 / Waiting for Merge 0 / not answered 0');
         expect(stringWidth(status)).toBeLessThanOrEqual(80);
-        if (name === '開発-0-作業') {
-          expect(status).toBe(`担当: ${name}${count > 1 ? ' ほか 2 件' : ''} | 進行中 0 ／ マージ待ち 0 ／ 未回答 0`);
+        if (name === 'Development-0-Work') {
+          expect(status).toBe(`Officer: ${name}${count > 1 ? ' Other 2 Subject' : ''} | In progress 0 / Waiting for Merge 0 / not answered 0`);
         } else expect(status).toContain('…');
-        expect(rows.slice(0, -1).join('\n')).not.toMatch(/担当:|進行中/u);
+        expect(rows.slice(0, -1).join('\n')).not.toMatch(/Officer:|In progress/u);
       });
       app!.unmount();
     }
   });
 
   it.each(['ja', 'en'] as const)('shows an empty assignment instead of the working directory on initial render and refresh in %s', async (lang) => {
-    const assignment: ManagerAssignment = { kind: 'workspace', workspaceId: randomUUID(), name: '空のworkspace', repositoryDirectories: [] };
+    const assignment: ManagerAssignment = { kind: 'workspace', workspaceId: randomUUID(), name: 'sky workspace', repositoryDirectories: [] };
     const { read } = await mount(lang, assignment, []);
     const checkHeading = () => {
       const rows = app!.lastFrame()!.split('\n');
@@ -973,7 +973,7 @@ describe('manager polling and answer cancellation', () => {
     checkHeading();
     await waitFor(() => {
       expect(read).toHaveBeenCalled();
-      expect(app!.lastFrame()).not.toContain(lang === 'ja' ? '処理中' : 'Working');
+      expect(app!.lastFrame()).not.toContain(lang === 'ja' ? 'Contact Us' : 'Working');
       checkHeading();
     });
   });
@@ -983,7 +983,7 @@ describe('manager polling and answer cancellation', () => {
       await mount('ja', undefined, []);
       vi.spyOn(app!.stdout, 'columns', 'get').mockReturnValue(columns);
       app!.stdout.emit('resize');
-      const expected = 'Enter 送信  Shift+Enter 改行  Esc 中断  ^R 問い合わせ  ^G ゴール  ^T Epic  ^C 終了';
+      const expected = 'Enter Contact Us  Shift+Enter New Line  Esc Suspend  ^R Contact Us  ^G Goal  ^T Epic  ^C Exit';
       await waitFor(() => {
         const frame = app!.lastFrame()!;
         const rows = frame.split('\n');
@@ -998,7 +998,7 @@ describe('manager polling and answer cancellation', () => {
         const details = getLabel('manager.counts', 'ja', { goals: '0', awaiting: '0', questions: '0' });
         expect(rows.slice(-statusRows)).toEqual(columns === 40 ? [heading, details] : [`${heading} | ${details}`]);
         const beforeInput = rows.slice(0, rows.map((row) => row.startsWith('╭')).lastIndexOf(true)).join('');
-        expect(beforeInput).not.toMatch(/担当:|進行中/u);
+        expect(beforeInput).not.toMatch(/Officer:|In progress/u);
       });
     });
   });
@@ -1023,25 +1023,25 @@ describe('manager polling and answer cancellation', () => {
 
   it.each(['ja', 'en'] as const)('replaces fixed goal and inquiry panels with counts and key guidance in %s', async (lang) => {
     const completion = { goalBranch: 'goal', goalSha: 'a'.repeat(40), targetBranch: 'main',
-      targetSha: 'b'.repeat(40), summary: '完成の根拠', instructions: [],
+      targetSha: 'b'.repeat(40), summary: 'Finished base', instructions: [],
       changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false } };
-    const names = ['完成した名前', '中止した名前', '進行中の名前'];
+    const names = ['Completed Name', 'Name Canceled', 'Name in progress'];
     for (const [index, name] of names.entries()) await store.create({
       ...goalRecord(), id: randomUUID(), objective: name,
       status: index === 0 ? 'completed' : 'created', executionStatus: index === 0 ? 'paused' : index === 1 ? 'aborted' : 'active',
       ...(index === 0 ? { completion } : {}),
-      questions: index === 2 ? [question({ body: '画面へ固定表示しない問い合わせ本文' })] : [],
+      questions: index === 2 ? [question({ body: 'Please contact us if you have any questions' })] : [],
     });
     await mount(lang);
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /進行中\s*1.*未回答\s*1/u
+    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*1/u
       : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*1/iu));
     const rows = app!.lastFrame()!.split('\n');
     for (const row of rows) {
       for (const name of names) expect(row).not.toContain(name);
-      expect(row).not.toContain('画面へ固定表示しない問い合わせ本文');
+      expect(row).not.toContain('Please contact us if you have any questions');
       expect(row).not.toMatch(/\/(?:go|answer|pause|resume|abort)\b/u);
-      expect(row).not.toMatch(/全ゴール|ゴールの状態|中止済みのゴール|一時停止中のゴール|Goal statuses|Aborted goals|Paused goals/iu);
-      expect(row).not.toMatch(/provider.*API|API.*(?:費用|cost)/iu);
+      expect(row).not.toMatch(/All Goals|Goal status|Aborted Goals|Goal during pause|Goal statuses|Aborted goals|Paused goals/iu);
+      expect(row).not.toMatch(/provider.*API|API.*(?:Costs|cost)/iu);
     }
     expect(rows.join('').replace(/\s+/gu, '')).not.toContain(getLabel('manager.costNotice', lang).replace(/\s+/gu, ''));
   });
@@ -1049,14 +1049,14 @@ describe('manager polling and answer cancellation', () => {
   it.each(['ja', 'en'] as const)('refreshes counts after status and inquiry changes in the same %s screen', async (lang) => {
     const saved = await store.create({ ...goalRecord(), questions: [question({})] });
     await mount(lang);
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /進行中\s*1.*未回答\s*1/u
+    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*1/u
       : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*1/iu));
     await store.update(saved.id, (goal) => ({ ...goal, executionStatus: 'paused',
       questions: [...goal.questions!, question({ id: nextQuestionId })] }));
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /進行中\s*1.*未回答\s*2/u
+    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*1.*not answered\s*2/u
       : /(?:in progress|ongoing|active)\s*:?\s*1.*(?:pending|unanswered)\s*:?\s*2/iu));
     await store.update(saved.id, (goal) => ({ ...goal, executionStatus: 'aborted' }));
-    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /進行中\s*0.*未回答\s*2/u
+    await waitFor(() => expect(countLine(lang)).toMatch(lang === 'ja' ? /In progress\s*0.*not answered\s*2/u
       : /(?:in progress|ongoing|active)\s*:?\s*0.*(?:pending|unanswered)\s*:?\s*2/iu));
   });
 
@@ -1066,7 +1066,7 @@ describe('manager polling and answer cancellation', () => {
     await waitFor(() => expect(read).toHaveBeenCalled());
     await read.mock.results[0]!.value;
     await waitFor(() => expect(transcript()).toHaveLength(1));
-    const patrol = '  変化なし\n\t' + 'e\u0301👩‍💻'.repeat(60) + '\n巡回の末尾';
+    const patrol = '  No Changes\n\t' + 'e\u0301👩‍💻'.repeat(60) + '\n The end of tour';
     const ordinary = patrol;
     await store.update(saved.id, (goal) => appendGoalWorkLog(appendGoalWorkLog(goal, {
       summary: patrol, kind: 'patrol',
@@ -1075,7 +1075,7 @@ describe('manager polling and answer cancellation', () => {
     await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(polls));
     await read.mock.results.at(-1)!.value;
     for (const [props] of vi.mocked(TranscriptView).mock.calls) {
-      expect(props.entries.some((entry) => entry.content.includes('変化なし'))).toBe(false);
+      expect(props.entries.some((entry) => entry.content.includes('No Changes'))).toBe(false);
     }
     expect((await store.get(saved.id)).workLog.map((record) => record.summary)).toEqual([patrol, ordinary]);
   });
@@ -1097,11 +1097,11 @@ describe('manager polling and answer cancellation', () => {
           const rows = contentRows(selectedBox).filter((row) => row.includes(shortName));
           expect(rows).toHaveLength(1);
           expect(rows[0]).toMatch(command === 'answer'
-            ? (lang === 'ja' ? /質問/u : /question/iu)
-            : (lang === 'ja' ? /実行|一時停止|停止中/u : /active|paused/iu));
+            ? (lang === 'ja' ? /Question/u : /question/iu)
+            : (lang === 'ja' ? /Run|Pause|Close/u : /active|paused/iu));
         }
         if (columns === 40) {
-          const prefix = command === 'goal' ? `${saved.id.slice(0, 8)} · ` : lang === 'ja' ? '質問' : 'Question';
+          const prefix = command === 'goal' ? `${saved.id.slice(0, 8)} · ` : lang === 'ja' ? 'Question' : 'Question';
           const rows = contentRows(selectedBox).filter((row) => row.startsWith(prefix));
           expect(rows).toHaveLength(1);
           if (command === 'goal') {
@@ -1111,9 +1111,9 @@ describe('manager polling and answer cancellation', () => {
           expect(rows[0]).toMatch(/…$/u);
         }
         expect(selectedBox).not.toContain(saved.id);
-        expect(selectedBox).not.toContain('本文の末尾');
+        expect(selectedBox).not.toContain('The end of the body');
         for (const option of saved.questions![0]!.options!) expect(selectedBox).not.toContain(option);
-        expect(app!.lastFrame()!.indexOf('会話ログの目印')).toBeLessThan(app!.lastFrame()!.indexOf(selectedBox));
+        expect(app!.lastFrame()!.indexOf('Signing of Conversation Logs')).toBeLessThan(app!.lastFrame()!.indexOf(selectedBox));
         for (const line of selectedBox.split('\n')) expect(stringWidth(line)).toBeLessThanOrEqual(columns);
         app!.stdin.write('\x1b[27u');
         await waitFor(() => expect(list()).toBeUndefined());
@@ -1136,9 +1136,9 @@ describe('manager polling and answer cancellation', () => {
     const visible = detail.replace(/[│\s]+/gu, '');
     expect(visible).toContain(body.replace(/\s+/gu, ''));
     for (const option of saved.questions![0]!.options!) expect(detail).toContain(option);
-    expect(detail).toContain(lang === 'ja' ? '推奨' : 'Recommendation');
+    expect(detail).toContain(lang === 'ja' ? 'Promising' : 'Recommendation');
     expect(detail).toContain(saved.questions![0]!.recommendation);
-    expect(initialFrame).not.toContain('本文の末尾');
+    expect(initialFrame).not.toContain('The end of the body');
     expect(readFileSync(file, 'utf8')).toBe(before);
     expect(await store.get(saved.id)).toEqual(saved);
   });
@@ -1153,14 +1153,14 @@ describe('manager polling and answer cancellation', () => {
     const before = { disabled: prompt().disabled, placeholder: prompt().placeholder };
     expect(before).toEqual({ disabled: false, placeholder: open ? 'Enter your answer' : 'Discuss your goal' });
     const polls = read.mock.calls.length;
-    await store.update(saved.id, (goal) => ({ ...goal, questions: [...goal.questions!, question({ id: nextQuestionId, body: '新着の問い合わせ' })] }));
+    await store.update(saved.id, (goal) => ({ ...goal, questions: [...goal.questions!, question({ id: nextQuestionId, body: 'Contact Us' })] }));
     await waitFor(() => {
       expect(read.mock.calls.length).toBeGreaterThan(polls);
       expect(countLine('en')).toMatch(/(?:pending|unanswered)\s*:?\s*2/iu);
       expect(prompt()).toMatchObject({ ...before, text: 'unsent draft' });
       const dialogs = answerDialogs();
       expect(dialogs).toHaveLength(open ? 1 : 0);
-      if (open) expect(dialogs[0]).toContain('出力形式を選んでください。');
+      if (open) expect(dialogs[0]).toContain('Please select the output format.');
     });
     expect(answerQuestion).not.toHaveBeenCalled();
   });
@@ -1187,7 +1187,7 @@ describe('manager polling and answer cancellation', () => {
     expect(prompt()).toMatchObject({ disabled: true, placeholder: 'Discuss your goal' });
     const list = boxes(app!.lastFrame()!).find((box) => box.includes(getLabel('manager.selectionTitles.answer', 'en')));
     expect(list).toBeDefined();
-    expect(list).toContain('出力形式を選んでください。');
+    expect(list).toContain('Please select the output format.');
     app!.stdin.write('\r');
     await waitFor(() => expect(answerDialogs()).toHaveLength(1));
     expect(answerQuestion).not.toHaveBeenCalled();

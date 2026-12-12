@@ -19,7 +19,7 @@ describe('TUI status line', () => {
 
   it.each([
     { activity: `${'command '.repeat(100)}END_OF_ACTIVITY`, prefix: 'command' },
-    { activity: `${'日本語の長いパス'.repeat(100)}END_OF_ACTIVITY`, prefix: '日本語' },
+    { activity: `${'\u65e5\u672c\u8a9e\u306e\u9577\u3044\u30d1\u30b9'.repeat(100)}END_OF_ACTIVITY`, prefix: '\u65e5\u672c\u8a9e' },
   ])('should truncate a long activity at the right edge for $prefix', ({ activity, prefix }) => {
     const output = stripAnsi(renderToString(<StatusLine busy label={`0s (Esc: interrupt) ${activity}`} streamed="" />, { columns: 48 }));
     expect(output.split('\n')).toHaveLength(1);

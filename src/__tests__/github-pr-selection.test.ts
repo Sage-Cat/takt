@@ -36,11 +36,11 @@ function serve(options: { repository?: string; details?: Record<string, unknown>
 describe('GitHub PR selection data', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    // 取得処理の欠落を異常応答の拒否成功として扱わない。
+    // We don't treat the loss of the acquisition process as a success with an unusual response.
     expect(fetchPrSelectionData).toBeTypeOf('function');
   });
 
-  it.each(['org/repo', 'team/docs'])('%sから全ページの変更パスとタイトル・本文を取得し差分本文を返さない', async (repository) => {
+  it.each(['org/repo', 'team/docs'])('%s Get the change path, title, and body of all pages and return the difference body', async (repository) => {
     const pages = serve({ repository });
     expect(await fetchPrSelectionData(10, '/project')).toEqual({
       number: 10, title: 'Guide update', body: 'Usage instructions', files: ['docs/first.md', 'docs/last.md'],
@@ -59,12 +59,12 @@ describe('GitHub PR selection data', () => {
     ]);
   });
 
-  it('本文nullを空文字へ正規化する', async () => {
+  it('Normalize text null to empty character', async () => {
     serve({ details: { body: null, changed_files: 0 }, pages: [[]] });
     expect(await fetchPrSelectionData(10, '/project')).toEqual({ number: 10, title: 'Guide update', body: '', files: [] });
   });
 
-  it('100件を超える変更ファイルも末尾まで取得する', async () => {
+  it('Get over 100 changes to the end', async () => {
     const files = Array.from({ length: 101 }, (_, index) => `docs/guide-${index}.md`);
     const pages = serve({ details: { changed_files: files.length }, pages: [
       files.slice(0, 100).map((filename) => ({ filename })),
@@ -76,27 +76,27 @@ describe('GitHub PR selection data', () => {
     expect(pages).toEqual([1, 2]);
   });
 
-  it('後続ページの失敗で部分的なファイル一覧を返さない', async () => {
+  it('Do not return partial file list for subsequent pages', async () => {
     serve({ failPage: 2 });
     await expect(async () => fetchPrSelectionData(10, '/project')).rejects.toThrow();
   });
 
-  it('ページをまたいで重複した変更パスを含む一覧を判定材料にしない', async () => {
+  it('Do not use pages to identify lists containing duplicate changes paths', async () => {
     serve({ pages: [[{ filename: 'docs/first.md' }], [{ filename: 'docs/first.md' }]] });
     await expect(async () => fetchPrSelectionData(10, '/project')).rejects.toThrow();
   });
 
-  it.each([null, {}, [{ filename: 12 }], [{ patch: '+missing filename' }]])('不正なファイルページ%jを空一覧として扱わない', async (page) => {
+  it.each([null, {}, [{ filename: 12 }], [{ patch: '+missing filename' }]])('Unauthorized file pages%j not treated as empty lists', async (page) => {
     serve({ pages: [page] });
     await expect(async () => fetchPrSelectionData(10, '/project')).rejects.toThrow();
   });
 
-  it.each([{ number: 11 }, { title: null }, { body: 12 }, { changed_files: -1 }])('不正なPR詳細%jを選別材料にしない', async (details) => {
+  it.each([{ number: 11 }, { title: null }, { body: 12 }, { changed_files: -1 }])('Unfair PR Details%j not to sorting material', async (details) => {
     serve({ details });
     await expect(async () => fetchPrSelectionData(10, '/project')).rejects.toThrow();
   });
 
-  it('取得パス数が変更ファイル数に満たない場合は判定材料を返さない', async () => {
+  it('Do not return the selected ingredient if the number of paths does not meet the number of changed files', async () => {
     serve({ details: { changed_files: 3 } });
     await expect(async () => fetchPrSelectionData(10, '/project')).rejects.toThrow();
   });

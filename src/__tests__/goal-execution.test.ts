@@ -14,7 +14,7 @@ const signal = new AbortController().signal;
 let stored: Goal;
 
 function pending(id: string): GoalQuestion {
-  return { id, recipient: 'human', body: '形式はどれですか', status: 'pending' };
+  return { id, recipient: 'human', body: 'Which format is', status: 'pending' };
 }
 
 beforeEach(() => {
@@ -116,7 +116,7 @@ describe('goal execution inquiry lifecycle', () => {
   it('refuses to abort a completed goal without changing inquiries or deleting events', async () => {
     stored = GoalSchema.parse({ ...stored, status: 'completed', completion: {
       goalBranch: stored.branch, goalSha: 'a'.repeat(40), targetBranch: 'main', targetSha: 'b'.repeat(40),
-      summary: '完了確認済み', instructions: [],
+      summary: 'Completed Verified', instructions: [],
       changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false },
     } });
     const before = structuredClone(stored);
@@ -142,7 +142,7 @@ describe('goal execution inquiry lifecycle', () => {
     const before = structuredClone(stored);
     doubles.update.mockImplementationOnce(async (_id: string, transform: (current: Goal) => Goal) => {
       transform(structuredClone(stored));
-      throw new Error('保存に失敗しました');
+      throw new Error('Failed to save');
     });
 
     await expect(setGoalExecutionStatus('/project', goalId, 'aborted', signal)).rejects.toThrow();

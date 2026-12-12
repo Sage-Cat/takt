@@ -76,7 +76,7 @@ describe('agent-failure', () => {
     expect(error).toEqual(new Error('Agent failed: blocked'));
   });
 
-  it('失敗分類の生成と表示整形を共通契約として扱う', () => {
+  it('Treat failure classification generation and display format as a common contract', () => {
     const partTimeout = classifyAbortSignalReason(new Error(createPartTimeoutReason(2500)));
 
     expect(partTimeout).toEqual({

@@ -12,7 +12,7 @@ vi.mock('../features/manager/autoRun.js', () => ({ ensureManagerRun: doubles.ens
 vi.mock('../features/manager/notifications.js', () => ({ resolveManagerNotificationOptions: () => ({ policy: {}, mainMerge: 'approve' }), sendSavedGoalNotifications: vi.fn() }));
 vi.mock('../features/mcp/operations.js', async (original) => ({ ...await original<typeof import('../features/mcp/operations.js')>(), assertCwdAllowedByMcpRoot: vi.fn() }));
 let goal: Goal;
-const input = { cwd: '/project', goalId: goalRecord().id, purpose: 'CSVを実装する', task: 'CSVを実装する', workflow: 'safe', workKey: 'csv' };
+const input = { cwd: '/project', goalId: goalRecord().id, purpose: 'CSV Implement', task: 'CSV Implement', workflow: 'safe', workKey: 'csv' };
 const signal = new AbortController().signal;
 beforeEach(() => { vi.resetAllMocks(); goal = goalRecord(); doubles.get.mockImplementation(async () => goal); doubles.update.mockImplementation(async (_id: string, transform: (goal: Goal) => Goal) => { goal = transform(goal); return goal; }); doubles.states.mockReturnValue([]); doubles.workflow.mockReturnValue({ steps: [] }); doubles.enqueue.mockResolvedValue({ taskName: 'task-a', tasksFile: '/project/.takt/tasks.yaml', workflow: 'safe' }); });
 it('submits isolated goal work and records its purpose in the shared memory', async () => {
@@ -32,7 +32,7 @@ it('does not reuse an existing task with a different explicit work key', async (
   expect(doubles.update).toHaveBeenCalledOnce();
 });
 it('lets the manager decide which work can proceed while a question is pending', async () => {
-  goal.questions = [{ id: '550e8400-e29b-41d4-a716-446655440001', recipient: 'human', body: '確認', status: 'pending' }];
+  goal.questions = [{ id: '550e8400-e29b-41d4-a716-446655440001', recipient: 'human', body: 'Confirm', status: 'pending' }];
   expect((await enqueueTaktGoalTask(input, {}, signal)).isError).toBeUndefined(); expect(doubles.enqueue).toHaveBeenCalledOnce();
 });
 it('rejects a missing workflow before enqueueing', async () => {
@@ -46,7 +46,7 @@ it.each(['paused', 'aborted'] as const)('does not enqueue work for a %s goal', a
 
 it.each([true, false])('checks canonical instructions before reusing work without a key (same instructions: %s)', async (same) => {
   doubles.states.mockReturnValue([{ name: 'task-a', goalId: goal.id, goalPurpose: input.purpose, workflow: input.workflow }]);
-  doubles.tasks.mockReturnValue([{ name: 'task-a', content: same ? input.task : '別の指示' }]);
+  doubles.tasks.mockReturnValue([{ name: 'task-a', content: same ? input.task : 'Another instruction' }]);
   expect((await enqueueTaktGoalTask({ ...input, workKey: undefined }, {}, signal)).isError).toBeUndefined();
   expect(doubles.enqueue).toHaveBeenCalledTimes(same ? 0 : 1);
 });
@@ -56,7 +56,7 @@ it('reads task instructions once when checking multiple candidates without a wor
     name, goalId: goal.id, goalPurpose: input.purpose, workflow: input.workflow,
   })));
   doubles.tasks.mockReturnValue([
-    { name: 'task-a', content: '別の指示' }, { name: 'task-b', content: input.task },
+    { name: 'task-a', content: 'Another instruction' }, { name: 'task-b', content: input.task },
   ]);
 
   const result = await enqueueTaktGoalTask({ ...input, workKey: undefined }, {}, signal);
@@ -67,9 +67,9 @@ it('reads task instructions once when checking multiple candidates without a wor
   expect(doubles.update).not.toHaveBeenCalled();
 });
 it('returns a bounded enqueue result without the accumulated goal histories', async () => {
-  goal.workLog = Array.from({ length: 200 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: '作業'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' }));
-  goal.questions = Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '質問'.repeat(20000), status: 'pending', recipient: 'human' }));
-  goal.notifications = Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '通知'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' }));
+  goal.workLog = Array.from({ length: 200 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: 'Work'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' }));
+  goal.questions = Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Question'.repeat(20000), status: 'pending', recipient: 'human' }));
+  goal.notifications = Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Notification'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' }));
   const result = await enqueueTaktGoalTask(input, {}, signal);
   expect(result.isError).toBeUndefined();
   expect(responseBytes(result)).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);

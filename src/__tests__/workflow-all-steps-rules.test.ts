@@ -233,7 +233,7 @@ describe('workflow-wide Phase 1 rule rendering', () => {
       source: { kind: 'working_tree' as const, baseRange: { kind: 'base_branch_head' as const } },
     };
     const scopeControl = language === 'ja'
-      ? 'レビュー作業だけに適用する範囲制御:'
+      ? 'Range control only for review work:'
       : 'Scope control for review work only:';
     const rules: readonly ResolvedWorkflowRule[] = [{
       ref: 'scope-owner',

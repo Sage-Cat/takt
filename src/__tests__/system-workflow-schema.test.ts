@@ -96,7 +96,7 @@ function expectNativeStructuredOutputCompatibleSchema(
 
 describe('system workflow schema', () => {
   it.each(NATIVE_STRUCTURED_OUTPUT_REJECTED_KEYWORDS)(
-    'native structured output 互換性検査は非対応キーワード %s を拒否する',
+    'native structured output Compatibility test is not supported keywords %s Contact Us',
     (keyword) => {
       expect(() => expectNativeStructuredOutputCompatibleSchema({
         type: 'object',
@@ -112,7 +112,7 @@ describe('system workflow schema', () => {
     },
   );
 
-  it('native structured output 互換性検査は gpt-5.5 が受理する schema を受け付ける', () => {
+  it('The nml_output compatible test accepts the schema accepted by gpt-5.5', () => {
     expect(() => expectNativeStructuredOutputCompatibleSchema({
       $defs: {
         entry: {
@@ -156,14 +156,14 @@ describe('system workflow schema', () => {
 
   it.each([
     {
-      name: 'ルートが array',
+      name: 'Routes array',
       schema: {
         type: 'array',
         items: { type: 'string' },
       },
     },
     {
-      name: 'ルート object に additionalProperties: false がない',
+      name: 'Routes object  additionalProperties: false Not available',
       schema: {
         type: 'object',
         properties: {
@@ -173,7 +173,7 @@ describe('system workflow schema', () => {
       },
     },
     {
-      name: 'ネストした object の全 properties が required ではない',
+      name: 'nested object All properties  required not',
       schema: {
         type: 'object',
         properties: {
@@ -192,7 +192,7 @@ describe('system workflow schema', () => {
       },
     },
     {
-      name: 'ネストした object に additionalProperties: false がない',
+      name: 'nested object  additionalProperties: false Not available',
       schema: {
         type: 'object',
         properties: {
@@ -206,11 +206,11 @@ describe('system workflow schema', () => {
         additionalProperties: false,
       },
     },
-  ])('native structured output 互換性検査は $name を拒否する', ({ schema }) => {
+  ])('native structured output Compatibility test $name Contact Us', ({ schema }) => {
     expect(() => expectNativeStructuredOutputCompatibleSchema(schema)).toThrow();
   });
 
-  it('system step で mode/system_inputs/effects/when を保持できる', () => {
+  it('System step allows you to maintain mode/ system_inputs / figures / time', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -257,7 +257,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('system input の type/source 契約違反を拒否する', () => {
+  it('Deny the type/ source agreement of system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -275,7 +275,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('pr_list system input の where filter を受け付ける', () => {
+  it('Accept where filter for pr_list system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -325,7 +325,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('pr_selection system input の where filter を受け付ける', () => {
+  it('Accept where filter for pr_selection system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -371,7 +371,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('issue_list system input を受け付ける', () => {
+  it('Accept isuse_list system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -415,7 +415,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('issue_selection system input を受け付ける', () => {
+  it('Accept isuse_selection system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -447,7 +447,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('issue_list.exclude_selected_from が同じ step の先行 issue_selection.as と一致しない場合は reject する', () => {
+  it('If it doesn’t match ”seg_list.exclude_select_free” then it returns ”seg_selection.”', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -481,7 +481,7 @@ describe('system workflow schema', () => {
     ]));
   });
 
-  it('issue_list.exclude_selected_from が後続 issue_selection.as を参照する場合は reject する', () => {
+  it('If ’seg_list.exclude_selected_free’ refers to the following isuse_selection.as', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -515,7 +515,7 @@ describe('system workflow schema', () => {
     ]));
   });
 
-  it('user_input_context system input を reject する', () => {
+  it('Use_input_context system input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'confirm_issue_enqueue',
       mode: 'system',
@@ -542,7 +542,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('system step 直下の requires_user_input を reject する', () => {
+  it('Returns require_user_input directly below the system step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'confirm_issue_enqueue',
       mode: 'system',
@@ -565,7 +565,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('issue_list system input では where filter を reject する', () => {
+  it('Where do you want to return?', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -590,7 +590,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('pr_selection の where がキー順だけ異なっても同じ step の pr_list と一致として扱う', () => {
+  it('We’re going to use the same word for pr_list, and we’re going to use pr_selection as a match to pr_list in the same step, even if it’s a different key order', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -631,7 +631,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('pr_selection の where が同じ step の pr_list と一致しない場合は reject する', () => {
+  it('If pr_selection does not match pr_list in the same row', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -680,7 +680,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('issue_selection system input では where filter を reject する', () => {
+  it('Where do you want to return the filter?', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -705,7 +705,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('task_queue_context system input で exclude_current_task を受け付ける', () => {
+  it('Example 1. test_query_connection () example', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'wait_before_next_scan',
       mode: 'system',
@@ -739,7 +739,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('同じ as の system_inputs 重複を reject する', () => {
+  it('Returns the same system_inputs duplicate', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -766,7 +766,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('effect の type ごとの必須フィールドを検証する', () => {
+  it('Validate the required field for the full type type', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_pr',
       mode: 'system',
@@ -789,7 +789,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('system step で parallel / arpeggio / team_leader の併用を reject する', () => {
+  it('Recursion of parallel / apigio / team_reader at system step', () => {
     const parallel = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -830,7 +830,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('enqueue_task mode ごとの禁止フィールドを reject する', () => {
+  it('Returns a banned field per enqueue_task mode', () => {
     const newMode = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -886,7 +886,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('enqueue_task は issue_number と issue.create: true の併用を拒否する', () => {
+  it('Unqueue_task rejects the amuse_number and isuse.create: True', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -914,7 +914,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('system_inputs または effects を持つ step では kind: system を必須にする', () => {
+  it('?php $str; $str; if ($str); if ($str; if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str, $str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($str); if ($strto ($str); if ($str); if ($strto ($str; if ($str; if ($str); if ($str; if ($str); if ($str); if ($str; if ($str); if ($str; if ($str); if ($str; if ($str; if ($str; if ($str; if ($str); if ($str; if ($str; if ($str); if ($str; if ($str); if ($str); if ($str ($str ($str ($str); if ($str); if ($str ($str ($str ($str ($str ($str:::', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       system_inputs: [
@@ -939,7 +939,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('空の system_inputs でも kind: system を必須にする', () => {
+  it('Even empty system_inputs require: system', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       system_inputs: [],
@@ -962,7 +962,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('空の effects でも kind: system を必須にする', () => {
+  it('Even empty features are kind: require system', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       effects: [],
@@ -985,7 +985,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('effect の bare string payload を reject する', () => {
+  it('regress frame string payload for frame', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'comment_on_existing_pr',
       mode: 'system',
@@ -1007,7 +1007,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('step 修飾のない effect scalar template を reject する', () => {
+  it('Recurs the full barr step without step modifier', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'comment_on_existing_pr',
       mode: 'system',
@@ -1031,7 +1031,7 @@ describe('system workflow schema', () => {
     expect(JSON.stringify(result.error?.issues)).toContain('Effect references must use');
   });
 
-  it('深い structured/effect テンプレート参照を受け付ける', () => {
+  it('Accept deep predefined/ complete template references', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'comment_on_existing_pr',
       mode: 'system',
@@ -1053,7 +1053,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('close_pr effect を受け付ける', () => {
+  it('Accept close_pr fine', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'reject_pr',
       mode: 'system',
@@ -1074,7 +1074,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('enqueue_task issue の bare string payload を reject する', () => {
+  it('See also: enqueue_task is_set_set ()', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1098,7 +1098,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('enqueue_task issue.title を受け付ける', () => {
+  it('Accept enqueue_task is value.title', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1126,7 +1126,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('enqueue_task mode new で対象 issue_number を受け付ける', () => {
+  it('?php $a = $a = $a = array (’a ’); $a = array (a’a’); $a = array (a’a’); $a = array (a’a’) = array (a’a’); $a = array (a’s) = array (a’a’a’)); $a = array (a’a’ (a’a’)) = array (a’a’ (a’a’a’)) = array (a’a’ (a’a’))) = array (a’ (a’a’a’)))) = array (a’ (a’a’ (a’a’a’))) = ’a’ (a’ (a’))))))) = ’a’ (a’ (a’ (a’ (a’a’a’a’a’))))))))’ (a’ (a’ (a’ (a’))))))))) ’ (a’ (a’ (a’ (a’ (a’ (a’ (a', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1146,7 +1146,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('enqueue_task mode from_pr では issue_number を reject する', () => {
+  it('If you don’ t want to do this, you’ll have to do it again', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_pr',
       mode: 'system',
@@ -1166,7 +1166,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('enqueue_task base_branch の opt-in 作成設定を受け付ける', () => {
+  it('Accept opt-in configuration for enqueue_task base_branch', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1207,7 +1207,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('enqueue_task base_branch object は create_if_missing を必須にする', () => {
+  it('enqueue_task base_branch object must create_if_msing', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1233,7 +1233,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('enqueue_task base_branch object の別名キーを reject する', () => {
+  it('Returns an alias key for enqueue_task base_branch object', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -1263,7 +1263,7 @@ describe('system workflow schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('同じ type の effect 重複を reject する', () => {
+  it('Returns a duplicate of the same type', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'prepare_merge',
       mode: 'system',
@@ -1296,7 +1296,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('structured_output.schema_ref と delay_before_ms を受け付ける', () => {
+  it('sema_ref and delay_ve Before_ms', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'plan_from_issue',
       persona: 'supervisor',
@@ -1322,7 +1322,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('agent step の quality_gates を raw 形式で保持できる', () => {
+  it('You can hold agent step’s precision_gages in raw form', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'implement',
       persona: 'coder',
@@ -1361,7 +1361,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('command gate の timeoutMs を raw input として拒否する', () => {
+  it('Deny command command timeoutMs as raw input', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'implement',
       persona: 'coder',
@@ -1392,7 +1392,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('system step では agent 用フィールドを拒否する', () => {
+  it('Reject agent field on system step', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'route_context',
       mode: 'system',
@@ -1444,7 +1444,7 @@ describe('system workflow schema', () => {
     );
   });
 
-  it('workflow-level schemas と schema_ref を正規化時に解決できる', () => {
+  it('You can solve workingflow-growthschemas and schema_ref on normalization', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-'));
     mkdirSync(join(workflowDir, '.takt', 'schemas'), { recursive: true });
     writeFileSync(
@@ -1508,7 +1508,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin schema fallback を getResourcesDir 基準で解決できる', () => {
+  it('builtin schema fallback  getResourcesDir Resolve by standard', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-builtins-'));
 
     try {
@@ -1547,7 +1547,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema fallback を解決できる', () => {
+  it('We’re going to be able to solve this problem', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-builtins-'));
 
     try {
@@ -1642,7 +1642,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema fallback は PR 専用 action を許可しない', () => {
+  it('builtin follow-task schema falback does not allow action only for PR', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-no-pr-actions-'));
 
     try {
@@ -1691,7 +1691,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema は enqueue_new_task の配列件数を制約しない', () => {
+  it('builtin follow-task schema does not limit the number of arrays for enqueue_new_task', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-min-items-'));
 
     try {
@@ -1739,7 +1739,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema は root title を必須にする', () => {
+  it('builtin followup-task schema must root title', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-title-required-'));
 
     try {
@@ -1785,7 +1785,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema は root labels を必須にする', () => {
+  it('builtin followup-task schema must root labels', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-labels-required-'));
 
     try {
@@ -1832,7 +1832,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin followup-task schema は wait_before_next_scan の空配列を許可する', () => {
+  it('builtin follow-task schema allows empty arrays of wait_vent_ next_scan', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-followup-wait-empty-'));
 
     try {
@@ -1880,7 +1880,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('builtin pr-followup-task schema fallback を解決できる', () => {
+  it('We’re going to be able to solve the problem. We’re going to have to solve the problem', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-pr-followup-builtins-'));
 
     try {
@@ -1937,7 +1937,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('max_steps: infinite を受け付けて正規化後も保持する', () => {
+  it('Max_steps: accept infinite and retain after normalization', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-infinite-'));
 
     try {
@@ -1969,7 +1969,7 @@ describe('system workflow schema', () => {
     }
   });
 
-  it('loadWorkflowFromFile 経由でも project-local schema_ref を解決できる', () => {
+  it('loadWorkflowFromFile Even through project-local schema_ref I can fix it', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-project-'));
     const workflowDir = join(projectDir, '.takt', 'workflows');
     const workflowPath = join(workflowDir, 'auto-improvement-loop.yaml');
@@ -2028,7 +2028,7 @@ steps:
     }
   });
 
-  it('project-local に無い場合は user-local schema_ref fallback を使う', () => {
+  it('If it’s not in the procedure, use user-account schema_ref handleback', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-user-'));
     const globalConfigDir = mkdtempSync(join(tmpdir(), 'takt-global-config-'));
     const userSchemaDir = join(globalConfigDir, 'schemas');
@@ -2098,7 +2098,7 @@ steps:
     }
   });
 
-  it('privileged な project 任意 path workflow でも normalize して project schema_ref を解決できる', () => {
+  it('If you’re using a path function, you can use the path function to solve the problem', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-trust-project-'));
     const workflowDir = join(projectDir, 'adhoc-workflows');
     const globalConfigDir = mkdtempSync(join(tmpdir(), 'takt-global-config-trust-'));
@@ -2203,7 +2203,7 @@ steps:
     }
   });
 
-  it('privileged project-local workflow でも project-local schema_ref を解決できる', () => {
+  it('You can also solve the procedure - local_ref', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-privileged-project-'));
     const workflowDir = join(projectDir, '.takt', 'workflows');
     const workflowPath = join(workflowDir, 'auto-improvement-loop.yaml');
@@ -2268,7 +2268,7 @@ steps:
     }
   });
 
-  it('schema_ref の path traversal を拒否する', () => {
+  it('Reject schema_ref path tracer', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-invalid-'));
 
     try {
@@ -2300,7 +2300,7 @@ steps:
     }
   });
 
-  it('enqueue_task の unknown key を reject する', () => {
+  it('Returns unknown key for enqueue_task', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -2324,7 +2324,7 @@ steps:
     expect(result.success).toBe(false);
   });
 
-  it('enqueue_task worktree.auto_pr と draft_pr と managed_pr には enabled: true を必須にする', () => {
+  it('Unqueue_task worktree. auto_pr, draft_pr and managed_pr require true: true', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -2360,7 +2360,7 @@ steps:
     );
   });
 
-  it('enqueue_task worktree.managed_pr には auto_pr: true を必須にする', () => {
+  it('Unqueue_task workingtree. managed_pr requires auto_pr: True', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'enqueue_from_issue',
       mode: 'system',
@@ -2395,7 +2395,7 @@ steps:
     );
   });
 
-  it('workflow-local schemas の不正な schema 名を拒否する', () => {
+  it('Reject invalid schema names for workflow-cramas', () => {
     const workflowDir = mkdtempSync(join(tmpdir(), 'takt-system-schema-alias-invalid-'));
 
     try {
@@ -2430,7 +2430,7 @@ steps:
     }
   });
 
-  it('project workflow でも system effect を含む step を読み込める', () => {
+  it('I’m going to show you how to do this', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-system-project-effects-'));
     const workflowDir = join(projectDir, '.takt', 'workflows');
     const workflowPath = join(workflowDir, 'auto-improvement-loop.yaml');
@@ -2464,7 +2464,7 @@ steps:
     }
   });
 
-  it('loadWorkflowFromFile 経由で project workflow の mode: system を許可する', () => {
+  it('loadWorkflowFromFile By way project workflow  mode: system Allow', () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-system-project-workflow-'));
     const workflowDir = join(projectDir, '.takt', 'workflows');
     const workflowPath = join(workflowDir, 'auto-improvement-loop.yaml');

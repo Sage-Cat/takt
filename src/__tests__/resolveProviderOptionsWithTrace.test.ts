@@ -53,7 +53,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     restoreTaktEnv(taktEnvSnapshot);
   });
 
-  it('未指定の Codex と Claude と OpenCode Skill 設定を false として解決する', () => {
+  it('Solve unspecified columns, Claude and OpenCode Killer settings as false', () => {
     const result = resolveProviderOptionsWithTrace(projectDir);
 
     expect(result.value).toEqual({
@@ -68,7 +68,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('opencode.skills.enabled')).toBe('default');
   });
 
-  it('非 workflow の global 設定で未知の DeepSeek option を拒否する', () => {
+  it('Reject unknown DeepSync option in non-workflow global settings', () => {
     writeFileSync(
       globalConfigPath,
       [
@@ -85,7 +85,7 @@ describe('resolveProviderOptionsWithTrace', () => {
       .toThrow(/unsupported/iu);
   });
 
-  it('Codex profile env は非 Codex の選択時に Codex permission control を要求しない', () => {
+  it('Indexprofile env does not ask for copy permission control when selection is non-coding', () => {
     process.env.TAKT_PROVIDER_OPTIONS_CODEX_CONFIG_PROFILE = 'review';
 
     const options = resolveNonWorkflowProviderOptions(projectDir, undefined, undefined, 'opencode');
@@ -95,7 +95,7 @@ describe('resolveProviderOptionsWithTrace', () => {
       .toThrow(/config_profile requires permission_control: codex/);
   });
 
-  it('既定の Skill 設定を解決結果ごとに分離する', () => {
+  it('Dissociate the specified Skill settings according to solution results', () => {
     const first = resolveProviderOptionsWithTrace(projectDir);
     const firstCodexSkills = first.value?.codex?.skills;
     const firstClaudeSkills = first.value?.claude?.skills;
@@ -112,7 +112,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(second.value?.claude?.skills).toEqual(defaultClaudeSkills);
   });
 
-  it('呼び出し固有の default を明示設定より低い優先度で解決する', () => {
+  it('Solve call specific default with lower priority than clear settings', () => {
     const execDefaults = { repo: true, user: true };
     expect(resolveNonWorkflowProviderOptions(projectDir, undefined, execDefaults)).toEqual({
       codex: { skills: execDefaults },
@@ -136,7 +136,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     });
   });
 
-  it('project provider_options の env override を source=env として返す', () => {
+  it('Returns the source=env for the procedure agent_connections', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -158,7 +158,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('claude.allowedTools')).toBe('local');
   });
 
-  it('global provider_options の file origin を global として返す', () => {
+  it('Returns global file origin of global variables', () => {
     writeFileSync(
       globalConfigPath,
       ['language: en', 'provider_options:', '  claude:', '    allowed_tools:', '      - Read'].join('\n'),
@@ -177,7 +177,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('claude.allowedTools')).toBe('global');
   });
 
-  it('project と global の provider_options を統合し key ごとの origin を返す', () => {
+  it('?php $a = $a = $b; $b = $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b = $b; $b = $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b; $b = $b = $b; $b = $b = $b; $b = $b = $b = $b = $b; $b = $b; $b = $b = $b = $bc; $b = $bc = $b = $b = $b = $b = $b = $b = $b; $b; $b = $bc = $b = $bb = $b = $b = $b = $b = $bbbb; $db; $b; $b; $b; $b; $bbbbbbb', () => {
     writeFileSync(
       globalConfigPath,
       ['language: en', 'provider_options:', '  claude:', '    allowed_tools:', '      - Read'].join('\n'),
@@ -205,7 +205,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('codex.networkAccess')).toBe('local');
   });
 
-  it('Codex config profile を global/project/env の優先順位と trace 付きで解決する', () => {
+  it('Solves the index file with global/ development/ env priority and trace', () => {
     writeFileSync(
       globalConfigPath,
       [
@@ -235,7 +235,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.source).toBe('env');
   });
 
-  it('Codex readonly permission base を global/project/env の優先順位と trace 付きで解決する', () => {
+  it('Index reads permission base with global/ project/ env priority and trace', () => {
     writeFileSync(
       globalConfigPath,
       [
@@ -276,7 +276,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(envResult.originResolver('codex.readonlyPermissionBase')).toBe('env');
   });
 
-  it('Codex readonly permission base と permission_control: takt の併用を設定エラーとして拒否する', () => {
+  it('Index read only permission base and permission_control: reject as error setting a taakt', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -295,7 +295,7 @@ describe('resolveProviderOptionsWithTrace', () => {
       .toThrow(/readonly_permission_base.*permission_control/);
   });
 
-  it('provider_options の effort 系キーも trace 付きで解決する', () => {
+  it('It’s also possible to solve the egret key with a trace', () => {
     writeFileSync(
       globalConfigPath,
       [
@@ -331,7 +331,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('claude.effort')).toBe('local');
   });
 
-  it('provider_options の effort 系 env override を source=env として返す', () => {
+  it('Returns resource=env', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -360,7 +360,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('claude.effort')).toBe('env');
   });
 
-  it('opencode.variant の env override を source=env として返す', () => {
+  it('Opencode. variant env override as source=env', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -391,7 +391,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('opencode.variant')).toBe('env');
   });
 
-  it('codex.reasoning_effort の env override を traced-config 実経路で返す', () => {
+  it('Returns codex. reasoning_effort env overridide in the trace-config practical path', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -412,7 +412,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('codex.reasoningEffort')).toBe('env');
   });
 
-  it('claude.effort の env override を traced-config 実経路で返す', () => {
+  it('Returns claude. exfort env override in trace-config practical path', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -433,7 +433,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('claude.effort')).toBe('env');
   });
 
-  it('deepseekHarness.reasoningEffort の env override を traced-config 実経路で返す', () => {
+  it('deepseekHarness.reasoningEffort  env override  traced-config In real routes', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(join(configDir, 'config.yaml'), 'provider: deepseek-harness\n', 'utf-8');
@@ -475,7 +475,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(() => resolveProviderOptionsWithTrace(projectDir)).toThrow(/reasoning_effort|medium/iu);
   });
 
-  it('provider_options の root JSON env override 配下も leaf origin を env として返す', () => {
+  it('Example 1. swf_start () example', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(
@@ -508,7 +508,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('codex.networkAccess')).toBe('env');
   });
 
-  it.each([true, false])('global の Codex permission control と project の network_access=%s を trace 付きで解決する', (networkAccess) => {
+  it.each([true, false])('global  Codex permission control  project  network_access=%s  trace We’ll work it out together', (networkAccess) => {
     writeFileSync(
       globalConfigPath,
       [
@@ -542,7 +542,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('codex.networkAccess')).toBe('local');
   });
 
-  it('片方だけ指定した Codex Skill scope の未指定値を default のまま保つ', () => {
+  it('Keep unspecified value for the only one specified Index Kill scope', () => {
     process.env.TAKT_PROVIDER_OPTIONS = JSON.stringify({
       codex: { skills: { repo: true } },
     });
@@ -560,7 +560,7 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(effective?.codex?.skills).toEqual({ repo: true, user: true });
   });
 
-  it('global config の base_url 明示値を project env fallback より優先する', () => {
+  it('Sets the base_url’s clear value for global conf to be above the procedure env crash', () => {
     writeFileSync(
       globalConfigPath,
       [
@@ -608,9 +608,9 @@ describe('resolveProviderOptionsWithTrace', () => {
     expect(result.originResolver('codex.networkAccess')).toBe('local');
   });
 
-  // 公開環境変数名 → 取り込み（mode文字列）→ env origin の設定元受け渡し →
-  // 実効値解決 までの境界を通しで検証する。
-  it('kiro.mode の env が step の競合値より優先され実効値に届く', () => {
+  // The name of the public environment variable → The capture mode string.
+  // I'm going to test the boundaries leading up to the effective value resolution.
+  it('kiro. mode env is preferred to step’s competition value and reaches its valid value', () => {
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(

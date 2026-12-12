@@ -355,7 +355,7 @@ describe('Caccia effect through PR workflow execution', () => {
     });
   }
 
-  it('空スレッドならレビューを待たずskippedを返し同じworkflowのwait_ciでCI完了を待つ', async () => {
+  it('If you have an empty thread, you will not wait for a preview, but you will return theskipped', async () => {
     const actual = await vi.importActual<typeof import('../features/caccia/index.js')>('../features/caccia/index.js');
     mocks.caccia.mockImplementation(actual.runCaccia);
     mocks.hasThreads.mockResolvedValue(false);
@@ -412,7 +412,7 @@ describe('Caccia effect through PR workflow execution', () => {
     ['merge', false, false], ['merge', false, true], ['merge', true, false], ['merge', true, true],
     ['from_pr_custom_base', false, false], ['from_pr_custom_base', false, true],
     ['from_pr_custom_base', true, false], ['from_pr_custom_base', true, true],
-  ] as const)('%sは実Cacciaの部分push成功を保存し再投入する: 先行拒否=%s 外部変更=%s',
+  ] as const)('%s It’s true Caccia Part of push Save and re-inject success: Precedence=%s External Changes=%s',
     async (entry, firstFails, externalChange) => {
       const mirror = join(root, 'mirror.git');
       git(root, 'clone', '--bare', remote, mirror);
@@ -491,7 +491,7 @@ describe('Caccia effect through PR workflow execution', () => {
     },
   );
 
-  it('実Cacciaは同じcommitの複数送信成功を一度だけ記録する', async () => {
+  it('It’s a very simple thing to do. It’s a very simple thing', async () => {
     const mirror = join(root, 'mirror.git');
     git(root, 'clone', '--bare', remote, mirror);
     await useRealCaccia([remote, mirror]);
@@ -508,7 +508,7 @@ describe('Caccia effect through PR workflow execution', () => {
     ['merge', false], ['merge', true], ['from_pr_custom_base', false], ['from_pr_custom_base', true],
   ] as const).flatMap(([entry, externalChange]) =>
     (['success', 'config_disabled', 'review_skipped', 'limit'] as const).map((result) => ({ entry, externalChange, result })),
-  ))('$entryは通常push後のpushなし$resultを保存し再投入する: 外部変更=$externalChange', async ({ entry, externalChange, result }) => {
+  ))('$entry Normally push Later push None$result Save and re-inject: External Changes=$externalChange', async ({ entry, externalChange, result }) => {
     await useRealCaccia([remote]);
     const worker = mocks.caccia.getMockImplementation()!;
     mocks.caccia.mockImplementationOnce(async (input) => {
@@ -640,7 +640,7 @@ describe('Caccia effect through PR workflow execution', () => {
     }
   });
 
-  it.each(['merge', 'from_pr', 'from_pr_local_origin', 'from_pr_custom_base'] as const)('%sは同じcloneをCaccia後のheadへ同期しCIとmergeへ渡す', async (entry) => {
+  it.each(['merge', 'from_pr', 'from_pr_local_origin', 'from_pr_custom_base'] as const)('%s is the same clone Caccia Later head Sync to CI merge Pass to', async (entry) => {
     const result = await run(entry);
     const execution = await mocks.execution.mock.calls.at(-1)?.[0];
     expect(result, JSON.stringify(execution)).toMatchObject({ success: true, merged: true, outcome: 'merged' });
@@ -651,7 +651,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(readFileSync(join(author, 'coderabbit-fix.txt'), 'utf8')).toBe('Caccia change\n');
   });
 
-  it.each(['from_pr', 'cli', 'cli_review'] as const)('%sの実際の生成元を保存してCacciaの適用を分ける', async (entry) => {
+  it.each(['from_pr', 'cli', 'cli_review'] as const)('%s save the actual source of the Caccia separating applications', async (entry) => {
     writeFileSync(workflowFile, stringify({ name: 'entry-contract', initial_step: 'inspect',
       steps: [entry === 'cli_review'
         ? { name: 'inspect', persona: 'reviewer', edit: false, instruction: 'Review the PR context',
@@ -693,7 +693,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(runAgent).toHaveBeenCalledTimes(entry === 'cli_review' ? 1 : 0);
   });
 
-  it.each(['root', 'clone'] as const)('%sの既存GitLab PRレビューはmerge metadata APIを要求せずPR文脈を維持する', async (entry) => {
+  it.each(['root', 'clone'] as const)('%s Existing GitLab PR Reviews merge metadata API not required PR Maintaining context', async (entry) => {
     writeFileSync(workflowFile, stringify({ name: 'readonly-pr', initial_step: 'inspect',
       steps: [{ name: 'inspect', persona: 'coder', edit: false, instruction: 'Review the PR context',
         rules: [{ condition: 'when(true)', next: 'COMPLETE' }] }] }));
@@ -722,7 +722,7 @@ describe('Caccia effect through PR workflow execution', () => {
 
   it.each((['merge', 'from_pr'] as const).flatMap((entry) =>
     (['running', 'old_success', 'merged_results'] as const).map((pipeline) => ({ entry, pipeline }))))(
-    'GitLabの$entryは実providerでskip後に返却headのCIを待つ: $pipeline', async ({ entry, pipeline }) => {
+    'GitLab$entry It’s true provider skip Return after head CI Wait: $pipeline', async ({ entry, pipeline }) => {
     configure({ enabled: true }, 'gitlab');
     mocks.gitlab = true;
     const subfolder = pipeline === 'running' ? 'apps/gitlab' : '';
@@ -816,7 +816,7 @@ describe('Caccia effect through PR workflow execution', () => {
     { withEffect: false, withMetadata: false },
     { withEffect: true, withMetadata: false },
     { withEffect: true, withMetadata: true },
-  ])('実行元未指定では追加取得やCaccia実行を行わない: %j', async ({ withEffect, withMetadata }) => {
+  ])('It’s not going to work. It’s going to work Caccia Don’t perform: %j', async ({ withEffect, withMetadata }) => {
     writeFileSync(workflowFile, stringify({ name: 'pipeline-pr', initial_step: 'inspect',
       steps: [withEffect
         ? { name: 'inspect', kind: 'system', effects: [{ type: 'caccia', pr: 123 }],
@@ -850,7 +850,7 @@ describe('Caccia effect through PR workflow execution', () => {
     }
   });
 
-  it('修正push後のrate limitも最新headのskippedとして後続へ渡す', async () => {
+  it('We’re going to have to make sure that it’s not too late', async () => {
     effectOutcome = 'skipped'; skipReason = 'review_rate_limited'; effectReason = 'Review rate limited';
     expect(await run('merge')).toMatchObject({ success: true, merged: true, outcome: 'merged' });
     expect(mocks.caccia).toHaveBeenCalledOnce();
@@ -859,7 +859,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(mocks.merge).toHaveBeenCalledWith(123, project, 'squash', effectHead);
   });
 
-  it('limitを実行エラーへ変換せず件数と同期後headを返す', async () => {
+  it('Returns head after synchronization with the number of cases instead of converting the limit to the execution error', async () => {
     effectOutcome = 'limit'; unresolvedCount = 3;
     expect(await run('merge')).toMatchObject({ success: false, merged: false, outcome: 'unresolved' });
     expect(mocks.caccia).toHaveBeenCalledOnce();
@@ -869,7 +869,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(mocks.merge).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, { enabled: false }])('設定%jでは待機処理を呼ばずskippedから続行する', async (settings) => {
+  it.each([undefined, { enabled: false }])('Settings%j not calling the waiting process skipped Follow Us', async (settings) => {
     configure(settings);
     effectOutcome = 'skipped'; skipReason = 'config_disabled';
     writeWorkflow();
@@ -887,7 +887,7 @@ describe('Caccia effect through PR workflow execution', () => {
   });
 
   it.each(['merge', 'from_pr'] as const)(
-    '%sで実レポートの中止理由と未判断IDをコメントと保存済みfailureReasonへそのまま渡す', async (entry) => {
+    '%s Reasons for cancellation of real reports and undetermined ID Comment and Saved failureReason Passing to', async (entry) => {
       await useRealCaccia([remote]);
       const reason = 'Three findings were fixed; two remaining changes require a design decision.';
       const report = { outcome: 'abort', reason, decisions: Array.from({ length: 3 }, (_, index) => ({
@@ -934,7 +934,7 @@ describe('Caccia effect through PR workflow execution', () => {
     },
   );
 
-  it('同じworkflow内でCacciaを再実行して成功したら前の失敗理由を残さない', async () => {
+  it('If you’re not sure what you’re going to do next, you’re going to have to do it again', async () => {
     const failure = 'Earlier Caccia design decision required; missing T4';
     mocks.caccia.mockRejectedValueOnce(new Error(failure)).mockResolvedValue({
       outcome: 'success', headSha: initialHead, unresolvedCount: 0,
@@ -956,7 +956,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(result.reason).toBe('Workflow aborted by step transition');
   });
 
-  it('Cacciaの失敗から復旧した後の別工程のABORTには元の失敗理由を渡さない', async () => {
+  it('And then we’re going to have to do something about this', async () => {
     const failure = 'Earlier Caccia design decision required; missing T4';
     mocks.caccia.mockRejectedValueOnce(new Error(failure));
     writeFileSync(workflowFile, stringify({ name: 'recover-caccia', initial_step: 'review', steps: [
@@ -981,7 +981,7 @@ describe('Caccia effect through PR workflow execution', () => {
 
   it.each((['merge', 'from_pr'] as const).flatMap((entry) =>
     [true, false].map((ready) => ({ entry, ready })),
-  ))('$entryで失敗コメントの待機条件が$readyの場合にABORTの理由を返却・保存する', async ({ entry, ready }) => {
+  ))('$entry fail comment wait condition$ready In the case ABORT Return and save the reason', async ({ entry, ready }) => {
     const failure = 'Earlier Caccia design decision required; missing T4';
     const expectedReason = ready ? failure : 'Workflow aborted by step transition';
     mocks.caccia.mockRejectedValue(new Error(failure));
@@ -1022,7 +1022,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(entry === 'merge' ? saved?.completion?.failureReason : saved?.failure?.error).toBe(expectedReason);
   });
 
-  it('本体例外をerror結果へ変換して後続コメントへ渡す', async () => {
+  it('Convert real exception to the error result and pass it to the following comment', async () => {
     const error = 'Pull request #123 head changed before resolving review thread';
     mocks.caccia.mockRejectedValue(new Error(error));
     expect(await run('merge')).toMatchObject({ success: false, merged: false, outcome: 'unresolved' });
@@ -1031,7 +1031,7 @@ describe('Caccia effect through PR workflow execution', () => {
   });
 
   it.each(['unchanged', 'initial_head', 'clone_head', 'external_head', 'fetch_head', 'fast_forward'] as const)(
-    'Cacciaのpush後の失敗を保存し同じcloneで再投入する: %s', async (condition) => {
+    'Caccia push Same as saving failure after clone Re-enter: %s', async (condition) => {
       const worker = mocks.caccia.getMockImplementation()!;
       mocks.caccia.mockImplementationOnce(async (input) => {
         await worker(input);
@@ -1119,7 +1119,7 @@ describe('Caccia effect through PR workflow execution', () => {
   );
 
   it.each(['unchanged', 'initial_head', 'clone_head', 'external_head', 'fetch_head', 'fast_forward', 'threat'] as const)(
-    'from_prの実enqueueからpush後の失敗・再投入を同じcloneで扱う: %s', async (condition) => {
+    'from_pr Fruits enqueue from push Same failure and re-invoking clone Contact Us: %s', async (condition) => {
       const worker = mocks.caccia.getMockImplementation()!;
       mocks.caccia.mockImplementationOnce(async (input) => {
         await worker(input);
@@ -1158,7 +1158,7 @@ describe('Caccia effect through PR workflow execution', () => {
         git(clone, 'commit', '-m', 'Retained local change');
       }
       if (condition === 'threat') mocks.threat.mockResolvedValue({
-        passed: false, comment: '危険な定義: .github/workflows/@org/team',
+        passed: false, comment: 'Dangerous definition: .github/workflows/@org/team',
       });
       const beforeRetry = git(clone, 'rev-parse', 'HEAD');
       mocks.caccia.mockClear(); mocks.status.mockClear(); mocks.comment.mockClear(); mocks.threat.mockClear();
@@ -1184,14 +1184,14 @@ describe('Caccia effect through PR workflow execution', () => {
         expect(mocks.status).not.toHaveBeenCalled();
         expect(mocks.merge).not.toHaveBeenCalled();
         if (condition === 'threat') expect(mocks.comment).toHaveBeenCalledExactlyOnceWith(123,
-          '危険な定義: .github/workflows/＠org/team', project);
+          'Dangerous definition: .github/workflows/@org/team', project);
         else expect(mocks.comment).not.toHaveBeenCalled();
       }
     },
   );
 
   it.each(['initial_review_unavailable', 'review_rate_limited', 'review_skipped'] as const)(
-    '%sを理由付きskippedとしてルールから参照できる', async (reason) => {
+    '%s Reasons skipped can be referenced from the rule', async (reason) => {
       effectOutcome = 'skipped'; skipReason = reason; effectReason = 'Review is unavailable';
       mocks.caccia.mockImplementation(async (input) => {
         if (input.entry !== 'linked' || !input.expectedInitialHeadSha) throw new Error('Expected current PR head');
@@ -1212,7 +1212,7 @@ describe('Caccia effect through PR workflow execution', () => {
   );
 
   it.each(['number', 'headBranch', 'baseBranch', 'headRepositoryUrl', 'headRepositoryPushUrls'] as const)(
-    'Caccia中にPRの%sが変われば取り込まずerrorをコメントする', async (field) => {
+    'Caccia Get inside PR%s If it changes, it will not be imported error Comment', async (field) => {
       const worker = mocks.caccia.getMockImplementation()!;
       const details = mocks.details.getMockImplementation()!;
       mocks.caccia.mockImplementation(async (input) => {
@@ -1228,7 +1228,7 @@ describe('Caccia effect through PR workflow execution', () => {
     },
   );
 
-  it('効果が返したheadとPRの最新headが違う場合はcloneを更新しない', async () => {
+  it('We’re not going to update the table if we’re not going to update the table', async () => {
     const worker = mocks.caccia.getMockImplementation()!;
     mocks.caccia.mockImplementation(async (input) => {
       const result = await worker(input);
@@ -1240,7 +1240,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(mocks.merge).not.toHaveBeenCalled();
   });
 
-  it('PR確認後のfetchで別headを取得した場合はcloneをfast-forwardしない', async () => {
+  it('If we get a different head after the PR-checking, we don’t want to get a clean-forward', async () => {
     const worker = mocks.caccia.getMockImplementation()!;
     const details = mocks.details.getMockImplementation()!;
     mocks.caccia.mockImplementation(async (input) => {
@@ -1261,7 +1261,7 @@ describe('Caccia effect through PR workflow execution', () => {
     expect(mocks.merge).not.toHaveBeenCalled();
   });
 
-  it('forkの修正後の再検査に失敗した場合はerrorを返してmergeしない', async () => {
+  it('If you want to re-test for fork, do not return error', async () => {
     sameRepository = false;
     mocks.threat.mockResolvedValueOnce({ passed: true }).mockResolvedValue({ passed: false, comment: 'unsafe change' });
     expect(await run('merge')).toMatchObject({ success: false, merged: false, outcome: 'unresolved' });

@@ -280,7 +280,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('team leaderが分解したパートを並列実行し集約する', async () => {
+  it('So we’re going to do a little bit more work', async () => {
     const config = buildTeamLeaderConfig();
     const reports = join(tmpDir, '.takt', 'runs', 'test-report-dir', 'reports');
     mkdirSync(reports, { recursive: true });
@@ -342,7 +342,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     });
   });
 
-  it('Team Leader は dynamic facet を一度だけ選択し、親と全 worker part に同じ内容を渡す', async () => {
+  it('Team Reader selects the dynamic face only once and passes the same contents to the parent and all the worker parts', async () => {
     const config = buildDynamicFacetTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', {
       projectCwd: tmpDir,
@@ -394,7 +394,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('同じ Team Leader step への再入では previous snapshot を使って dynamic facet の round を進める', async () => {
+  it('The same Team Reader step re-invention using pre-napsshot to move forward with dynamic facet', async () => {
     const config = buildDynamicFacetTeamLeaderConfig();
     config.maxSteps = 2;
     config.steps[0]!.rules = [
@@ -441,7 +441,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('Team Leader は part ごとの完了レビューと Team 終端レビューを分離する', async () => {
+  it('Team Reader separates part completion preview from part end preview', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -799,7 +799,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(usageRecords.filter((record) => record.step === 'companion:reviewer')).toHaveLength(8);
   });
 
-  it('Team selector が空でも part selector のレビューは Team 開始時の baseline を共有する', async () => {
+  it('Even if Team selector is empty, part selector preview will share the baseline when Team starts', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -928,7 +928,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ))).toBe(true);
   });
 
-  it('Team part の Companion follow-up 失敗を fail-soft で確定し初回応答を公開する', async () => {
+  it('First answer is determined by the Fmail-smooth failure in Team part', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -1088,7 +1088,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('Team 終端の Companion provider 失敗を fail-soft で確定する', async () => {
+  it('Compensating production failure at the end of Team with fail-smooth', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -1176,7 +1176,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }));
   });
 
-  it('Team 終端の Companion review 中に親 AbortSignal が伝播し、補正 part と集約を停止する', async () => {
+  it('Parent AbsorbSalal will be passed through the union review at the end of Team, and the correction part and collection will be stopped', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -1276,7 +1276,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(state.stepOutputs.has('implement.part-2')).toBe(false);
   });
 
-  it('Team part の Companion follow-up 中断時は初回応答を公開しない', async () => {
+  it('Do not release first response on stop-up of Team part', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -1405,7 +1405,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(companionCompletes.mock.calls.some(([payload]) => payload.step === 'implement.part-1')).toBe(false);
   });
 
-  it('WorkflowEngineのTeam Leader worker streamでcompletion前にlive reviewを開始する', async () => {
+  it('So let’s go ahead and see how this works', async () => {
     vi.useFakeTimers();
     let releaseWorker: (() => void) | undefined;
     const workerGate = new Promise<void>((resolve) => {
@@ -1603,9 +1603,9 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
   });
 
   it.each([
-    ['明示的な無効化', false],
-    ['既定の無効化', undefined],
-  ] as const)('%sでは Team Leader の通常実行と親 skip event を維持する', async (
+    ['Disabling explicitly', false],
+    ['Default Disabling', undefined],
+  ] as const)('%s All right Team Leader normal execution and parent skip event Keep me in touch', async (
     _caseName,
     companionEnabled,
   ) => {
@@ -1668,7 +1668,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('Companion未宣言のTeam LeaderはCompanion infrastructureを使用せず通常実行する', async () => {
+  it('So let’s go ahead and do that', async () => {
     const config = buildTeamLeaderConfig();
     config.companions = {
       reviewer: {
@@ -1730,7 +1730,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(vi.mocked(runAgent).mock.calls.some(([persona]) => persona === 'reviewer')).toBe(false);
   });
 
-  it('WorkflowEngineのTeam Leaderはcompletion modeでworker応答中のlive triggerを保留する', async () => {
+  it('This is how we’re going to do it. We’re going to do it', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);
     let releaseWorker: (() => void) | undefined;
@@ -1876,18 +1876,18 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
 
   it.each([
     {
-      label: 'follow-up の取消指定を通常 part に適用しない',
+      label: 'follow-up Normally, revocation specification part Not applicable',
       normalCancelPartIds: [],
       followUpCancelPartIds: ['part-old'],
       obsoletePartRuns: true,
     },
     {
-      label: '通常応答自身の取消指定を維持する',
+      label: 'Normal response maintains own cancellation specification',
       normalCancelPartIds: ['part-old'],
       followUpCancelPartIds: [],
       obsoletePartRuns: false,
     },
-  ])('Team Leader の single policy は accepted finding を一度だけ advisory feedback に渡して終端する（$label）', async ({
+  ])('Team Leader  single policy  accepted finding Only once advisory feedback ending to$label)', async ({
     normalCancelPartIds,
     followUpCancelPartIds,
     obsoletePartRuns,
@@ -2048,7 +2048,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
 
   it.each([
     {
-      label: 'done=true で correction part がない',
+      label: 'done=true  correction part Not available',
       followUp: {
         done: true,
         reasoning: 'no correction required',
@@ -2057,7 +2057,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
       },
     },
     {
-      label: 'done=false で correction part がない',
+      label: 'done=false  correction part Not available',
       followUp: {
         done: false,
         reasoning: 'no correction planned',
@@ -2066,7 +2066,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
       },
     },
     {
-      label: '既存 part ID だけを返す',
+      label: 'Existing part ID Just try',
       followUp: {
         done: false,
         reasoning: 'repeat the completed part',
@@ -2074,7 +2074,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
         parts: [{ id: 'part-1', title: 'Duplicate', instruction: 'Repeat completed work' }],
       },
     },
-  ])('Team Leader の single policy は $label follow-up を failure に確定する', async ({ followUp }) => {
+  ])('Team Leader  single policy  $label follow-up  failure I’m going to fix it', async ({ followUp }) => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -2175,7 +2175,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
 
   it.each([
     {
-      label: '成功後だけ成功',
+      label: 'Success only',
       correctionResponse: makeResponse({ persona: 'coder', content: 'Correction applied' }),
       expectedCompletion: {
         completionSettled: true,
@@ -2183,7 +2183,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
       },
     },
     {
-      label: '失敗時は failure',
+      label: 'Failure failure',
       correctionResponse: makeResponse({
         persona: 'coder',
         status: 'error',
@@ -2197,7 +2197,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
         reason: 'Team leader correction failed: part-fix (error): correction worker failed',
       },
     },
-  ])('Team Leader の single policy は correction worker の settle 前に complete せず $label を確定する', async ({
+  ])('Team Leader  single policy  correction worker  settle Previous complete No $label That’s what I’m gonna do', async ({
     correctionResponse,
     expectedCompletion,
   }) => {
@@ -2352,7 +2352,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('Team Leader の single policy は correction の done + rate_limited で成功 part を残し Team fallback に流さない', async () => {
+  it('Team Reader’s single service doesn’t release a successful part to Team crash with a connection done with +ate_release', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -2491,7 +2491,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ))).toBe(false);
   });
 
-  it('Team Leader の single policy は correction の done + cancellation で成功 part だけを集約に残す', async () => {
+  it('Team Reader’s single service keeps only a successful part of the connection done by + cancellation', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -2641,7 +2641,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(coderCalls).toBe(3);
   });
 
-  it('Team Leader の correction routing は Codex candidate の Claude alias model を worker に渡す', async () => {
+  it('Team Reader’s control route gives the driver a cleanalys mode of the Index candid', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -2815,7 +2815,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
       abortStage: 'worker' as const,
       expectedCoderCalls: 2,
     },
-  ])('Team Leader の single policy は親 abort 中の $label を complete に変換しない', async ({
+  ])('Team Leader  single policy Parents abort In there $label  complete Not Converted', async ({
     abortStage,
     expectedCoderCalls,
   }) => {
@@ -2966,7 +2966,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(coderCalls).toBe(expectedCoderCalls);
   });
 
-  it('Team Leader の single policy は correction planning deadline を complete に変換しない', async () => {
+  it('Team Reader’s single service does not convert connection planning deadline to complete', async () => {
     vi.useFakeTimers();
     try {
       const config = buildTeamLeaderConfig();
@@ -3107,7 +3107,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('Team Leader の single policy は correction worker の stream が続く間は完了済み planner の deadline で中断しない', async () => {
+  it('Team Reader’s single service will not be interrupted by planner’s dedline while the connection engine stream continues', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);
     try {
@@ -3275,7 +3275,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('Team Leader の single policy は追加 part の feedback 後に completion へ再入場しない', async () => {
+  it('Team Reader’s single service will not be reentered after another part’s feedback', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -3384,7 +3384,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(state.stepOutputs.get('implement')?.content).not.toContain('Normal terminal part ran');
   });
 
-  it('Team Leader の single policy は feedback failure 後の最終集約でも advisory follow-up を実行する', async () => {
+  it('Team Reader’s single library will perform advisory follow-up even after the final meeting will be delivered', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -3492,7 +3492,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(state.stepOutputs.get('implement')?.content).toContain('Final fix applied');
   });
 
-  it('Team Leader の明示 loop は accepted finding 後に追加 part と次回 review を実行する', async () => {
+  it('The obvious locale of the Team Reader will execute an additional part and the next review after accepting', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -3630,7 +3630,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(state.stepOutputs.get('implement')?.content).not.toContain('Ignored part ran');
   });
 
-  it('Team Leader の single policy は advisory follow-up failure を failure state と event に確定する', async () => {
+  it('Team Reader’s single service determines aviary follow-up fail-safe at fail state and state', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -3734,7 +3734,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ))).toHaveLength(1);
   });
 
-  it('Team Leader の single policy は part_timeout の timeout continuation 後も共有 policy の failure state に到達する', async () => {
+  it('Team Reader’s single service will continue to reach the shared potential state after part_timeout timeout', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -3854,7 +3854,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(vi.mocked(runAgent).mock.calls.filter(([persona]) => persona?.includes('team-leader'))).toHaveLength(4);
   });
 
-  it('Team Leader の single policy は2 Companionの部分 completion failure 後に再入場しない', async () => {
+  it('Team Reader’s single service will not be reentered after two Compassion parts', async () => {
     const config = buildTeamLeaderConfig();
     updateTeamLeaderStep(config, (step) => ({
       ...step,
@@ -4004,7 +4004,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(vi.mocked(runAgent).mock.calls.filter(([persona]) => persona?.includes('team-leader'))).toHaveLength(3);
   });
 
-  it('WorkflowEngineのTeam Leader worker streamでcompletion前にlive reviewを開始する', async () => {
+  it('So let’s go ahead and see how this works', async () => {
     vi.useFakeTimers();
     let releaseWorker: (() => void) | undefined;
     const workerGate = new Promise<void>((resolve) => {
@@ -4246,7 +4246,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('WorkflowEngineのTeam Leader parentは同一digestのcompletion reviewを抑止する', async () => {
+  it('So we’re going to have to do that. We’re going to do that', async () => {
     vi.useFakeTimers();
     let releaseWorker: (() => void) | undefined;
     const workerGate = new Promise<void>((resolve) => {
@@ -4443,7 +4443,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('WorkflowEngineのTeam Leader再入でcompanion poolを実行ごとに再選択する', async () => {
+  it('Reselect the configuration filter for every run in WorkflowEin, Team Reader recursively', async () => {
     const config = buildTeamLeaderConfig();
     config.maxSteps = 2;
     updateTeamLeaderStep(config, (step) => ({
@@ -4554,7 +4554,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(reviewerCalls.every((call) => call.provider === 'mock' && call.model === 'reviewer-model')).toBe(true);
   });
 
-  it('親 AbortSignal を decomposition call に渡し、cancel 後に再試行しない', async () => {
+  it('Give parent AbsortSalal to Decomposition Call, and do not retry later', async () => {
     const config = buildTeamLeaderConfig();
     const abortController = new AbortController();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', {
@@ -4571,7 +4571,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(vi.mocked(runAgent).mock.calls[0]?.[2]?.abortSignal?.aborted).toBe(true);
   });
 
-  it('timeout part 後の feedback call 中に親中断された場合は継続 part を routing しない', async () => {
+  it('If the parent is interrupted during the feedback call after the timeout part, do not continue with the part', async () => {
     const config = buildTeamLeaderConfig();
     const abortController = new AbortController();
     const autoRouting: AutoRoutingConfig = {
@@ -4617,7 +4617,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(estimate).toHaveBeenCalled();
   });
 
-  it('team leader と worker の auto routing decision を routing event として発行する', async () => {
+  it('Publicize automatic operation of team tracers and workers', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -4685,7 +4685,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(typeof routingEvents[1]?.[5]).toBe('number');
   });
 
-  it('team leader と worker の実 provider を候補ごとに JSONL へ記録する', async () => {
+  it('Record team tracer and handlers to JSON for each candidate', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -4877,7 +4877,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]));
   });
 
-  it('長大な動的part IDを実AI batch routerでroutingし安全なJSONLを記録する', async () => {
+  it('We’re going to have to record a large, dynamic past ID that will be used to track the safe JSON', async () => {
     const debugLogSpy = vi.spyOn(DebugLogger.getInstance(), 'writeLog');
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
@@ -5052,7 +5052,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(debugLog.length).toBeLessThan(50_000);
   });
 
-  it('team leader の AI routing には raw instruction だけを渡し worker part instruction は渡さない', async () => {
+  it('If you’re using the ”AI” button, you’re going to use the ”A” button', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5099,7 +5099,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(JSON.stringify(estimate.mock.calls)).not.toContain('SECRET_TASK_SHOULD_NOT_REACH_ROUTER');
   });
 
-  it('leader routing estimator の中断を fallback に変換せず親 AbortSignal を伝播する', async () => {
+  it('If the parent is not set, then the parent is not allowed to stop', async () => {
     const config = buildTeamLeaderConfig();
     const abortController = new AbortController();
     const abortReason = new Error('leader routing aborted');
@@ -5130,7 +5130,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('team leader worker の auto routing は Codex candidate の Claude alias model を worker に渡す', async () => {
+  it('The team tracer’s auto-routing will pass the filter mode to the driver with the Index candule', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5213,7 +5213,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ))).toBe(true);
   });
 
-  it('team leader が feedback で追加した part に auto routing を適用する', async () => {
+  it('Apply auto-routing to a part that the player left behind in feedback', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5309,7 +5309,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
   });
 
 
-  it('全パートが失敗した場合はstep失敗として中断する', async () => {
+  it('If all the parts fail, stop as a first step failure', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
 
@@ -5350,7 +5350,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     });
   });
 
-  it('member の provider stream parse failure は成功パートと混在しても即時 abort する', async () => {
+  it('msg stream parse file will be pre-existed immediately even if it is mixed with the success part', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5410,7 +5410,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     );
   });
 
-  it('team leader call が reject した場合も失敗 usage を1件だけ記録する', async () => {
+  it('If the message failed, only one message would be recorded', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5460,7 +5460,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('prompt-based team leader の意味的再生成と feedback 契約失敗を全attempt分記録する', async () => {
+  it('Records meaningful regenerating of the prompt-based team and feedback failures in full', async () => {
     vi.useFakeTimers();
     try {
       const config = buildTeamLeaderConfig();
@@ -5538,7 +5538,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     }
   });
 
-  it('実際の part timeout でも失敗 usage を呼び出しごとに1件記録し親aggregateを記録しない', async () => {
+  it('We’re going to go through each of these calls and we’re going to go through each one of them', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5682,7 +5682,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]));
   });
 
-  it('全パート失敗時は stream idle timeout の分類を集約メッセージと trace に残す', async () => {
+  it('If all parts fail, leave stream id timeout category in the collection message and trace', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
     const logsDir = join(tmpDir, '.takt', 'runs', 'test-report-dir', 'logs');
@@ -5788,7 +5788,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(trace).toContain(primaryError);
   });
 
-  it('実際の親 AbortSignal でも part の失敗 usage を1件だけ記録する', async () => {
+  it('Even if you’re an actual parent, you can only record one part of the failure message', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -5874,7 +5874,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     ]);
   });
 
-  it('全パート失敗時は診断をcontentに残し、errorは最初のprovider failureに分離する', async () => {
+  it('If all part fails, we’re going to leave the diagnostics in the connection, and the error is going to be separated into the first one', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
 
@@ -5926,7 +5926,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     });
   });
 
-  it('一部パートが失敗しても成功パートがあれば集約結果は完了する', async () => {
+  it('If there’s a successful part of it that fails, then the total result will be complete', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
 
@@ -5959,7 +5959,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(output!.content).toContain('[ERROR] test failed');
   });
 
-  it('パート失敗時にerrorがなくてもcontentの詳細をエラー表示に使う', async () => {
+  it('Use connection details when part failed without error to show error', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
 
@@ -5991,7 +5991,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(output!.content).toContain('[ERROR] api failed from content');
   });
 
-  it('結果に応じて追加パートを生成して実行する', async () => {
+  it('Create and execute additional parts depending on the result', async () => {
     const config = buildTeamLeaderConfig();
     const engine = new WorkflowEngine(config, tmpDir, 'implement feature', { projectCwd: tmpDir, provider: 'claude' });
 
@@ -6041,7 +6041,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(output!.content).toContain('Docs done');
   });
 
-  it('persona_providers で opencode に解決される part でも part_allowed_tools を runtime allowedTools として渡す', async () => {
+  it('persona_providers  opencode It’ll be solved part But... part_allowed_tools  runtime allowedTools Pass as', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6113,7 +6113,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.providerOptions?.claude?.allowedTools).toBeUndefined();
   });
 
-  it('Claude part では part_edit false の part_allowed_tools から編集系ツールを除去する', async () => {
+  it('Claude part removes the editing tool from part_edited_tools in part_read', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6156,7 +6156,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.allowedTools).toEqual(['Read', 'Bash', 'Grep']);
   });
 
-  it('OpenCode part では part_edit false の part_allowed_tools から編集系ツールを除去するが bash は残す', async () => {
+  it('OpenCode Parts removes the editing tool from part_edited_tools in part_read', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6204,7 +6204,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.allowedTools).toEqual(['read', 'bash', 'grep']);
   });
 
-  it('Pi part では part_edit false かつ part_allowed_tools 未指定でも読み取り専用上限を適用する', async () => {
+  it('In the pi part, apply the read-only limit even if part_edit false and part_sublimated_tools are not specified', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6254,7 +6254,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.allowedTools).toEqual(['read', 'grep', 'find', 'ls', 'bash', 'codemode']);
   });
 
-  it('config 層の claude.allowed_tools は opencode part 実行時に再注入されない', async () => {
+  it('The clauude. followed_tools in the configuration layer will not be re-injected at the start of the opencode part', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6326,7 +6326,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.providerOptions?.claude?.allowedTools).toBeUndefined();
   });
 
-  it('persona_providers の provider_options は team leader part に反映されつつ claude.allowed_tools は strip される', async () => {
+  it('This is the same as the previous one, but it’s the same as the previous one', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {
@@ -6398,7 +6398,7 @@ describe('WorkflowEngine Integration: TeamLeaderRunner', () => {
     expect(partCall?.[2]?.providerOptions?.claude?.allowedTools).toBeUndefined();
   });
 
-  it('Claude part で part_allowed_tools 未指定なら provider_options.claude.allowed_tools を継承する', async () => {
+  it('If part_surpassed_tools is not specified in the ”Claude Part” part, inherits the handle_connections.clude.curved_tools', async () => {
     const config = buildTeamLeaderConfig();
     const step = config.steps[0];
     if (!step?.teamLeader) {

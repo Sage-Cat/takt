@@ -60,7 +60,7 @@ describe('Caccia effect result', () => {
     expect(await cacciaEffect(options(), 123)).toMatchObject({ failed: true, error: failure.message });
     expect(failure.message).toContain('T4, T5 require a decision');
     expect(failure.message).not.toContain('/private/source.ts');
-    expect(failure.message).toContain('＠reviewer');
+    expect(failure.message).toContain('\uff20reviewer');
   });
 
   it('passes the parent warning sink to linked Caccia without changing its result', async () => {
@@ -91,7 +91,7 @@ describe('Caccia effect result', () => {
     mocks.hasThreads.mockResolvedValue(true);
     mocks.run.mockResolvedValue({ outcome: 'success', headSha: initial, unresolvedCount: 0 });
   });
-  it('対象スレッドがなければレビューを待たずskippedを返してheadを記録する', async () => {
+  it('If no item thread is available, do not wait for review to returnskippd and record headers', async () => {
     const record = vi.fn();
     const completed = vi.fn();
     const controller = new AbortController();
@@ -125,7 +125,7 @@ describe('Caccia effect result', () => {
   it.each([
     ['terminal', false], [undefined, false], ['silent', false],
     ['terminal', true], [undefined, true], ['silent', true],
-  ] as const)('空スレッド時の画面出力を表示モード %s と親プレフィックス %s に従わせる', async (outputMode, prefixed) => {
+  ] as const)('Display mode of screen output when empty thread %s and parent prefixes %s Follow Us', async (outputMode, prefixed) => {
     const screen = captureScreen();
     const record = vi.fn(() => expect(screen.raw()).toBe(''));
     mocks.hasThreads.mockResolvedValue(false);
@@ -157,7 +157,7 @@ describe('Caccia effect result', () => {
   });
 
   it.each(['head', 'identity', 'record'] as const)(
-    '空スレッドでも終了時の検証と記録の失敗を成功にしない: %s', async (failure) => {
+    'No validation and recording failure at the end even with empty threads: %s', async (failure) => {
       const screen = captureScreen();
       const record = vi.fn(() => { if (failure === 'record') throw new Error('Storage failed'); });
       mocks.hasThreads.mockResolvedValue(false);
@@ -177,7 +177,7 @@ describe('Caccia effect result', () => {
   it.each([
     new Error('Review threads unavailable'),
     new DOMException('The operation was aborted', 'AbortError'),
-  ])('スレッド取得の失敗を空スレッドとして扱わない: %s', async (failure) => {
+  ])('No threading failure as empty threads: %s', async (failure) => {
     const record = vi.fn();
     mocks.hasThreads.mockRejectedValue(failure);
 
@@ -281,7 +281,7 @@ describe('Caccia effect result', () => {
     expect(record).toHaveBeenCalledTimes(failure === 'record' ? 1 : 0);
     expect(mocks.run).toHaveBeenCalledTimes(source === 'github_unavailable' ? 1 : 0);
   });
-  it('初回のheadが一致したら待機せずCacciaを実行する', async () => {
+  it('If the first head matches, do not wait', async () => {
     const completed = vi.fn();
     const running = cacciaEffect(options(), 123).then((result) => {
       completed(result);
@@ -296,7 +296,7 @@ describe('Caccia effect result', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('Provider内部のhead観測が食い違っても安定した期待SHAを取得してから続行する', async () => {
+  it('We’re going to do the same thing', async () => {
     const remote = 'https://github.com/org/repo.git';
     const locator = (headSha: string) => ({ url: 'https://github.com/org/repo/pull/123', headRefOid: headSha });
     const graphql = { data: { repository: { pullRequest: {
@@ -340,7 +340,7 @@ describe('Caccia effect result', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([false, true])('取得中の不整合が続いても期限を延長せず最後の観測を返す: priorConsistent=%s', async (priorConsistent) => {
+  it.each([false, true])('Return the last measurement without an extension of the previous integration: priorConsistent=%s', async (priorConsistent) => {
     const record = vi.fn();
     const completed = vi.fn();
     const lastHead = 'c'.repeat(40);
@@ -367,7 +367,7 @@ describe('Caccia effect result', () => {
   it.each([
     'Authentication failed', 'Metadata unavailable',
     'Pull request #123 head changed while reading its metadata',
-  ])('型で識別した不整合以外の取得エラーは直ちに失敗する: %s', async (message) => {
+  ])('Fails to get an error other than unmatched type: %s', async (message) => {
     const record = vi.fn();
     const completed = vi.fn();
     mocks.details.mockRejectedValueOnce(new Error(message)).mockResolvedValue(details({}));
@@ -387,7 +387,7 @@ describe('Caccia effect result', () => {
   });
 
   it.each(['enabled', 'config_disabled', 'github_unavailable'] as const)(
-    '古いheadを複数回取得しても一致するまで処理や記録を進めない: %s', async (source) => {
+    'old head not proceed processing or recording until it matches even if it gets multiple times: %s', async (source) => {
       const record = vi.fn();
       const completed = vi.fn();
       if (source === 'config_disabled') {
@@ -428,7 +428,7 @@ describe('Caccia effect result', () => {
       }
     });
 
-  it('GitHub明示設定でCacciaが無効でもhead一致後にスキップ結果を記録する', async () => {
+  it('Record skip results after head matches even if Corpus is invalid in GitHub', async () => {
     const record = vi.fn();
     const completed = vi.fn();
     mocks.detect.mockReturnValue(undefined);
@@ -469,7 +469,7 @@ describe('Caccia effect result', () => {
     { source: 'enabled', lastHead: 'c'.repeat(40) },
     { source: 'config_disabled', lastHead: 'c'.repeat(40) },
     { source: 'github_unavailable', lastHead: 'c'.repeat(40) },
-  ] as const)('不一致が続けば固定の期限で失敗し期待SHAと最後のSHAを返す: $source $lastHead', async ({ source, lastHead }) => {
+  ] as const)('Failed due to fixed due date if unmatched SHA and last SHA return: $source $lastHead', async ({ source, lastHead }) => {
     const record = vi.fn();
     const completed = vi.fn();
     if (source === 'config_disabled') {
@@ -511,7 +511,7 @@ describe('Caccia effect result', () => {
     { number: 456 }, { headBranch: 'another' }, { baseBranch: 'another' },
     { headRepositoryUrl: '/other' }, { headRepositoryPushUrls: ['/other'] },
   ] satisfies Partial<PrDetails>[])(
-    '再取得でPR識別情報が変わったらheadが一致しても実行しない: %j', async (identity) => {
+    'Re-acquiring PR If the information has changed head does not run even if matched: %j', async (identity) => {
       const record = vi.fn();
       const completed = vi.fn();
       mocks.details.mockResolvedValueOnce(details({ headSha: updated }))
@@ -531,7 +531,7 @@ describe('Caccia effect result', () => {
       expect(record).not.toHaveBeenCalled();
     });
 
-  it('再取得の例外を再試行や成功へ変換しない', async () => {
+  it('Do not retry or convert the exception to success', async () => {
     const record = vi.fn();
     const failure = new Error('Metadata unavailable');
     mocks.details.mockResolvedValueOnce(details({ headSha: updated })).mockRejectedValueOnce(failure)
@@ -545,7 +545,7 @@ describe('Caccia effect result', () => {
     expect(record).not.toHaveBeenCalled();
   });
 
-  it.each([true, false])('headの反映待ち中に中断されたら処理も記録も行わない: enabled=%s', async (enabled) => {
+  it.each([true, false])('head If interrupted while waiting for the reflection, processing and recording will not be done: enabled=%s', async (enabled) => {
     const controller = new AbortController();
     const record = vi.fn();
     const completed = vi.fn();
@@ -571,7 +571,7 @@ describe('Caccia effect result', () => {
     expect(mocks.details).toHaveBeenCalledTimes(fetchCount);
   });
 
-  it.each(['caller', 'deadline'] as const)('再取得中にも中断と固定の期限が効く: %s', async (source) => {
+  it.each(['caller', 'deadline'] as const)('Suspended and fixed due to re-acquisition: %s', async (source) => {
     const controller = new AbortController();
     const record = vi.fn();
     const completed = vi.fn();
@@ -615,7 +615,7 @@ describe('Caccia effect result', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('非GitHubのスキップ照合にはheadの反映待ちを追加しない', async () => {
+  it('Do not add head-flective wait for non-GitHub skip checking', async () => {
     const record = vi.fn();
     const completed = vi.fn();
     mocks.detect.mockReturnValue('gitlab');
@@ -682,7 +682,7 @@ describe('Caccia effect result', () => {
     const result = await cacciaEffect(options(), 123);
     expect(result).toMatchObject({ success: false, failed: true, error: expect.stringContaining('remote ref') });
     expect(result.error).not.toContain('@');
-    expect(result.error).toContain('＠org/team');
+    expect(result.error).toContain('\uff20org/team');
     expect(logging).toHaveBeenCalledWith('ERROR', 'caccia-effect', expect.any(String),
       { prNumber: 123, error: diagnostic });
   });
@@ -794,7 +794,7 @@ describe('Caccia effect result', () => {
         : args[1] === 'FETCH_HEAD' || merged ? updated : initial, stderr: '' };
     });
     mocks.threat.mockResolvedValue(passed ? { passed: true }
-      : { passed: false, comment: '危険な定義: .github/workflows/@org/team' });
+      : { passed: false, comment: 'Dangerous definition: .github/workflows/@org/team' });
     mocks.comment.mockReturnValue({ success: true });
     const input = options();
     expect(await cacciaEffect({ ...input,
@@ -803,7 +803,7 @@ describe('Caccia effect result', () => {
     expect(mocks.threat).toHaveBeenCalledWith(expect.objectContaining({ maxDiffBytes: 1234 }));
     if (!passed) {
       expect(mocks.comment).toHaveBeenCalledWith(123,
-        '危険な定義: .github/workflows/＠org/team', '/project');
+        'Dangerous definition: .github/workflows/\uff20org/team', '/project');
       expect(mocks.comment.mock.calls[0]![1]).not.toContain('@');
     }
   });

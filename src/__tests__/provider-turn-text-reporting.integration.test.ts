@@ -28,7 +28,7 @@ vi.mock('../infra/claude/client.js', () => ({ callClaude: vi.fn(), callClaudeCus
 vi.mock('../infra/claude-headless/client.js', () => ({ callClaudeHeadless: vi.fn() }));
 vi.mock('../infra/claude-terminal/client.js', () => ({ callClaudeTerminal: vi.fn() }));
 
-const reply = { message: '確定C', summary: null };
+const reply = { message: 'Confirmed C', summary: null };
 let cwd: string;
 beforeEach(() => {
   vi.clearAllMocks();
@@ -45,11 +45,11 @@ function executor(provider: Provider, providerType: ProviderType) {
   });
 }
 
-const input = () => ({ prompt: '調べてください', sessionId: undefined,
+const input = () => ({ prompt: 'Contact Us', sessionId: undefined,
   assignment: undefined, abortSignal: new AbortController().signal });
 
 it.each([true, false])('keeps Codex progress before a same-name MCP tool and preserves its final reply (withTool=%s)', async (withTool) => {
-  const text = '設定を確認します';
+  const text = 'Check the settings';
   const tool = { type: 'mcp_tool_call' as const, server: 'example', tool: 'StructuredOutput', arguments: {}, id: 'mcp-1' };
   const events: ThreadEvent[] = [
     { type: 'thread.started', thread_id: 'thread-1' },
@@ -86,7 +86,7 @@ it.each([
     const onText = vi.fn();
     const onToolEvent = vi.fn();
     const respond = async (options: { onStream?: StreamCallback }): Promise<AgentResponse> => {
-      options.onStream!({ type: 'text', data: { text: '返答案B' } });
+      options.onStream!({ type: 'text', data: { text: 'Contact Us B' } });
       options.onStream!({ type: 'tool_use', data: { id: 'tool-1', tool, input: {} } });
       if (tool === 'StructuredOutput') expect(onText).not.toHaveBeenCalled();
       return { persona: 'manager', status: 'done', content: '', timestamp: new Date(), structuredOutput: reply };
@@ -98,7 +98,7 @@ it.each([
     const result = await executor(provider(), providerType).execute({ ...input(), onText, onToolEvent });
 
     expect(result).toMatchObject({ message: reply.message, summary: null });
-    expect(onText.mock.calls).toEqual(tool === 'StructuredOutput' ? [] : [['返答案B']]);
+    expect(onText.mock.calls).toEqual(tool === 'StructuredOutput' ? [] : [['Contact Us B']]);
     expect(onToolEvent).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       type: 'tool_use', data: { id: 'tool-1', tool, input: {} },
     }));
@@ -106,12 +106,12 @@ it.each([
 });
 
 it('delivers every reporter chunk through processRuntime before the tool and final result', async () => {
-  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + 'あ'.repeat(6000) + '末尾b';
-  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + 'あ'.repeat(6000) + '末尾b';
+  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + 'Oh'.repeat(6000) + 'End b';
+  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + 'Oh'.repeat(6000) + 'End b';
   vi.mocked(callClaudeCustom).mockImplementation(async (_name, _prompt, _system, options) => {
     options.onStream!({ type: 'text', data: { text } });
     options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: {} } });
-    options.onStream!({ type: 'text', data: { text: text + '非表示' } });
+    options.onStream!({ type: 'text', data: { text: text + 'Hide' } });
     options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: reply } });
     return { persona: 'manager', status: 'done', content: '', timestamp: new Date(), structuredOutput: reply };
   });

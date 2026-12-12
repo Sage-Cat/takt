@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** テスト用ディレクトリを本番同等の Git worktree にする。 */
+/** Test directories are equivalent to the production Git worktree I’ll do it. */
 export function initializeGitFixture(cwd: string, trackedPaths: readonly string[]): void {
   writeFileSync(join(cwd, '.gitignore'), '.takt/\n');
   execFileSync('git', ['init', '--quiet'], { cwd, stdio: 'pipe' });

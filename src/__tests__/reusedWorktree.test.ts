@@ -128,7 +128,7 @@ describe('reused worktree execution', () => {
     )).toThrow('refusing to create a replacement clone');
   });
 
-  it('PR mergeの未準備cloneだけは欠落を許可し準備済み・境界外は拒否する', () => {
+  it('Only unprepared clone for PRmerge will allow missing and reject outside bounds', () => {
     const projectDir = makeProject();
     const missing = path.join(projectDir, '.takt', 'worktrees', 'missing');
     expect(assertPrMergeRetryWorktreePath(projectDir, missing, false)).toBe(false);

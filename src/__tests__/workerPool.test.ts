@@ -1,7 +1,7 @@
 vi.mock('../features/tasks/execute/providerPreflight.js', () => ({ checkPendingTaskProviders: vi.fn(async () => undefined), checkTaskNameProvider: vi.fn(async () => undefined), checkQueuedTaskProviders: vi.fn(async () => undefined), terminalProviderConfirmation: vi.fn(() => undefined) }));
 /**
- * Worker pool の結果集計・再キュー・停止境界を検証する。
- * タスク名の端末表示と、識別用の原値の保持も検証する。
+ * Check the count, recouping stop boundary of the Worker pane.
+ * Check also to display the task name terminals and retain the original values for identification.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,7 @@ afterEach(() => {
 });
 
 describe('runWithWorkerPool', () => {
-  it('ロック作成のENOSPCから同じrun内で復旧してpendingを一度だけ実行する', async () => {
+  it('We’ll use the ”Link” tool to make the loop run', async () => {
     vi.useFakeTimers();
     const task = createTask('pending');
     const runner = createRunner();
@@ -117,7 +117,7 @@ describe('runWithWorkerPool', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('ENOSPC再試行時の入力待ちを見送り、解除後も次の期限までpollを連打しない', async () => {
+  it('Sees the input waiting for the ENOSPC retry, and does not re-try the bell until the next time it is released', async () => {
     vi.useFakeTimers();
     const task = createTask('pending');
     const runner = createRunner();
@@ -147,7 +147,7 @@ describe('runWithWorkerPool', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('既存のactive完了後も復旧を待ち、新しいpendingを実行する', async () => {
+  it('We’re going to go through all of them. We’re going to go through all of them', async () => {
     vi.useFakeTimers();
     let finishActive!: (value: boolean) => void;
     executeRunTaskAndComplete.mockImplementationOnce(() => new Promise<boolean>((resolve) => {
@@ -178,7 +178,7 @@ describe('runWithWorkerPool', () => {
     expect(executeRunTaskAndComplete).toHaveBeenCalledTimes(2);
   });
 
-  it.each(['run', 'watch'] as const)('持続するENOSPCの復旧待ちは%sのabortで即時終了し、警告を連打しない', async (mode) => {
+  it.each(['run', 'watch'] as const)('Continue ENOSPC Waiting for recovery%s abort And it ends immediately, and it doesn’t trigger a warning', async (mode) => {
     vi.useFakeTimers();
     const runner = createRunner();
     runner.listTaskStateItems.mockReturnValue([{
@@ -202,7 +202,7 @@ describe('runWithWorkerPool', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('claim後のENOSPCは再試行せず、非再試行エラーとして即時通知する', async () => {
+  it('The ENOSPC will not try again after clamym, and instant notification as an unretryable error', async () => {
     const runner = createRunner();
     runner.listTaskStateItems.mockReturnValue([{
       name: 'pending', status: 'pending', goalId: undefined,
@@ -217,7 +217,7 @@ describe('runWithWorkerPool', () => {
     expect(output.mock.calls.filter(([message]) => String(message).includes('[WARN]'))).toHaveLength(1);
   });
 
-  it('pendingがないロック作成失敗では復旧待ちを始めない', async () => {
+  it('Do not start waiting for restoration in unpending rock creation failure', async () => {
     const runner = createRunner();
     const error = new PrivateFileLockAcquisitionError('disk full', 'ENOSPC', undefined, {});
     runner.claimNextTasks.mockImplementation(() => { throw error; });
@@ -228,7 +228,7 @@ describe('runWithWorkerPool', () => {
   });
 
 
-  it('provider preflightのENOSPCは取得処理として再試行しない', async () => {
+  it('It’s not going to work. It’s going to work', async () => {
     const runner = createRunner();
     const error = Object.assign(new Error('provider preparation failed'), { code: 'ENOSPC' });
     vi.mocked(checkPendingTaskProviders).mockRejectedValueOnce(error);
@@ -241,7 +241,7 @@ describe('runWithWorkerPool', () => {
   it.each((['run', 'watch'] as const).flatMap((mode) =>
     [false, true].flatMap((externalSignals) =>
       ([true, false, 'reject'] as const).map((remainingResult) => ({ mode, externalSignals, remainingResult }))),
-  ))('$mode 外部信号=$externalSignals 残存結果=$remainingResult でも全件終了後に元の claim 例外を返す', async ({ mode, externalSignals, remainingResult }) => {
+  ))('$mode External signal=$externalSignals Residual Results=$remainingResult But after all the results claim Returns exceptions', async ({ mode, externalSignals, remainingResult }) => {
     vi.useFakeTimers();
     const controls = Array.from({ length: 3 }, () => {
       let resolve!: (value: boolean) => void;
@@ -302,14 +302,14 @@ describe('runWithWorkerPool', () => {
     }
   });
 
-  it('タスクが空の run は manager を作成せず終了する', async () => {
+  it('Empty task run ends without creating manager', async () => {
     const runner = createRunner();
     await expect(runWithWorkerPool(runner as never, [], 1, '/cwd', undefined, undefined, 10))
       .resolves.toEqual({ success: 0, fail: 0, executedTaskNames: [] });
     expect(runner.claimNextTasks).toHaveBeenCalledOnce();
   });
 
-  it.each([true, false])('ゴールのタスクの終了を受信箱へ保存し、イベントを処理せず終了する: success=%s', async (success) => {
+  it.each([true, false])('Save the finish of the goal task to the receiving box and finish it without processing the event: success=%s', async (success) => {
     const task = createTask('goal-task');
     task.data!.goal_id = '550e8400-e29b-41d4-a716-446655440000';
     const completion = { success, interrupted: !success };
@@ -321,7 +321,7 @@ describe('runWithWorkerPool', () => {
     });
   });
 
-  it('入口の停止信号を使い、SIGINT ハンドラを重複登録しない', async () => {
+  it('Do not duplicate the SIGENT handler using a stop sign on the entrance', async () => {
     const scheduling = new AbortController();
     const taskAbort = new AbortController();
     const listeners = process.rawListeners('SIGINT');
@@ -341,7 +341,7 @@ describe('runWithWorkerPool', () => {
     expect(process.rawListeners('SIGINT')).toEqual(listeners);
   });
   it.each(taskNames.flatMap((task) => [1, 3].map((concurrency) => ({ ...task, concurrency }))))(
-    'concurrency=$concurrency の見出しを安全に表示し、実行・集計には原名を使う: $displayName',
+    'concurrency=$concurrency use the original name to safely display the heading of the: $displayName',
     async ({ name, displayName, concurrency }) => {
       const task = createTask(name);
       const result = await runWithWorkerPool(createRunner() as never, [task], concurrency, '/cwd', undefined, undefined, 10);
@@ -357,7 +357,7 @@ describe('runWithWorkerPool', () => {
     },
   );
 
-  it('watch は SIGINT 後もタスクを中断せず、自然な完了を待って停止する', async () => {
+  it('The watch will not stop the SIGINT after the task but waits for natural completion and stops', async () => {
     vi.useFakeTimers();
     let finish!: (success: boolean) => void;
     const execution = new Promise<boolean>((resolve) => { finish = resolve; });
@@ -398,7 +398,7 @@ describe('runWithWorkerPool', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('同じ watch pool が入力待ち解除後の到着を実行し、履歴を蓄積せず停止する', async () => {
+  it('The same watch filter executes an unopened arrival and stops without storing history', async () => {
     vi.useFakeTimers();
     vi.mocked(isInputWaiting).mockReturnValue(true);
     const runner = createRunner([[createTask('arrival')], []]);
@@ -422,7 +422,7 @@ describe('runWithWorkerPool', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('成功・失敗を集計し、実行済みタスク名を返す', async () => {
+  it('Count success and failure and return executed task name', async () => {
     const runner = createRunner();
     executeRunTaskAndComplete
       .mockResolvedValueOnce(true)
@@ -445,7 +445,7 @@ describe('runWithWorkerPool', () => {
     });
   });
 
-  it('空の入力では実行せずゼロ件を返す', async () => {
+  it('Returns zero cases for empty input', async () => {
     const runner = createRunner();
 
     await expect(runWithWorkerPool(
@@ -460,7 +460,7 @@ describe('runWithWorkerPool', () => {
     expect(executeRunTaskAndComplete).not.toHaveBeenCalled();
   });
 
-  it('空いたスロットをポーリングで追加タスクに割り当てる', async () => {
+  it('Assign an empty slot to an additional task by Pauling', async () => {
     const runner = createRunner([[createTask('later')], []]);
 
     const result = await runWithWorkerPool(
@@ -480,7 +480,7 @@ describe('runWithWorkerPool', () => {
     expect(runner.claimNextTasks).toHaveBeenCalled();
   });
 
-  it('並列数を超えて同時実行しない', async () => {
+  it('Do not run simultaneously across parallel numbers', async () => {
     let active = 0;
     let maxActive = 0;
     executeRunTaskAndComplete.mockImplementation(() => new Promise<boolean>((resolve) => {
@@ -551,7 +551,7 @@ describe('runWithWorkerPool', () => {
     expect(process.rawListeners('SIGINT')).toEqual(listeners);
   });
 
-  it.each(taskNames)('失敗後の再投入は安全に表示し、再試行を失敗数に二重計上しない: $displayName', async ({ name, displayName }) => {
+  it.each(taskNames)('Re-entry after failure is displayed safely and does not double the retry to the failure count: $displayName', async ({ name, displayName }) => {
     const retry = createTask(name);
     const runner = createRunner([[retry], []]);
     runner.autoRequeueFailedTask.mockReturnValue({
@@ -580,7 +580,7 @@ describe('runWithWorkerPool', () => {
     expect(executeRunTaskAndComplete).toHaveBeenCalledTimes(2);
   });
 
-  it('タスク実行の reject を失敗として集計する', async () => {
+  it('Count task execution recall as failure', async () => {
     executeRunTaskAndComplete.mockRejectedValue(new Error('execution failed'));
 
     const result = await runWithWorkerPool(
@@ -596,7 +596,7 @@ describe('runWithWorkerPool', () => {
     expect(result).toEqual({ success: 0, fail: 1, executedTaskNames: ['throws'] });
   });
 
-  it('SIGINT 後は新規タスクを開始せず、実行中タスクの完了を待つ', async () => {
+  it('After SIGENT do not start a new task, wait for running tasks to be completed', async () => {
     let receivedSignal: AbortSignal | undefined;
     executeRunTaskAndComplete.mockImplementationOnce((_task, _runner, _cwd, _options, parallel) => {
       receivedSignal = parallel?.abortSignal;
@@ -701,14 +701,14 @@ describe('requeue provider preparation interruption', () => {
 });
 
 describe('requeueExistingFailedTasks', () => {
-  it.each([undefined, 0])('上限=%s では failed を取得しない', (maxAttempts) => {
+  it.each([undefined, 0])('Upper limit=%s All right failed Don’t get', (maxAttempts) => {
     const runner = createRunner();
     expect(requeueExistingFailedTasks(runner as never, maxAttempts)).toBe(0);
     expect(runner.listFailedTasks).not.toHaveBeenCalled();
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('適格な failed だけ再投入し、成功件数を返す', () => {
+  it('Re-inject the appropriate failed and return the number of successful cases', () => {
     const runner = createRunner();
     runner.listFailedTasks.mockReturnValue([createTask('eligible'), createTask('ineligible')]);
     runner.autoRequeueFailedTask.mockReturnValueOnce({
@@ -720,7 +720,7 @@ describe('requeueExistingFailedTasks', () => {
     ]);
   });
 
-  it('停止済みなら failed を取得・再投入しない', () => {
+  it('Do not retrieve or re-inject failed', () => {
     const runner = createRunner();
     const controller = new AbortController();
     controller.abort();
@@ -738,8 +738,8 @@ describe('requeueExistingFailedTasks', () => {
   });
 });
 
-describe('attemptAutoRequeueTask の端末表示', () => {
-  it.each(taskNames)('再投入成功ログだけ変換し、識別には原名を使う: $displayName', ({ name, displayName }) => {
+describe('attemptAutoRequeueTask Display terminal', () => {
+  it.each(taskNames)('Only converts the re-input success log, and uses the original name for identification: $displayName', ({ name, displayName }) => {
     const runner = createRunner();
     runner.autoRequeueFailedTask.mockReturnValue({ requeued: true, attempt: 1, maxAttempts: 1, reason: 'requeued' });
 
@@ -754,7 +754,7 @@ describe('attemptAutoRequeueTask の端末表示', () => {
     ['failure_not_retryable', 'failure is not retryable'],
     ['missing_failed_step', 'failed step is missing'],
     ['missing_failure_detail', 'failure detail is missing'],
-  ] as const)('スキップ理由 %s でも名前を安全に表示する', (reason, description) => {
+  ] as const)('Skip to main content %s Show your name safely', (reason, description) => {
     const { name, displayName } = taskNames[1]!;
     const runner = createRunner();
     runner.autoRequeueFailedTask.mockReturnValue({ requeued: false, attempt: 0, maxAttempts: 1, reason });
@@ -764,7 +764,7 @@ describe('attemptAutoRequeueTask の端末表示', () => {
     expect(console.log).toHaveBeenCalledExactlyOnceWith(chalk.blue(`[INFO] Task "${displayName}" was not auto-requeued: ${description} (0/1)`));
   });
 
-  it('上限0では再投入とログ出力を行わない', () => {
+  it('We’re not going to do it again. We’re going to do it again', () => {
     const runner = createRunner();
     expect(attemptAutoRequeueTask(runner as never, taskNames[1]!.name, 0)).toBe(false);
     expect(runner.autoRequeueFailedTask).not.toHaveBeenCalled();

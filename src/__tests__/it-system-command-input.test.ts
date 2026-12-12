@@ -130,7 +130,7 @@ describe('command system input execution', () => {
   it.each([
     ['invalid JSON', "process.stdout.write('not json');", { output: 'json' as const }],
     ['stdout overflow', "process.stdout.write('x'.repeat(65537));", {}],
-    ['UTF-8 byte overflow', "process.stdout.write('あ'.repeat(21846));", {}],
+    ['UTF-8 byte overflow', "process.stdout.write('Oh'.repeat(21846));", {}],
     ['combined stdout and stderr overflow', "process.stdout.write('x'.repeat(32768)); process.stderr.write('y'.repeat(32769));", {}],
   ])('fails on %s before effects or rules can run', async (_case, source, inputOptions) => {
     const step = commandStep(script('untrusted', source), inputOptions);

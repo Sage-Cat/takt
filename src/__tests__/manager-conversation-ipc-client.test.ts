@@ -202,7 +202,7 @@ it.each(['open', 'snapshot'] as const)('allows a slow $0 transfer to finish with
   await vi.advanceTimersByTimeAsync(0);
   const snapshotRequests = sockets[0]!.requests.filter(({ method }) => method === 'snapshot').length;
   reads[0]!.socket.emit('data', Buffer.concat(wire.slice(1)));
-  // 旧実装が作った余分な要求も完結させ、失敗理由を要求数に限定する。
+  // The extra demands made by the old implementation will be fulfilled and will be limited to the number of reasons for the failure.
   for (const target of reads.slice(1)) {
     const extra = await snapshotWire(4, 3);
     readResponse(target, extra.read);
@@ -265,7 +265,7 @@ it('connects to a fresh daemon after asynchronous assignment preparation', async
   doubles.ensure.mockImplementationOnce(async () => { ready = true; return ensure(); });
   doubles.resolve.mockImplementationOnce(async () => {
     await Promise.resolve();
-    // 接続前の非同期処理中に、attachmentのないdaemonが終了する条件。
+    // The condition that a daemon without attachment will exit during the pre-sync process.
     if (ready) ready = false;
     return selected;
   });

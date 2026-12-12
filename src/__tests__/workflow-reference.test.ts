@@ -274,7 +274,7 @@ describe('workflow-reference', () => {
     }, workflow)).toBe(false);
   });
 
-  it('agent entry の step iteration 差分を workflow_call instance として比較しない', () => {
+  it('Do not compare agent entry’s position difference as workflow_call introduction', () => {
     expect(workflowEntriesMatch(
       {
         workflow: 'parent',
@@ -294,7 +294,7 @@ describe('workflow-reference', () => {
       },
     )).toBe(true);
   });
-  it('workflow_call entry は occurrence でなく call_instance で比較する', () => {
+  it('Workflow_call entry compares with call_instance instead of ccurrence', () => {
     expect(workflowEntriesMatch(
       {
         workflow: 'parent',
@@ -314,7 +314,7 @@ describe('workflow-reference', () => {
       },
     )).toBe(true);
   });
-  it('core は非公開 metadata の opaque ref で resume_point を解決する', () => {
+  it('coe solves reneg_point with private metatata parameter', () => {
     const workflow = attachWorkflowOpaqueRef(normalizeWorkflowConfig({
       name: 'shared/workflow',
       initial_step: 'review',
@@ -356,7 +356,7 @@ describe('workflow-reference', () => {
     ).toEqual(resumePoint);
   });
 
-  it('child workflow の resume_point は親 workflow_call prefix が一致するときだけ引き継ぐ', () => {
+  it('child workflow restore_point only takes over when parent workflow_call prefix matches', () => {
     const parentWorkflow = attachWorkflowOpaqueRef(normalizeWorkflowConfig({
         name: 'default',
         initial_step: 'delegate',
@@ -405,7 +405,7 @@ describe('workflow-reference', () => {
     })).toEqual(resumePoint);
   });
 
-  it('child workflow の resume_point は親 workflow_call prefix の workflow_ref が違っても名前が一致すれば引き継ぐ', () => {
+  it('The return_point for child workflow will take over if the name of the parent workflow_call prefix is different', () => {
     const parentWorkflow = attachWorkflowOpaqueRef(normalizeWorkflowConfig({
         name: 'default',
         initial_step: 'delegate',
@@ -457,7 +457,7 @@ describe('workflow-reference', () => {
     })).toEqual(resumePoint);
   });
 
-  it('同じ workflow_ref の parallel 親が通常 agent に変わった場合は深い suffix も親 frame も受理しない', () => {
+  it('If the same workflow_ref parallel parent changes normally to an agent, neither deep suffix nor parent frame will be accepted', () => {
     const workflowRef = 'project:sha256:stable-path-ref';
     const sourceWorkflow = attachWorkflowOpaqueRef(normalizeWorkflowConfig({
       name: 'default',
@@ -517,7 +517,7 @@ describe('workflow-reference', () => {
     })).toBeUndefined();
   });
 
-  it('loader は workflow_ref に絶対パスではなく opaque ID を設定する', () => {
+  it('The loader sets the opaque id to workflow_ref instead of absolute path', () => {
     const projectDir = createProjectDir();
     const workflowPath = join(projectDir, '.takt', 'workflows', 'child.yaml');
     mkdirSync(dirname(workflowPath), { recursive: true });

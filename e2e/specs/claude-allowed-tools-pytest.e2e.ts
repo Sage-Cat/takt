@@ -106,7 +106,7 @@ describe.skipIf(!pytestAvailable)(
       }
     });
 
-    it('config.yaml の allowed_tools で approval 無しに pytest が緑化する', () => {
+    it('pytest greens without approvalues at fig. yaml’s allowed_tools', () => {
       const result = runTakt({
         args: ['--task', 'Run the pytest suite under backend/tests', '--workflow', workflowPath],
         cwd: repo.path,

@@ -6,7 +6,7 @@ import { createIsolatedEnv, type IsolatedEnv } from '../helpers/isolated-env';
 import { createTestRepo, type TestRepo } from '../helpers/test-repo';
 import { formatTaktRunResult, runTakt } from '../helpers/takt-runner';
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Exec mode (takt exec)', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: TestRepo;

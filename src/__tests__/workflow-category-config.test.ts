@@ -382,12 +382,12 @@ others_category_name: Unclassified
     expect(config!.othersCategoryName).toBe('Unclassified');
   });
 
-  it('should load ja builtin categories and include audit-e2e under レビュー', () => {
+  it('Should load jabubububiin caitties and include adit-e2e under review', () => {
     languageState.value = 'ja';
 
     writeYaml(join(testDir, 'resources', 'ja', 'workflow-categories.yaml'), `
 workflow_categories:
-  レビュー:
+  Review:
     workflows:
       - review
       - audit-e2e
@@ -396,7 +396,7 @@ workflow_categories:
     const config = getWorkflowCategories(testDir);
     expect(config).not.toBeNull();
     expect(config!.workflowCategories).toEqual([
-      { name: 'レビュー', workflows: ['review', 'audit-e2e'], children: [] },
+      { name: 'Review', workflows: ['review', 'audit-e2e'], children: [] },
     ]);
   });
 

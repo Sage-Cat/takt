@@ -1338,8 +1338,8 @@ describe('execKiro UTF-8 decoding', () => {
     const child = createMockChildProcess();
     mockSpawn.mockReturnValue(child);
     const pending = execKiro(['chat'], { cwd: '/repo' });
-    const stdout = '{"tool":"ファイルを書く"}\n';
-    const [first, second] = splitAtFirstByteOfUtf8Character(stdout, '書');
+    const stdout = '{"tool":"\u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f"}\n';
+    const [first, second] = splitAtFirstByteOfUtf8Character(stdout, '\u66f8');
 
     child.stdout.emit('data', first);
     child.stdout.emit('data', second);
@@ -1352,8 +1352,8 @@ describe('execKiro UTF-8 decoding', () => {
     const child = createMockChildProcess();
     mockSpawn.mockReturnValue(child);
     const pending = execKiro(['chat'], { cwd: '/repo' });
-    const stderr = 'error: ファイルを書く\n';
-    const [first, second] = splitAtFirstByteOfUtf8Character(stderr, '書');
+    const stderr = 'error: \u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f\n';
+    const [first, second] = splitAtFirstByteOfUtf8Character(stderr, '\u66f8');
 
     child.stderr.emit('data', first);
     child.stderr.emit('data', second);
@@ -1367,7 +1367,7 @@ describe('execKiro UTF-8 decoding', () => {
     mockSpawn.mockReturnValue(child);
     const pending = execKiro(['chat'], { cwd: '/repo' });
     const maxBytes = 10 * 1024 * 1024;
-    const character = Buffer.from('書', 'utf8');
+    const character = Buffer.from('\u66f8', 'utf8');
     const first = Buffer.concat([Buffer.alloc(maxBytes - character.length, 'a'), character.subarray(0, 1)]);
     const second = character.subarray(1);
 
@@ -1377,7 +1377,7 @@ describe('execKiro UTF-8 decoding', () => {
 
     const result = await pending;
     expect(Buffer.byteLength(result.stdout, 'utf8')).toBe(maxBytes);
-    expect(result.stdout.endsWith('書')).toBe(true);
+    expect(result.stdout.endsWith('\u66f8')).toBe(true);
   });
 
   it('Given output over the byte limit across a UTF-8 boundary, When executing, Then rejects with the buffer limit error', async () => {
@@ -1385,7 +1385,7 @@ describe('execKiro UTF-8 decoding', () => {
     mockSpawn.mockReturnValue(child);
     const pending = execKiro(['chat'], { cwd: '/repo' });
     const maxBytes = 10 * 1024 * 1024;
-    const character = Buffer.from('書', 'utf8');
+    const character = Buffer.from('\u66f8', 'utf8');
     const first = Buffer.concat([Buffer.alloc(maxBytes - character.length + 1, 'a'), character.subarray(0, 1)]);
     const second = character.subarray(1);
 
@@ -1440,9 +1440,8 @@ describe('callKiro session ID resolution (issue #781)', () => {
     expect(listSessionsCalls()).toHaveLength(0);
   });
 
-  // --list-sessions の先頭は同じワークスペースの対話中 Kiro や並列ステップの
-  // セッションであり得る。出力に ID が無ければ推測せず未解決にし、次ターンは
-  // 新規セッションで始める。
+  // The first listing may be another conversation or a parallel step in the same workspace.
+  // When no ID is reported, leave it unresolved and start a new session on the next turn.
   it('Given no session ID and output without a session ID, When the call succeeds, Then leaves the session ID unresolved without spawning --list-sessions', async () => {
     mockSpawnWithScenario({ stdout: 'Implementation complete.', code: 0 });
 
@@ -1720,16 +1719,14 @@ describe('callKiro output cleanup (issue #781)', () => {
   });
 });
 
-// kiro-cli 3.5.0 (`--agent-engine v3`) が `--output-format stream-json` で実際に
-// 出す ACP payload をそのまま流し込む回帰テスト。既存テストは stdout が平文
-// （'done' など）なので JSONL 経路を通らず、パーサが実形状と食い違っていても
-// 緑になってしまう。
+// Exercise the ACP stream-JSON payload emitted by kiro-cli 3.5.0's v3 engine.
+// Plain stdout fixtures bypass the JSONL parser and cannot check this payload shape.
 describe('callKiro with real kiro-cli ACP stream-json payload', () => {
   const sessionId = 'sess_d396ce0c-da35-4615-80cf-fdf8ee9cea13';
 
-  // kiro-cli 3.5.0 (--agent-engine v3) の実出力を採取したもの。
-  // 実出力の finalText はチャンク連結と同じ値だが、ここでは異なる値にしている —
-  // 同値だと本文をどちらから取ったかを区別できない。
+  // kiro-cli 3.5.0 (--agent-engine v3) \u306e\u5b9f\u51fa\u529b\u3092\u63a1\u53d6\u3057\u305f\u3082\u306e\u3002
+  // \u5b9f\u51fa\u529b\u306e finalText \u306f\u30c1\u30e3\u30f3\u30af\u9023\u7d50\u3068\u540c\u3058\u5024\u3060\u304c\u3001\u3053\u3053\u3067\u306f\u7570\u306a\u308b\u5024\u306b\u3057\u3066\u3044\u308b —
+  // \u540c\u5024\u3060\u3068\u672c\u6587\u3092\u3069\u3061\u3089\u304b\u3089\u53d6\u3063\u305f\u304b\u3092\u533a\u5225\u3067\u304d\u306a\u3044\u3002
   const acpStdout = [
     JSON.stringify({ type: 'runStarted', data: { payloadSchema: 'acp', acpProtocolVersion: 1, engine: 'v3' } }),
     JSON.stringify({ type: 'sessionUpdate', data: { sessionId, update: { sessionUpdate: 'session_info_update', contextUsagePercentage: 1.5 } } }),
@@ -1862,7 +1859,7 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     const result = await callKiro('coder', 'say hello', { cwd: '/repo' });
 
     expect(result.sessionId).toBe(sessionId);
-    // 並列実行時に他ジョブのセッションを拾う経路なので、発火してはいけない。
+    // \u4e26\u5217\u5b9f\u884c\u6642\u306b\u4ed6\u30b8\u30e7\u30d6\u306e\u30bb\u30c3\u30b7\u30e7\u30f3\u3092\u62fe\u3046\u7d4c\u8def\u306a\u306e\u3067\u3001\u767a\u706b\u3057\u3066\u306f\u3044\u3051\u306a\u3044\u3002
     expect(mockSpawn).toHaveBeenCalledTimes(1);
     const listSessionCalls = mockSpawn.mock.calls.filter(
       (call) => Array.isArray(call[1]) && (call[1] as string[]).includes('--list-sessions'),
@@ -1870,8 +1867,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(listSessionCalls).toHaveLength(0);
   });
 
-  // V3 はラン失敗を `{"type":"runError"}` イベントで返し、終了コードは 0 のまま
-  // なのでプロセス層では検出できない。パーサが拾えないと空応答エラーに化ける。
+  // V3 \u306f\u30e9\u30f3\u5931\u6557\u3092 `{"type":"runError"}` \u30a4\u30d9\u30f3\u30c8\u3067\u8fd4\u3057\u3001\u7d42\u4e86\u30b3\u30fc\u30c9\u306f 0 \u306e\u307e\u307e
+  // \u306a\u306e\u3067\u30d7\u30ed\u30bb\u30b9\u5c64\u3067\u306f\u691c\u51fa\u3067\u304d\u306a\u3044\u3002\u30d1\u30fc\u30b5\u304c\u62fe\u3048\u306a\u3044\u3068\u7a7a\u5fdc\u7b54\u30a8\u30e9\u30fc\u306b\u5316\u3051\u308b\u3002
   it('Given a runError event with exit code 0, When called, Then surfaces the runError message', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -1952,8 +1949,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     });
   });
 
-  // 終了コード 0 のラン失敗でも、それまでに発行されたツールイベントは失敗の
-  // result より先に届く必要がある（対話側の表示・利用記録が落ちないよう）。
+  // \u7d42\u4e86\u30b3\u30fc\u30c9 0 \u306e\u30e9\u30f3\u5931\u6557\u3067\u3082\u3001\u305d\u308c\u307e\u3067\u306b\u767a\u884c\u3055\u308c\u305f\u30c4\u30fc\u30eb\u30a4\u30d9\u30f3\u30c8\u306f\u5931\u6557\u306e
+  // result \u3088\u308a\u5148\u306b\u5c4a\u304f\u5fc5\u8981\u304c\u3042\u308b\uff08\u5bfe\u8a71\u5074\u306e\u8868\u793a\u30fb\u5229\u7528\u8a18\u9332\u304c\u843d\u3061\u306a\u3044\u3088\u3046\uff09\u3002
   it.each(['runError', 'runFinished'])('Given a %s failure after tool events, When called, Then emits the collected tool events before the failure result', async (failure) => {
     const terminal = failure === 'runError'
       ? JSON.stringify({ type: 'runError', data: { sessionId, stage: 'model', message: 'Model does not exist', errorType: 'InvalidModel' } })
@@ -1979,9 +1976,9 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(resultEvent.data.success).toBe(false);
   });
 
-  // kiro-cli は構造化エラーを stdout に書いたあと終了コード 1 で終わることが
-  // ある。stderr 側の終了コード要約より、収集済みの ACP イベントと runError の
-  // 診断を優先して届ける（exit-code のみだとツール実行の記録が消える）。
+  // kiro-cli \u306f\u69cb\u9020\u5316\u30a8\u30e9\u30fc\u3092 stdout \u306b\u66f8\u3044\u305f\u3042\u3068\u7d42\u4e86\u30b3\u30fc\u30c9 1 \u3067\u7d42\u308f\u308b\u3053\u3068\u304c
+  // \u3042\u308b\u3002stderr \u5074\u306e\u7d42\u4e86\u30b3\u30fc\u30c9\u8981\u7d04\u3088\u308a\u3001\u53ce\u96c6\u6e08\u307f\u306e ACP \u30a4\u30d9\u30f3\u30c8\u3068 runError \u306e
+  // \u8a3a\u65ad\u3092\u512a\u5148\u3057\u3066\u5c4a\u3051\u308b\uff08exit-code \u306e\u307f\u3060\u3068\u30c4\u30fc\u30eb\u5b9f\u884c\u306e\u8a18\u9332\u304c\u6d88\u3048\u308b\uff09\u3002
   it('Given a non-zero exit with an ACP runError on stdout, When called, Then emits the collected events before the structured failure', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2024,8 +2021,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(emitted).toEqual(['text', 'result']);
   });
 
-  // runStarted だけが stdout に残った非ゼロ終了では、ACP の終端診断が無い。
-  // パーサーの「本文を抽出できない」診断で終了コードと stderr を上書きしない。
+  // runStarted \u3060\u3051\u304c stdout \u306b\u6b8b\u3063\u305f\u975e\u30bc\u30ed\u7d42\u4e86\u3067\u306f\u3001ACP \u306e\u7d42\u7aef\u8a3a\u65ad\u304c\u7121\u3044\u3002
+  // \u30d1\u30fc\u30b5\u30fc\u306e\u300c\u672c\u6587\u3092\u62bd\u51fa\u3067\u304d\u306a\u3044\u300d\u8a3a\u65ad\u3067\u7d42\u4e86\u30b3\u30fc\u30c9\u3068 stderr \u3092\u4e0a\u66f8\u304d\u3057\u306a\u3044\u3002
   it('Given a non-zero exit with only a runStarted record on stdout, When called, Then keeps the exit code and stderr diagnostic', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2069,8 +2066,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     );
   });
 
-  // ツール完了後に中断した場合も、非ゼロ終了と同様に収集済みの構造化
-  // イベントを失敗 result より先に届ける（実行済み操作の記録を失わない）。
+  // \u30c4\u30fc\u30eb\u5b8c\u4e86\u5f8c\u306b\u4e2d\u65ad\u3057\u305f\u5834\u5408\u3082\u3001\u975e\u30bc\u30ed\u7d42\u4e86\u3068\u540c\u69d8\u306b\u53ce\u96c6\u6e08\u307f\u306e\u69cb\u9020\u5316
+  // \u30a4\u30d9\u30f3\u30c8\u3092\u5931\u6557 result \u3088\u308a\u5148\u306b\u5c4a\u3051\u308b\uff08\u5b9f\u884c\u6e08\u307f\u64cd\u4f5c\u306e\u8a18\u9332\u3092\u5931\u308f\u306a\u3044\uff09\u3002
   it('Given tool events on stdout before an abort, When aborted, Then emits the collected events before the aborted result', async () => {
     const controller = new AbortController();
     mockSpawn.mockImplementation(() => {
@@ -2102,8 +2099,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(resultEvent.data.success).toBe(false);
   });
 
-  // stderr が認証エラーを示し stdout が非成功の runFinished を残す非ゼロ終了
-  // では、利用者向けの API キー設定案内を保持しつつ終端診断を添える。
+  // stderr \u304c\u8a8d\u8a3c\u30a8\u30e9\u30fc\u3092\u793a\u3057 stdout \u304c\u975e\u6210\u529f\u306e runFinished \u3092\u6b8b\u3059\u975e\u30bc\u30ed\u7d42\u4e86
+  // \u3067\u306f\u3001\u5229\u7528\u8005\u5411\u3051\u306e API \u30ad\u30fc\u8a2d\u5b9a\u6848\u5185\u3092\u4fdd\u6301\u3057\u3064\u3064\u7d42\u7aef\u8a3a\u65ad\u3092\u6dfb\u3048\u308b\u3002
   it('Given auth stderr and a non-success runFinished on stdout, When the process exits non-zero, Then keeps the auth guidance with the run status detail', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2134,9 +2131,9 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     }
   });
 
-  // stdout が上限を超えて TAKT 側が子プロセスを止めた場合、ACP の終端診断が
-  // 「なぜ止めたか」を上書きしてはいけない。上限超過の説明を保持しつつ
-  // 実行側の終了ステータスを添える。
+  // stdout \u304c\u4e0a\u9650\u3092\u8d85\u3048\u3066 TAKT \u5074\u304c\u5b50\u30d7\u30ed\u30bb\u30b9\u3092\u6b62\u3081\u305f\u5834\u5408\u3001ACP \u306e\u7d42\u7aef\u8a3a\u65ad\u304c
+  // \u300c\u306a\u305c\u6b62\u3081\u305f\u304b\u300d\u3092\u4e0a\u66f8\u304d\u3057\u3066\u306f\u3044\u3051\u306a\u3044\u3002\u4e0a\u9650\u8d85\u904e\u306e\u8aac\u660e\u3092\u4fdd\u6301\u3057\u3064\u3064
+  // \u5b9f\u884c\u5074\u306e\u7d42\u4e86\u30b9\u30c6\u30fc\u30bf\u30b9\u3092\u6dfb\u3048\u308b\u3002
   it('Given a non-success runFinished followed by a stdout buffer-limit kill, When called, Then keeps the limit explanation with the run status detail', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2158,8 +2155,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(resultEvent.data.error).toContain('status "failed"');
   });
 
-  // 非ゼロ終了時に再配信する構造化イベントは、tool_call の入力や
-  // tool_call_update の出力に埋まった設定済み API キーをマスクして届ける。
+  // \u975e\u30bc\u30ed\u7d42\u4e86\u6642\u306b\u518d\u914d\u4fe1\u3059\u308b\u69cb\u9020\u5316\u30a4\u30d9\u30f3\u30c8\u306f\u3001tool_call \u306e\u5165\u529b\u3084
+  // tool_call_update \u306e\u51fa\u529b\u306b\u57cb\u307e\u3063\u305f\u8a2d\u5b9a\u6e08\u307f API \u30ad\u30fc\u3092\u30de\u30b9\u30af\u3057\u3066\u5c4a\u3051\u308b\u3002
   it('Given ACP tool events embedding the API key on a non-zero exit, When called, Then masks the key inside the streamed events', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2275,8 +2272,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(streamedText).toBe('the key is [REDACTED] ok');
   });
 
-  // チャンク境界がキーを分割するとイベント単位のマスクは素通りする。
-  // 連続 text チャンクをまたいで遮蔽することを検証する。
+  // \u30c1\u30e3\u30f3\u30af\u5883\u754c\u304c\u30ad\u30fc\u3092\u5206\u5272\u3059\u308b\u3068\u30a4\u30d9\u30f3\u30c8\u5358\u4f4d\u306e\u30de\u30b9\u30af\u306f\u7d20\u901a\u308a\u3059\u308b\u3002
+  // \u9023\u7d9a text \u30c1\u30e3\u30f3\u30af\u3092\u307e\u305f\u3044\u3067\u906e\u853d\u3059\u308b\u3053\u3068\u3092\u691c\u8a3c\u3059\u308b\u3002
   it('Given the API key split across consecutive text chunks on a successful run, When called, Then masks the joined key in the stream', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2301,8 +2298,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(streamedText).toBe('prefix [REDACTED] suffix');
   });
 
-  // キーがツールイベントを挟んで分割されても、配信者は本文をツールを跨いで
-  // 連結するため結合後にキーが再構成される。各断片のある元の位置でマスクする。
+  // \u30ad\u30fc\u304c\u30c4\u30fc\u30eb\u30a4\u30d9\u30f3\u30c8\u3092\u631f\u3093\u3067\u5206\u5272\u3055\u308c\u3066\u3082\u3001\u914d\u4fe1\u8005\u306f\u672c\u6587\u3092\u30c4\u30fc\u30eb\u3092\u8de8\u3044\u3067
+  // \u9023\u7d50\u3059\u308b\u305f\u3081\u7d50\u5408\u5f8c\u306b\u30ad\u30fc\u304c\u518d\u69cb\u6210\u3055\u308c\u308b\u3002\u5404\u65ad\u7247\u306e\u3042\u308b\u5143\u306e\u4f4d\u7f6e\u3067\u30de\u30b9\u30af\u3059\u308b\u3002
   it('Given the API key split across a tool event boundary, When called, Then masks the joined key in the stream', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2320,8 +2317,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     const result = await callKiro('coder', 'say hi', { cwd: '/repo', onStream, kiroApiKey: 'kiro-secret-123', sessionId });
 
     expect(result.status).toBe('done');
-    // content は最後のツール呼び出し以降の本文のみだが、ストリームと同じ位置で
-    // マスクするため、キーの後半断片も残らない。
+    // content \u306f\u6700\u5f8c\u306e\u30c4\u30fc\u30eb\u547c\u3073\u51fa\u3057\u4ee5\u964d\u306e\u672c\u6587\u306e\u307f\u3060\u304c\u3001\u30b9\u30c8\u30ea\u30fc\u30e0\u3068\u540c\u3058\u4f4d\u7f6e\u3067
+    // \u30de\u30b9\u30af\u3059\u308b\u305f\u3081\u3001\u30ad\u30fc\u306e\u5f8c\u534a\u65ad\u7247\u3082\u6b8b\u3089\u306a\u3044\u3002
     expect(result.content).toBe(' suffix');
     const resultEvent = onStream.mock.calls.at(-1)?.[0] as { data: { result: string } };
     expect(resultEvent.data.result).toBe(' suffix');
@@ -2336,8 +2333,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(streamedText).toBe('prefix [REDACTED] suffix');
   });
 
-  // 分割位置がキー先頭寄り (`k` → tool → `iro-secret-123`) でも、
-  // content にキーの大半が残らないことを検証する。
+  // \u5206\u5272\u4f4d\u7f6e\u304c\u30ad\u30fc\u5148\u982d\u5bc4\u308a (`k` → tool → `iro-secret-123`) \u3067\u3082\u3001
+  // content \u306b\u30ad\u30fc\u306e\u5927\u534a\u304c\u6b8b\u3089\u306a\u3044\u3053\u3068\u3092\u691c\u8a3c\u3059\u308b\u3002
   it('Given the API key split after its first character across a tool event, When called, Then leaves no key fragment in the content', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2363,8 +2360,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(streamedText).toBe('prefix [REDACTED] suffix');
   });
 
-  // キー設定時でも、ツールイベントの前の進捗本文はツールより先に届く —
-  // チャンク末尾の保留がツールイベントを追い越してはいけない。
+  // \u30ad\u30fc\u8a2d\u5b9a\u6642\u3067\u3082\u3001\u30c4\u30fc\u30eb\u30a4\u30d9\u30f3\u30c8\u306e\u524d\u306e\u9032\u6357\u672c\u6587\u306f\u30c4\u30fc\u30eb\u3088\u308a\u5148\u306b\u5c4a\u304f —
+  // \u30c1\u30e3\u30f3\u30af\u672b\u5c3e\u306e\u4fdd\u7559\u304c\u30c4\u30fc\u30eb\u30a4\u30d9\u30f3\u30c8\u3092\u8ffd\u3044\u8d8a\u3057\u3066\u306f\u3044\u3051\u306a\u3044\u3002
   it('Given an API key and text around a tool call on a successful run, When called, Then progress text reaches the stream before the tool events', async () => {
     mockSpawnWithScenario({
       stdout: [
@@ -2394,8 +2391,8 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(postToolText).toBe('Done');
   });
 
-  // JSONL に解釈できない平文 stdout は API キーを含み得る。失敗経路では
-  // text イベントとして流さず、マスク済みのプロセス診断として届ける。
+  // JSONL \u306b\u89e3\u91c8\u3067\u304d\u306a\u3044\u5e73\u6587 stdout \u306f API \u30ad\u30fc\u3092\u542b\u307f\u5f97\u308b\u3002\u5931\u6557\u7d4c\u8def\u3067\u306f
+  // text \u30a4\u30d9\u30f3\u30c8\u3068\u3057\u3066\u6d41\u3055\u305a\u3001\u30de\u30b9\u30af\u6e08\u307f\u306e\u30d7\u30ed\u30bb\u30b9\u8a3a\u65ad\u3068\u3057\u3066\u5c4a\u3051\u308b\u3002
   it('Given plaintext stdout embedding the API key on a non-zero exit, When called, Then does not stream raw text and masks the key in the diagnostic', async () => {
     mockSpawnWithScenario({
       stdout: 'token kiro-secret-123 was rejected by the server',
@@ -2416,9 +2413,9 @@ describe('callKiro with real kiro-cli ACP stream-json payload', () => {
     expect(resultEvent.data.error).toContain('[REDACTED]');
   });
 
-  // runError の message には CLI 側がエラー文をそのまま乗せることがあり、
-  // API キーを含み得る。終了コード 0 / 非ゼロのどちらの経路でも、ストリームの
-  // result イベントと返り値の error の両方がマスク済みであることを確認する。
+  // runError \u306e message \u306b\u306f CLI \u5074\u304c\u30a8\u30e9\u30fc\u6587\u3092\u305d\u306e\u307e\u307e\u4e57\u305b\u308b\u3053\u3068\u304c\u3042\u308a\u3001
+  // API \u30ad\u30fc\u3092\u542b\u307f\u5f97\u308b\u3002\u7d42\u4e86\u30b3\u30fc\u30c9 0 / \u975e\u30bc\u30ed\u306e\u3069\u3061\u3089\u306e\u7d4c\u8def\u3067\u3082\u3001\u30b9\u30c8\u30ea\u30fc\u30e0\u306e
+  // result \u30a4\u30d9\u30f3\u30c8\u3068\u8fd4\u308a\u5024\u306e error \u306e\u4e21\u65b9\u304c\u30de\u30b9\u30af\u6e08\u307f\u3067\u3042\u308b\u3053\u3068\u3092\u78ba\u8a8d\u3059\u308b\u3002
   it.each([0, 1])('Given a runError message embedding the API key (exit %i), When called, Then the key is masked in the stream and the response', async (code) => {
     mockSpawnWithScenario({
       stdout: [

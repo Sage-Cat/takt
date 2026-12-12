@@ -14,11 +14,11 @@ knowledge:
   database-transaction: ./facets/knowledge/database-transaction.md
 candidates:
   - id: transaction
-    description: transaction境界、rollback、排他制御を扱う
+    description: transaction boundary,rollback,I’ll handle exclusive control
     policy: transaction-correctness
     knowledge: database-transaction
   - id: backward-compatibility
-    description: 公開APIやschemaの互換性を維持する
+    description: Public API Hey schema Keep compatibility
     policy: backward-compatibility
 `;
 
@@ -533,7 +533,7 @@ describe('E2E: dynamic facet pool selector (mock)', () => {
     expect(second.exitCode, `${second.stdout}\n${second.stderr}`).toBe(0);
   }, 480_000);
 
-  it('should not capture a caller workflow same-named alias for the external pool (C-TEST-MOCK-E2E: external 暗黙 capture 拒否)', () => {
+  it('Should not take a caller workflow', () => {
     writeSharedExternalPool(testRepo.path);
     writeFixedFacets(testRepo.path);
     const workflowPath = writeFixWorkflow(testRepo.path, 'dynamic-facet-pool-no-capture');

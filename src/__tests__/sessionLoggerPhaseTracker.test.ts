@@ -3,7 +3,7 @@ import { SessionLoggerPhaseTracker } from '../features/tasks/execute/sessionLogg
 import { buildPhaseExecutionId } from '../shared/utils/phaseExecutionId.js';
 
 describe('SessionLoggerPhaseTracker', () => {
-  it('同じ step/phase/iteration の重複開始でも phaseExecutionId と prompt を対応付ける', () => {
+  it('Same as step/phase/iteration even when starting duplicates phaseExecutionId  prompt Contact Us', () => {
     const tracker = new SessionLoggerPhaseTracker();
     const firstPrompt = { systemPrompt: 'system-1', userInstruction: 'user-1' };
     const secondPrompt = { systemPrompt: 'system-2', userInstruction: 'user-2' };
@@ -63,7 +63,7 @@ describe('SessionLoggerPhaseTracker', () => {
     });
   });
 
-  it('iteration なしで phaseExecutionId を自動生成しようとしたら失敗する', () => {
+  it('iteration Without phaseExecutionId fail if you try to generate auto', () => {
     const tracker = new SessionLoggerPhaseTracker();
 
     expect(() => tracker.trackStart({
@@ -77,7 +77,7 @@ describe('SessionLoggerPhaseTracker', () => {
     })).toThrow('Missing iteration for phase execution id: review:1');
   });
 
-  it('同じ phaseExecutionId を異なる workflow stack ごとに相関する', () => {
+  it('Same as phaseExecutionId different workflow stack Rational correlations', () => {
     const tracker = new SessionLoggerPhaseTracker();
     const phaseExecutionId = buildPhaseExecutionId({
       step: 'review',

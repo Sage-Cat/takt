@@ -58,7 +58,7 @@ function prepareExecutionRequest(
 }
 
 describe('WorkflowCallExecutor', () => {
-  it('child engine の実行オーケストレーションと state 同期を担当する', async () => {
+  it('Manages run-coding and status sync', async () => {
     const parentConfig = {
       name: 'parent',
       initialStep: 'delegate',
@@ -245,7 +245,7 @@ describe('WorkflowCallExecutor', () => {
     expect(setActiveResumePoint).toHaveBeenCalledWith(step, 4, 3, []);
   });
 
-  it('異なる parallel 親配下の同名 workflow_call に異なる canonical call-site identity を割り当てる', async () => {
+  it('The same name under different parallel parents assigns a different canary-site identity to workflow_call', async () => {
     const parentConfig = {
       name: 'parent',
       initialStep: 'parallel-a',
@@ -423,7 +423,7 @@ describe('WorkflowCallExecutor', () => {
     expect(providerLadders.steps['child/fix']![0]!.model).toBe('ollama-cloud/glm-5.2');
   });
 
-  it('child workflow が abort した理由を呼び出し元へ返す', async () => {
+  it('Returns the child workflow’s reason for being abst', async () => {
     const parentConfig = {
       name: 'parent',
       initialStep: 'delegate',
@@ -507,7 +507,7 @@ describe('WorkflowCallExecutor', () => {
     expect(setActiveResumePoint).not.toHaveBeenCalled();
   });
 
-  it('共通 workflow types の child engine 契約だけで executor を駆動できる', async () => {
+  it('Just a common workflow type contract allows you to run an escapeor', async () => {
     const parentConfig = {
       name: 'parent',
       initialStep: 'delegate',
@@ -567,7 +567,7 @@ describe('WorkflowCallExecutor', () => {
     expect(childEngine.runWithResult).toHaveBeenCalledTimes(1);
   });
 
-  it('child workflow の論理 return 値を呼び出し元へ引き継ぐ', async () => {
+  it('Take the logical return value of child workflow to call', async () => {
     const parentConfig = {
       name: 'parent',
       initialStep: 'delegate',

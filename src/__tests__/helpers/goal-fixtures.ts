@@ -2,9 +2,9 @@ export const goalId = '550e8400-e29b-41d4-a716-446655440000';
 
 export function goalInput() {
   return {
-    objective: 'ローカルのゴールを管理する',
-    outOfScope: ['GitHub連携'],
-    acceptanceCriteria: ['TUIで登録したゴールを読み取れる'],
+    objective: 'Manage Local Goals',
+    outOfScope: ['GitHub Contact Us'],
+    acceptanceCriteria: ['TUI You can read the goals you registered with'],
     constraints: [],
   };
 }

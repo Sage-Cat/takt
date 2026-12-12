@@ -37,12 +37,12 @@ describe('generateReportDir', () => {
     vi.useRealTimers();
   });
 
-  it('should strip CJK characters from summary', () => {
+  it('should strip non-ASCII characters from summary', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2025-06-01T12:00:00.000Z'));
 
-    const result = generateReportDir('タスク指示書の実装');
-    // CJK characters are removed by slugify, leaving empty → falls back to 'task'
+    const result = generateReportDir('\u30bf\u30b9\u30af\u6307\u793a\u66f8\u306e\u5b9f\u88c5');
+    // non-ASCII characters are removed by slugify, leaving empty → falls back to 'task'
     expect(result).toBe('20250601-120000-task');
 
     vi.useRealTimers();

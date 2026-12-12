@@ -302,7 +302,7 @@ describe('TeamLeaderRunner live intervention integration', () => {
 
   it('passes previously delivered instructions once to the leader and workers without relying on generated parts', async () => {
     const store = new LiveInterventionFileStore(projectCwd, REPORT_DIR);
-    const content = 'docs は変えない';
+    const content = 'docs not changed';
     await store.issue(content);
     let leaderInstruction = '';
     const structuredCaller: StructuredCaller = {

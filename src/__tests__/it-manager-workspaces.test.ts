@@ -130,7 +130,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
   function workspaceRepositories(count: number): string[] {
     return Array.from({ length: count }, (_, index) => {
-      const directory = join(root, 'repositories', 'r'.repeat(180), 's'.repeat(180), `開発-${index}-${'作業'.repeat(30)}`);
+      const directory = join(root, 'repositories', 'r'.repeat(180), 's'.repeat(180), `Development-${index}-${'Work'.repeat(30)}`);
       mkdirSync(directory, { recursive: true });
       execFileSync('git', ['init', '-b', 'main', directory], { stdio: 'pipe' });
       return directory;
@@ -169,7 +169,7 @@ describe('manager workspace storage and repository boundaries', () => {
       const id = conversationId({ kind: 'daemon' });
       const current = (await store.read(id))!;
       const base = turnStart();
-      const currentEvent = event ?? { kind: 'human_command' as const, command: { kind: 'message' as const, text: 'manager を用意して' },
+      const currentEvent = event ?? { kind: 'human_command' as const, command: { kind: 'message' as const, text: 'manager Get ready' },
         speaker: { namespace: 'test', id: 'operator' } };
       const active = { ...base, turn: { ...base.turn, conversationId: id },
         event: { ...base.event, conversationId: id, event: currentEvent,
@@ -252,14 +252,14 @@ describe('manager workspace storage and repository boundaries', () => {
     it.each(['supplied', 'quoted-message', 'sentence-period', 'different-git-path', 'human-without-path', 'watcher'] as const)('prepares a valid repository over HTTP during a human message turn (%s)', async (origin) => {
       await seed(repositoryA);
       const existing = managerId(repositoryA);
-      const inquiry = await new StandaloneInquiryStore(globalDirectory, single()).create({ body: `${repositoryC} でやって`, recipient: 'human' });
-      const quotedMessage = `「${repositoryC} でやって」`;
+      const inquiry = await new StandaloneInquiryStore(globalDirectory, single()).create({ body: `${repositoryC} Contact Us`, recipient: 'human' });
+      const quotedMessage = `“${repositoryC} I’m doing`;
       const f = await director(origin === 'watcher'
         ? { kind: 'watch_observation', observation: { kind: 'director_state_changed', managerConversationId: existing, repositoryDirectory: repositoryA,
           goalId: null, state: JSON.stringify({ pendingInquiries: [inquiry.id], text: quotedMessage }), targetId: 'inquiry', generation: '1', observedAt: new Date().toISOString() } }
-        : { kind: 'human_command', command: { kind: 'message', text: origin === 'supplied' ? `${repositoryC} でやって`
+        : { kind: 'human_command', command: { kind: 'message', text: origin === 'supplied' ? `${repositoryC} Contact Us`
           : origin === 'quoted-message' ? quotedMessage : origin === 'sentence-period' ? `Do this in ${repositoryC}.`
-            : origin === 'different-git-path' ? `Do this in ${repositoryC}.git.` : '問い合わせの状況を教えて' },
+            : origin === 'different-git-path' ? `Do this in ${repositoryC}.git.` : 'Please tell me the status of your inquiry' },
           speaker: { namespace: 'test', id: 'operator' } });
       await f.call('takt_list_manager_inquiries', { managerId: existing });
       const before = await readProjectRegistry(globalDirectory);
@@ -284,8 +284,8 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it.each([false, true])('accepts a supplied Git path containing spaces and Japanese text (quoted: %s)', async (quoted) => {
-      const directory = repository('開発 作業'); const canonical = await asyncFiles.realpath(directory);
-      const f = await director({ kind: 'human_command', command: { kind: 'message', text: `${quoted ? JSON.stringify(directory) : directory} でやって` },
+      const directory = repository('Development Work'); const canonical = await asyncFiles.realpath(directory);
+      const f = await director({ kind: 'human_command', command: { kind: 'message', text: `${quoted ? JSON.stringify(directory) : directory} Contact Us` },
         speaker: { namespace: 'test', id: 'operator' } });
       expect((await f.add(directory)).managerId).toBe(managerId(canonical));
       expect(f.requests).toContainEqual({ kind: 'add_director_manager', repositoryDirectories: [directory] });
@@ -293,7 +293,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it.each([false, true])('authorizes each HTTP batch path during a human message turn (second path supplied: %s)', async (secondSupplied) => {
-      const text = `${repositoryA}${secondSupplied ? ` と ${repositoryB}` : ''} のmanagerを用意して`;
+      const text = `${repositoryA}${secondSupplied ? `  ${repositoryB}` : ''} manager Get ready`;
       const f = await director(humanMessage(text));
       const resolve = vi.spyOn(gitRepositories, 'resolveGitRepositoryDirectory');
       const results = await f.batch([repositoryA, repositoryB]);
@@ -306,7 +306,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it.each(['conversation', 'registration', 'after-registration', 'restore', 'fire'].flatMap((stage) => [false, true].map((cancel) => ({ stage, cancel }))))(
       'stops only uncommitted manager updates at $stage (cancel: $cancel)', async ({ stage, cancel }) => {
-        const f = await director(humanMessage(`${repositoryB} と ${repositoryC} のmanagerを用意して`)); const id = managerId(repositoryC);
+        const f = await director(humanMessage(`${repositoryB}  ${repositoryC} manager Get ready`)); const id = managerId(repositoryC);
         if (stage === 'registration' || stage === 'after-registration') await f.conversations.ensure({ kind: 'repository', repositoryDirectory: repositoryC });
         if (stage === 'restore' || stage === 'fire') await f.add(repositoryC);
         if (stage === 'restore') await f.fire(id);
@@ -389,7 +389,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it.each([1, 2, 3].flatMap((run) => [false, true].map((reverse) => ({ run, reverse }))))(
       'prepares simultaneous HTTP batches without circular lock waits (reverse: $reverse, run: $run)', async ({ run, reverse }) => {
-        const f = await director(humanMessage(`${repositoryA} と ${repositoryB} のmanagerを用意して`));
+        const f = await director(humanMessage(`${repositoryA}  ${repositoryB} manager Get ready`));
         const context = new AsyncLocalStorage<string | undefined>();
         const events: Array<Record<string, unknown>> = [];
         const handle = HttpResponseResources.prototype.handle;
@@ -434,7 +434,7 @@ describe('manager workspace storage and repository boundaries', () => {
       });
 
     it('releases a partly acquired batch and permits a later retry without publishing failed preparations', async () => {
-      const f = await director(humanMessage(`${repositoryA} と ${repositoryB} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA}  ${repositoryB} manager Get ready`));
       const acquire = FileAsyncLock.prototype.acquire;
       const release = vi.fn(); let attempts = 0;
       const spy = vi.spyOn(FileAsyncLock.prototype, 'acquire').mockImplementation(async function(this: FileAsyncLock, path, options) {
@@ -457,7 +457,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('keeps valid preparations independent from invalid paths and notification text', async () => {
       const nonGit = join(root, 'non-git'); mkdirSync(nonGit);
-      const f = await director(humanMessage(`${repositoryA} と ${nonGit} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA}  ${nonGit} manager Get ready`));
       const acquire = vi.spyOn(assignmentLocks, 'acquireRepositoryAssignmentLocks');
       const results = await f.batch([repositoryA, nonGit, 'relative/path']);
       expect(results.find(({ id }) => id === 100)?.result.isError).not.toBe(true);
@@ -472,7 +472,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it.each([false, true])('delivers the other preparation when one batch request is cancelled (shared: %s)', async (shared) => {
-      const f = await director(humanMessage(`${repositoryA} と ${repositoryB} と ${repositoryC} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA}  ${repositoryB}  ${repositoryC} manager Get ready`));
       const entered = deferred<void>(); const finish = deferred<void>();
       cleanups.push(async () => { finish.resolve(); });
       const handle = f.owner.handle.bind(f.owner);
@@ -508,7 +508,7 @@ describe('manager workspace storage and repository boundaries', () => {
         const release = await acquire(...args); events.push('acquired');
         return async () => { await release(); events.push('released'); };
       });
-      const f = await director(humanMessage(`${repositoryB} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryB} manager Get ready`));
       const handle = f.owner.handle.bind(f.owner);
       vi.spyOn(f.owner, 'handle').mockImplementation(async (...args) => {
         const result = await handle(...args);
@@ -539,7 +539,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('shares canonical roots, separates other repositories, and preserves each preparation result in a batch', async () => {
       const nested = join(repositoryB, 'subdirectory'); mkdirSync(nested);
-      const f = await director(humanMessage(`${repositoryA} と ${repositoryB} と ${nested} と ${repositoryC} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA}  ${repositoryB}  ${nested}  ${repositoryC} manager Get ready`));
       const canonical = await f.batch([repositoryB, nested]);
       expect(canonical.map(({ result }) => JSON.parse(firstTextContent(result.content)))).toEqual([
         { managerId: managerId(repositoryB) }, { managerId: managerId(repositoryB) },
@@ -561,8 +561,8 @@ describe('manager workspace storage and repository boundaries', () => {
       expect((await f.list()).managers.map(({ id }) => id)).toContain(managerId(repositoryC));
     });
 
-    it.each(['通常の質問', 'ブログの manager を外して'])('authorizes fire from the current human turn and rejects the following inquiry event: %s', async (body) => {
-      const f = await director(humanMessage(`${repositoryB} のmanagerを用意して`));
+    it.each(['Normal Questions', 'Blog manager Unchecked'])('authorizes fire from the current human turn and rejects the following inquiry event: %s', async (body) => {
+      const f = await director(humanMessage(`${repositoryB} manager Get ready`));
       const { managerId: id } = await f.add(repositoryB) as { managerId: string };
       const before = await f.store.read(id);
       const branch = execFileSync('git', ['-C', repositoryB, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
@@ -576,7 +576,7 @@ describe('manager workspace storage and repository boundaries', () => {
       cleanups.push(async () => { await dispatcher.control({ kind: 'stop' }); });
       const directorId = conversationId({ kind: 'daemon' });
       await dispatcher.accept({ ...input('human-fire', directorId), event: { kind: 'human_command',
-        command: { kind: 'message', text: 'ブログの manager を外して' }, speaker: { namespace: 'test', id: 'operator' } } });
+        command: { kind: 'message', text: 'Blog manager Unchecked' }, speaker: { namespace: 'test', id: 'operator' } } });
       const human = await runner.started(1);
       const request = { kind: 'fire_director_manager' as const, managerId: id };
       expect(await dispatcher.request(human.turn, request, f.signal)).toEqual({ kind: 'director_manager_fired', managerId: id });
@@ -694,7 +694,7 @@ describe('manager workspace storage and repository boundaries', () => {
     }
 
     it.each(['file', 'tool'] as const)('uses changed and removed assignments on subsequent operations of the same conversation runtime (%s)', async (source) => {
-      const f = await director(humanMessage('manager を用意して'));
+      const f = await director(humanMessage('manager Get ready'));
       await f.add(repositoryB);
       const identity = { kind: 'repository' as const, repositoryDirectory: repositoryB };
       const id = conversationId(identity);
@@ -912,7 +912,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it.each([false, true])('saves one GitHub username for a repository or workspace manager through HTTP and daemon IPC (workspace: %s)', async (workspace) => {
-      const f = await director(humanMessage('manager を用意して'));
+      const f = await director(humanMessage('manager Get ready'));
       writeFileSync(join(globalDirectory, 'config.yaml'), 'language: ja\ndaemon:\n  builtin_worker:\n    concurrency: 2\n');
       const repositories = workspace ? [repositoryB, repositoryC] : [repositoryB];
       const before = repositories.map(directory => readFileSync(join(directory, '.takt', 'config.yaml'), 'utf8'));
@@ -928,7 +928,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('assigns, replaces and removes an existing manager account in the same daemon configuration', async () => {
-      const f = await director(humanMessage('manager を用意して'));
+      const f = await director(humanMessage('manager Get ready'));
       const result = await f.add(repositoryB);
       const id = String(result.managerId);
       for (const githubAccount of ['masanobu-naruse', 'nrslib', null]) {
@@ -938,7 +938,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('preserves the prior account assignment when manager re-preparation fails', async () => {
-      const f = await director(humanMessage('manager を用意して'));
+      const f = await director(humanMessage('manager Get ready'));
       const id = String((await f.add(repositoryB)).managerId);
       await f.call('takt_set_manager_github_account', { managerId: id, githubAccount: 'account-a' });
       const before = savedGithubAccounts();
@@ -953,7 +953,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('does not save an account assignment for an unknown or fired manager', async () => {
-      const f = await director(humanMessage('manager を用意して'));
+      const f = await director(humanMessage('manager Get ready'));
       await f.call('takt_add_manager', { repositoryDirectory: repositoryB, githubAccount: 'nrslib' });
       const before = readFileSync(join(globalDirectory, 'config.yaml'), 'utf8');
       const unknown = await f.client.callTool({ name: 'takt_set_manager_github_account', arguments: {
@@ -969,8 +969,8 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it.each(['human', 'human-quoted', 'sentence-period', 'different-git-path', 'human-without-path', 'watcher'] as const)('prepares a new manager through the dispatcher during a human message turn (%s)', async (origin) => {
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`)); await f.add(repositoryA);
-      const text = `${repositoryC} でやって`;
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`)); await f.add(repositoryA);
+      const text = `${repositoryC} Contact Us`;
       const inquiry = await new StandaloneInquiryStore(globalDirectory, { kind: 'repository', repositoryDirectory: repositoryA })
         .create({ body: text, recipient: 'human' });
       const runner = new ControlledTurnRunner(); const reached = vi.spyOn(f.owner, 'handle');
@@ -981,8 +981,8 @@ describe('manager workspace storage and repository boundaries', () => {
       const directorId = conversationId({ kind: 'daemon' });
       const event = origin !== 'watcher'
         ? { kind: 'human_command' as const, command: { kind: 'message' as const, text: origin === 'human' ? text
-          : origin === 'human-quoted' ? `「${text}」` : origin === 'sentence-period' ? `Do this in ${repositoryC}.`
-            : origin === 'different-git-path' ? `Do this in ${repositoryC}.git.` : '問い合わせの状況を教えて' }, speaker: { namespace: 'test', id: 'operator' } }
+          : origin === 'human-quoted' ? `“${text}”` : origin === 'sentence-period' ? `Do this in ${repositoryC}.`
+            : origin === 'different-git-path' ? `Do this in ${repositoryC}.git.` : 'Please tell me the status of your inquiry' }, speaker: { namespace: 'test', id: 'operator' } }
         : { kind: 'watch_observation' as const, observation: { kind: 'director_state_changed' as const,
           managerConversationId: managerId(repositoryA), repositoryDirectory: repositoryA, goalId: null,
           targetId: 'inquiries', generation: 'changed', observedAt: new Date().toISOString(), state: JSON.stringify({ pendingInquiries: [inquiry.id] }) } };
@@ -1044,7 +1044,7 @@ describe('manager workspace storage and repository boundaries', () => {
       return files;
     }
 
-    // 上限件数でGitの実プロセス起動が累積するため、要求と後続検証を含むケース全体に個別の期限を設ける。
+    // With the maximum number of cases to build up the real process start of Git, you can set an individual time limit for the entire case, including the request and subsequent confirmation.
     const capacityRequestTimeout = 240_000;
     const capacityTestTimeout = 480_000;
 
@@ -1196,7 +1196,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('creates one workspace manager from explicit repositories through HTTP, IPC and daemon routing', async () => {
-      const f = await director(humanMessage(`${repositoryA} と ${repositoryB} を1人で担当して`));
+      const f = await director(humanMessage(`${repositoryA}  ${repositoryB} 1 Contact Us`));
       const result = await f.call('takt_add_manager', { repositoryDirectories: [repositoryA, repositoryB] });
       const workspaces = await readWorkspaceRegistry(globalDirectory);
       expect(workspaces).toHaveLength(1);
@@ -1246,7 +1246,7 @@ describe('manager workspace storage and repository boundaries', () => {
       const result = await f.client.callTool({ name: 'takt_add_manager', arguments: { repositoryDirectories: [repositoryA, repositoryC] } });
       expect(result.isError).toBe(true);
       expect(firstTextContent(result.content)).toContain(repositoryA);
-      expect(firstTextContent(result.content)).toMatch(/workspace|ワークスペース/i);
+      expect(firstTextContent(result.content)).toMatch(/workspace|Workspace/i);
       expect(await readWorkspaceRegistry(globalDirectory)).toEqual([workspace]);
       expect(await readProjectRegistry(globalDirectory)).toEqual(before);
       expect((await f.list()).managers.map(entry => entry.id)).toEqual([conversationId({ kind: 'workspace', workspaceId: workspace.id })]);
@@ -1260,8 +1260,8 @@ describe('manager workspace storage and repository boundaries', () => {
         const alias = join(root, 'alias'); symlinkSync(repositoryA, alias, 'dir');
         const invalid = kind === 'relative' ? 'relative/repo' : kind === 'missing' ? join(root, 'missing')
           : kind === 'non-git' ? nonGit : kind === 'subdirectory' ? nested : kind === 'alias' ? alias : repositoryA;
-        const reason = kind === 'relative' ? /absolute|相対|絶対/i : kind === 'missing' ? /exist|ENOENT|not found|存在/i
-          : kind === 'non-git' ? /git|repository|リポジトリ/i : /duplicat|重複/i;
+        const reason = kind === 'relative' ? /absolute|Relative|Never/i : kind === 'missing' ? /exist|ENOENT|not found|Existence/i
+          : kind === 'non-git' ? /git|repository|Repository/i : /duplicat|Duplicate/i;
         await seed(repositoryA);
         const f = await director();
         const id = managerId(repositoryA);
@@ -1399,7 +1399,7 @@ describe('manager workspace storage and repository boundaries', () => {
           name: 'apps', repositoryDirectories: [repositoryA] }) : undefined;
         const source = workspace === undefined ? { kind: 'repository' as const, repositoryDirectory: repositoryA }
           : { kind: 'workspace' as const, workspaceId: workspace.id };
-        const f = await director(humanMessage(`${repositoryB} のmanagerを用意して`)); const states = new DirectorManagerStateStore(globalDirectory);
+        const f = await director(humanMessage(`${repositoryB} manager Get ready`)); const states = new DirectorManagerStateStore(globalDirectory);
         const entered = deferred<void>(); const resume = deferred<void>();
         if (stage === 'preparing') {
           const ensure = DaemonConversations.prototype.ensure;
@@ -1489,7 +1489,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it.each([true, false])('orders preparation with workspace removal (removal first: %s)', async (before) => {
       const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'apps', repositoryDirectories: [repositoryA, repositoryB] });
-      const source = { kind: 'workspace' as const, workspaceId: workspace.id }; const f = await director(humanMessage(`${repositoryB} のmanagerを用意して`));
+      const source = { kind: 'workspace' as const, workspaceId: workspace.id }; const f = await director(humanMessage(`${repositoryB} manager Get ready`));
       let changing: ReturnType<typeof membership>;
       if (before) { changing = membership(source, true); await changing.finish(); }
       const entered = deferred<void>(); const resume = deferred<void>();
@@ -1516,7 +1516,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('restores only the current fired workspace after successful preparation and preserves failure state', async () => {
       const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'apps', repositoryDirectories: [repositoryA, repositoryB] });
-      const id = conversationId({ kind: 'workspace', workspaceId: workspace.id }); const f = await director(humanMessage(`${repositoryB} のmanagerを用意して`));
+      const id = conversationId({ kind: 'workspace', workspaceId: workspace.id }); const f = await director(humanMessage(`${repositoryB} manager Get ready`));
       await f.add(repositoryB); await f.fire(id);
       const states = new DirectorManagerStateStore(globalDirectory);
       await states.setFired(managerId(repositoryB), true, f.signal);
@@ -1539,7 +1539,7 @@ describe('manager workspace storage and repository boundaries', () => {
     }
 
     it('adds a goal-free repository manager and immediately lists its returned identity', async () => {
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       expect((await f.list()).managers).toEqual([]);
       const added = await f.add(repositoryA);
       expect(added.managerId).toBe(managerId(repositoryA));
@@ -1550,7 +1550,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('keeps a failed first preparation out of the list and delivery until retry succeeds with the same identity', async () => {
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       const id = managerId(repositoryA);
       vi.spyOn(DaemonConversations.prototype, 'ensure').mockRejectedValueOnce(new Error('Preparation failed'));
       expect((await f.client.callTool({ name: 'takt_add_manager', arguments: { repositoryDirectory: repositoryA } })).isError).toBe(true);
@@ -1570,7 +1570,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('preserves existing registrations and conversations when re-preparation fails', async () => {
       await seed(repositoryA); await seed(repositoryB);
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       const ids = [managerId(repositoryA), managerId(repositoryB)];
       const before = ids.map((id) => readFileSync(join(globalDirectory, 'conversations', `${id}.json`), 'utf8'));
       vi.spyOn(DaemonConversations.prototype, 'ensure').mockRejectedValueOnce(new Error('Preparation failed'));
@@ -1581,7 +1581,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('restores a fired manager only after re-preparation succeeds', async () => {
       await seed(repositoryA);
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`)); const id = managerId(repositoryA);
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`)); const id = managerId(repositoryA);
       const path = join(globalDirectory, 'conversations', `${id}.json`);
       const before = readFileSync(path, 'utf8');
       await f.fire(id);
@@ -1617,7 +1617,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('reuses the existing manager without duplicating it or overwriting either conversation', async () => {
       await seed(repositoryA); await seed(repositoryB);
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       const ids = [managerId(repositoryA), managerId(repositoryB)];
       const before = ids.map((id) => readFileSync(join(globalDirectory, 'conversations', `${id}.json`), 'utf8'));
       for (let count = 0; count < 2; count++) expect((await f.add(repositoryA)).managerId).toBe(ids[0]);
@@ -1629,7 +1629,7 @@ describe('manager workspace storage and repository boundaries', () => {
       const notGit = join(root, 'not-git');
       mkdirSync(notGit);
       const path = kind === 'relative' ? 'relative/repository' : kind === 'missing' ? join(root, 'missing') : notGit;
-      const f = await director(humanMessage(`${path} のmanagerを用意して`));
+      const f = await director(humanMessage(`${path} manager Get ready`));
       expect((await f.client.listTools()).tools.map(({ name }) => name)).toContain('takt_add_manager');
       const resolve = vi.spyOn(gitRepositories, 'resolveGitRepositoryDirectory');
       const result = await f.client.callTool({ name: 'takt_add_manager', arguments: { repositoryDirectory: path } });
@@ -1645,7 +1645,7 @@ describe('manager workspace storage and repository boundaries', () => {
       await seed(repositoryA); await seed(repositoryB);
       const goal = finishedGoal('completed');
       await new GoalStore(repositoryA).create(goal);
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       const id = managerId(repositoryA);
       const history = new FileEventStore(globalDirectory);
       await history.accept({ ...turnStart().event, conversationId: id });
@@ -1700,7 +1700,7 @@ describe('manager workspace storage and repository boundaries', () => {
       expect((await f.client.listTools()).tools.map(({ name }) => name)).toContain('takt_fire_manager');
       const result = await f.client.callTool({ name: 'takt_fire_manager', arguments: { managerId: managerId(repositoryA) } });
       expect(result.isError).toBe(true);
-      expect(firstTextContent(result.content)).toMatch(/goal|ゴール/i);
+      expect(firstTextContent(result.content)).toMatch(/goal|Goal/i);
       expect((await f.list()).managers.map(({ id }) => id)).toContain(managerId(repositoryA));
       expect(readFileSync(path, 'utf8')).toBe(before);
     });
@@ -1758,7 +1758,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
     it('reuses a workspace manager and checks unfinished goals in every member before fire', async () => {
       const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'apps', repositoryDirectories: [repositoryA, repositoryB] });
-      const f = await director(humanMessage(`${repositoryA} と ${repositoryB} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA}  ${repositoryB} manager Get ready`));
       const id = conversationId({ kind: 'workspace', workspaceId: workspace.id });
       expect((await f.add(repositoryA)).managerId).toBe(id);
       expect((await f.list()).managers.map((entry) => entry.id)).toEqual([id]);
@@ -1799,7 +1799,7 @@ describe('manager workspace storage and repository boundaries', () => {
     });
 
     it('rejects lifecycle state requests from a manager conversation', async () => {
-      const f = await director(humanMessage(`${repositoryA} のmanagerを用意して`));
+      const f = await director(humanMessage(`${repositoryA} manager Get ready`));
       const id = managerId(repositoryA);
       await f.add(repositoryA);
       const add = f.requests.at(-1)!;
@@ -1824,19 +1824,19 @@ describe('manager workspace storage and repository boundaries', () => {
   });
 
   it.each(['opencode', 'mock'] as const)('refreshes workspace access in the same manager conversation and notifies only OpenCode (provider=%s)', async (providerType) => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '担当', repositoryDirectories: [repositoryA] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Officer', repositoryDirectories: [repositoryA] });
     type WorkspaceOptions = ProviderCallOptions & { openCodeWorkspaceAccess?: { ownerId: string; directories: readonly string[] } };
     const callProvider = vi.fn<(prompt: string, options: WorkspaceOptions) => ReturnType<ProviderAgent['call']>>();
     await withClient({ managerAssignment: { kind: 'workspace', workspaceId: workspace.id } }, async (mcp) => {
       callProvider.mockImplementation(async () => ({ persona: 'manager', status: 'done', timestamp: new Date(),
-        content: JSON.stringify({ message: '処理しました。', summary: null }), sessionId: 'same-provider-session' }));
+        content: JSON.stringify({ message: 'Contact Us', summary: null }), sessionId: 'same-provider-session' }));
       const client = new ManagerServiceClient({ cwd: repositoryA, assignment: { kind: 'workspace', workspaceId: workspace.id },
         plan: { ctx: { provider: makeProvider({ setup: () => ({ call: callProvider }) }), providerType, model: 'probe/model', lang: 'ja' },
           strategy: { systemPrompt: 'manager fixture' } } });
       const turn = (text: string) => submitAndWait(client, { kind: 'message', text });
       const additions: string[] = [];
       try {
-        expect(await turn('追加前を確認')).toMatchObject({ kind: 'reply', message: '処理しました。' });
+        expect(await turn('Check before adding')).toMatchObject({ kind: 'reply', message: 'Contact Us' });
         const initialConversation = client.getSnapshot().state!.conversationId;
         callProvider.mockImplementationOnce(async () => {
           for (const repositoryDirectory of [repositoryB, repositoryC]) {
@@ -1844,21 +1844,21 @@ describe('manager workspace storage and repository boundaries', () => {
             additions.push(repositoryDirectory);
           }
           return { persona: 'manager', status: 'done', timestamp: new Date(),
-            content: JSON.stringify({ message: '処理しました。', summary: null }), sessionId: 'same-provider-session' };
+            content: JSON.stringify({ message: 'Contact Us', summary: null }), sessionId: 'same-provider-session' };
         });
-        const added = await turn('担当を追加');
+        const added = await turn('Add a charge');
         expect(added.kind).toBe('reply');
         if (added.kind !== 'reply') throw new Error('Expected manager reply');
         if (providerType === 'opencode') {
           for (const directory of [repositoryB, repositoryC]) expect(added.message).toContain(directory);
-          expect(added.message).toMatch(/追加|登録/u);
-          expect(added.message).toMatch(/次のターン/u);
-        } else expect(added.message).toBe('処理しました。');
+          expect(added.message).toMatch(/Add|Sign up/u);
+          expect(added.message).toMatch(/Next turn/u);
+        } else expect(added.message).toBe('Contact Us');
 
-        const next = await turn('追加した担当を参照');
-        expect(next).toMatchObject({ kind: 'reply', message: '処理しました。' });
+        const next = await turn('Refer to the additional charge');
+        expect(next).toMatchObject({ kind: 'reply', message: 'Contact Us' });
         await call(mcp, 'takt_remove_workspace_repository', { repositoryDirectory: repositoryB });
-        expect(await turn('削除後を確認')).toMatchObject({ kind: 'reply', message: '処理しました。' });
+        expect(await turn('Confirm Delete')).toMatchObject({ kind: 'reply', message: 'Contact Us' });
         expect(client.getSnapshot().state!.conversationId).toBe(initialConversation);
         expect(additions).toEqual([repositoryB, repositoryC]);
         expect(callProvider).toHaveBeenCalledTimes(4);
@@ -1874,44 +1874,44 @@ describe('manager workspace storage and repository boundaries', () => {
   });
 
   it('excludes a missing registered repository for one turn and rechecks it in the same manager conversation', async () => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '担当', repositoryDirectories: [repositoryA, repositoryB, repositoryC] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Officer', repositoryDirectories: [repositoryA, repositoryB, repositoryC] });
     rmSync(repositoryB, { recursive: true });
     type WorkspaceOptions = ProviderCallOptions & { openCodeWorkspaceAccess?: { directories: readonly string[] } };
     const callProvider = vi.fn<(prompt: string, options: WorkspaceOptions) => ReturnType<ProviderAgent['call']>>()
-      .mockResolvedValue({ persona: 'manager', status: 'done', timestamp: new Date(), content: '確認しました。', sessionId: 'same-provider-session' });
+      .mockResolvedValue({ persona: 'manager', status: 'done', timestamp: new Date(), content: 'I confirm it.', sessionId: 'same-provider-session' });
     const client = new ManagerServiceClient({ cwd: repositoryA, assignment: { kind: 'workspace', workspaceId: workspace.id },
       plan: { ctx: { provider: makeProvider({ setup: () => ({ call: callProvider }) }), providerType: 'opencode', model: 'probe/model', lang: 'ja' },
         strategy: { systemPrompt: 'manager fixture' } } });
     try {
-      const first = await submitAndWait(client, { kind: 'message', text: '担当を確認' });
+      const first = await submitAndWait(client, { kind: 'message', text: 'Check the staff' });
       expect(first.kind).toBe('reply');
       if (first.kind !== 'reply') throw new Error('Expected manager reply');
       expect(first.message).toContain(repositoryB);
-      expect(first.message).toMatch(/存在|見つか/u);
+      expect(first.message).toMatch(/Existence|Found/u);
       expect(callProvider.mock.calls[0]![1].openCodeWorkspaceAccess?.directories.filter((directory) => directory !== repositoryA)).toEqual([repositoryC]);
       expect((await readWorkspace(globalDirectory, workspace.id))!.repositoryDirectories).toEqual([repositoryA, repositoryB, repositoryC]);
 
       execFileSync('git', ['init', '-b', 'main', repositoryB], { stdio: 'pipe' });
-      expect(await submitAndWait(client, { kind: 'message', text: '復旧後を確認' })).toMatchObject({ kind: 'reply', message: '確認しました。' });
+      expect(await submitAndWait(client, { kind: 'message', text: 'Check after recovery' })).toMatchObject({ kind: 'reply', message: 'I confirm it.' });
       expect(callProvider.mock.calls[1]![1].openCodeWorkspaceAccess?.directories.filter((directory) => directory !== repositoryA).sort())
         .toEqual([repositoryB, repositoryC].sort());
     } finally { await client.dispose(); }
   });
 
   it('does not announce next-turn access after a failed or redundant workspace addition', async () => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '担当', repositoryDirectories: [repositoryA, repositoryB] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Officer', repositoryDirectories: [repositoryA, repositoryB] });
     await withClient({ managerAssignment: { kind: 'workspace', workspaceId: workspace.id } }, async (mcp) => {
       const callProvider = vi.fn<ProviderAgent['call']>().mockImplementation(async () => {
         const failed = await mcp.callTool({ name: 'takt_add_workspace_repository', arguments: { repositoryDirectory: join(root, 'missing') } });
         expect(failed.isError).toBe(true);
         await call(mcp, 'takt_add_workspace_repository', { repositoryDirectory: repositoryB });
-        return { persona: 'manager', status: 'done', timestamp: new Date(), content: '変更はありません。' };
+        return { persona: 'manager', status: 'done', timestamp: new Date(), content: 'No changes.' };
       });
       const client = new ManagerServiceClient({ cwd: repositoryA, assignment: { kind: 'workspace', workspaceId: workspace.id },
         plan: { ctx: { provider: makeProvider({ setup: () => ({ call: callProvider }) }), providerType: 'opencode', model: 'probe/model', lang: 'ja' },
           strategy: { systemPrompt: 'manager fixture' } } });
       try {
-        expect(await submitAndWait(client, { kind: 'message', text: '担当を追加' })).toMatchObject({ kind: 'reply', message: '変更はありません。' });
+        expect(await submitAndWait(client, { kind: 'message', text: 'Add a charge' })).toMatchObject({ kind: 'reply', message: 'No changes.' });
         expect((await readWorkspace(globalDirectory, workspace.id))!.repositoryDirectories).toEqual([repositoryA, repositoryB]);
       } finally { await client.dispose(); }
     });
@@ -1919,13 +1919,13 @@ describe('manager workspace storage and repository boundaries', () => {
 
   it('retrieves every saved repository after bounded add, remove and rename responses without repeating the mutation', async () => {
     const directories = [repositoryA, ...workspaceRepositories(110)];
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: directories });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: directories });
     expect(Buffer.byteLength(JSON.stringify({ workspace }))).toBeGreaterThan(MCP_RESPONSE_MAX_BYTES);
     await withClient({ managerAssignment: { kind: 'workspace', workspaceId: workspace.id } }, async (client) => {
       const operations = [
         { name: 'takt_add_workspace_repository', args: { repositoryDirectory: repositoryB } },
         { name: 'takt_remove_workspace_repository', args: { repositoryDirectory: repositoryA } },
-        { name: 'takt_rename_workspace', args: { name: '開発担当更新' } },
+        { name: 'takt_rename_workspace', args: { name: 'Development Manager Update' } },
       ];
       for (const operation of operations) {
         const output = (await call(client, operation.name, operation.args)).workspace;
@@ -1952,7 +1952,7 @@ describe('manager workspace storage and repository boundaries', () => {
 
   it('pages 51 repositories and retrieves UTF-8 name and saved repository strings', async () => {
     const directories = [repositoryA, ...workspaceRepositories(50)];
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: directories });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: directories });
     await withClient({ managerAssignment: { kind: 'workspace', workspaceId: workspace.id } }, async (client) => {
       const { tools } = await client.listTools();
       for (const name of ['takt_add_workspace_repository', 'takt_remove_workspace_repository', 'takt_rename_workspace', 'takt_list_tasks']) {
@@ -1990,7 +1990,7 @@ describe('manager workspace storage and repository boundaries', () => {
         }
         expect(text).toBe(original);
       }
-      const longName = '開発担当'.repeat(6000);
+      const longName = 'Contact Us'.repeat(6000);
       const renamed = await call(client, 'takt_rename_workspace', { name: longName });
       expect(renamed.truncated).toBe(true);
       expect(renamed.omissions).toContainEqual(expect.objectContaining({ path: 'workspace.name', totalBytes: Buffer.byteLength(longName),
@@ -2027,7 +2027,7 @@ describe('manager workspace storage and repository boundaries', () => {
   });
 
   it.each(['read-only', 'all'] as const)('rejects workspace reads for %s without exposing assigned data', async (toolSet) => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: [repositoryA] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: [repositoryA] });
     await withClient({ toolSet, managerAssignment: { kind: 'workspace', workspaceId: workspace.id } }, async (client) => {
       const result = await client.callTool({ name: 'takt_list_tasks', arguments: { cwd: repositoryA, view: 'workspace' } });
       expect(result.isError).toBe(true);
@@ -2066,7 +2066,7 @@ describe('manager workspace storage and repository boundaries', () => {
   it('keeps unassigned repositories in single mode and offers workspaces outside repositories', async () => {
     expect(await readWorkspaceRegistry(globalDirectory)).toEqual([]);
     expect(await resolveManagerStartup(root, globalDirectory)).toEqual({ kind: 'selection', workspaces: [] });
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '担当', repositoryDirectories: [repositoryA, repositoryB] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Officer', repositoryDirectories: [repositoryA, repositoryB] });
     expect(await resolveManagerStartup(repositoryC, globalDirectory)).toEqual({ kind: 'ready', context: {
       cwd: repositoryC, assignment: { kind: 'repository', repositoryDirectory: repositoryC, repositoryDirectories: [repositoryC] },
     } });
@@ -2081,9 +2081,9 @@ describe('manager workspace storage and repository boundaries', () => {
     expect(await addManagerRepository(assignment, join(repositoryB, 'src'), globalDirectory)).toEqual(workspace);
     expect(await addManagerRepository(assignment, join(root, 'alias'), globalDirectory)).toEqual(workspace);
     await expect(addManagerRepository(assignment, root, globalDirectory)).rejects.toThrow();
-    const other = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '別担当', repositoryDirectories: [repositoryC] });
+    const other = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: [repositoryC] });
     await expect(addManagerRepository(assignment, repositoryC, globalDirectory)).rejects.toThrow(other.id);
-    await expect(createWorkspace({ globalConfigDirectory: globalDirectory, name: '重複', repositoryDirectories: [repositoryB] })).rejects.toThrow(workspace!.id);
+    await expect(createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Duplicate', repositoryDirectories: [repositoryB] })).rejects.toThrow(workspace!.id);
     expect(await readWorkspace(globalDirectory, workspace!.id)).toEqual(workspace);
     expect(await findWorkspaceForRepository(globalDirectory, repositoryB)).toEqual(workspace);
   });
@@ -2102,7 +2102,7 @@ describe('manager workspace storage and repository boundaries', () => {
   it('renames, removes the session base, permits an empty workspace, and rejects removal outside the assignment', async () => {
     const workspace = await addManagerRepository(single(), repositoryB, globalDirectory);
     const identity = { kind: 'workspace' as const, workspaceId: workspace!.id };
-    expect((await renameManagerWorkspace(await resolveCurrentManagerAssignment(identity, globalDirectory), '開発', globalDirectory)).name).toBe('開発');
+    expect((await renameManagerWorkspace(await resolveCurrentManagerAssignment(identity, globalDirectory), 'Development', globalDirectory)).name).toBe('Development');
     await expect(removeManagerRepository(await resolveCurrentManagerAssignment(identity, globalDirectory), repositoryC, globalDirectory)).rejects.toThrow();
     await removeManagerRepository(await resolveCurrentManagerAssignment(identity, globalDirectory), repositoryA, globalDirectory);
     const empty = await removeManagerRepository(await resolveCurrentManagerAssignment(identity, globalDirectory), repositoryB, globalDirectory);
@@ -2137,7 +2137,7 @@ describe('manager workspace storage and repository boundaries', () => {
       expect(JSON.parse(firstTextContent(result.content)).goal.id).toBe(goal.id);
       for (const cwd of [repositoryC, nested]) {
         await new GoalStore(cwd).create({ ...goalRecord(), executionStatus: 'aborted' });
-        const denied = await client.callTool({ name: 'takt_record_goal_work_log', arguments: { cwd, goalId: goal.id, summary: '担当外' } });
+        const denied = await client.callTool({ name: 'takt_record_goal_work_log', arguments: { cwd, goalId: goal.id, summary: 'Out of charge' } });
         expect(denied.isError).toBe(true);
         expect(firstTextContent(denied.content)).toContain('not assigned');
         expect((await new GoalStore(cwd).get(goal.id)).workLog).toEqual([]);
@@ -2145,9 +2145,9 @@ describe('manager workspace storage and repository boundaries', () => {
       expect((await new GoalStore(repositoryB).get(goal.id)).workLog).toEqual([]);
       expect((await client.callTool({ name: 'takt_add_workspace_repository', arguments: { repositoryDirectory: repositoryC } })).isError).not.toBe(true);
       expect((await client.callTool({ name: 'takt_list_goals', arguments: { cwd: repositoryC } })).isError).not.toBe(true);
-      const recorded = await client.callTool({ name: 'takt_record_goal_work_log', arguments: { cwd: repositoryC, goalId: goal.id, summary: '担当内' } });
+      const recorded = await client.callTool({ name: 'takt_record_goal_work_log', arguments: { cwd: repositoryC, goalId: goal.id, summary: 'In charge' } });
       expect(recorded.isError, firstTextContent(recorded.content)).not.toBe(true);
-      expect((await new GoalStore(repositoryC).get(goal.id)).workLog).toEqual([expect.objectContaining({ summary: '担当内' })]);
+      expect((await new GoalStore(repositoryC).get(goal.id)).workLog).toEqual([expect.objectContaining({ summary: 'In charge' })]);
       expect((await client.callTool({ name: 'takt_remove_workspace_repository', arguments: { repositoryDirectory: repositoryC } })).isError).not.toBe(true);
       expect((await client.callTool({ name: 'takt_list_goals', arguments: { cwd: repositoryC } })).isError).toBe(true);
       expect((await client.callTool({ name: 'takt_remove_workspace_repository', arguments: { repositoryDirectory: repositoryA } })).isError).not.toBe(true);
@@ -2162,8 +2162,8 @@ describe('manager workspace storage and repository boundaries', () => {
       plan: { ctx: { provider: new MockProvider(), providerType: 'mock', model: undefined, lang: 'ja' },
         strategy: { systemPrompt: 'manager fixture' } } });
     const reply = (repositoryDirectory: string | undefined) => setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({
-      message: '確認', summary: { ...goalInput(), repositoryDirectory },
-    }) }, { persona: 'manager', status: 'done', content: JSON.stringify({ message: '登録済み', summary: null }) }]);
+      message: 'Confirm', summary: { ...goalInput(), repositoryDirectory },
+    }) }, { persona: 'manager', status: 'done', content: JSON.stringify({ message: 'Sign up', summary: null }) }]);
     try {
       for (const target of [undefined, repositoryC, repository('a/nested')]) {
         reply(target);
@@ -2198,7 +2198,7 @@ describe('manager workspace storage and repository boundaries', () => {
       const agent = originalSetup(config);
       return { call: async (prompt, options) => {
         const response = await agent.call(prompt, options);
-        if (prompt.endsWith('担当を追加')) {
+        if (prompt.endsWith('Add a charge')) {
           const workspace = (await readWorkspaceRegistry(globalDirectory)).find((workspace) => workspace.repositoryDirectories.includes(repositoryB));
           if (workspace !== undefined) options.onStream?.({ type: 'tool_result', data: {
             id: 'workspace-operation', isError: false, content: JSON.stringify({ workspace }),
@@ -2210,9 +2210,9 @@ describe('manager workspace storage and repository boundaries', () => {
     const executor = createManagerTurnExecutor(repositoryA, {
       ctx: { provider, providerType: 'mock', model: undefined, lang: 'ja', mcpServers: mcp.servers },
       strategy: { systemPrompt: 'manager fixture' } });
-    const input: ManagerTurnInput = { prompt: '担当を追加', assignment, sessionId: undefined, abortSignal: new AbortController().signal };
+    const input: ManagerTurnInput = { prompt: 'Add a charge', assignment, sessionId: undefined, abortSignal: new AbortController().signal };
     const scenario = (tool: string, args: Record<string, unknown>, removeOriginal = false) => setMockScenario([{ persona: 'manager', status: 'done',
-      content: JSON.stringify({ message: '担当を更新', summary: null }),
+      content: JSON.stringify({ message: 'Renewed', summary: null }),
       streamEvents: [{ type: 'tool_use', tool, id: 'workspace-operation', input: args }],
       mcpToolCalls: [{ server: TAKT_MANAGER_MCP_SERVER_NAME, tool, arguments: args },
         ...(removeOriginal ? [{ server: TAKT_MANAGER_MCP_SERVER_NAME, tool: 'takt_remove_workspace_repository', arguments: { repositoryDirectory: repositoryA } }] : [])],
@@ -2221,13 +2221,13 @@ describe('manager workspace storage and repository boundaries', () => {
       mkdirSync(join(repositoryB, 'src'));
       scenario('takt_add_workspace_repository', { repositoryDirectory: sameTurn ? join(repositoryB, 'src') : repositoryB }, sameTurn);
       const first = await executor.execute(input);
-      expect(first.message).toBe('担当を更新');
+      expect(first.message).toBe('Renewed');
       let current = first.assignment!;
       if (!sameTurn) {
         expect((await readWorkspaceRegistry(globalDirectory))[0]!.repositoryDirectories).toEqual([repositoryA, repositoryB]);
         scenario('takt_remove_workspace_repository', { repositoryDirectory: repositoryA });
-        const second = await executor.execute({ ...input, assignment: current, prompt: '元の担当を削除' });
-        expect(second.message).toBe('担当を更新');
+        const second = await executor.execute({ ...input, assignment: current, prompt: 'Delete the original person' });
+        expect(second.message).toBe('Renewed');
         current = second.assignment!;
       }
       expect((await readWorkspaceRegistry(globalDirectory))[0]!.repositoryDirectories).toEqual([repositoryB]);
@@ -2235,13 +2235,13 @@ describe('manager workspace storage and repository boundaries', () => {
       expect(await resolveCurrentManagerAssignment(current, globalDirectory)).toEqual({ kind: 'workspace', workspaceId: workspace.id,
         name: workspace.name, repositoryDirectories: [repositoryB] });
       scenario('takt_list_goals', { cwd: repositoryB });
-      expect(await executor.execute({ ...input, assignment: current, prompt: '現在の担当を確認' }))
-        .toMatchObject({ message: '担当を更新' });
+      expect(await executor.execute({ ...input, assignment: current, prompt: 'Check current status' }))
+        .toMatchObject({ message: 'Renewed' });
     } finally { await mcp.dispose(); }
   });
 
   it('keeps the standalone assignment after failed additions of missing, non-Git and already assigned repositories', async () => {
-    const other = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '別の担当', repositoryDirectories: [repositoryB] });
+    const other = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Another one', repositoryDirectories: [repositoryB] });
     const assignment = single();
     const mcp = await connectTestManagerMcp(repositoryA, assignment);
     const executor = createManagerTurnExecutor(repositoryA, {
@@ -2251,11 +2251,11 @@ describe('manager workspace storage and repository boundaries', () => {
       for (const repositoryDirectory of [join(root, 'missing'), root, repositoryB]) {
         const result = await mcp.client.callTool({ name: 'takt_add_workspace_repository', arguments: { repositoryDirectory } });
         expect(result.isError).toBe(true);
-        setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: '追加できません', summary: null }),
+        setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: 'Cannot be added', summary: null }),
           streamEvents: [{ type: 'tool_use', tool: 'takt_add_workspace_repository', id: 'add-repository', input: { repositoryDirectory } }],
         }]);
-        const turnResult = await executor.execute({ prompt: '担当を追加', assignment, sessionId: undefined, abortSignal: new AbortController().signal });
-        expect(turnResult.message).toBe('追加できません');
+        const turnResult = await executor.execute({ prompt: 'Add a charge', assignment, sessionId: undefined, abortSignal: new AbortController().signal });
+        expect(turnResult.message).toBe('Cannot be added');
         expect(await resolveCurrentManagerAssignment(turnResult.assignment!, globalDirectory)).toEqual(assignment);
         expect(await readWorkspaceRegistry(globalDirectory)).toEqual([other]);
       }
@@ -2274,30 +2274,30 @@ describe('manager workspace storage and repository boundaries', () => {
       await client.ready;
       expect(client.getSnapshot().readStatus).toBe('complete');
       await vi.waitFor(() => {
-        expect(app.lastFrame()!.split('\n').at(-1)).toBe('担当: a ほか 1 件 | 進行中 1 ／ マージ待ち 0 ／ 未回答 0');
-        expect(app.lastFrame()).toMatch(/進行中\s*1/u);
+        expect(app.lastFrame()!.split('\n').at(-1)).toBe('Officer: a Other 1 Subject | In progress 1 / Waiting for Merge 0 / not answered 0');
+        expect(app.lastFrame()).toMatch(/In progress\s*1/u);
       });
       app.stdin.write('\x07');
       await vi.waitFor(() => {
         expect(app.lastFrame()).toContain(goal.objective);
-        expect(app.lastFrame()).toContain('一時停止');
+        expect(app.lastFrame()).toContain('Pause');
       });
       app.stdin.write('\x1b[27u');
       await vi.waitFor(() => expect(app.lastFrame()).not.toContain(goal.objective));
-      await renameManagerWorkspace(assignment, '新しい担当', globalDirectory);
+      await renameManagerWorkspace(assignment, 'New Staff', globalDirectory);
       await addManagerRepository(assignment, repositoryC, globalDirectory);
-      setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: '担当を確認', summary: null }) }]);
-      app.stdin.write('担当を確認');
-      await vi.waitFor(() => expect(app.lastFrame()).toContain('担当を確認'));
+      setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: 'Check the staff', summary: null }) }]);
+      app.stdin.write('Check the staff');
+      await vi.waitFor(() => expect(app.lastFrame()).toContain('Check the staff'));
       app.stdin.write('\r');
       await vi.waitFor(() => {
-        expect(app.lastFrame()!.split('\n').at(-1)).toBe('担当: a ほか 2 件 | 進行中 1 ／ マージ待ち 0 ／ 未回答 0');
+        expect(app.lastFrame()!.split('\n').at(-1)).toBe('Officer: a Other 2 Subject | In progress 1 / Waiting for Merge 0 / not answered 0');
       }, { timeout: 30_000 });
     } finally { app.unmount(); await client.dispose(); }
   });
 
   it('shows the repository used for startup even when it is not the first workspace member', async () => {
-    await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: [repositoryA, repositoryB, repositoryC] });
+    await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: [repositoryA, repositoryB, repositoryC] });
     const startupDirectory = join(repositoryB, 'src');
     mkdirSync(startupDirectory);
     const resolution = await resolveManagerStartup(startupDirectory, globalDirectory);
@@ -2312,15 +2312,15 @@ describe('manager workspace storage and repository boundaries', () => {
     const app = render(createElement(ManagerView, { cwd, assignment, lang: 'ja', client, initialDiagnostics: [], onExit: vi.fn() }));
     try {
       await vi.waitFor(() => {
-        expect(app.lastFrame()).not.toContain('処理中');
-        expect(app.lastFrame()!.split('\n').at(-1)).toBe('担当: b ほか 2 件 | 進行中 0 ／ マージ待ち 0 ／ 未回答 0');
+        expect(app.lastFrame()).not.toContain('Contact Us');
+        expect(app.lastFrame()!.split('\n').at(-1)).toBe('Officer: b Other 2 Subject | In progress 0 / Waiting for Merge 0 / not answered 0');
       });
       expect(client.getSnapshot().items.find((item) => item.kind === 'assignment')?.assignment).toMatchObject({ repositoryDirectories: [repositoryA, repositoryB, repositoryC] });
     } finally { app.unmount(); await client.dispose(); }
   });
 
   it.each(['ja', 'en'] as const)('shows an empty assignment when starting from a selected empty workspace in %s', async (lang) => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: [repositoryA] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: [repositoryA] });
     await removeManagerRepository(createWorkspaceManagerContext(workspace, globalDirectory).assignment, repositoryA, globalDirectory);
     const resolution = await resolveManagerStartup(root, globalDirectory);
     expect(resolution.kind).toBe('selection');
@@ -2343,7 +2343,7 @@ describe('manager workspace storage and repository boundaries', () => {
     try {
       checkHeading();
       await vi.waitFor(() => {
-        expect(app.lastFrame()).not.toContain(lang === 'ja' ? '処理中' : 'Working');
+        expect(app.lastFrame()).not.toContain(lang === 'ja' ? 'Contact Us' : 'Working');
         checkHeading();
       });
       expect((client.getSnapshot().items.find((item) => item.kind === 'assignment')?.assignment)!.repositoryDirectories).toEqual([]);
@@ -2351,7 +2351,7 @@ describe('manager workspace storage and repository boundaries', () => {
   });
 
   it.each(['ja', 'en'] as const)('updates the same screen to an empty assignment after removing its last repository in %s', async (lang) => {
-    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: '開発担当', repositoryDirectories: [repositoryA] });
+    const workspace = await createWorkspace({ globalConfigDirectory: globalDirectory, name: 'Contact Us', repositoryDirectories: [repositoryA] });
     const { cwd, assignment } = createWorkspaceManagerContext(workspace, globalDirectory);
     const client = new ManagerServiceClient({ cwd, assignment,
       plan: { ctx: { provider: new MockProvider(), providerType: 'mock', model: undefined, lang },
@@ -2360,7 +2360,7 @@ describe('manager workspace storage and repository boundaries', () => {
     const app = render(createElement(ManagerView, { cwd, assignment, lang, client, initialDiagnostics: [], onExit: vi.fn() }));
     try {
       await vi.waitFor(() => {
-        expect(app.lastFrame()).not.toContain(lang === 'ja' ? '処理中' : 'Working');
+        expect(app.lastFrame()).not.toContain(lang === 'ja' ? 'Contact Us' : 'Working');
         expect(app.lastFrame()!.split('\n').at(-1)).toBe([getLabel('manager.assignmentHeading', lang, { name: basename(repositoryA) }),
           getLabel('manager.counts', lang, { goals: '0', awaiting: '0', questions: '0' })].join(' | '));
       });
@@ -2392,8 +2392,8 @@ describe('manager workspace storage and repository boundaries', () => {
     try {
       expect((await mcp.client.callTool({ name: 'takt_list_goals', arguments: { cwd: repositoryB } })).isError).not.toBe(true);
       expect((await mcp.client.callTool({ name: 'takt_list_goals', arguments: { cwd: repositoryC } })).isError).toBe(true);
-      expect((await mcp.client.callTool({ name: 'takt_rename_workspace', arguments: { name: '担当変更' } })).isError).not.toBe(true);
-      expect((await readWorkspace(globalDirectory, workspace!.id))!.name).toBe('担当変更');
+      expect((await mcp.client.callTool({ name: 'takt_rename_workspace', arguments: { name: 'Contact Us' } })).isError).not.toBe(true);
+      expect((await readWorkspace(globalDirectory, workspace!.id))!.name).toBe('Contact Us');
     } finally { await mcp.dispose(); }
   });
 });

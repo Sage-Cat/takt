@@ -24,7 +24,7 @@ describe('conversation identity and schema', () => {
   it.each(['reserved', 'registered'] as const)('persists a director proposal and its %s approval with the selected manager', (state) => {
     const managerId = conversationId({ kind: 'repository', repositoryDirectory: '/blog' });
     const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog', managerId,
-      summary: { objective: '記事一覧', outOfScope: ['編集'], acceptanceCriteria: ['一覧できる'], constraints: [] } };
+      summary: { objective: 'List of articles', outOfScope: ['Edit'], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
     const approval = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog', managerId,
       goalId: '11111111-1111-4111-8111-111111111111', state };
     const record = { ...directorConversationRecord(), revision: state === 'reserved' ? 4 : 5,
@@ -35,7 +35,7 @@ describe('conversation identity and schema', () => {
   it('rejects a director reservation for a different manager than the pending proposal', () => {
     const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog',
       managerId: conversationId({ kind: 'repository', repositoryDirectory: '/blog' }),
-      summary: { objective: '記事一覧', outOfScope: [], acceptanceCriteria: ['一覧できる'], constraints: [] } };
+      summary: { objective: 'List of articles', outOfScope: [], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
     const record = { ...directorConversationRecord(), revision: 4, proposals: [pending],
       approvals: [{ proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog',
         managerId: conversationId({ kind: 'workspace', workspaceId: '11111111-1111-4111-8111-111111111111' }),
@@ -83,7 +83,7 @@ describe('conversation identity and schema', () => {
 
   it.each([
     { schemaVersion: 3 }, { revision: -1 }, { revision: Number.MAX_SAFE_INTEGER + 1 },
-    { id: `manager-${'0'.repeat(64)}` }, { message: 'あいことばキリン' },
+    { id: `manager-${'0'.repeat(64)}` }, { message: 'Ai Word Kirin' },
     { proposals: [{ ...(conversationRecord('/work/example').proposals[0] ?? null), revision: 3 }] },
   ])('rejects invalid persisted metadata %j', (invalid) => {
     expect(ConversationRecordSchema.safeParse({ ...conversationRecord('/work/example'), ...invalid }).success).toBe(false);
@@ -126,7 +126,7 @@ describe('conversation identity and schema', () => {
     expect(messages).toHaveLength(MAX_PENDING_MESSAGES);
   });
 
-  it.each(['a', 'あ', '\n'])('limits the complete pending JSON in UTF-8 bytes, including escaping (%j)', (unit) => {
+  it.each(['a', 'Oh', '\n'])('limits the complete pending JSON in UTF-8 bytes, including escaping (%j)', (unit) => {
     const record = conversationRecord('/work/example');
     const message = { operationId: randomUUID(), text: '', speaker: record.counterpart,
       agentOverrides: { provider: 'mock' as const, model: 'chosen' } };
@@ -175,7 +175,7 @@ describe('pending proposal collection', () => {
   function proposal(proposalId: string, revision = 1) {
     return { proposalId, revision, repositoryDirectory: '/blog',
       managerId: conversationId({ kind: 'repository', repositoryDirectory: '/blog' }),
-      summary: { objective: '記事一覧', outOfScope: [], acceptanceCriteria: ['一覧できる'], constraints: [] } };
+      summary: { objective: 'List of articles', outOfScope: [], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
   }
   function record(agent: 'director' | 'manager', proposals: unknown[]) {
     const base = agent === 'director' ? directorConversationRecord() : conversationRecord('/blog');

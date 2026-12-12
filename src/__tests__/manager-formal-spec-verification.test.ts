@@ -142,8 +142,8 @@ it.each([
   const controller = new AbortController();
   const events: string[] = [];
   const failure = new Error('generation failed');
-  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n末尾';
-  const expected = 'a'.repeat(16378) + ' [REDACTED]\n末尾';
+  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n End';
+  const expected = 'a'.repeat(16378) + ' [REDACTED]\n End';
   f.call.mockImplementationOnce(async (_prompt, options) => {
     options.onStream!({ type: 'text', data: { text } });
     if (cancelled) controller.abort();
@@ -151,7 +151,7 @@ it.each([
     return { ...success, status: ending === 'error' ? 'error' : 'done', content: 'generated specification',
       ...(ending === 'error' ? { error: failure.message } : {}) };
   });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null } });
   const execution = f.executor.execute({ ...f.input, abortSignal: controller.signal,
     onText: (message) => events.push(message) }).finally(() => { events.push('settled'); });
   if (ending === 'done' && !cancelled) await execution;
@@ -174,46 +174,46 @@ it('flushes generation and interpretation text separately and suppresses interpr
   const onText = vi.fn<(message: string) => void>();
   const controller = new AbortController();
   f.call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '仕様を作成します。' } });
+    options.onStream!({ type: 'text', data: { text: 'Create specifications.' } });
     return { ...success, content: '```quint\nmodule csv {}\n```' };
   });
   f.call.mockImplementationOnce(async (_prompt, options) => {
-    expect(onText).toHaveBeenCalledExactlyOnceWith('仕様を作成します。');
-    options.onStream!({ type: 'text', data: { text: '解釈中の未確定本文' } });
+    expect(onText).toHaveBeenCalledExactlyOnceWith('Create specifications.');
+    options.onStream!({ type: 'text', data: { text: 'Undetermined text during interpretation' } });
     controller.abort();
     return { ...success, content: '', structuredOutput: { message: 'result', summary: null } };
   });
   await f.executor.execute({ ...f.input, onText, abortSignal: controller.signal });
-  expect(onText).toHaveBeenCalledExactlyOnceWith('仕様を作成します。');
+  expect(onText).toHaveBeenCalledExactlyOnceWith('Create specifications.');
   expect(cleanupFormalSpecVerificationArtifacts).toHaveBeenCalledExactlyOnceWith(verification);
 });
 it.each([false, true])('publishes only normal-tool interpretation text and suppresses final-output text (withTool=%s)', async (withTool) => {
   const f = fixture();
   const messages: string[] = [];
-  const structuredOutput = { message: '検証結果', summary: null };
-  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + 'あ'.repeat(6000) + '後続';
-  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + 'あ'.repeat(6000) + '後続';
+  const structuredOutput = { message: 'Test results', summary: null };
+  const text = 'a'.repeat(16378) + ' sk-abcdefghijk\n' + 'Oh'.repeat(6000) + 'Continue';
+  const expected = 'a'.repeat(16378) + ' [REDACTED]\n' + 'Oh'.repeat(6000) + 'Continue';
   f.call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '仕様を作成します。' } });
+    options.onStream!({ type: 'text', data: { text: 'Create specifications.' } });
     return { ...success, content: 'generated specification' };
   });
   f.call.mockImplementationOnce(async (_prompt, options) => {
-    expect(messages).toEqual(['仕様を作成します。']);
+    expect(messages).toEqual(['Create specifications.']);
     options.onStream!({ type: 'text', data: { text } });
     if (withTool) {
       options.onStream!({ type: 'tool_use', data: { id: 'read', tool: 'Read', input: {} } });
       expect(messages.slice(1).join('')).toBe(expected);
       options.onStream!({ type: 'tool_result', data: { id: 'read', content: '', isError: false } });
     }
-    options.onStream!({ type: 'text', data: { text: '解釈しました。'.repeat(6000) } });
+    options.onStream!({ type: 'text', data: { text: 'I interpreted.'.repeat(6000) } });
     options.onStream!({ type: 'text', data: { text: JSON.stringify(structuredOutput) } });
     options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: structuredOutput } });
     return { ...success, content: '', structuredOutput };
   });
   const result = await f.executor.execute({ ...f.input, onText: (text) => messages.push(text) });
-  expect(messages.join('')).toBe('仕様を作成します。' + (withTool ? expected : ''));
+  expect(messages.join('')).toBe('Create specifications.' + (withTool ? expected : ''));
   for (const chunk of messages) expect(Buffer.byteLength(chunk)).toBeLessThanOrEqual(MAX_CONVERSATION_TEXT_BYTES);
-  expect(result).toMatchObject({ message: '検証結果', summary: null, assignment: f.input.assignment });
+  expect(result).toMatchObject({ message: 'Test results', summary: null, assignment: f.input.assignment });
   expect(runFormalSpecVerification).toHaveBeenCalledExactlyOnceWith('generated specification', '/repo', {
     abortSignal: f.input.abortSignal, modelCheckTimeoutSeconds: 42,
   });
@@ -222,8 +222,8 @@ it.each([false, true])('publishes only normal-tool interpretation text and suppr
 it('uses the interactive checker and returns its result to the same read-only manager session', async () => {
   const f = fixture();
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```\n```alloy\nsig CSV {}\n```', sessionId: 'generated' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証を通過しました。', summary: null }, sessionId: 'interpreted' });
-  expect(await f.executor.execute(f.input)).toMatchObject({ message: '検証を通過しました。', summary: null, sessionId: 'interpreted' });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'I passed the validation.', summary: null }, sessionId: 'interpreted' });
+  expect(await f.executor.execute(f.input)).toMatchObject({ message: 'I passed the validation.', summary: null, sessionId: 'interpreted' });
   expect(runFormalSpecVerification).toHaveBeenCalledExactlyOnceWith('```quint\nmodule csv {}\n```\n```alloy\nsig CSV {}\n```', '/repo', {
     abortSignal: f.input.abortSignal, modelCheckTimeoutSeconds: 42,
   });
@@ -236,12 +236,12 @@ it('uses the interactive checker and returns its result to the same read-only ma
 });
 it('returns the interactive unavailable message without calling providers or checkers when disabled', async () => {
   const f = fixture(false);
-  expect(await f.executor.execute(f.input)).toMatchObject({ message: '/verify は形式仕様モードでのみ使用できます。', sessionId: 'same-conversation' });
+  expect(await f.executor.execute(f.input)).toMatchObject({ message: '/verify is only available in formal specification mode.', sessionId: 'same-conversation' });
   expect(f.call).not.toHaveBeenCalled(); expect(runFormalSpecVerification).not.toHaveBeenCalled();
 });
 it('does not verify a normal proposal automatically', async () => {
   const f = fixture(); const { verify: _verify, ...input } = f.input;
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '登録案です。', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Registration', summary: null } });
   await f.executor.execute(input);
   expect(runFormalSpecVerification).not.toHaveBeenCalled();
 });
@@ -265,8 +265,8 @@ it('reports retained artifacts for a counterexample', async () => {
   const f = fixture();
   vi.mocked(runFormalSpecVerification).mockResolvedValue({ ...verification, verdict: 'failed', artifactRetention: { status: 'passed' } });
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '反例が見つかりました。', summary: null } });
-  expect((await f.executor.execute(f.input)).message).toContain('検証の仕様とログを保持しました: /repo/.takt/runs/verify-test');
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Examples found.', summary: null } });
+  expect((await f.executor.execute(f.input)).message).toContain('Verification specifications and logs retained at: /repo/.takt/runs/verify-test');
 });
 it('does not start checkers after cancellation during generation', async () => {
   const f = fixture(); const controller = new AbortController();
@@ -279,7 +279,7 @@ it('does not start checkers after cancellation during generation', async () => {
 it('adds the progress notes guidance to the manager, generator and interpreter prompts without replacing them', async () => {
   const f = fixture();
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null } });
 
   await f.executor.execute(f.input);
 
@@ -296,12 +296,12 @@ it.each([true, false])('uses manager-only generation guidance with comments=%s',
   const f = fixture();
   f.input.verify.comments = comments;
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null } });
   await f.executor.execute(f.input);
   const prompt = f.setup.mock.calls[1]![0].systemPrompt!;
-  expect(prompt).toContain('このゴールでは Quint と Alloy の両方を常に含める。');
-  expect(prompt).not.toContain('タスクがその記法ではどうしても表現できない場合にだけ');
-  expect(prompt.includes('Quint と Alloy の各コードブロック内では')).toBe(comments);
+  expect(prompt).toContain('Always include both Quint and Alloy for this goal.');
+  expect(prompt).not.toContain('If the task can not be expressed by the notation');
+  expect(prompt.includes('Within each Quint and Alloy code block')).toBe(comments);
 });
 
 
@@ -311,7 +311,7 @@ it('keeps provider calls in the conversation directory while verifying another r
     runDirectory: '/other/.takt/runs/verify-test', specifications: { quint: '/other/spec.qnt' }, logs: {},
   } });
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```', sessionId: 'generated' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null } });
   await f.executor.execute({ ...f.input, verify: { ...f.input.verify, repositoryDirectory: '/other' } });
   expect(f.setup.mock.calls[1]![0].systemPrompt).toContain('"/other"');
   for (const [, options] of f.call.mock.calls) expect(options).toMatchObject({ cwd: '/repo', callerManagedSession: true });
@@ -339,7 +339,7 @@ it.each([
   expect(serialized).not.toBeNull();
   expect(JSON.parse(serialized![1]!)).toEqual(result);
   expect(output.message).toContain('/repo/.takt/runs/verify-test');
-  expect(output.message).toContain('検証の仕様とログを保持しました');
+  expect(output.message).toContain('Verification specifications and logs retained at');
   expect(runFormalSpecVerification).toHaveBeenCalledTimes(1);
   expect(cleanupFormalSpecVerificationArtifacts).toHaveBeenCalledExactlyOnceWith(result);
 });
@@ -367,7 +367,7 @@ it('recovers a rejected generation session before verifying and interpreting in 
     expect(options).toMatchObject({ cwd: '/repo', sessionId: undefined, callerManagedSession: true });
     return { ...success, content: '```quint\nmodule csv {}\n```', sessionId: 'fresh' };
   });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null }, sessionId: 'interpreted' });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null }, sessionId: 'interpreted' });
   expect(await f.executor.execute(f.input)).toMatchObject({ sessionId: 'interpreted' });
   expect(f.call.mock.calls[0]![1].sessionId).toBe('same-conversation');
   expect(f.call.mock.calls[2]![1].sessionId).toBe('fresh');
@@ -379,7 +379,7 @@ it('does not reuse a rejected generation session when the fresh response has no 
   const f = fixture();
   f.call.mockResolvedValueOnce({ ...success, status: 'error', content: '', failureCategory: 'session_continuation_unsupported' });
   f.call.mockResolvedValueOnce({ ...success, content: '```quint\nmodule csv {}\n```' });
-  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: '検証結果', summary: null } });
+  f.call.mockResolvedValueOnce({ ...success, content: '', structuredOutput: { message: 'Test results', summary: null } });
   expect((await f.executor.execute(f.input)).sessionId).toBeUndefined();
   expect(f.call.mock.calls[2]![1].sessionId).toBeUndefined();
 });

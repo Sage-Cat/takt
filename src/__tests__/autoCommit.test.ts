@@ -284,13 +284,13 @@ describe('autoCommitAndPush', () => {
       return '';
     });
 
-    await autoCommitAndPush('/tmp/clone', '認証機能を追加する', '/project');
+    await autoCommitAndPush('/tmp/clone', 'Adding authentication function', '/project');
 
     const commitCall = mockExecFileSync.mock.calls.find(
       call => includesCommand(call[1] as string[], 'commit')
     );
     const args = commitCall![1] as string[];
-    expect(args[args.indexOf('-m') + 1]).toBe('takt: 認証機能を追加する');
+    expect(args[args.indexOf('-m') + 1]).toBe('takt: Adding authentication function');
   });
 
   it('should allow hooks and filters only when explicitly configured while retaining literal path handling', async () => {

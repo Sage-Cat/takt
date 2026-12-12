@@ -787,7 +787,7 @@ describe('resumeDirectRun', () => {
     mockReadRunContextOrderContent.mockReturnValue([
       'Order file instruction with [Image #1].',
       '',
-      '## 添付画像',
+      '## Attached Images',
       '',
       '- [Image #1]: `attachments/image-1.png`',
     ].join('\n'));
@@ -862,7 +862,7 @@ describe('resumeDirectRun', () => {
     mockReadRunContextOrderContent.mockReturnValue([
       'Order file instruction with [Image #1].',
       '',
-      '## 添付画像',
+      '## Attached Images',
       '',
       '- [Image #1]: `attachments/image-1.png`',
     ].join('\n'));

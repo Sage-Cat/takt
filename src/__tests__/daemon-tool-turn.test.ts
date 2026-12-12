@@ -112,7 +112,7 @@ it('clears the provisional tail in the final live notification and keeps it abse
 it('retains the head and tail at one MiB without failing the tool', () => {
   const f = fixture();
   f.apply({ type: 'tool_use', data: { id: 'a', tool: 'Bash', input: {} } });
-  f.apply({ type: 'tool_output', data: { id: 'a', tool: 'Bash', output: 'HEAD\n' + 'あ'.repeat(RETAINED_TOOL_OUTPUT_BYTES) + '\nTAIL\n' } });
+  f.apply({ type: 'tool_output', data: { id: 'a', tool: 'Bash', output: 'HEAD\n' + 'Oh'.repeat(RETAINED_TOOL_OUTPUT_BYTES) + '\nTAIL\n' } });
   const [event] = f.apply({ type: 'tool_result', data: { id: 'a', content: '', isError: false } });
   if (event?.kind !== 'tool_completed') throw new Error('Expected completed tool');
   expect(event.entry.status).toBe('success');

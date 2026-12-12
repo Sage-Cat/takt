@@ -405,7 +405,7 @@ describe('executeWorkflow structuredCaller injection', () => {
     }
   });
 
-  it('global provider が cursor のとき prompt-based judge へ委譲できること', async () => {
+  it('So, let’s go back to what we saw in this video', async () => {
     mockGetProvider.mockReturnValue({ supportsStructuredOutput: false });
     mockResolvedWorkflowConfigValues({
       notificationSound: true,
@@ -452,7 +452,7 @@ describe('executeWorkflow structuredCaller injection', () => {
     expect(runOptions).not.toHaveProperty('outputSchema');
   });
 
-  it('外部にある run context の OpenCode server を run 完了時に閉じる', async () => {
+  it('Close OpenCode server for external run context at run completion', async () => {
     const runPathsDirectory = mkdtempSync(join(tmpdir(), 'takt-structured-caller-runs-'));
     cleanupDirs.push(runPathsDirectory);
     const contextDirectory = join(runPathsDirectory, 'external-context-run', 'context');
@@ -476,7 +476,7 @@ describe('executeWorkflow structuredCaller injection', () => {
     ]);
   });
 
-  it('PR実行APIが同じPRとcloneのcontextおよび方式をengineへ渡す', async () => {
+  it('So we’re going to go through all of these', async () => {
     const { runWorkflowExecution } = await import('../features/tasks/execute/workflowExecutionApi.js');
     const cloneCwd = join(projectCwd, 'clone');
     mkdirSync(cloneCwd);
@@ -522,7 +522,7 @@ steps:
     }
   });
 
-  it('global provider が claude のとき structured output caller へ委譲できること', async () => {
+  it('And that’s what we’re going to do', async () => {
     mockGetProvider.mockReturnValue({ supportsStructuredOutput: true });
     mockResolvedWorkflowConfigValues({
       notificationSound: true,
@@ -573,7 +573,7 @@ steps:
     expect(runOptions).toHaveProperty('outputSchema');
   });
 
-  it('judgeStatus は unsupported provider で prompt-based fallback を使うこと', async () => {
+  it('judgeStatus  unsupported provider  prompt-based fallback Use', async () => {
     mockGetProvider.mockImplementation((provider: string) => ({
       supportsStructuredOutput: provider === 'claude',
     }));
@@ -642,7 +642,7 @@ steps:
     expect(secondRunOptions).not.toHaveProperty('outputSchema');
   });
 
-  it('judgeStatus は supported provider で native structured output を使うこと', async () => {
+  it('judgeStatus  supported provider  native structured output Use', async () => {
     mockGetProvider.mockImplementation((provider: string) => ({
       supportsStructuredOutput: provider === 'claude',
     }));
@@ -821,7 +821,7 @@ steps:
     });
   });
 
-  it('should resolve workflow_call named lookup to builtin when project と user に child が無い', async () => {
+  it('Should save workflow_call lookup to build when project and user do not have children', async () => {
     const projectDir = mkdtempSync(join(tmpdir(), 'takt-project-'));
     const configDir = mkdtempSync(join(tmpdir(), 'takt-config-'));
     const externalDir = mkdtempSync(join(tmpdir(), 'takt-external-'));

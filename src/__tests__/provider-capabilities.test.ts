@@ -10,7 +10,7 @@ import {
 } from '../infra/providers/provider-capabilities.js';
 
 describe('provider capabilities module boundary', () => {
-  it('provider-neutral な allowedTools capability は opencode を許可し cursor と codex を拒否する', () => {
+  it('Provider-neutral allowedTools capbility allows opencode and rejects command and codex', () => {
     expect(providerSupportsAllowedTools('claude')).toBe(true);
     expect(providerSupportsAllowedTools('opencode')).toBe(true);
     expect(providerSupportsAllowedTools('pi')).toBe(true);
@@ -18,7 +18,7 @@ describe('provider capabilities module boundary', () => {
     expect(providerSupportsAllowedTools('codex')).toBe(false);
   });
 
-  it('claude 専用 allowedTools と mcp_servers の既存 capability 契約は維持する', () => {
+  it('Keep existing capbility contracts with claude allowedTools and mmp_serresert', () => {
     expect(providerSupportsClaudeAllowedTools('claude')).toBe(true);
     expect(providerSupportsClaudeAllowedTools('opencode')).toBe(false);
     expect(providerSupportsMcpServers('claude')).toBe(true);
@@ -26,7 +26,7 @@ describe('provider capabilities module boundary', () => {
     expect(providerSupportsMcpServers('opencode')).toBe(true);
   });
 
-  it('mcp_servers は allowedTools と同様に provider ごとの明示 capability で管理する', () => {
+  it('mcp_servers  allowedTools Like provider PERSONAL DISCLOSURE capability Manage with', () => {
     expect(providerSupportsAllowedTools('claude')).toBe(true);
     expect(providerSupportsMcpServers('claude')).toBe(true);
     expect(providerSupportsAllowedTools('opencode')).toBe(true);
@@ -44,7 +44,7 @@ describe('provider capabilities module boundary', () => {
     expect(providerSupportsMcpServers('deepseek-harness')).toBe(false);
   });
 
-  it('maxTurns capability は SDK payload 非対応 provider を明示的に拒否する', () => {
+  it('maxTurns capability  SDK payload Contact Us provider to explicitly reject', () => {
     expect(providerSupportsMaxTurns('claude')).toBe(true);
     expect(providerSupportsMaxTurns('claude-terminal')).toBe(false);
     expect(providerSupportsMaxTurns('opencode')).toBe(false);
@@ -52,7 +52,7 @@ describe('provider capabilities module boundary', () => {
     expect(providerSupportsMaxTurns('deepseek-harness')).toBe(false);
   });
 
-  it('native image input capability は SDK に実画像を渡せる provider だけを許可する', () => {
+  it('Natural image information allows only the profiler to pass real images to SDK', () => {
     expect(providerSupportsNativeImageInput('codex')).toBe(true);
     expect(providerSupportsNativeImageInput('claude-sdk')).toBe(true);
     expect(providerSupportsNativeImageInput('claude')).toBe(true);
@@ -63,12 +63,12 @@ describe('provider capabilities module boundary', () => {
     expect(providerSupportsNativeImageInput('deepseek-harness')).toBe(false);
   });
 
-  it('Pi と DeepSeek Harness は structured output をサポートしない', () => {
+  it('Pi and DeepSeter Harness do not support expanded output', () => {
     expect(providerSupportsStructuredOutput('pi')).toBe(false);
     expect(providerSupportsStructuredOutput('deepseek-harness')).toBe(false);
   });
 
-  it('非編集 step の allowedTools 判定は provider capability 境界に閉じる', () => {
+  it('Unedited step  allowedTools - What’s the verdict? provider capability Close to the border', () => {
     expect(providerKeepsAllowedToolWithoutEdit('opencode', 'apply_patch')).toBe(false);
     expect(providerKeepsAllowedToolWithoutEdit('opencode', 'Edit')).toBe(false);
     expect(providerKeepsAllowedToolWithoutEdit('opencode', 'read')).toBe(true);

@@ -21,7 +21,7 @@ const assignment: ManagerAssignment = { kind: 'workspace', workspaceId: epicWork
   name: 'Epic workspace', repositoryDirectories: [cwd, secondRepository] };
 
 function memberEpic(): Epic {
-  // 同じゴールIDが別リポジトリにある場合も、それぞれの進捗とSHAを表示する。
+  // Even if the same goal ID is in a separate repository, show each progress and SSA.
   const members = [cwd, secondRepository].map((repositoryDirectory) => ({ repositoryDirectory, goalId: goalRecord().id }));
   return { ...epicRecord(), members,
     targets: members.map((member, index) => ({ ...member, targetSha: (index === 0 ? 'b' : 'c').repeat(40) })) };
@@ -91,8 +91,8 @@ it('opens Epic detail without sending an approval after Quint hides an Issue cho
 });
 
 function currentEvidenceRow(app: ReturnType<typeof render>): string {
-  const row = app.lastFrame()!.split('\n').find((line) => /current.*evidence|現在.*証拠/iu.test(line));
-  expect(row, '現在の証拠を履歴と区別して表示する').toBeDefined();
+  const row = app.lastFrame()!.split('\n').find((line) => /current.*evidence|Now.*Evidence/iu.test(line));
+  expect(row, 'Show current evidence differentiated from history').toBeDefined();
   return row!;
 }
 
@@ -112,8 +112,8 @@ describe.each(['en', 'ja'] as const)('manager Epic navigation (%s)', (lang) => {
         expect(app.lastFrame()).toContain(target.goalId);
         expect(app.lastFrame()).toContain(target.targetSha);
       }
-      expect(app.lastFrame()).toMatch(/completed|完了/iu);
-      expect(app.lastFrame()).toMatch(/aborted|中止/iu);
+      expect(app.lastFrame()).toMatch(/completed|Completed/iu);
+      expect(app.lastFrame()).toMatch(/aborted|Cancel/iu);
     });
     app.stdin.write(ESC);
     await waitFor(() => {
@@ -149,14 +149,14 @@ describe.each(['en', 'ja'] as const)('manager Epic navigation (%s)', (lang) => {
     app.stdin.write(DOWN);
     app.stdin.write(ENTER);
     await waitFor(() => expect(app.lastFrame()).toContain('d'.repeat(40)));
-    expect(app.lastFrame()).toMatch(/aborted|中止/iu);
+    expect(app.lastFrame()).toMatch(/aborted|Cancel/iu);
     app.stdin.write(ESC);
     await waitFor(() => expect(app.lastFrame()).not.toContain('d'.repeat(40)));
     app.stdin.write('\x1b[A');
     app.stdin.write(ENTER);
     await waitFor(() => expect(app.lastFrame()).toContain(completed.targets[0]!.targetSha));
     expect(app.lastFrame()).toContain(started.run.id);
-    expect(app.lastFrame()).toMatch(/unknown|unavailable|not (?:available|loaded)|未取得|不明/iu);
+    expect(app.lastFrame()).toMatch(/unknown|unavailable|not (?:available|loaded)|Unacquired|Unknown/iu);
     expect(client.submit).not.toHaveBeenCalled();
   });
 });
@@ -190,7 +190,7 @@ it('refreshes the same open detail after evidence invalidation, member changes a
   await waitFor(() => {
     expect(app.lastFrame()).toContain(current.run.id);
     expect(app.lastFrame()).toContain(old.run.id);
-    expect(app.lastFrame()).toMatch(/stale|古い/iu);
+    expect(app.lastFrame()).toMatch(/stale|old/iu);
     expect(currentEvidenceRow(app)).not.toContain(old.run.id);
     expect(currentEvidenceRow(app)).not.toContain(started.run.id);
   });
@@ -411,7 +411,7 @@ it('scrolls the detail to the end and back without editing or sending the conver
 it('formats complete evidence at a narrow width while removing terminal controls and sensitive values', () => {
   const started = beginEpicVerification(memberEpic(), verificationRunId, verificationStartedAt);
   const verified = applyEpicVerificationResult(started.epic, verificationResultFor(started.run));
-  const item = snapshot({ ...verified, objective: '\x1b[31mAPI\x1b[0m と画面 sk-abcdefgh1234' }, progress(verified));
+  const item = snapshot({ ...verified, objective: '\x1b[31mAPI\x1b[0m and screen sk-abcdefgh1234' }, progress(verified));
   const lines = formatManagerEpicDetail(item, 'ja', 24);
   const text = lines.join('');
   expect(text).toContain('[REDACTED]');

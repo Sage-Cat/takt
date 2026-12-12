@@ -76,7 +76,7 @@ describe('CLI watch command', () => {
     }
   });
 
-  it('watch コマンドに --ignore-exceed オプションを登録する', () => {
+  it('Enroll --ignore-exceedd options to the watch command', () => {
     const watchCommand = commandMocks.get('root.watch');
 
     expect(watchCommand).toBeTruthy();
@@ -86,7 +86,7 @@ describe('CLI watch command', () => {
     );
   });
 
-  it('watch 実行時に ignoreExceed を agentOverrides と合わせて watchTasks へ渡す', async () => {
+  it('watch When I run it ignoreExceed  agentOverrides Contact Us watchTasks Pass to', async () => {
     mockProgramOpts.provider = 'codex';
     mockProgramOpts.model = 'gpt-5';
     mockProgramOpts.autoStrategy = 'performance';
@@ -111,7 +111,7 @@ describe('CLI watch command', () => {
     });
   });
 
-  it('watch 実行時に --ignore-exceed 未指定なら ignoreExceed を渡さない', async () => {
+  it('watch When I run it --ignore-exceed Unspecified ignoreExceed Don’t get it', async () => {
     mockProgramOpts.provider = 'codex';
 
     const watchAction = commandActions.get('root.watch');
@@ -125,7 +125,7 @@ describe('CLI watch command', () => {
     });
   });
 
-  it('watch 実行時に --ignore-exceed 未指定なら config 由来 ignore_exceed を上書きしない', async () => {
+  it('Do not overwrite issue_execred from conf', async () => {
     const watchAction = commandActions.get('root.watch');
     const watchCommand = commandMocks.get('root.watch');
 

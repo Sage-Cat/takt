@@ -33,7 +33,7 @@ function mockPort(receive: ReturnType<typeof vi.fn>) {
 }
 function message(overrides: Record<string, unknown> = {}): SlackEvent {
   return { type: 'events_api', body: { team_id: 'T1', event: {
-    type: 'message', channel: 'C0123', user: 'U0AAA', ts: '1700000000.000001', text: '状況は？', ...overrides,
+    type: 'message', channel: 'C0123', user: 'U0AAA', ts: '1700000000.000001', text: 'What is the situation?', ...overrides,
   } } };
 }
 it('dispatches authorized messages preserving thread and user identity', async () => {
@@ -42,17 +42,17 @@ it('dispatches authorized messages preserving thread and user identity', async (
   await dispatchSlackEvent(message(), ports);
   await dispatchSlackEvent(message({ thread_ts: '1700000000.000001', ts: '1700000000.000002' }), ports);
   expect(receive.mock.calls).toEqual(Array.from({ length: 2 }, () => [
-    { teamId: 'T1', channelId: 'C0123', userId: 'U0AAA', parentTs: '1700000000.000001' }, '状況は？', expect.any(String),
+    { teamId: 'T1', channelId: 'C0123', userId: 'U0AAA', parentTs: '1700000000.000001' }, 'What is the situation?', expect.any(String),
   ]));
 });
 it('dispatches a broadcast reply once using its own text and parent thread', async () => {
   const receive = vi.fn();
-  await dispatchSlackEvent(message({ subtype: 'thread_broadcast', text: '返信本文',
+  await dispatchSlackEvent(message({ subtype: 'thread_broadcast', text: 'Contact Us',
     ts: '1700000000.000003', thread_ts: '1700000000.000001',
-    root: { text: '親投稿', ts: '1700000000.000001' },
+    root: { text: 'Parent Post', ts: '1700000000.000001' },
   }), new Map([['C0123', { allowedUserIds: ['U0AAA'], port: mockPort(receive) }]]));
   expect(receive).toHaveBeenCalledExactlyOnceWith(
-    { teamId: 'T1', channelId: 'C0123', userId: 'U0AAA', parentTs: '1700000000.000001' }, '返信本文', expect.any(String),
+    { teamId: 'T1', channelId: 'C0123', userId: 'U0AAA', parentTs: '1700000000.000001' }, 'Contact Us', expect.any(String),
   );
 });
 it.each([{ user: 'U0BBB' }, { channel: 'C0999' }, { channel_type: 'im' }, { channel_type: 'mpim' }, { bot_id: 'B1' }])(
@@ -141,7 +141,7 @@ it.each(['channel', 'thread', 'broadcast', 'button'] as const)(
         } else {
           expect(port.receive).toHaveBeenCalledExactlyOnceWith(
             { teamId: 'T1', channelId, userId: 'U_ALLOWED', parentTs: route === 'channel' ? '1700000000.000001' : 'parent' },
-            '状況は？', expect.any(String));
+            'What is the situation?', expect.any(String));
           expect(port.receiveAction).not.toHaveBeenCalled();
         }
       }
@@ -164,7 +164,7 @@ it('rejects every Manager route with an empty allowlist while keeping its notifi
     expect(managerPort.receive).not.toHaveBeenCalled();
     expect(managerPort.receiveAction).not.toHaveBeenCalled();
     expect(doubles.port).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ channelId: 'C0123' }));
-    const output = { kind: 'notice' as const, id: 'notice', message: '通知' };
+    const output = { kind: 'notice' as const, id: 'notice', message: 'Notification' };
     const version = { revision: 0, stateSequence: 0, operationId: null };
     await ports.delivery.deliver('manager', output, version);
     expect(managerPort.delivery.deliver).toHaveBeenCalledExactlyOnceWith('manager', output, version);
@@ -182,8 +182,8 @@ it.each([SLACK_GOAL_APPROVE, SLACK_GOAL_DISMISS, SLACK_GOAL_VERIFY_QUINT])('rout
     const id = conversationId({ kind: 'daemon' });
     const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog',
       managerId: conversationId({ kind: 'repository', repositoryDirectory: '/blog' }),
-      summary: { objective: '記事一覧', outOfScope: [], acceptanceCriteria: ['一覧できる'], constraints: [] } };
-    await ports.notifications.deliver([{ id: `proposal-${actionId}`, message: '記事一覧', proposalEvent: { proposals: [pending] } }]);
+      summary: { objective: 'List of articles', outOfScope: [], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
+    await ports.notifications.deliver([{ id: `proposal-${actionId}`, message: 'List of articles', proposalEvent: { proposals: [pending] } }]);
     expect(client.postMessage).toHaveBeenCalledOnce();
     const blocks = client.postMessage.mock.calls[0]![2];
     const button = blocks.flatMap((block) => block.type === 'actions' ? block.elements : [])
@@ -357,24 +357,24 @@ it.each([undefined, '1700000000.000000'])('routes shared-channel speech with par
   const ports = await createDaemonSlackPorts({ ...options, repositories, managerAllowedUserIds });
   try {
     const receive = client.start.mock.calls[0]![0];
-    await receive(message({ channel: 'C0DIR', user: 'U0BBB', text: 'G をマージして' }));
+    await receive(message({ channel: 'C0DIR', user: 'U0BBB', text: 'G Merge' }));
     expect(input.open).not.toHaveBeenCalled();
     expect(input.submit).not.toHaveBeenCalled();
     expect(managerPort.receive).not.toHaveBeenCalled();
     expect(client.postThreadMessage).not.toHaveBeenCalled();
-    await receive(message({ channel: 'C0DIR', text: 'マージ待ちは？', thread_ts: threadTs }));
+    await receive(message({ channel: 'C0DIR', text: 'What is Merge waiting?', thread_ts: threadTs }));
     expect(input.open).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ assignment: { kind: 'daemon' } }), expect.any(Object));
     expect(input.submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      attachmentId: 'director-attachment', command: { kind: 'message', text: 'マージ待ちは？' },
+      attachmentId: 'director-attachment', command: { kind: 'message', text: 'What is Merge waiting?' },
     }));
     const delivery = vi.mocked(input.open).mock.calls[0]![1];
     await delivery.deliver(vi.mocked(input.open).mock.calls[0]![0].conversationId, { kind: 'result', operationId: 'director-operation',
-      result: { kind: 'reply', message: '確認待ちです' } }, { revision: 1, stateSequence: 1, operationId: 'director-operation' });
+      result: { kind: 'reply', message: 'Waiting for confirmation' } }, { revision: 1, stateSequence: 1, operationId: 'director-operation' });
     expect(client.postThreadMessage).toHaveBeenCalledExactlyOnceWith(
       { channelId: 'C0DIR', parentTs: threadTs ?? '1700000000.000001' },
       expect.stringContaining(getLabel('director.slackAcceptance', 'en', { id: 'director-operation' })), expect.any(Array));
     expect(client.postMessage).toHaveBeenCalledExactlyOnceWith('C0DIR',
-      getLabel('director.slackStatuses.result', 'en') + '\n\n確認待ちです', expect.arrayContaining([{ type: 'markdown', text: '確認待ちです' }]));
+      getLabel('director.slackStatuses.result', 'en') + '\n\n Waiting for confirmation', expect.arrayContaining([{ type: 'markdown', text: 'Waiting for confirmation' }]));
     expect(managerPort.receive).not.toHaveBeenCalled();
     ports.stopAccepting();
     await receive(message({ channel: 'C0DIR' }));
@@ -393,16 +393,16 @@ it.each(['1700000000.000001', '1700000000.000002'])('routes identical shared-cha
   const repositories = options.repositories.map((repository) => ({ ...repository, channelId: managerChannelId }));
   const ports = await createDaemonSlackPorts({ ...options, repositories, managerAllowedUserIds });
   try {
-    await client.start.mock.calls[0]![0](message({ channel: 'C0DIR', thread_ts: parentTs, ts: '1700000000.000100', text: '幅 80 で問題なし' }));
+    await client.start.mock.calls[0]![0](message({ channel: 'C0DIR', thread_ts: parentTs, ts: '1700000000.000100', text: 'Width 80 No Problems' }));
     expect(managerPort.isInquiryThread).toHaveBeenCalledExactlyOnceWith('C0DIR', parentTs);
     if (parentTs === '1700000000.000001') {
-      expect(managerPort.receive).toHaveBeenCalledExactlyOnceWith({ teamId: 'T1', channelId: 'C0DIR', userId: 'U0AAA', parentTs }, '幅 80 で問題なし', expect.any(String));
+      expect(managerPort.receive).toHaveBeenCalledExactlyOnceWith({ teamId: 'T1', channelId: 'C0DIR', userId: 'U0AAA', parentTs }, 'Width 80 No Problems', expect.any(String));
       expect(input.open).not.toHaveBeenCalled();
       expect(input.submit).not.toHaveBeenCalled();
     } else {
       expect(managerPort.receive).not.toHaveBeenCalled();
       expect(input.open).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ assignment: { kind: 'daemon' } }), expect.any(Object));
-      expect(input.submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ command: { kind: 'message', text: '幅 80 で問題なし' } }));
+      expect(input.submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ command: { kind: 'message', text: 'Width 80 No Problems' } }));
     }
   } finally { await ports.close(); }
 });
@@ -417,7 +417,7 @@ it.each(['U0AAA', 'U0BBB'])('applies only manager authorization to a bound share
   const repositories = options.repositories.map((repository) => ({ ...repository, channelId: managerChannelId }));
   const ports = await createDaemonSlackPorts({ ...options, repositories, managerAllowedUserIds });
   try {
-    await client.start.mock.calls[0]![0](message({ channel: 'C0DIR', user, thread_ts: '1700000000.000001', text: '幅 80 で問題なし' }));
+    await client.start.mock.calls[0]![0](message({ channel: 'C0DIR', user, thread_ts: '1700000000.000001', text: 'Width 80 No Problems' }));
     expect(managerPort.receive).toHaveBeenCalledTimes(user === 'U0BBB' ? 1 : 0);
     expect(input.open).not.toHaveBeenCalled();
     expect(input.submit).not.toHaveBeenCalled();
@@ -437,7 +437,7 @@ it.each(['U0AAA', 'U0BBB'])('uses the manager allowlist for shared-channel butto
     for (const userId of ['U0AAA', 'U0BBB']) await client.start.mock.calls[0]![0]({ type: 'interactive', body: {
       type: 'block_actions', team: { id: 'T1' }, channel: { id: 'C0DIR' }, user: { id: userId }, trigger_id: 'trigger',
       container: { type: 'message', channel_id: 'C0DIR', message_ts: '1700000000.000001' },
-      message: { ts: '1700000000.000001', text: 'マージ待ちは？' },
+      message: { ts: '1700000000.000001', text: 'What is Merge waiting?' },
       actions: [{ type: 'button', action_id: 'action', value: 'choice' }],
     } });
     expect(managerPort.receiveAction).toHaveBeenCalledExactlyOnceWith(

@@ -141,29 +141,34 @@ describe('determineNextStepByRules', () => {
 });
 
 describe('extractBlockedPrompt', () => {
-  it('should extract prompt after "必要な情報:" pattern', () => {
-    const content = '処理がブロックされました。\n必要な情報: デプロイ先の環境を教えてください';
-    expect(extractBlockedPrompt(content)).toBe('デプロイ先の環境を教えてください');
+  it('extracts the next line after the required information heading', () => {
+    const content = 'Process blocked.\n Required Information: Please tell me the environment of the deployment destination';
+    expect(extractBlockedPrompt(content)).toBe('Please tell me the environment of the deployment destination');
   });
 
-  it('should extract prompt after "質問:" pattern', () => {
-    const content = '質問: どのブランチにマージしますか？';
-    expect(extractBlockedPrompt(content)).toBe('どのブランチにマージしますか？');
+  it('extracts a question', () => {
+    const content = 'Question: Which branch do you want to merge?';
+    expect(extractBlockedPrompt(content)).toBe('Which branch do you want to merge?');
   });
 
-  it('should extract prompt after "理由:" pattern', () => {
-    const content = '理由: 権限が不足しています';
-    expect(extractBlockedPrompt(content)).toBe('権限が不足しています');
+  it('extracts a reason', () => {
+    const content = 'Reason: Missing permissions';
+    expect(extractBlockedPrompt(content)).toBe('Missing permissions');
   });
 
-  it('should extract prompt after "確認:" pattern', () => {
-    const content = '確認: この変更を続けてもよいですか？';
-    expect(extractBlockedPrompt(content)).toBe('この変更を続けてもよいですか？');
+  it('extracts a request for confirmation', () => {
+    const content = 'Confirmation: Can I continue to make this change?';
+    expect(extractBlockedPrompt(content)).toBe('Can I continue to make this change?');
+  });
+
+  it('recognizes a saved legacy question heading', () => {
+    const content = '\u8cea\u554f: Confirm the branch';
+    expect(extractBlockedPrompt(content)).toBe('Confirm the branch');
   });
 
   it('should support full-width colon', () => {
-    const content = '必要な情報：ファイルパスを指定してください';
-    expect(extractBlockedPrompt(content)).toBe('ファイルパスを指定してください');
+    const content = 'Required information\uFF1AFile path';
+    expect(extractBlockedPrompt(content)).toBe('File path');
   });
 
   it('should return full content when no pattern matches', () => {
@@ -172,7 +177,7 @@ describe('extractBlockedPrompt', () => {
   });
 
   it('should return first matching pattern when multiple exist', () => {
-    const content = '質問: 最初の質問\n確認: 二番目の質問';
-    expect(extractBlockedPrompt(content)).toBe('最初の質問');
+    const content = 'Question: First question\n Confirmation: Second question';
+    expect(extractBlockedPrompt(content)).toBe('First question');
   });
 });

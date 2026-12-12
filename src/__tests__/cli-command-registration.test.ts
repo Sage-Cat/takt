@@ -9,7 +9,7 @@ describe('CLI command registration', () => {
     const resident = daemon?.options.find((option) => option.long === '--resident');
 
     expect(resident).toBeDefined();
-    expect(resident?.description).toMatch(/running|alive|idle|常駐|自動終了/iu);
+    expect(resident?.description).toMatch(/running|alive|idle|Contact Us|Auto Ending/iu);
     expect(daemon?.helpInformation()).toMatch(/--resident\s+\S/u);
   });
 
@@ -18,7 +18,7 @@ describe('CLI command registration', () => {
     const helpLine = program.helpInformation().split('\n').find((line) => line.trimStart().startsWith(`${name} `));
 
     expect(helpLine).toMatch(/conversation TUI/iu);
-    expect(helpLine).not.toMatch(/experimental|実験的/iu);
+    expect(helpLine).not.toMatch(/experimental|Experimental/iu);
     expect(command?.registeredArguments).toEqual([]);
   });
 

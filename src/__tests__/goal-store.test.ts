@@ -43,7 +43,7 @@ describe('GoalStore validation and publication', () => {
   });
   it('validates updates after rereading the current record', async () => {
     doubles.read.mockReturnValue({ content: Buffer.from(JSON.stringify(goalRecord())) });
-    const entry = { id: '550e8400-e29b-41d4-a716-446655440001', summary: '検証を投入した', recordedAt: '2026-10-14T00:00:00Z' };
+    const entry = { id: '550e8400-e29b-41d4-a716-446655440001', summary: 'Verification', recordedAt: '2026-10-14T00:00:00Z' };
     const updated = await new GoalStore('/project').update(goalId, (goal) => ({ ...goal, workLog: [entry] }));
     expect(updated.workLog).toEqual([entry]);
     expect(JSON.parse(doubles.write.mock.calls[0]![1])).toEqual(updated);

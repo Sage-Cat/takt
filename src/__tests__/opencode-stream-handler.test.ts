@@ -824,7 +824,7 @@ describe('handlePartUpdated', () => {
     },
   );
 
-  it('tool_use と tool_result から HTTP/session 機密値を除去する', () => {
+  it('Remove HTTP/ session sensitive values from tool_use and tool_result', () => {
     const onStream = vi.fn<StreamCallback>();
     const state = createStreamTrackingState();
     const secrets = {
@@ -1054,12 +1054,12 @@ describe('trackOpenCodeTextBytes', () => {
 
   it('counts UTF-8 bytes across multiple text part ids', () => {
     const state = createStreamTrackingState();
-    const first = 'あ'.repeat(Math.floor(OPENCODE_STREAM_TEXT_BYTE_LIMIT / 6));
-    const second = 'い'.repeat(Math.floor(OPENCODE_STREAM_TEXT_BYTE_LIMIT / 6) + 1);
+    const first = 'Oh'.repeat(Math.floor(OPENCODE_STREAM_TEXT_BYTE_LIMIT / 6));
+    const second = '\u3044'.repeat(Math.floor(OPENCODE_STREAM_TEXT_BYTE_LIMIT / 6) + 1);
 
     expect(trackOpenCodeTextBytes(state, first)).toBe(true);
     expect(trackOpenCodeTextBytes(state, second)).toBe(true);
-    expect(trackOpenCodeTextBytes(state, 'う')).toBe(false);
+    expect(trackOpenCodeTextBytes(state, 'Mm-hmm')).toBe(false);
     expect(state.exhausted).toBe(true);
   });
 });
@@ -1098,7 +1098,7 @@ describe('OpenCodeStreamEvent typing', () => {
 
 
 // ---------------------------------------------------------------------------
-// OpenCode tool body sanitization（旧 opencode-tool-input-sanitizer.test.ts）
+// OpenCode body Sanitation
 // ---------------------------------------------------------------------------
 
 describe('OpenCode tool body sanitization', () => {
@@ -1154,9 +1154,9 @@ describe('OpenCode tool body sanitization', () => {
 });
 
 // ---------------------------------------------------------------------------
-// OpenCodeClient 経由のツール失敗ログ・イベントのマスク配線
-// （旧 opencode-client-tool-error-log-sanitize.test.ts。sanitizer 単体の
-// 有界走査・循環参照の性質は sensitiveText.test.ts が単体で固定している）
+// Mask wiring for tool failure log event via OpenCodeCligent
+// I'm going to show you how to do this.
+// The nature of a circle and field scanning is sensitiveText.test.ts is fixed by itself)
 // ---------------------------------------------------------------------------
 
 type MockStreamEvent = Record<string, unknown>;
@@ -1196,9 +1196,9 @@ vi.mock('../infra/opencode/server-process.js', () => ({
   startOpenCodeServer: createOpenCodeServerStartMock(createOpencodeMock),
 }));
 
-// createLogger 以外の実エクスポートはそのまま使う。debug だけをスパイに
-// 差し替え、client.ts のモジュール読み込み時に一度だけ生成される
-// `log`（createLogger('opencode-sdk')）が常にこのスパイを参照するようにする。
+// createLogger Use the actual export as it is.debug Spying Only
+// It's a very simple thing to do when you're loading a module.
+// `log`(createLogger('opencode-sdk'))but always refer to this spy.
 vi.mock('../shared/utils/index.js', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   createLogger: () => ({
@@ -1274,8 +1274,8 @@ function sensitiveToolEvent(secret: string): MockStreamEvent {
 }
 
 describe('OpenCodeClient tool call failure logging', () => {
-  // transient retry の backoff（実時間 250-500ms）を fake timers のポンプで
-  // 実時間ゼロに圧縮する。アサーションは同一。
+  // I'm going to show you a couple of examples.
+  // The assertion is identical.
   let pump: { stop: () => Promise<void> };
 
   beforeEach(() => {
@@ -1294,7 +1294,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     'message.completed',
     'message.failed',
     'session.error',
-  ])('%s の外部エラーをdebugログ・provider JSONL・AgentResponseでマスクする', async (eventType) => {
+  ])('%s external error debug Logs provider JSONL·AgentResponse Mask', async (eventType) => {
     const knownSecret = `known-${eventType}-secret`;
     const apiKeySecret = `opaque-api-key-${eventType}`;
     const childEnvSecret = `opaque-child-env-${eventType}`;
@@ -1357,7 +1357,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     'message.completed',
     'message.failed',
     'session.error',
-  ])('onStream なしでも %s の外部エラーから tool input をマスクする', async (eventType) => {
+  ])('onStream None %s from external errors tool input mask', async (eventType) => {
     const toolSecret = `silent-tool-${eventType}-secret`;
     installOpenCodeMock([
       sensitiveToolEvent(toolSecret),
@@ -1379,7 +1379,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(evidence).toContain('[REDACTED]');
   });
 
-  it('transient SSEエラーとprompt例外のretryログ・結果イベントをマスクする', async () => {
+  it('Mask an SSE error and a retry log result event with prompt exception', async () => {
     const sseSecret = 'retry-sse-provider-secret';
     const exceptionSecret = 'retry-exception-provider-secret';
     const childEnvSecret = 'retry-child-env-provider-secret';
@@ -1477,7 +1477,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(evidence).not.toContain(partId);
   });
 
-  it('onStream なしのtool inputを同一attemptのprompt例外とretry結果からマスクする', async () => {
+  it('onStream None tool input Same as attempt prompt Exceptions retry Mask from results', async () => {
     const toolSecret = 'silent-tool-prompt-exception-secret';
     const { promptAsync } = installOpenCodeMock([
       [sensitiveToolEvent(toolSecret), { type: 'session.idle', properties: { sessionID: 'session-1' } }],
@@ -1498,7 +1498,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(evidence).not.toContain(toolSecret);
   });
 
-  it('bash command に API キーらしき文字列を含む失敗ツール呼び出しがあっても、debug ログにその文字列がそのまま出ない', async () => {
+  it('Even if a failure tool call contains a string that looks like an API command, the string will not appear in the bug log', async () => {
     const secret = 'sk-liveTestSecretDoNotLeak1234567890';
     const proxySecret = 'Basic proxyOpaqueCredential';
     const cookieSecret = 'sid=opaqueCookieValue';
@@ -1540,17 +1540,17 @@ describe('OpenCodeClient tool call failure logging', () => {
     const failureCall = debugLogSpy.mock.calls.find(([message]) => message === 'OpenCode tool call failed');
     expect(failureCall).toBeDefined();
 
-    // ログ呼び出し全体（メッセージ + 付随データ）のどこにも生の秘密文字列が
-    // 残っていないことを確認する。マスクが input/error の一部だけに効いて
-    // 他の経路で漏れるケースも拾えるよう、呼び出し引数全体を対象にする。
+    // So we're going to go through all of the code that we've been using.
+    // Make sure the mask doesn't remain.
+    // Call the entire argument so that you can pick up cases that leak in other paths.
     const serializedCall = JSON.stringify(failureCall);
     expect(serializedCall).not.toContain(secret);
     expect(serializedCall).not.toContain(proxySecret);
     expect(serializedCall).not.toContain(cookieSecret);
     expect(serializedCall).not.toContain(sessionSecret);
 
-    // マスクされてもキー名（command）とツール名は残り、後から
-    // 「何のツールの何の引数が壊れたか」を特定できる。
+    // We're going to have to use the "key" command to make sure that we've got the "key" parameter.
+    // You can identify "what's broken on what tool."
     const [, data] = failureCall as [string, { tool: string; input: { command: string }; error: string }];
     expect(data.tool).toBe('Bash');
     expect(data.input).toHaveProperty('command');
@@ -1558,7 +1558,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(data.error).toContain('[REDACTED]');
   });
 
-  it('permission rejection の patterns / always を debug ログへ渡す前にマスクする', async () => {
+  it('Mask before passing the permission rejection grounds / regular to the Debug log', async () => {
     const patternSecret = 'permission-pattern-secret';
     const alwaysSecret = 'permission-always-secret';
     installOpenCodeMock([
@@ -1592,7 +1592,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(serializedCall).toContain('[REDACTED]');
   });
 
-  it('edit の oldString / newString はソース本文を残さず {sha256, length} にマスクされ、filePath は従来どおり残る（codex ブロッカー3）', async () => {
+  it('edit  oldString / newString does not leave the source body {sha256, length} masked to filePath is left as usual codex Blocker 3)', async () => {
     const sourceBody = 'const secretLookingSourceLine = computeThing(privateValue);';
     const replacementBody = 'const replacedSourceLine = computeThing(publicValue);';
     const events: MockStreamEvent[] = [
@@ -1631,13 +1631,13 @@ describe('OpenCodeClient tool call failure logging', () => {
     const failureCall = debugLogSpy.mock.calls.find(([message]) => message === 'OpenCode tool call failed');
     expect(failureCall).toBeDefined();
 
-    // ログ呼び出し全体のどこにも oldString / newString の本文が残らない。
+    // Anywhere in the log call oldString / newString The text is not left.
     const serializedCall = JSON.stringify(failureCall);
     expect(serializedCall).not.toContain(sourceBody);
     expect(serializedCall).not.toContain(replacementBody);
 
-    // 本文は {sha256 先頭12桁, length} に置き換わり、filePath 等の他の引数は
-    // 残る（ツール失敗デバッグ機能の本体は維持）。
+    // Contact Us {sha256 Precedent 12 Digit, length} I’ll put it on filePath Other arguments such as
+    // (The rest of the tool failure body is maintained in debugging.)
     const [, data] = failureCall as [string, {
       tool: string;
       input: { filePath: string; oldString: { sha256: string; length: number }; newString: { sha256: string; length: number } };
@@ -1649,7 +1649,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(data.input.newString.length).toBe(replacementBody.length);
   });
 
-  it('エラー文そのものに oldString 本文が引用されていても debug ログに本文が残らない（codex 2巡目ブロッカー）', async () => {
+  it('Error statement itself oldString Even if the body is quoted debug No body left in the log codex 2 Patrol Blocker)', async () => {
     const sourceBody = 'const leakedThroughErrorText = computeThing(privateValue); // opencode quotes this in the error';
     const events: MockStreamEvent[] = [
       {
@@ -1668,7 +1668,7 @@ describe('OpenCodeClient tool call failure logging', () => {
                 oldString: sourceBody,
                 newString: 'replacement text',
               },
-              // OpenCode の edit エラー文は oldString の内容を引用することがある。
+              // OpenCode  edit Error statements oldString may be quoted.
               error: `Could not find the following text in src/features/pipeline/steps.ts:\n${sourceBody}`,
             },
           },
@@ -1688,20 +1688,20 @@ describe('OpenCodeClient tool call failure logging', () => {
     const failureCall = debugLogSpy.mock.calls.find(([message]) => message === 'OpenCode tool call failed');
     expect(failureCall).toBeDefined();
 
-    // ログ呼び出し全体のどこにも本文が残らない（input 側は {sha256,length}、
-    // error 側はプレースホルダ置換）。
+    // There's no text left in the entire log call.
+    // The error side is a place holder replacement.
     const serializedCall = JSON.stringify(failureCall);
     expect(serializedCall).not.toContain(sourceBody);
 
     const [, data] = failureCall as [string, { error: string; input: { filePath: string } }];
     expect(data.error).toMatch(/\{sha256:[0-9a-f]{12},length:\d+\}/);
-    // エラー文の骨格（どのファイルで何が起きたか）は読める形で残る。
+    // (What happened with the skeleton of the error sentence) remains in the form of reading.
     expect(data.error).toContain('Could not find the following text');
     expect(data.input.filePath).toBe('src/features/pipeline/steps.ts');
   });
 
   it.each(['a', 'ab', 'abc', 'abcd', 'abcde'])(
-    '短い edit 本文 %s もエラー文とログ入力へ露出しない',
+    'Short edit Text %s Do not expose the error statement and log input',
     async (sourceBody) => {
       installOpenCodeMock([{
         type: 'message.part.updated',
@@ -1732,11 +1732,11 @@ describe('OpenCodeClient tool call failure logging', () => {
     },
   );
 
-  it('onStream の全イベント（tool_use / tool_result）に oldString/newString 本文が一切現れない — provider event logging で永続化される経路（codex 3〜4巡目ブロッカー）', async () => {
+  it('onStream All Events tool_use / tool_result) oldString/newString No text appears — provider event logging Routes that are persistent in (codex 3–4 Patrol Blocker)', async () => {
     const sourceBody = 'const leakedViaOnStream = computeThing(privateValue); // opencode quotes this in the error';
     const replacementBody = 'const replacedViaOnStream = computeThing(publicValue);';
-    // 最初のイベントがいきなり status: 'error' のケース: 未開始ツールの
-    // tool_use 発火（state.input）が、マスク済み tool_result より先に走る。
+    // The first event starts with the status: 'error' case:
+    // The tool_use fire state.input) runs ahead of the masked tool_result.
     const events: MockStreamEvent[] = [
       {
         type: 'message.part.updated',
@@ -1774,15 +1774,15 @@ describe('OpenCodeClient tool call failure logging', () => {
       },
     });
 
-    // onStream はライブ表示専用ではない: provider event logging 有効時は
-    // イベント全文が *-provider-events.jsonl へ永続化される
-    // （providerEventLogger.ts）。tool_use / tool_result を含む全イベントの
-    // どこにも本文が残ってはならない。
+    // onStream is not for live display: provider event logging When enabled
+    // The full event statement will last *-provider-evens. jsonl
+    // (providerEventLogger.ts).tool_use / tool_result All events including
+    // There shouldn't be a text anywhere.
     const serializedEvents = JSON.stringify(streamEvents);
     expect(serializedEvents).not.toContain(sourceBody);
     expect(serializedEvents).not.toContain(replacementBody);
 
-    // tool_use: 本文フィールドだけ {sha256, length} に置換され、filePath は残る。
+    // Tool_use: Only text fields are replaced by {sha256, length} and filePath remain.
     const toolUses = streamEvents.filter((event) => (
       (event as { type?: string }).type === 'tool_use'
     )) as Array<{ data: { tool: string; input: Record<string, unknown> } }>;
@@ -1797,7 +1797,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(newStringMask.sha256).toMatch(/^[0-9a-f]{12}$/);
     expect(newStringMask.length).toBe(replacementBody.length);
 
-    // tool_result: エラー文経由の本文もプレースホルダ置換済みで、骨格は読める。
+    // Tool_result: The text via error sentence has been replaced and the skeleton can be read.
     const toolResults = streamEvents.filter((event) => (
       (event as { type?: string }).type === 'tool_result'
     )) as Array<{ data: { content: string; isError: boolean } }>;
@@ -1808,13 +1808,13 @@ describe('OpenCodeClient tool call failure logging', () => {
     expect(errorResult!.data.content).toContain('Could not find the following text');
   });
 
-  it('password や Authorization / Cookie など機密キーの値は形式によらずマスクされ、offset や誤字キーの値はそのまま残る', async () => {
-    // sanitizeSensitiveText() はテキスト全体から「キー名: 値」という並びを
-    // 正規表現で見つけてマスクする実装のため、値を単独の文字列として渡すと
-    // キーの文脈が失われ、"hunter2" や "Bearer opaque-value" のような非定型の
-    // 値はマスクされなかった（修正前の実測挙動）。オブジェクトを再帰的に
-    // 走査する際にキー名の文脈を引き継ぎ、機密キーなら値の形式・型を問わず
-    // 丸ごとマスクする。
+  it('Secret keys such as passwords and Authorization / cookie will be masked without any formal formats, and offset or false keys will remain', async () => {
+    // sanitizeSensitiveText() ”Key name” from the whole text: ”value”
+    // We're going to have to do this in our regular expression.
+    // We're going to go through all of these. We're going to go through all of these.
+    // The value was not masked. - Recursive object.
+    // And then we're going to go through all the key names in the code.
+    // Make a whole mask.
     const events: MockStreamEvent[] = [
       {
         type: 'message.part.updated',
@@ -1831,10 +1831,10 @@ describe('OpenCodeClient tool call failure logging', () => {
                 password: 'hunter2',
                 Authorization: 'Bearer opaque-value',
                 headers: { Cookie: 'session=abc' },
-                // qwen が read に offset: "290.0" という文字列を、edit に
-                // filepaath という誤字キーを渡していた（実測）。この2つは
-                // 機密キーではないため、後から引数の壊れ方を特定できるよう
-                // マスクせずそのまま残す必要がある。
+                // qwen set to read: string "290.0" to edit
+                // (The fact that I was giving you the wrong key, filepath)
+                // So we're going to have to use this function to figure out how to break the argument later.
+                // We need to leave it without a mask.
                 offset: '290.0',
                 filepaath: '/x',
               },
@@ -1871,7 +1871,7 @@ describe('OpenCodeClient tool call failure logging', () => {
     'message.completed',
     'message.failed',
     'session.error',
-  ])('%s の tracking-limit 風エラーでも known secret をマスクする', async (eventType) => {
+  ])('%s  tracking-limit Even wind errors known secret mask', async (eventType) => {
     const knownSecret = `known-tracking-limit-${eventType}-secret`;
     const rawError = `OpenCode stream tracking limit exceeded: provider rejected ${knownSecret}`;
     installOpenCodeMock([

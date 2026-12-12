@@ -59,7 +59,7 @@ describe('AbortHandler', () => {
     handler?.cleanup();
   });
 
-  it('外部AbortSignalではengine.abortを呼ばず外部中断原因を維持する', () => {
+  it('We’re not going to call the ”probability” or ”probability” because we’re not going to call the ”genen.”', () => {
     const externalController = new AbortController();
     const internalController = new AbortController();
     const { engine, abort } = mockEngine();
@@ -78,7 +78,7 @@ describe('AbortHandler', () => {
     expect(mocks.interruptAllQueries).not.toHaveBeenCalled();
   });
 
-  it('一方のタスクの中断を他方のsignalへ伝播せずcleanup後は監視を解除する', () => {
+  it('We’re not going to do that. We’re going to do that', () => {
     const target = new AbortController();
     const other = new AbortController();
     const targetInternal = new AbortController();
@@ -100,7 +100,7 @@ describe('AbortHandler', () => {
     } finally { sibling.cleanup(); }
   });
 
-  it('SIGINTではengine.abortを呼びユーザー中断として通知する', () => {
+  it('We’re going to go through all of these', () => {
     const internalController = new AbortController();
     const { engine, abort } = mockEngine();
     handler = new AbortHandler({
@@ -117,7 +117,7 @@ describe('AbortHandler', () => {
     expect(mocks.interruptAllQueries).toHaveBeenCalledOnce();
   });
 
-  it('強制終了時にOpenCodeの一時資源を閉じてから終了する', () => {
+  it('Close OpenCode temporary resource on forced exit', () => {
     const internalController = new AbortController();
     const { engine } = mockEngine();
     handler = new AbortHandler({ internalController, getEngine: () => engine });

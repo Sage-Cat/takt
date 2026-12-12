@@ -308,7 +308,7 @@ it('prints a description of --resident in the real daemon CLI help', async () =>
   try {
     const result = await fixture.runCli(['daemon', '--help']);
     expect(result.code).toBe(0);
-    expect(result.output).toMatch(/--resident\s+\S[^\n]*(?:running|alive|idle|常駐|自動終了)/iu);
+    expect(result.output).toMatch(/--resident\s+\S[^\n]*(?:running|alive|idle|Contact Us|Auto Ending)/iu);
   } finally { await fixture.cleanup(); }
 });
 
@@ -335,7 +335,7 @@ it.each([{ version: 'old-version' }, { cliPath: '/old/cli.js' }])('exits a misma
   try {
     const owner = await fixture.startDaemon(true);
     const recorded = { ...owner, ...difference };
-    // 実際の daemon を置き換えず、起動元が読む記録にだけ不一致を作る。
+    // Instead of replacing the actual daemon, make a disagreement only in the record where the startup read.
     await writeDaemonOwner(fixture.directory, recorded);
 
     const result = await fixture.runCli(['manager']);
@@ -474,7 +474,7 @@ it('hands new, concurrent and already-ready daemon connections through delayed o
     const owner = (await readDaemonOwner(directory))!;
     const survivesIdle = async () => {
       const readyAt = Date.now();
-      // 最初の open を送らず、実子プロセスの複数回の idle 判定をまたぐ。
+      // We don't send the first open, but we'll make multiple edle decisions of the real child process.
       await vi.waitFor(async () => {
         expect(await isDaemonOwnerRunning(owner, io())).toBe(true);
         expect(await readDaemonOwner(directory)).toEqual(owner);
@@ -493,7 +493,7 @@ it('hands new, concurrent and already-ready daemon connections through delayed o
     };
     await openAndDetach(sockets[0]!);
     await openAndDetach(sockets[1]!);
-    // 既存 daemon から受け取った接続だけで待機する状態へ移す。
+    // Just the connection received from the existing daemon will move to the waiting state.
     await survivesIdle();
     await openAndDetach(existing);
     await vi.waitFor(async () => {
@@ -509,7 +509,7 @@ async function persistedEpic(phase: 'running' | 'succeeded' | 'completed') {
   const repositoryDirectory = join(directory, 'epic-repository');
   await mkdir(join(repositoryDirectory, '.takt'), { recursive: true });
   await writeFile(join(directory, 'config.yaml'), 'provider: mock\nmanager:\n  auto_run: false\n  patrol_interval: 86400\n');
-  const workspace = await createWorkspace({ globalConfigDirectory: directory, name: '結合確認', repositoryDirectories: [] });
+  const workspace = await createWorkspace({ globalConfigDirectory: directory, name: 'Bond Confirmed', repositoryDirectories: [] });
   await writeFile(join(directory, 'workspaces', workspace.id, 'workspace.json'), JSON.stringify({
     ...workspace, repositoryDirectories: [repositoryDirectory],
   }));
@@ -539,7 +539,7 @@ async function openEpicSnapshot(workspaceId: string, expectedNotices?: number) {
     const selected = await createTuiConversationPort(getGlobalConfigDir(), { async deliver() { return { kind: 'delivered' }; } })
       .resolve({ kind: 'workspace', workspaceId });
     const opened = (await client.request('open', selected)).result!;
-    // 通知の反映が初回転送を置き換える場合も、完了した最新の転送まで復元する。
+    // Even if the reflection of the notification replaces the first rotation, it will be restored to the latest completed transfer.
     await vi.waitFor(() => {
       const latest = client.frames.filter(({ output }) => output?.kind === 'transfer_start' && output.purpose === 'snapshot').at(-1)?.output;
       expect(latest).toBeDefined();
@@ -654,8 +654,8 @@ it('retains previous notifications and adds distinct notifications after the sam
     const previousIds = await waitForNotificationCount(2);
     first.client.socket.destroy();
     await lifecycle.stopDaemon();
-    const changed = reviseEpic(f.epic, { objective: '改訂した結合確認' }, {
-      kind: 'definition', reason: '追加修正を確認する', recordedAt: new Date().toISOString(),
+    const changed = reviseEpic(f.epic, { objective: 'Revised binding confirmation' }, {
+      kind: 'definition', reason: 'Check for additional corrections', recordedAt: new Date().toISOString(),
     });
     const started = beginEpicVerification(changed, randomUUID(), new Date().toISOString());
     const completed = finishEpic(applyEpicVerificationResult(started.epic, verificationResultFor(started.run)));

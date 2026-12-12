@@ -43,7 +43,7 @@ function resolveAndStageTaskSpec(
 }
 
 describe('stageTaskSpecForExecution', () => {
-  it('run コンテキストへ order.md を配置し、task 指示文を返す', () => {
+  it('Places order. md in run context and returns a title statement', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -112,7 +112,7 @@ describe('stageTaskSpecForExecution', () => {
     expect(fs.existsSync(buildRunPaths(clone, 'merge-run').contextTaskAbs)).toBe(false);
   });
 
-  it('run コンテキストへ task 添付画像を配置する', () => {
+  it('Place a ”task” attachment image in run context', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -122,7 +122,7 @@ describe('stageTaskSpecForExecution', () => {
       '',
       'Use [Image #1] (`attachments/image-1.png`) as the reference.',
       '',
-      '## 添付画像',
+      '## Attached Images',
       '',
       '- [Image #1]: `attachments/image-1.png`',
     ].join('\n');
@@ -163,27 +163,27 @@ describe('stageTaskSpecForExecution', () => {
 
   it.each([
     {
-      mutation: '削除',
+      mutation: 'Remove',
       mutate(sourceAttachmentPath: string, _attachmentsDir: string): void {
         fs.rmSync(sourceAttachmentPath);
       },
       expectedError: 'Task attachment is missing:',
     },
     {
-      mutation: '内容変更',
+      mutation: 'Changes',
       mutate(sourceAttachmentPath: string, _attachmentsDir: string): void {
         fs.writeFileSync(sourceAttachmentPath, 'changed-data', 'utf-8');
       },
       expectedError: 'Task attachment content changed:',
     },
     {
-      mutation: '追加',
+      mutation: 'Add',
       mutate(_sourceAttachmentPath: string, attachmentsDir: string): void {
         fs.writeFileSync(path.join(attachmentsDir, 'added.txt'), 'added-data', 'utf-8');
       },
       expectedError: 'Task attachment was added after resolution:',
     },
-  ])('解決後の source 添付の$mutationを拒否する', ({
+  ])('After Solution source Attachment$mutation Contact Us', ({
     mutate,
     expectedError,
   }) => {
@@ -217,7 +217,7 @@ describe('stageTaskSpecForExecution', () => {
     expect(fs.existsSync(runPaths.contextTaskAbs)).toBe(false);
   });
 
-  it('裸の attachments path も run コンテキスト path へ書き換える', () => {
+  it('Naked attachments path also turns into run context path', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -246,7 +246,7 @@ describe('stageTaskSpecForExecution', () => {
     expect(result.stagedOrderContent).toContain('- [Image #1]: `.takt/runs/20260216-spec-task/context/task/attachments/image-1.png`');
   });
 
-  it('task 添付 path が attachments 外へ出る場合は拒否する', () => {
+  it('If the path is empty, reject it', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -264,7 +264,7 @@ describe('stageTaskSpecForExecution', () => {
     );
   });
 
-  it('symlink の order.md は拒否する', () => {
+  it('smlink command. md rejects', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -288,7 +288,7 @@ describe('stageTaskSpecForExecution', () => {
     expect(fs.existsSync(stagedOrderPath)).toBe(false);
   });
 
-  it('symlink の attachments ディレクトリは拒否する', () => {
+  it('Shumlink’s attachments directory is rejected', () => {
     const projectCwd = createTempProjectDir();
     const execCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
@@ -317,7 +317,7 @@ describe('stageTaskSpecForExecution', () => {
 });
 
 describe('restageTaskSpecForExecution', () => {
-  it('同じ run の再ステージングで正本の同一パスの添付更新を反映する', () => {
+  it('Resync with the same run to reflect an attachment update of the same path', () => {
     const projectCwd = createTempProjectDir();
     const taskDir = '.takt/tasks/spec-task';
     const sourceTaskDir = path.join(projectCwd, taskDir);
@@ -334,14 +334,14 @@ describe('restageTaskSpecForExecution', () => {
     expect(fs.readFileSync(stagedAttachmentPath, 'utf8')).toBe('original attachment');
 
     fs.writeFileSync(sourceAttachmentPath, 'updated attachment');
-    fs.appendFileSync(sourceOrderPath, '\n\n## 追加の指示\n\n更新した添付を確認する。');
+    fs.appendFileSync(sourceOrderPath, '\n\n## Additional instructions\n\n Check updated attachments.');
     const refreshedSpec = resolveTaskSpecForExecution(projectCwd, projectCwd, taskDir, runSlug);
     restageTaskSpecForExecution(refreshedSpec, runPaths);
 
     const updatedOrder = fs.readFileSync(runPaths.contextTaskOrderAbs, 'utf8');
     expect(fs.readFileSync(stagedAttachmentPath, 'utf8')).toBe('updated attachment');
     expect(updatedOrder.startsWith(initialOrder)).toBe(true);
-    expect(updatedOrder).toContain('## 追加の指示\n\n更新した添付を確認する。');
+    expect(updatedOrder).toContain('## Additional instructions\n\n Check updated attachments.');
     expect(updatedOrder).toContain(`\`.takt/runs/${runSlug}/context/task/attachments/input.txt\``);
   });
 
@@ -430,7 +430,7 @@ describe('restageTaskSpecForExecution', () => {
 });
 
 describe('readRunContextOrderContent', () => {
-  it('run コンテキストに order.md がない場合は undefined を返す', () => {
+  it('If run context does not contain order. md, return undefined', () => {
     const root = createTempProjectDir();
 
     const result = readRunContextOrderContent(root, '20260216-missing-order');
@@ -438,7 +438,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBeUndefined();
   });
 
-  it('run コンテキストに order.md が存在する場合は全文を返す', () => {
+  it('Returns the full statement if the order. md exists in run context', () => {
     const root = createTempProjectDir();
     const reportDirName = '20260216-task-order-content';
     const runTaskDir = path.join(root, '.takt', 'runs', reportDirName, 'context', 'task');
@@ -451,7 +451,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBe(orderContent);
   });
 
-  it('order.md の読み込みで I/O エラーが発生した場合は undefined を返す', () => {
+  it('Returns undefined if an I/ O error occurred while reading order. md', () => {
     const root = createTempProjectDir();
     const reportDirName = '20260216-task-order-read-error';
     const runTaskDir = path.join(root, '.takt', 'runs', reportDirName, 'context', 'task');
@@ -463,7 +463,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBeUndefined();
   });
 
-  it('指定 run の order.md が存在しない場合は undefined を返す', () => {
+  it('Returns undefined if the run order. md does not exist', () => {
     const root = createTempProjectDir();
     const reportDirName = '20260216-task-missing-order';
     fs.mkdirSync(path.join(root, '.takt', 'runs', reportDirName, 'context', 'task'), { recursive: true });

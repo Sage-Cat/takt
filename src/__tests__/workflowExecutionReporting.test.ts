@@ -170,7 +170,7 @@ describe('workflowExecutionReporting', () => {
     const out = createOut();
     const marker = '[TRUNCATED: 12000 bytes, full text: /tmp/failure.txt]';
     const contentBytes = MAX_AGENT_FAILURE_MESSAGE_BYTES - Buffer.byteLength(marker, 'utf8');
-    const reason = `${'界'.repeat(Math.floor(contentBytes / 3))}${'x'.repeat(contentBytes % 3)}${marker}`;
+    const reason = `${'World'.repeat(Math.floor(contentBytes / 3))}${'x'.repeat(contentBytes % 3)}${marker}`;
 
     reportWorkflowFailure(
       out as never,

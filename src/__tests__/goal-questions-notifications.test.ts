@@ -26,7 +26,7 @@ function expectAnswerSelectionGuidance(text: string, questionId: string): void {
 describe('saved goal questions', () => {
   it('saves question creation time and preserves it when answering or withdrawing', () => {
     const before = Date.now();
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is' });
     const createdAt = created.goal.questions![0]!.createdAt!;
     expect(Date.parse(createdAt)).toBeGreaterThanOrEqual(before);
     expect(Date.parse(createdAt)).toBeLessThanOrEqual(Date.now());
@@ -35,7 +35,7 @@ describe('saved goal questions', () => {
   });
 
   it('rejects missing questions and blank answers without creating an event', () => {
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is' });
     expect(() => answerGoalQuestion(created.goal, created.questionId, ' ', 'tui', 'human')).toThrow();
     expect(() => answerGoalQuestion(created.goal, 'missing', 'JSON', 'tui', 'human')).toThrow();
     expect(() => withdrawGoalQuestion(created.goal, 'missing')).toThrow();
@@ -46,7 +46,7 @@ describe('saved goal questions', () => {
 describe('saved goal notifications', () => {
   it.each(MANAGER_NOTIFICATION_KINDS)('persists %s only when enabled without changing the record shape', (kind) => {
     const original: Goal = goalRecord();
-    const input = { kind, body: '人への通知', severity: 'warning' as const };
+    const input = { kind, body: 'Notice to People', severity: 'warning' as const };
     const saved = appendGoalNotification(original, input, policy);
     expect(saved.notifications).toEqual([{ ...input, id: expect.any(String), recordedAt: expect.any(String) }]);
     expect(original.notifications).toBeUndefined();
@@ -56,7 +56,7 @@ describe('saved goal notifications', () => {
 
   it('rejects notification ID collisions without changing the saved notification', () => {
     vi.mocked(crypto.randomUUID).mockReturnValue('650e8400-e29b-41d4-a716-446655440001');
-    const input = { kind: 'custom' as const, body: '通知' };
+    const input = { kind: 'custom' as const, body: 'Notification' };
     const saved = appendGoalNotification(goalRecord(), input, policy);
     expect(() => appendGoalNotification(saved, input, policy)).toThrow();
     expect(saved.notifications).toEqual([{ ...input, id: expect.any(String), recordedAt: expect.any(String) }]);
@@ -64,21 +64,20 @@ describe('saved goal notifications', () => {
 });
 
 describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', (language) => {
-  const firstSentence = language === 'ja' ? 'CSV の書き出しを足す。' : 'Add CSV export.';
-  const objective = firstSentence + (language === 'ja' ? '詳しい条件は次の通りです。' : ' The details follow.');
+  const firstSentence = 'Add CSV export.';
+  const objective = firstSentence + ' The details follow.';
   const goal: Goal = { ...goalRecord(), objective };
   const completion = {
     goalBranch: goal.branch, goalSha: 'a'.repeat(40), targetBranch: 'release',
-    summary: language === 'ja' ? 'CSV の書き出しを足しました。\n一覧から使えます。\n\n受け入れ条件: 完了。テスト: 10 件。'
-      : 'Added CSV export.\nIt is available from the list.\n\nAcceptance criteria: passed. Tests: 10.',
+    summary: 'Added CSV export.\nIt is available from the list.\n\nAcceptance criteria: passed. Tests: 10.',
     changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false },
     instructions: ['takt_complete_goal expectedSha=' + 'a'.repeat(40), 'takt_merge_goal_pr until=prepare'],
   };
 
-  it.each(MANAGER_NOTIFICATION_KINDS)('shows a localized %s heading with project and a complete first objective sentence', (kind) => {
+  it.each(MANAGER_NOTIFICATION_KINDS)('shows an English %s heading with project and a complete first objective sentence', (kind) => {
     const text = formatGoalNotification(goal, { kind, body: 'Result' }, language, 'customer-export');
     const lines = text.split('\n');
-    expect(lines[0]).toMatch(/^\*Manager｜.+ · customer-export · /u);
+    expect(lines[0]).toMatch(/^\*Manager[|\uFF5C].+ · customer-export · /u);
     expect(lines[0]).toContain(firstSentence);
     expect(text).not.toContain(objective);
     expect(text).not.toContain(goal.id.slice(0, 8));
@@ -86,8 +85,8 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     expect(lines[0]).toContain(getLabel(kind === 'awaiting_merge' ? 'manager.slack.prPending' : `manager.slack.goalStatuses.${kind}`, language));
   });
 
-  it.each(['1.', '1)', '-', '*', '+', '•', '・'])('extracts the first objective sentence after removing list markers (%s)', (marker) => {
-    const secondSentence = language === 'ja' ? 'テストを足す。' : 'Add tests.';
+  it.each(['1.', '1)', '-', '*', '+', '•', '·'])('extracts the first objective sentence after removing list markers (%s)', (marker) => {
+    const secondSentence = 'Add tests.';
     const objective = `${marker} ${firstSentence}\n2. ${secondSentence}`;
     const current = { ...goal, objective };
     const before = structuredClone(current);
@@ -101,7 +100,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     expect(current).toEqual(before);
   });
 
-  it.each(['1.', '1)', '-', '*', '+', '•', '・'])('preserves a trimmed marker-only objective (%s)', (marker) => {
+  it.each(['1.', '1)', '-', '*', '+', '•', '·'])('preserves a trimmed marker-only objective (%s)', (marker) => {
     const current = { ...goal, objective: ` \t${marker} \t ` };
     for (const kind of ['custom', 'awaiting_merge'] as const) {
       const lines = formatGoalNotification(current, { kind, body: 'Result' }, language, 'takt').split('\n');
@@ -109,7 +108,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     }
   });
 
-  it.each(['1.', '1)', '-', '*', '+', '•', '・'])('preserves a trimmed marker-only completion summary (%s)', (marker) => {
+  it.each(['1.', '1)', '-', '*', '+', '•', '·'])('preserves a trimmed marker-only completion summary (%s)', (marker) => {
     const summary = ` \t${marker} \t `;
     for (const current of [goal, { ...goal, completion: { ...completion, summary } }]) {
       const text = formatGoalNotification(current, { kind: 'awaiting_merge', body: summary }, language, 'takt');
@@ -146,7 +145,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
   });
 
   it('ends a long summary at a sentence boundary without including the next paragraph', () => {
-    const sentence = language === 'ja' ? '変更を確認しました。' : 'Verified the change. ';
+    const sentence = 'Verified the change. ';
     const summary = sentence.repeat(100) + '\r\n \r\nTEST RESULTS';
     const text = formatGoalNotification({ ...goal, completion: { ...completion, summary } }, { kind: 'awaiting_merge', body: 'unused' }, language, 'takt');
     const digest = text.split('\n').at(-1)!;
@@ -156,10 +155,9 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     expect(text).not.toContain('…');
   });
 
-  it.each(['1.', '1)', '-', '*', '+', '•', '・'])('uses the same list normalization for a long objective and completion summary (%s)', (marker) => {
-    const sentence = language === 'ja' ? `CSV に${'指定された列と行を'.repeat(80)}書き出せるようにしました。`
-      : `Added CSV export with ${'the selected columns and rows '.repeat(30)}included.`;
-    const remainder = language === 'ja' ? '次の変更は省略します。' : 'Omit this subsequent change.';
+  it.each(['1.', '1)', '-', '*', '+', '•', '·'])('uses the same list normalization for a long objective and completion summary (%s)', (marker) => {
+    const sentence = `Added CSV export with ${'the selected columns and rows '.repeat(30)}included.`;
+    const remainder = 'Omit this subsequent change.';
     const paragraph = `${marker} ${sentence}\n2. ${remainder}`;
     const current = { ...goal, objective: paragraph, completion: { ...completion, summary: `${paragraph}\n\nTEST RESULTS` } };
     const before = structuredClone(current);
@@ -176,7 +174,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
   });
 
   it.each([60, 61, 700])('shortens the Slack title and digest on grapheme boundaries (%s graphemes)', (length) => {
-    const sentence = 'e\u0301'.repeat(length) + '。';
+    const sentence = 'e\u0301'.repeat(length) + '.';
     const text = formatGoalNotification({ ...goal, objective: sentence, completion: { ...completion, summary: sentence + '\n\nDetails' } },
       { kind: 'awaiting_merge', body: 'unused' }, language, 'takt');
     expect(text.split('\n')[0]).toContain('e\u0301'.repeat(59) + '…');
@@ -197,7 +195,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
         const text = formatGoalNotification(goal, { kind, body: 'Result', ...(severity === undefined ? {} : { severity }) }, language, 'takt', destination);
         const lines = text.split('\n');
         expect(lines).toContain('Result');
-        const severityLines = lines.filter((line) => line.startsWith(language === 'ja' ? '重要度:' : 'Severity:'));
+        const severityLines = lines.filter((line) => line.startsWith('Severity:'));
         if (severity === undefined) {
           expect(severityLines).toEqual([]);
         } else {
@@ -223,7 +221,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
       expect(text.includes(hint)).toBe(kind === 'custom' && length > 600);
       if (kind === 'blocked') expect(text.split('\n').at(-1)).toBe(getLabel('manager.notificationHumanBlockedAction', language));
     }
-    const body = '理由: 認証に失敗しました。\n必要な操作: 認証情報を更新してください。  ';
+    const body = 'Why?: Authentication failed.\n Required operation: Please update the authentication information.  ';
     expect(formatGoalNotification(goal, { kind, body }, language, 'takt')).toContain(body);
   });
 
@@ -239,8 +237,8 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
 
   const question: GoalQuestion = {
     id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human', status: 'pending',
-    body: '書き出す範囲をどちらにしますか？', options: ['表示中の一覧だけ', '条件に合う全件'],
-    recommendation: '条件に合う全件（一覧の件数に上限があるため）',
+    body: 'Which extent do you want to export?', options: ['Only listings in display', 'All items that meet the conditions'],
+    recommendation: 'All items that meet the conditions (as the number of items in the list is limited)',
   };
   function questionText(saved: GoalQuestion, destination: 'slack' | 'tui' = 'slack'): string {
     return formatGoalNotification({ ...goal, questions: [saved] }, { kind: 'question', body: formatGoalQuestionNotification(saved, language === 'ja' ? 'en' : 'ja') }, language, 'takt', destination);
@@ -250,9 +248,9 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     const before = structuredClone(question);
     const lines = questionText(question).split('\n');
     expect(lines).toContain(question.body);
-    expect(lines).toContain('1. 表示中の一覧だけ');
-    expect(lines).toContain('2. 条件に合う全件');
-    expect(lines.indexOf(question.recommendation!)).toBeLessThan(lines.indexOf('1. 表示中の一覧だけ'));
+    expect(lines).toContain('1. Only listings in display');
+    expect(lines).toContain('2. All items that meet the conditions');
+    expect(lines.indexOf(question.recommendation!)).toBeLessThan(lines.indexOf('1. Only listings in display'));
     expectAnswerSelectionGuidance(lines.join('\n'), question.id);
     expect(question).toEqual(before);
   });
@@ -264,10 +262,10 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
 
   it.each([
     { options: ['CSV', 'JSON'], recommendation: 'JSON', index: 1 },
-    { options: ['CSV', 'JSON'], recommendation: 'JSON Lines（順次処理できるため）', index: null },
-    { options: ['CSV', 'JSON'], recommendation: 'JSON（順次処理できるため）', index: null },
+    { options: ['CSV', 'JSON'], recommendation: 'JSON Lines(So we’re going to have to do this in order of magnitude', index: null },
+    { options: ['CSV', 'JSON'], recommendation: 'JSON(So we’re going to have to do this in order of magnitude', index: null },
     { options: ['CSV', 'JSON'], recommendation: 'YAML', index: null },
-    { options: ['JSON', 'JSON Lines'], recommendation: 'JSON Lines（順次処理できるため）', index: null },
+    { options: ['JSON', 'JSON Lines'], recommendation: 'JSON Lines(So we’re going to have to do this in order of magnitude', index: null },
     { options: ['JSON', 'JSON Lines'], recommendation: 'JSON Lines', index: 1 },
     { options: ['JSON Lines', 'JSON'], recommendation: 'JSON', index: 1 },
   ])('marks only an exact recommendation match: $recommendation ($options)', ({ options, recommendation, index }) => {
@@ -330,7 +328,7 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
     const saved = { ...question, options: ['CSV', 'JSON', 'TSV', 'XML', 'YAML', 'Parquet', 'Avro'].slice(0, count) };
     const text = questionText(saved);
     expect(text).toContain('5. YAML');
-    const remainder = text.split('\n').filter((line) => /ほかに|Additional options/iu.test(line));
+    const remainder = text.split('\n').filter((line) => /Others|Additional options/iu.test(line));
     expect(remainder).toEqual(count === 5 ? [] : [getLabel('manager.notificationMoreOptions', language, { count: String(count - 5) })]);
   });
 
@@ -345,9 +343,9 @@ describe.each(['ja', 'en'] as const)('human-readable goal notifications in %s', 
   });
 
   it.each([
-    { kind: 'question' as const, body: `関連質問 ${question.id}: 本文中のID` },
-    { kind: 'question' as const, body: `> ${question.id}: 引用` },
-    { kind: 'custom' as const, body: `${question.id}: 一般通知` },
+    { kind: 'question' as const, body: `Related Questions ${question.id}: In the body ID` },
+    { kind: 'question' as const, body: `> ${question.id}: Quote` },
+    { kind: 'custom' as const, body: `${question.id}: General notice` },
   ])('does not infer question details from an ID in $kind text', (notification) => {
     const text = formatGoalNotification({ ...goal, questions: [question] }, notification, language, 'takt');
     expect(text).toContain(notification.body);

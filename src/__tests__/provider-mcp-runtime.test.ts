@@ -13,33 +13,33 @@ import { buildCodexSessionConfig } from '../infra/codex/session-config.js';
 import { markConversationMcpServers } from '../infra/providers/mcp/task-state.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-CODEX` (要件40,41,42,43,44,45)
- *   - `codex` が `CodexOptions.config` から Codex CLI の `mcp_servers` へ変換して渡す
- *   - stdio は command/args/env、Streamable HTTP は url/header/auth
- *   - 既存 MCP tool call event 処理を維持する
- *   - runtime 割当 server が thread 開始時の実効設定になる
- *   - 未割当 server が有効にならないよう実効 config を検証する
- * - `MCP-OPENCODE` (要件46,47,48,49,50)
- *   - `opencode` が `createOpencode` server config へ解決済み server を渡す
- *   - 共通 stdio/HTTP を local/remote schema へ変換
- *   - 異なる集合が同じ shared server を共有しない
- *   - server 再起動/invalidation/session resume 時の一貫性
- * - `MCP-CURSOR` (要件51,52,53,54,55)
- *   - ユーザー `.cursor/mcp.json` を破壊せず runtime 指定 MCP server を利用
- *   - 並列実行で衝突しない
- *   - 安全に隔離できない version は fail-fast
- * - `MCP-COPILOT` (要件56,57,58,59,60)
- *   - `--additional-mcp-config` 経由で渡す
- *   - `~/.copilot/mcp-config.json` を変更しない
- *   - 一時ファイルを全経路 cleanup
- *   - permission mode と矛盾しない
- * - `MCP-KIRO` (要件61,62,63,64,65)
- *   - 既存設定を破壊せず `--require-mcp-startup` 付きで利用
- *   - 一時設定を全経路 cleanup
- * - `MCP-MOCK` (要件66,67,68)
- *   - 解決された server 名/transport を test hook で検査可能
- *   - deterministic local MCP fixture の tool call/result を模擬可能
+ * Content complete (see plan. md):
+ * - `MCP-CODEX` (Requirements 40,41,42,43,44,45)
+ *   - `codex`  `CodexOptions.config` from Codex CLI  `mcp_servers` Transform and pass to
+ *   - stdio is command / args/ env, streamable HTTP is url/header / ath
+ *   - Maintain an existing MCP tollent operation
+ *   - Runtime discount server will be a valid configuration for the start of read.
+ *   - Verify valid config so the non-serious server is not enabled
+ * - `MCP-OPENCODE` (Requirements 46,47,48,49,50)
+ *   - `opencode`  `createOpencode` server config Resolved server Passing
+ *   - Convert common strio/ HTTP to local/ remote schema
+ *   - Different sets do not share the same share server
+ *   - Server Restart/ invalition/ session
+ * - `MCP-CURSOR` (Requirements 51,52,53,54,55)
+ *   - User `.cursor/mcp.json` without destroying runtime Specify MCP server Use
+ *   - Do not collide in parallel execution
+ *   - No safe quarantine.
+ * - `MCP-COPILOT` (Requirements 56,57,58,59,60)
+ *   - `--additional-mcp-config` Pass via
+ *   - Do not change  all of these
+ *   - Full path of temporary files. Clearup.
+ *   - Do not conflict with permission mode
+ * - `MCP-KIRO` (Requirements 61,62,63,64,65)
+ *   - Don’t destroy existing settings `--require-mcp-startup` Use with
+ *   - Set the temporary path. Clear up.
+ * - `MCP-MOCK` (Requirements 66,67,68)
+ *   - Solved server name/ transport tested hang
+ *   - Simplified toll/ result of deuteric local MCP fixture
  */
 
 function resolvedServers(): ResolvedMcpServers {
@@ -107,7 +107,7 @@ describe('Codex adapter (MCP-CODEX)', () => {
     await prepared.dispose();
   });
 
-  it('Given the codex adapter and a stdio server, When prepared, Then mcp_servers entry has command/args/env (要件41)', async () => {
+  it('Given the codex abrasor and a stdio server, when prepared, and then mcp_serreserry has command / args / env (Q.Q.41)', async () => {
     const adapter = createMcpAdapter('codex');
     const stdioOnly: ResolvedMcpServers = {
       enabled: true,
@@ -124,7 +124,7 @@ describe('Codex adapter (MCP-CODEX)', () => {
     await prepared.dispose();
   });
 
-  it('Given the codex adapter and an http server, When prepared, Then mcp_servers entry has url/http_headers (要件42)', async () => {
+  it('Give the code arguably and an http server, when prepared, and then mmmp_server entry has url / http_headers (1,542)', async () => {
     const adapter = createMcpAdapter('codex');
     const httpOnly: ResolvedMcpServers = {
       enabled: true,
@@ -141,7 +141,7 @@ describe('Codex adapter (MCP-CODEX)', () => {
     await prepared.dispose();
   });
 
-  it('Given the codex adapter, When prepared with empty servers, Then config has no mcp_servers (要件45: 未割当 server が有効にならない)', async () => {
+  it('Give the code abrasor, when prepared with prestitution server, and thenn config has no mcp_serreser (required 45: invalid server is not enabled)', async () => {
     const adapter = createMcpAdapter('codex');
     const empty: ResolvedMcpServers = { enabled: false, servers: {}, serverNames: [], identity: '' };
     const prepared = await adapter.prepare(empty, baseContext());
@@ -239,7 +239,7 @@ describe('Codex runtime header environment references', () => {
       expect(prepared.config?.shell_environment_policy?.filters).toEqual({ MCP_HEADER_ACCESS: 'exclude' });
       const messages = [...output.mock.calls, ...warnings.mock.calls].map((args) => args.join(' '));
       expect(messages.some((message) => /codex/i.test(message) && message.includes('datadog')
-        && /support|represent|対応|表現/i.test(message))).toBe(true);
+        && /support|represent|Contact Us|Expressions/i.test(message))).toBe(true);
       expectNoSecretValues(messages);
       expectNoSecretValues(prepared.config);
       expect(servers).toMatchObject({
@@ -488,7 +488,7 @@ describe('OpenCode adapter (MCP-OPENCODE)', () => {
     await prepared.dispose();
   });
 
-  it('Given the opencode adapter and a stdio server, When prepared, Then the entry is in local schema (要件47)', async () => {
+  it('Give the opencode and a stdio server, when prepared, and then the entry is in local scheme (Q.Q. 47)', async () => {
     const adapter = createMcpAdapter('opencode');
     const stdioOnly: ResolvedMcpServers = {
       enabled: true,
@@ -503,7 +503,7 @@ describe('OpenCode adapter (MCP-OPENCODE)', () => {
     await prepared.dispose();
   });
 
-  it('Given the opencode adapter and an http server, When prepared, Then the entry is in remote schema (要件47)', async () => {
+  it('Give the opencode and an http server, when prepared, and then the entry is indented schema (Q.Q.47)', async () => {
     const adapter = createMcpAdapter('opencode');
     const httpOnly: ResolvedMcpServers = {
       enabled: true,
@@ -521,7 +521,7 @@ describe('OpenCode adapter (MCP-OPENCODE)', () => {
     await prepared.dispose();
   });
 
-  it('Given the opencode adapter with different server sets, Then the identity differs so shared servers are not shared across sets (要件48,49)', async () => {
+  it('Give the opencode with different server sets, and then the cabinet differs so shared users are not shanced sets (qualified 48, 49)', async () => {
     const adapter = createMcpAdapter('opencode');
     const setA: ResolvedMcpServers = {
       enabled: true,
@@ -577,7 +577,7 @@ describe('Cursor adapter (MCP-CURSOR)', () => {
     await prepared.dispose();
   });
 
-  it('Given the cursor adapter with an unsupported SSE server, When validated, Then it fails fast naming the transport (要件55)', () => {
+  it('Give the current anchor with an unsupported SSE server, when it fails to move the transfer (Q. 55)', () => {
     const adapter = createMcpAdapter('cursor');
     const unsupported: ResolvedMcpServers = {
       enabled: true,
@@ -589,7 +589,7 @@ describe('Cursor adapter (MCP-CURSOR)', () => {
       .toThrow(/cursor.*sse/i);
   });
 
-  it('Given the cursor adapter, When prepare is called twice, Then each call yields a distinct isolated configRoot (要件205 並列安全性)', async () => {
+  it('Given the cursor adapter, When prepare is called twice, Then each call yields a distinct isolated configRoot (Requirements 205 Parallel Safety)', async () => {
     const adapter = createMcpAdapter('cursor');
     const preparedA = await adapter.prepare(resolvedServers(), baseContext());
     const preparedB = await adapter.prepare(resolvedServers(), baseContext());
@@ -751,7 +751,7 @@ describe('Copilot adapter (MCP-COPILOT)', () => {
     await prepared.dispose();
   });
 
-  it('Given the copilot adapter with readonly permission mode, When prepared with servers, Then it fails fast because MCP tools may contradict the permission mode (要件220)', async () => {
+  it('Give the pilot format with read permission mode, when prepared with users, and then it fails fast because M.C.P. toos may control the permission mode (152)', async () => {
     const adapter = createMcpAdapter('copilot');
     await expect(
       adapter.prepare(resolvedServers(), baseContext({ permissionMode: 'readonly' })),
@@ -906,7 +906,7 @@ describe('Claude terminal CLI adapter (MCP-CLAUDE-TERMINAL strict-mcp-config)', 
 });
 
 describe('Mock adapter (MCP-MOCK)', () => {
-  it('Given the mock adapter, When prepared with servers, Then the resolved server names and transports are exposed for test inspection (要件66)', async () => {
+  it('Give the rock abrater, when prepared with users, and then the reserved server names and transfers are omitted for test insulator (requested 66)', async () => {
     const adapter = createMcpAdapter('mock');
     const prepared = await adapter.prepare(resolvedServers(), baseContext());
     const exposed = (prepared as { resolvedServers?: ResolvedMcpServers }).resolvedServers;
@@ -915,7 +915,7 @@ describe('Mock adapter (MCP-MOCK)', () => {
     await prepared.dispose();
   });
 
-  it('Given the mock adapter, When prepared with empty servers, Then resolvedServers is empty (要件66)', async () => {
+  it('Given the mock adapter, When prepared with empty servers, Then resolvedServers is empty (Requirements 66)', async () => {
     const adapter = createMcpAdapter('mock');
     const empty: ResolvedMcpServers = { enabled: false, servers: {}, serverNames: [], identity: '' };
     const prepared = await adapter.prepare(empty, baseContext());

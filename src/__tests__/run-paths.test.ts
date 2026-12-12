@@ -73,7 +73,7 @@ describe('generateExecutionReportDir', () => {
 });
 
 describe('readRunContextOrderContent', () => {
-  it('run コンテキストから order.md を読む', () => {
+  it('Read order. md from run context', () => {
     const root = createTempProjectDir('takt-run-order-content-test-');
     const slug = '20260216-run-order';
     const orderPath = path.join(root, '.takt', 'runs', slug, 'context', 'task', 'order.md');
@@ -85,7 +85,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBe('# Task\n\nImplement exactly this.');
   });
 
-  it('不正な slug では .takt/runs 配下の外を読まない', () => {
+  it('Do not read outside of .takt/ runs in invalid slag', () => {
     const root = createTempProjectDir('takt-run-order-content-test-');
     const escapedOrderPath = path.join(root, '.takt', 'escaped-run', 'context', 'task', 'order.md');
     fs.mkdirSync(path.dirname(escapedOrderPath), { recursive: true });
@@ -96,7 +96,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBeUndefined();
   });
 
-  it('読み込み失敗時は onError を呼んで undefined を返す', () => {
+  it('When loading fails onError Contact Us undefined return', () => {
     const root = createTempProjectDir('takt-run-order-content-test-');
     const slug = '20260216-run-order-error';
     const orderPath = path.join(root, '.takt', 'runs', slug, 'context', 'task', 'order.md');
@@ -112,7 +112,7 @@ describe('readRunContextOrderContent', () => {
     expect(onError.mock.calls[0]?.[1]).toBeInstanceOf(Error);
   });
 
-  it('symlink 化した run directory 経由の order.md を読まない', () => {
+  it('Do not read order.md via symlinked run directory', () => {
     const root = createTempProjectDir('takt-run-order-content-test-');
     const slug = '20260216-linked-run';
     const escapedRunDir = path.join(root, '.takt', 'escaped-run');
@@ -128,7 +128,7 @@ describe('readRunContextOrderContent', () => {
     expect(result).toBeUndefined();
   });
 
-  it('symlink 化した order.md を読まない', () => {
+  it('Do not read symlinked order. md', () => {
     const root = createTempProjectDir('takt-run-order-content-test-');
     const slug = '20260216-linked-order';
     const runTaskDir = path.join(root, '.takt', 'runs', slug, 'context', 'task');

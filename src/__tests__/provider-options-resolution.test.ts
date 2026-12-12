@@ -427,7 +427,7 @@ describe('resolveEffectiveProviderOptions', () => {
     });
   });
 
-  it('env origin は codex.reasoningEffort、claude.effort、DeepSeek reasoningEffort にも適用される', () => {
+  it('env origin  codex.reasoningEffort,claude.effort,DeepSeek reasoningEffort Also applicable', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       (path: string) => {
@@ -458,7 +458,7 @@ describe('resolveEffectiveProviderOptions', () => {
     });
   });
 
-  it('baseUrl は step > persona > config の優先で解決される', () => {
+  it('The baseUrl will be resolved with the priority of step > persona > conf', () => {
     const configOptions = {
       codex: { baseUrl: 'http://config.example.test/v1' },
       claude: { baseUrl: 'http://config.example.test' },
@@ -486,7 +486,7 @@ describe('resolveEffectiveProviderOptions', () => {
     });
   });
 
-  it('baseUrl は env origin の config より step を優先する', () => {
+  it('The baseUrl prefers the step to an env or fig', () => {
     const configOptions = {
       codex: { baseUrl: 'http://env.example.test/v1' },
       claude: { baseUrl: 'http://env.example.test' },
@@ -521,7 +521,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('step');
   });
 
-  it('env origin は opencode.variant の leaf にも適用される', () => {
+  it('lenv origin is also applied to opencode.variant leaves', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       (path: string) => (path === 'opencode.variant' ? 'env' : 'local'),
@@ -557,7 +557,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('env');
   });
 
-  it('env origin は opencode.allowedTools の leaf にも適用される', () => {
+  it('env origin  opencode.allowedTools  leaf Also applicable', () => {
     const configOptions: StepProviderOptions = {
       opencode: {
         allowedTools: ['read', 'grep'],
@@ -606,7 +606,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('project');
   });
 
-  it('kiro.agent は step > persona > config の優先で解決される', () => {
+  it('kiro. agent will be resolved with the priority of step > persona > config', () => {
     expect(resolveEffectiveProviderOptions(
       'project',
       undefined,
@@ -648,7 +648,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('step');
   });
 
-  it('kiro.agent のみ指定でも結果は undefined にならない', () => {
+  it('kiro. agent only allows you to specify results that are not defined', () => {
     const result = resolveEffectiveProviderOptions(
       'global',
       undefined,
@@ -660,7 +660,7 @@ describe('resolveEffectiveProviderOptions', () => {
     expect(result?.kiro).toEqual({ agent: 'step-agent' });
   });
 
-  it('env origin は kiro.agent の leaf にも適用される', () => {
+  it('It’s going to be a little bit more complicated', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       (path: string) => (path === 'kiro.agent' ? 'env' : 'local'),
@@ -683,7 +683,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('env');
   });
 
-  it('kiro.effort は step > persona > config の優先で解決される', () => {
+  it('kio. exfort will be resolved with the priority of step > persona > conf', () => {
     expect(resolveEffectiveProviderOptions(
       'project',
       undefined,
@@ -725,7 +725,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('step');
   });
 
-  it('kiro.mode は step > persona > config の優先で解決される', () => {
+  it('kio. mode will be resolved with priority for step > persona > conf', () => {
     expect(resolveEffectiveProviderOptions(
       'project',
       undefined,
@@ -756,9 +756,9 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('step');
   });
 
-  it('env origin の kiro.mode は step/persona より優先される', () => {
-    // selectProviderValue は origin が env/cli の config 値を step/persona より
-    // 優先する。env の spec と step/persona の default が競合したとき実効値は spec。
+  it('The kiro. mode of env or jigin is preferred to the step/ persona', () => {
+    // selectProviderValue  origin  env/cli  config I’ll give you a value step/persona More
+    // Preferred. rev's parameter c and step/ persona's default are valid values when they are in conflict.
     expect(resolveEffectiveProviderOptions(
       'project',
       (path: string) => (path === 'kiro.mode' ? 'env' : 'local'),
@@ -779,7 +779,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )).toBe('env');
   });
 
-  it('promotion は env/cli 由来の kiro.effort を上書きしない', () => {
+  it('The program does not overwrite the kio. exfort from env/ client', () => {
     const filteredGrant = resolvePromotionProviderOptions(
       {
         providerOptions: { kiro: { effort: 'low' } },
@@ -791,7 +791,7 @@ describe('resolveEffectiveProviderOptions', () => {
     expect(filteredGrant.providerOptionsSources?.['kiro.effort']).toBe('env');
   });
 
-  it('kiro.effort のみ指定でも結果は undefined にならない', () => {
+  it('kiro. exfort only allows you to specify the result but the result doesn’t have to be undefined', () => {
     const result = resolveEffectiveProviderOptions(
       'global',
       undefined,
@@ -803,7 +803,7 @@ describe('resolveEffectiveProviderOptions', () => {
     expect(result?.kiro).toEqual({ effort: 'high' });
   });
 
-  it('devin.guards.callTimeoutMs は step が config より優先され結果に出る', () => {
+  it('devin.guids. callTimeoutMs will result in step being preferred to conf', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       undefined,
@@ -816,7 +816,7 @@ describe('resolveEffectiveProviderOptions', () => {
     });
   });
 
-  it('env origin は devin.guards.callTimeoutMs の leaf にも適用される', () => {
+  it('Env origin also applies to dev.gurds.callTimeoutMs', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       (path: string) => (path === 'devin.guards.callTimeoutMs' ? 'env' : 'local'),
@@ -829,7 +829,7 @@ describe('resolveEffectiveProviderOptions', () => {
     });
   });
 
-  it('mergeProviderOptions は devin.guards を leaf 単位でマージする', () => {
+  it('mergeProviderOptions  devin.guards  leaf Merge by unit', () => {
     expect(mergeProviderOptions(
       { devin: { guards: { callTimeoutMs: 120_000 } } },
       { devin: { guards: { callTimeoutMs: 240_000 } } },
@@ -841,7 +841,7 @@ describe('resolveEffectiveProviderOptions', () => {
     )?.devin?.guards).toEqual({ callTimeoutMs: 120_000 });
   });
 
-  it('空 sandbox object は step の leaf を潰さない', () => {
+  it('Empty sandbox object does not crush step’s leaves', () => {
     const result = resolveEffectiveProviderOptions(
       'project',
       (path: string) => (path === 'claude.sandbox' ? 'env' : 'local'),
@@ -864,7 +864,7 @@ describe('resolveEffectiveProviderOptions', () => {
 });
 
 describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
-  it('non-Claude part では claude.allowedTools を除去しつつ他の providerOptions は維持する', () => {
+  it('non-Claude part All right claude.allowedTools Other providerOptions Contact Us', () => {
     const result = resolveEffectiveTeamLeaderPartProviderOptions(
       'project',
       undefined,
@@ -919,7 +919,7 @@ describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
     expect(result?.claude?.allowedTools).toBeUndefined();
   });
 
-  it('Claude part で part_allowed_tools 未指定なら merged claude.allowedTools を維持する', () => {
+  it('Claude part  part_allowed_tools Unspecified merged claude.allowedTools Keep me in touch', () => {
     const result = resolveEffectiveTeamLeaderPartProviderOptions(
       'project',
       undefined,
@@ -946,7 +946,7 @@ describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
     });
   });
 
-  it('claude.allowedTools 除去経路でも kiro.agent は維持される', () => {
+  it('claude.allowedTools Even removal route kiro.agent Maintained', () => {
     const result = resolveEffectiveTeamLeaderPartProviderOptions(
       'project',
       undefined,
@@ -968,7 +968,7 @@ describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
     });
   });
 
-  it('part_allowed_tools を runtime で渡す場合は Claude part でも claude.allowedTools を除去する', () => {
+  it('part_allowed_tools  runtime If you pass with Claude part But... claude.allowedTools Remove', () => {
     const result = resolveEffectiveTeamLeaderPartProviderOptions(
       'project',
       undefined,
@@ -1001,7 +1001,7 @@ describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
   });
 
   it.each(['claude', 'claude-headless'] as const)(
-    '%s part で part_allowed_tools を渡しても claude.permissions の両 leaf を維持し claude.allowedTools だけ除去する',
+    '%s part  part_allowed_tools Even if it is stolen claude.permissions Two of them leaf Keep it claude.allowedTools Remove only',
     (provider) => {
       const result = resolveEffectiveTeamLeaderPartProviderOptions(
         'project',
@@ -1025,7 +1025,7 @@ describe('resolveEffectiveTeamLeaderPartProviderOptions', () => {
     },
   );
 
-  it('Claude の allowedTools を扱わない provider の part でも claude.permissions と他 provider のキーを維持する', () => {
+  it('If you’re not using Claude’s allowedTools, you don’t deal with Claude’s allowedTools', () => {
     const result = resolveEffectiveTeamLeaderPartProviderOptions(
       'project',
       undefined,
@@ -1726,7 +1726,7 @@ describe('claude_terminal provider_options normalization', () => {
     });
   });
 
-  it('OpenCode guards は leaf 単位でマージし modelProfiles は map ごと置換する', () => {
+  it('OpenCode Guards merge with leaves, modelProfiles replace each map', () => {
     const merged = mergeProviderOptions(
       {
         opencode: {

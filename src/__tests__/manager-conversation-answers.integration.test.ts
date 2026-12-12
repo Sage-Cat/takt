@@ -123,10 +123,10 @@ it.each(['tui', 'slack'] as const)('publishes the saved workspace %s answer thro
   const selected = join(directory, 'selected-repository');
   mkdirSync(selected);
   assignment = { kind: 'workspace', workspaceId: '750e8400-e29b-41d4-a716-446655440001',
-    name: '担当', repositoryDirectories: [repository, selected] };
+    name: 'Officer', repositoryDirectories: [repository, selected] };
   const owner = { kind: 'workspace' as const, workspaceId: assignment.workspaceId };
   const store = new StandaloneInquiryStore(directory, owner);
-  const inquiry = await store.create({ body: 'どのゴールですか',
+  const inquiry = await store.create({ body: 'Which goal is?',
     operation: { cwd: selected, toolName: 'takt_ask_standalone_question', args: '{}' } });
   assignment = { ...assignment, repositoryDirectories: [repository] };
 
@@ -143,7 +143,7 @@ it.each(['tui', 'slack'] as const)('publishes the saved workspace %s answer thro
 it('publishes an answer for an existing standalone question without adding operation metadata', async () => {
   const owner = { kind: 'repository' as const, repositoryDirectory: repository };
   const store = new StandaloneInquiryStore(directory, owner);
-  const inquiry = await store.create({ body: '既存の相談' });
+  const inquiry = await store.create({ body: 'Existing Consultation' });
   expect(await answer({ ...command, target: { goalId: null, owner }, questionId: inquiry.id }))
     .toMatchObject({ kind: 'answer_saved', answerSaved: true });
   const saved = await store.get(inquiry.id);
@@ -156,7 +156,7 @@ it('publishes an answer for an existing standalone question without adding opera
 it('retains the saved standalone answer when publishing its manager event fails', async () => {
   const owner = { kind: 'repository' as const, repositoryDirectory: repository };
   const store = new StandaloneInquiryStore(directory, owner);
-  const inquiry = await store.create({ body: 'どのゴールですか',
+  const inquiry = await store.create({ body: 'Which goal is?',
     operation: { cwd: repository, toolName: 'takt_ask_standalone_question', args: '{}' } });
   doubles.event.mockImplementationOnce(() => { throw new Error('event failed'); });
   expect(await answer({ ...command, target: { goalId: null, owner }, questionId: inquiry.id }))
@@ -167,10 +167,10 @@ it('retains the saved standalone answer when publishing its manager event fails'
 
 it.each([false, true])('answers a legacy workspace question without operation metadata when empty=%s', async (empty) => {
   assignment = { kind: 'workspace', workspaceId: '750e8400-e29b-41d4-a716-446655440001',
-    name: '担当', repositoryDirectories: empty ? [] : [repository] };
+    name: 'Officer', repositoryDirectories: empty ? [] : [repository] };
   const owner = { kind: 'workspace' as const, workspaceId: assignment.workspaceId };
   const store = new StandaloneInquiryStore(directory, owner);
-  const inquiry = await store.create({ body: '既存の相談' });
+  const inquiry = await store.create({ body: 'Existing Consultation' });
   const result = await answer({ ...command, target: { goalId: null, owner }, questionId: inquiry.id });
   expect(result).toMatchObject({ kind: 'answer_saved', answerSaved: true });
   const saved = await store.get(inquiry.id);

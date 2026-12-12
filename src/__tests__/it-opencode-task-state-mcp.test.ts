@@ -254,7 +254,7 @@ describe('OpenCode task-state MCP integration', () => {
     const executor = createManagerTurnExecutor(projectCwd, { ...plan, ctx: { ...plan.ctx, mcpServers: connection.servers } });
     try {
       expect(plan.ctx.provider).toBeInstanceOf(OpenCodeProvider);
-      expect(await executor.execute({ prompt: 'ゴールを相談したい', sessionId: undefined,
+      expect(await executor.execute({ prompt: 'I want to consult the goal', sessionId: undefined,
         assignment: undefined, abortSignal: new AbortController().signal }))
         .toMatchObject({ message: 'What is your goal?', summary: null });
 

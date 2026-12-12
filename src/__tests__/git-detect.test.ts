@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 describe('getRemoteHostname — hostname extraction (indirect extractHostname tests)', () => {
-  it('HTTPS URL からホスト名を抽出する', () => {
+  it('Extract host names from HTTPS URL', () => {
     // Given
     mockExecFileSync.mockReturnValue('https://gitlab.example.com/owner/repo.git\n');
 
@@ -30,7 +30,7 @@ describe('getRemoteHostname — hostname extraction (indirect extractHostname te
     expect(getRemoteHostname('/project')).toBe('gitlab.example.com');
   });
 
-  it('HTTPS URL（.git なし）からホスト名を抽出する', () => {
+  it('Remove host name from HTTPS URL. git (without HTTPS URL. git)', () => {
     // Given
     mockExecFileSync.mockReturnValue('https://gitlab.example.com/owner/repo\n');
 
@@ -38,7 +38,7 @@ describe('getRemoteHostname — hostname extraction (indirect extractHostname te
     expect(getRemoteHostname('/project')).toBe('gitlab.example.com');
   });
 
-  it('SSH URL からホスト名を抽出する', () => {
+  it('Extract host names from SSH URL', () => {
     // Given
     mockExecFileSync.mockReturnValue('git@gitlab.example.com:owner/repo.git\n');
 
@@ -46,7 +46,7 @@ describe('getRemoteHostname — hostname extraction (indirect extractHostname te
     expect(getRemoteHostname('/project')).toBe('gitlab.example.com');
   });
 
-  it('SSH URL（.git なし）からホスト名を抽出する', () => {
+  it('Remove host names from SSH URL. git (without SSH URL. git)', () => {
     // Given
     mockExecFileSync.mockReturnValue('git@gitlab.example.com:owner/repo\n');
 
@@ -54,39 +54,39 @@ describe('getRemoteHostname — hostname extraction (indirect extractHostname te
     expect(getRemoteHostname('/project')).toBe('gitlab.example.com');
   });
 
-  it('github.com の HTTPS URL からホスト名を抽出する', () => {
+  it('The host name is extracted from the HTTPS URL of gestu. com', () => {
     mockExecFileSync.mockReturnValue('https://github.com/owner/repo.git\n');
     expect(getRemoteHostname('/project')).toBe('github.com');
   });
 
-  it('github.com の SSH URL からホスト名を抽出する', () => {
+  it('The host name is extracted from the Ghisub. com SSH URL', () => {
     mockExecFileSync.mockReturnValue('git@github.com:owner/repo.git\n');
     expect(getRemoteHostname('/project')).toBe('github.com');
   });
 
-  it('サブグループを含む gitlab.com URL からホスト名を抽出する', () => {
+  it('The host name is extracted from the Gitab. com URL containing subgroups', () => {
     mockExecFileSync.mockReturnValue('https://gitlab.com/group/subgroup/repo.git\n');
     expect(getRemoteHostname('/project')).toBe('gitlab.com');
   });
 
-  it('ポート番号付き HTTPS URL からホスト名を抽出する', () => {
+  it('Extract host names from port-numbered HTTPS URL', () => {
     mockExecFileSync.mockReturnValue('https://gitlab.example.com:8443/owner/repo.git\n');
     expect(getRemoteHostname('/project')).toBe('gitlab.example.com');
   });
 
-  it('不正な文字列の場合は undefined を返す', () => {
+  it('If invalid string, return’undefined ’', () => {
     mockExecFileSync.mockReturnValue('not-a-url\n');
     expect(getRemoteHostname('/project')).toBeUndefined();
   });
 
-  it('空文字列の場合は undefined を返す', () => {
+  it('For empty string, return undefined', () => {
     mockExecFileSync.mockReturnValue('\n');
     expect(getRemoteHostname('/project')).toBeUndefined();
   });
 });
 
 describe('getRemoteHostname', () => {
-  it('cwd を git コマンドのオプションとして渡す', () => {
+  it('Pass cwd as an option for the Git command', () => {
     // Given
     mockExecFileSync.mockReturnValue('https://gitlab.example.com/owner/repo.git\n');
 
@@ -99,7 +99,7 @@ describe('getRemoteHostname', () => {
     );
   });
 
-  it('git remote get-url origin が失敗した場合は undefined を返す', () => {
+  it('Returns undefined if gitdelog get-url origin fails', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('not a git repository'); });
 
@@ -117,19 +117,19 @@ describe('getRemoteRepositoryIdentifiers', () => {
     ['git@gitlab.com:group/subgroup/private-repo.git\n', ['group/subgroup/private-repo', 'private-repo']],
     ['ssh://git@gitlab.example.com/group/private-repo.git\n', ['group/private-repo', 'private-repo']],
     ['git@example.com:private-repo.git\n', ['private-repo']],
-  ])('remote %s からリポジトリ識別子を返す', (remote, expected) => {
+  ])('remote %s return the repository identifier from', (remote, expected) => {
     mockExecFileSync.mockReturnValue(remote);
 
     expect(getRemoteRepositoryIdentifiers('/project')).toEqual(expected);
   });
 
-  it('remote を取得できない場合は空配列を返す', () => {
+  it('Returns an empty array if it cannot be retrieved', () => {
     mockExecFileSync.mockImplementation(() => { throw new Error('not a repository'); });
 
     expect(getRemoteRepositoryIdentifiers('/project')).toEqual([]);
   });
 
-  it('remote URL がパース不能な場合は空配列を返す', () => {
+  it('Returns an empty array if the request URL is unpased', () => {
     mockExecFileSync.mockReturnValue('not-a-url\n');
 
     expect(getRemoteRepositoryIdentifiers('/project')).toEqual([]);
@@ -138,7 +138,7 @@ describe('getRemoteRepositoryIdentifiers', () => {
 
 describe('detectVcsProvider', () => {
   describe('HTTPS URLs', () => {
-    it('github.com の HTTPS URL は "github" を返す', () => {
+    it('The HTTPSUR of giisbu. com returns ”gestiv.”', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://github.com/org/repo.git\n');
 
@@ -149,7 +149,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBe('github');
     });
 
-    it('gitlab.com の HTTPS URL は "gitlab" を返す', () => {
+    it('Gitab. com’s HTTPS URL returns ”gitab”', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://gitlab.com/org/repo.git\n');
 
@@ -160,7 +160,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBe('gitlab');
     });
 
-    it('未知のホストの HTTPS URL は undefined を返す', () => {
+    it('The HTTPS URL of an unknown host returns an undefined', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://bitbucket.org/org/repo.git\n');
 
@@ -173,7 +173,7 @@ describe('detectVcsProvider', () => {
   });
 
   describe('SSH URLs', () => {
-    it('github.com の SSH URL は "github" を返す', () => {
+    it('Ghisub. com SSH URL returns ”gestub”', () => {
       // Given
       mockExecFileSync.mockReturnValue('git@github.com:org/repo.git\n');
 
@@ -184,7 +184,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBe('github');
     });
 
-    it('gitlab.com の SSH URL は "gitlab" を返す', () => {
+    it('Gitab. com SSH URL returns ”gitab”', () => {
       // Given
       mockExecFileSync.mockReturnValue('git@gitlab.com:org/repo.git\n');
 
@@ -195,7 +195,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBe('gitlab');
     });
 
-    it('未知のホストの SSH URL は undefined を返す', () => {
+    it('The SSH URL of an unknown host returns undefined', () => {
       // Given
       mockExecFileSync.mockReturnValue('git@bitbucket.org:org/repo.git\n');
 
@@ -207,8 +207,8 @@ describe('detectVcsProvider', () => {
     });
   });
 
-  describe('セルフホスト URL', () => {
-    it('カスタムドメインの GitLab は undefined を返す（設定で明示指定が必要）', () => {
+  describe('Self Host URL', () => {
+    it('(GitLab of custom domain requires a clear definition in the configuration for undefined)', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://git.company.com/org/repo.git\n');
 
@@ -219,7 +219,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBeUndefined();
     });
 
-    it('カスタムドメインの SSH URL は undefined を返す', () => {
+    it('The SSH URL of the custom domain returns undefined', () => {
       // Given
       mockExecFileSync.mockReturnValue('git@git.company.com:org/repo.git\n');
 
@@ -231,8 +231,8 @@ describe('detectVcsProvider', () => {
     });
   });
 
-  describe('エラーケース', () => {
-    it('git remote get-url origin が失敗した場合は undefined を返す', () => {
+  describe('Error Case', () => {
+    it('Returns undefined if gitdelog get-url origin fails', () => {
       // Given
       mockExecFileSync.mockImplementation(() => {
         throw new Error('fatal: not a git repository');
@@ -245,7 +245,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBeUndefined();
     });
 
-    it('空の出力の場合は undefined を返す', () => {
+    it('If an empty output is used, return an undefined', () => {
       // Given
       mockExecFileSync.mockReturnValue('\n');
 
@@ -257,8 +257,8 @@ describe('detectVcsProvider', () => {
     });
   });
 
-  describe('コマンド引数', () => {
-    it('git remote get-url origin を正しく呼び出す', () => {
+  describe('Command Argument', () => {
+    it('Call gitrelog get-url origin correctly', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://github.com/org/repo.git\n');
 
@@ -274,8 +274,8 @@ describe('detectVcsProvider', () => {
     });
   });
 
-  describe('URL バリエーション', () => {
-    it('.git サフィックスなしの HTTPS URL でも検出できる', () => {
+  describe('URL Variation', () => {
+    it('You can also detect HTTPS URLs without .git prefixes', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://github.com/org/repo\n');
 
@@ -286,7 +286,7 @@ describe('detectVcsProvider', () => {
       expect(result).toBe('github');
     });
 
-    it('末尾のスペース/改行をトリムする', () => {
+    it('Trim trailing space/ line changes', () => {
       // Given
       mockExecFileSync.mockReturnValue('  https://gitlab.com/org/repo.git  \n');
 
@@ -298,8 +298,8 @@ describe('detectVcsProvider', () => {
     });
   });
 
-  describe('cwd パラメータ', () => {
-    it('cwd を指定した場合は getRemoteHostname にそのまま渡す', () => {
+  describe('cwd parameter', () => {
+    it('cwd If you specify getRemoteHostname Passing to', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://github.com/org/repo.git\n');
 
@@ -313,7 +313,7 @@ describe('detectVcsProvider', () => {
       );
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして使用する', () => {
+    it('If cwd is not available, use process.cwd () as a fallback', () => {
       // Given
       mockExecFileSync.mockReturnValue('https://gitlab.com/org/repo.git\n');
 
@@ -327,14 +327,14 @@ describe('detectVcsProvider', () => {
       );
     });
 
-    it('worktree パスを渡した場合にそのリポジトリのリモートで検出する', () => {
-      // Given: worktree ではセルフホストGitLab
+    it('If you pass the worktree path, it will be detected by the remote distribution of that repository', () => {
+      // Given: Worktree for Self-StripLab
       mockExecFileSync.mockReturnValue('https://gitlab.company.com/org/repo.git\n');
 
       // When
       const result = detectVcsProvider('/tmp/worktree');
 
-      // Then: セルフホストは undefined
+      // Then: Self Host is undefined
       expect(result).toBeUndefined();
       expect(mockExecFileSync).toHaveBeenNthCalledWith(
         1, 'git', ['remote', 'get-url', 'origin'], expect.objectContaining({ cwd: '/tmp/worktree' }),

@@ -130,7 +130,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).not.toBe('');
   }
 
-  it.each(['tracked', 'untracked'])('既存の競合外%s変更を保持し、AIの関連ファイルだけstageする', (kind) => {
+  it.each(['tracked', 'untracked'])('Out of Existing Conflicts%s keep the changes and AI Only related files stage', (kind) => {
     preparePlainConflict();
     const path = join(cwd, kind === 'tracked' ? 'notes.txt' : 'extra.txt');
     writeFileSync(path, 'user change\n');
@@ -143,7 +143,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(readFileSync(path, 'utf8')).toBe('user change\n');
   });
 
-  it('既存の未追跡symlinkを同じ文字列の通常ファイルに置き換えても拒否する', () => {
+  it('Reject existing untraceable smllinks even if they are replaced by normal files of the same string', () => {
     preparePlainConflict();
     symlinkSync('target', join(cwd, 'extra.txt'));
     const conflictFiles = captureSyncConflictFiles(cwd);
@@ -155,7 +155,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
   });
 
   it.each(['-conflict-marker-size', 'conflict-marker-size', 'conflict-marker-size=0',
-    'conflict-marker-size=invalid'])('未指定・無効な%s属性では標準の7文字マーカーを検出する', (attribute) => {
+    'conflict-marker-size=invalid'])('Unspecified / Invalid%s Standard for attributes 7 Detect character markers', (attribute) => {
     preparePlainConflict();
     writeFileSync(join(cwd, '.gitattributes'), `code.txt ${attribute}\n`);
     const conflictFiles = captureSyncConflictFiles(cwd);
@@ -163,7 +163,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).not.toBe('');
   });
 
-  it('既存の未stage変更へAIが追加した変更のみをstageする', () => {
+  it('Only start changes AI has added to existing unstage changes', () => {
     preparePlainConflict();
     writeFileSync(join(cwd, 'notes.txt'), 'user change\nmiddle\nthird\n');
     const conflictFiles = captureSyncConflictFiles(cwd);
@@ -175,7 +175,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(readFileSync(join(cwd, 'notes.txt'), 'utf8')).toBe('user change\nmiddle\nAI change\n');
   });
 
-  it('競合に関連する追跡ファイルの削除と新規ファイルをstageする', () => {
+  it('Delete tracking files associated with conflict and set new files', () => {
     preparePlainConflict();
     const conflictFiles = captureSyncConflictFiles(cwd);
     writeFileSync(join(cwd, 'code.txt'), 'resolved\n');
@@ -188,16 +188,16 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).toBe('');
   });
 
-  it.each(['AIの作業前', 'AIの作業中'] as const)(
-    '%sに競合外ファイルの更新時刻だけが変わっても解決をstageする', (timing) => {
+  it.each(['AI Before working', 'AI Working'] as const)(
+    '%s solved even if the update time of the external file changes only stage', (timing) => {
       preparePlainConflict();
       const rewriteWithSameContent = (): void => {
         const stale = new Date(Date.now() - 60_000);
         utimesSync(join(cwd, 'notes.txt'), stale, stale);
       };
-      if (timing === 'AIの作業前') rewriteWithSameContent();
+      if (timing === 'AI Before working') rewriteWithSameContent();
       const conflictFiles = captureSyncConflictFiles(cwd);
-      if (timing === 'AIの作業中') rewriteWithSameContent();
+      if (timing === 'AI Working') rewriteWithSameContent();
       writeFileSync(join(cwd, 'code.txt'), 'resolved\n');
       conflictFiles.validateAndStage();
       expect(git(['ls-files', '-u'])).toBe('');
@@ -206,7 +206,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
       expect(git(['status', '--porcelain'])).toBe('M  code.txt');
     });
 
-  it('AIがgit statusで状態を確認しただけなら解決をstageする', () => {
+  it('If AI only checks the state in Git state', () => {
     preparePlainConflict();
     const conflictFiles = captureSyncConflictFiles(cwd);
     const stale = new Date(Date.now() - 60_000);
@@ -219,20 +219,20 @@ describe('PR custom merge drivers and conflict recovery', () => {
   });
 
   it.each([
-    ['別の操作がstageした変更', (blob: string) => `--add --cacheinfo 100644,${blob},concurrent.txt`,
+    ['Another operation stage Changes', (blob: string) => `--add --cacheinfo 100644,${blob},concurrent.txt`,
       ['ls-files', '-s', 'concurrent.txt'], () => /\tconcurrent\.txt$/u],
-    ['別の操作が付けたskip-worktree', () => '--skip-worktree notes.txt',
+    ['Another operation was attached skip-worktree', () => '--skip-worktree notes.txt',
       ['ls-files', '-v', 'notes.txt'], () => /^S notes\.txt$/u],
-    ['別の操作が付けたassume-unchanged', () => '--assume-unchanged notes.txt',
+    ['Another operation was attached assume-unchanged', () => '--assume-unchanged notes.txt',
       ['ls-files', '-v', 'notes.txt'], () => /^h notes\.txt$/u],
-    ['別の操作が変えたmode', () => '--chmod=+x notes.txt',
+    ['Changed the operation mode', () => '--chmod=+x notes.txt',
       ['ls-files', '-s', 'notes.txt'], () => /^100755 /u],
-    ['別の操作が変えたblob', (blob: string) => `--cacheinfo 100644,${blob},notes.txt`,
+    ['Changed the operation blob', (blob: string) => `--cacheinfo 100644,${blob},notes.txt`,
       ['ls-files', '-s', 'notes.txt'], (blob: string) => new RegExp(`^100644 ${blob} 0\tnotes\\.txt$`, 'u')],
-    ['別の操作が空のファイルをintent-to-addに変えたこと',
+    ['Another operation is empty file intent-to-add Changed to',
       () => '--force-remove empty.txt && env -u GIT_INDEX_FILE git add -N empty.txt',
       ['diff-index', '--cached', '--name-only', '--ita-invisible-in-index', 'HEAD', '--', 'empty.txt'], () => /^$/u],
-  ] as const)('runtime stagingの途中で%sは上書きせずに停止する', (_name, updateIndexArgs, inspect, expected) => {
+  ] as const)('runtime staging In the middle%s stop without overwriting', (_name, updateIndexArgs, inspect, expected) => {
     preparePlainConflict();
     stageEmptyFile();
     writeFileSync(join(cwd, '.gitattributes'), 'code.txt filter=concurrent\n');
@@ -247,7 +247,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(existsSync(join(cwd, '.git', 'index.lock'))).toBe(false);
   });
 
-  it('AIが空のファイルをintent-to-addに変えたら解決をstageせずに停止する', () => {
+  it('If an AI turns an empty file into an empty list-to-add, the solution will stop without starting', () => {
     preparePlainConflict();
     stageEmptyFile();
     const conflictFiles = captureSyncConflictFiles(cwd);
@@ -258,7 +258,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).not.toBe('');
   });
 
-  it('AIがHEADにある空でないファイルをstagedの空ファイルからintent-to-addへ変えたら解決をstageせずに停止する', () => {
+  it('If an AI turns an empty file from a taged file to an empty-to-add, stop without starting the solution', () => {
     preparePlainConflict();
     writeFileSync(join(cwd, 'notes.txt'), '');
     git(['add', 'notes.txt']);
@@ -274,7 +274,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
       .toBe(`:100644 000000 ${oldObjectId} ${deletedObjectId} D\tnotes.txt`);
   });
 
-  it('AIの作業前からintent-to-addのパスがあっても解決をstageする', () => {
+  it('We’re going to do the same thing for AI', () => {
     preparePlainConflict();
     writeFileSync(join(cwd, 'planned.txt'), 'planned\n');
     git(['add', '-N', 'planned.txt']);
@@ -289,7 +289,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
       .toBe('');
   });
 
-  it('stage済みの大量削除でcached raw diffが1 MiBを超えても競合の比較とstageを行える', () => {
+  it('We’re going to have to do this in a different color. We’re going to do this in a different color', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -337,7 +337,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['show', ':code.txt'])).toBe('resolved');
   });
 
-  it('追跡パスが多くてls-files -s -vの出力が1 MiBを超えても競合の比較とstageを行える', () => {
+  it('We’ve got a lot of tracking paths that allow us to compare and save our competition even though the output of the LS-files-v is over 1 MiB', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -381,7 +381,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['show', ':code.txt'])).toBe('resolved');
   });
 
-  it('Gitの8文字競合マーカーを残す解決はstageしない', () => {
+  it('The solution doesn’t start leaving eight character markers for Git', () => {
     preparePlainConflict(8);
     const path = join(cwd, 'code.txt');
     const original = readFileSync(path, 'utf8');
@@ -392,7 +392,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).not.toBe('');
   });
 
-  it.each(['diff3', 'zdiff3'] as const)('Gitの%sでbaseマーカーだけを残す解決はstageしない', (style) => {
+  it.each(['diff3', 'zdiff3'] as const)('Git%s base The solution that leaves only markers stage No', (style) => {
     preparePlainConflict(undefined, style);
     const path = join(cwd, 'code.txt');
     const baseMarker = readFileSync(path, 'utf8').split('\n').find((line) => line.startsWith('||||||| '));
@@ -403,7 +403,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).not.toBe('');
   });
 
-  it('Gitの4文字競合マーカー設定でも残存マーカーだけを拒否する', () => {
+  it('Only remain markers will be rejected in Git’s 4 character marker setting', () => {
     preparePlainConflict(4);
     expect(readFileSync(join(cwd, 'code.txt'), 'utf8')).toContain('<<<< HEAD');
     const conflictFiles = captureSyncConflictFiles(cwd);
@@ -414,7 +414,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-u'])).toBe('');
   });
 
-  it('内容維持とバイナリの競合解消をstageできる', () => {
+  it('Keep content and binary conflict can be set', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -434,7 +434,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(execFileSync('git', ['show', ':blob.bin'], { cwd, stdio: 'pipe' })).toEqual(Buffer.from([0, 2]));
   });
 
-  it('シンボリックリンクの競合で一方の参照先を維持できる', () => {
+  it('So let’s look at a quick example of this', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -455,7 +455,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['ls-files', '-s', 'link'])).toContain('120000');
   });
 
-  it('modify/delete競合では未変更の保持側を解決としてstageできる', () => {
+  it('In the modify/delete competition, you can start with an unmodified side as a solution', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -475,7 +475,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(readFileSync(join(cwd, 'code.txt'), 'utf8')).toBe('kept\n');
   });
 
-  it('HEADという名前の追跡ファイルがあっても、競合の比較とstageを行える', () => {
+  it('We’re not going to do anything about it', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -499,7 +499,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['show', ':code.txt'])).toBe('resolved');
   });
 
-  it('racy-cleanな競合外エントリへ、mtimeを保つ同サイズ編集が入ってもstageする', () => {
+  it('If you’re using the ”mtime” feature, you’re going to have to edit the ”mtime” page', () => {
     preparePlainConflict();
     git(['config', 'core.trustctime', 'false']);
     const notes = join(cwd, 'notes.txt');
@@ -521,7 +521,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['show', ':code.txt'])).toBe('resolved');
   });
 
-  it('親プロセスのGIT_DIRがあっても、linked worktreeの競合を現在のHEADで検証する', () => {
+  it('We’re not going to do that. We’re not going to do that', () => {
     git(['init', '-b', 'main']);
     git(['config', 'user.name', 'Driver Test']);
     git(['config', 'user.email', 'test@example.test']);
@@ -585,7 +585,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
         { name: 'resolve_conflicts_with_ai', effect: resolveConflictsWithAiEffect, allowGitFilters: false },
         { name: 'resolve_conflicts_with_ai', effect: resolveConflictsWithAiEffect, allowGitFilters: true },
       ])(
-        `${kind}属性=${attributed}の$nameはfilter許可=$allowGitFiltersでも同期filterを抑止する`, async ({ effect, allowGitFilters }) => {
+        `${kind}Attributes=${attributed}$name filter Permissions=$allowGitFilters Sync filter I’m gonna stop it`, async ({ effect, allowGitFilters }) => {
           const h = setupFilter(kind, attributed, false);
           git(['merge', '--no-edit', 'main']);
           expect(existsSync(h.markerPath)).toBe(attributed);
@@ -598,7 +598,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
         },
       );
 
-      it(`${kind}属性=${attributed}の競合mergeとabortでfilterを抑止して元の作業ツリーを復元する`, async () => {
+      it(`${kind}Attributes=${attributed}The conflict merge abort filter Restoring the original working tree by suppressing`, async () => {
         const h = setupFilter(kind, attributed, true);
         expect(() => git(['merge', '--no-edit', 'main'])).toThrow();
         expect(existsSync(h.markerPath)).toBe(attributed);
@@ -610,7 +610,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     }
   }
 
-  it.each([false, true])('auto-commitはfilter許可=%sの設定を維持する', async (allowGitFilters) => {
+  it.each([false, true])('auto-commit filter Permissions=%s Keep settings', async (allowGitFilters) => {
     const h = setupFilter('process', true, false);
     writeFileSync(join(cwd, 'code.txt'), 'EDITED\n');
     const commit = await stageAndCommit(cwd, 'fix: filtered change', { ...h.options, allowGitFilters });
@@ -620,7 +620,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['rev-parse', 'HEAD'])).not.toBe(h.head);
   });
 
-  it.each(['global', 'system', 'local', 'include'])('%sの登録driverを実行せず競合としてabortする', async (source) => {
+  it.each(['global', 'system', 'local', 'include'])('%s Registration driver So let’s say I’m going to do this abort', async (source) => {
     const h = setup(source);
     git(['merge', '--no-edit', 'main']);
     expect(existsSync(join(root, 'audit-marker'))).toBe(true);
@@ -631,14 +631,14 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['config', '--get', 'merge.audit.driver'])).toContain('touch');
   });
 
-  it('登録driverがない通常の同期を成功させる', async () => {
+  it('Make regular syncs without registration', async () => {
     const h = setup('unconfigured');
     expect(await syncPrCloneEffect(h.options, { pr: 123 }, false)).toMatchObject({ success: true, failed: false, conflicted: false });
     expect(git(['rev-parse', 'HEAD'])).not.toBe(h.head);
     expect(readFileSync(join(cwd, 'code.txt'), 'utf8')).toBe('HEAD\nmiddle\nBASE\n');
   });
 
-  it('表示名だけの設定のcommand line欠落エラーを失敗として保持する', async () => {
+  it('Keep command line missing errors as errors with only display names', async () => {
     const h = setup('name');
     expect(await syncPrCloneEffect(h.options, { pr: 123 }, true)).toMatchObject({
       success: false, failed: true, conflicted: false, error: expect.stringContaining('lacks command line'),
@@ -647,7 +647,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     restored(h.head, h.original);
   });
 
-  it('共通祖先の再帰mergeでnested driverも実行しない', async () => {
+  it('Do not run the same recursively as common ancestors', async () => {
     const h = setup('local', true);
     git(['merge', '--no-edit', 'main']);
     expect(existsSync(join(root, 'nested-marker'))).toBe(true);
@@ -660,7 +660,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     restored(h.head, h.original);
   });
 
-  it.each(['resolved', 'unresolved', 'error', 'abort', 'deleted', 'marker', 'binary', 'staged'])('直接resolverの%s結果からcommitまたはabortする', async (outcome) => {
+  it.each(['resolved', 'unresolved', 'error', 'abort', 'deleted', 'marker', 'binary', 'staged'])('Direct resolver%s From the results commit or abort', async (outcome) => {
     const h = setup('local', false, 'process');
     const controller = new AbortController();
     const fake = fauxProvider({ provider: 'takt-driver-test', models: [{ id: 'test' }] });
@@ -704,7 +704,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     }
   }, 30_000);
 
-  it('AIがHEADと同じ内容で競合を解消した場合もmerge commitを作成する', async () => {
+  it('If AI breaks up the conflict with the same contents as HEAD, then we’re going to have to create a new form', async () => {
     const h = setup('unconfigured');
     git(['checkout', 'main']);
     writeFileSync(join(cwd, 'code.txt'), 'BASE\nmiddle\nBASE\n');
@@ -741,7 +741,7 @@ describe('PR custom merge drivers and conflict recovery', () => {
     expect(git(['rev-parse', 'HEAD^{tree}'])).toBe(git(['rev-parse', `${h.head}^{tree}`]));
   }, 30_000);
 
-  it('永続マージタスクでは手動解消後に進んだbaseとの再競合も解消し、未stageのメモを残す', async () => {
+  it('For permanent merge tasks, the re-compatibility with the base that has been decommissioned will also be dissolved and leave unstage notes', async () => {
     const h = setup('unconfigured');
     git(['checkout', 'main']);
     writeFileSync(join(cwd, 'code.txt'), 'BASE\nmiddle\nBASE\n');

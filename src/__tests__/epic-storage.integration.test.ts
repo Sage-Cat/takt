@@ -206,7 +206,7 @@ describe('workspace Epic storage', () => {
 
   it('keeps records from different workspaces separate', async () => {
     const first = epicRecord();
-    const second = { ...first, workspaceId: '750e8400-e29b-41d4-a716-446655440000', objective: '別担当の目的' };
+    const second = { ...first, workspaceId: '750e8400-e29b-41d4-a716-446655440000', objective: 'Purposes of separate staff' };
     await new EpicStore(configDirectory, first.workspaceId).create(first);
     await new EpicStore(configDirectory, second.workspaceId).create(second);
     expect(await new EpicStore(configDirectory, first.workspaceId).get(epicId)).toEqual(first);
@@ -218,7 +218,7 @@ describe('workspace Epic storage', () => {
     const original = epicRecord();
     await store.create(original);
     const before = readFileSync(filePath);
-    await expect(store.create({ ...original, objective: '上書きされてはいけない目的' })).rejects.toThrow();
+    await expect(store.create({ ...original, objective: 'Objects that should not be overwritten' })).rejects.toThrow();
     expect(readFileSync(filePath)).toEqual(before);
     expect(await store.get(epicId)).toEqual(original);
   });

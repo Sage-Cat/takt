@@ -56,7 +56,7 @@ describe('stream output interleaving', () => {
       .filter((line) => line.startsWith('STDOUT:'))
       .map((line) => line.replace(/^STDOUT:/, '').replace(/^\u001b\[[0-9;]*m\[[^\]]+\]\u001b\[0m /, ''));
 
-    // この再現では、単独断片 " ag" がSTDOUTチャンクとして流れないことを確認する
+    // In this replica, the single fragment "a" will not flow as a STDOUT boom
     expect(stdoutChunks).not.toContain(' ag');
     expect(stdoutChunks.join('')).toContain('include agent Error in throw message when provided');
 

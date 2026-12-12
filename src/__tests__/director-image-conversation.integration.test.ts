@@ -62,7 +62,7 @@ async function fixture(saved = directorConversationRecord()) {
   const config = getGlobalConfigDir();
   await writeFile(join(config, 'config.yaml'), 'provider: mock\nlanguage: en\n');
   await new ConversationStateStore(config).create(saved);
-  // 受付の結果に依存せず下流の消費と寿命を検証するため、保存済み画像を用意する。
+  // Provide saved images to test the consumption and life span of the flow, not dependent on the result of the receptionist.
   const root = join(config, 'director');
   await mkdir(root, { recursive: true, mode: 0o700 });
   const temporary = createSessionImageAttachmentStore(root);

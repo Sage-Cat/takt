@@ -1,10 +1,10 @@
 /**
- * resume 境界の {report:X} 参照の統合テスト（v3-r4 再現形）。
+ * The integration test for reference v3-r4 resuscitation of the regexp border.
  *
- * producer 実行後に abort → resume した場合、新 run は旧 run の reports/ を
- * 継承したスナップショットを持ち、consumer（裁定ステップ）の {report:X} は
- * 新 run 内の実在ファイルへ解決される。継承が無い（レポート欠落）場合も
- * 平易な欠落文を agent に渡して run を続ける。
+ * If you don't want to do this, you're going to have to return the previous run.
+ * So, let's take a look at this.
+ * It's going to be resolved to a real file in the new run.
+ * Pass the plain missing sentence to the agent and continue running.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -87,7 +87,7 @@ describe('resume boundary: {report:X} references across runs', () => {
     const paths = buildRunPaths(tmpDir, slug);
     mkdirSync(paths.reportsAbs, { recursive: true });
     writeFileSync(join(paths.runRootAbs, 'meta.json'), JSON.stringify({ status: 'aborted' }));
-    // producer（ai-antipattern-review-1st）が abort 前に書いたレポート。
+    // The report written earlier by prodcert-attachant-review-1s).
     writeFileSync(join(paths.reportsAbs, 'ai-antipattern-review-1st.md'), inheritedReportContent);
   }
 
@@ -114,7 +114,7 @@ describe('resume boundary: {report:X} references across runs', () => {
   });
 
   it('continues with a plain missing-report sentence when the report was not inherited', async () => {
-    // 継承なし: 新 run の reports/ は空（createTestTmpDir が作成済み）。
+    // No inheritance: No run  reports/ empty createTestTmpDir is created).
     mockRunAgentSequence([makeResponse({ persona: 'ai-antipattern-no-fix', content: 'reviewer right' })]);
     mockRuleEvaluationSequence([{ index: 0, method: 'auto_select' }]);
     const engine = new WorkflowEngine(makeArbitrateConfig(), tmpDir, 'resume the arbitration', {
@@ -130,8 +130,8 @@ describe('resume boundary: {report:X} references across runs', () => {
   });
 
   it('continues with the same missing-report sentence when a snapshot lacks the report', async () => {
-    // 空の source（レポートなし）から継承した場合、manifest は存在するが
-    // 対象レポートは含まれない。
+    // If you inherit from an empty source report, you have to return the value.
+    // It doesn't include the subject report.
     const sourcePaths = buildRunPaths(tmpDir, 'aborted-empty');
     mkdirSync(sourcePaths.reportsAbs, { recursive: true });
     writeFileSync(join(sourcePaths.runRootAbs, 'meta.json'), '{}');

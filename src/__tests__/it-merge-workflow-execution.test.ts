@@ -74,7 +74,7 @@ vi.mock('../agents/structured-caller/transport.js', async (importOriginal) => ({
 import { runAgent } from '../agents/runner.js';
 import { executeStructuredAgent } from '../agents/structured-caller/transport.js';
 
-// モデルの判断結果を固定し、裁定後のレポート伝搬と遷移を検証する。
+// Fixing the decision results of the model, and verifying the transfer and transfer of the report after the decision.
 interface SyncReviewFinding {
   id: string;
   problem: string;
@@ -170,7 +170,7 @@ describe('Builtin PR merge workflow execution', () => {
     });
   }
 
-  it.each(['ja', 'en'] as const)('%sのsingle-review-suiteは編集しない1体のレビュアーだけを持つ', (language) => {
+  it.each(['ja', 'en'] as const)('%s single-review-suite Don’t edit 1 with only body reviewers', (language) => {
     const suite = loadWorkflowByIdentifier(join(process.cwd(), 'builtins', language, 'workflows', 'single-review-suite.yaml'), project);
     expect(suite?.steps).toHaveLength(1);
     const review = suite?.steps[0];
@@ -245,14 +245,14 @@ describe('Builtin PR merge workflow execution', () => {
       if (!findings) throw new Error('Missing synchronization review findings');
       const accepted = afterFix ? [] : findings.filter((finding) => finding.shouldFix);
       return [
-        '# レビュー指摘の裁定',
-        `## 結果: ${accepted.length > 0 ? '修正対象あり' : '修正対象なし'}`,
-        ...(accepted.length === 0 ? [] : ['## 修正する問題',
+        '# Review noted discretion',
+        `## Result: ${accepted.length > 0 ? 'Fixed target' : 'No modifications'}`,
+        ...(accepted.length === 0 ? [] : ['## Problems to fix',
           ...accepted.map((finding) => `| ${finding.id} | ${finding.problem} | ${finding.evidence} |`)]),
-        '## 指摘ごとの判断',
+        '## Judgment by pointer',
         ...findings.map((finding) => `| ${finding.id} | ${finding.shouldFix
-          ? afterFix ? '確認後は問題なし' : '修正する'
-          : '持ち越す'} | ${finding.evidence} |`),
+          ? afterFix ? 'No problem after confirmation' : 'I’ll fix it'
+          : 'Contact Us'} | ${finding.evidence} |`),
       ].join('\n');
     };
     const currentFailure = () => reruns > 0 && scenario.rerunFailure !== undefined
@@ -318,7 +318,7 @@ describe('Builtin PR merge workflow execution', () => {
       }
       expect(prompt).toContain('CHILD_REVIEW_REPORT');
       if (name === 'merge-review') {
-        expect(prompt).toContain(`${language === 'ja' ? 'レビューサマリー' : 'Review summary'}: CHILD_REVIEW_REPORT`);
+        expect(prompt).toContain(`${language === 'ja' ? 'Review Summary' : 'Review summary'}: CHILD_REVIEW_REPORT`);
         expect(prompt).not.toContain('{report:review-summary.md}');
       }
       const childReports = join(reportDirectory, 'subworkflows');
@@ -546,14 +546,14 @@ describe('Builtin PR merge workflow execution', () => {
   }
 
   const syncDefects: readonly SyncReviewFinding[] = [
-    { id: 'coding-001', problem: '衝突解消でPR側の変更が消失した', shouldFix: true,
-      evidence: 'src/shared.ts:10: pr-before-syncにある分岐がlocal-mergeで消失し、main側の追加だけが残る。' },
-    { id: 'coding-002', problem: '非競合ファイルのテストがmainとの組み合わせで失敗する', shouldFix: true,
-      evidence: 'tests/consumer.test.ts:20: pr-before-syncとmain-after-changeでは成功するが、local-mergeではmainが追加した必須引数をPRのconsumerが渡さず失敗する。競合はsrc/shared.tsだけ。' },
+    { id: 'coding-001', problem: 'It’s an end to the collision PR Changes to the side have been lost', shouldFix: true,
+      evidence: 'src/shared.ts:10: pr-before-sync And I’m going to show you how to do that local-merge Default main Only add the side remains.' },
+    { id: 'coding-002', problem: 'Testing non-competitive files main fails in combination with', shouldFix: true,
+      evidence: 'tests/consumer.test.ts:20: pr-before-sync main-after-change It’s a very simple thing to do local-merge All right main adds the required argument PR consumer but fails src/shared.ts Only.' },
   ];
   const preexistingFinding: SyncReviewFinding = {
-    id: 'coding-003', problem: 'worker停止時の既存の設計問題', shouldFix: false,
-    evidence: 'src/worker.ts:30: pr-before-syncでも再現する。mainの追加変更はこの経路に影響せず、同期と無関係なので持ち越す。',
+    id: 'coding-003', problem: 'worker Existing design problems during stopping', shouldFix: false,
+    evidence: 'src/worker.ts:30: pr-before-sync But recreate.main Additional changes in the path have no bearing on this path and have nothing to do with sync.',
   };
 
   function phase1Prompt(h: ReturnType<typeof harness>, workflow: string, step: string): string {
@@ -580,8 +580,8 @@ describe('Builtin PR merge workflow execution', () => {
 
   describe.each((['ja', 'en'] as const).flatMap((language) =>
     ['merge-prepare', 'merge-review-fix-simple'].map((name) => ({ language, name })),
-  ))('$languageの$nameの同期後レビュー範囲', ({ language, name }) => {
-    it.each(syncDefects)('$problemの裁定から修正と再レビューを経てpushする', async (finding) => {
+  ))('$language$name Synchronization preview range', ({ language, name }) => {
+    it.each(syncDefects)('$problem after review and revision from the discretion push', async (finding) => {
       const h = harness(name, { syncFailed: true, syncReviewFindings: [finding] }, language);
       expect((await h.engine.run()).status, h.failures.join('; ')).toBe('completed');
       expect(h.simpleReviewPrompts).toHaveLength(2);
@@ -599,7 +599,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.simpleReviewPrompts[1]).toContain(finding.evidence);
     });
 
-    it('既存問題だけのREJECTを理由付きで持ち越し、修正せず最終確認からpushへ進む', async () => {
+    it('We’re going to go through the last check and then we’re going to go to push', async () => {
       const h = harness(name, { syncFailed: true, syncReviewFindings: [preexistingFinding] }, language);
       expect((await h.engine.run()).status, h.failures.join('; ')).toBe('completed');
       expect(h.simpleReviewPrompts).toHaveLength(1);
@@ -608,24 +608,24 @@ describe('Builtin PR merge workflow execution', () => {
       const resolutionPaths = readdirSync(h.reportDirectory, { recursive: true, encoding: 'utf8' })
         .filter((path) => path.endsWith('review-resolution.md'));
       const resolutions = resolutionPaths.map((path) => readFileSync(join(h.reportDirectory, path), 'utf8'));
-      expect(resolutions.some((report) => report.includes(`| ${preexistingFinding.id} | 持ち越す | ${preexistingFinding.evidence} |`))).toBe(true);
+      expect(resolutions.some((report) => report.includes(`| ${preexistingFinding.id} | Contact Us | ${preexistingFinding.evidence} |`))).toBe(true);
       const finalGate = phase1Prompt(h, 'peer-review', 'final-gate');
-      expect(finalGate).toContain(`| ${preexistingFinding.id} | 持ち越す | ${preexistingFinding.evidence} |`);
+      expect(finalGate).toContain(`| ${preexistingFinding.id} | Contact Us | ${preexistingFinding.evidence} |`);
       expect(h.judgedSteps.filter((step) => step === 'final-gate')).toHaveLength(1);
       expect(h.calls.filter((call) => call === 'commit_and_push')).toHaveLength(1);
       expect(h.comments[0]).toMatch(name === 'merge-prepare' ? /\bprepared\b/ : /\bmerged\b/);
     });
 
-    it('同期不具合と既存問題の混在時も採用欄と持ち越し理由を修正計画へ伝える', async () => {
+    it('Tell the correction plan why you have adopted and moved in when the sync is mixed with the existing problem', async () => {
       const finding = syncDefects[1]!;
       const h = harness(name, { syncFailed: true, syncReviewFindings: [finding, preexistingFinding] }, language);
       expect((await h.engine.run()).status, h.failures.join('; ')).toBe('completed');
       const fixPlan = phase1Prompt(h, 'development-remediation-dynamic', 'fix-plan');
-      const acceptedSection = fixPlan.match(/## 修正する問題\n([\s\S]*?)\n## 指摘ごとの判断/u)?.[1];
+      const acceptedSection = fixPlan.match(/## Problems to fix\n([\s\S]*?)\n## Judgment by pointer/u)?.[1];
       expect(acceptedSection).toBeDefined();
       expect(acceptedSection).toContain(finding.id);
       expect(acceptedSection).not.toContain(preexistingFinding.id);
-      expect(fixPlan).toContain(`| ${preexistingFinding.id} | 持ち越す | ${preexistingFinding.evidence} |`);
+      expect(fixPlan).toContain(`| ${preexistingFinding.id} | Contact Us | ${preexistingFinding.evidence} |`);
       expect(phase1Prompt(h, 'peer-review', 'final-gate')).toContain(preexistingFinding.evidence);
       expect(h.calls.filter((call) => call === 'commit_and_push')).toHaveLength(1);
     });
@@ -633,7 +633,7 @@ describe('Builtin PR merge workflow execution', () => {
 
   it.each((['ja', 'en'] as const).flatMap((language) =>
     ['takt-default', 'review-fix-simple', 'review-fix'].map((name) => ({ language, name })),
-  ))('$languageの$nameは同期用引数を指定しなければ通常のレビュー・裁定基準を保つ', ({ language, name }) => {
+  ))('$language$name?php maintain normal review and judgment standards if you do not specify a synchronization argument', ({ language, name }) => {
     mkdirSync(join(project, '.takt'), { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), `language: ${language}\n`);
     const root = loadWorkflowByIdentifier(join(process.cwd(), 'builtins', language, 'workflows', `${name}.yaml`), project);
@@ -704,7 +704,7 @@ describe('Builtin PR merge workflow execution', () => {
     }
   });
 
-  it.each(['created', 'awaiting_merge'] as const)('同じマージ実行のCI待機中にゴールが %s なら最新状態に従って停止または続行する', async (status) => {
+  it.each(['created', 'awaiting_merge'] as const)('The same merge execution CI The goal is in wait %s If stop or continue according to the state of the latest', async (status) => {
     const controller = new AbortController();
     const h = harness('merge-review-fix-simple', { ciRunning: true }, 'ja', controller.signal);
     const goals = new GoalStore(project);
@@ -759,8 +759,8 @@ describe('Builtin PR merge workflow execution', () => {
 
   describe.each((['ja', 'en'] as const).flatMap((language) =>
     ['merge-prepare', 'merge-review-fix', 'merge-review-fix-simple'].map((name) => ({ language, name })),
-  ))('$languageの$nameの初回同期', ({ language, name }) => {
-    it.each([false, true])('初回競合=%sに応じてレビューの要否を決めCI通過後に完了する', async (syncFailed) => {
+  ))('$language$name First sync', ({ language, name }) => {
+    it.each([false, true])('First Conflict=%s Decide the requirements of the review accordingly CI Complete after passing', async (syncFailed) => {
       const h = harness(name, { syncFailed, ciRunning: true, fullInitialReview: true }, language);
       const started: string[] = [];
       h.engine.on('step:start', (step: WorkflowStep) => started.push(step.name));
@@ -802,11 +802,11 @@ describe('Builtin PR merge workflow execution', () => {
 
   describe.each((['ja', 'en'] as const).flatMap((language) =>
     ['merge-prepare', 'merge-review-fix', 'merge-review-fix-simple'].map((name) => ({ language, name })),
-  ))('$languageの$nameの後発競合', ({ language, name }) => {
+  ))('$language$name Post-existing Conflicts', ({ language, name }) => {
     const mergesOnSuccess = name === 'merge-prepare' ? 0 : 1;
     const reviewCall = `call:${name === 'merge-review-fix' ? 'review-fix' : 'review-fix-simple'}`;
 
-    it.each([false, true])('取り込み直しの競合=%sに応じてレビューしpush後の新HEADのCIを待って完了する', async (resyncConflicted) => {
+    it.each([false, true])('Reloading conflicts=%s Reviewed accordingly push New HEAD CI Wait and complete', async (resyncConflicted) => {
       const h = harness(name, { lateConflicts: 1, resyncConflicted, ciRunning: true }, language);
       const firstCiWait = nextStepStart(h.engine, 'wait_ci');
       const running = h.engine.run();
@@ -855,7 +855,7 @@ describe('Builtin PR merge workflow execution', () => {
       { concurrency: 3, limit: 2, syncFailed: false },
       { concurrency: 4, limit: 3, syncFailed: false },
       { concurrency: 2, limit: 2, syncFailed: true },
-    ])('並列数$concurrencyで初回競合=$syncFailedの同期を回数に含めず$limit回取り込み直して停止する', async ({ concurrency, limit, syncFailed }) => {
+    ])('Linear Number$concurrency And the first competition=$syncFailed Not to include synchronization in count$limit Re-enter and stop', async ({ concurrency, limit, syncFailed }) => {
       const h = harness(name, { concurrency, syncFailed, lateConflicts: 100, resyncConflicted: true }, language);
       const state = await h.engine.run();
       expect(state.status).toBe('aborted');
@@ -871,7 +871,7 @@ describe('Builtin PR merge workflow execution', () => {
     });
 
     it.each([{ concurrency: 2, limit: 2 }, { concurrency: 3, limit: 2 }, { concurrency: 4, limit: 3 }])(
-      '並列数$concurrencyで最後の取り込み直し$limit回目に競合がなくなれば完了する', async ({ concurrency, limit }) => {
+      'Linear Number$concurrency Reload the last$limit Complete if there is no conflict on the left side', async ({ concurrency, limit }) => {
         const h = harness(name, { concurrency, lateConflicts: limit, resyncConflicted: true }, language);
         expect((await h.engine.run()).status).toBe('completed');
         expect(h.calls.filter((call) => call === 'sync_with_root')).toHaveLength(1 + limit);
@@ -889,14 +889,14 @@ describe('Builtin PR merge workflow execution', () => {
       { mergeable: 'UNKNOWN', mergeStateStatus: 'UNKNOWN', reviewDecision: 'APPROVED', merges: 0 },
       { mergeable: 'MERGEABLE', mergeStateStatus: 'BEHIND', reviewDecision: 'CHANGES_REQUESTED', merges: 0 },
       { mergeable: 'BEHIND', mergeStateStatus: 'BEHIND', reviewDecision: 'CHANGES_REQUESTED', merges: 0 },
-    ])('$mergeable/$mergeStateStatusの$reviewDecisionでは取り込み直さず既存のマージ条件を守る', async ({ mergeable, mergeStateStatus, reviewDecision, merges }) => {
+    ])('$mergeable/$mergeStateStatus$reviewDecision to protect existing merge conditions', async ({ mergeable, mergeStateStatus, reviewDecision, merges }) => {
       const h = harness(name, { mergeable, mergeStateStatus, reviewDecision }, language);
       expect((await h.engine.run()).status).toBe(merges === 1 ? 'completed' : 'aborted');
       expect(h.calls.filter((call) => call === 'sync_with_root')).toHaveLength(1);
       expect(h.calls.filter((call) => call === 'merge_pr')).toHaveLength(merges * mergesOnSuccess);
     });
 
-    it.each(['sync', 'resolve', 'push'] as const)('取り込み直しの%s失敗は理由をコメントしてマージしない', async (resyncFailure) => {
+    it.each(['sync', 'resolve', 'push'] as const)('Reloading%s Failure to comment and merge reasons', async (resyncFailure) => {
       const h = harness(name, { lateConflicts: 1, resyncConflicted: true, resyncFailure }, language);
       const state = await h.engine.run();
       expect(h.calls.filter((call) => call === 'sync_with_root')).toHaveLength(2);
@@ -909,7 +909,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.comments[0]).toContain(`${operation} rejected`);
     });
 
-    it.each([false, true])('CI再実行成功後の競合は新HEADのCI失敗=%sに従い使用済み再実行予算を保持する', async (ciFailsAfterResync) => {
+    it.each([false, true])('CI The competition after rerun success is a new one HEAD CI Failed=%s Keep the used rerun budget according to', async (ciFailsAfterResync) => {
       const h = harness(name, { lateConflicts: 1, ciFailures: [{ verdict: 'external', summary: 'Runner outage' }],
         ciRunning: false, ciFailsAfterResync }, language);
       const rerunCiWait = nextStepStart(h.engine, 'wait_ci', 2);
@@ -930,7 +930,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.comments[0]).toContain(ciFailsAfterResync ? 'unit-round-2' : 'c'.repeat(40));
     });
 
-    it('大きい並列数でも実行入口の予算で上限まで取り込み直してコメントへ到達する', async () => {
+    it('It’s a very simple way to get to the top', async () => {
       const h = harness(name, { concurrency: 20, lateConflicts: 100, resyncConflicted: true }, language);
       const result = await h.runFromTaskEntry(join(process.cwd(), 'builtins', language, 'workflows', `${name}.yaml`));
       expect(result.success).toBe(false);
@@ -941,7 +941,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls).not.toContain('merge_pr');
     });
 
-    it('同名の利用者workflowにはbuiltin用の追加予算を適用しない', async () => {
+    it('Do not apply additional budgets for the same name', async () => {
       const h = harness(name, { concurrency: 20 }, language);
       const customPath = join(project, `${name}.yaml`);
       writeFileSync(customPath, `name: ${name}\nmax_steps: 3\ninitial_step: loop\nsteps:\n  - name: loop\n    mode: system\n    rules:\n      - condition: when(true)\n        next: loop\n`);
@@ -952,9 +952,9 @@ describe('Builtin PR merge workflow execution', () => {
     });
   });
 
-  describe.each(['ja', 'en'])('%sのCaccia結果による分岐', (language) => {
+  describe.each(['ja', 'en'])('%s Caccia Results Branches', (language) => {
     describe.each(['merge-review', 'merge-review-fix', 'merge-review-fix-simple'])('%s', (name) => {
-      it.each(['success', 'skipped'] as const)('%sのheadでCIを待って既存の終端まで進む', async (outcome) => {
+      it.each(['success', 'skipped'] as const)('%s head CI Wait and proceed to the end of the existing', async (outcome) => {
         const updatedHead = 'd'.repeat(40);
         const h = harness(name, { ciRunning: true, caccia: {
           success: true, failed: false, outcome, headSha: updatedHead, unresolvedCount: 0,
@@ -985,7 +985,7 @@ describe('Builtin PR merge workflow execution', () => {
           .toEqual([[expect.objectContaining({ type: 'caccia' }), { type: 'caccia', pr: 123 }, expect.anything()]]);
       });
 
-      it.each([3, 11])('上限到達では未解決%s件をPRへコメントしてマージせずABORTになる', async (unresolvedCount) => {
+      it.each([3, 11])('Unresolved at the upper limit%s Contact Us PR No merge ABORT I’ll be', async (unresolvedCount) => {
         const h = harness(name, { caccia: { success: true, failed: false, outcome: 'limit',
           unresolvedCount, headSha: 'b'.repeat(40), skipReason: null, reason: null } }, language);
         const state = await h.engine.run();
@@ -999,7 +999,7 @@ describe('Builtin PR merge workflow execution', () => {
           .toEqual([[expect.anything(), expect.objectContaining({ pr: 123, body: h.comments[0] }), expect.anything()]]);
       });
 
-      it.each(['feature/team', '@org/team'])('効果の公開エラーを安全なコメントへ渡す: %s', async (ref) => {
+      it.each(['feature/team', '@org/team'])('Passing an effect’s public error to a safe comment: %s', async (ref) => {
         const h = harness(name, { cacciaError: new Error(`fatal: couldn't find remote ref ${ref}; contact @reviewer`) }, language);
         const state = await h.engine.run();
         expect(state.status).toBe('aborted');
@@ -1007,11 +1007,11 @@ describe('Builtin PR merge workflow execution', () => {
         expect(h.comments).toHaveLength(1);
         const body = h.comments[0]!;
         expect(body).toContain('remote ref');
-        expect(body).toContain(ref.replaceAll('@', '＠'));
+        expect(body).toContain(ref.replaceAll('@', '@'));
         expect(body).not.toContain('@');
       });
 
-      it('失敗内容をPRへコメントしてマージせずABORTになる', async () => {
+      it('If you’re not familiar with this, you’re not going to be able to comment on the failure to PR and merge it', async () => {
         const error = 'Pull request head changed during Caccia execution';
         const h = harness(name, { caccia: { success: false, failed: true, error } }, language);
         const state = await h.engine.run();
@@ -1031,7 +1031,7 @@ describe('Builtin PR merge workflow execution', () => {
       ['merge-prepare', 'merge-review-fix', 'merge-review-fix-simple', 'merge-review']
         .map((name) => ({ language, name, initialOutcome: 'no_review_threads' }))),
     { language: 'ja', name: 'merge-prepare', initialOutcome: 'success' },
-  ])('$languageの$nameはCacciaの$initialOutcome後に届いた指摘を処理し、修正後のHEADのCIを待つ', async ({ language, name, initialOutcome }) => {
+  ])('$language$name Caccia$initialOutcome Processing the later notifications and after modifications HEAD CI Wait', async ({ language, name, initialOutcome }) => {
     const fixedHead = 'd'.repeat(40);
     const caccia = vi.fn<(headSha: string) => Record<string, unknown>>(() => { throw new Error('Unexpected extra Caccia run'); })
       .mockImplementationOnce((headSha) => initialOutcome === 'success'
@@ -1074,7 +1074,7 @@ describe('Builtin PR merge workflow execution', () => {
     if (name !== 'merge-review') expect(h.comments[0]).toContain(fixedHead);
   });
 
-  it('Cacciaがスレッドなしでスキップした後にCIが成功済みなら再確認して準備完了に進む', async () => {
+  it('If the PCI has succeeded after the Capia skips without thread, re-check it and go ahead and get ready', async () => {
     vi.mocked(hasCodeRabbitReviewThreads).mockResolvedValue(false);
     const h = harness('merge-prepare', { caccia: cacciaWithoutReviewThreads });
 
@@ -1088,14 +1088,14 @@ describe('Builtin PR merge workflow execution', () => {
     { name: 'merge-review', scenario: { ciPassed: false }, reason: 'CI checks failed' },
     { name: 'merge-prepare', scenario: { reviewDecision: 'CHANGES_REQUESTED' }, reason: 'CHANGES_REQUESTED' },
     { name: 'merge-prepare', scenario: { mergeable: 'UNKNOWN' }, reason: 'mergeability is UNKNOWN' },
-  ])('$reasonで止まる場合はCodeRabbitのスレッドを再確認しない', async ({ name, scenario, reason }) => {
+  ])('$reason If you want to start CodeRabbit not reconfirm the thread', async ({ name, scenario, reason }) => {
     const h = harness(name, { ...scenario, caccia: cacciaWithoutReviewThreads }, 'en');
     expect((await h.engine.run()).status, h.failures.join('\n')).toBe('aborted');
     expect(h.comments[0]).toContain(reason);
     expect(hasCodeRabbitReviewThreads).not.toHaveBeenCalled();
   });
 
-  it.each(['ja', 'en'] as const)('%sのsimpleは単体レビューと共通最終ゲートを経てpush後のCIを待ってmergeする', async (language) => {
+  it.each(['ja', 'en'] as const)('%s simple is a single review and a common final gate push Later CI Hold on merge', async (language) => {
     const h = harness('merge-review-fix-simple', { ciRunning: true, syncFailed: true }, language);
     const ciWait = nextStepStart(h.engine, 'wait_ci');
     const running = h.engine.run();
@@ -1139,7 +1139,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.comments[0]).toMatch(/\bmerged\b/);
   });
 
-  it.each(['ja', 'en'] as const)('%sのsimpleはpush前のリモート競合とhead相違で品質承認を覆さない', async (language) => {
+  it.each(['ja', 'en'] as const)('%s simple push with previous remote conflicts head Do not cover quality approval with differences', async (language) => {
     const h = harness('merge-review-fix-simple', {
       syncFailed: true,
       prePushRemoteConflicting: true,
@@ -1155,7 +1155,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.comments[0]).toMatch(/\bmerged\b/);
   });
 
-  it.each(['ja', 'en'] as const)('%sのsimpleはレビュー対象を収集できない場合pushもmergeもしない', async (language) => {
+  it.each(['ja', 'en'] as const)('%s simple is not able to collect the subject of review push No merge No', async (language) => {
     const h = harness('merge-review-fix-simple', { syncFailed: true, gatherFailed: true }, language);
     expect((await h.engine.run()).status).toBe('aborted');
     expect(h.failures).toEqual([expect.any(String)]);
@@ -1166,7 +1166,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.comments[0]).toContain('child review workflow aborted');
   });
 
-  it.each(['ja', 'en'] as const)('%sのsimpleは指摘を裁定・修正・再レビューしてからpushする', async (language) => {
+  it.each(['ja', 'en'] as const)('%s simple after reviewing, correcting and reviewing the points push', async (language) => {
     const h = harness('merge-review-fix-simple', { syncFailed: true, qualityFailed: true }, language);
     const result = await h.engine.run();
     expect(result.status).toBe('completed');
@@ -1195,7 +1195,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.calls).toContain('merge_pr');
   });
 
-  it.each(['ja', 'en'] as const)('%sの並列レビューは修正後に同親の報告を参照できる', async (language) => {
+  it.each(['ja', 'en'] as const)('%s The parallel review can be referred to the parent’s report after correction', async (language) => {
     mkdirSync(join(project, '.takt'), { recursive: true });
     writeFileSync(join(project, '.takt', 'config.yaml'), `language: ${language}\n`);
     const workflow = loadWorkflowByIdentifier(
@@ -1251,7 +1251,7 @@ describe('Builtin PR merge workflow execution', () => {
     }
   });
 
-  it.each(['ja', 'en'] as const)('%sのsimpleは修正計画で対応不能ならpushしない', async (language) => {
+  it.each(['ja', 'en'] as const)('%s simple If it is unsupported by the correction plan push No', async (language) => {
     const h = harness('merge-review-fix-simple', { syncFailed: true, qualityFailed: true, cannotRemediate: true }, language);
     await h.engine.run();
     expect(h.judgedSteps).toContain('fix-plan');
@@ -1262,7 +1262,7 @@ describe('Builtin PR merge workflow execution', () => {
 
   it.each((['ja', 'en'] as const).flatMap((language) => [
     { language, scenario: { reviewDecision: 'CHANGES_REQUESTED' }, reason: 'CHANGES_REQUESTED' },
-  ]))('$languageのsimpleは$reasonの場合mergeしない', async ({ language, scenario, reason }) => {
+  ]))('$language simple$reason in this case merge No', async ({ language, scenario, reason }) => {
     const h = harness('merge-review-fix-simple', scenario, language);
     expect((await h.engine.run()).status).toBe('aborted');
     expect(h.failures).toEqual([expect.any(String)]);
@@ -1275,7 +1275,7 @@ describe('Builtin PR merge workflow execution', () => {
     { language, approved: true, reason: 'REASON_A', absentReason: 'REASON_B' },
     { language, approved: true, reason: 'REASON_B', absentReason: 'REASON_A' },
     { language, approved: false, reason: 'REASON_A', absentReason: 'REASON_B' },
-  ]))('$languageのコメント専用builtinはapproved=$approvedと$reasonを対象PRへ反映する', async ({ language, approved, reason, absentReason }) => {
+  ]))('$language Comments only builtin approved=$approved$reason Contact Us PR Contact Us', async ({ language, approved, reason, absentReason }) => {
     const h = harness('merge-review', { ciRunning: true, approved, reason }, language);
     const ciWait = nextStepStart(h.engine, 'wait_ci');
     const running = h.engine.run();
@@ -1303,7 +1303,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.executeEffect.mock.calls.every(([, payload]) => payload.pr === 123)).toBe(true);
   });
 
-  it.each(['ja', 'en'])('%sの修正builtinは子レビュー完了とpush後のCI通過後に追加AI判定なしでmergeする', async (language) => {
+  it.each(['ja', 'en'])('%s Fixes builtin child review complete and push Later CI Add after passing AI Without Judging merge', async (language) => {
     const h = harness('merge-review-fix', { ciRunning: true, syncFailed: true }, language);
     const ciWait = nextStepStart(h.engine, 'wait_ci');
     const running = h.engine.run();
@@ -1335,7 +1335,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.calls).not.toContain('close_pr');
   });
 
-  it.each(['ja', 'en'])('%sの修正builtinはCHANGES_REQUESTEDならmergeしない', async (language) => {
+  it.each(['ja', 'en'])('%s Fixes builtin CHANGES_REQUESTED Okay merge No', async (language) => {
     const h = harness('merge-review-fix', { reviewDecision: 'CHANGES_REQUESTED' }, language);
     await h.engine.run();
     expect(h.calls).not.toContain('merge_pr');
@@ -1346,7 +1346,7 @@ describe('Builtin PR merge workflow execution', () => {
     expect(h.comments[0]).not.toContain('approved=true');
   });
 
-  it('同期失敗時は既存の競合解決effectで解決してからmergeする', async () => {
+  it('If sync fails, then it’s going to solve an existing conflict', async () => {
     const h = harness('merge-review-fix', { syncFailed: true });
     await h.engine.run();
     expect(h.calls).toContain('resolve_conflicts_with_ai');
@@ -1356,9 +1356,9 @@ describe('Builtin PR merge workflow execution', () => {
   });
 
   it.each(['ja', 'en'].flatMap((language) => [123, 456].flatMap((prNumber) => [
-    { language, prNumber, failure: '競合未解決', scenario: { syncFailed: true, conflictFailed: true }, reason: 'resolve_conflicts_with_ai rejected' },
-    { language, prNumber, failure: 'push失敗', scenario: { pushFailed: true }, reason: 'commit_and_push rejected' },
-  ])))('$languageの$failureではPR $prNumberへ理由をコメントしmerge/closeしない', async ({ language, prNumber, scenario, reason }) => {
+    { language, prNumber, failure: 'Unresolved', scenario: { syncFailed: true, conflictFailed: true }, reason: 'resolve_conflicts_with_ai rejected' },
+    { language, prNumber, failure: 'push Failed', scenario: { pushFailed: true }, reason: 'commit_and_push rejected' },
+  ])))('$language$failure All right PR $prNumber Comment on why merge/close No', async ({ language, prNumber, scenario, reason }) => {
     const h = harness('merge-review-fix', { ...scenario, prNumber }, language);
     await h.engine.run();
     expect(h.calls).not.toContain('merge_pr');
@@ -1369,8 +1369,8 @@ describe('Builtin PR merge workflow execution', () => {
       .toEqual([[expect.objectContaining({ type: 'comment_pr' }), expect.objectContaining({ pr: prNumber, body: h.comments[0] }), expect.anything()]]);
   });
 
-  describe.each(['ja', 'en'])('%sのCI理由コメント', (language) => {
-    it.each(['merge-review'])('%sはCI失敗理由を対象PRへ投稿する', async (name) => {
+  describe.each(['ja', 'en'])('%s CI Reason Comments', (language) => {
+    it.each(['merge-review'])('%s CI Failure reasons PR Contact Us', async (name) => {
       const h = harness(name, { ciPassed: false }, language);
       await h.engine.run();
       expect(h.comments).toHaveLength(1);
@@ -1382,7 +1382,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls).not.toContain('close_pr');
     });
 
-    it.each(['merge-review', 'merge-review-fix'])('%sはCI待機上限超過の理由を対象PRへ投稿する', async (name) => {
+    it.each(['merge-review', 'merge-review-fix'])('%s CI Target reasons for overdue limit PR Contact Us', async (name) => {
       const h = harness(name, { ciRunning: true }, language);
       const ciWait = nextStepStart(h.engine, 'wait_ci');
       const running = h.engine.run();
@@ -1403,7 +1403,7 @@ describe('Builtin PR merge workflow execution', () => {
 
   describe.each((['ja', 'en'] as const).flatMap((language) =>
     ['merge-prepare', 'merge-review-fix', 'merge-review-fix-simple'].map((name) => ({ language, name })),
-  ))('$languageの$nameのCI回復', ({ language, name }) => {
+  ))('$language$name CI Recover', ({ language, name }) => {
     const mergesOnSuccess = name === 'merge-prepare' ? 0 : 1;
     const completionEffect = name === 'merge-prepare' ? 'comment_pr' : 'merge_pr';
     const defect = (summary = 'Clock-dependent assertion fails because elapsed time is not controlled') => ({
@@ -1454,15 +1454,15 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls).not.toContain('merge_pr');
       expect(h.comments).toHaveLength(1);
       const body = h.comments[0]!;
-      expect(body).toMatch(new RegExp(`(?:fix|修正)[^\\n]{0,30}${rounds}`, 'iu'));
-      expect(body).toMatch(new RegExp(`(?:rerun|再実行)[^\\n]{0,30}${reruns}`, 'iu'));
+      expect(body).toMatch(new RegExp(`(?:fix|Fix)[^\\n]{0,30}${rounds}`, 'iu'));
+      expect(body).toMatch(new RegExp(`(?:rerun|Re-run)[^\\n]{0,30}${reruns}`, 'iu'));
       expect(body).toContain(`unit-round-${rounds + 1}`);
       expect(body).toContain(`https://github.com/org/repo/actions/runs/${11 + rounds}`);
       expect(h.executeEffect.mock.calls.filter(([effect]) => effect.type === 'comment_pr'))
         .toEqual([[expect.anything(), expect.objectContaining({ pr: 123, body: expect.any(String), body_format: 'plain_text' }), expect.anything()]]);
     }
 
-    it('失敗の証拠を調査へ渡し読み取り専用の調査・編集可能な修正・レビューを経て新HEADで完了する', async () => {
+    it('Send evidence of failure to investigation, read-only research, editable correction review, and complete with a new HEAD', async () => {
       const cause = defect();
       const h = await runRecovery({ ciFailures: [cause] });
       expect(h.state.status).toBe('completed');
@@ -1492,7 +1492,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls.filter((call) => call.startsWith('call:'))).toHaveLength(0);
     });
 
-    it('外部の失敗チェックが混ざっても診断できた欠陥はci_stoppedへ落ちず修正へ進む', async () => {
+    it('We’re going to have to make sure that the failure is correct, and we’re going to have to make sure that it’s correct', async () => {
       const h = await runRecovery({ ciFailures: [defect()], externalCiCheck: true });
       expect(h.state.status).toBe('completed');
       expect(h.calls.filter((call) => call.startsWith('agent:'))).toEqual([
@@ -1508,7 +1508,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(index.external).toEqual([expect.objectContaining({ name: 'third-party' })]);
     });
 
-    it('fail-fastによる実行途中取消が混在しても、診断できた欠陥はci_stoppedへ落ちず修正へ進む', async () => {
+    it('If the failure is in the middle of the execution, the defect that can be diagnosed will not fall into the ”ci_stopped” and proceed to the fix', async () => {
       const h = await runRecovery({ ciFailures: [defect()], failFastCiEvidence: true });
       expect(h.state.status).toBe('completed');
       expect(h.calls.filter((call) => call.startsWith('agent:'))).toEqual([
@@ -1525,7 +1525,7 @@ describe('Builtin PR merge workflow execution', () => {
         .toEqual([[[true, false]], [[false, true]]]);
     });
 
-    it('同じrunの複数checkと6件の長いjobログを一度だけ保存し3段階のpromptから参照できる', async () => {
+    it('We’re going to have to save the same run multiple checkes and six long Job logs once', async () => {
       const h = await runRecovery({ ciFailures: [defect()], largeCiLogs: true });
       expect(h.state.status).toBe('completed');
       expect(h.recoveryPrompts.map(({ step }) => step)).toEqual(['investigate_ci', 'fix_ci', 'review_ci_fix']);
@@ -1560,7 +1560,7 @@ describe('Builtin PR merge workflow execution', () => {
     it.each([
       'The same unit check fails on main; the defect is a missing null guard in repository code',
       'Flaky timer assertion depends on wall-clock scheduling; fix the test clock and synchronization',
-    ])('欠陥判断を受けた%sは再実行へ逃げずPRの作業ツリーを修正する', async (summary) => {
+    ])('I’ve been judged wrong%s does not escape to rerun PR Fixing the working tree', async (summary) => {
       const h = await runRecovery({ ciFailures: [defect(summary)] });
       expect(h.state.status).toBe('completed');
       expect(h.calls).toContain('agent:fix_ci');
@@ -1569,7 +1569,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.rerunPrCi).not.toHaveBeenCalled();
     });
 
-    it('同じ実行でHEADを更新しながら2周修正し3回目の失敗も調査して欠陥ならコメントし失敗終了する', async () => {
+    it('We’re going to update HAD in the same run, and then we’re going to check for a third failure, and then we’re going to comment on the defect, and then we’re going to finish the failure', async () => {
       const finalCause = 'Third failure: implementation still violates the null-handling contract';
       const h = await runRecovery({ ciFailures: [defect(), defect('Second failure: null guard is incomplete'), defect(finalCause)] });
       expectStopped(h, 2, 0);
@@ -1583,7 +1583,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.rerunPrCi).not.toHaveBeenCalled();
     });
 
-    it.each([0, 2])('修正%s周後の外部要因は独立した予算で1回再実行し同じHEADの完了を待ってマージする', async (fixRounds) => {
+    it.each([0, 2])('Fix%s External factors after the circumference are independent budget 1 Same as re-running HEAD Waiting for completion of the merge', async (fixRounds) => {
       const h = harness(name, { ciFailures: [...Array.from({ length: fixRounds }, () => defect()), external] }, language);
       const rerunCiWait = nextStepStart(h.engine, 'wait_ci', 2 + fixRounds);
       const running = h.engine.run();
@@ -1615,7 +1615,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.comments[0]).toContain(String.fromCharCode('b'.charCodeAt(0) + fixRounds).repeat(40));
     });
 
-    it('再実行後に欠陥と判断しても最新の証拠を報告し2回目の再実行も修正もせず失敗終了する', async () => {
+    it('If you’re a failure, you’re going to execute the failure', async () => {
       const latest = defect('Rerun found a repository null-handling defect; recovery must stop after the used rerun');
       const h = await runRecovery({ ciFailures: [external], rerunFails: true, rerunFailure: latest });
       expectStopped(h, 0, 1);
@@ -1626,7 +1626,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.comments[0]).toContain(latest.summary);
     });
 
-    it('調査中に現在HEADが変われば古い証拠で再実行せず対象HEADと理由をコメントして停止する', async () => {
+    it('If you change HEAD now during the investigation, you won’t rerun it with old evidence', async () => {
       const h = await runRecovery({ ciFailures: [external], headChangesDuringInvestigation: true });
       expectStopped(h, 0, 1);
       expect(h.rerunPrCi).not.toHaveBeenCalled();
@@ -1638,7 +1638,7 @@ describe('Builtin PR merge workflow execution', () => {
         .toContain('round-1.test.ts > adds');
     });
 
-    it('run検証中に現在HEADが変わればAPIを呼ばず元の証拠と変更理由をコメントして停止する', async () => {
+    it('If you’re running a run-checking program, you don’t want to call the APl and comment on the source evidence and the reason for the change', async () => {
       const h = await runRecovery({ ciFailures: [external], headChangesDuringRunValidation: true });
       expectStopped(h, 0, 1);
       expect(h.rerunPrCi).toHaveBeenCalledOnce();
@@ -1654,7 +1654,7 @@ describe('Builtin PR merge workflow execution', () => {
         .toContain('expected 1 to equal 3');
     });
 
-    it('再実行受付後のHEAD変更では待機を抜け元HEADの失敗証拠と変更理由をコメントして停止する', async () => {
+    it('After rerun, the HEAD changes to the waiting position', async () => {
       const h = harness(name, { ciFailures: [external] }, language);
       const rerunCiWait = nextStepStart(h.engine, 'wait_ci', 2);
       const running = h.engine.run();
@@ -1683,7 +1683,7 @@ describe('Builtin PR merge workflow execution', () => {
         ci: { finished: false, passed: false }, rerunHeadChanged: true });
     });
 
-    it('証拠不足は調査へ伝えてレポートと停止コメントを残し修正・再実行・マージを行わない', async () => {
+    it('Keep reports and stop comments for lack of evidence', async () => {
       const summary = 'Cannot determine cause: HTTP 403 prevents reading the failed job logs';
       const h = await runRecovery({ ciFailures: [{ verdict: 'insufficient_evidence', summary }] });
       expectStopped(h, 0, 0);
@@ -1694,7 +1694,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.rerunPrCi).not.toHaveBeenCalled();
     });
 
-    it('調査中に同じHEADのCIが成功したら古い証拠不足で停止せず通常のマージ判定へ戻る', async () => {
+    it('If the same HEAD CI succeeds during the investigation, it will not stop due to a lack of old evidence and return to normal merge decision', async () => {
       const h = await runRecovery({ ciFailures: [{ verdict: 'insufficient_evidence',
         summary: 'Cancelled run has no failed job logs' }], ciSucceedsDuringInvestigation: true });
       expect(h.state.status).toBe('completed');
@@ -1705,7 +1705,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls.filter((call) => call === 'merge_pr')).toHaveLength(mergesOnSuccess);
     });
 
-    it('根本修正のレビューがREJECTならその変更をpushせずマージしない', async () => {
+    it('If the basic correction review is rejuvenated, do not merge the changes without splashing them', async () => {
       const h = await runRecovery({ ciFailures: [defect()], recoveryReviewRejects: true });
       expect(h.calls).toContain('agent:review_ci_fix');
       expect(h.calls.filter((call) => call === 'commit_and_push')).toHaveLength(1);
@@ -1715,7 +1715,7 @@ describe('Builtin PR merge workflow execution', () => {
 
     it.each((['ci_stopped', 'ci_push_failed'] as const).flatMap((terminal) =>
       (['check', 'job', 'unavailable', 'summary'] as const).map((field) => ({ terminal, field })),
-    ))('$terminalで$fieldに含まれるMarkdownを文字として表示する', async ({ terminal, field }) => {
+    ))('$terminal$field Include Markdown Display as a character', async ({ terminal, field }) => {
       const value = '[unit](https://example.invalid/login)\n````\n[run](https://example.invalid/run)';
       const summary = field === 'summary' ? value : 'Repository test defect demonstrated by assertion';
       const scenario: Scenario = { ciFailures: [{ verdict: field === 'unavailable' ? 'insufficient_evidence' : 'defect', summary }],
@@ -1741,7 +1741,7 @@ describe('Builtin PR merge workflow execution', () => {
         ? value : JSON.stringify(value).slice(1, -1));
     });
 
-    it('CI修正後も競合が続けば取り込み直し上限まで試みコメントしてマージしない', async () => {
+    it('If you continue to compete after the CI fix, try to re-assemble and do not merge', async () => {
       const h = await runRecovery({ ciFailures: [defect()], recoveredMergeable: 'CONFLICTING' });
       expect(h.calls).toContain('agent:fix_ci');
       expect(h.calls.filter((call) => call === 'sync_with_root')).toHaveLength(3);
@@ -1751,14 +1751,14 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.comments[0]).toContain('CONFLICTING');
     });
 
-    it('停止コメントの投稿失敗を成功終了へ変換しない', async () => {
+    it('Do not convert stop comment post failure to success', async () => {
       const h = await runRecovery({ ciFailures: [{ verdict: 'insufficient_evidence', summary: 'Failed logs are unavailable' }], commentFails: true });
       expect(h.state.status).toBe('aborted');
       expect(h.comments).toHaveLength(1);
       expect(h.calls).not.toContain('merge_pr');
     });
 
-    it('初回成功では調査・修正・再実行を行わない', async () => {
+    it('Do not do research, correction and rerun on first success', async () => {
       const h = await runRecovery({});
       expect(h.state.status).toBe('completed');
       expect(h.recoveryPrompts).toEqual([]);
@@ -1767,7 +1767,7 @@ describe('Builtin PR merge workflow execution', () => {
       expect(h.calls.filter((call) => call === 'merge_pr')).toHaveLength(mergesOnSuccess);
     });
 
-    it('初回競合解消後の実際の子レビューから修正2周と外部再実行後の失敗まで有限予算でコメントへ到達する', async () => {
+    it('We’re not going to do that. We’re not going to do that', async () => {
       const h = await runRecovery({ syncFailed: true, fullInitialReview: true, ciFailures: [defect(), defect(), external], rerunFails: true });
       expectStopped(h, 2, 1);
       expect(h.calls).toContain('call:peer-review');
@@ -1779,7 +1779,7 @@ describe('Builtin PR merge workflow execution', () => {
   });
 
   it.each(['ja', 'en'].flatMap((language) => [123, 456].map((prNumber) => ({ language, prNumber }))))(
-    '$languageのmerge失敗ではPR $prNumberへ理由をコメントしcloseしない', async ({ language, prNumber }) => {
+    '$language merge Failure PR $prNumber Comment on why close No', async ({ language, prNumber }) => {
       const h = harness('merge-review-fix', { mergeFailed: true, prNumber }, language);
       await h.engine.run();
       expect(h.calls.filter((call) => call === 'merge_pr')).toHaveLength(1);
@@ -1790,7 +1790,7 @@ describe('Builtin PR merge workflow execution', () => {
         .toEqual([[expect.objectContaining({ type: 'comment_pr' }), expect.objectContaining({ pr: prNumber, body: h.comments[0] }), expect.anything()]]);
       expect(h.calls).not.toContain('close_pr');
     });
-  it.each(['ja', 'en'] as const)('%sのmerge-prepareは通常のCI待機でも先端の変更を報告して止まる', async (language) => {
+  it.each(['ja', 'en'] as const)('%s merge-prepare Normal CI Even if you wait, you can report the change of the tip and stop', async (language) => {
     const h = harness('merge-prepare', { headChangesDuringCi: true, caccia: cacciaWithoutReviewThreads }, language);
     expect((await h.engine.run()).status).toBe('aborted');
     expect(hasCodeRabbitReviewThreads).not.toHaveBeenCalled();
@@ -1804,7 +1804,7 @@ describe('Builtin PR merge workflow execution', () => {
     { language, scenario: { reviewDecision: 'CHANGES_REQUESTED' } },
     { language, scenario: { syncFailed: true, conflictFailed: true } },
     { language, scenario: { pushFailed: true } },
-  ]))('$languageのmerge-prepareは未解決を失敗として終了する', async ({ language, scenario }) => {
+  ]))('$language merge-prepare Unsolve Unsolved as Failure', async ({ language, scenario }) => {
     const h = harness('merge-prepare', scenario, language);
     expect((await h.engine.run()).status).toBe('aborted');
     expect(h.calls).not.toContain('merge_pr');

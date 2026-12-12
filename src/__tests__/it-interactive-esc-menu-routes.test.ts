@@ -357,7 +357,7 @@ describe('readline /go action menu through the real selector', () => {
     if (outcome === 'save_task') {
       await terminal.waitForPrompt(getLabel('interactive.ui.actionPrompt', 'en'), mark);
       expect(dispatch).not.toHaveBeenCalled();
-      // 直前の項目に戻る契約を、そこから保存まで戻る実キー入力で観測する。
+      // The contract to return to the item just before will be observed in the real key input that goes back from there to save.
       await terminal.send('\x1B[A'.repeat(arrows) + '\r');
     }
 

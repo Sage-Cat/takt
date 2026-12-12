@@ -171,7 +171,7 @@ describe('WorkflowEngine: Abort (SIGINT)', () => {
       });
       vi.mocked(runAgent).mockImplementation(async () => {
         controller.abort(new Error('orchestrator timeout'));
-        // 本番 provider は abort 発火時の失敗を external_abort に分類する（classifyAbortSignalReason）
+        // RECORD provider  abort Failure at fire external_abort Classify classifyAbortSignalReason)
         return makeResponse({
           status: 'error',
           content: 'Provider stopped',

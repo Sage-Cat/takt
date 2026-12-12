@@ -11,9 +11,9 @@ describe('inline utterance templates', () => {
     },
     {
       lang: 'ja' as const,
-      artifactInstruction: '成果物はこの経路で指定された形式で作成してください。',
-      integrationInstruction: '補足を反映するときは元のタスクを保持し',
-      requeueInstruction: '指示書は生成しないでください。',
+      artifactInstruction: 'Produce the artifact in the format specified for this entry point.',
+      integrationInstruction: 'Keep the original task when integrating a supplement',
+      requeueInstruction: 'Do not generate an instruction document.',
     },
   ])('omits artifact instructions for requeue in $lang', ({ lang, artifactInstruction, integrationInstruction, requeueInstruction }) => {
     const requeueSection = formatInlineUtteranceSection(lang, 'requeue', 'Resume the selected task.');

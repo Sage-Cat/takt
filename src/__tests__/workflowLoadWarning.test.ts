@@ -3,7 +3,7 @@ import { ZodError } from 'zod';
 import { formatWorkflowLoadWarning } from '../infra/config/loaders/workflowLoadWarning.js';
 
 describe('formatWorkflowLoadWarning', () => {
-  it('ANSI escape と制御文字を可視化して警告文へ埋め込む', () => {
+  it('Embedded ANSI escape and control characters into warning sentences', () => {
     const error = new Error('bad\x1b]0;title\x07value\nnext');
 
     const warning = formatWorkflowLoadWarning('bad\n\x1b[31mname', error);
@@ -13,7 +13,7 @@ describe('formatWorkflowLoadWarning', () => {
     expect(warning).not.toContain('\x1b');
   });
 
-  it('ZodError の issue path と message もサニタイズする', () => {
+  it('Zodor’s path and message also exist', () => {
     const error = new ZodError([
       {
         code: 'custom',
@@ -29,7 +29,7 @@ describe('formatWorkflowLoadWarning', () => {
     expect(warning).toContain('invalid\\tvalue');
   });
 
-  it('issue path は入力値をそのまま表示する', () => {
+  it('issue path shows the input value as it is', () => {
     const error = new ZodError([
       {
         code: 'custom',

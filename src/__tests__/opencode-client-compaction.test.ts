@@ -37,19 +37,19 @@ type SummarizeRequestOptions = {
 };
 
 /**
- * summarize() のたびに一意な id を持つ「完了済みの新しい summary」を返す
- * messages モック。
+ * return "a complete new mic" with single id for each summarize ()
+ * Missex mok.
  *
- * 実装は summarize() の前後で必ず session.messages() を呼ぶ（前: 既存
- * summary の snapshot、後: 完了ポーリング）。要約の完了判定そのものを
- * 検証しないテストで固定値の空データ（data: []）を使い続けると、今回分の
- * summary が一向に現れず、全体タイムアウト（OPENCODE_SUMMARY_WAIT_TIMEOUT_MS
- * = 3分）まで待ってから例外になる（このモジュールには「出現しなければ
- * 要約不要とみなして早期 return する」猶予は無い — summarize は要約対象が
- * 無くても必ず summary を作ることが実測済みのため、現れないのは異常
- * 扱いになる）。呼び出しごとに新しい id を返すことで、直前の snapshot
- * には無かった「新しい完了済み summary」として即座に見つかり、待たずに
- * 完了する。
+ * Before and after summarize () the implementation always calls session.messages: existing
+ * I'm going to show you how to complete the summary.
+ * We're not going to test it again. We're going to test it.
+ * Unable to show up, total timeout OPENCODE_SUMMARY_WAIT_TIMO_MS
+ * And then we're going to have to wait until we get to the end of the program.
+ * We're going to return early as we don't need a summary."
+ * It's abnormal not to show up because it's not always a good idea to make "umary" without it
+ * (It'll be handled.)
+ * It wasn't the first time that I had ever seen anything like this.
+ * Complete.
  */
 function createAutoCompletingMessagesMock(): ReturnType<typeof vi.fn> {
   let counter = 0;
@@ -653,11 +653,11 @@ describe('OpenCodeClient compactSession', () => {
       model: 'opencode/big-pickle',
       abortSignal: abortController.signal,
     });
-    // 実装は summarize() の前に collectExistingSummaryIds()（session.messages()
-    // 呼び出し）を挟むようになったため、summarize が呼ばれるまでに複数回の
-    // マイクロタスクを経由する。setTimeout を伴わない Promise チェーンなので
-    // フェイクタイマーの影響は受けないが、単純な2回の Promise.resolve() では
-    // 待ちが足りないため、十分な回数フラッシュする。
+    // So let’s see summarize() Before collectExistingSummaryIds()(session.messages()
+    // We're going to call summarize.
+    // Via a microtask.setTimeout . ..not with you Promise Because it is a chain
+    // We're not going to be affected by the fake timer.
+    // Because we don't have enough waiting, we'll have enough flash.
     for (let i = 0; i < 20; i++) {
       await Promise.resolve();
     }
@@ -789,9 +789,9 @@ describe('OpenCodeClient compactSession', () => {
 
   it('Given a summary still generating When compactSession runs Then it waits until the summary completes', async () => {
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
-    // 1回目（snapshot、summarize 前）は既存の summary なし。2回目（最初の
-    // poll）は今回の summary が現れているが未完了。3回目で完了したメッセージ
-    // を返す。待たずに戻ると OpenCode が後続のツール呼び出しを拒否する。
+    // The first time, we're going to have to do the same thing.
+    // This message is not finished yet.
+    // If you don't wait, OpenCode will refuse the following tool calls.
     const messages = vi.fn()
       .mockResolvedValueOnce({ data: [] })
       .mockResolvedValueOnce({ data: [{ info: { id: 'sum-1', role: 'assistant', summary: true, time: {} } }] })
@@ -823,15 +823,15 @@ describe('OpenCodeClient compactSession', () => {
 
   it('Given a summary message that completed with an error When compactSession runs Then it fails instead of treating the summary as successful', async () => {
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
-    // OpenCode はエラー終了した要約にも time.completed を付ける。completed の
-    // 有無だけで判定すると失敗を成功と取り違え、未圧縮のまま次のプロンプトへ
-    // 進んで同じ理由で再度失敗する（このテストが再現する不変条件）。
+    // OpenCode will also add time. scripted to the error finish summary.
+    // We're not going to make a mistake. We're going to make a mistake.
+    // We're going to have to do it again for the same reason.
     //
-    // id を付けてスナップショット（summarize 前）には存在しない、今回分の
-    // summary であることを明示する。同じレスポンスを snapshot にも使うと、
-    // その id が既存扱いになり、直後の poll で除外されて「今回分がまだ
-    // 現れていない」経路（出現猶予待ち）に落ちてしまい、このテストが検証
-    // したい「今回の summary 自体がエラーで失敗する」ケースを再現できない。
+    // I'm going to show you how to do that.
+    // I'm going to use the same response to snapsshot, and I'm going to make it clear that it's super.
+    // And I'm going to show you how to do that.
+    // We're going to have to run a test to see if we can find a path that's missing.
+    // I can't reproduce the case I want to "this sumry itself fails with an error."
     const messages = vi.fn()
       .mockResolvedValueOnce({ data: [] })
       .mockResolvedValueOnce({
@@ -871,20 +871,20 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a past failed summary message excluded from this call by id and this call\'s own summary succeeding at the first poll When compactSession runs Then it completes without throwing (the stale failure is not mistaken for the current one)', async () => {
-    // codex 指摘: session.messages() は全履歴を返すため、同じセッションで過去の
-    // 要約が失敗し、その後リトライして成功していても、旧実装は履歴中のエラー付き
-    // summary を1件でも見つけると例外にしていた。sessionId は phase や resume で
-    // 再利用されるため、過去の失敗メッセージがそのまま履歴に残り続ける。
-    // 判定対象は「今回の summarize() が作った summary」だけに絞る必要がある。
+    // So we're going to return the full history of the codex.com.
+    // We're going to have to make sure that we're not doing anything about it.
+    // summary 1 I found an exception.sessionId  phase Hey resume
+    // Because it's reusable, previous failures messages will continue in history.
+    // We need to narrow down the target to the sumary created by this summarize.
     //
-    // AssistantMessage.id は SDK の型で必須のフィールドで、実装は
-    // summary === true なのに id が文字列でないメッセージを見つけると
-    // fail fast する（OpenCode summary message has no id）。そのため id を
-    // 省略して「区別できない2件」を再現することはもうできない。代わりに
-    // 過去の失敗には固定の id、今回の成功には別の id を与え、snapshot
-    // （summarize 前）には過去の失敗だけを、最初の poll（summarize 後）で
-    // 初めて今回分が現れるようにする。これで「過去の失敗が今回の成功を
-    // 覆い隠さない」という旧テストの意図を、実契約に沿ったまま検証できる。
+    // So let's take a look at this.
+    // We're going to have to find the message that's not a string.
+    // We're going to have to use the id to get rid of the id.
+    // I can no longer reproduce the two things I can't distinguish. Instead, I can't.
+    // I'm going to give you an example of how to do this.
+    // I'm going to show you how to do this.
+    // I'm going to make sure that this is the first time that you've made a success of your past.
+    // You can verify the intentions of the old test, "Don't hide it," along with the real contract.
     const staleFailedSummary = {
       info: {
         id: 'sum-old-failed',
@@ -896,9 +896,9 @@ describe('OpenCodeClient compactSession', () => {
     };
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn()
-      // 1回目（snapshot、summarize 前）: 過去に失敗した summary だけが存在する。
+      // Before the first snapsshot and summarize: only sumory that failed in the past exists.
       .mockResolvedValueOnce({ data: [staleFailedSummary] })
-      // 2回目（最初の poll）: 今回分がすでに現れ、エラーなく完了している。
+      // The second time: this minute has already appeared and finished without error.
       .mockResolvedValueOnce({
         data: [
           staleFailedSummary,
@@ -938,16 +938,16 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a past summary message stuck without a completed time excluded from this call by id When compactSession runs Then it completes on this call\'s own summary without waiting on the stale pending message', async () => {
-    // codex 指摘は完了判定にも同じ問題があるとしていた: 過去の summary
-    // メッセージが（何らかの理由で）time.completed を持たないまま履歴に残って
-    // いても、今回分の summary が完了していればそれ以上待つ必要はない。
+    // We're going to have to do something about this.
+    // I'm going to show you how to do that.
+    // Even if you're here, you don't have to wait any longer if you're finished.
     //
-    // id 必須の fail fast があるため、過去の未完了と今回の完了を id で
-    // 区別する。snapshot（summarize 前）には過去の未完了だけを返し、最初の
-    // poll（summarize 後）で今回分が完了済みとして現れるようにする。
-    // stale なメッセージが existingSummaryIds に登録され、poll 側の探索
-    // 対象（!existingSummaryIds.has）から除外されることを呼び出し回数
-    // （2回・待たずに完了）で確認する。
+    // We're going to use the "id" function to make sure that we don't fail.
+    // I'm going to make a distinction between the old ones and the old ones.
+    // I'm going to make sure that this minute appears when I'm done with pll plasmmarize.
+    // stale Contact Us existingSummaryIds Sign up poll Side Search
+    // Subject!existingSummaryIds.has)Number of calls to be excluded from
+    // I'll check it two times without waiting.
     const stalePendingSummary = {
       info: {
         id: 'sum-old-pending',
@@ -958,9 +958,9 @@ describe('OpenCodeClient compactSession', () => {
     };
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn()
-      // 1回目（snapshot、summarize 前）: 過去の未完了 summary だけが存在する。
+      // It's the first time we've been working on it, we've been working on it.
       .mockResolvedValueOnce({ data: [stalePendingSummary] })
-      // 2回目（最初の poll）: 今回分が現れ、すでに完了している。
+      // The second time I've done it, I've done it.
       .mockResolvedValueOnce({
         data: [
           stalePendingSummary,
@@ -1000,17 +1000,17 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a summary message with no id in the pre-summarize snapshot When compactSession runs Then it fails fast instead of silently accepting the message', async () => {
-    // AssistantMessage.id は SDK の契約（
-    // gen/types.gen.d.ts）で必須のフィールド。id が無い summary は契約違反で
-    // あり、id で「今回の要約」を識別できない以上、過去の要約を今回のものと
-    // 取り違える余地を残す。collectExistingSummaryIds()（summarize 前の
-    // snapshot 読み取り）はこれを黙って見逃さず、その場で fail fast する。
-    // snapshot の時点で落ちるため、summarize() は一度も呼ばれない。
+    // AssistantMessage.id is a SDK contract
+    // The required field in gen/ types. gen.d.ts). without id.
+    // So let's go back to the previous segment.
+    // Leave the place to be different.collectExistingSummaryIds()(summarize Previous
+    // Snapshot (reads snapshot) doesn't overlook this, but will fail on the spot.
+    // Because it falls at the point of snapsshot, summarize is never called.
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn().mockResolvedValue({
       data: [{
         info: {
-          // id を意図的に欠落させる。
+          // I'm going to make sure you don't miss it.
           role: 'assistant',
           summary: true,
           time: { completed: 1 },
@@ -1043,17 +1043,17 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a summary message with no id appearing while polling for completion When compactSession runs Then it fails fast instead of silently accepting the message', async () => {
-    // 上のテストが snapshot 側の fail fast を検証するのに対し、こちらは
-    // waitForSummaryToComplete()（summarize 後のポーリング）側を検証する。
-    // snapshot は空（既存 summary なし）で通過させ、最初の poll で id の無い
-    // summary を返す。summarize() 自体はすでに呼ばれているはず。
+    // So let's go back to our example.
+    // waitForSummaryToComplete()(summarize Verify the later polling) side.
+    // Snapshot passed empty without sumary, unided at the first pit
+    // Returns sumary. summarize () itself should already be called.
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn()
       .mockResolvedValueOnce({ data: [] })
       .mockResolvedValueOnce({
         data: [{
           info: {
-            // id を意図的に欠落させる。
+            // I'm going to make sure you don't miss it.
             role: 'assistant',
             summary: true,
             time: { completed: 1 },
@@ -1088,10 +1088,10 @@ describe('OpenCodeClient compactSession', () => {
 
   it('Given session.messages returns no data before summarize When compactSession runs Then it fails instead of assuming there are no existing summaries', async () => {
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
-    // collectExistingSummaryIds()（summarize 前の snapshot）が data を読めない
-    // まま先へ進むと、既存の summary を1件も除外できず、今回分の summary を
-    // 過去のものと誤認しうる。この呼び出しは summarize() より前に起きるため、
-    // summarize は一度も呼ばれずに失敗する。
+    // collectExistingSummaryIds()(summarize Previous snapshot) data Not read
+    // So we're going to have to go ahead and remove the previous one.
+    // This call can occur before summarize.
+    // summarize fails without ever being called.
     const messages = vi.fn().mockResolvedValue({});
     createOpencodeMock.mockResolvedValue({
       client: {
@@ -1120,10 +1120,10 @@ describe('OpenCodeClient compactSession', () => {
 
   it('Given session.messages returns no data while waiting for summary When compactSession runs Then it fails instead of assuming the summary finished', async () => {
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
-    // snapshot（summarize 前）は正常に読める（既存 summary なし）が、
-    // summarize() 後のポーリングで data が読めなくなるケース。要約中のまま
-    // 先へ進むと後続のツール呼び出しが全て拒否されるため、判定できないなら
-    // 止める必要がある。
+    // I'm going to show you how to do that.
+    // (Laughter)
+    // We're going to have to make sure that we're not going to be able to make a decision.
+    // It is necessary to stop.
     const messages = vi.fn()
       .mockResolvedValueOnce({ data: [] })
       .mockResolvedValueOnce({});
@@ -1153,12 +1153,12 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a past failed summary message not yet superseded by this call\'s summary at the first poll When compactSession runs Then it completes without mistaking the stale failure for the current summary', async () => {
-    // codex 指摘の核心: summarize() が投入した今回分の要約ジョブは、
-    // 完了はおろか履歴に「現れる」までにも時間差がある。id 集合で除外しない
-    // 実装だと、今回分がまだ履歴に現れていない最初のポーリングでは過去の
-    // summary が最新（というより唯一の）候補になり、それが過去の失敗であれば
-    // 即例外にしてしまう。sessionId は phase や resume で再利用されるため、
-    // このシナリオは実運用でも起こりうる。
+    // So let's look at this.
+    // There's a time difference before the completion occurs in the history.
+    // We're going to do the same thing.
+    // We're not going to be able to do that.
+    // They’re going to make an exception.sessionId  phase Hey resume And that’s what we’re going to do
+    // This scenario can be practical.
     const staleFailedSummary = {
       info: {
         id: 'sum-old',
@@ -1170,11 +1170,11 @@ describe('OpenCodeClient compactSession', () => {
     };
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn()
-      // 1回目（snapshot、summarize 前）: 過去に失敗した summary だけが存在する。
+      // Before the first snapsshot and summarize: only sumory that failed in the past exists.
       .mockResolvedValueOnce({ data: [staleFailedSummary] })
-      // 2回目（最初の poll）: 今回分はまだ履歴に現れていない。
+      // The first time I've seen it, I've seen it.
       .mockResolvedValueOnce({ data: [staleFailedSummary] })
-      // 3回目: 今回分が履歴に現れた。エラーなく完了している。
+      // Third time: This minute appears in the history. It's finished without error.
       .mockResolvedValueOnce({
         data: [
           staleFailedSummary,
@@ -1214,8 +1214,8 @@ describe('OpenCodeClient compactSession', () => {
   });
 
   it('Given a past successful summary not yet superseded by this call\'s summary at the first poll When compactSession runs Then it waits for this call\'s own summary instead of returning on the stale success', async () => {
-    // 過去の成功と今回分を混同すると、今回の要約がまだ終わっていないのに
-    // 即 return してしまい、圧縮前のコンテキストのまま次のプロンプトへ進む。
+    // I'm going to show you how to do that.
+    // I'm going to return immediately and remain in the context before the compression and proceed to the next prompt.
     const staleSucceededSummary = {
       info: {
         id: 'sum-old',
@@ -1226,18 +1226,18 @@ describe('OpenCodeClient compactSession', () => {
     };
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn()
-      // 1回目（snapshot）: 過去に成功した summary だけが存在する。
+      // It's the only successful sumary that exists in the past.
       .mockResolvedValueOnce({ data: [staleSucceededSummary] })
-      // 2回目（最初の poll）: 今回分はまだ履歴に現れていない。
+      // The first time I've seen it, I've seen it.
       .mockResolvedValueOnce({ data: [staleSucceededSummary] })
-      // 3回目: 今回分が現れたが、まだ未完了。ここで return してはいけない。
+      // Third time: This portion has appeared, but it's not finished yet. Don't return it here.
       .mockResolvedValueOnce({
         data: [
           staleSucceededSummary,
           { info: { id: 'sum-new', role: 'assistant', summary: true, time: {} } },
         ],
       })
-      // 4回目: 今回分が完了した。
+      // Fourth time: This is done.
       .mockResolvedValueOnce({
         data: [
           staleSucceededSummary,
@@ -1266,22 +1266,22 @@ describe('OpenCodeClient compactSession', () => {
       model: 'opencode/big-pickle',
     })).resolves.toBeUndefined();
 
-    // 3回目（今回分が現れたが未完了）で return せず、完了する4回目まで
-    // ポーリングを続けたことを呼び出し回数で確認する。
+    // We're not going to return the return value.
+    // Call in the number of times that you have continued your polling.
     expect(messages).toHaveBeenCalledTimes(4);
   });
 
   it('Given this call\'s summary never appears in history When compactSession runs Then it rejects after the wait timeout instead of assuming the summary was unnecessary', async () => {
-    // 実測（ローカルの偽プロバイダ）: メッセージが1件も無いセッションに対して
-    // session.summarize() を呼んでも戻り値は true で、1秒後には summary
-    // メッセージが1件できていた。つまり要約対象が無くても summary は必ず
-    // 作られる。したがって「今回の summary が履歴に一向に現れない」のは
-    // 異常であり、以前あった「出現猶予（旧
-    // OPENCODE_SUMMARY_APPEARANCE_TIMEOUT_MS = 10秒）で諦めて要約不要と
-    // みなし return する」分岐は誤った前提に基づいていたため削除された。
-    // 現在は全体タイムアウト（OPENCODE_SUMMARY_WAIT_TIMEOUT_MS = 3分）まで
-    // 待ち続け、それでも現れなければ
-    // 'OpenCode session summarize did not finish in time' で reject する。
+    // Local false providers:
+    // If I call session.summarize (), the return value is true.
+    // There was a single message in there.
+    // So, "this sumary doesn't appear at all in the history."
+    // It's abnormal. It's been there before.
+    // We're not going to have to do that.
+    // The branch was removed because it was based on wrong assumptions.
+    // Now we're going to go to OPEENCODE_SUMMARY_WAIT_TIMI_MS = 3 minutes.
+    // I'll wait for you. If you don't show up.
+    // It's a good idea. It's a great idea.
     const summarize = vi.fn().mockResolvedValue({ data: { id: 'session-1' } });
     const messages = vi.fn().mockResolvedValue({ data: [] });
     createOpencodeMock.mockResolvedValue({
@@ -1307,29 +1307,29 @@ describe('OpenCodeClient compactSession', () => {
       model: 'opencode/big-pickle',
     });
 
-    // 待機が実際に起きていることを検証する（codex 指摘: 旧テストは即時
-    // return しても通る書き方だった）。settled フラグと呼び出し回数の
-    // どちらでも「まだ確定していない」ことを確かめてから、タイムアウトを
-    // 超えるまで時間を進める。
+    // &gt;&gt;Chris Yerga:
+    // I'm going to write it like this, and I'm going to write it like this.
+    // We're going to have to make sure that we don't have to worry about it.
+    // Time to go beyond.
     let settled = false;
     compactPromise.then(() => { settled = true; }, () => { settled = true; });
     const compactRejection = expect(compactPromise).rejects.toThrow('OpenCode session summarize timed out');
 
-    // ポーリング間隔（実装内の OPENCODE_SUMMARY_POLL_INTERVAL_MS = 500ms）
-    // 1回分だけ進めた時点では、まだ確定していないはず。
+    // OPENCODE_SUMMARY_POLL_INTERVAL_MS = 500 ms)
+    // By the time you've advanced one minute, you shouldn't be sure yet.
     await vi.advanceTimersByTimeAsync(500);
     expect(settled).toBe(false);
     const callsAfterFirstPoll = messages.mock.calls.length;
-    // snapshot（collectExistingSummaryIds）分の1回 + 最初の poll 分の1回で
-    // 最低2回は呼ばれている。
+    // snapshot(collectExistingSummaryIds)Parts 1 Time + First time poll Parts 1 Do it again
+    // Minimum 2 The time is called.
     expect(callsAfterFirstPoll).toBeGreaterThan(1);
 
-    // 全体タイムアウト（実装内の OPENCODE_COMPACTION_TIMEOUT_MS = 3分）を
-    // 超えるまで進める。
+    // I'm going to show you how to do this.
+    // It is until it is over.
     await vi.advanceTimersByTimeAsync(3 * 60 * 1000);
 
     expect(settled).toBe(true);
-    // ポーリングが1回きりではなく、実際に繰り返し行われたことも確認する。
+    // I'll also make sure that the padding has actually been repeated.
     expect(messages.mock.calls.length).toBeGreaterThan(callsAfterFirstPoll);
     await compactRejection;
   });

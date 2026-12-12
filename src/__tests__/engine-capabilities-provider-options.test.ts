@@ -34,9 +34,9 @@ vi.mock('../shared/utils/index.js', async (importOriginal) => ({
 }));
 
 /**
- * `capabilities:` は workflow YAML から最終的な runAgent 呼び出しの providerOptions まで
- * 届いて初めて意味を持つ。ロード時の畳み込みだけを検証すると、エンジンが読まない
- * フィールドに乗ったまま実行時 no-op になる後退（実際に起きた）を見逃す。
+ * `capabilities:`  workflow YAML From Final runAgent Call providerOptions To
+ * It only makes sense when you get it. If you only check the load folding, the engine won't read.
+ * You will miss the turning back to no-op when running on the field.
  */
 
 const MOCK_SELECTOR_PROVIDER = {
@@ -78,7 +78,7 @@ describe('capabilities reach the final provider call', () => {
     { stepName: 'plan' },
     { stepName: 'write_tests' },
   ])(
-    'builtin simple の $stepName は Skill を有効化せず Codex runtime profile を最終 provider options へ渡す',
+    'builtin simple  $stepName  Skill not enabled Codex runtime profile Final provider options Pass to',
     async ({ stepName }) => {
       mkdirSync(join(tmpDir, '.takt'), { recursive: true });
       writeFileSync(join(tmpDir, '.takt', 'config.yaml'), 'language: ja\n', 'utf-8');
@@ -325,7 +325,7 @@ describe('capabilities reach the final provider call', () => {
     });
     vi.mocked(mockRuleEvaluation).mockReturnValue({ index: 0, method: 'phase3_tag' });
 
-    // dynamic parallel の selection snapshot は git 管理下の作業ツリーを前提とする
+    // The dynamic parameter sequence snapshot assumes a working tree under a git control
     execFileSync('git', ['init', '--quiet'], { cwd: tmpDir });
     writeFileSync(join(tmpDir, 'tracked.ts'), 'const x = 1;\n', 'utf-8');
     execFileSync('git', ['add', 'tracked.ts'], { cwd: tmpDir });

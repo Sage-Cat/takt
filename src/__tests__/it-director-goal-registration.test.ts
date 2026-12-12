@@ -60,9 +60,9 @@ async function fixture({ createIssue = false, distinctEpicRepositories = false }
   const context: DirectorRegistrationContext = { operationId: randomUUID(), proposal: { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     directorConversationId: conversationId({ kind: 'daemon' }), revision: 4, managerId, repositoryDirectory: repositories[0]!,
     ...(createIssue ? { createIssue: true as const } : {}),
-    summary: { title: '記事の一覧と取得', objective: '記事一覧と取得 API', acceptanceCriteria: ['記事一覧を表示できる', 'API から記事を取得できる'],
-      constraints: ['既存 API を維持する'], outOfScope: ['記事編集'],
-      specifications: { gherkin: 'Feature: 記事一覧\n  Scenario: 一覧を取得する\n    Then 公開記事だけを返す' },
+    summary: { title: 'List of articles and acquisition', objective: 'List of articles and acquisition API', acceptanceCriteria: ['View list of articles', 'API You can get articles from'],
+      constraints: ['Existing API Keep me in touch'], outOfScope: ['Editing'],
+      specifications: { gherkin: 'Feature: List of articles\n  Scenario: Get List\n    Then Only open articles' },
       startBranch: 'main', integrationBranch: 'main' },
   } };
   const event: AcceptedEvent = { eventId: 'approved-' + randomUUID(), requestId: 'request-' + randomUUID(),
@@ -214,7 +214,7 @@ it('manager registers an Epic and repository goals covering every approved crite
 
 it('returns the approved proposal without creating inquiries or registration artifacts', async () => {
   const f = await fixture();
-  const reason = '受け入れ条件を変えずに登録するには担当リポジトリの追加が必要です';
+  const reason = 'You need to add the manager repository to register without changing the acceptance condition';
   const response = await f.register({ kind: 'return', reason });
   expect(response.isError, firstTextContent(response.content)).not.toBe(true);
   const progress = (await f.progress())!;
@@ -234,12 +234,12 @@ it('rejects inquiry, Epic and workspace operations after returning within the sa
   const f = await fixture();
   const notify = vi.spyOn(notifications, 'sendSavedStandaloneQuestionNotification');
   const launch = vi.spyOn(autoRun, 'ensureManagerRun');
-  const decision = { kind: 'return' as const, reason: '担当リポジトリの追加が必要です' };
-  const question = { name: 'takt_ask_standalone_question', arguments: { cwd: f.repositories[0]!, body: '担当リポジトリを追加しますか' } };
-  const epic = { name: 'takt_create_epic', arguments: { cwd: f.repositories[0]!, objective: '記事配信',
-    acceptanceCriteria: [{ id: 'A1', description: '記事一覧を表示できる' }],
-    verificationProcedure: { version: 1, steps: ['一覧を確認'] }, reason: '作業を分割する' } };
-  const rename = { name: 'takt_rename_workspace', arguments: { name: '記事配信担当' } };
+  const decision = { kind: 'return' as const, reason: 'Required addition of the subject repository' };
+  const question = { name: 'takt_ask_standalone_question', arguments: { cwd: f.repositories[0]!, body: 'Do you want to add the project repository?' } };
+  const epic = { name: 'takt_create_epic', arguments: { cwd: f.repositories[0]!, objective: 'RECENT POSTS',
+    acceptanceCriteria: [{ id: 'A1', description: 'View list of articles' }],
+    verificationProcedure: { version: 1, steps: ['Check the list'] }, reason: 'Split work' } };
+  const rename = { name: 'takt_rename_workspace', arguments: { name: 'Contact Us' } };
   await f.toolTurn(async (client) => {
     expect((await client.callTool({ name: DIRECTOR_REGISTRATION_TOOL, arguments: { decision } })).isError).not.toBe(true);
     for (const request of [question, epic, rename, { name: 'takt_list_goals', arguments: { cwd: f.repositories[0]! } }]) {
@@ -287,10 +287,10 @@ it.each((['takt_ask_standalone_question', 'takt_create_epic'] as const).flatMap(
     const notify = vi.spyOn(notifications, 'sendSavedStandaloneQuestionNotification');
     const launch = vi.spyOn(autoRun, 'ensureManagerRun');
     const request = { name, arguments: name === 'takt_ask_standalone_question'
-      ? { cwd: f.repositories[0]!, body: '担当リポジトリを追加しますか' }
-      : { cwd: f.repositories[0]!, objective: '記事配信', acceptanceCriteria: [{ id: 'A1', description: '記事一覧を表示できる' }],
-        verificationProcedure: { version: 1, steps: ['一覧を確認'] }, reason: '作業を分割する' } };
-    const decision = { kind: 'return' as const, reason: '担当外の変更が必要です' };
+      ? { cwd: f.repositories[0]!, body: 'Do you want to add the project repository?' }
+      : { cwd: f.repositories[0]!, objective: 'RECENT POSTS', acceptanceCriteria: [{ id: 'A1', description: 'View list of articles' }],
+        verificationProcedure: { version: 1, steps: ['Check the list'] }, reason: 'Split work' } };
+    const decision = { kind: 'return' as const, reason: 'You need to change the outside' };
     await f.toolTurn(async (client) => {
       const registration = { name: DIRECTOR_REGISTRATION_TOOL, arguments: { decision } };
       const first = client.callTool(order === 'creation-first' ? request : registration);
@@ -365,7 +365,7 @@ it('rejects a read queued before a return is saved after the registration lock i
   const notify = vi.spyOn(notifications, 'sendSavedStandaloneQuestionNotification');
   await f.toolTurn(async (client) => {
     const registering = client.callTool({ name: DIRECTOR_REGISTRATION_TOOL,
-      arguments: { decision: { kind: 'return', reason: '担当外の変更が必要です' } } });
+      arguments: { decision: { kind: 'return', reason: 'You need to change the outside' } } });
     let following: ReturnType<Client['callTool']> | undefined;
     try {
       await Promise.race([enteringSave.promise, registering.then((result) => {
@@ -394,7 +394,7 @@ it('rejects a read queued before a return is saved after the registration lock i
 
 it('does not resume a returned registration through another decision or a new manager connection', async () => {
   const f = await fixture();
-  const decision = { kind: 'return' as const, reason: '担当外のリポジトリが必要です' };
+  const decision = { kind: 'return' as const, reason: 'Repositories outside of operations required' };
   expect((await f.register(decision)).isError).not.toBe(true);
   const returned = await f.progress();
   await f.settle();
@@ -491,7 +491,7 @@ it('rejects a conflicting reserved goal identity without overwrite or replacemen
   const f = await fixture();
   const id = '11111111-1111-4111-8111-111111111111';
   const cwd = f.repositories[0]!;
-  await goalService.registerReservedGoal({ ...f.context.proposal.summary, creationOrigin: 'manager', objective: '既存作業', id, cwd });
+  await goalService.registerReservedGoal({ ...f.context.proposal.summary, creationOrigin: 'manager', objective: 'Existing work', id, cwd });
   const path = join(cwd, '.takt', 'goals', id, 'goal.json');
   const original = readFileSync(path);
   await f.events.saveDirectorRegistration(f.context.operationId, { state: 'running', decision: { kind: 'goal' },

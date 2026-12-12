@@ -133,11 +133,11 @@ describe('Web UI public API response handling', () => {
   it('streams thinking chunks before returning the final chat reply', async () => {
     await initializeSession();
     const payload = [
-      JSON.stringify({ type: 'thinking', content: '調査中' }),
-      JSON.stringify({ type: 'thinking', content: 'です。' }),
+      JSON.stringify({ type: 'thinking', content: 'Contact Us' }),
+      JSON.stringify({ type: 'thinking', content: 'That’s right.' }),
       JSON.stringify({
         type: 'reply',
-        reply: { kind: 'assistant_response', content: '回答です。' },
+        reply: { kind: 'assistant_response', content: 'Contact Us' },
       }),
       '',
     ].join('\n');
@@ -151,10 +151,10 @@ describe('Web UI public API response handling', () => {
     }), { status: 200 }));
     const thinking: string[] = [];
 
-    await expect(sendChatMessage('session-1', '相談', (content) => {
+    await expect(sendChatMessage('session-1', 'Counsel', (content) => {
       thinking.push(content);
-    })).resolves.toEqual({ kind: 'assistant_response', content: '回答です。' });
-    expect(thinking).toEqual(['調査中', 'です。']);
+    })).resolves.toEqual({ kind: 'assistant_response', content: 'Contact Us' });
+    expect(thinking).toEqual(['Contact Us', 'That’s right.']);
   });
 
   it('sends only the selected task-action option id with a chat message', async () => {
@@ -256,13 +256,13 @@ describe('Web UI public API response handling', () => {
   it('surfaces an error emitted after chat streaming starts', async () => {
     await initializeSession();
     const payload = [
-      JSON.stringify({ type: 'thinking', content: '確認中' }),
+      JSON.stringify({ type: 'thinking', content: 'Contact Us' }),
       JSON.stringify({ type: 'error', message: 'provider failed' }),
       '',
     ].join('\n');
     fetchMock.mockResolvedValue(new Response(payload, { status: 200 }));
 
-    await expect(sendChatMessage('session-1', '相談', () => {}))
+    await expect(sendChatMessage('session-1', 'Counsel', () => {}))
       .rejects.toThrow('provider failed');
   });
 });

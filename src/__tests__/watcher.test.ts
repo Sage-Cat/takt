@@ -56,7 +56,7 @@ interface Execution {
   settled: boolean;
 }
 
-describe('watch の共有 worker pool と tasks.yaml', () => {
+describe('Watch Shared Worker Pops and toask. yaml', () => {
   let projectDir: string;
   let runner: TaskRunner;
   let executions: Execution[];
@@ -231,7 +231,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     { mode: 'run', stage: 'metadata', belongsToGoal: false },
     { mode: 'run', stage: 'create', belongsToGoal: true },
     { mode: 'watch', stage: 'create', belongsToGoal: false },
-  ] as const)('$mode は実TaskStoreの $stage ENOSPCから同じ所有者で5秒後に回復する（goal所有=$belongsToGoal）', async ({ mode, stage, belongsToGoal }) => {
+  ] as const)('$mode It’s true TaskStore $stage ENOSPC from the same owner 5 Recover after a second goal Ownership=$belongsToGoal)', async ({ mode, stage, belongsToGoal }) => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     if (belongsToGoal) await new GoalStore(projectDir).create(goalRecord());
@@ -283,7 +283,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     }
   });
 
-  it('実取得ENOSPCでも対象pendingがなければ待たない', async () => {
+  it('I’m not going to wait until I’ve got an ENSPC', async () => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const { claim, failure } = await injectClaimFailure('create', 1);
@@ -296,7 +296,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(existsSync(join(projectDir, '.takt', 'execution.lock'))).toBe(false);
   });
 
-  it('実TaskStoreの取得後永続化ENOSPCは変換せずに伝播する', async () => {
+  it('The first thing we need to do is make sure that we don’t have to do this', async () => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const task = runner.addTask('persistence failure');
@@ -310,7 +310,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each(['run', 'watch'] as const)('%s の実取得ENOSPC待機中の中断は再取得せずタイマーを解除する', async (mode) => {
+  it.each(['run', 'watch'] as const)('%s Getting Real ENOSPC Waiting stop does not re-fetch timer', async (mode) => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     const task = runner.addTask('interrupt claim wait');
@@ -335,7 +335,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     }
   });
 
-  it.each(taskNames)('watch 起動時に保存名 $displayName を安全に表示し、原名で再投入・完了する', async ({ name, displayName }) => {
+  it.each(taskNames)('watch Name of storage at startup $displayName Display the original name and re-enter and complete it safely', async ({ name, displayName }) => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     writeSavedTask(name);
 
@@ -350,7 +350,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(state(name)).toMatchObject({ name, status: 'completed', auto_requeue_count: 1 });
   });
 
-  it.each(taskNames)('run 起動時も保存名 $displayName を原値で再投入し、安全に表示する', async ({ name, displayName }) => {
+  it.each(taskNames)('run Name of storage when starting $displayName re-enter with the original value and display safely', async ({ name, displayName }) => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     writeFileSync(join(process.env.TAKT_CONFIG_DIR!, 'config.yaml'), stringifyYaml({ notification_sound: false }));
     writeSavedTask(name);
@@ -366,7 +366,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(state(name)).toMatchObject({ name, status: 'completed', auto_requeue_count: 1 });
   });
 
-  it.each(taskNames)('watch の実行失敗後も保存名 $displayName を原値で再投入し、安全に表示する', async ({ name, displayName }) => {
+  it.each(taskNames)('watch The name of the file is saved even after the execution failure $displayName re-enter with the original value and display safely', async ({ name, displayName }) => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     writeSavedTask(name, { status: 'pending', started_at: null, completed_at: null, failure: undefined });
     startWatch();
@@ -389,7 +389,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     { reason: 'failure_not_retryable', status: 'failed', overrides: { failure: { step: 'implement', error: 'retryable failure', retryable: false } } },
     { reason: 'missing_failed_step', status: 'failed', overrides: { failure: { step: ' ', error: 'retryable failure', retryable: true } } },
     { reason: 'missing_failure_detail', status: 'failed', overrides: { failure: { step: 'implement', error: ' ', retryable: true } } },
-  ])('保存YAMLの $reason 判定・状態・回数を維持し、安全なスキップログを出す', ({ reason, status, overrides }) => {
+  ])('Save YAML $reason We’re going to have to make sure that it’s safe', ({ reason, status, overrides }) => {
     const { name, displayName } = taskNames[1]!;
     writeSavedTask(name, overrides);
     const before = records();
@@ -406,7 +406,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     for (const control of ['\r', '\n', '\x07', '\x9b']) expect(line).not.toContain(control);
   });
 
-  it.each([undefined, 0])('再投入上限=%s では保存状態を変えずログを出さない', (maxAttempts) => {
+  it.each([undefined, 0])('Re-input limit=%s does not change the state of storage', (maxAttempts) => {
     writeSavedTask(taskNames[1]!.name);
     const before = records();
     expect(requeueExistingFailedTasks(runner, maxAttempts)).toBe(0);
@@ -414,7 +414,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('新しい同PR mergeが実行中なら旧失敗mergeを保持し、次のfailed taskを再投入する', () => {
+  it('Keep old mistakes if the new same PR message is running, and re-enter the failed request', () => {
     const mergeInput = {
       prNumber: 123, headBranch: 'feature/pr', baseBranch: 'main', headSha: 'a'.repeat(40),
       headRepositoryUrl: '/fork.git', headRepositoryPushUrls: ['/fork.git'],
@@ -434,7 +434,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(state(next.name)).toMatchObject({ status: 'pending', auto_requeue_count: 1 });
   });
 
-  it('同PR mergeの競合時は旧workflowのprovider確認をせず他の失敗タスクを実行する', async () => {
+  it('The same PR game match executes another failure task without checking the old kflow', async () => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     writeFileSync(join(process.env.TAKT_CONFIG_DIR!, 'config.yaml'), stringifyYaml({ notification_sound: false }));
     const mergeInput = {
@@ -481,7 +481,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     rmSync(projectDir, { recursive: true, force: true });
   });
 
-  it.each([1, 3])('concurrency=%s に達して実行し、空きができるまで上限を超えない', async (concurrency) => {
+  it.each([1, 3])('concurrency=%s reaches and executes and does not exceed the limit until free', async (concurrency) => {
     writeConfig({ concurrency, task_poll_interval_ms: 500 });
     const tasks = Array.from({ length: 4 }, (_, index) => runner.addTask(`task ${index}`));
 
@@ -502,7 +502,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
   it.each([
     { configuredInterval: undefined, interval: 500 },
     { configuredInterval: 900, interval: 900 },
-  ])('同じ watch が空→追加→消化→再追加を poll=$interval ms で処理する', async ({ configuredInterval, interval }) => {
+  ])('Same as watch empty→Add→Recipient→Re-add poll=$interval ms Contact Us', async ({ configuredInterval, interval }) => {
     writeConfig(configuredInterval === undefined ? {} : { task_poll_interval_ms: configuredInterval });
     const claim = vi.spyOn(TaskRunner.prototype, 'claimNextTasks');
     startWatch();
@@ -530,7 +530,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(watchSettled).toBe(false);
   });
 
-  it('長時間タスクが実行中でも後着タスクを空きスロットへ割り当てる', async () => {
+  it('Assign backward tasks to empty slots even when running a long task', async () => {
     writeConfig({ concurrency: 2, task_poll_interval_ms: 500 });
     const first = runner.addTask('long task');
     startWatch();
@@ -548,7 +548,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
   it.each([
     { firstSuccess: true, firstStatus: 'completed' },
     { firstSuccess: false, firstStatus: 'failed' },
-  ])('SIGINT 後は2件を中断せず、自然な結果 $firstStatus の保存後も残りの完了を待つ', async ({ firstSuccess, firstStatus }) => {
+  ])('SIGINT And then...2 Natural results without interruption $firstStatus wait for the rest of the completion even after saving', async ({ firstSuccess, firstStatus }) => {
     writeConfig({ concurrency: 2, task_poll_interval_ms: 500, auto_requeue_max_attempts: 1 });
     const tasks = Array.from({ length: 3 }, (_, index) => runner.addTask(`interrupt ${index}`));
     const claim = vi.spyOn(TaskRunner.prototype, 'claimNextTasks');
@@ -601,7 +601,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
   it.each((['run', 'watch'] as const).flatMap((mode) =>
     (['completion-claim', 'requeue', 'poll-claim'] as const).flatMap((failure) =>
       (failure === 'completion-claim' ? [true, false] : [true]).map((remainingSuccess) => ({ mode, failure, remainingSuccess }))),
-  ))('$mode の $failure 例外でも残存結果=$remainingSuccess の保存完了まで実行ロックを保持する', async ({ mode, failure, remainingSuccess }) => {
+  ))('$mode  $failure Result of residual even with exceptions=$remainingSuccess Keep the execution lock until the save is complete', async ({ mode, failure, remainingSuccess }) => {
     writeConfig({ concurrency: 2, task_poll_interval_ms: 500, auto_requeue_max_attempts: failure === 'requeue' ? 1 : 0 });
     writeFileSync(join(process.env.TAKT_CONFIG_DIR!, 'config.yaml'), stringifyYaml({ notification_sound: false }));
     const first = runner.addTask('first task');
@@ -678,7 +678,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     }
   });
 
-  it('アイドル中の SIGINT は次の poll を待たずに watch を終了する', async () => {
+  it('SIGINT during idle does not wait for the next pin to finish the watch', async () => {
     writeConfig({ task_poll_interval_ms: 5000 });
     const listenersBefore = process.rawListeners('SIGINT');
     startWatch();
@@ -694,7 +694,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('起動時 failed を一度だけ再投入し、常駐中に現れた failed は再投入しない', async () => {
+  it('When started, the failed failed was re-involved once and appeared during regular service', async () => {
     writeConfig({ auto_requeue_max_attempts: 1, task_poll_interval_ms: 500 });
     const failed = addFailedTask('failed before startup');
     const listFailed = vi.spyOn(TaskRunner.prototype, 'listFailedTasks');
@@ -716,7 +716,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(watchSettled).toBe(false);
   });
 
-  it('failed 一覧の取得中に SIGINT を受けた場合は起動時再投入しない', async () => {
+  it('If you receive SIGENT while fetching a failed list, do not re-inject it on startup', async () => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     const failed = addFailedTask('interrupt before requeue');
     const listFailed = TaskRunner.prototype.listFailedTasks;
@@ -737,7 +737,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(watchSettled).toBe(true);
   });
 
-  it('起動時再投入の途中で SIGINT を受けた場合は残りを再投入しない', async () => {
+  it('If you receive SIGINT while reentrying at startup, do not re-enter the rest', async () => {
     writeConfig({ auto_requeue_max_attempts: 1 });
     const first = addFailedTask('first startup failure');
     const second = addFailedTask('second startup failure');
@@ -758,7 +758,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(watchSettled).toBe(true);
   });
 
-  it.each([0, 1])('実行中失敗は再投入上限=%s を保存し、上限到達後も常駐する', async (maxAttempts) => {
+  it.each([0, 1])('Executed failure limit=%s Save and resident even after reaching the upper limit', async (maxAttempts) => {
     writeConfig({ auto_requeue_max_attempts: maxAttempts, task_poll_interval_ms: 500 });
     const task = runner.addTask('runtime failure');
     startWatch();
@@ -781,7 +781,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(watchSettled).toBe(false);
   });
 
-  it('初回の入力待ち中は claim せず、同じ watch で解除後に実行する', async () => {
+  it('When you are waiting for your first input, do not clamy, do it with the same watch after you remove it', async () => {
     const claim = vi.spyOn(TaskRunner.prototype, 'claimNextTasks');
     waitForInput();
     const task = runner.addTask('initial input wait');
@@ -798,7 +798,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(state(task.name)?.status).toBe('running');
   });
 
-  it('入力待ち開始→pending 追加→解除を同じ watch で観測し、claim を再開する', async () => {
+  it('Start the input waiting _penting _ _ __ unset in the same watch and resume clisim', async () => {
     writeConfig({ concurrency: 2, task_poll_interval_ms: 500 });
     runner.addTask('active input wait');
     startWatch();
@@ -820,7 +820,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     expect(executions[0]!.settled).toBe(false);
   });
 
-  it.each([1, 3])('concurrency=%s で開始表示と下流の prefix・color 引数を run と揃える', async (concurrency) => {
+  it.each([1, 3])('concurrency=%s Start display and downstream prefix·color Arguments run Contact Us', async (concurrency) => {
     writeConfig({ concurrency });
     const task = runner.addTask('prefixed task', { issue: 42 });
     const write = vi.mocked(process.stdout.write);
@@ -846,7 +846,7 @@ describe('watch の共有 worker pool と tasks.yaml', () => {
     { configIgnoreExceed: true, cliIgnoreExceed: undefined, expected: true },
     { configIgnoreExceed: false, cliIgnoreExceed: true, expected: true },
     { configIgnoreExceed: false, cliIgnoreExceed: undefined, expected: undefined },
-  ])('config=$configIgnoreExceed CLI=$cliIgnoreExceed の実行設定と agentOverrides がタスク実行まで届く', async ({ configIgnoreExceed, cliIgnoreExceed, expected }) => {
+  ])('config=$configIgnoreExceed CLI=$cliIgnoreExceed So let’s go ahead and do that agentOverrides GET TO WORKING', async ({ configIgnoreExceed, cliIgnoreExceed, expected }) => {
     writeConfig({ ignore_exceed: configIgnoreExceed });
     const overrides = {
       provider: 'codex', providerSource: 'cli', model: 'gpt-5', modelSource: 'cli', autoStrategy: 'balanced',

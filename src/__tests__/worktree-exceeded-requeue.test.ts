@@ -137,7 +137,7 @@ function applyDefaultMocks(): void {
 
 // --- Tests ---
 
-describe('シナリオ1・2: exceeded status transition via executeAndCompleteTask', () => {
+describe('Scenario 1·2: exceeded status transition via executeAndCompleteTask', () => {
   let testDir: string;
   let runner: TaskRunner;
 
@@ -269,7 +269,7 @@ describe('シナリオ1・2: exceeded status transition via executeAndCompleteTa
   });
 });
 
-describe('シナリオ3・4: requeue → re-execution passes exceeded metadata to executeWorkflow', () => {
+describe('Scenario 3·4: requeue → re-execution passes exceeded metadata to executeWorkflow', () => {
   let testDir: string;
   let cloneDir: string;
   let runner: TaskRunner;

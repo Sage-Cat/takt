@@ -158,7 +158,7 @@ describe('NDJSON log', () => {
   });
 
   describe('loadNdjsonLog', () => {
-    it('occurrenceが欠けたNDJSON workflow stackをfail-fastで拒否する', () => {
+    it('Deny uncccurrence-stack with', () => {
       const filepath = initTestNdjsonLog(
         'sess-invalid-stack',
         'invalid stack',

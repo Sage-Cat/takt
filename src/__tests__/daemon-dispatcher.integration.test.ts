@@ -272,7 +272,7 @@ describe('event driven daemon dispatcher', () => {
     const first = post({ kind: 'turn_text', message: 'first' });
     await entered.promise;
     const second = post({ kind: 'turn_text', message: 'second' });
-    const tool = post({ kind: 'tool', tool: 'Bash', description: '調査' });
+    const tool = post({ kind: 'tool', tool: 'Bash', description: 'Research' });
     try {
       expect(h.owner.progress).toHaveBeenCalledTimes(1);
       if (interrupted) await h.dispatcher.control(interrupt(running.turn));
@@ -282,7 +282,7 @@ describe('event driven daemon dispatcher', () => {
       await Promise.all([first, second, tool, finishing]);
       expect(observed).toEqual(interrupted ? [] : [
         { kind: 'turn_text', message: 'first' }, { kind: 'turn_text', message: 'second' },
-        { kind: 'tool', tool: 'Bash', description: '調査' },
+        { kind: 'tool', tool: 'Bash', description: 'Research' },
       ]);
       expect(h.applied.get(running.turn.operationId)?.outcome.kind).toBe(interrupted ? 'interrupted' : 'completed');
       expect(h.failures).not.toHaveBeenCalled();
@@ -480,7 +480,7 @@ describe('event driven daemon dispatcher', () => {
     expect(await h.dispatcher.control(interrupt(t1.turn))).toEqual({ kind: 'interrupted' });
     expect(t1.signal.aborted).toBe(true);
     expect(h.runner.calls).toHaveLength(1);
-    // 終了確認までは同じ session の次ターンを開始しない。
+    // Do not start the next turn of the same session until closing confirmation.
     await h.runner.finish(t1);
     const t2 = await h.runner.started(2);
     expect(h.applied.get(t1.turn.operationId)?.outcome.kind).toBe('interrupted');
@@ -777,7 +777,7 @@ describe('event driven daemon dispatcher', () => {
     const admission = await h.dispatcher.accept(input('T1'));
     accepted(admission);
     await entered.promise;
-    // generation は開始保存に渡された値を、保存前の観測点で捕捉する。
+    // Generation captures the value passed on to start saving at the pre-save measurement point.
     const turn = h.store.markStarted.mock.calls[0]![1];
     expect(await h.dispatcher.control(interrupt(turn))).toEqual({ kind: 'interrupted' });
     write.reject(new Error('disk failure'));
@@ -863,7 +863,7 @@ describe('event driven daemon dispatcher', () => {
       return { ...read, turnState: { ...read.turnState, version: savedVersion } };
     });
     h.stateRequests.handle.mockImplementationOnce(async (_turn, _request, signal) => {
-      // 確定済みの場合は、保存後の応答・後始末だけを保留する。
+      // If established, hold only the return/remnance after saving.
       if (state === 'committed') savedVersion = 1;
       await release.promise;
       order.push('request-cleanup');
@@ -969,7 +969,7 @@ describe('event driven daemon dispatcher', () => {
     expect(h.runner.calls).toHaveLength(1);
     await h.runner.progress(t1, 'late progress');
     expect(h.owner.progress).toHaveBeenCalledTimes(1);
-    // 別会話の終了処理は、T1 の配送待ちに巻き込まない。
+    // The ending of a separate conversation does not involve waiting for T1 to be delivered.
     accepted(await h.dispatcher.accept(input('independent', 'other-conversation')));
     const independent = await h.runner.started(2);
     await h.runner.finish(independent);

@@ -73,13 +73,13 @@ takt:
 
   it('should parse config with only description', () => {
     // Given: config with description only
-    const yaml = 'description: セキュリティレビュー用ファセット集';
+    const yaml = 'description: Security Review Facets';
 
     // When: parsed
     const config = parseTaktRepertoireConfig(yaml);
 
     // Then: description is set, path defaults to "."
-    expect(config.description).toBe('セキュリティレビュー用ファセット集');
+    expect(config.description).toBe('Security Review Facets');
     expect(config.path).toBe('.');
   });
 

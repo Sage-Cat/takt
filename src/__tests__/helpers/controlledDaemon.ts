@@ -96,7 +96,7 @@ interface ControlledCall {
   finished: boolean;
 }
 
-/** provider を実行せず、開始・進捗・結果・終了確認をテストの操作で進める。 */
+/** provider You can check start, progress, results, and end check by testing operation. */
 export class ControlledTurnRunner implements TurnRunner {
   bus!: DaemonBus;
   readonly calls: ControlledCall[] = [];

@@ -1,13 +1,13 @@
 /**
- * レビュースコープ（変更対象ファイル集合）の算出。
+ * Calculation of the reviews change object file set).
  *
- * レビュー時点でタスクの変更が既にコミット済みの構成（PR / ブランチレビュー、
- * エージェント自身がコミットするワークフロー、ベンチのチェックポイント
- * コミット、worktree クローンの自動コミット後の再レビュー）では HEAD との
- * 差分が空になり、コミット済み範囲を含めないと変更が不可視になる。
+ * So let's go back and see what we can do.
+ * Workflow and bench checks which the agent himself commits
+ * (Laughter)
+ * The difference will be empty, and unless you include the range of commitments, the changes will be invisible.
  *
- * PR 由来の実行は対象が作業ツリーではなく PR の diff range である。クリーンな
- * base ブランチ上で PR をレビューする構成へ「変更 0 件」を注入しないこと。
+ * The execution from PR is not the work tree but the diff range of PR. Clean
+ * Do not inject "0 changes" into the structure to preview PR on the base branch.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -35,8 +35,8 @@ function git(cwd: string, ...args: string[]): string {
     stdio: 'pipe',
     env: {
       ...process.env,
-      // 実行環境の gitconfig から隔離する。core.excludesFile や init.defaultBranch、
-      // commit.gpgsign のようなユーザー設定が fixture の期待値を壊さないようにする。
+      // Isolations from the running environment Gitconf. core. excludesFile and initial. defaultBranch
+      // Do not let user configurations such as include. gpgsign destroy fixture's expected value.
       GIT_CONFIG_GLOBAL: devNull,
       GIT_CONFIG_SYSTEM: devNull,
       GIT_AUTHOR_NAME: 'TAKT test',
@@ -199,7 +199,7 @@ describe('collectTaskReviewScope', () => {
     git(repo, 'checkout', '--quiet', '-b', 'takt/20260807-feature');
     writeFileSync(join(repo, 'implemented.ts'), 'export const implemented = 1;\n');
     commitAll(repo, 'takt: implement');
-    // reflog を落とし、base ブランチも消して、分岐点の手がかりを両方奪う。
+    // Drop reflog, erase the base branch, and take the branch clues from both ends.
     rmSync(join(repo, '.git', 'logs'), { recursive: true, force: true });
     git(repo, 'branch', '-D', 'main');
     writeFileSync(join(repo, 'base.ts'), 'export const base = 4;\n');
@@ -229,7 +229,7 @@ describe('collectTaskReviewScope', () => {
   });
 
   it('uses the merge base when the reflog branch point is an ancestor of the merge base', () => {
-    // base ブランチを取り込むと、reflog の分岐点より後に merge-base が進む。
+    // If you include a base branch, then themerge-base will move on after the reflog branch.
     git(repo, 'checkout', '--quiet', '-b', 'takt/20260807-feature');
     writeFileSync(join(repo, 'implemented.ts'), 'export const implemented = 1;\n');
     commitAll(repo, 'takt: implement');
@@ -268,8 +268,8 @@ describe('collectTaskReviewScope', () => {
     const branchPoint = git(repo, 'rev-parse', 'HEAD');
 
     git(repo, 'checkout', '--quiet', '-b', 'takt/20260807-feature');
-    // ブランチ履歴を巻き戻すと merge-base は最初のコミットまで後退するが、
-    // そのコミットは reflog の分岐点の祖先なので reflog の分岐点を採る。
+    // It's going to be a little bit more complicated than that.
+    // The commitment is an ancestor of the threshold of reflog, so we will take the branch of reflog.
     git(repo, 'reset', '--hard', '--quiet', firstCommit);
     writeFileSync(join(repo, 'implemented.ts'), 'export const implemented = 1;\n');
     commitAll(repo, 'takt: implement');
@@ -324,7 +324,7 @@ describe('pull request derived scope', () => {
     git(repo, 'checkout', '--quiet', '-b', 'feature');
     writeFileSync(join(repo, 'pr-change.ts'), 'export const prChange = 1;\n');
     commitAll(repo, 'pr change');
-    // レビューはクリーンな base ブランチ上で走る（作業ツリー差分は空）。
+    // The review is empty.
     git(repo, 'checkout', '--quiet', 'main');
   });
 
@@ -374,8 +374,8 @@ describe('pull request derived scope', () => {
     });
   });
 
-  // `--pr` は PR のレビューコメントを取り込んで修正するフロー。同じ実行で
-  // 作業ツリーが変わるので、その変更もレビュー対象に入らなければならない。
+  // `--pr`  PR Review the flow to import and modify comments. Same execution
+  // Since the work tree changes, the changes must be included in the preview.
   it('unions the PR diff range with local changes made during the run', () => {
     writeFileSync(join(repo, 'fix-for-review.ts'), 'export const fix = 1;\n');
     writeFileSync(join(repo, 'base.ts'), 'export const base = 2;\n');
@@ -641,7 +641,7 @@ describe('createTaskReviewScopeResolver', () => {
     expect(second.source).toEqual(firstSource);
   });
 
-  // no_commits を保持すると、初コミット後にトラッキング済み変更が恒久的に見えなくなる。
+  // Keeping no_commensions will make the first-committed tracking changes permanent.
   it('re-resolves the base after the first commit lands in an empty repository', () => {
     const fresh = createCanonicalTempDirectory('takt-review-scope-empty-resolver-');
     try {
@@ -675,7 +675,7 @@ describe('createTaskReviewScopeResolver', () => {
     }
   });
 
-  // not_a_git_repository も遷移する（worktree が後から作られる経路）。
+  // Not_a_git_repository
   it('re-resolves once a directory becomes a git repository', () => {
     const plain = createCanonicalTempDirectory('takt-review-scope-plain-resolver-');
     try {

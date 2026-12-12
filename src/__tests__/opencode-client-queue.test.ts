@@ -106,8 +106,8 @@ describe('OpenCodeClient session queue', () => {
     });
     const sessionCreate = vi.fn();
     const subscribe = vi.fn().mockImplementation(() => Promise.resolve({
-      // event.subscribe は共有サーバのバスを返す。各呼び出しは自分の
-      // sessionID のイベントだけを採用するため、両方を同じ順序で流す。
+      // It's not that simple. It's not that simple. It's not that simple.
+      // sessionID To adopt only the event, flush both in the same order.
       stream: new MockEventStream([
         { type: 'session.idle', properties: { sessionID: 'session-diff-a' } },
         { type: 'session.idle', properties: { sessionID: 'session-diff-b' } },
@@ -278,7 +278,7 @@ describe('OpenCodeClient session queue', () => {
   it('should release queue after abort, allowing subsequent same-session call', async () => {
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
 
-    // call 共通 signal は未完了 prompt wait も打ち切り、queue を即時解放する。
+    // The common phone signall will also cut open the button wait and immediately release the queue.
     vi.useFakeTimers();
     const sessionId = 'release-abort-session';
     const abortController = new AbortController();

@@ -61,7 +61,7 @@ describe('manager MCP resources', () => {
 
   it('keeps third-party HTTP configuration free of manager assignment and credentials', () => {
     const thirdParty = { type: 'http' as const, url: 'https://example.test/mcp', headers: { authorization: 'Bearer external' } };
-    const updated = withManagerAssignment(thirdParty, { kind: 'repository', repositoryDirectory: '/work/担当A' });
+    const updated = withManagerAssignment(thirdParty, { kind: 'repository', repositoryDirectory: '/work/Officer A' });
     expect(updated).toEqual(thirdParty);
     expect(updated).not.toHaveProperty(`headers.${MANAGER_ASSIGNMENT_HEADER}`);
   });

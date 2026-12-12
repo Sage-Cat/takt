@@ -270,7 +270,7 @@ describe('durable daemon event storage', () => {
     const requests = Array.from({ length: 8 }, (_, index) => directorRequest(`request-${index}`, index + 1));
     const [first, ...rest] = requests;
     const clear = { ...event('clear', 9, '/clear'), conversationId: conversationId({ kind: 'daemon' }) };
-    const reply = '確認済み 📝 "#2043"\n'.repeat(900);
+    const reply = 'Verified 📝 "#2043"\n'.repeat(900);
     for (const request of [...requests, clear]) await store.accept(request);
     await settle(store, first!, { kind: 'completed', result: { kind: 'reply', message: reply } });
     await settle(store, clear, { kind: 'completed', result: { kind: 'notice', message: 'cleared' } });
@@ -959,7 +959,7 @@ describe('conditional conversation state persistence', () => {
   it.each([false, true])('restores an old settling turn without resurrecting its pending proposal (applied=%s)', async (applied) => {
     const directory = await root();
     const pending = { revision: 4, repositoryDirectory: '/repo', summary: {
-      objective: '旧ターンの登録案', outOfScope: [], acceptanceCriteria: ['復元で案を作らない'], constraints: [],
+      objective: 'Old Turn Assist', outOfScope: [], acceptanceCriteria: ['Don’t make a draft by restoring'], constraints: [],
     } };
     const accepted = { ...event('old-make-goal', 1), conversationId: id, operationId: turn.operationId };
     const change = { operationId: 'old-turn-result', expectedVersion: 0, proposal: { revision: 4, pending },
@@ -970,7 +970,7 @@ describe('conditional conversation state persistence', () => {
       pending: applied ? pending : null, approval: null, running: null,
       daemonState: { version: applied ? 1 : 0, receipts: applied ? [{ turn, change, version: 1 }] : [] } };
     await writePrivateFile(join(directory, 'conversations', `${id}.json`), JSON.stringify(legacy));
-    const result = { ...turn, event: accepted, outcome: { kind: 'completed', result: { kind: 'reply', message: '旧ターンの返事' },
+    const result = { ...turn, event: accepted, outcome: { kind: 'completed', result: { kind: 'reply', message: 'Old Turn Time Zone' },
       change } };
     const key = createHash('sha256').update(accepted.eventId).digest('hex');
     await writePrivateFile(join(directory, 'daemon-events', `${key}.json`), JSON.stringify({ state: 'settling', event: accepted, result }));
@@ -1041,7 +1041,7 @@ describe('conditional conversation state persistence', () => {
     const legacy = { schemaVersion: 1, id, agent: 'manager', assignment,
       counterpart: { namespace: 'test', id: 'human' }, lastSpeaker: null, provider: 'mock', model: null,
       sessionId: null, bindings: [], revision: 4, pending: { revision: 4, repositoryDirectory: '/repo',
-        summary: { objective: '旧形式の案', outOfScope: [], acceptanceCriteria: ['新案へ承認を流用しない'], constraints: [] } },
+        summary: { objective: 'Old Format', outOfScope: [], acceptanceCriteria: ['Do not apply approval to new proposals'], constraints: [] } },
       approval: null, running: null };
     await writePrivateFile(join(directory, 'conversations', `${id}.json`), JSON.stringify(legacy));
     const accepted = { ...event('old-approval', 1), conversationId: id, event: {
@@ -1063,7 +1063,7 @@ describe('conditional conversation state persistence', () => {
     const id = conversationId(assignment);
     const turn = { conversationId: id, operationId: 'turn-1', generation: 1 };
     const pending = { revision: 4, repositoryDirectory: '/repo', summary: {
-      objective: '旧形式の登録案', outOfScope: [], acceptanceCriteria: ['旧案を移行しない'], constraints: [],
+      objective: 'Old Format', outOfScope: [], acceptanceCriteria: ['Don’t migrate old plans'], constraints: [],
     }, ...(agent === 'director' ? { managerId: conversationId({ kind: 'repository', repositoryDirectory: '/repo' }) } : {}) };
     const legacy = { schemaVersion: 1, id, agent, assignment,
       counterpart: { namespace: 'test', id: 'human' }, lastSpeaker: null, provider: 'mock', model: null,
@@ -1094,7 +1094,7 @@ describe('conditional conversation state persistence', () => {
     const accepted = { ...event('session-settlement', 1, agent === 'manager' ? '/verify' : 'Continue the conversation'), conversationId: id };
     const turn = { conversationId: id, operationId: accepted.operationId, generation: 1 };
     const pending = { revision: 4, repositoryDirectory: '/repo', summary: {
-      objective: '旧案', outOfScope: [], acceptanceCriteria: ['移行しない'], constraints: [],
+      objective: 'Old idea', outOfScope: [], acceptanceCriteria: ['Not migrated'], constraints: [],
     }, ...(agent === 'director' ? { managerId: conversationId({ kind: 'repository', repositoryDirectory: '/repo' }) } : {}) };
     const change = { operationId: 'saved-session-change', expectedVersion: 1,
       session: { provider: 'mock', model: null, sessionId: 'already-saved' } };

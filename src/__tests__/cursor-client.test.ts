@@ -732,11 +732,11 @@ describe('callCursor', () => {
 
   it.each([
     { character: 'é', byteOffset: 1 },
-    { character: '界', byteOffset: 1 },
-    { character: '界', byteOffset: 2 },
-    { character: '𠮷', byteOffset: 1 },
-    { character: '𠮷', byteOffset: 2 },
-    { character: '𠮷', byteOffset: 3 },
+    { character: '\u754c', byteOffset: 1 },
+    { character: '\u754c', byteOffset: 2 },
+    { character: '\u{20bb7}', byteOffset: 1 },
+    { character: '\u{20bb7}', byteOffset: 2 },
+    { character: '\u{20bb7}', byteOffset: 3 },
   ])('preserves UTF-8 $character split at byte $byteOffset in interleaved streams', async ({ character, byteOffset }) => {
     const onStream = vi.fn();
     const stdout = [
@@ -763,7 +763,7 @@ describe('callCursor', () => {
   });
 
   it.each(['stdout', 'stderr'] as const)('preserves split UTF-8 %s diagnostics on a non-zero exit', async (stream) => {
-    const diagnostic = '失敗 café 𠮷';
+    const diagnostic = '\u5931\u6557 café \u{20bb7}';
     const bytes = Buffer.from(diagnostic);
     mockSpawnWithScenario({
       [stream]: Array.from(bytes, (_byte, index) => bytes.subarray(index, index + 1)),
@@ -777,7 +777,7 @@ describe('callCursor', () => {
 
   it.each(['stdout', 'stderr'] as const)('flushes an incomplete UTF-8 tail in %s before reporting an exit error', async (stream) => {
     mockSpawnWithScenario({
-      [stream]: [Buffer.from('diagnostic '), Buffer.from('𠮷').subarray(0, 2)],
+      [stream]: [Buffer.from('diagnostic '), Buffer.from('\u{20bb7}').subarray(0, 2)],
       code: 2,
     });
 

@@ -32,7 +32,7 @@ describe('tracedConfigRuntimeBridge memoization cache', () => {
     clearRuntimeTraceCache();
   });
 
-  it('同一入力の再ロードは子プロセスを再起動せず、独立した TracedValue を返す', () => {
+  it('Reload of the same input does not restart the child process and returns an independent TreaddVue', () => {
     const first = loadTraceEntriesViaRuntime(providerSchema, 'local', { provider: 'codex' });
     expect(first.get('provider')?.value).toBe('codex');
 
@@ -63,7 +63,7 @@ describe('tracedConfigRuntimeBridge memoization cache', () => {
     }
   });
 
-  it('スキーマが参照する env の変更で必ずキャッシュミスする', () => {
+  it('Always miss cache when changing the env reference by the scheme', () => {
     const first = loadTraceEntriesViaRuntime(providerSchema, 'local', { provider: 'codex' });
     expect(first.get('provider')?.origin).toBe('local');
 
@@ -80,7 +80,7 @@ describe('tracedConfigRuntimeBridge memoization cache', () => {
     expect(third.get('provider')?.value).toBe('codex');
   });
 
-  it('config ファイル内容の変更で必ずキャッシュミスする', () => {
+  it('Always miss cache while changing the file contents', () => {
     const first = loadTraceEntriesViaRuntime(providerSchema, 'local', { provider: 'codex' });
     expect(first.get('provider')?.value).toBe('codex');
 
@@ -91,7 +91,7 @@ describe('tracedConfigRuntimeBridge memoization cache', () => {
     expect(third.get('provider')?.origin).toBe('default');
   });
 
-  it('fileOrigin の変更で必ずキャッシュミスする', () => {
+  it('fileOrigin Make sure you cache mistakes with changes', () => {
     const globalSchema: SchemaShape = {
       provider: {
         doc: 'provider',

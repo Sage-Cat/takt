@@ -53,7 +53,7 @@ const member = { repositoryDirectory: '/repositories/api', goalId: goalRecord().
 beforeEach(() => {
   vi.resetAllMocks();
   doubles.records.clear();
-  doubles.workspace.mockResolvedValue({ id: owner.workspaceId, name: '連携', repositoryDirectories: [member.repositoryDirectory] });
+  doubles.workspace.mockResolvedValue({ id: owner.workspaceId, name: 'Contact Us', repositoryDirectories: [member.repositoryDirectory] });
   doubles.lock.mockImplementation(async (_directory: string, _workspaceId: string, action: () => Promise<unknown>) => action());
   doubles.member.mockImplementation(async (_workspace: unknown, input: EpicMember) => ({ ...input }));
   doubles.targets.mockImplementation(async (_workspace: unknown, members: EpicMember[]) => {
@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 async function create() {
-  const epic = await createEpic({ ...owner, ...epicDefinition(), reason: '連携確認を依頼した' });
+  const epic = await createEpic({ ...owner, ...epicDefinition(), reason: 'Requested cooperation confirmation' });
   return { ...owner, epicId: epic.id };
 }
 
@@ -93,24 +93,24 @@ describe('Epic public operations', () => {
     expect((await listEpics(owner)).map(({ id }) => id)).toEqual([context.epicId]);
     expect(doubles.lock).toHaveBeenCalledWith(owner.globalConfigDirectory, owner.workspaceId, expect.any(Function));
     doubles.workspace.mockResolvedValueOnce(undefined);
-    await expect(createEpic({ ...owner, ...epicDefinition(), reason: '存在しない担当' })).rejects.toThrow();
+    await expect(createEpic({ ...owner, ...epicDefinition(), reason: 'Non-existent' })).rejects.toThrow();
     expect(doubles.records.size).toBe(1);
   });
 
   it('adds, replaces and removes member references with recorded reasons', async () => {
     const context = await create();
-    await addEpicMember({ ...context, member, reason: '追加する' });
-    await expect(addEpicMember({ ...context, member, reason: '重複追加' })).rejects.toThrow();
+    await addEpicMember({ ...context, member, reason: 'Add' });
+    await expect(addEpicMember({ ...context, member, reason: 'Add Duplicates' })).rejects.toThrow();
     const replacement = { ...member, goalId: secondGoalId };
-    await replaceEpicMember({ ...context, member, replacement, reason: '修正用ゴールに置換する' });
+    await replaceEpicMember({ ...context, member, replacement, reason: 'Replace with fixed goal' });
     expect((await getEpic(context)).members).toEqual([replacement]);
-    await removeEpicMember({ ...context, member: replacement, reason: '対象から外す' });
+    await removeEpicMember({ ...context, member: replacement, reason: 'Remove from target' });
     const saved = await getEpic(context);
     expect(saved.members).toEqual([]);
     expect(saved.changes).toEqual(expect.arrayContaining([
-      expect.objectContaining({ reason: '追加する', member }),
-      expect.objectContaining({ reason: '修正用ゴールに置換する', member, replacement }),
-      expect.objectContaining({ reason: '対象から外す', member: replacement }),
+      expect.objectContaining({ reason: 'Add', member }),
+      expect.objectContaining({ reason: 'Replace with fixed goal', member, replacement }),
+      expect.objectContaining({ reason: 'Remove from target', member: replacement }),
     ]));
   });
 
@@ -118,15 +118,15 @@ describe('Epic public operations', () => {
     const context = await create();
     const before = await getEpic(context);
     doubles.member.mockRejectedValueOnce(new Error('Not assigned'));
-    await expect(addEpicMember({ ...context, member, reason: '担当外を追加' })).rejects.toThrow();
+    await expect(addEpicMember({ ...context, member, reason: 'Add Out of Charge' })).rejects.toThrow();
     expect(await getEpic(context)).toEqual(before);
   });
 
   it('preserves path whitespace when passing a member to repository resolution', async () => {
     const context = await create();
     const spaced = { ...member, repositoryDirectory: '/repositories/api ' };
-    doubles.workspace.mockResolvedValueOnce({ id: owner.workspaceId, name: '連携', repositoryDirectories: [spaced.repositoryDirectory] });
-    await addEpicMember({ ...context, member: spaced, reason: '末尾に空白を含むリポジトリを追加' });
+    doubles.workspace.mockResolvedValueOnce({ id: owner.workspaceId, name: 'Contact Us', repositoryDirectories: [spaced.repositoryDirectory] });
+    await addEpicMember({ ...context, member: spaced, reason: 'Add a repository containing white space at the end' });
     expect(doubles.member).toHaveBeenCalledWith(expect.objectContaining({ repositoryDirectories: [spaced.repositoryDirectory] }), spaced);
     expect((await getEpic(context)).members).toEqual([spaced]);
   });
@@ -134,17 +134,17 @@ describe('Epic public operations', () => {
   it('updates a definition and refreshes fixed targets without changing an identical definition', async () => {
     const context = await create();
     const before = await getEpic(context);
-    await updateEpicDefinition({ ...context, changes: epicDefinition(), reason: '同じ定義を照合' });
+    await updateEpicDefinition({ ...context, changes: epicDefinition(), reason: 'Determine the same definition' });
     expect(await getEpic(context)).toEqual(before);
-    await updateEpicDefinition({ ...context, changes: { objective: '新しい目的' }, reason: '目的を更新' });
-    await addEpicMember({ ...context, member, reason: '追加' });
-    await refreshEpicTargets({ ...context, reason: '対象確定' });
-    expect(await getEpic(context)).toMatchObject({ objective: '新しい目的', targets: [{ ...member, targetSha: 'b'.repeat(40) }] });
+    await updateEpicDefinition({ ...context, changes: { objective: 'New Purposes' }, reason: 'Renew the purpose' });
+    await addEpicMember({ ...context, member, reason: 'Add' });
+    await refreshEpicTargets({ ...context, reason: 'Target:' });
+    expect(await getEpic(context)).toMatchObject({ objective: 'New Purposes', targets: [{ ...member, targetSha: 'b'.repeat(40) }] });
   });
 
   it('records, finalizes and aborts verification while preserving member references', async () => {
     const context = await create();
-    await addEpicMember({ ...context, member, reason: '追加' });
+    await addEpicMember({ ...context, member, reason: 'Add' });
     await expect(assertRepositoryHasNoActiveEpics(owner, member.repositoryDirectory)).rejects.toThrow();
     const run = await startEpicVerification(context);
     expect(await getEpicVerificationRecovery(context)).toEqual([run]);
@@ -152,13 +152,13 @@ describe('Epic public operations', () => {
     expect(await getEpicVerificationRecovery(context)).toEqual([]);
     expect((await completeEpic(context)).status).toBe('completed');
     await expect(assertRepositoryHasNoActiveEpics(owner, member.repositoryDirectory)).resolves.toBeUndefined();
-    expect((await abortEpic({ ...context, reason: '中止する' })).status).toBe('aborted');
+    expect((await abortEpic({ ...context, reason: 'Cancel' })).status).toBe('aborted');
     expect((await getEpic(context)).members).toEqual([member]);
   });
 
   it('invalidates evidence with the observed resolution failure before refusing completion', async () => {
     const context = await create();
-    await addEpicMember({ ...context, member, reason: '追加' });
+    await addEpicMember({ ...context, member, reason: 'Add' });
     const run = await startEpicVerification(context);
     await recordEpicVerificationResult({ ...context, result: verificationResultFor(run) });
     const failure = new Error('Goal file cannot be read');
@@ -172,7 +172,7 @@ describe('Epic public operations', () => {
 
   it('rejects incomplete criteria before target synchronization and accepts the corrected result as stale', async () => {
     const context = await create();
-    await addEpicMember({ ...context, member, reason: '追加' });
+    await addEpicMember({ ...context, member, reason: 'Add' });
     const first = await startEpicVerification(context);
     await recordEpicVerificationResult({ ...context, result: verificationResultFor(first) });
     const second = await startEpicVerification(context);
@@ -199,9 +199,9 @@ describe('Epic public operations', () => {
     const definition = epicDefinition();
     const epic = await createEpic({ ...owner, ...definition, verificationProcedure: {
       ...definition.verificationProcedure, terraform: { requiresApply },
-    }, reason: 'Terraform の確認を依頼した' });
+    }, reason: 'Terraform Request for confirmation' });
     const context = { ...owner, epicId: epic.id };
-    await addEpicMember({ ...context, member, reason: '追加' });
+    await addEpicMember({ ...context, member, reason: 'Add' });
     const terraform = requiresApply
       ? { phase: 'post_apply' as const, applyStatus: 'applied' as const, artifactReferences: ['artifact://terraform/state'] }
       : { phase: 'plan' as const, applyStatus: 'not_applied' as const, artifactReferences: ['artifact://terraform/plan'] };
@@ -223,20 +223,20 @@ describe('Epic public operations', () => {
   it.each(['definition', 'add', 'remove', 'replace', 'targets', 'verification', 'result', 'completion'] as const)(
     'preserves detached completed history when refusing %s operations', async (operation) => {
       const context = await create();
-      await addEpicMember({ ...context, member, reason: '追加' });
+      await addEpicMember({ ...context, member, reason: 'Add' });
       const run = await startEpicVerification(context);
       const result = verificationResultFor(run);
       await recordEpicVerificationResult({ ...context, result });
       await completeEpic(context);
       const before = await getEpic(context);
       const replacement = { repositoryDirectory: '/repositories/ui', goalId: secondGoalId };
-      doubles.workspace.mockResolvedValue({ id: owner.workspaceId, name: '連携', repositoryDirectories: [replacement.repositoryDirectory] });
+      doubles.workspace.mockResolvedValue({ id: owner.workspaceId, name: 'Contact Us', repositoryDirectories: [replacement.repositoryDirectory] });
       const operations = {
-        definition: () => updateEpicDefinition({ ...context, changes: { objective: '追加確認' }, reason: '変更' }),
-        add: () => addEpicMember({ ...context, member: replacement, reason: '追加' }),
-        remove: () => removeEpicMember({ ...context, member, reason: '削除' }),
-        replace: () => replaceEpicMember({ ...context, member, replacement, reason: '置換' }),
-        targets: () => refreshEpicTargets({ ...context, reason: '対象更新' }),
+        definition: () => updateEpicDefinition({ ...context, changes: { objective: 'Add confirmation' }, reason: 'Change' }),
+        add: () => addEpicMember({ ...context, member: replacement, reason: 'Add' }),
+        remove: () => removeEpicMember({ ...context, member, reason: 'Remove' }),
+        replace: () => replaceEpicMember({ ...context, member, replacement, reason: 'Replace' }),
+        targets: () => refreshEpicTargets({ ...context, reason: 'Renewed' }),
         verification: () => startEpicVerification(context),
         result: () => recordEpicVerificationResult({ ...context, result }),
         completion: () => completeEpic(context),

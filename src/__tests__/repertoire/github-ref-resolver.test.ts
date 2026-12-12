@@ -67,7 +67,7 @@ describe('resolveRef', () => {
 
     // When / Then: throws an error with the owner/repo in the message
     expect(() => resolveRef(undefined, 'owner', 'repo', execGh)).toThrow(
-      'デフォルトブランチを取得できませんでした: owner/repo',
+      'I couldn’t get the default branch: owner/repo',
     );
   });
 
@@ -77,7 +77,7 @@ describe('resolveRef', () => {
 
     // When / Then: throws (whitespace trims to empty string)
     expect(() => resolveRef(undefined, 'myorg', 'myrepo', execGh)).toThrow(
-      'デフォルトブランチを取得できませんでした: myorg/myrepo',
+      'I couldn’t get the default branch: myorg/myrepo',
     );
   });
 });

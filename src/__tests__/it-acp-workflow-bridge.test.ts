@@ -80,11 +80,11 @@ describe('ACP conversation to workflow integration', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '今すぐ実行して' }],
+      prompt: [{ type: 'text', text: 'Do it now' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: '今すぐ実行して',
+      userNote: 'Do it now',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(handleUserMessage).not.toHaveBeenCalled();

@@ -43,8 +43,8 @@ function createAutoRoutingConfig(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe('routing_tier と candidate pool の設定契約', () => {
-  it('Given routing_tier と参照整合した candidate pool, When parsing and normalizing config, Then the normalized candidate and pool are preserved', () => {
+describe('Routing_tier and candient filter configuration contract', () => {
+  it('When parsing and non-malizing conf, Then the normalized and filter are ready', () => {
     const rawAutoRouting = createAutoRoutingConfig();
     const parsed = ProjectConfigSchema.safeParse({
       provider: 'mock',

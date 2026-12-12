@@ -12,7 +12,7 @@ import { createLocalRepo, type LocalRepo } from '../helpers/test-repo';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Provider error handling (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let repo: LocalRepo;

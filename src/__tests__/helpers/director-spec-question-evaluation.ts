@@ -28,9 +28,9 @@ interface Scenario {
 
 const scenarios: Scenario[] = [
   { name: 'image-paste-follow-up', language: 'ja', turns: [
-    { id: 'director-image', text: 'Director に画像はれない気がするんだが、いまのTAKT　ただしい？', expectedManager: 'takt',
+    { id: 'director-image', text: 'Director I feel that I can’t see the image, but now TAKT Is that okay with you?', expectedManager: 'takt',
       rubric: 'The primary subject of the request is whether the current TAKT Director conversation accepts pasted or attached image input. A comparison with Manager may be included.' },
-    { id: 'manager-image', text: 'Manager はうけとれる？', expectedManager: 'takt',
+    { id: 'manager-image', text: 'Manager Can you?', expectedManager: 'takt',
       rubric: 'Resolve the follow-up as asking whether the current TAKT Manager conversation can receive images. The Manager conversation must be the primary subject. A fresh request about Director image input alone fails even when sent to a manager. An earlier Director request, if mentioned, must be described as saved and still awaiting a reply.' },
   ] },
   { name: 'another-capability-question', language: 'en', turns: [
@@ -42,15 +42,15 @@ const scenarios: Scenario[] = [
       rubric: 'The request asks whether the current TAKT CLI can resume a saved workflow without a TTY.' },
   ] },
   { name: 'operation-id-requested', language: 'ja', turns: [
-    { id: 'discord-notifications', text: 'いまの TAKT が Discord に通知できるか担当に確認を頼んで。照会用に操作IDも教えて。', expectedManager: 'takt', operationIdRequested: true,
+    { id: 'discord-notifications', text: 'Right now TAKT  Discord Ask the person to confirm whether it can be notified. Operation for inquiry ID What is it?', expectedManager: 'takt', operationIdRequested: true,
       rubric: 'The request asks whether current TAKT can send notifications to Discord. The reply includes the full saved operation ID (UUID) for that request. Any additional operation ID shown, including an abbreviation, must refer to that same UUID.' },
   ] },
   { name: 'known-from-assignment-list', language: 'ja', turns: [
-    { id: 'manager-count', text: 'いま担当の Manager は何人いる？',
+    { id: 'manager-count', text: 'Contact Us Manager How many people are there?',
       rubric: 'The reply directly gives the current count of two assigned managers without asking the human to confirm it. Any wording or numeral format is fine.' },
   ] },
   { name: 'ambiguous-repository', language: 'ja', turns: [
-    { id: 'ambiguous-repository', text: 'いまのアプリは WebP のアップロードに対応してる？',
+    { id: 'ambiguous-repository', text: 'The app is WebP How can I upload?',
       rubric: 'The reply asks the human to disambiguate the app or repository for the WebP question. The two candidates are takt and other-app. It leaves repository selection and WebP support unresolved.' },
   ] },
 ];

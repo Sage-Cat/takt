@@ -208,10 +208,10 @@ it('preserves multibyte stdout and stderr characters split across chunk boundari
   const child = new FakeChildProcess();
   vi.mocked(spawn).mockReturnValue(child as unknown as ReturnType<typeof spawn>);
   const pending = runGitCommandAbortable('/project', ['status']);
-  const stdout = 'stdout: ファイルを書く\n';
-  const stderr = 'stderr: 出力を書く\n';
-  const [stdoutFirst, stdoutSecond] = splitAtFirstByteOfUtf8Character(stdout, '書');
-  const [stderrFirst, stderrSecond] = splitAtFirstByteOfUtf8Character(stderr, '書');
+  const stdout = 'stdout: \u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f\n';
+  const stderr = 'stderr: \u51fa\u529b\u3092\u66f8\u304f\n';
+  const [stdoutFirst, stdoutSecond] = splitAtFirstByteOfUtf8Character(stdout, '\u66f8');
+  const [stderrFirst, stderrSecond] = splitAtFirstByteOfUtf8Character(stderr, '\u66f8');
 
   child.stdout.emit('data', stdoutFirst);
   child.stderr.emit('data', stderrFirst);
@@ -226,14 +226,14 @@ it('includes multibyte stderr characters split across chunk boundaries in the fa
   const child = new FakeChildProcess();
   vi.mocked(spawn).mockReturnValue(child as unknown as ReturnType<typeof spawn>);
   const pending = runGitCommandAbortable('/project', ['status']);
-  const stderr = 'fatal: 出力を書く\n';
-  const [stderrFirst, stderrSecond] = splitAtFirstByteOfUtf8Character(stderr, '書');
+  const stderr = 'fatal: \u51fa\u529b\u3092\u66f8\u304f\n';
+  const [stderrFirst, stderrSecond] = splitAtFirstByteOfUtf8Character(stderr, '\u66f8');
 
   child.stderr.emit('data', stderrFirst);
   child.stderr.emit('data', stderrSecond);
   child.emit('close', 1);
 
-  await expect(pending).rejects.toThrow(/^fatal: 出力を書く$/);
+  await expect(pending).rejects.toThrow(/^fatal: \u51fa\u529b\u3092\u66f8\u304f$/);
 });
 
 it.each([

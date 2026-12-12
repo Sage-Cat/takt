@@ -47,8 +47,8 @@ describe('OpenCodeClient tool loop recovery', () => {
     resetSharedServer();
   });
 
-  // タイマー駆動の待ち（retry backoff・idle watchdog・permission タイムアウト）を
-  // fake timers で実時間ゼロに圧縮する。アサーションは実時間版と同一。
+  // So let's go back to our browser and see what we can do.
+  // The assertion will be forced to zero on fake timers.
   let pump: { stop: () => Promise<void> };
 
   beforeEach(() => {
@@ -93,8 +93,8 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ], 'session-tool-loop');
 
-    // 同一セッション correction、fresh session の双方で同じ fingerprint を
-    // 再発させ、3回目を terminal にする。
+    // We're going to print out the same output for each session.
+    // Recurrence, and turn the third time into telminal.
     const correctionStream = new MockEventStream([
       {
         type: 'message.part.updated',
@@ -197,13 +197,13 @@ describe('OpenCodeClient tool loop recovery', () => {
     expect(freshStream.returnSpy).toHaveBeenCalled();
   });
 
-  // v3-r4 実測形の回帰: opencode 1.17.18 に存在しない 'list' を呼び続け、
-  // correction → fresh session 後も同名再発 → 確定失敗。修正前は recovery
-  // 前置文の有効ツール一覧が TAKT の写像（'list' を含む）から生成され、
-  // 「'list' は存在しない」と言った直後に 'list' を利用可能と再誘導していた。
-  // 前置文はサーバ申告（エラー文の Available tools）を正とし、'invalid'
-  // （内部擬似ツール）を除外し、'list' の具体的な代替（glob / bash ls）へ
-  // 誘導することを固定する。
+  // The actual regression of v3-r4: keep calling 'list' which does not exist in opencode 1.17.18
+  // Even after the release session, the same name was re-examined.
+  // And then we can add a list of valid tools to the preposition.
+  // Right after saying "list" doesn't exist, he was redirecting it as available.
+  // The first statement is the same as the previous one.
+  // Remove (internal pseudo-synchronous tool)
+  // fixing inducting.
 
   it('should not re-advertise the phantom list tool in the recovery preamble (v3-r4 regression)', async () => {
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
@@ -250,7 +250,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       model: 'opencode/qwen3-coder-next',
     });
 
-    // recovery 後の同名再発は本物の失敗として確定する（v3-r4 と同じ結末）。
+    // The same name resuscitation after rebuking ends with a real failure v3-r4.
     expect(result.status).toBe('error');
     expect(result.content).toContain("'list'");
     expect(promptAsync).toHaveBeenCalledTimes(3);
@@ -269,9 +269,9 @@ describe('OpenCodeClient tool loop recovery', () => {
     expect(freshPrompt).toContain(userInstruction);
   });
 
-  // OpenCode は拒否したツール呼び出しを `invalid` 擬似ツールの status='completed'
-  // として返す。実測（takt-bench v3-r1 の implement）: qwen が 195 回連続で踏み、
-  // 3 つの検出器も cycle budget も一度も発火しなかった。実物の形で検証する。
+  // OpenCode denied tool calls `invalid` Fake tool status='completed'
+  // I'm going to give you an example of how to do this.
+  // Three detectors didn't fire at all. I'll test them in real form.
   const invalidToolPart = (index: number, attempted: string, error: string) => ({
     type: 'message.part.updated',
     properties: {
@@ -349,7 +349,7 @@ describe('OpenCodeClient tool loop recovery', () => {
     ]);
 
     expect(result.status).toBe('error');
-    // 検出器には本来呼ぼうとしたツール名が渡る（"invalid" ではなく "list"）。
+    // "list" instead of "invalid" with the original tool name we wanted to call on the detector.
     expect(result.content).toContain('list');
   });
 
@@ -385,8 +385,8 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ]);
 
-    // 1 回の空振りは自己修正の余地として許す（実測: v3-r2 の qwen は直後に
-    // bash / glob へ切り替えた）。
+    // A single gesture allows for self-reformation.
+    // I switched to bash / glob.)
     expect(result.status).toBe('done');
   });
 
@@ -424,7 +424,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ], 'session-invalid-tool-loop');
 
-    // correction と fresh session の双方で同じ fingerprint を再発させる。
+    // Resurrected the same print in both connection and flex session.
     const correctionStream = new MockEventStream([
       {
         type: 'message.part.updated',
@@ -526,7 +526,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ], 'session-alternating-tool-loop');
 
-    // correction と fresh session でも交互ループを起こし、terminal を検証する。
+    // Even connection and freesh session will start a cross loop and verify the terminal.
     const correctionStream = new MockEventStream([
       {
         type: 'message.part.updated',
@@ -651,7 +651,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ], 'session-running-then-error-loop');
 
-    // recovery の再試行側でも同じループを起こし、従来の打ち切り契約を検証する
+    // We're going to do the same loop on the retry side, and we're going to test the old cutting contracts
     const correctionStream = new MockEventStream([
       unavailableToolErrorEvent('tool-part-3', 'call-run-3', 'run'),
       unavailableToolErrorEvent('tool-part-4', 'call-run-4', 'run'),
@@ -739,7 +739,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       },
     ], 'session-duplicate-tool-update');
 
-    // recovery の再試行側でも list のループを起こし、従来の打ち切り契約を検証する
+    // We're going to go through the list and see how it works.
     const correctionStream = new MockEventStream([
       {
         type: 'message.part.updated',
@@ -799,8 +799,8 @@ describe('OpenCodeClient tool loop recovery', () => {
     expect(result.content).toContain('list');
     expect(result.content).toContain(listToolError);
     expect(result.content).not.toContain(runToolError);
-    // 発火は重複 run ではなく2件目の list（重複 update は1回として数える）。
-    // recovery の前置文が引用するツール名で確かめる。
+    // (The fire is not a duplicate run but the second list duplicate update is counted as one).
+    // See with the tool names quoted by the prepositions.
     expect(promptTextOfCall(promptAsync, 1)).toContain('"list"');
     expect(stream.returnSpy).toHaveBeenCalled();
   });
@@ -983,7 +983,7 @@ describe('OpenCodeClient tool loop recovery', () => {
     });
 
     expect(result.status).toBe('done');
-    // 元セッションを捨て、新しい fresh session の ID を上位に返す
+    // Throw away the original session and return the new fresh session ID up
     expect(result.sessionId).toBe('session-b');
     expect(sessionCreate).toHaveBeenCalledTimes(2);
     expect(promptAsync).toHaveBeenCalledTimes(3);
@@ -1050,7 +1050,7 @@ describe('OpenCodeClient tool loop recovery', () => {
 
     expect(result.status).toBe('done');
     expect(result.sessionId).toBe('session-fresh-run');
-    // initial と correction は resume、同じ fingerprint の再発後だけ fresh を作る
+    // Initials and connection only create freesh after resuming the same print
     expect(sessionCreate).toHaveBeenCalledTimes(1);
     expect(promptAsync.mock.calls[0]?.[0]).toMatchObject({ sessionID: 'session-old' });
     expect(promptAsync.mock.calls[1]?.[0]).toMatchObject({ sessionID: 'session-old' });
@@ -1097,7 +1097,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       model: 'opencode/big-pickle',
     });
 
-    // correction と fresh を使い切った後の再発は terminal（計3 attempt）
+    // Resuscion after using control and freesh is telmalt 3 att.
     expect(result.status).toBe('error');
     expect(result.content).toContain('run');
     expect(promptAsync).toHaveBeenCalledTimes(3);
@@ -1246,7 +1246,7 @@ describe('OpenCodeClient tool loop recovery', () => {
   it('should advertise only observed tools when bash is not enabled', async () => {
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
     const loopStream = new MockEventStream([
-      // bash の無いレビュー系ステップでは、サーバ申告一覧にも bash が現れない。
+      // In a review step without bash, the bucket list doesn't show up.
       unavailableToolErrorEvent('tool-part-1', 'call-1', 'run', 'glob, grep, invalid, read, skill'),
       unavailableToolErrorEvent('tool-part-2', 'call-2', 'run', 'glob, grep, invalid, read, skill'),
     ], 'session-no-bash');
@@ -1271,7 +1271,7 @@ describe('OpenCodeClient tool loop recovery', () => {
     const result = await client.call('reviewer', 'review the diff', {
       cwd: '/tmp',
       model: 'opencode/big-pickle',
-      // bash の無いレビュー系ステップの allowed_tools を再現する
+      // Resimulate current_tools for review-steps without bash
       allowedTools: ['read', 'glob', 'grep'],
     });
 
@@ -1387,7 +1387,7 @@ describe('OpenCodeClient tool loop recovery', () => {
     expect(promptTextOfCall(promptAsync, 2)).toContain('read files');
   });
 
-  it('連続閾値未満の一般エラー2件では正常完了する', async () => {
+  it('Two general errors with less than a continuous threshold will be completed', async () => {
       const { OpenCodeClient } = await import('../infra/opencode/client.js');
       const events = [
         {
@@ -1472,7 +1472,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       model: 'opencode/big-pickle',
     });
 
-    // transient 2回で基礎予算(3)の最終試行にループが来ても、別枠の1回で救済できる
+    // We're not going to do that. We're not going to do that.
     expect(result.status).toBe('done');
     expect(promptAsync).toHaveBeenCalledTimes(4);
     expect(promptTextOfCall(promptAsync, 3)).toContain('"run"');
@@ -1510,13 +1510,13 @@ describe('OpenCodeClient tool loop recovery', () => {
 
     expect(result.status).toBe('done');
     const retryText = promptTextOfCall(promptAsync, 1);
-    // JSON.stringify での引用: 引用符・改行がエスケープされ、生の改行が
-    // 前置文の構造を壊さない
+    // Quotation by JSON.stringify:
+    // Never break the structure of the predecessor
     expect(retryText).toContain(JSON.stringify(hostileTool));
     expect(retryText).not.toContain('a tool named bad"tool');
   });
 
-  /** 予算系4テスト共通: イベント列を流して call の結果だけ返す */
+  /** Systems 4 Test Common: The event column is flowing call I’ll only return the result */
   async function runBudgetScenario(sessionId: string, events: unknown[]): Promise<import('../core/models/index.js').AgentResponse> {
     const { OpenCodeClient } = await import('../infra/opencode/client.js');
     const stream = new MockEventStream([
@@ -1554,7 +1554,7 @@ describe('OpenCodeClient tool loop recovery', () => {
         properties: { part: { id: 'p-t', type: 'text', text: 'done', sessionID: 'session-under' } },
       }]);
 
-      // 予算未満（4 < 5）なら通常どおり完了する
+      // If it's under budget, we'll do it normally.
       expect(result.status).toBe('done');
     } finally {
       delete process.env.TAKT_OPENCODE_MESSAGE_CYCLE_BUDGET;
@@ -1575,7 +1575,7 @@ describe('OpenCodeClient tool loop recovery', () => {
         properties: { part: { id: 'p-t2', type: 'text', text: 'done', sessionID: 'session-under2' } },
       }]);
 
-      // 既定の consecutive=10 未満で、strict loop も同一ツール連続にならない。
+      // The specified consecive=10 and the same tool locale won't be the same in a row.
       expect(result.status).toBe('done');
   });
 
@@ -1597,8 +1597,8 @@ describe('OpenCodeClient tool loop recovery', () => {
   it('should not stop long healthy work that keeps completing tool calls', async () => {
     process.env.TAKT_OPENCODE_MESSAGE_CYCLE_BUDGET = '5';
     try {
-      // 成功するツール呼び出しを挟みながら予算の倍のサイクルを回す。
-      // 総サイクル数で打ち切る実装ではここで落ちる（実測: 9万行の implement）。
+      // We'll double the budget cycle between successful tool calls.
+      // In an implementation that will end up with a total cycle number, the implementation that falls here: 90,000 lines of implementation.
       const events = Array.from({ length: 10 }, (_, i) => ([
         {
           type: 'message.part.updated',
@@ -1624,7 +1624,7 @@ describe('OpenCodeClient tool loop recovery', () => {
     }
   });
 
-  it('ツール名が回転する6件のエラーは連続閾値に達せず正常完了する', async () => {
+  it('Six rotational errors will be completed without reaching a continuous threshold', async () => {
       const result = await runBudgetScenario('session-degenerate', ['read', 'write', 'glob', 'grep', 'list', 'edit'].map((tool, i) => ({
         type: 'message.part.updated',
         properties: {
@@ -1646,8 +1646,8 @@ describe('OpenCodeClient tool loop recovery', () => {
       type: 'message.part.updated',
       properties: { part: { id, type: 'tool', tool, callID: id, state: { status: 'error', error } } },
     });
-    // invalid ×3 → unavailable ×1 → invalid ×1: 修正前は invalid 側が
-    // unavailable を観測できず「連続4回」と誤認して打ち切っていた並び
+    // Invalid x3 → unavailable x1 → invalid x1:
+    // Unavailable Unobservable
     const stream = new MockEventStream([
       toolError('c1', 'read', INVALID),
       toolError('c2', 'read', INVALID),
@@ -1679,7 +1679,7 @@ describe('OpenCodeClient tool loop recovery', () => {
       model: 'opencode/big-pickle',
     });
 
-    // 偽の連続判定で error にならず完走する（unavailable も1回では閾値未満）
+    // false continuous test, not error, not complete.
     expect(result.status).toBe('done');
   });
 });

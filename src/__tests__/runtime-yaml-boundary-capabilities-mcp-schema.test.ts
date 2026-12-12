@@ -7,7 +7,7 @@ import { normalizeWorkflowConfig } from '../infra/config/loaders/workflowParser.
  * The features are implemented in the following `implement` step; these assertions are
  * expected to fail until then.
  *
- * Contracts (plan.md 完了契約):
+ * Contents (plan. md completed):
  * - CT-CAP-1  `capabilities` accepted + retained at workflow / step / parallel sub-step (order.md:51-54,62)
  * - CT-MCP-1  workflow top-level `mcp_servers` definition accepted + retained (order.md:107)
  * - CT-MCP-2  step / sub-step `mcp:` reference key accepted + retained (order.md:106)
@@ -117,7 +117,7 @@ describe('CT-MCP-4 pre-existing inline step mcp_servers is preserved', () => {
 });
 
 /**
- * 決定#6 — `capabilities` / `mcp` are agent-only capability declarations. `system` and
+ * Decision#6 — `capabilities` / `mcp` are agent-only capability declarations. `system` and
  * `workflow_call` steps never consume them, so the normalizer fails fast rather than silently
  * dropping the value (`workflowStepNormalizer.ts` throw). These are the rejection-side counterparts
  * to the acceptance tests above: the schema does NOT list `capabilities`/`mcp` among the

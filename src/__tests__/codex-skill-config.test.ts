@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe('buildCodexSkillConfig', () => {
-  it('両 scope を継承すると filesystem を探索せず override を返さない', () => {
+  it('inheriting both scopes does not search the file system and return override', () => {
     expect(buildCodexSkillConfig({
       cwd: '/path/that/does/not/exist',
       env: {},
@@ -51,7 +51,7 @@ describe('buildCodexSkillConfig', () => {
     })).toBeUndefined();
   });
 
-  it('実行 CWD から repository root までの REPO Skill を無効化する', () => {
+  it('Disable REPO Killer from CWD to repository root', () => {
     const root = createTempRoot();
     mkdirSync(join(root, '.git'));
     const rootSkill = createSkill(join(root, '.agents', 'skills'), 'root-skill');
@@ -77,7 +77,7 @@ describe('buildCodexSkillConfig', () => {
     });
   });
 
-  it('USER Skill と互換 CODEX_HOME Skill を無効化し SYSTEM Skill は除外する', () => {
+  it('U.S.R.R.S.R.S.S.R.W.R.S.W.L.E.L.D. and CODEX_HMESkills disabled and SYSTEM Skill eliminated', () => {
     const root = createTempRoot();
     const cwd = join(root, 'work');
     const home = join(root, 'home');
@@ -96,7 +96,7 @@ describe('buildCodexSkillConfig', () => {
     expect(disabledPaths(config)).toEqual([agentsSkill, legacySkill].sort());
   });
 
-  it('.agents が通常ファイルでも Skill root なしとして扱う', () => {
+  it('.as treated as nonkill root even if it is a normal file', () => {
     const root = createTempRoot();
     mkdirSync(join(root, '.git'));
     writeFileSync(join(root, '.agents'), 'not a directory', 'utf-8');
@@ -108,7 +108,7 @@ describe('buildCodexSkillConfig', () => {
     })).toBeUndefined();
   });
 
-  it('Codex と同じ探索深度より深い directory は走査しない', () => {
+  it('The search depth is the same as the index depth', () => {
     const root = createTempRoot();
     mkdirSync(join(root, '.git'));
     const skillsRoot = join(root, '.agents', 'skills');
@@ -131,7 +131,7 @@ describe('buildCodexSkillConfig', () => {
   });
 
   it.skipIf(process.platform === 'win32')(
-    'symlink を実体パスへ正規化し、重複と directory cycle を除去する',
+    'symlink normalize to the actual path and duplicate directory cycle Remove',
     () => {
       const root = createTempRoot();
       const cwd = join(root, 'work');
@@ -152,7 +152,7 @@ describe('buildCodexSkillConfig', () => {
   );
 
   it.skipIf(process.platform === 'win32')(
-    '解決できない nested .git marker を無視して上位 repository root を使う',
+    'Not solved nested .git marker ignore top repository root Use',
     () => {
       const root = createTempRoot();
       mkdirSync(join(root, '.git'));
@@ -176,7 +176,7 @@ describe('buildCodexSkillConfig', () => {
   );
 
   it.skipIf(process.platform === 'win32')(
-    'hidden directory は走査せず visible symlink から hidden 実体を走査する',
+    'hidden directory not scanning visible symlink from hidden Scanning the actual',
     () => {
       const root = createTempRoot();
       mkdirSync(join(root, '.git'));
@@ -197,7 +197,7 @@ describe('buildCodexSkillConfig', () => {
 });
 
 describe('buildIsolatedCodexSkillConfig', () => {
-  it('明示された scope の Skill だけを enabled config にする', () => {
+  it('Use only the specified scope kill as an unabled conf', () => {
     const root = createTempRoot();
     mkdirSync(join(root, '.git'));
     const repoSkill = createSkill(join(root, '.agents', 'skills'), 'repo-skill');
@@ -227,7 +227,7 @@ describe('buildIsolatedCodexSkillConfig', () => {
     });
   });
 
-  it('scope が明示されない場合は ambient Skill を探索しない', () => {
+  it('Do not search Ambient Skill if scope is not specified', () => {
     expect(buildIsolatedCodexSkillConfig({
       cwd: '/path/that/does/not/exist',
       env: {},

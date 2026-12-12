@@ -45,7 +45,7 @@ function expectFirstPreparedCommand(repoPath: string, runtimeRoot: string): void
   expect(nodeTmpDirs).toEqual(gradleTmpDirs);
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: runtime.prepare with provider', () => {
   let isolatedEnv: IsolatedEnv | undefined;
   let repo: LocalRepo | undefined;

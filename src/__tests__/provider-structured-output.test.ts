@@ -92,7 +92,7 @@ vi.mock('../shared/utils/index.js', async (importOriginal) => {
   };
 });
 
-// Codex の isInsideGitRepo をバイパス
+// Codex  isInsideGitRepo Bypass
 vi.mock('node:child_process', () => ({
   execFileSync: vi.fn(() => 'true'),
 }));
@@ -132,7 +132,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(provider.supportsStructuredOutput).toBe(true);
   });
 
-  it('outputSchema を callClaude に渡し structuredOutput を返す', async () => {
+  it('outputSchema  callClaude Contact Us structuredOutput return', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder', { step: 2 }));
 
     const agent = new ClaudeProvider().setup({ name: 'coder' });
@@ -143,7 +143,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(result.structuredOutput).toEqual({ step: 2 });
   });
 
-  it('provider_options.claude.effort を callClaude に渡す', async () => {
+  it('passing profile_cords.clude.effort to callClaude', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
 
     const agent = new ClaudeProvider().setup({ name: 'coder' });
@@ -156,7 +156,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts).toHaveProperty('effort', 'medium');
   });
 
-  it('provider_options.claude.baseUrl を callClaude に渡す', async () => {
+  it('passing processr_couptions.clude.baseUrl to callClaude', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
     const providerOptions = {
       claude: { baseUrl: 'http://127.0.0.1:8787' },
@@ -172,7 +172,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts).toHaveProperty('baseUrl', 'http://127.0.0.1:8787');
   });
 
-  it('provider_options.claude.skills.enabled を callClaude に渡す', async () => {
+  it('provider_options.claude.skills.enabled  callClaude Pass to', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
     const providerOptions = {
       claude: { skills: { enabled: false } },
@@ -185,7 +185,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts).toHaveProperty('skillsEnabled', false);
   });
 
-  it('systemPrompt 指定時も outputSchema が callClaudeCustom に渡される', async () => {
+  it('systemPrompt When specified outputSchema  callClaudeCustom Passed to', async () => {
     mockCallClaudeCustom.mockResolvedValue(doneResponse('judge', { step: 1 }));
 
     const agent = new ClaudeProvider().setup({ name: 'judge', systemPrompt: 'You are a judge.' });
@@ -196,7 +196,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(result.structuredOutput).toEqual({ step: 1 });
   });
 
-  it('明示された runtime permission を Claude SDK client に渡す', async () => {
+  it('Pass specified runtime permission to the Claude SDK client', async () => {
     mockCallClaudeCustom.mockResolvedValue(doneResponse('selector', {}));
 
     const agent = new ClaudeProvider().setup({ name: 'selector', systemPrompt: 'Select reviewers.' });
@@ -240,7 +240,7 @@ describe('ClaudeProvider — structured output', () => {
     });
   });
 
-  it('structuredOutput がない場合は undefined', async () => {
+  it('structuredOutput If not undefined', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
 
     const agent = new ClaudeProvider().setup({ name: 'coder' });
@@ -249,7 +249,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('outputSchema 未指定時は undefined が渡される', async () => {
+  it('outputSchema is not specified', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
 
     const agent = new ClaudeProvider().setup({ name: 'coder' });
@@ -259,7 +259,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts.outputSchema).toBeUndefined();
   });
 
-  it('imageAttachments を callClaude に渡す', async () => {
+  it('imageAttachments  callClaude Pass to', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
     const imageAttachments = [{ placeholder: '[Image #1]', path: '/tmp/image-1.png' }];
 
@@ -270,7 +270,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts).toHaveProperty('imageAttachments', imageAttachments);
   });
 
-  it('childProcessEnv を callClaude に渡す', async () => {
+  it('childProcessEnv  callClaude Pass to', async () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
     const childProcessEnv = { TAKT_OBSERVABILITY: '{"enabled":true}' };
 
@@ -281,7 +281,7 @@ describe('ClaudeProvider — structured output', () => {
     expect(opts).toHaveProperty('childProcessEnv', childProcessEnv);
   });
 
-  it('systemPrompt 指定時も childProcessEnv が callClaudeCustom に渡される', async () => {
+  it('systemPrompt When specified childProcessEnv  callClaudeCustom Passed to', async () => {
     mockCallClaudeCustom.mockResolvedValue(doneResponse('judge'));
     const childProcessEnv = { TAKT_OBSERVABILITY: '{"enabled":true}' };
 
@@ -323,7 +323,7 @@ describe('CodexProvider — structured output', () => {
     expect(provider.supportsStructuredOutput).toBe(true);
   });
 
-  it('outputSchema を callCodexCustom に渡し structuredOutput を返す', async () => {
+  it('outputSchema  callCodexCustom Contact Us structuredOutput return', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder', { step: 2 }));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -335,7 +335,7 @@ describe('CodexProvider — structured output', () => {
     expect(result.structuredOutput).toEqual({ step: 2 });
   });
 
-  it('profile未指定時も固定developer指示を持つCodex SDK経路を使う', async () => {
+  it('Use Codex SDK path with fixed development instructions when not specified', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder', { step: 2 }));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -354,7 +354,7 @@ describe('CodexProvider — structured output', () => {
     expect(options).toHaveProperty('outputSchema', SCHEMA);
   });
 
-  it('provider_options.codex.configProfile を通常実行と strict isolated structured 実行へ渡す', async () => {
+  it('provider_options.codex.configProfile So let’s say I run this strict isolated structured Pass to the execution', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
     mockCallCodex.mockResolvedValue(doneResponse('selector'));
     const providerOptions = {
@@ -382,7 +382,7 @@ describe('CodexProvider — structured output', () => {
     expect(mockCallCodex.mock.calls[0]?.[2]).toHaveProperty('configProfile', 'automation-review');
   });
 
-  it('provider_options.codex.reasoningEffort を callCodexCustom に渡す', async () => {
+  it('provider_options.codex.reasoningEffort  callCodexCustom Pass to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -395,7 +395,7 @@ describe('CodexProvider — structured output', () => {
     expect(opts).toHaveProperty('reasoningEffort', 'high');
   });
 
-  it.each([true, false])('provider_options.codex.fastMode=%s を通常・isolated structured callへ渡す', async (fastMode) => {
+  it.each([true, false])('provider_options.codex.fastMode=%s I usually...isolated structured call Pass to', async (fastMode) => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
     mockCallCodex.mockResolvedValue(doneResponse('selector'));
     const providerOptions: StepProviderOptions = {
@@ -417,7 +417,7 @@ describe('CodexProvider — structured output', () => {
     expect(mockCallCodex.mock.calls[0]?.[2]).toHaveProperty('fastMode', fastMode);
   });
 
-  it('provider_options.codex.baseUrl を callCodexCustom に渡す', async () => {
+  it('provider_options.codex.baseUrl  callCodexCustom Pass to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
     const providerOptions = {
       codex: { baseUrl: 'http://127.0.0.1:8787/v1' },
@@ -433,7 +433,7 @@ describe('CodexProvider — structured output', () => {
     expect(opts).toHaveProperty('baseUrl', 'http://127.0.0.1:8787/v1');
   });
 
-  it('provider_options.codex.skills を callCodexCustom に渡す', async () => {
+  it('provider_options.codex.skills  callCodexCustom Pass to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -448,7 +448,7 @@ describe('CodexProvider — structured output', () => {
     expect(opts).toHaveProperty('skills', { repo: true, user: false });
   });
 
-  it('provider_options.codex.skills の未指定値を false として callCodexCustom に渡す', async () => {
+  it('provider_options.codex.skills unspecified value false Let’s go callCodexCustom Pass to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -458,7 +458,7 @@ describe('CodexProvider — structured output', () => {
     expect(opts).toHaveProperty('skills', { repo: false, user: false });
   });
 
-  it('明示された runtime permission と provider options を Codex client に渡す', async () => {
+  it('Pass specified runtime permissions and options to the index client', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('selector', {}));
 
     const agent = new CodexProvider().setup({ name: 'selector', systemPrompt: 'Select reviewers.' });
@@ -484,7 +484,7 @@ describe('CodexProvider — structured output', () => {
     });
   });
 
-  it.each([false, true])('permission_control=codex と provider options (networkAccess=%s) を通常経路と strict isolated structured 経路へ渡す', async (networkAccess) => {
+  it.each([false, true])('permission_control=codex  provider options (networkAccess=%s) with normal routes strict isolated structured Pass to the route', async (networkAccess) => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
     mockCallCodex.mockResolvedValue(doneResponse('selector'));
     const providerOptions: StepProviderOptions = {
@@ -528,7 +528,7 @@ describe('CodexProvider — structured output', () => {
     });
   });
 
-  it('childProcessEnv を callCodexCustom に渡す', async () => {
+  it('childProcessEnv  callCodexCustom Pass to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
     const childProcessEnv = { TAKT_OBSERVABILITY: '{"enabled":true}' };
 
@@ -542,7 +542,7 @@ describe('CodexProvider — structured output', () => {
     expect(opts).toHaveProperty('childProcessEnv', childProcessEnv);
   });
 
-  it('systemPrompt 指定時も outputSchema が callCodexCustom に渡される', async () => {
+  it('systemPrompt When specified outputSchema  callCodexCustom Passed to', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('judge', { step: 1 }));
 
     const agent = new CodexProvider().setup({ name: 'judge', systemPrompt: 'sys' });
@@ -557,7 +557,7 @@ describe('CodexProvider — structured output', () => {
     expect(result.structuredOutput).toEqual({ step: 1 });
   });
 
-  it('structuredOutput がない場合は undefined', async () => {
+  it('structuredOutput If not undefined', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -566,7 +566,7 @@ describe('CodexProvider — structured output', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('outputSchema 未指定時は undefined が渡される', async () => {
+  it('outputSchema is not specified', async () => {
     mockCallCodexCustom.mockResolvedValue(doneResponse('coder'));
 
     const agent = new CodexProvider().setup({ name: 'coder' });
@@ -589,7 +589,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(provider.supportsStructuredOutput).toBe(true);
   });
 
-  it('outputSchema を callOpenCode に渡す', async () => {
+  it('outputSchema  callOpenCode Pass to', async () => {
     mockCallOpenCode.mockResolvedValue(doneResponse('coder'));
 
     const agent = new OpenCodeProvider().setup({ name: 'coder' });
@@ -603,7 +603,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(opts).toHaveProperty('outputSchema', SCHEMA);
   });
 
-  it('provider_options.opencode.variant を callOpenCode に渡す', async () => {
+  it('provider_options.opencode.variant  callOpenCode Pass to', async () => {
     mockCallOpenCode.mockResolvedValue(doneResponse('coder'));
 
     const agent = new OpenCodeProvider().setup({ name: 'coder' });
@@ -625,7 +625,7 @@ describe('OpenCodeProvider — structured output', () => {
     });
   });
 
-  it('systemPrompt 指定時も outputSchema を callOpenCodeCustom に渡す', async () => {
+  it('systemPrompt When specified outputSchema  callOpenCodeCustom Pass to', async () => {
     mockCallOpenCodeCustom.mockResolvedValue(doneResponse('judge'));
 
     const agent = new OpenCodeProvider().setup({ name: 'judge', systemPrompt: 'sys' });
@@ -639,7 +639,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(opts).toHaveProperty('outputSchema', SCHEMA);
   });
 
-  it('structuredOutput がない場合は undefined', async () => {
+  it('structuredOutput If not undefined', async () => {
     mockCallOpenCode.mockResolvedValue(doneResponse('coder'));
 
     const agent = new OpenCodeProvider().setup({ name: 'coder' });
@@ -652,7 +652,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(result.structuredOutput).toBeUndefined();
   });
 
-  it('outputSchema 未指定時は undefined が渡される', async () => {
+  it('outputSchema is not specified', async () => {
     mockCallOpenCode.mockResolvedValue(doneResponse('coder'));
 
     const agent = new OpenCodeProvider().setup({ name: 'coder' });
@@ -662,7 +662,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(opts.outputSchema).toBeUndefined();
   });
 
-  it('childProcessEnv を callOpenCodeCustom に渡す', async () => {
+  it('childProcessEnv  callOpenCodeCustom Pass to', async () => {
     mockCallOpenCodeCustom.mockResolvedValue(doneResponse('coder'));
     const childProcessEnv = { TAKT_OBSERVABILITY: '{"enabled":true}' };
 
@@ -677,7 +677,7 @@ describe('OpenCodeProvider — structured output', () => {
     expect(opts).toHaveProperty('childProcessEnv', childProcessEnv);
   });
 
-  it('imageAttachments を callOpenCode に渡さず非空時だけログする', async () => {
+  it('imageAttachments  callOpenCode Log only when non-empty', async () => {
     mockCallOpenCode.mockResolvedValue(doneResponse('coder'));
 
     const agent = new OpenCodeProvider().setup({ name: 'coder' });
@@ -721,7 +721,7 @@ describe('MockProvider — structured output', () => {
     });
   });
 
-  it('imageAttachments を callMock に渡さず非空時だけログする', async () => {
+  it('Log imageAttachments instead of being passed to callMock only when they are not empty', async () => {
     mockCallMock.mockResolvedValue(doneResponse('coder'));
 
     const agent = new MockProvider().setup({ name: 'coder' });
@@ -741,7 +741,7 @@ describe('ClaudeProvider abortSignal wiring', () => {
     mockCallClaude.mockResolvedValue(doneResponse('coder'));
   });
 
-  it('ProviderCallOptions.abortSignal を Claude call options に渡す', async () => {
+  it('ProviderCallOptions.abortSignal  Claude call options Pass to', async () => {
     const provider = new ClaudeProvider();
     const agent = provider.setup({ name: 'coder' });
     const controller = new AbortController();
@@ -763,7 +763,7 @@ describe('Provider activity wiring', () => {
     ['codex', () => new CodexProvider(), mockCallCodexCustom, undefined],
     ['opencode', () => new OpenCodeProvider(), mockCallOpenCode, 'opencode/big-pickle'],
     ['mock', () => new MockProvider(), mockCallMock, undefined],
-  ] as const)('%s provider は onActivity を client へ渡す', async (
+  ] as const)('%s provider  onActivity  client Pass to', async (
     _name,
     createProvider,
     callMock,

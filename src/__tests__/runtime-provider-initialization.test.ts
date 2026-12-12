@@ -9,7 +9,7 @@ import { RuntimeProviderFileSchema, type RuntimeProviderFile } from '../infra/co
 import { hasActiveProviderSection } from '../infra/config/runtime-provider/mode.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
+ * Content complete (see plan. md):
  * - C17 new environment: an *active* global runtime.yaml is generated from the selected
  *       provider/model (profiles.default + defaults.profile), not overwriting an existing
  *       file, written atomically, only validated content is written

@@ -15,10 +15,10 @@ export function expectUndeliveredPrompt(
   const longestRun = Math.max(0, ...Array.from(transcript.matchAll(/`+/gu), (match) => match[0].length));
   expect(fence.length).toBeGreaterThan(longestRun);
   const explanation = prefix.slice(0, prefix.length - opening.length).trim().split('\n').at(-1) ?? '';
-  expect(explanation).toMatch(/interrupt|abort|cancel|中断/iu);
-  expect(explanation).toMatch(/user|ユーザー/iu);
-  expect(explanation).toMatch(/instruction|request|指示/iu);
-  expect(explanation).toMatch(/together|along(?:side| with)|current|今回|合わせ/iu);
-  expect(explanation).not.toMatch(/reference (?:only|material)|not.{0,40}(?:instruction|request)|参考情報/iu);
+  expect(explanation).toMatch(/interrupt|abort|cancel|Suspend/iu);
+  expect(explanation).toMatch(/user|User/iu);
+  expect(explanation).toMatch(/instruction|request|Orders/iu);
+  expect(explanation).toMatch(/together|along(?:side| with)|current|This time|Match/iu);
+  expect(explanation).not.toMatch(/reference (?:only|material)|not.{0,40}(?:instruction|request)|References/iu);
   expect(prompt.slice(start)).toBe(`\n${transcript}\n${fence}\n\n${current}`);
 }

@@ -114,7 +114,7 @@ describe('shared clone task review scope', () => {
     const text = renderTaskReviewScope(scope, 'ja');
     expect(text).toContain('- a.ts');
     expect(text).toContain(fixture.baseCommit.slice(0, 12));
-    expect(text).not.toContain('base コミットを特定できなかった');
+    expect(text).not.toContain('base I couldn’t identify commits');
   });
 
   it.each(['sync', 'abortable'] as const)('saves a remote-only base commit rather than source HEAD (%s)', async (mode) => {
@@ -224,7 +224,7 @@ describe('shared clone task review scope', () => {
   it.each(['missing', 'clone', 'commit', 'other task', 'advanced HEAD'] as const)('keeps ERROR when an unmarked clone has only %s evidence', async (record) => {
     const fixture = createGoalFixture();
     const clone = await createTaskClone(fixture, 'abortable');
-    // 古い作成元ブランチ名の印も消し、基点のない既存 clone を再現する。
+    // The old original branch name will also be erased, and the baseless closed will be recreated.
     for (const ref of git(clone.path, 'for-each-ref', '--format=%(refname)', 'refs/takt/base').split('\n').filter(Boolean)) {
       git(clone.path, 'update-ref', '-d', ref);
     }

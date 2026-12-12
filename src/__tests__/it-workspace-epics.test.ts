@@ -79,7 +79,7 @@ describe('workspace Epic service and lifecycle', () => {
   const read = () => getEpic(context());
 
   async function addFirstMember(): Promise<void> {
-    await addEpicMember({ ...context(), member: memberA(), reason: 'API の取り込みを確認する' });
+    await addEpicMember({ ...context(), member: memberA(), reason: 'API Check the import' });
   }
 
   async function successfulVerification() {
@@ -124,10 +124,10 @@ describe('workspace Epic service and lifecycle', () => {
       goalSha = template.goalSha;
       targetSha = template.targetSha;
     }
-    const workspace = await createWorkspace({ globalConfigDirectory, name: '連携', repositoryDirectories: [repositoryA, repositoryB] });
+    const workspace = await createWorkspace({ globalConfigDirectory, name: 'Contact Us', repositoryDirectories: [repositoryA, repositoryB] });
     workspaceId = workspace.id;
     assignment = { kind: 'workspace', workspaceId, name: workspace.name, repositoryDirectories: workspace.repositoryDirectories };
-    epicId = (await createEpic({ ...owner(), ...epicDefinition(), reason: '連携確認を依頼した' })).id;
+    epicId = (await createEpic({ ...owner(), ...epicDefinition(), reason: 'Requested cooperation confirmation' })).id;
   }, 120_000);
 
   afterEach(async () => {
@@ -141,9 +141,9 @@ describe('workspace Epic service and lifecycle', () => {
   });
 
   it('saves distinct Epic IDs and reloads both definitions through the public service', async () => {
-    const second = await createEpic({ ...owner(), ...epicDefinition(), objective: '画面連携', reason: '画面も確認する' });
+    const second = await createEpic({ ...owner(), ...epicDefinition(), objective: 'Screen integration', reason: 'Check the screen' });
     expect(second.id).not.toBe(epicId);
-    expect((await getEpic({ ...owner(), epicId: second.id })).objective).toBe('画面連携');
+    expect((await getEpic({ ...owner(), epicId: second.id })).objective).toBe('Screen integration');
     expect((await read()).objective).toBe(epicDefinition().objective);
     expect((await listEpics(owner())).map((epic) => epic.id).sort()).toEqual([epicId, second.id].sort());
   });
@@ -151,7 +151,7 @@ describe('workspace Epic service and lifecycle', () => {
   it('rejects a generated Epic ID collision without overwriting the saved record', async () => {
     const before = await read();
     vi.mocked(randomUUID).mockReturnValue(epicId as ReturnType<typeof randomUUID>);
-    await expect(createEpic({ ...owner(), ...epicDefinition(), objective: '別の目的', reason: '重複作成' })).rejects.toThrow();
+    await expect(createEpic({ ...owner(), ...epicDefinition(), objective: 'Different Purposes', reason: 'Duplicate creation' })).rejects.toThrow();
     expect(await read()).toEqual(before);
   });
 
@@ -159,11 +159,11 @@ describe('workspace Epic service and lifecycle', () => {
     await addFirstMember();
     const added = await read();
     expect(added.members).toEqual([memberA()]);
-    expect(added.changes).toContainEqual(expect.objectContaining({ member: memberA(), reason: 'API の取り込みを確認する' }));
-    await removeEpicMember({ ...context(), member: memberA(), reason: '対象範囲から外した' });
+    expect(added.changes).toContainEqual(expect.objectContaining({ member: memberA(), reason: 'API Check the import' }));
+    await removeEpicMember({ ...context(), member: memberA(), reason: 'Removed from the target range' });
     const removed = await read();
     expect(removed.members).toEqual([]);
-    expect(removed.changes).toContainEqual(expect.objectContaining({ member: memberA(), reason: '対象範囲から外した' }));
+    expect(removed.changes).toContainEqual(expect.objectContaining({ member: memberA(), reason: 'Removed from the target range' }));
   });
 
   it('keeps repository goals, task artifacts and Git refs unchanged through Epic creation and completion', async () => {
@@ -171,9 +171,9 @@ describe('workspace Epic service and lifecycle', () => {
     const directories = [repositoryA, repositoryB];
     const artifacts = directories.map((directory) => repositoryArtifacts(join(directory, '.takt')));
     const refs = directories.map((directory) => git(directory, 'for-each-ref'));
-    epicId = (await createEpic({ ...owner(), ...epicDefinition(), reason: '既存ゴールの連携だけを確認する' })).id;
+    epicId = (await createEpic({ ...owner(), ...epicDefinition(), reason: 'Checking only the collaboration of existing goals' })).id;
     await addFirstMember();
-    await addEpicMember({ ...context(), member: memberB(), reason: '画面の連携も確認する' });
+    await addEpicMember({ ...context(), member: memberB(), reason: 'Check the linkage of the screen' });
     await successfulVerification();
     await completeEpic(context());
     expect((await read()).status).toBe('completed');
@@ -188,7 +188,7 @@ describe('workspace Epic service and lifecycle', () => {
     const outside = invalid === 'unassigned' ? repository('outside') : repositoryA;
     if (invalid === 'unassigned') await new GoalStore(outside).create(completedEpicGoal(targetSha, goalSha));
     const member = { repositoryDirectory: outside, goalId: invalid === 'missing' ? secondGoalId : goalRecord().id };
-    await expect(addEpicMember({ ...context(), member, reason: '不正な対象' })).rejects.toThrow();
+    await expect(addEpicMember({ ...context(), member, reason: 'Unauthorized use' })).rejects.toThrow();
     expect(await read()).toEqual(before);
   });
 
@@ -197,7 +197,7 @@ describe('workspace Epic service and lifecycle', () => {
     const before = await read();
     const alias = join(root, 'alias');
     symlinkSync(repositoryA, alias, 'dir');
-    await expect(addEpicMember({ ...context(), member: { ...memberA(), repositoryDirectory: alias }, reason: '別名での追加' })).rejects.toThrow();
+    await expect(addEpicMember({ ...context(), member: { ...memberA(), repositoryDirectory: alias }, reason: 'Add by alias' })).rejects.toThrow();
     expect(await read()).toEqual(before);
   });
 
@@ -205,7 +205,7 @@ describe('workspace Epic service and lifecycle', () => {
     await removeWorkspaceRepository(globalConfigDirectory, workspaceId, repositoryB);
     expect(assignment.repositoryDirectories).toContain(repositoryB);
     const before = await read();
-    await expect(addEpicMember({ ...context(), member: memberB(), reason: '担当解除後の追加' })).rejects.toThrow();
+    await expect(addEpicMember({ ...context(), member: memberB(), reason: 'Additional after cancelling the charge' })).rejects.toThrow();
     expect(await read()).toEqual(before);
   });
 
@@ -234,7 +234,7 @@ describe('workspace Epic service and lifecycle', () => {
     const secondTarget = commit(repositoryA, 'second integrated goal');
     await new GoalStore(repositoryA).create({ ...completedEpicGoal(secondTarget, goalSha), id: secondGoalId });
     await addFirstMember();
-    await addEpicMember({ ...context(), member: { ...memberA(), goalId: secondGoalId }, reason: '同じリポジトリの別ゴール' });
+    await addEpicMember({ ...context(), member: { ...memberA(), goalId: secondGoalId }, reason: 'Another goal of the same repository' });
     const run = await startEpicVerification(context());
     expect(run.targets).toHaveLength(2);
     expect(run.targets).toEqual(expect.arrayContaining([
@@ -247,7 +247,7 @@ describe('workspace Epic service and lifecycle', () => {
     await completedEpic();
     const before = await read();
     commit(repositoryA, 'unrelated main advancement');
-    await refreshEpicTargets({ ...context(), reason: '固定対象を照合した' });
+    await refreshEpicTargets({ ...context(), reason: 'Fixed targets' });
     expect(await read()).toMatchObject({
       targets: before.targets, revision: before.revision, status: before.status, currentEvidence: before.currentEvidence,
     });
@@ -259,7 +259,7 @@ describe('workspace Epic service and lifecycle', () => {
 
   it('matches the same target set regardless of result ordering', async () => {
     await addFirstMember();
-    await addEpicMember({ ...context(), member: memberB(), reason: '画面も確認する' });
+    await addEpicMember({ ...context(), member: memberB(), reason: 'Check the screen' });
     const { result } = await successfulVerification();
     await completeEpic(context());
     const before = await read();
@@ -325,7 +325,7 @@ describe('workspace Epic service and lifecycle', () => {
         { criterionId: condition === 'unknown' ? 'unrelated' : 'ui', outcome: condition === 'failed' ? 'failed' as const : 'passed' as const },
       ],
     };
-    // 条件不足は記録時または完了時に拒否できるが、完了の成功にはできない。
+    // Condition lack can be denied on record or when finished, but can't be done successfully.
     await recordEpicVerificationResult({ ...context(), result }).catch((error: unknown) => { expect(error).toBeInstanceOf(Error); });
     await expect(completeEpic(context())).rejects.toThrow();
     expect((await read()).status).toBe('active');
@@ -348,7 +348,7 @@ describe('workspace Epic service and lifecycle', () => {
     await addFirstMember();
     await updateEpicDefinition({ ...context(), changes: {
       verificationProcedure: { ...epicDefinition().verificationProcedure, terraform: { requiresApply: true } },
-    }, reason: '適用後の確認が必要' });
+    }, reason: 'After application confirmation required' });
     const run = await startEpicVerification(context());
     const result = {
       ...verificationResultFor(run),
@@ -363,7 +363,7 @@ describe('workspace Epic service and lifecycle', () => {
     await addFirstMember();
     await updateEpicDefinition({ ...context(), changes: {
       verificationProcedure: { ...epicDefinition().verificationProcedure, terraform: { requiresApply: true } },
-    }, reason: '適用後の確認が必要' });
+    }, reason: 'After application confirmation required' });
     const run = await startEpicVerification(context());
     const result = {
       ...verificationResultFor(run),
@@ -378,7 +378,7 @@ describe('workspace Epic service and lifecycle', () => {
   it.each(['add', 'remove', 'criteria', 'procedure', 'targets'] as const)('invalidates completed evidence after a %s change and can verify the same Epic again', async (change) => {
     const { run, result } = await completedEpic();
     const before = await read();
-    const reason = `再確認が必要: ${change}`;
+    const reason = `Reconfirmation is required: ${change}`;
     if (change === 'add') {
       await addEpicMember({ ...context(), member: memberB(), reason });
     } else if (change === 'remove') {
@@ -386,13 +386,13 @@ describe('workspace Epic service and lifecycle', () => {
     } else if (change === 'criteria') {
       await updateEpicDefinition({ ...context(), changes: {
         acceptanceCriteria: [
-          { id: 'api', description: '更新した API が応答する' },
+          { id: 'api', description: 'Updated API Contact Us' },
           epicDefinition().acceptanceCriteria[1]!,
         ],
       }, reason });
     } else if (change === 'procedure') {
       await updateEpicDefinition({ ...context(), changes: {
-        verificationProcedure: { version: 2, steps: ['新しい手順で API と画面を確認する'] },
+        verificationProcedure: { version: 2, steps: ['In the new step API and check the screen'] },
       }, reason });
     } else {
       const replacementSha = commit(repositoryA, 'new fixed integration target');
@@ -421,8 +421,8 @@ describe('workspace Epic service and lifecycle', () => {
     await addFirstMember();
     const old = await startEpicVerification(context());
     await updateEpicDefinition({ ...context(), changes: {
-      verificationProcedure: { version: 2, steps: ['新手順で確認する'] },
-    }, reason: '検証中に手順を改訂した' });
+      verificationProcedure: { version: 2, steps: ['I’ll check with new procedures'] },
+    }, reason: 'Revised the procedure during verification' });
     const current = await startEpicVerification(context());
     const result = verificationResultFor(old);
     await recordEpicVerificationResult({ ...context(), result });
@@ -557,9 +557,9 @@ describe('workspace Epic service and lifecycle', () => {
     await expect(completeEpic(context())).rejects.toThrow();
     const old = await new GoalStore(repositoryA).get(goalRecord().id);
     await new GoalStore(repositoryA).create({ ...completedEpicGoal(targetSha, goalSha), id: secondGoalId });
-    await replaceEpicMember({ ...context(), member: memberA(), replacement: { ...memberA(), goalId: secondGoalId }, reason: '修正用ゴールに置換する' });
+    await replaceEpicMember({ ...context(), member: memberA(), replacement: { ...memberA(), goalId: secondGoalId }, reason: 'Replace with fixed goal' });
     expect((await read()).members).toEqual([{ ...memberA(), goalId: secondGoalId }]);
-    expect((await read()).changes).toContainEqual(expect.objectContaining({ reason: '修正用ゴールに置換する' }));
+    expect((await read()).changes).toContainEqual(expect.objectContaining({ reason: 'Replace with fixed goal' }));
     await successfulVerification();
     await completeEpic(context());
     expect((await read()).status).toBe('completed');
@@ -570,25 +570,25 @@ describe('workspace Epic service and lifecycle', () => {
     const { run } = await completedEpic();
     const old = await new GoalStore(repositoryA).get(goalRecord().id);
     await new GoalStore(repositoryA).create({ ...completedEpicGoal(targetSha, goalSha), id: secondGoalId });
-    await replaceEpicMember({ ...context(), member: memberA(), replacement: { ...memberA(), goalId: secondGoalId }, reason: '完了後の修正' });
+    await replaceEpicMember({ ...context(), member: memberA(), replacement: { ...memberA(), goalId: secondGoalId }, reason: 'Correct After Finish' });
     expect((await read()).status).toBe('active');
     expect((await read()).currentEvidence).toBeUndefined();
-    expect((await read()).verificationRuns).toContainEqual(expect.objectContaining({ id: run.id, invalidationReason: '完了後の修正' }));
+    expect((await read()).verificationRuns).toContainEqual(expect.objectContaining({ id: run.id, invalidationReason: 'Correct After Finish' }));
     expect(await new GoalStore(repositoryA).get(goalRecord().id)).toEqual(old);
   });
 
   it('keeps goal records, PR references and repository refs unchanged when the Epic is aborted', async () => {
     const prMutations = preventPrMutations();
     await addFirstMember();
-    await addEpicMember({ ...context(), member: memberB(), reason: '画面も対象にする' });
+    await addEpicMember({ ...context(), member: memberB(), reason: 'Apply screen' });
     const paths = [repositoryA, repositoryB].map((directory) => join(directory, '.takt', 'goals', goalRecord().id, 'goal.json'));
     const records = paths.map((path) => readFileSync(path));
     const refs = [repositoryA, repositoryB].map((directory) => git(directory, 'for-each-ref'));
-    await abortEpic({ ...context(), reason: '連携確認を中止する' });
+    await abortEpic({ ...context(), reason: 'Stop linking confirmation' });
     const saved = await read();
     expect(saved.status).toBe('aborted');
     expect(saved.members).toEqual([memberA(), memberB()]);
-    expect(saved.changes).toContainEqual(expect.objectContaining({ reason: '連携確認を中止する' }));
+    expect(saved.changes).toContainEqual(expect.objectContaining({ reason: 'Stop linking confirmation' }));
     expect(paths.map((path) => readFileSync(path))).toEqual(records);
     expect([repositoryA, repositoryB].map((directory) => git(directory, 'for-each-ref'))).toEqual(refs);
     for (const operation of prMutations) expect(operation).not.toHaveBeenCalled();
@@ -605,13 +605,13 @@ describe('workspace Epic service and lifecycle', () => {
   it.each(['remove member', 'complete', 'abort'] as const)('allows repository removal after %s and preserves the Epic history', async (operation) => {
     await addFirstMember();
     if (operation === 'remove member') {
-      await removeEpicMember({ ...context(), member: memberA(), reason: '担当解除のために参照を削除する' });
+      await removeEpicMember({ ...context(), member: memberA(), reason: 'Delete references for deletion' });
     } else if (operation === 'complete') {
       await successfulVerification();
       await completeEpic(context());
     } else {
       await successfulVerification();
-      await abortEpic({ ...context(), reason: '担当変更のため中止する' });
+      await abortEpic({ ...context(), reason: 'I’m calling off for a change in assignment' });
     }
     const before = await read();
     await removeManagerRepository(assignment, repositoryA, globalConfigDirectory);
@@ -625,11 +625,11 @@ describe('workspace Epic service and lifecycle', () => {
     await removeManagerRepository(assignment, repositoryA, globalConfigDirectory);
     const before = await read();
     const operations = [
-      () => updateEpicDefinition({ ...context(), changes: { objective: '追加確認' }, reason: '目的変更' }),
-      () => addEpicMember({ ...context(), member: memberB(), reason: 'メンバー追加' }),
-      () => removeEpicMember({ ...context(), member: memberA(), reason: 'メンバー削除' }),
-      () => replaceEpicMember({ ...context(), member: memberA(), replacement: memberB(), reason: '置換' }),
-      () => refreshEpicTargets({ ...context(), reason: '対象更新' }),
+      () => updateEpicDefinition({ ...context(), changes: { objective: 'Add confirmation' }, reason: 'Change purpose' }),
+      () => addEpicMember({ ...context(), member: memberB(), reason: 'Add to cart' }),
+      () => removeEpicMember({ ...context(), member: memberA(), reason: 'Remove Members' }),
+      () => replaceEpicMember({ ...context(), member: memberA(), replacement: memberB(), reason: 'Replace' }),
+      () => refreshEpicTargets({ ...context(), reason: 'Renewed' }),
       () => startEpicVerification(context()),
       () => recordEpicVerificationResult({ ...context(), result }),
       () => completeEpic(context()),
@@ -640,7 +640,7 @@ describe('workspace Epic service and lifecycle', () => {
     }
     expect(await listEpics(owner())).toContainEqual(before);
     await addManagerRepository(assignment, repositoryA, globalConfigDirectory);
-    const changed = await updateEpicDefinition({ ...context(), changes: { objective: '追加確認' }, reason: '担当を戻して再確認する' });
+    const changed = await updateEpicDefinition({ ...context(), changes: { objective: 'Add confirmation' }, reason: 'Re-confirm the staff' });
     expect(changed.status).toBe('active');
     expect(changed.currentEvidence).toBeUndefined();
     expect(changed.verificationRuns).toContainEqual(expect.objectContaining({ id: result.runId, result: before.currentEvidence?.result }));
@@ -648,21 +648,21 @@ describe('workspace Epic service and lifecycle', () => {
 
   it('preserves both concurrent member additions', async () => {
     await Promise.all([
-      addEpicMember({ ...context(), member: memberA(), reason: 'API を追加する' }),
-      addEpicMember({ ...context(), member: memberB(), reason: '画面を追加する' }),
+      addEpicMember({ ...context(), member: memberA(), reason: 'API Adding a' }),
+      addEpicMember({ ...context(), member: memberB(), reason: 'Add screen' }),
     ]);
     const saved = await read();
     expect(saved.members).toHaveLength(2);
     expect(saved.members).toEqual(expect.arrayContaining([memberA(), memberB()]));
     expect(saved.changes).toEqual(expect.arrayContaining([
-      expect.objectContaining({ reason: 'API を追加する' }),
-      expect.objectContaining({ reason: '画面を追加する' }),
+      expect.objectContaining({ reason: 'API Adding a' }),
+      expect.objectContaining({ reason: 'Add screen' }),
     ]));
   });
 
   it('serializes member addition with repository removal so an active reference never becomes unassigned', async () => {
     const [addition, removal] = await Promise.allSettled([
-      addEpicMember({ ...context(), member: memberA(), reason: '解除操作と同時に追加する' }),
+      addEpicMember({ ...context(), member: memberA(), reason: 'Add as soon as the release operation' }),
       removeManagerRepository(assignment, repositoryA, globalConfigDirectory),
     ]);
     expect([addition.status, removal.status].sort()).toEqual(['fulfilled', 'rejected']);

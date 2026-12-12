@@ -483,7 +483,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).not.toHaveBeenCalled();
   });
 
-  it('session.error の429は250msと500msの待機後に rate_limited を返す', async () => {
+  it('session.error 429 returns rate_liquid after 250 ms and 500 ms', async () => {
     vi.useFakeTimers();
     runPlans = Array.from({ length: 3 }, () => ({
         type: 'events',
@@ -530,7 +530,7 @@ describe('OpenCodeClient retry', () => {
   });
 
   it.each(['pending', 'running', 'completed'] as const)(
-    'ツールの%sイベント後に429を受けても元のpromptを再送しない', async (status) => {
+    'Tools%s After the event 429 I’m going to take it from here prompt Don’t resend', async (status) => {
       vi.useFakeTimers();
       runPlans = [{ type: 'events', events: [
         { type: 'message.part.updated', properties: {
@@ -557,7 +557,7 @@ describe('OpenCodeClient retry', () => {
     },
   );
 
-  it('session.error の RateLimitError 名だけでも2回再試行する', async () => {
+  it('Retry the session. error’s LatLimim Editor name only twice', async () => {
     vi.useFakeTimers();
     runPlans = Array.from({ length: 3 }, () => ({
         type: 'events',
@@ -592,7 +592,7 @@ describe('OpenCodeClient retry', () => {
   });
 
   it.each(['session.error', 'message.updated', 'message.completed', 'message.failed', 'exception'] as const)(
-    '%s の429を2回再試行しreadonlyの実行制約を保持する', async (channel) => {
+    '%s 429 2 Retry readonly Keep execution constraints', async (channel) => {
       vi.useFakeTimers();
       const failure: RunPlan = channel === 'exception'
         ? { type: 'stream', createStream: async function* () { throw new Error('HTTP 429: Too Many Requests'); } }
@@ -630,7 +630,7 @@ describe('OpenCodeClient retry', () => {
   );
 
   it.each([429, '429'])(
-    'タイムアウト後に取得したstatusCode=%sの429も再試行して成功する', async (statusCode) => {
+    'Got it after the timeout statusCode=%s 429 Retry and succeed', async (statusCode) => {
       vi.useFakeTimers();
       let failAttempt: ((failure: OpenCodeGuardEvaluation) => void) | undefined;
       const original = OpenCodeGuardSuite.prototype.startAttempt;
@@ -669,7 +669,7 @@ describe('OpenCodeClient retry', () => {
     },
   );
 
-  it.each(['message.updated', 'message.completed'] as const)('%s のstatusCodeだけの429を再試行する', async (type) => {
+  it.each(['message.updated', 'message.completed'] as const)('%s statusCode Just... just...429 Retry', async (type) => {
     vi.useFakeTimers();
     runPlans = [{ type: 'events', events: [{ type, properties: { info: {
       sessionID: 'session-1', role: 'assistant', error: { data: { statusCode: 429 } },
@@ -683,7 +683,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledTimes(2);
   });
 
-  it('promptAsyncの構造化429例外を再試行する', async () => {
+  it('Retry the 429 exception for promptAsync structure', async () => {
     vi.useFakeTimers();
     const failure: RunPlan = { type: 'stream', createStream: (signal) => (async function* () {
       await waitForAbort(signal);
@@ -705,7 +705,7 @@ describe('OpenCodeClient retry', () => {
   });
 
   it.each(['message.updated', 'message.completed'] as const)(
-    'promptAsyncの429とエラーのない%sが競合しても429分類を保持する', async (type) => {
+    'promptAsync 429 and no errors%s but also competing 429 Holding classification', async (type) => {
       vi.useFakeTimers();
       let rejectPrompt: ((reason?: unknown) => void) | undefined;
       runPlans = [
@@ -745,7 +745,7 @@ describe('OpenCodeClient retry', () => {
   );
 
   it.each(['throw', 'timeout'] as const)(
-    'promptAsyncの構造化429とiterator.returnの%sが重なっても保存した分類で再試行する', async (closeFailure) => {
+    'promptAsync Structure 429 iterator.return%s Retry with the saved classification even if it is overlapping', async (closeFailure) => {
       vi.useFakeTimers();
       const iteratorReturn = vi.fn(() => closeFailure === 'throw'
         ? Promise.reject(new Error('iterator close failed'))
@@ -766,7 +766,7 @@ describe('OpenCodeClient retry', () => {
     },
   );
 
-  it('promptAsyncの構造化429でもセッション停止に失敗したら再試行しない', async () => {
+  it('Do not try retry sessions even with the 429 construction of promptAsync', async () => {
     runPlans = [{
       type: 'stream',
       createStream: (signal) => createAbortOnlyStream(signal, vi.fn(async () => {
@@ -787,7 +787,7 @@ describe('OpenCodeClient retry', () => {
     'usage_limit_exceeded',
     'HTTP 429: Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace. Increase your spend cap to continue. HTTP 429',
-  ])('使い切り通知は再試行しない: %s', async (message) => {
+  ])('Not retrying notifications: %s', async (message) => {
     runPlans = [rateLimitPlan(message)];
     const { promptAsync } = installOpenCodeMock();
     expect(await new OpenCodeClient().call('coder', 'prompt', { cwd: '/tmp', model: 'opencode/big-pickle' }))
@@ -795,7 +795,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledOnce();
   });
 
-  it('429の再試行中に使い切り通知を受けたら追加試行しない', async () => {
+  it('Don’t try any more if you get a notice to use during 429 retry', async () => {
     vi.useFakeTimers();
     runPlans = [rateLimitPlan('HTTP 429: Too Many Requests'), rateLimitPlan('HTTP 429: usage_limit_exceeded')];
     const { promptAsync } = installOpenCodeMock();
@@ -806,7 +806,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledTimes(2);
   });
 
-  it.each([true, false])('429以外の一時障害は250msと500msで合計3試行に制限する（最終成功: %s）', async (succeeds) => {
+  it.each([true, false])('429 Other temporary failures 250ms 500ms Total in 3 Limiting trials (final success): %s)', async (succeeds) => {
     vi.useFakeTimers();
     runPlans = [rateLimitPlan('fetch failed'), rateLimitPlan('fetch failed'),
       succeeds ? successfulRetryPlan() : rateLimitPlan('fetch failed')];
@@ -824,7 +824,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledTimes(3);
   });
 
-  it.each(['session.error', 'exception'] as const)('%s では通常障害と429が3試行の予算を共有する', async (channel) => {
+  it.each(['session.error', 'exception'] as const)('%s with normal failure 429 3 Share your trial budget', async (channel) => {
     vi.useFakeTimers();
     const failure = (message: string): RunPlan => channel === 'session.error'
       ? rateLimitPlan(message)
@@ -838,7 +838,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledTimes(3);
   });
 
-  it.each(['session.error', 'exception'] as const)('%s では429によって通常障害の予算を補充しない', async (channel) => {
+  it.each(['session.error', 'exception'] as const)('%s All right 429 By Normally Don’t Slice Failure Budget', async (channel) => {
     vi.useFakeTimers();
     const failure = (message: string): RunPlan => channel === 'session.error'
       ? rateLimitPlan(message)
@@ -852,7 +852,7 @@ describe('OpenCodeClient retry', () => {
     expect(promptAsync).toHaveBeenCalledTimes(3);
   });
 
-  it('429の待機中に中断したら次のpromptを送信しない', async () => {
+  it('If we stop while waiting for 429, we won’t send the nextprompt', async () => {
     vi.useFakeTimers();
     runPlans = [rateLimitPlan('HTTP 429: Too Many Requests')];
     const { promptAsync, abort } = installOpenCodeMock();
@@ -866,7 +866,7 @@ describe('OpenCodeClient retry', () => {
     expect(abort).toHaveBeenCalledOnce();
   });
 
-  it('出力がないと call inactivity timeout で終了する', async () => {
+  it('If no output is available, exit with', async () => {
     vi.useFakeTimers();
     runPlans = [{
       type: 'stream',
@@ -897,7 +897,7 @@ describe('OpenCodeClient retry', () => {
     expect(subscribe).toHaveBeenCalledOnce();
   });
 
-  it('call inactivity timeout は全体を abort し retry しない', async () => {
+  it('This is the same thing as in the previous example', async () => {
     vi.useFakeTimers();
     runPlans = [{
       type: 'stream',
@@ -928,7 +928,7 @@ describe('OpenCodeClient retry', () => {
     expect(abort).toHaveBeenCalledOnce();
   });
 
-  it('call deadline と attempt timeout が同時発生しても PART_TIMEOUT 分類を保持する', async () => {
+  it('Keep the PATH_TIMUT classification even when the call dedline and intate timeout occur simultaneously', async () => {
     let notifyStreamReady!: () => void;
     const streamReady = new Promise<void>((resolve) => {
       notifyStreamReady = resolve;
@@ -997,7 +997,7 @@ describe('OpenCodeClient retry', () => {
     }
   });
 
-  it('inactivity timeout signal は未完了の prompt 待ちと iterator close を打ち切る', async () => {
+  it('Invention timeout sign', async () => {
     vi.useFakeTimers();
     const iteratorReturn = vi.fn(() => new Promise<IteratorResult<MockStreamEvent>>(() => {}));
     runPlans = [{
@@ -1020,7 +1020,7 @@ describe('OpenCodeClient retry', () => {
     expect(iteratorReturn).toHaveBeenCalledOnce();
   });
 
-  it('deadline と event が同時に ready でも以後の callback と reply を実行しない', async () => {
+  it('Do not execute later callbacks and repeats', async () => {
     vi.useFakeTimers();
     runPlans = [{
       type: 'stream',
@@ -1876,7 +1876,7 @@ describe('OpenCodeClient retry', () => {
     expect(result.content).toContain('text_bytes');
   });
 
-  it('external abort は retry せずに停止する', async () => {
+  it('In this case, we’re going to return the value of the string', async () => {
     let notifyStreamReady!: () => void;
     const streamReady = new Promise<void>((resolve) => {
       notifyStreamReady = resolve;

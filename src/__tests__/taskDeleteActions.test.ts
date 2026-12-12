@@ -260,7 +260,7 @@ describe('taskDeleteActions', () => {
     expect(raw).not.toContain('failed-task');
   });
 
-  it('merge taskのheadがmainでもroot branchを削除せずcloneだけを片付ける', async () => {
+  it('We’re going to have to remove the main element of the list, and we’re going to have to remove it', async () => {
     const tasksFile = setupTasksFile(tmpDir);
     const clonePath = path.join(tmpDir, '.takt', 'worktrees', 'merge-pr-123');
     fs.mkdirSync(clonePath, { recursive: true });
@@ -279,7 +279,7 @@ describe('taskDeleteActions', () => {
     expect(fs.readFileSync(tasksFile, 'utf8')).not.toContain('failed-task');
   });
 
-  it('merge cloneが存在しない場合はroot branchに触れずtaskを削除する', async () => {
+  it('If you don’t have a midget close, remove the root banch instead of touching it', async () => {
     const tasksFile = setupTasksFile(tmpDir);
     const task: TaskListItem = {
       kind: 'failed', name: 'failed-task', createdAt: '2025-01-15T12:34:56',
@@ -294,7 +294,7 @@ describe('taskDeleteActions', () => {
     expect(fs.readFileSync(tasksFile, 'utf8')).not.toContain('failed-task');
   });
 
-  it('merge cloneへの壊れたsymlinkを欠落扱いせずtaskを残す', async () => {
+  it('Leave a request without missing a broken smllink to the midget close', async () => {
     const tasksFile = setupTasksFile(tmpDir);
     const clonePath = path.join(tmpDir, '.takt', 'worktrees', 'merge-pr-123');
     fs.mkdirSync(path.dirname(clonePath), { recursive: true });
@@ -312,7 +312,7 @@ describe('taskDeleteActions', () => {
     expect(fs.readFileSync(tasksFile, 'utf8')).toContain('failed-task');
   });
 
-  it('merge cloneの検査が失敗した場合はroot branchにもtask recordにも触れない', async () => {
+  it('If the test fails, we don’t want to see root banch, we don’t want to know about the record', async () => {
     const tasksFile = setupTasksFile(tmpDir);
     const clonePath = path.join(tmpDir, '.takt', 'worktrees', 'merge-pr-123');
     const task: TaskListItem = {

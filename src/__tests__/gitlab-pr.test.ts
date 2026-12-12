@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 describe('findExistingMr', () => {
-  it('オープンな MR がある場合はその MR を返す', () => {
+  it('If you have an open MR, return it', () => {
     // Given
     mockExecFileSync.mockReturnValue(
       JSON.stringify([{ iid: 42, web_url: 'https://gitlab.com/org/repo/-/merge_requests/42' }]),
@@ -74,7 +74,7 @@ describe('findExistingMr', () => {
     expect(result).toEqual({ number: 42, url: 'https://gitlab.com/org/repo/-/merge_requests/42' });
   });
 
-  it('glab mr list を --source-branch オプションで呼び出す', () => {
+  it('Call gab mr list with --source-branch options', () => {
     // Given
     mockExecFileSync.mockReturnValue(JSON.stringify([]));
 
@@ -90,7 +90,7 @@ describe('findExistingMr', () => {
     expect(call[1]).toContain('feat/my-feature');
   });
 
-  it('MR がない場合は undefined を返す', () => {
+  it('If no MR is available, return’undefined ’', () => {
     // Given
     mockExecFileSync.mockReturnValue(JSON.stringify([]));
 
@@ -101,7 +101,7 @@ describe('findExistingMr', () => {
     expect(result).toBeUndefined();
   });
 
-  it('glab CLI が失敗した場合は undefined を返す', () => {
+  it('If gab CLI fails, return undefined', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('glab: command not found'); });
 
@@ -112,7 +112,7 @@ describe('findExistingMr', () => {
     expect(result).toBeUndefined();
   });
 
-  it('checkGlabCli に cwd を渡す', () => {
+  it('checkGlabCli  cwd Passing', () => {
     // Given
     mockCheckGlabCli.mockReturnValue({ available: true });
     mockExecFileSync.mockReturnValue(JSON.stringify([]));
@@ -126,7 +126,7 @@ describe('findExistingMr', () => {
 });
 
 describe('listOpenMrs', () => {
-  it('open MR list を取得して workflow 用の項目へマッピングする', () => {
+  it('Get open MR list and map to workflow items', () => {
     mockExecFileSync.mockReturnValue(withGlabApiResponse([
       {
         iid: 42,
@@ -164,7 +164,7 @@ describe('listOpenMrs', () => {
     ]);
   });
 
-  it('glab CLI 利用不可時の判定を持たず、呼び出し失敗をそのまま伝播する', () => {
+  it('If not used, call the call to continue', () => {
     mockCheckGlabCli.mockReturnValueOnce({ available: false, error: 'glab unavailable' });
     mockExecFileSync.mockImplementationOnce(() => {
       throw new Error('glab unavailable');
@@ -174,7 +174,7 @@ describe('listOpenMrs', () => {
     expect(mockExecFileSync).toHaveBeenCalled();
   });
 
-  it('100件を超える open MR を後続ページまで取得する', () => {
+  it('Get over 100 open MRs to follow pages', () => {
     const firstPage = Array.from({ length: 100 }, (_, index) => ({
       iid: index + 1,
       author: { username: `user-${index + 1}` },
@@ -236,7 +236,7 @@ describe('listOpenMrs', () => {
     });
   });
 
-  it('fork MR は same_repository: false にマッピングする', () => {
+  it('Fork MR maps to same_replicity: false', () => {
     mockExecFileSync.mockReturnValue(withGlabApiResponse([
       {
         iid: 52,
@@ -269,7 +269,7 @@ describe('listOpenMrs', () => {
     ]);
   });
 
-  it('pagination link が上限を超えて続く場合は明示エラーにする', () => {
+  it('Clear error if verbinization link goes beyond the limit', () => {
     let page = 1;
     mockExecFileSync.mockImplementation(() => {
       const response = withGlabApiResponse(
@@ -296,7 +296,7 @@ describe('listOpenMrs', () => {
     );
   });
 
-  it('marker 付き same-repo takt MR は label がなくても managed_by_takt: true にマッピングする', () => {
+  it('The camera-repot MR maps to true even without a label', () => {
     mockExecFileSync.mockReturnValue(withGlabApiResponse([
       {
         iid: 78,
@@ -322,7 +322,7 @@ describe('listOpenMrs', () => {
     ]);
   });
 
-  it('legacy な TAKT MR 本文だけでは managed_by_takt: false にマッピングする', () => {
+  it('Using simple TAKT MR text alone, map to handle_by_takt: absolute', () => {
     mockExecFileSync.mockReturnValue(withGlabApiResponse([
       {
         iid: 77,
@@ -358,7 +358,7 @@ describe('createMergeRequest', () => {
     });
   });
 
-  it('成功時は success: true と URL を返す', () => {
+  it('When successful, return success: true and URL', () => {
     // When
     const result = createMergeRequest({
       branch: 'feat/my-branch',
@@ -371,7 +371,7 @@ describe('createMergeRequest', () => {
     expect(result.url).toBe('https://gitlab.com/org/repo/-/merge_requests/1');
   });
 
-  it('--source-branch オプションで branch を渡す（--head ではない）', () => {
+  it('(not --source-branch options to pass banch.)', () => {
     // Given
     // When
     createMergeRequest({
@@ -386,7 +386,7 @@ describe('createMergeRequest', () => {
     expect(call[1]).not.toContain('--head');
   });
 
-  it('--description オプションで body を渡す（--body ではない）', () => {
+  it('--description, passing body in options (not --body)', () => {
     // Given
     // When
     createMergeRequest({
@@ -401,7 +401,7 @@ describe('createMergeRequest', () => {
     expect(call[1]).not.toContain('--body');
   });
 
-  it('draft: true の場合、args に --draft が含まれる', () => {
+  it('draft: if true, args will contain --draft', () => {
     // Given
     // When
     createMergeRequest({
@@ -416,7 +416,7 @@ describe('createMergeRequest', () => {
     expect(call[1]).toContain('--draft');
   });
 
-  it('draft: false の場合、args に --draft が含まれない', () => {
+  it('draft: for fose, args does not contain --draft', () => {
     // Given
     // When
     createMergeRequest({
@@ -431,7 +431,7 @@ describe('createMergeRequest', () => {
     expect(call[1]).not.toContain('--draft');
   });
 
-  it('base が指定された場合、--target-branch で渡す', () => {
+  it('If base is specified, pass it with --target-Branch', () => {
     // Given
     // When
     createMergeRequest({
@@ -447,7 +447,7 @@ describe('createMergeRequest', () => {
     expect(call[1]).toContain('develop');
   });
 
-  it('labels が指定された場合だけ --label をそのまま渡す', () => {
+  it('Only if the label is specified - send the label as it is', () => {
     createMergeRequest({
       branch: 'feat/my-branch',
       title: 'My MR',
@@ -466,7 +466,7 @@ describe('createMergeRequest', () => {
     ]));
   });
 
-  it('labels 未指定時は label 関連の副作用を追加しない', () => {
+  it('Do not add label-related side effects when not specified', () => {
     createMergeRequest({
       branch: 'feat/my-branch',
       title: 'My MR',
@@ -480,7 +480,7 @@ describe('createMergeRequest', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(1);
   });
 
-  it('glab mr create が失敗した場合は success: false を返す', () => {
+  it('If gab mr creation failed, return success: fose', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('API error'); });
 
@@ -496,7 +496,7 @@ describe('createMergeRequest', () => {
     expect(result.error).toBeDefined();
   });
 
-  it('checkGlabCli に cwd を渡す', () => {
+  it('checkGlabCli  cwd Passing', () => {
     // Given
     mockCheckGlabCli.mockReturnValue({ available: true });
     mockExecFileSync.mockReturnValue('https://gitlab.com/org/repo/-/merge_requests/99\n');
@@ -512,7 +512,7 @@ describe('createMergeRequest', () => {
     expect(mockCheckGlabCli).toHaveBeenCalledWith('/my/project');
   });
 
-  it('repo が指定された場合、明示エラーを throw する', () => {
+  it('If repo is specified, drop an obvious error', () => {
     // Given
     const options = {
       branch: 'feat/my-branch',
@@ -532,7 +532,7 @@ describe('createMergeRequest', () => {
 });
 
 describe('commentOnMr', () => {
-  it('成功時は success: true を返す', () => {
+  it('When successful, return success: True', () => {
     // Given
     mockExecFileSync.mockReturnValue('');
 
@@ -543,7 +543,7 @@ describe('commentOnMr', () => {
     expect(result).toEqual({ success: true });
   });
 
-  it('glab mr note コマンドを使用する', () => {
+  it('Use the gab mrnoe command', () => {
     // Given
     mockExecFileSync.mockReturnValue('');
 
@@ -558,7 +558,7 @@ describe('commentOnMr', () => {
     expect(call[1]).toContain('42');
   });
 
-  it('失敗時は success: false とエラーメッセージを返す', () => {
+  it('If failed, return success: false and error message', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('Permission denied'); });
 
@@ -570,7 +570,7 @@ describe('commentOnMr', () => {
     expect(result.error).toBeDefined();
   });
 
-  it('checkGlabCli に cwd を渡す', () => {
+  it('checkGlabCli  cwd Passing', () => {
     // Given
     mockCheckGlabCli.mockReturnValue({ available: true });
     mockExecFileSync.mockReturnValue('');
@@ -584,7 +584,7 @@ describe('commentOnMr', () => {
 });
 
 describe('mergeMr', () => {
-  it('成功時は success: true を返す', () => {
+  it('When successful, return success: True', () => {
     mockExecFileSync.mockReturnValue('');
 
     const result = mergeMr(42, '/project');
@@ -592,7 +592,7 @@ describe('mergeMr', () => {
     expect(result).toEqual({ success: true });
   });
 
-  it('glab mr merge を --remove-source-branch --yes 付きで呼び出す', () => {
+  it('Call gab mr mege with --remove-source-branch-yes', () => {
     mockExecFileSync.mockReturnValue('');
 
     mergeMr(42, '/project');
@@ -603,7 +603,7 @@ describe('mergeMr', () => {
     expect(call[2]).toEqual(expect.objectContaining({ cwd: '/project', encoding: 'utf-8' }));
   });
 
-  it('失敗時は success: false とエラーメッセージを返す', () => {
+  it('If failed, return success: false and error message', () => {
     mockExecFileSync.mockImplementation(() => { throw new Error('merge denied'); });
 
     const result = mergeMr(42, '/project');
@@ -612,7 +612,7 @@ describe('mergeMr', () => {
     expect(result.error).toContain('merge denied');
   });
 
-  it('glab CLI が利用できない場合は execFileSync を呼ばず失敗を返す', () => {
+  it('glab CLI If not available execFileSync not calling failures', () => {
     mockCheckGlabCli.mockReturnValueOnce({ available: false, error: 'glab unavailable' });
 
     const result = mergeMr(42, '/project');
@@ -621,7 +621,7 @@ describe('mergeMr', () => {
     expect(mockExecFileSync).not.toHaveBeenCalled();
   });
 
-  it('checkGlabCli に cwd を渡す', () => {
+  it('checkGlabCli  cwd Passing', () => {
     mockCheckGlabCli.mockReturnValue({ available: true });
     mockExecFileSync.mockReturnValue('');
 
@@ -632,7 +632,7 @@ describe('mergeMr', () => {
 });
 
 describe('closeMr', () => {
-  it('glab mr close を branch 削除なしで呼び出す', () => {
+  it('Call gab mr close without banch delete', () => {
     const closeMr = (gitlabPrModule as Record<string, unknown>).closeMr as
       | ((mrNumber: number, cwd: string) => { success: boolean; error?: string })
       | undefined;
@@ -654,7 +654,7 @@ describe('closeMr', () => {
     expect(args).not.toContain('--body');
   });
 
-  it('glab CLI が利用できない場合は execFileSync を呼ばず失敗を返す', () => {
+  it('glab CLI If not available execFileSync not calling failures', () => {
     const closeMr = (gitlabPrModule as Record<string, unknown>).closeMr as
       | ((mrNumber: number, cwd: string) => { success: boolean; error?: string })
       | undefined;
@@ -668,7 +668,7 @@ describe('closeMr', () => {
     expect(mockExecFileSync).not.toHaveBeenCalled();
   });
 
-  it('glab mr close が失敗した場合は success: false を返す', () => {
+  it('If gab mr close failed, return success: fose', () => {
     const closeMr = (gitlabPrModule as Record<string, unknown>).closeMr as
       | ((mrNumber: number, cwd: string) => { success: boolean; error?: string })
       | undefined;
@@ -703,7 +703,7 @@ describe('fetchMrReviewComments', () => {
     };
   }
 
-  it('MR メタデータとノートを統合して PrReviewData を返す', () => {
+  it('Combining MR metadata and notebooks return PrReviewData', () => {
     // Given: glab mr view returns MR metadata
     const mrViewResponse = makeMrViewResponse({
       iid: 456,
@@ -768,7 +768,7 @@ describe('fetchMrReviewComments', () => {
     ]);
   });
 
-  it('system ノートはスキップする', () => {
+  it('System, skip notes', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 10 });
     const notesResponse = [
@@ -790,7 +790,7 @@ describe('fetchMrReviewComments', () => {
     ]);
   });
 
-  it('description が null の場合は空文字にマッピングする', () => {
+  it('Map to empty character if design is null', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 11, description: null });
     mockExecFileSync
@@ -806,7 +806,7 @@ describe('fetchMrReviewComments', () => {
     expect(result.body).toBe('');
   });
 
-  it('ディスカッション内のインラインコメントで position がない場合はスキップする', () => {
+  it('Skip inline comments in the discussion if no position is available', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 12 });
     const discussionsResponse = [
@@ -846,7 +846,7 @@ describe('fetchMrReviewComments', () => {
     ]);
   });
 
-  it('glab CLI がエラーの場合は例外を投げる', () => {
+  it('Throw exceptions in case of error', () => {
     // Given
     mockExecFileSync.mockImplementation(() => { throw new Error('glab: MR not found'); });
 
@@ -854,7 +854,7 @@ describe('fetchMrReviewComments', () => {
     expect(() => fetchMrReviewComments(999, '/project')).toThrow();
   });
 
-  it('glab mr view が不正な JSON を返した場合は明確なエラーメッセージをスローする', () => {
+  it('Drops a specific error message if gab mrview returns an invalid JSON', () => {
     // Given
     mockExecFileSync.mockReturnValue('<html>502 Bad Gateway</html>');
 
@@ -862,7 +862,7 @@ describe('fetchMrReviewComments', () => {
     expect(() => fetchMrReviewComments(100, '/project')).toThrow('glab returned invalid JSON');
   });
 
-  it('notes API が不正な JSON を返した場合は明確なエラーメッセージをスローする', () => {
+  it('Drops a specific error message if notes APl returns an invalid JSON', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 101 });
     mockExecFileSync
@@ -874,7 +874,7 @@ describe('fetchMrReviewComments', () => {
     expect(() => fetchMrReviewComments(101, '/project')).toThrow('glab returned invalid JSON');
   });
 
-  it('discussions API が不正な JSON を返した場合は明確なエラーメッセージをスローする', () => {
+  it('Drops clear error messages if decodings APl returns invalid JSON', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 102 });
     mockExecFileSync
@@ -887,7 +887,7 @@ describe('fetchMrReviewComments', () => {
     expect(() => fetchMrReviewComments(102, '/project')).toThrow('glab returned invalid JSON');
   });
 
-  it('diffs, notes, discussions API に per_page パラメータが含まれる', () => {
+  it('diffs, noes, decodings APl contains per_page parameters', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 200 });
     mockExecFileSync
@@ -916,7 +916,7 @@ describe('fetchMrReviewComments', () => {
     expect(discussionsApiPath).toContain('per_page=100');
   });
 
-  it('notes が100件の場合は次ページを取得する（ページネーション）', () => {
+  it('(If noes is 100, fetch the next page)', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 300 });
     const firstPageNotes = Array.from({ length: 100 }, (_, i) => ({
@@ -945,7 +945,7 @@ describe('fetchMrReviewComments', () => {
     expect(result.comments[100]).toEqual({ author: 'commenter', body: 'Note 101' });
   });
 
-  it('notes のページネーションで page パラメータが正しく増加する', () => {
+  it('The page parameter will grow correctly with the ”nots” pagenation', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 301 });
     const firstPage = Array.from({ length: 100 }, (_, i) => ({
@@ -982,7 +982,7 @@ describe('fetchMrReviewComments', () => {
     expect(apiPath2).toContain('notes');
   });
 
-  it('discussions が100件の場合は次ページを取得する（ページネーション）', () => {
+  it('(If decossions is 100, fetch the next page)', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 302 });
     const firstPageDiscussions = Array.from({ length: 100 }, (_, i) => ({
@@ -1024,7 +1024,7 @@ describe('fetchMrReviewComments', () => {
     });
   });
 
-  it('discussions のページネーションで page パラメータが正しく増加する', () => {
+  it('The page parameter will be properly increased with decossions pagenation', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 303 });
     const firstPage = Array.from({ length: 100 }, (_, i) => ({
@@ -1069,7 +1069,7 @@ describe('fetchMrReviewComments', () => {
     expect(discPath2).toContain('discussions');
   });
 
-  it('notes に position を持つ DiffNote が含まれる場合、一般コメントから除外する', () => {
+  it('Excluded from general comment if noes contains a DiffNote with position', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 400 });
     const notesResponse = [
@@ -1120,7 +1120,7 @@ describe('fetchMrReviewComments', () => {
     ]);
   });
 
-  it('GitLab API 経由で変更ファイル一覧を取得する', () => {
+  it('Get changes file list via GitLab APl', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 500 });
     const diffsResponse = [
@@ -1145,7 +1145,7 @@ describe('fetchMrReviewComments', () => {
     expect(diffsApiPath).toContain('merge_requests/500/diffs');
   });
 
-  it('diffs API が空配列を返す場合は空配列を返す', () => {
+  it('Returns an empty array if diffs APl returns an empty array', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 501 });
     mockExecFileSync
@@ -1161,7 +1161,7 @@ describe('fetchMrReviewComments', () => {
     expect(result.files).toEqual([]);
   });
 
-  it('notes が100件未満の場合は追加ページを取得しない', () => {
+  it('Do not get additional pages if not less than 100', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 304 });
     const fewNotes = Array.from({ length: 50 }, (_, i) => ({
@@ -1182,7 +1182,7 @@ describe('fetchMrReviewComments', () => {
     expect(mockExecFileSync).toHaveBeenCalledTimes(4);
   });
 
-  it('cwd を glab mr view の execFileSync に渡す', () => {
+  it('cwd  glab mr view  execFileSync Pass to', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 600 });
     mockExecFileSync
@@ -1194,12 +1194,12 @@ describe('fetchMrReviewComments', () => {
     // When
     fetchMrReviewComments(600, '/worktree/clone');
 
-    // Then: glab mr view に cwd が渡される
+    // Then: cwd passed to gab mr view
     const mrViewCall = mockExecFileSync.mock.calls[0];
     expect(mrViewCall[2]).toHaveProperty('cwd', '/worktree/clone');
   });
 
-  it('cwd を fetchAllPages（diffs, notes, discussions）にも伝搬する', () => {
+  it('Bring cwd to fetchAllPagesdiffs, noes, disses)', () => {
     // Given
     const mrViewResponse = makeMrViewResponse({ iid: 601 });
     mockExecFileSync
@@ -1211,7 +1211,7 @@ describe('fetchMrReviewComments', () => {
     // When
     fetchMrReviewComments(601, '/worktree/clone');
 
-    // Then: すべての execFileSync 呼び出しに cwd が渡される
+    // Then: cwd is passed to all execFileSync calls
     for (const call of mockExecFileSync.mock.calls) {
       expect(call[2]).toHaveProperty('cwd', '/worktree/clone');
     }

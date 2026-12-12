@@ -222,7 +222,7 @@ it.each([false, true])('keeps intermediate text ordered behind a slow send and s
   const finish = deferred<void>();
   const f = fixture(vi.fn(async (_input: TurnStart, io: TurnIo): Promise<TurnOutcome> => {
     io.progress({ kind: 'turn_text', message: 'first block' });
-    io.progress({ kind: 'tool', tool: 'Bash', description: '調査する' });
+    io.progress({ kind: 'tool', tool: 'Bash', description: 'Contact Us' });
     io.progress({ kind: 'turn_text', message: 'second block' });
     await finish.promise;
     return { kind: 'completed', result: { kind: 'reply', message: 'final' } };
@@ -305,7 +305,7 @@ it('keeps a completed result and change when text delivery fails, then allows th
   await f.runtime.receive({ ...f.envelope, kind: 'start_turn', input });
   expect(await done).toMatchObject({ outcome: { kind: 'completed', result: { message: 'done' }, change: {
     session: { sessionId: 'saved-session' },
-    proposal: { proposals: [{ summary: { objective: 'ローカルのゴールを管理する' } }] },
+    proposal: { proposals: [{ summary: { objective: 'Manage Local Goals' } }] },
   } } });
   expect(f.onFatal).not.toHaveBeenCalled();
   expect(f.messages.filter((message) => message.kind === 'turn_progress')).toEqual([]);

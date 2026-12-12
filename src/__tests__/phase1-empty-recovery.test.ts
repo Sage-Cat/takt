@@ -113,7 +113,7 @@ describe('Phase 1 empty response recovery', () => {
     expect(recordFailure).toHaveBeenCalledOnce();
   });
 
-  it('publication retryは指定sequenceでfresh Phase 1を一度だけ実行する', async () => {
+  it('So let’s go ahead and do that', async () => {
     const discardSession = vi.fn();
     const complete = vi.fn();
     const execute = vi.fn(async (attempt) => ({
@@ -151,7 +151,7 @@ describe('Phase 1 empty response recovery', () => {
     expect(result.sessionId).toBe('fresh-session');
   });
 
-  it('publication retryのfresh Phase 1が空なら再試行せず明示errorにする', async () => {
+  it('We’re not going to do that. We’re going to do that', async () => {
     const complete = vi.fn();
     const execute = vi.fn(async () => ({
       response: response({

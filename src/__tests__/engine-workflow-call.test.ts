@@ -128,7 +128,7 @@ describe('WorkflowEngine workflow_call integration', () => {
     await setImmediate();
   });
 
-  it('未到達の workflow_call は engine 構築時にも実行時にも解決しない', async () => {
+  it('Unavailed workflow_calls will not be resolved during construction or execution', async () => {
     const onEffectiveAutoRoutingReached = vi.fn();
     const config = createParentWorkflow(tmpDir, {
       name: 'parent-with-unreachable-child',
@@ -309,7 +309,7 @@ steps:
     );
   });
 
-  it('strategy override がない場合は到達した child 内の未到達 workflow_call を解決しない', async () => {
+  it('If there is no strategy override, we don’t solve workflow_call that has not yet arrived within the child', async () => {
     const config = createParentWorkflow(tmpDir, {
       name: 'parent-with-child-that-finishes-directly',
       initial_step: 'call-child',
@@ -367,7 +367,7 @@ steps:
     expect(workflowCallResolver.mock.calls[0]?.[0].step.call).toBe('child');
   });
 
-  it('到達した workflow_call は実行時に解決し resolver 例外を伝播する', async () => {
+  it('The workflow_call that has arrived resolves on execution and sends an exception', async () => {
     const config = createParentWorkflow(tmpDir, {
       name: 'parent-with-broken-child',
       initial_step: 'call-child',
@@ -418,7 +418,7 @@ steps:
     });
   });
 
-  it('子 workflow の最終出力を親 step の previous_response に引き継ぐ', async () => {
+  it('Hand over the final output of the child workingflow to parent step’s previable_response', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -484,7 +484,7 @@ steps:
     expect(finalPrompt).toContain('Child review complete');
   });
 
-  it('子 workflow の step:rate_limited イベントを親 engine に中継する', async () => {
+  it('Child Workflow step: use rate_liquid event to broadcast to parent genine', async () => {
     writeWorkflow(tmpDir, 'child.yaml', `name: child
 subworkflow:
   callable: true
@@ -541,7 +541,7 @@ steps:
     expect(onRateLimited.mock.calls[0]?.[1]).toMatchObject({ status: 'rate_limited' });
   });
 
-  it('workflow_call 子 workflow は config 由来の親 fallback を継承する', async () => {
+  it('Workflow_call child workflow inherits parent from conf', async () => {
     writeWorkflow(tmpDir, 'child.yaml', `name: child
 subworkflow:
   callable: true
@@ -608,7 +608,7 @@ steps:
     expect(vi.mocked(runAgent).mock.calls[1]?.[2]?.resolvedProvider).toBe('codex');
   });
 
-  it('workflow_call 子 workflow の rate_limit_fallback はロード時に拒否する', async () => {
+  it('workingflow_all child work slow rate_limit_fallback will be refused on loading', async () => {
     writeWorkflow(tmpDir, 'child.yaml', `name: child
 subworkflow:
   callable: true
@@ -674,7 +674,7 @@ steps:
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('親 task を child workflow の agent prompt へデフォルト伝搬する', async () => {
+  it('Defaults to deliver parent tasks to agent prompt at child workflow', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -730,7 +730,7 @@ steps:
     expect(childPrompt).toContain(parentTask);
   });
 
-  it('親 workflow は child workflow の return 値で分岐できる', async () => {
+  it('Parent workingflow can be branched by child workflow return value', async () => {
     writeWorkflow(tmpDir, 'shared/review-loop.yaml', `name: shared/review-loop
 subworkflow:
   callable: true
@@ -803,7 +803,7 @@ steps:
     expect(planPrompt).toContain('Child requested replan');
   });
 
-  it('engine 実行時に予約語 callable return を持つ child workflow を reject する', async () => {
+  it('Recurrent when running the child worklow with a reserved word called return', async () => {
     writeWorkflow(tmpDir, 'shared/review-loop.yaml', `name: shared/review-loop
 subworkflow:
   callable: true
@@ -855,7 +855,7 @@ steps:
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('workflow_call は親で解決済みの runtime provider context を子へ伝搬する', async () => {
+  it('Workflow_call carries a parent-solved runtime agent context to the child', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -926,7 +926,7 @@ steps:
     });
   });
 
-  it('workflow_call は子 workflow の runtime persona routing を維持する', async () => {
+  it('Workflow_call maintains the runtime charactera route for child workflow', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -982,7 +982,7 @@ steps:
     });
   });
 
-  it('workflow_call は親 runtime の provider と model を継承する', async () => {
+  it('Workflow_call inherits the parent runtime and model', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1037,7 +1037,7 @@ steps:
     expect(options?.resolvedModel).toBe('parent-model');
   });
 
-  it('workflow_call は child persona routing を継承する', async () => {
+  it('Workflow_call inherits child persona route', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1095,7 +1095,7 @@ steps:
     expect(options?.resolvedModel).toBe('opencode/reviewer-model');
   });
 
-  it('workflow_call は child step routing を継承する', async () => {
+  it('Workflow_call inherits child step checking', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1161,7 +1161,7 @@ steps:
     });
   });
 
-  it('workflow_call は child persona の runtime provider options を維持する', async () => {
+  it('Workflow_call maintains the runtime options of child persona', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1231,7 +1231,7 @@ steps:
     });
   });
 
-  it('workflow_call は child persona の provider と model を継承する', async () => {
+  it('Workflow_call inherits child persona profile and model', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1316,7 +1316,7 @@ steps:
     })).toThrow(/configure provider\/model\/options in runtime\.yaml/);
   });
 
-  it('workflow_call は親 runtime の provider/model/options を継承する', async () => {
+  it('Workflow_call inherits the parent runtime profile/ model/ options', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1376,7 +1376,7 @@ steps:
     });
   });
 
-  it('workflow_call は親 step に継承済みの provider 設定を子 workflow に引き継ぐ', async () => {
+  it('Workflow_call will take over the pre-referred profiler settings to the parent step', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1440,7 +1440,7 @@ steps:
     });
   });
 
-  it('workflow_call は step 名と personaProviders の衝突で child 入口 provider を変えない', async () => {
+  it('workflow_call  step Name personaProviders In the collision child Enter provider Not changing', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1498,7 +1498,7 @@ steps:
     expect(options?.resolvedModel).toBe('parent-model');
   });
 
-  it('workflow_call wrapper の provider を解決せず child 実 step だけを step event と usage 対象にする', async () => {
+  it('If you don’t want to solve the problem, you can’t solve the problem', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1575,7 +1575,7 @@ steps:
     }));
   });
 
-  it('workflow_call child workflow の AI router は child workflow 名で判定する', async () => {
+  it('Workflow_call_child workout AI router determines by child workflow name', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-02-18T10:00:00.000Z'));
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
@@ -1680,7 +1680,7 @@ steps:
     });
   });
 
-  it('workflow_call child は親 options の effective auto_routing を継承して未指定 step を routing する', async () => {
+  it('Workflow_call child inherits the full auto_routing of the parent options and leads the unspecified step', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -1751,7 +1751,7 @@ steps:
     }));
   });
 
-  it('workflow_call は親 runtime auto routing への strategy override を child に一度だけ通知する', async () => {
+  it('Workflow_call only informs children once of their parent’s runtime autorouting', async () => {
     const onEffectiveAutoRoutingReached = vi.fn();
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
@@ -1820,7 +1820,7 @@ steps:
     }));
   });
 
-  it('workflow_call は strategy override の適用を child engine に委譲する', async () => {
+  it('Workflow_call will leave the application of stringy overridden to child Genen', async () => {
     const parentConfig = createParentWorkflow(tmpDir, {
       name: 'parent',
       initial_step: 'delegate',

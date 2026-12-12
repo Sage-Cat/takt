@@ -102,10 +102,10 @@ const stageLabels = {
     tell: /(?:compos|creat|generat|prepar).*(?:instruction|message)/iu,
   },
   ja: {
-    task: /(?:タスク|候補).*選/iu,
-    start: /開始.*(?:判断|選|決)/iu,
-    revision: /指示書.*(?:改訂|更新|修正)/iu,
-    tell: /指示文.*(?:作成|生成)/iu,
+    task: /(?:Task|Conservatives).*Select/iu,
+    start: /Start.*(?:Judgment|Select|Decision)/iu,
+    revision: /Contact Us.*(?:Revision|Update|Fix)/iu,
+    tell: /Commands.*(?:Create|Generation)/iu,
   },
 } as const;
 
@@ -172,7 +172,7 @@ function assertProgress(screen: Screen, stage: Stage, lang: 'en' | 'ja', tail = 
   expect(label).toMatch(stageLabels[lang][stage]);
   expect(Object.values(getLabelObject<Record<string, string>>('tui.ui', lang))).toContain(label);
   expect(row).toBe(`${row.charAt(0)} ${label}${tail === '' ? '' : `  ${tail}`}`);
-  expect(row).not.toMatch(/\b(?:esc|cancel|interrupt)\b|中断|キャンセル/iu);
+  expect(row).not.toMatch(/\b(?:esc|cancel|interrupt)\b|Suspend|Cancel/iu);
 }
 
 describe('handoff command progress on the released terminal', () => {
@@ -370,11 +370,11 @@ describe('handoff command progress on the released terminal', () => {
   it.each(['retry', 'tell'] as const)('updates /%s tails across split text and ignores non-text events on the same screen', async (command) => {
     const observed: Screen[] = [];
     const events: StreamEvent[] = [
-      { type: 'text', data: { text: 'First line\n日本' } },
-      { type: 'text', data: { text: '語の末尾' } },
+      { type: 'text', data: { text: 'First line\n Japan' } },
+      { type: 'text', data: { text: 'The End of the Word' } },
       { type: 'text', data: { text: '\n' } },
       { type: 'text', data: { text: '\n' } },
-      { type: 'text', data: { text: '短い行' } },
+      { type: 'text', data: { text: 'Short Lines' } },
       { type: 'thinking', data: { thinking: 'Hidden thinking' } },
       { type: 'tool_use', data: { tool: 'Hidden tool', input: {}, id: 'tool-1' } },
       { type: 'tool_result', data: { content: 'Hidden tool result', isError: false } },
@@ -394,7 +394,7 @@ describe('handoff command progress on the released terminal', () => {
     if (command === 'retry') await runAssistantRetryCommand(retryOptions('retry', 'ja', true));
     else await runTellCommand(tellOptions('ja', true));
 
-    const tails = ['日本', '日本語の末尾', '日本語の末尾', '', '短い行', '短い行', '短い行', '短い行', '短い行', '短い行'];
+    const tails = ['Japan', 'English', 'English', '', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines', 'Short Lines'];
     observed.forEach((value, index) => assertProgress(value, command === 'retry' ? 'revision' : 'tell', 'ja', tails[index]!));
     if (command === 'retry') expect(mocks.persist).toHaveBeenCalledWith(expect.objectContaining({ revisedOrder: { content: '# Complete body\n\nPreserve every line.', lang: 'ja' } }));
     else expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', '# Complete body\n\nPreserve every line.');
@@ -406,14 +406,14 @@ describe('handoff command progress on the released terminal', () => {
     const observed: Screen[] = [];
     let dim = false;
     mocks.callAI.mockImplementation(async (_p, _s, _t, _c, _ctx, opts) => {
-      opts?.onStream?.({ type: 'text', data: { text: '日本語'.repeat(40) } });
+      opts?.onStream?.({ type: 'text', data: { text: 'English'.repeat(40) } });
       vi.advanceTimersByTime(120);
       observed.push(await screen());
       const row = terminal.buffer.active.getLine(terminal.buffer.active.baseY)!;
       dim = Array.from({ length: terminal.cols }, (_, i) => row.getCell(i)!)
         .filter((cell) => cell.getChars().trim() !== '')
         .every((cell) => cell.isDim() !== 0);
-      opts?.onStream?.({ type: 'text', data: { text: '\n短' } });
+      opts?.onStream?.({ type: 'text', data: { text: '\n Short' } });
       vi.advanceTimersByTime(120);
       observed.push(await screen());
       return { result: { success: true, content: 'The complete, untruncated instruction.' }, sessionId: undefined };
@@ -423,9 +423,9 @@ describe('handoff command progress on the released terminal', () => {
 
     expect(observed[0]!.filter((line) => line !== '')).toHaveLength(1);
     expect(observed[0]![0]).toMatch(SPINNER);
-    expect(observed[0]![0]).toContain('日本語');
+    expect(observed[0]![0]).toContain('English');
     expect(dim).toBe(true);
-    assertProgress(observed[1]!, 'tell', 'ja', '短');
+    assertProgress(observed[1]!, 'tell', 'ja', 'Short');
     expect(mocks.issueTell).toHaveBeenCalledWith('/repo', 'running-run', 'The complete, untruncated instruction.');
   });
 

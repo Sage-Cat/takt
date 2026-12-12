@@ -6,17 +6,17 @@ import { createMcpAdapter, type ResolvedMcpServers } from '../infra/providers/mc
 import { getProvider } from '../infra/providers/index.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-TRANSPORT-VALIDATE` (要件29,30,69,70,108)
- *   - 空の server 集合は MCP 無効として扱う
- *   - 未対応 provider/transport は fail-fast（provider名/server名/transport/対応transport/runtime.yaml path 含む）
- *   - 推測変換・黙除外しない
- *   - cursor/kiro/copilot の log.info 無視を廃止
+ * Content complete (see plan. md):
+ * - `MCP-TRANSPORT-VALIDATE` (Requirements 29,30,69,70,108)
+ *   - Empty servers are treated as M.C.P. disabled.
+ *   - Unrecognized adder/ transplicator name / server / handle transport/ runtime. yamm_path)
+ *   - I'm not going to rule it out.
+ *   - Do away with the log.info of the current/ kloo/ pilot
  *
- * 反例:
- *   - 未対応 transport を stdio へ推測変換する
- *   - 未対応 provider で mcpServers を log.info 無視する
- *   - サーバを黙って除外する
+ * Examples:
+ *   - Guess unrecognized transport to stdio
+ *   - Unsupported provider  mcpServers  log.info Ignore
+ *   - I'll shut down the server.
  */
 
 function serversWith(overrides: ResolvedMcpServers['servers']): ResolvedMcpServers {
@@ -29,7 +29,7 @@ function serversWith(overrides: ResolvedMcpServers['servers']): ResolvedMcpServe
 }
 
 describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () => {
-  it('Given an empty server set, When validated, Then it is MCP-disabled and does not throw (要件29)', () => {
+  it('Give an empty server set, when valid, and then it is MCP-disable and does not roll (reques 29)', () => {
     const adapter = createMcpAdapter('claude-sdk');
     const empty: ResolvedMcpServers = { enabled: false, servers: {}, serverNames: [], identity: '' };
     expect(() => adapter.validate(empty)).not.toThrow();
@@ -58,7 +58,7 @@ describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () 
     ).toThrow(/runtime\.yaml/);
   });
 
-  it('Given a codex adapter and a stdio server, When validated, Then it does not throw (要件41)', () => {
+  it('Given a codex abrasor and a stdio server, when valid, then it does not row (reques 41)', () => {
     const adapter = createMcpAdapter('codex');
     const servers = serversWith({
       'local-tools': { type: 'stdio', command: 'srv' },
@@ -66,7 +66,7 @@ describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () 
     expect(() => adapter.validate(servers)).not.toThrow();
   });
 
-  it('Given a codex adapter and an http server, When validated, Then it does not throw (要件42)', () => {
+  it('Getting a codex and an http server, when valid, then it does not row (QS 42)', () => {
     const adapter = createMcpAdapter('codex');
     const servers = serversWith({
       'remote-tools': { type: 'http', url: 'https://example.com/mcp' },
@@ -83,7 +83,7 @@ describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () 
     expect(() => adapter.validate(servers)).toThrow(/sse/);
   });
 
-  it('Given a claude-sdk adapter and all three transports, When validated, Then it accepts them (要件31,33)', () => {
+  it('Give a clauude-sdk anchorter and all three transfers, when valid, then it accepts them (1531)', () => {
     const adapter = createMcpAdapter('claude-sdk');
     const servers = serversWith({
       stdio: { type: 'stdio', command: 'srv' },
@@ -102,7 +102,7 @@ describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () 
     expect(() => adapter.validate(servers)).toThrow(/unsupported/);
   });
 
-  it.each(['cursor', 'copilot'] as const)('Given the %s provider adapter, When a stdio server is assigned, Then validation accepts it and preparation materializes it instead of dropping it (要件30,108)', async (provider) => {
+  it.each(['cursor', 'copilot'] as const)('Given the %s provider adapter, When a stdio server is assigned, Then validation accepts it and preparation materializes it instead of dropping it (Requirements 30,108)', async (provider) => {
     const adapter = createMcpAdapter(provider);
     const servers = serversWith({
       'common-tools': { type: 'stdio', command: 'srv' },
@@ -122,7 +122,7 @@ describe('ProviderMcpAdapter transport validation (MCP-TRANSPORT-VALIDATE)', () 
     }
   });
 
-  it('Given a provider that does not declare a transport in its capability, When validating that transport, Then the adapter fails fast rather than guessing a different transport (要件70)', () => {
+  it('Give a promise that does not report a transfer in its capacity, when validating that transfer, and then the arbiters fly fast rather than maneuvers (reques 70)', () => {
     const codexProvider = getProvider('codex');
     const supported = codexProvider.supportedMcpTransports;
     expect(supported?.has('sse')).toBe(false);

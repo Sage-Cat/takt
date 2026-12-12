@@ -34,25 +34,25 @@ it('suppresses text before the final output tool even when the final reply diffe
   const f = fixture();
   const onText = vi.fn();
   const onToolEvent = vi.fn();
-  const finalTool = { type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: { proposalAction: null, message: '確定した返答C', summary: null } } } as const;
+  const finalTool = { type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: { proposalAction: null, message: 'Confirmed Answer C', summary: null } } } as const;
   f.call.mockImplementationOnce(async (_prompt, options) => {
-    options.onStream!({ type: 'text', data: { text: '返答案B' } });
+    options.onStream!({ type: 'text', data: { text: 'Contact Us B' } });
     expect(onText).not.toHaveBeenCalled();
     options.onStream!(finalTool);
     expect(onText).not.toHaveBeenCalled();
     return { ...success, structuredOutput: finalTool.data.input };
   });
 
-  expect(await f.executor.execute({ ...f.input, onText, onToolEvent })).toMatchObject({ message: '確定した返答C' });
+  expect(await f.executor.execute({ ...f.input, onText, onToolEvent })).toMatchObject({ message: 'Confirmed Answer C' });
   expect(onText).not.toHaveBeenCalled();
   expect(onToolEvent).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(finalTool));
 });
 
 it.each([
-  { text: '調査A', tool: 'Read', input: {} },
-  { text: 'StructuredOutput の仕様を調べます', tool: 'Read', input: {} },
-  { text: '名前を検索します', tool: 'Bash', input: { description: 'StructuredOutput を検索' } },
-  { text: '別のツールを調べます', tool: 'mcp__example__StructuredOutput', input: {} },
+  { text: 'Research A', tool: 'Read', input: {} },
+  { text: 'StructuredOutput Check the specifications', tool: 'Read', input: {} },
+  { text: 'Search by Name', tool: 'Bash', input: { description: 'StructuredOutput Search' } },
+  { text: 'Find another tool', tool: 'mcp__example__StructuredOutput', input: {} },
 ])('keeps progress before $tool and suppresses only the following final-output text ($text)', async ({ text, tool, input }) => {
   const f = fixture();
   const notifications: string[] = [];
@@ -60,9 +60,9 @@ it.each([
     options.onStream!({ type: 'text', data: { text } });
     options.onStream!({ type: 'tool_use', data: { id: 'work', tool, input } });
     options.onStream!({ type: 'tool_result', data: { id: 'work', content: 'StructuredOutput', isError: false } });
-    options.onStream!({ type: 'text', data: { text: '返答案B' } });
+    options.onStream!({ type: 'text', data: { text: 'Contact Us B' } });
     options.onStream!({ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: {} } });
-    return { ...success, structuredOutput: { proposalAction: null, message: '確定C', summary: null } };
+    return { ...success, structuredOutput: { proposalAction: null, message: 'Confirmed C', summary: null } };
   });
 
   const result = await f.executor.execute({ ...f.input,
@@ -70,7 +70,7 @@ it.each([
     onToolEvent: (event) => notifications.push(event.type),
     onActivity: (activity) => { if (activity.kind === 'tool') notifications.push(`activity:${activity.tool}`); },
   });
-  expect(result.message).toBe('確定C');
+  expect(result.message).toBe('Confirmed C');
   expect(notifications).toEqual([`text:${text}`, 'tool_use', `activity:${tool}`, 'tool_result', 'tool_use', 'activity:StructuredOutput']);
 });
 
@@ -79,14 +79,14 @@ it.each(['final tool only', 'plain text only'] as const)('returns one reply with
   const onText = vi.fn();
   const events: StreamEvent[] = mode === 'final tool only'
     ? [{ type: 'tool_use', data: { id: 'final', tool: 'StructuredOutput', input: {} } }]
-    : [{ type: 'text', data: { text: '本文だけの返答' } }];
+    : [{ type: 'text', data: { text: 'Responsive text only' } }];
   f.call.mockImplementationOnce(async (_prompt, options) => {
     for (const event of events) options.onStream!(event);
-    return { ...success, content: '本文だけの返答', ...(mode === 'final tool only'
-      ? { structuredOutput: { proposalAction: null, message: '本文だけの返答', summary: null } } : {}) };
+    return { ...success, content: 'Responsive text only', ...(mode === 'final tool only'
+      ? { structuredOutput: { proposalAction: null, message: 'Responsive text only', summary: null } } : {}) };
   });
 
-  expect(await f.executor.execute({ ...f.input, onText })).toMatchObject({ proposalAction: null, message: '本文だけの返答', summary: null });
+  expect(await f.executor.execute({ ...f.input, onText })).toMatchObject({ proposalAction: null, message: 'Responsive text only', summary: null });
   expect(onText).not.toHaveBeenCalled();
   expect(f.call).toHaveBeenCalledOnce();
 });
@@ -100,14 +100,14 @@ it.each(['Read', 'StructuredOutput'])('keeps the complete long Director text onl
     options.onStream!({ type: 'text', data: { text } });
     expect(messages).toEqual([]);
     options.onStream!({ type: 'tool_use', data: { id: 'long', tool, input: {} } });
-    return { ...success, structuredOutput: { proposalAction: null, message: '確定C', summary: null } };
+    return { ...success, structuredOutput: { proposalAction: null, message: 'Confirmed C', summary: null } };
   });
 
   const result = await f.executor.execute({ ...f.input,
     onText: (message) => { messages.push(message); order.push('text'); },
     onToolEvent: (event) => order.push(event.type),
   });
-  expect(result.message).toBe('確定C');
+  expect(result.message).toBe('Confirmed C');
   expect(messages.join('')).toBe(tool === 'Read' ? text : '');
   expect(order).toEqual(tool === 'Read' ? ['text', 'text', 'tool_use'] : ['tool_use']);
   for (const message of messages) expect(Buffer.byteLength(message)).toBeLessThanOrEqual(MAX_CONVERSATION_TEXT_BYTES);
@@ -169,8 +169,8 @@ it.each([false, true].flatMap((native) => ['overflow', 'rejected resume'].map((f
 it.each(['structuredOutput', 'content'] as const)('returns the selected manager and complete proposal from %s', async (source) => {
   const f = fixture();
   const summary = { managerId: `manager-${'b'.repeat(64)}`, repositoryDirectory: '/blog',
-    objective: '記事一覧を追加する', outOfScope: ['記事の編集'], acceptanceCriteria: ['公開記事を一覧できる'], constraints: [] };
-  const output = { message: 'ブログの担当に任せます', summary, proposalAction: { kind: 'create' } };
+    objective: 'Add a list of articles', outOfScope: ['Editing articles'], acceptanceCriteria: ['You can list public articles'], constraints: [] };
+  const output = { message: 'Leave it to your blog', summary, proposalAction: { kind: 'create' } };
   f.call.mockResolvedValueOnce({ ...success, ...(source === 'content'
     ? { content: JSON.stringify(output) } : { structuredOutput: output }) });
 
@@ -181,7 +181,7 @@ it.each(['structuredOutput', 'content'] as const)('returns the selected manager 
 
 it('returns the candidate question without a proposal when the manager is undecided', async () => {
   const f = fixture();
-  const output = { message: 'ブログ A とブログ B のどちらに任せますか？', summary: null, proposalAction: null };
+  const output = { message: 'Blog A Blog B Which one can I leave?', summary: null, proposalAction: null };
   f.call.mockResolvedValueOnce({ ...success, content: JSON.stringify(output) });
   expect(await f.executor.execute(f.input)).toMatchObject(output);
 });
@@ -201,8 +201,8 @@ it.each(['The manager started work.', ''])('passes the event response %j through
 
 it('rejects a registration proposal without its selected manager', async () => {
   const f = fixture();
-  f.call.mockResolvedValueOnce({ ...success, structuredOutput: { proposalAction: { kind: 'create' }, message: '登録案', summary: {
-    repositoryDirectory: '/blog', objective: '記事一覧', outOfScope: [], acceptanceCriteria: ['一覧できる'], constraints: [],
+  f.call.mockResolvedValueOnce({ ...success, structuredOutput: { proposalAction: { kind: 'create' }, message: 'Proposal', summary: {
+    repositoryDirectory: '/blog', objective: 'List of articles', outOfScope: [], acceptanceCriteria: ['Can Be Listed'], constraints: [],
   } } });
   await expect(f.executor.execute(f.input)).rejects.toThrow();
   expect(f.dispose).toHaveBeenCalledOnce();

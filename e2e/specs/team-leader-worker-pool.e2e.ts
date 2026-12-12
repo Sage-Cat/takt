@@ -40,7 +40,7 @@ describe('E2E: Team leader worker-pool dynamic scheduling', () => {
     try { isolatedEnv.cleanup(); } catch { /* best-effort */ }
   });
 
-  it('max_parts=2 でも 5ファイルを完了できる', () => {
+  it('Max_parts=2 but we can complete the five files', () => {
     const workflowPath = copyWorkflowFixtureToRepo(
       repo.path,
       resolve(__dirname, '../fixtures/workflows/team-leader-worker-pool.yaml'),
@@ -88,7 +88,7 @@ describe('E2E: Team leader worker-pool dynamic scheduling', () => {
     expect(content).toBeTruthy();
   }, 300_000);
 
-  it('inspect_tools を持つ CLI workflow でも child part に継承しない', () => {
+  it('You’re not going to inherit a child party even if it’s a clatter with instruments', () => {
     const workflowPath = copyWorkflowFixtureToRepo(
       repo.path,
       resolve(__dirname, '../fixtures/workflows/team-leader-inspect-tools.yaml'),

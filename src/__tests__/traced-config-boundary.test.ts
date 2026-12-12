@@ -16,8 +16,8 @@ let taktEnvSnapshot: TaktEnvSnapshot;
 describe('traced config boundaries', () => {
   beforeEach(() => {
     taktEnvSnapshot = clearTaktEnv();
-    // 各テストが実 subprocess 経路（偽 traced-config 排除・TMPDIR 復旧など）を
-    // 検証できるよう、メモ化キャッシュを毎回リセットする。
+    // Let's go ahead and do some testing.
+    // Reset the memoization cache every time so you can verify it.
     clearRuntimeTraceCache();
   });
 
@@ -54,7 +54,7 @@ describe('traced config boundaries', () => {
     expect(traceEntries.get('provider_options.codex.network_access')?.origin).toBe('env');
   });
 
-  it('global/project traced schema は全キーで cli を無効化する', () => {
+  it('Global/ project trace scheme disables the client with all keys', () => {
     expect(Object.values(getGlobalTracedSchema()).every((entry) => entry.sources?.cli === false)).toBe(true);
     expect(Object.values(getProjectTracedSchema()).every((entry) => entry.sources?.cli === false)).toBe(true);
     expect(getProjectTracedSchema()['provider_options.claude.allowed_tools']?.sources?.env).toBe(false);
@@ -155,7 +155,7 @@ describe('traced config boundaries', () => {
     }
   });
 
-  it('project traced schema は非許可 env を runtime bridge でも無視する', () => {
+  it('If you don’t want to do this, you can do this by using the function runtime bracket', () => {
     process.env.TAKT_PROVIDER_OPTIONS_CLAUDE_ALLOWED_TOOLS = '["Bash"]';
 
     const traceEntries = loadTraceEntriesViaRuntime(
@@ -173,7 +173,7 @@ describe('traced config boundaries', () => {
     expect(traceEntries.get('provider_options.claude.allowed_tools')?.origin).toBe('local');
   });
 
-  it('project config loader は root JSON env override の opaque ancestor 規則を rawConfig と origin 解決で共有する', () => {
+  it('The function config loader shares the syqueque ancestor rule with root JSON env overide with rawConfig and origin solutions', () => {
     const tempDir = join(tmpdir(), `takt-traced-loader-${randomUUID()}`);
     const configDir = join(tempDir, '.takt');
     const configPath = join(configDir, 'config.yaml');
@@ -213,7 +213,7 @@ describe('traced config boundaries', () => {
     }
   });
 
-  it('project config loader は TAKT_PERSONA_PROVIDERS の nested provider_options を traced config 経路で保持する', () => {
+  it('The result conf loader will hold TAKT_PESONA_PROVIDERS needs interface_options in the traced configuration channel', () => {
     const tempDir = join(tmpdir(), `takt-traced-persona-providers-${randomUUID()}`);
     const configDir = join(tempDir, '.takt');
     const configPath = join(configDir, 'config.yaml');
@@ -263,7 +263,7 @@ describe('traced config boundaries', () => {
     }
   });
 
-  it('project/global config loader は sync_project_local_takt_on_retry の origin を env として記録する', () => {
+  it('The function / global file loader records sync_program_range_on_retry as env', () => {
     const tempDir = join(tmpdir(), `takt-traced-sync-retry-${randomUUID()}`);
     const projectConfigDir = join(tempDir, 'project', '.takt');
     const globalConfigDir = join(tempDir, 'global');
@@ -288,7 +288,7 @@ describe('traced config boundaries', () => {
     }
   });
 
-  it('project/global config loader は run retry config の origin を env として記録する', () => {
+  it('The program/ global conf loader records runrerep origin as an env', () => {
     const tempDir = join(tmpdir(), `takt-traced-run-retry-${randomUUID()}`);
     const projectConfigDir = join(tempDir, 'project', '.takt');
     const globalConfigDir = join(tempDir, 'global');
@@ -326,7 +326,7 @@ describe('traced config boundaries', () => {
     }
   });
 
-  it('runtime bridge は cwd 配下の偽 traced-config を読まずに TAKT 同梱依存を使う', () => {
+  it('Runtime bridge uses TAKT load dependencies instead of reading cwd’s fake trace-config', () => {
     const tempDir = join(tmpdir(), `takt-traced-runtime-${randomUUID()}`);
     const fakeModuleDir = join(tempDir, 'node_modules', 'traced-config');
     mkdirSync(fakeModuleDir, { recursive: true });

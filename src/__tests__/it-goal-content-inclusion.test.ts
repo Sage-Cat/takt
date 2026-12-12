@@ -250,13 +250,13 @@ it.each(histories)('rechecks real content inside the save operation after target
   });
 
   if (included) {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).rejects.toThrow();
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).rejects.toThrow();
     expect(await store.get(goal.id)).toEqual(before);
   } else {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
     const saved = await store.get(goal.id);
     expect(saved.completion).toEqual(before.completion);
-    expect(saved.workLog).toEqual([expect.objectContaining({ summary: '追加の修正' })]);
+    expect(saved.workLog).toEqual([expect.objectContaining({ summary: 'Additional fixes' })]);
   }
   expect(save).toHaveBeenCalledOnce();
 });
@@ -335,12 +335,12 @@ it.each([false, true])('checks reopening with ignored submodules and recorded gi
   const save = vi.spyOn(GoalStore.prototype, 'update');
 
   if (included) {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).rejects.toThrow();
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).rejects.toThrow();
     expect(await store.get(goal.id)).toEqual(before);
     expect(save).not.toHaveBeenCalled();
   } else {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
-    expect(await store.get(goal.id)).toEqual({ ...before, status: 'created', workLog: [expect.objectContaining({ summary: '追加の修正' })] });
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
+    expect(await store.get(goal.id)).toEqual({ ...before, status: 'created', workLog: [expect.objectContaining({ summary: 'Additional fixes' })] });
     expect(save).toHaveBeenCalledOnce();
   }
 });
@@ -355,11 +355,11 @@ it.each([false, true])('rechecks recorded gitlink inclusion=%s at the reopen sav
   });
 
   if (included) {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).rejects.toThrow();
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).rejects.toThrow();
     expect(await store.get(goal.id)).toEqual(before);
   } else {
-    await expect(reopenGoal(cwd, goal.id, '追加の修正', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
-    expect(await store.get(goal.id)).toEqual({ ...before, status: 'created', workLog: [expect.objectContaining({ summary: '追加の修正' })] });
+    await expect(reopenGoal(cwd, goal.id, 'Additional fixes', undefined)).resolves.toMatchObject({ goal: { status: 'created' } });
+    expect(await store.get(goal.id)).toEqual({ ...before, status: 'created', workLog: [expect.objectContaining({ summary: 'Additional fixes' })] });
   }
   expect(save).toHaveBeenCalledOnce();
 });

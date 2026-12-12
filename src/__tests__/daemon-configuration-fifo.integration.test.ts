@@ -56,6 +56,6 @@ describe.skipIf(process.platform === 'win32').each(['global', 'project'] as cons
       kind: 'rejected',
       message: expect.stringContaining(configPath),
     });
-    expect(rejected).toMatchObject({ message: expect.stringMatching(/not a regular file|invalid private file|通常ファイル/i) });
+    expect(rejected).toMatchObject({ message: expect.stringMatching(/not a regular file|invalid private file|Normal files/i) });
   });
 });

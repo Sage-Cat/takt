@@ -9,16 +9,16 @@ beforeEach(() => {
   });
 });
 
-it('defaults to default and simple with descriptions in the configured language', () => {
-  const ja = resolveManagerWorkflowSelection('/repo', {}, 'ja');
+it('defaults to default and simple with English descriptions for both supported configurations', () => {
+  const legacy = resolveManagerWorkflowSelection('/repo', {}, 'ja');
   const en = resolveManagerWorkflowSelection('/repo', {}, 'en');
-  expect(ja.workflows?.map(({ name }) => name)).toEqual(['default', 'simple']);
+  expect(legacy.workflows?.map(({ name }) => name)).toEqual(['default', 'simple']);
   expect(en.workflows?.map(({ name }) => name)).toEqual(['default', 'simple']);
-  for (const selection of [ja, en]) {
+  for (const selection of [legacy, en]) {
     expect(selection.missingWorkflows).toEqual([]);
     for (const workflow of selection.workflows!) expect(workflow.usageDescription).toEqual(expect.any(String));
   }
-  expect(ja.workflows?.map(({ usageDescription }) => usageDescription)).not.toEqual(en.workflows?.map(({ usageDescription }) => usageDescription));
+  expect(legacy.workflows?.map(({ usageDescription }) => usageDescription)).toEqual(en.workflows?.map(({ usageDescription }) => usageDescription));
 });
 
 it('keeps mixed entries and preserves usage descriptions', () => {

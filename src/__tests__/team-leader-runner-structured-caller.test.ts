@@ -1642,7 +1642,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
   });
 
   it.each(['response', 'throw'] as const)(
-    '個別取消の%s経路でsessionを公開しない',
+    'Individual cancellation%s By route session Don’t publish',
     async (outcome) => {
       const cancellation = new TeamLeaderPartCancellation('part-1');
       const controller = new AbortController();
@@ -1697,7 +1697,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     },
   );
 
-  it('providerがerrorで終了しても個別取消reasonがあればcancelled phaseとして扱う', async () => {
+  it('We’re going to have to deal with this in a different way', async () => {
     const cancellation = new TeamLeaderPartCancellation('part-1');
     const controller = new AbortController();
     controller.abort(cancellation);
@@ -1744,7 +1744,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     expect(phaseErrorOutcome).toEqual({ status: 'cancelled' });
   });
 
-  it('Companion runtime の初期化が失敗しても part timeout の listener を解放する', async () => {
+  it('Free part time listener even if Componion runtime initialization fails', async () => {
     const controller = new AbortController();
     const removeEventListener = vi.spyOn(controller.signal, 'removeEventListener');
     const optionsBuilder = {
@@ -1791,7 +1791,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
   });
 
   it.each(['error', 'rate_limited', 'blocked'] as const)(
-    'part の初回応答が %s の場合は Companion 完了レビューを開始せず応答を保持する',
+    'part The first response %s In the case Companion Holding responses without starting completion review',
     async (status) => {
       const initialResponse: AgentResponse = {
         persona: 'coder',
@@ -1997,7 +1997,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     expect(result.response.content).toContain('UI done');
   });
 
-  it('takt-default の implement では process safety を leader prompt に渡す', async () => {
+  it('takt-default implementation will pass process safety to sender appt', async () => {
     mockExecuteAgent.mockResolvedValue({
       persona: 'coder',
       status: 'done',
@@ -2117,7 +2117,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     expect(requestOptions.workflowMeta).toBe(leaderWorkflowMeta);
   });
 
-  it('takt-default の非 implement step では leader prompt に process safety を渡さない', async () => {
+  it('Do not pass the process safety to the sender procedure at the uninitative step with the takt-default step', async () => {
     mockExecuteAgent.mockResolvedValue({
       persona: 'coder',
       status: 'done',
@@ -2244,7 +2244,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     expect(decomposeOptions.workflowMeta?.processSafety).toBeUndefined();
   });
 
-  it('Claude part execution では partAllowedTools を executeAgent options に反映する', async () => {
+  it('Claude part execution All right partAllowedTools  executeAgent options Contact Us', async () => {
     mockExecuteAgent.mockResolvedValue({
       persona: 'coder',
       status: 'done',
@@ -3110,7 +3110,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     }));
   });
 
-  it('refresh member session を通常 coder session と分離して保存する', async () => {
+  it('Save restsh memory session separated from coder session', async () => {
     mockExecuteAgent.mockImplementation(async (_persona, instruction: string) => ({
       persona: 'coder',
       status: 'done',
@@ -3245,7 +3245,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     ))).toBe(false);
   });
 
-  it('report phase の有無にかかわらず member session を part-scoped に保存する', async () => {
+  it('Remember session in part-scop, whether it is available or not', async () => {
     mockExecuteAgent.mockResolvedValue({
       persona: 'coder',
       status: 'done',
@@ -3364,7 +3364,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
     expect(updatePersonaSession).not.toHaveBeenCalledWith(coderSessionKey, 'session-opencode-1');
   });
 
-  it('non-Claude part execution でも partAllowedTools をそのまま runtime に渡す（プロバイダ層で log & ignore される）', async () => {
+  it('non-Claude part execution But... partAllowedTools Hold it right there runtime Pass to (in the provider layer) log & ignore (Exit)', async () => {
     mockExecuteAgent.mockResolvedValue({
       persona: 'coder',
       status: 'done',
@@ -3883,7 +3883,7 @@ describe('TeamLeaderRunner with structuredCaller', () => {
       return { promise, resolve };
     }
 
-    it('Runner 経由でも maxConcurrency を超えて part を同時実行しない', async () => {
+    it('Runner Even through maxConcurrency More part Do not run simultaneously', async () => {
       const part1 = createDeferredResponse();
       const part2 = createDeferredResponse();
       const part3 = createDeferredResponse();

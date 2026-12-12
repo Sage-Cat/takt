@@ -14,7 +14,7 @@ vi.mock('../infra/github/GitHubProvider.js', () => ({ GitHubProvider: class {
   fetchPrDetails = doubles.details;
 } }));
 vi.mock('../shared/i18n/index.js', () => ({ getLabel: (key: string, language: 'ja' | 'en') => {
-  const labels = { ja: ['目的', '変更', '確かめたこと', '人が確かめる手順'],
+  const labels = { ja: ['Purpose', 'Change', 'I’m sure I’m', 'How to make a person'],
     en: ['Objective', 'Changes', 'Verification', 'Human verification steps'] };
   const index = ['objective', 'changes', 'verification', 'humanChecks'].indexOf(key.replace('manager.goalPr.', ''));
   return index < 0 ? `${language}:${key}` : labels[language][index];
@@ -37,10 +37,10 @@ const taktEnd = '<!-- takt:goal-pr:end -->';
 const releaseNotesStart = '<!-- This is an auto-generated comment: release notes by coderabbit.ai -->';
 const releaseNotesEnd = '<!-- end of auto-generated comment: release notes by coderabbit.ai -->';
 const releaseNotes = [releaseNotesStart, '<!-- coderabbit-ai-generated:v1 -->', '',
-  '## Summary by CodeRabbit', '', '* 改善  ', '<details><summary>変更</summary>内容</details>', releaseNotesEnd].join('\r\n');
+  '## Summary by CodeRabbit', '', '* Improved  ', '<details><summary>Change</summary>Contents</details>', releaseNotesEnd].join('\r\n');
 
 function expectedBody(language: 'ja' | 'en', summary = completion.summary, checks = 'Check the result') {
-  const headings = language === 'ja' ? ['目的', '変更', '確かめたこと', '人が確かめる手順']
+  const headings = language === 'ja' ? ['Purpose', 'Change', 'I’m sure I’m', 'How to make a person']
     : ['Objective', 'Changes', 'Verification', 'Human verification steps'];
   return [taktStart, `## ${headings[0]}`, goal.objective, `## ${headings[1]}`, '- result.ts',
     `## ${headings[2]}`, summary, `## ${headings[3]}`, checks, taktEnd].join('\n\n');
@@ -99,7 +99,7 @@ it('updates the existing matching PR with the complete new body without creating
 
 it.each(['ja', 'en'] as const)('replaces only marked %s content and preserves human additions and CodeRabbit verbatim', async (language) => {
   doubles.find.mockReturnValue(pr);
-  const prefix = '## 運用メモ\r\n\r\n公開は金曜日  \r\n\r\n';
+  const prefix = '## Operation Notes\r\n\r\n Open Friday  \r\n\r\n';
   const suffix = `\n\n${releaseNotes}\n\nKeep this paragraph.  `;
   serveBody(prefix + expectedBody(language, 'Old evidence', 'Old checks') + suffix);
   await prepareGoalPullRequest('/project', goal, completion, 'Check the result', language, signal, assertCurrent);
@@ -108,7 +108,7 @@ it.each(['ja', 'en'] as const)('replaces only marked %s content and preserves hu
 
 it.each([false, true])('replaces unmarked content while preserving CodeRabbit (release notes: %s)', async (withNotes) => {
   doubles.find.mockReturnValue(pr);
-  const legacy = '## 目的\n\nOld objective\n\n## 確かめたこと\n\nFirst evidence\n\n- Unit tests passed';
+  const legacy = '## Purpose\n\nOld objective\n\n## I’m sure I’m\n\nFirst evidence\n\n- Unit tests passed';
   serveBody(legacy + (withNotes ? `\n\n${releaseNotes}` : ''));
   await prepareGoalPullRequest('/project', goal, completion, 'Check the result', 'ja', signal, assertCurrent);
   expect(editedBody()).toBe(expectedBody('ja') + (withNotes ? `\n\n${releaseNotes}` : ''));

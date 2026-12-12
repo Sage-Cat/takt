@@ -47,14 +47,13 @@ const THINKING_MARKER = 'Thinking';
 const QUEUE_HINT = 'to edit the queued line';
 /** Drawn in the box in place of the draft, so it means "nothing typed". */
 const PLACEHOLDER = 'Type a task, / for commands';
-const PLACEHOLDER_JA = 'タスクを入力、/ でコマンド';
+const PLACEHOLDER_JA = 'Enter a task,/ commands';
 const PROMPT_PLACEHOLDERS = [PLACEHOLDER, PLACEHOLDER_JA] as const;
 const SPINNER_FRAMES = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
 const ESC = '\x1b';
 const INTERRUPTED = 'Response interrupted.';
 const RUN_FINISHED_NOTICE = 'Workflow execution finished successfully.';
 const WORKFLOW_MAKER_WAIT_EN = 'Please wait until the workflow completes…';
-const WORKFLOW_MAKER_WAIT_JA = 'ワークフロー完了までお待ちください…';
 
 interface DirectorySnapshot {
   readonly entries: string[];
@@ -87,7 +86,7 @@ interface MakerStepStartRecord {
   };
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Ink TUI', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: TestRepo;
@@ -913,75 +912,75 @@ steps:
     await expect(tui.waitForExit()).resolves.toBe(0);
   }, 60_000);
 
-  it('should render Workflow Maker runtime states in Japanese', async () => {
+  it('uses English in Workflow Maker even with an older locale setting', async () => {
     updateIsolatedConfig(isolatedEnv.taktDir, { language: 'ja' });
     const tui = start('workflow-maker-execute.json', ['make']);
 
-    await chooseHighlighted(tui, 'Workflow Maker の base を選択してください:');
-    await tui.waitForOutput('ワークフロー名', 5_000);
-    tui.write('japanese-maker-flow');
+    await chooseHighlighted(tui, 'Select a Workflow Maker base:');
+    await tui.waitForOutput('Workflow name', 5_000);
+    tui.write('legacy-config-maker-flow');
     tui.write(ENTER);
-    await tui.waitForOutput('Shift+Enter: 改行', 10_000);
-    await submitLine(tui, '日本語表示を確認する');
+    await tui.waitForOutput(TUI_HINT, 10_000);
+    await submitLine(tui, 'Check the English labels');
     await tui.waitForOutput('TUI-MAKER-REPLY-OK');
     await submitLine(tui, '/go', 'TUI-MAKER-REPLY-OK');
-    await waitForSelector(tui, 'どうしますか？');
+    await waitForSelector(tui, ACTION_PROMPT);
     const approvalScreen = (await tui.visibleScreen()).join('\n');
-    expect(selectableRows(approvalScreen.slice(approvalScreen.lastIndexOf('どうしますか？'))))
-      .toEqual(['実行', '編集を続ける', 'キャンセル']);
+    expect(selectableRows(approvalScreen.slice(approvalScreen.lastIndexOf(ACTION_PROMPT))))
+      .toEqual(['Execute', 'Continue editing', 'Cancel']);
     tui.write(ENTER);
     await tui.waitForScreen(
-      '日本語の待機表示',
-      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_JA),
+      'the first waiting message',
+      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_EN),
       10_000,
     );
     await tui.waitForScreen(
-      '日本語の完了表示',
-      (screen) => screen.includes('Workflow Maker が完了しました') && screen.includes('Shift+Enter: 改行'),
+      'the first completion message',
+      (screen) => screen.includes('Workflow Maker completed') && screen.includes(TUI_HINT),
       90_000,
     );
     const makeRoot = join(testRepo.path, '.takt', 'make');
 
-    await submitLine(tui, '同じ成果物をもう一度実行する');
+    await submitLine(tui, 'I’m going to do the same thing again');
     await tui.waitForOutput('TUI-MAKER-SECOND-REPLY-OK');
     await submitLine(tui, '/go', 'TUI-MAKER-SECOND-REPLY-OK');
-    await waitForSelector(tui, 'どうしますか？');
+    await waitForSelector(tui, ACTION_PROMPT);
     tui.write(ENTER);
     await tui.waitForScreen(
-      '2回目の日本語の待機表示',
-      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_JA),
+      'the second waiting message',
+      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_EN),
       10_000,
     );
     const secondArtifactRoot = (await waitForArtifactRoots(makeRoot, 2))[1]!;
     await tui.waitForScreen(
-      '2回目の日本語の完了表示',
-      (screen) => screen.includes('Workflow Maker が完了しました')
+      'the second completion message',
+      (screen) => screen.includes('Workflow Maker completed')
         && compactScreen(screen.split('\n')).includes(secondArtifactRoot)
-        && screen.includes('Shift+Enter: 改行'),
+        && screen.includes(TUI_HINT),
       90_000,
     );
 
-    await submitLine(tui, '失敗時の日本語表示を確認する');
+    await submitLine(tui, 'Check the failure state');
     await tui.waitForOutput('TUI-MAKER-THIRD-REPLY-OK');
     await submitLine(tui, '/go', 'TUI-MAKER-THIRD-REPLY-OK');
-    await waitForSelector(tui, 'どうしますか？');
+    await waitForSelector(tui, ACTION_PROMPT);
     tui.write(ENTER);
     await tui.waitForScreen(
-      '失敗時の日本語の待機表示',
-      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_JA),
+      'the waiting message before failure',
+      (screen) => hasExactVisibleLine(screen, WORKFLOW_MAKER_WAIT_EN),
       10_000,
     );
     const failedArtifactRoot = (await waitForArtifactRoots(makeRoot, 3))[2]!;
     await tui.waitForScreen(
-      '日本語の失敗表示',
-      (screen) => screen.includes('Workflow Maker が失敗しました')
+      'the failure message',
+      (screen) => screen.includes('Workflow Maker failed')
         && compactScreen(screen.split('\n')).includes(failedArtifactRoot)
-        && compactScreen(screen.split('\n')).includes('に保存されています')
-        && screen.includes('Shift+Enter: 改行'),
+        && compactScreen(screen.split('\n')).includes('Artifactpreservedat')
+        && screen.includes(TUI_HINT),
       90_000,
     );
 
-    await submitLine(tui, '失敗後も会話を続ける');
+    await submitLine(tui, 'Continue conversation even after failure');
     await tui.waitForOutput('TUI-AFTER-FAILURE-REPLY');
     await submitLine(tui, '/cancel', 'TUI-AFTER-FAILURE-REPLY');
     await expect(tui.waitForExit()).resolves.toBe(0);
@@ -1201,7 +1200,7 @@ steps:
           },
         },
         { status: 'error', content: `FIX-REACHED-AFTER-${doctorState.toUpperCase()}-DOCTOR` },
-        // エンジンの fresh retry でも同じ error を返して fix 失敗を確定させる
+        // I'm going to return the same error, and I'm going to return the same error, and I'm going to determine the fix failure.
         { status: 'error', content: `FIX-REACHED-AFTER-${doctorState.toUpperCase()}-DOCTOR` },
       ]), 'utf-8');
       const callLog = join(testRepo.path, `workflow-maker-doctor-${doctorState}-calls.jsonl`);
@@ -1573,7 +1572,7 @@ steps:
     expect(afterExit).not.toContain('╰');
   }, 180_000);
 
-  it('should keep the Japanese IME insertion cursor on the first live row through tiny PTY resizes', async () => {
+  it('should keep the cursor after full-width text on the first live row through tiny PTY resizes', async () => {
     const tui = start('tui-conversation.json', ['--workflow', WORKFLOW_PATH]);
     await chooseHighlighted(tui, MODE_PROMPT);
     await waitForPromptReady(tui);
@@ -1581,20 +1580,21 @@ steps:
     await tui.waitForScreen('the first input row', (screen) => hasCurrentPromptLine(screen, '❯ folded input row'));
     tui.write(SHIFT_ENTER);
     await tui.waitForScreen('the folded earlier row', (screen) => screen.includes('↑ 1'));
-    tui.write('やあてすと');
-    await tui.waitForScreen('the Japanese caret row', (screen) => hasCurrentPromptLine(screen, '❯ やあてすと'));
+    const fullWidthText = '\u3084\u3042\u3066\u3059\u3068';
+    tui.write(fullWidthText);
+    await tui.waitForScreen('the full-width input row', (screen) => hasCurrentPromptLine(screen, `❯ ${fullWidthText}`));
     for (const [columns, rows] of [[32, 6], [40, 2], [32, 1], [40, 3], [80, 50]] as const) {
       const offset = tui.output().length;
       await tui.resize(columns, rows);
-      await waitForNewOutput(tui, offset, 'やあてすと');
-      await tui.waitForScreen('the resized Japanese caret row', (screen) => screen.includes('❯ やあてすと'));
+      await waitForNewOutput(tui, offset, fullWidthText);
+      await tui.waitForScreen('the resized full-width input row', (screen) => screen.includes(`❯ ${fullWidthText}`));
       const screen = await tui.visibleScreen();
-      const row = screen.findIndex((line) => line.includes('❯ やあてすと'));
+      const row = screen.findIndex((line) => line.includes(`❯ ${fullWidthText}`));
       const caret = await tui.cursorPosition();
       expect(caret.row).toBe(row);
-      expect(caret.column).toBe(screen[row]!.indexOf('やあてすと') + 10);
+      expect(caret.column).toBe(screen[row]!.indexOf(fullWidthText) + 10);
       const transcript = (await tui.visibleTranscript()).join('\n');
-      expect(transcript.split('やあてすと').length - 1, transcript).toBe(1);
+      expect(transcript.split(fullWidthText).length - 1, transcript).toBe(1);
       expect(transcript.split('╭').length - 1, transcript).toBeLessThanOrEqual(1);
     }
     // Folding and resizing must not change the original multi-line submission.
@@ -1602,7 +1602,7 @@ steps:
     await waitForPromptReady(tui, 'TUI-ASSISTANT-REPLY-OK');
     const submitted = (await tui.visibleTranscript()).join('\n');
     expect(submitted.split('folded input row').length - 1).toBe(1);
-    expect(submitted.split('やあてすと').length - 1).toBe(1);
+    expect(submitted.split(fullWidthText).length - 1).toBe(1);
     await submitLine(tui, '/cancel');
     await expect(tui.waitForExit()).resolves.toBe(0);
   }, 180_000);

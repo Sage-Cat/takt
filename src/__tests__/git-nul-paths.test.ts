@@ -7,7 +7,7 @@ describe('Git NUL-delimited paths', () => {
   });
 
   it('preserves UTF-8 names and embedded POSIX whitespace without splitting paths', () => {
-    const paths = ['src/file.ts', '日本語.ts', 'line\nbreak\tpath.ts', 'replacement-\uFFFD.ts'];
+    const paths = ['src/file.ts', 'English.ts', 'line\nbreak\tpath.ts', 'replacement-\uFFFD.ts'];
     expect(parseGitNulPaths(Buffer.from(`${paths.join('\0')}\0`), 'git ls-files')).toEqual(paths);
   });
 

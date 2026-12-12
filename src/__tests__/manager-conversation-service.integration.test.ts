@@ -559,7 +559,7 @@ it.each(['legacy', 'legacy-without-question', 'structured', 'unidentified', 'mis
     await fixture.close();
     const inquiryAnswer = { questionId: randomUUID(),
       ...(format === 'legacy-without-question' ? {} : { question: 'Which goal should wait?' }),
-      answer: { answeredBy: 'human' as const, text: 'X は待ってください。\nY は進めてください。', source: 'slack' as const, answeredAt: '2026-11-03T00:00:00Z' } };
+      answer: { answeredBy: 'human' as const, text: 'X Please wait.\nY Contact Us', source: 'slack' as const, answeredAt: '2026-11-03T00:00:00Z' } };
     const legacyText = `A person answered a standalone inquiry. ${JSON.stringify(inquiryAnswer)}`;
     const isAnswer = ['legacy', 'legacy-without-question', 'structured'].includes(format);
     const event = { kind: 'director_message' as const,
@@ -627,7 +627,7 @@ it.each(['legacy', 'without-question', 'workspace', 'reassigned-to-workspace', '
     const registration = await registerProject({ globalConfigDirectory: directory, projectDirectory: repository, command: 'manager', managerUsed: true });
     const files = new DaemonPersistedFiles(directory);
     const questionId = randomUUID();
-    const answer = { answeredBy: 'human' as const, text: 'X は待ってください。\nY は進めてください。', source: 'slack' as const, answeredAt: '2026-11-03T00:00:00Z' };
+    const answer = { answeredBy: 'human' as const, text: 'X Please wait.\nY Contact Us', source: 'slack' as const, answeredAt: '2026-11-03T00:00:00Z' };
     await files.saveStandaloneInquiryAnswer(repository, questionId, 'Which goal should wait?', answer);
     const inboxDirectory = await files.inboxDirectory(repository);
     const [name] = await readdir(inboxDirectory);
@@ -667,7 +667,7 @@ it.each(['legacy', 'without-question', 'workspace', 'reassigned-to-workspace', '
       async accept(input) {
         expect(input).toMatchObject({ source: 'run', requestId: input.eventId, conversationId: id, occurredAt: inbox.createdAt });
         expect(input.eventId).toBe(`standalone-answer-${createHash('sha256').update(JSON.stringify([inboxDirectory, questionId])).digest('hex')}`);
-        // 旧 producer が保存した本文だけのイベントを、未処理のまま残す。
+        // The event that was only saved by the old prodcer remains unprocessed.
         const eventId = format === 'unidentified' ? randomUUID() : format === 'wrong-hash' ? `standalone-answer-${'0'.repeat(64)}`
           : otherInboxDirectory === undefined ? input.eventId
             : `standalone-answer-${createHash('sha256').update(JSON.stringify([otherInboxDirectory, questionId])).digest('hex')}`;
@@ -708,7 +708,7 @@ it.each(['legacy', 'without-question', 'workspace', 'reassigned-to-workspace', '
     expect(settled.event.event).toEqual(isAnswer ? { ...legacyEvent, inquiryAnswer } : legacyEvent);
     expect(settled.result.event.event).toEqual(settled.event.event);
     await fixture.close();
-    // 旧版で結果まで保存された本文も、同じ同一性検証を通して再読込する。
+    // The text that has been saved to the result in an older version will be reread through the same identity test.
     await writeFile(eventPath, JSON.stringify({ ...settled, event: { ...settled.event, event: legacyEvent },
       result: { ...settled.result, event: { ...settled.result.event, event: legacyEvent } } }), { mode: 0o600 });
     fixture = await conversationDaemon(directory, { resolve: resolveRuntime, async close() {} });
@@ -782,7 +782,7 @@ it('keeps an accepted message alive after its last attachment detaches', async (
   execute.mockImplementationOnce(async (value) => { entered.resolve(); await release.promise; return { message: 'done', summary: null, sessionId: 'persisted-session', assignment: value.assignment }; });
   const port = await open(); await port.submit('continue after detach'); await entered.promise;
   fixture.input.detach(port.attachmentId); release.resolve();
-  // dispatcher の保存完了を明示的に待ち、表示配送には依存しない。
+  // Do not wait explicitly for the saver to be saved and do not depend on the display shipping.
   const saving = deferred<void>();
   const apply = fixture.conversations.apply.bind(fixture.conversations);
   vi.spyOn(fixture.conversations, 'apply').mockImplementation(async (result) => { await apply(result); saving.resolve(); });

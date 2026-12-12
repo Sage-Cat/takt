@@ -12,7 +12,7 @@ vi.mock('../infra/daemon/privateFile.js', () => ({
   hasCode: (error: unknown, code: string) => error instanceof Error && 'code' in error && error.code === code,
 }));
 vi.mock('../infra/daemon/process.js', () => ({ readProcessOwner: vi.fn(), observeProcess: vi.fn() }));
-// timers/promises の待機も Vitest の仮想時計で進める。
+// Timers/promise waits also proceed with the Vitest virtual clock.
 vi.mock('node:timers/promises', () => ({
   setTimeout: (ms: number, value: unknown, { signal }: { signal: AbortSignal }) => new Promise((resolve, reject) => {
     signal.throwIfAborted();

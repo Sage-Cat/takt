@@ -97,7 +97,7 @@ describe('ArpeggioRunner live intervention integration', () => {
     writeFileSync(csvPath, 'name\nAlice\nBob', 'utf8');
     writeFileSync(templatePath, 'Process {line:1}', 'utf8');
     const store = new LiveInterventionFileStore(projectCwd, REPORT_DIR);
-    const content = 'docs は変えない';
+    const content = 'docs not changed';
     await store.issue(content);
     const config: WorkflowConfig = {
       name: 'history-arpeggio', maxSteps: 4, initialStep: 'implement',

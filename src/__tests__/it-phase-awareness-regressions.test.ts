@@ -19,14 +19,14 @@ import { LiveInterventionFileStore } from '../infra/workflow/live-intervention-s
 // These are independent expectations for the approved phase text, not rendered templates.
 const phaseBodies = {
   ja: {
-    1: 'このフェーズではステップの作業をします。レポートフェーズと判定フェーズに固有の制限は持ち越しません。このステップの指示と権限の範囲で、必要なファイルを読み、コマンドを実行して確かめてください。',
-    2: `このフェーズでは、今回の作業フェーズの結果を、「出力内容」の節で指定した形式のレポートとして回答します。
-- 今回の作業フェーズの結果は、まず「作業結果」から確認し、必要な場合だけ「今回の Phase 1 実行記録の参照」を使ってください。会話に残っている前の回の回答を、今回の結果として使わないでください。判定だけの構造化出力から実施した作業を推測せず、作業結果と記録にない確認を実施済みと書かないでください。今回の結果を確認できない場合は、その範囲と理由を明示してください。
-- 「元の要求」と「追加のユーザー入力」の節は、レポートが答えるべき要求として使ってください。
-- 「Phase 1に提示された上流応答」と「Phase 1に注入された参考レポート」の節は、作業フェーズが受け取った材料です。作業結果の根拠を確かめるためだけに使い、そこから新しい結論を作らないでください。
-このフェーズでは、作業結果をレポートにまとめるために、読み取り専用のツールを使えます。読むのは、今回の Phase 1 実行記録や、作業結果に関係するファイル・レポートの必要な箇所だけにしてください。ファイルの変更、テストやビルドの実行、新しい調査はしないでください。Phase 1 で示されていない指摘・判定・計画を、新しく作らないでください。Phase 1 で実施した確認と、このフェーズで読んだ内容は分けて書いてください。必要な箇所を読んでも確かめられないことは、推測せず未確認と書いてください。この制限はこのフェーズの中だけのもので、次の作業フェーズには持ち越しません。`,
-    3: `このフェーズでは、この指示に含まれるレポートや回答に書かれた内容が、「判定基準」の節のどのルールに当たるかを選びます。選べるのは「判定基準」の節にあるルールだけです。
-このフェーズでは、ファイルを読まず、ツールも使いません。会話の中に前の回のレポートや判定が残っていても、この指示に含まれる入力だけで判定してください。この制限はこのフェーズの中だけのものです。`,
+    1: 'In this phase, we will do the step. We will not carry any specific limitations on the report phase and the judgment phase. Please read the necessary files within the scope of the instructions and permissions of this step and execute the command to confirm.',
+    2: `In this phase, the result of this working phase is answered as a report of the format specified in the section ”Output contents”.
+- The result of this work phase is first checked from the ”work result” and ”this time only if necessary” Phase 1 Please use ”See execution record”. Do not use the response before the conversation remains as this result. Do not guess the work performed from the structured output of only judgment, and write it if it has been confirmed that the work result and the record are not. If you can not check the result, please specify the scope and reason.
+- “Use the original request and additional user input clause as the request for the report to answer.
+- “Phase 1”upstream response” and ”as presented to Phase 1 The ”Reference Report” section is a material received by the working phase. Do not make a new conclusion from it, only to make sure the basis for the work results.
+In this phase, you can use a read-only tool to summarize work results in a report Phase 1 Make sure you only need the file report that relates to the execution record or the work result. Do not modify, test or build, or conduct new research.Phase 1 Please do not make new notations, judgments, and plans that are not shown in.Phase 1 Please write the confirmation and the contents you read in this phase separately. If you do not see the necessary points, please write it unconfirmed. This limitation is only in this phase, and it will not be carried over in the next phase.`,
+    3: `In this phase, you can choose which rules the report and answers included in this instruction will be given to the ”Judging Standards” section. You can choose only the rules in the ”Judging Standards” section.
+In this phase, you can not read the file and use the tool. Even if the previous report or judgment is found in the conversation, you can only use the input included in this instruction. This limit is only in this phase.`,
   },
   en: {
     1: "In this phase, perform the step's work. Restrictions specific to a previous report or judgment phase do not carry over. Within this step's instructions and permissions, read the necessary files and run commands to verify facts.",
@@ -41,16 +41,16 @@ In this phase, do not read files or use tools. Even if earlier reports or judgme
 };
 
 function expectPhase(instruction: string, language: Language, step: string, phase: 1 | 2 | 3, stepIteration: number): void {
-  const heading = language === 'ja' ? '## 担当とフェーズ' : '## Assignment and phase';
+  const heading = language === 'ja' ? '## Phases' : '## Assignment and phase';
   const name = language === 'ja'
-    ? { 1: '作業', 2: 'レポート', 3: '判定' }[phase]
+    ? { 1: 'Work', 2: 'Report', 3: 'Decision' }[phase]
     : { 1: 'work', 2: 'report', 3: 'judgment' }[phase];
   const firstLine = language === 'ja'
-    ? `今は ${step} ステップの${name}フェーズ（Phase ${phase}）です（Step Iteration: ${stepIteration}）。`
+    ? `Now ${step} Steps${name}Phase Phase ${phase})Yes, sir Step Iteration: ${stepIteration}).`
     : `You are now in the ${name} phase (Phase ${phase}) of step ${step} (Step Iteration: ${stepIteration}).`;
   const expected = `${heading}\n\n${firstLine}\n${phaseBodies[language][phase]}`;
   // Phase 1 records may quote older headings inside JSON; only top-level headings are active.
-  expect(instruction.match(/^## (?:担当とフェーズ|Assignment and phase)\n/gm), instruction).toHaveLength(1);
+  expect(instruction.match(/^## (?:Phases|Assignment and phase)\n/gm), instruction).toHaveLength(1);
   expect(instruction.trimStart().startsWith(`${expected}\n\n`)).toBe(true);
 }
 
@@ -90,8 +90,8 @@ describe('phase awareness review regressions', () => {
     invalidateAllResolvedConfigCache();
     rmSync(directory, { recursive: true, force: true });
     for (const call of calls) {
-      expect(call.system.match(/^## (?:担当|Assignment)\n/gm), call.system).toHaveLength(1);
-      expect(call.instruction.match(/^## (?:担当とフェーズ|Assignment and phase)\n/gm), call.instruction).toHaveLength(1);
+      expect(call.system.match(/^## (?:Officer|Assignment)\n/gm), call.system).toHaveLength(1);
+      expect(call.instruction.match(/^## (?:Phases|Assignment and phase)\n/gm), call.instruction).toHaveLength(1);
     }
   });
 
@@ -103,9 +103,9 @@ describe('phase awareness review regressions', () => {
       });
       expect(system).toContain('PERSONA CONTENT');
       expect(system).toContain('## Provider Runtime Instructions\n\nRUNTIME INSTRUCTIONS');
-      expect(system).toContain(language === 'ja' ? '## TAKT の仕組み' : '## How TAKT works');
-      expect(system).not.toContain(language === 'ja' ? '## 会話とフェーズの制限' : '## Conversation and phase restrictions');
-      expect(system).not.toContain(language === 'ja' ? '## 担当\n' : '## Assignment\n');
+      expect(system).toContain(language === 'ja' ? '## TAKT How it works' : '## How TAKT works');
+      expect(system).not.toContain(language === 'ja' ? '## Conversations and Phase Limitations' : '## Conversation and phase restrictions');
+      expect(system).not.toContain(language === 'ja' ? '## Officer\n' : '## Assignment\n');
       if (workflowMeta !== undefined) {
         expect(system).toContain('## Process Safety');
         expect(system).toContain('12345');
@@ -122,7 +122,7 @@ describe('phase awareness review regressions', () => {
         const kind = Object.hasOwn(properties, 'done') ? 'more'
           : Object.hasOwn(properties, 'parts') ? 'decompose'
           : Object.hasOwn(properties, 'step') ? 'judge'
-          : (setup.systemPrompt ?? '').match(/^- (?:フェーズ|Phase): .*Phase 2/m) ? 'report' : 'part';
+          : (setup.systemPrompt ?? '').match(/^- (?:Phase|Phase): .*Phase 2/m) ? 'report' : 'part';
         calls.push({ system: setup.systemPrompt ?? '', instruction, kind });
         if (kind === 'decompose') return done('', { parts: [{ id: 'worker', title: 'Implement work', instruction: 'PART WORK' }] });
         if (kind === 'more') return done('', { done: true, reasoning: 'finished', cancelPartIds: [], parts: [] });
@@ -148,20 +148,20 @@ describe('phase awareness review regressions', () => {
     for (const call of calls) {
       const phase = call.kind === 'report' ? 2 : call.kind === 'judge' ? 3 : 1;
       const label = call.kind === 'part'
-        ? language === 'ja' ? 'worker（implement の part）' : 'worker (part of implement)'
+        ? language === 'ja' ? 'worker(implement  part)' : 'worker (part of implement)'
         : 'implement';
       const stepIteration = call.kind === 'part' ? 3 : 1;
       expectPhase(call.instruction, language, label, phase, stepIteration);
-      const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
+      const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
       expect(assignment).toContain(`: ${label}\n- Step Iteration: ${stepIteration}\n- Iteration: 1/5`);
       expect(assignment).toContain(`Phase ${phase}`);
-      const tree = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
-      const root = language === 'ja' ? '- teams（ワークフロー）' : '- teams (workflow)';
-      expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - implement${language === 'ja' ? ' ← 現在' : ' ← current'}`);
+      const tree = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
+      const root = language === 'ja' ? '- teams(Workflow)' : '- teams (workflow)';
+      expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - implement${language === 'ja' ? ' ← Now' : ' ← current'}`);
       if (call.kind === 'part') {
         expect(call.system).not.toMatch(/## .*rules/);
       } else {
-        expect(section(call.system, language === 'ja' ? 'implement の rules' : 'Rules for implement')).toBe('- approved → COMPLETE\n- needs_fix → ABORT');
+        expect(section(call.system, language === 'ja' ? 'implement  rules' : 'Rules for implement')).toBe('- approved → COMPLETE\n- needs_fix → ABORT');
       }
     }
   });
@@ -193,16 +193,16 @@ describe('phase awareness review regressions', () => {
     expect(providerCalls).toHaveLength(2);
     expect(sessions).toEqual([undefined, 'session']);
     const label = parallel
-      ? language === 'ja' ? 'work（work の並列サブステップ）' : 'work (parallel substep of work)'
+      ? language === 'ja' ? 'work(work Linear substep)' : 'work (parallel substep of work)'
       : 'work';
     for (const call of providerCalls) {
       expectPhase(call.instruction, language, label, 1, 3);
-      const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
+      const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
       expect(assignment).toContain(`: ${label}\n- Step Iteration: 3\n- Iteration: 1/5`);
       expect(assignment).toContain('Phase 1');
     }
-    expect(section(providerCalls[1]!.system, language === 'ja' ? '担当' : 'Assignment'))
-      .toBe(section(providerCalls[0]!.system, language === 'ja' ? '担当' : 'Assignment'));
+    expect(section(providerCalls[1]!.system, language === 'ja' ? 'Officer' : 'Assignment'))
+      .toBe(section(providerCalls[0]!.system, language === 'ja' ? 'Officer' : 'Assignment'));
   });
 
   it.each([['ja', false], ['en', false], ['ja', true], ['en', true]] as const)('passes the owning step position and judgment phase through the completion retry transport (%s, parallel=%s)', async (language, parallel) => {
@@ -239,29 +239,29 @@ describe('phase awareness review regressions', () => {
     const judgments = calls.filter((call) => call.completionJudge);
     expect(judgments).toHaveLength(2);
     const label = parallel
-      ? language === 'ja' ? 'review（review の並列サブステップ）' : 'review (parallel substep of review)'
+      ? language === 'ja' ? 'review(review Linear substep)' : 'review (parallel substep of review)'
       : 'review';
     const phaseContext = language === 'ja'
-      ? `## 担当とフェーズ\n\n今は ${label} ステップの判定フェーズ（Phase 3）です（Step Iteration: 3）。`
+      ? `## Phases\n\n Now ${label} Step Determination phase (Phase 3)Yes, sir Step Iteration: 3).`
       : `## Assignment and phase\n\nYou are now in the judgment phase (Phase 3) of step ${label} (Step Iteration: 3).`;
     for (const call of judgments) {
       const payload = JSON.parse(call.instruction.slice(call.instruction.indexOf('\n{') + 1)) as {
         review_requirements: string;
       };
       expect(payload.review_requirements).toContain('Review the work');
-      expect(payload.review_requirements).not.toContain(language === 'ja' ? '## 担当とフェーズ' : '## Assignment and phase');
+      expect(payload.review_requirements).not.toContain(language === 'ja' ? '## Phases' : '## Assignment and phase');
       expect(payload.review_requirements).not.toContain(phaseBodies[language][1]);
       const judgmentRestrictions = phaseBodies[language][3].split('\n')[1];
       expect(call.instruction.startsWith(`${phaseContext}\n${judgmentRestrictions}\n\n`)).toBe(true);
       expect(call.instruction).not.toContain(phaseBodies[language][3].split('\n')[0]);
-      expect(call.instruction).not.toContain(language === 'ja' ? '## 判定基準\n' : '## Criteria\n');
-      const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
+      expect(call.instruction).not.toContain(language === 'ja' ? '## Criteria\n' : '## Criteria\n');
+      const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
       expect(assignment).toBe(language === 'ja'
-        ? `- ステップ: ${label}\n- Step Iteration: 3\n- Iteration: 1/5\n- フェーズ: 判定フェーズ（Phase 3）`
+        ? `- Steps: ${label}\n- Step Iteration: 3\n- Iteration: 1/5\n- Phase: Judgment phase Phase 3)`
         : `- Step: ${label}\n- Step Iteration: 3\n- Iteration: 1/5\n- Phase: Judgment phase (Phase 3)`);
-      const tree = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
-      const root = language === 'ja' ? '- completion（ワークフロー）' : '- completion (workflow)';
-      const marker = language === 'ja' ? ' ← 現在' : ' ← current';
+      const tree = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
+      const root = language === 'ja' ? '- completion(Workflow)' : '- completion (workflow)';
+      const marker = language === 'ja' ? ' ← Now' : ' ← current';
       expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - review${parallel ? '\n    - review' : ''}${marker}`);
       expect(tree.split(marker)).toHaveLength(2);
     }
@@ -274,7 +274,7 @@ describe('phase awareness review regressions', () => {
         recordCall(setup.systemPrompt ?? '', instruction);
         const system = setup.systemPrompt ?? '';
         calls.push({ system, instruction });
-        if (system.includes(language === 'ja' ? 'fix の loop monitor の判定' : 'loop monitor judgment for fix')) {
+        if (system.includes(language === 'ja' ? 'fix  loop monitor Determination' : 'loop monitor judgment for fix')) {
           if (Object.hasOwn(options.outputSchema?.properties ?? {}, 'matched_index')) return done('', { matched_index: 1, reason: 'break the loop' });
           if (Object.hasOwn(options.outputSchema?.properties ?? {}, 'step')) return done('no judgment');
           if (instruction.includes('Phase 3')) return done('', { content: 'no tag' });
@@ -303,19 +303,19 @@ describe('phase awareness review regressions', () => {
     const aborts: string[] = [];
     engine.on('workflow:abort', (_state, reason) => aborts.push(reason));
     expect((await engine.run()).status, aborts.join('\n')).toBe('completed');
-    const internalCalls = calls.filter((call) => call.system.includes(language === 'ja' ? 'fix の loop monitor の判定' : 'loop monitor judgment for fix'));
+    const internalCalls = calls.filter((call) => call.system.includes(language === 'ja' ? 'fix  loop monitor Determination' : 'loop monitor judgment for fix'));
     expect(internalCalls).toHaveLength(4);
     for (const [index, call] of internalCalls.entries()) {
       const phase = index === 0 ? 1 : 3;
-      const label = language === 'ja' ? 'fix の loop monitor の判定' : 'loop monitor judgment for fix';
+      const label = language === 'ja' ? 'fix  loop monitor Determination' : 'loop monitor judgment for fix';
       expectPhase(call.instruction, language, label, phase, 1);
-      const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
+      const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
       expect(assignment).toContain(`: ${label}\n- Step Iteration: 1\n- Iteration: 3/10`);
       expect(assignment).toContain(`Phase ${phase}`);
-      const tree = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
-      const root = language === 'ja' ? '- monitors（ワークフロー）' : '- monitors (workflow)';
-      expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - review\n  - fix${language === 'ja' ? ' ← 現在' : ' ← current'}${parallel ? '\n    - fix' : ''}`);
-      expect(section(call.system, language === 'ja' ? '_loop_judge_review_fix の rules' : 'Rules for _loop_judge_review_fix')).toBe('- stop → COMPLETE\n- continue → review');
+      const tree = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
+      const root = language === 'ja' ? '- monitors(Workflow)' : '- monitors (workflow)';
+      expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - review\n  - fix${language === 'ja' ? ' ← Now' : ' ← current'}${parallel ? '\n    - fix' : ''}`);
+      expect(section(call.system, language === 'ja' ? '_loop_judge_review_fix  rules' : 'Rules for _loop_judge_review_fix')).toBe('- stop → COMPLETE\n- continue → review');
     }
   });
 
@@ -331,7 +331,7 @@ describe('phase awareness review regressions', () => {
         if (Object.hasOwn(options.outputSchema?.properties ?? {}, 'status')) {
           return { ...done('', workResult), sessionId: hasSession ? 'work-session' : undefined };
         }
-        const resultSection = section(instruction, language === 'ja' ? '作業結果' : 'Work Results');
+        const resultSection = section(instruction, language === 'ja' ? 'Work Results' : 'Work Results');
         expect(JSON.parse(resultSection.slice(resultSection.indexOf('{')))).toEqual(workResult);
         return done(report, Object.hasOwn(options.outputSchema?.properties ?? {}, 'content') ? { content: report } : undefined);
       },
@@ -388,21 +388,21 @@ describe('phase awareness review regressions', () => {
     for (const [index, call] of calls.entries()) {
       const phase = index === 0 ? 1 : index === 1 ? 2 : 3;
       expectPhase(call.instruction, language, 'review', phase, 1);
-      expect(section(call.system, language === 'ja' ? '担当' : 'Assignment')).toContain(`Phase ${phase}`);
+      expect(section(call.system, language === 'ja' ? 'Officer' : 'Assignment')).toContain(`Phase ${phase}`);
     }
     const report = calls[1]!;
-    const overview = section(report.system, language === 'ja' ? 'TAKT の仕組み' : 'How TAKT works');
-    expect(overview).toMatch(language === 'ja' ? /レポートフェーズ.*読み取り専用/ : /Report phase.*read-only/);
-    expect(overview).toMatch(language === 'ja' ? /判定フェーズ.*ツールも使いません/ : /Judgment phase.*Do not read files or use tools/);
+    const overview = section(report.system, language === 'ja' ? 'TAKT How it works' : 'How TAKT works');
+    expect(overview).toMatch(language === 'ja' ? /Report Phase.*Read-only/ : /Report phase.*read-only/);
+    expect(overview).toMatch(language === 'ja' ? /Judgment phase.*No tools available/ : /Judgment phase.*Do not read files or use tools/);
     expect(report.options.permissionMode).toBe('readonly');
     expect(report.options.allowedTools).toEqual(['Read', 'Glob', 'Grep']);
     for (const call of calls.slice(2)) {
       expect(call.options.allowedTools).toEqual([]);
     }
     const aiJudge = calls[4]!.instruction;
-    expect(section(aiJudge, language === 'ja' ? 'エージェント出力' : 'Agent Output')).toBe('```\n# review.md\n\napproved work result\n```');
-    expect(aiJudge).toContain(language === 'ja' ? '## 判定基準\n' : '## Criteria\n');
-    expect(aiJudge).not.toContain(language === 'ja' ? '## 条件\n' : '## Conditions\n');
+    expect(section(aiJudge, language === 'ja' ? 'Agent output' : 'Agent Output')).toBe('```\n# review.md\n\napproved work result\n```');
+    expect(aiJudge).toContain(language === 'ja' ? '## Criteria\n' : '## Criteria\n');
+    expect(aiJudge).not.toContain(language === 'ja' ? '## Conditions\n' : '## Conditions\n');
   });
 
   it.each(['ja', 'en'] as const)('gives every Arpeggio batch the system assignment and complete work phase text (%s)', async (language) => {
@@ -432,8 +432,8 @@ describe('phase awareness review regressions', () => {
     expect(instructions[1]).toContain('Bob');
     for (const [index, instruction] of instructions.entries()) {
       expectPhase(instruction, language, 'process', 1, 1);
-      expect(section(systems[index]!, language === 'ja' ? '担当' : 'Assignment')).toBe(language === 'ja'
-        ? '- ステップ: process\n- Step Iteration: 1\n- Iteration: 1/5\n- フェーズ: 作業フェーズ（Phase 1）'
+      expect(section(systems[index]!, language === 'ja' ? 'Officer' : 'Assignment')).toBe(language === 'ja'
+        ? '- Steps: process\n- Step Iteration: 1\n- Iteration: 1/5\n- Phase: Working Phase Phase 1)'
         : '- Step: process\n- Step Iteration: 1\n- Iteration: 1/5\n- Phase: Work phase (Phase 1)');
     }
   });
@@ -466,14 +466,14 @@ describe('phase awareness review regressions', () => {
     for (const [index, call] of calls.entries()) {
       const parent = index === 3;
       const phase = index === 0 ? 1 : index === 1 ? 2 : 3;
-      const label = parent ? 'same' : language === 'ja' ? 'same（same の並列サブステップ）' : 'same (parallel substep of same)';
+      const label = parent ? 'same' : language === 'ja' ? 'same(same Linear substep)' : 'same (parallel substep of same)';
       const stepIteration = parent ? 1 : 4;
       expectPhase(call.instruction, language, label, phase, stepIteration);
-      const assignment = section(call.system, language === 'ja' ? '担当' : 'Assignment');
-      expect(assignment).toContain(`- ${language === 'ja' ? 'ステップ' : 'Step'}: ${label}\n- Step Iteration: ${stepIteration}\n`);
-      const tree = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
-      const marker = language === 'ja' ? ' ← 現在' : ' ← current';
-      const root = language === 'ja' ? '- same-names（ワークフロー）' : '- same-names (workflow)';
+      const assignment = section(call.system, language === 'ja' ? 'Officer' : 'Assignment');
+      expect(assignment).toContain(`- ${language === 'ja' ? 'Steps' : 'Step'}: ${label}\n- Step Iteration: ${stepIteration}\n`);
+      const tree = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
+      const marker = language === 'ja' ? ' ← Now' : ' ← current';
+      const root = language === 'ja' ? '- same-names(Workflow)' : '- same-names (workflow)';
       expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - same${parent ? marker : ''}\n    - same${parent ? '' : marker}`);
     }
   });
@@ -511,11 +511,11 @@ describe('phase awareness review regressions', () => {
     engine.on('workflow:abort', (_state, reason) => aborts.push(reason));
     expect((await engine.run()).status, aborts.join('\n')).toBe('completed');
     expect(selectors).toHaveLength(1);
-    const label = parallel ? language === 'ja' ? 'fix（fix の並列サブステップ）' : 'fix (parallel substep of fix)' : 'fix';
+    const label = parallel ? language === 'ja' ? 'fix(fix Linear substep)' : 'fix (parallel substep of fix)' : 'fix';
     expectPhase(selectors[0]!.instruction, language, label, 1, 1);
-    const tree = section(selectors[0]!.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
-    const root = language === 'ja' ? '- facets（ワークフロー）' : '- facets (workflow)';
-    expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - fix${parallel ? '\n    - fix' : ''}${language === 'ja' ? ' ← 現在' : ' ← current'}`);
+    const tree = section(selectors[0]!.system, language === 'ja' ? 'Workflow' : 'Workflow');
+    const root = language === 'ja' ? '- facets(Workflow)' : '- facets (workflow)';
+    expect(tree.slice(tree.indexOf(root))).toBe(`${root}\n  - fix${parallel ? '\n    - fix' : ''}${language === 'ja' ? ' ← Now' : ' ← current'}`);
   });
 
   it.each(['ja', 'en'] as const)('keeps the work phase in same-session live intervention calls (%s)', async (language) => {
@@ -542,7 +542,7 @@ describe('phase awareness review regressions', () => {
     expect(store.read()).toMatchObject({ pending: 0, deliveredSameSession: 1 });
     for (const call of providerCalls) {
       expectPhase(call.instruction, language, 'work', 1, 1);
-      expect(section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow')).toContain(`  - work${language === 'ja' ? ' ← 現在' : ' ← current'}`);
+      expect(section(call.system, language === 'ja' ? 'Workflow' : 'Workflow')).toContain(`  - work${language === 'ja' ? ' ← Now' : ' ← current'}`);
     }
   });
 
@@ -593,8 +593,8 @@ describe('phase awareness review regressions', () => {
     expect(agents.filter((agent) => !['companion-selector', 'reviewer', 'moderator'].includes(agent))).toHaveLength(emptyFollowUp ? 3 : 2);
     for (const call of providerCalls) {
       expectPhase(call.instruction, language, 'implement', 1, 1);
-      expect(section(call.system, language === 'ja' ? '担当' : 'Assignment')).toContain('Iteration: 1/5');
-      expect(section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow')).toContain(`  - implement${language === 'ja' ? ' ← 現在' : ' ← current'}`);
+      expect(section(call.system, language === 'ja' ? 'Officer' : 'Assignment')).toContain('Iteration: 1/5');
+      expect(section(call.system, language === 'ja' ? 'Workflow' : 'Workflow')).toContain(`  - implement${language === 'ja' ? ' ← Now' : ' ← current'}`);
     }
   });
 
@@ -675,16 +675,16 @@ describe('phase awareness review regressions', () => {
     for (const [runCalls, description] of [[firstCalls, 'initial definition'], [calls, 'retry definition']] as const) {
       expect(runCalls).toHaveLength(2);
       for (const [index, call] of runCalls.entries()) {
-        const tree = section(call.system, language === 'ja' ? 'ワークフロー' : 'Workflow');
+        const tree = section(call.system, language === 'ja' ? 'Workflow' : 'Workflow');
         const expectedTree = language === 'ja'
-          ? `- root（ワークフロー）: ${description}\n  - enter\n    - child（ワークフロー）\n      - same\n        - same ← 現在`
+          ? `- root(Workflow): ${description}\n  - enter\n    - child(Workflow)\n      - same\n        - same ← Now`
           : `- root (workflow): ${description}\n  - enter\n    - child (workflow)\n      - same\n        - same ← current`;
         const treeRows = tree.slice(tree.indexOf('- root'));
         expect(treeRows).toBe(expectedTree);
-        expect(treeRows.split(language === 'ja' ? '← 現在' : '← current')).toHaveLength(2);
-        const stepLabel = language === 'ja' ? 'same（same の並列サブステップ）' : 'same (parallel substep of same)';
+        expect(treeRows.split(language === 'ja' ? '← Now' : '← current')).toHaveLength(2);
+        const stepLabel = language === 'ja' ? 'same(same Linear substep)' : 'same (parallel substep of same)';
         expectPhase(call.instruction, language, stepLabel, index === 0 ? 1 : 3, 1);
-        expect(section(call.system, language === 'ja' ? '担当' : 'Assignment')).toContain(`- ${language === 'ja' ? 'ステップ' : 'Step'}: ${stepLabel}\n- Step Iteration: 1\n- Iteration: 1/5`);
+        expect(section(call.system, language === 'ja' ? 'Officer' : 'Assignment')).toContain(`- ${language === 'ja' ? 'Steps' : 'Step'}: ${stepLabel}\n- Step Iteration: 1\n- Iteration: 1/5`);
       }
     }
   });

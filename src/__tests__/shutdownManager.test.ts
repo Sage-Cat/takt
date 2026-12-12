@@ -56,7 +56,7 @@ describe('ShutdownManager', () => {
     }
   });
 
-  it('1回目SIGINTでgracefulコールバックを呼ぶ', () => {
+  it('Call the same callback with SIGINT', () => {
     const onGraceful = vi.fn();
     const onForceKill = vi.fn();
 
@@ -75,7 +75,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('graceful timeoutでforceコールバックを呼ぶ', () => {
+  it('We’re going to go through all of the elements in the list', () => {
     vi.useFakeTimers();
     const onGraceful = vi.fn();
     const onForceKill = vi.fn();
@@ -96,7 +96,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('2回目SIGINTで即時forceコールバックを呼び、timeoutを待たない', () => {
+  it('The next time I call the post call, I’ll call the second SIGINT', () => {
     vi.useFakeTimers();
     const onGraceful = vi.fn();
     const onForceKill = vi.fn();
@@ -119,7 +119,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('環境変数未設定時は通常モードでデフォルト10_000msを使う', () => {
+  it('Use 10000ms in normal mode for unset environment variables', () => {
     vi.useFakeTimers();
     const onGraceful = vi.fn();
     const onForceKill = vi.fn();
@@ -141,7 +141,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('TAKT_NO_TTY=1 のときはデフォルト5_000msを使う', () => {
+  it('Use default 5_000ms for TAKT_NO_TTY=1', () => {
     vi.useFakeTimers();
     process.env.TAKT_NO_TTY = '1';
     const onGraceful = vi.fn();
@@ -164,7 +164,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('環境変数設定時はその値をtimeoutとして使う', () => {
+  it('We’re going to use the value of the variable', () => {
     vi.useFakeTimers();
     process.env.TAKT_SHUTDOWN_TIMEOUT_MS = '25';
     const onGraceful = vi.fn();
@@ -187,7 +187,7 @@ describe('ShutdownManager', () => {
     manager.cleanup();
   });
 
-  it('不正な環境変数値ではエラーをthrowする', () => {
+  it('Bad environment variable number', () => {
     process.env.TAKT_SHUTDOWN_TIMEOUT_MS = '0';
 
     expect(

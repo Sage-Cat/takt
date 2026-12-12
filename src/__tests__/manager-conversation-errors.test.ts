@@ -70,7 +70,7 @@ describe('conversationErrorResult', () => {
     expect(conversationErrorResult(new ConversationError('invalid_input'), 'ja')).toEqual({
       kind: 'error',
       code: 'invalid_input',
-      message: '操作の入力が正しくありません。',
+      message: 'The operation input is invalid.',
     });
   });
 });

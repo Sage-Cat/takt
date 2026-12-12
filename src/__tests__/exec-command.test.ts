@@ -3207,7 +3207,7 @@ describe('exec command setup', () => {
     });
     mockReadMultilineInput
       .mockResolvedValueOnce('/setup')
-      .mockResolvedValueOnce('ワーカーにテストを要求して')
+      .mockResolvedValueOnce('Request a test to a worker')
       .mockResolvedValueOnce('/cancel');
     mockSelectOptionQueue(
       'workers',

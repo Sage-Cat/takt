@@ -1463,7 +1463,7 @@ describe('conversation session application API', () => {
         '../features/interactive/interactiveApplication.js',
       );
       mockBuildSummaryPrompt.mockImplementation(actual.buildConversationSummaryPrompt);
-      const note = lang === 'ja' ? 'それでお願いします' : 'That works for me.';
+      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
       const history = hasHistory ? [{ role: 'user' as const, content: 'Use iOS only.' }] : [];
       const session = createConversationSession({
         cwd: '/repo', formalSpec: false, modelCheckTimeoutSeconds: 300,
@@ -1536,13 +1536,13 @@ describe('conversation session application API', () => {
     const abortController = new AbortController();
 
     const result = await session.createTaskInstruction({
-      userNote: 'worktree で実行できるように積んで',
+      userNote: 'worktree Can be executed',
       abortSignal: abortController.signal,
     });
 
     expect(mockBuildSummaryPrompt).toHaveBeenCalledWith(
       [{ role: 'user', content: 'implement ACP support' }, { role: 'assistant', content: 'Assistant answer' }],
-      'worktree で実行できるように積んで',
+      'worktree Can be executed',
       'en',
       'summary context',
       false,
@@ -1581,9 +1581,9 @@ describe('conversation session application API', () => {
       strategy: { systemPrompt: 'system prompt', modelCheckTimeoutSeconds: 300, allowedTools: [],
         transformPrompt: (message) => message, summaryPromptBuilder },
     });
-    const result = await session.createTaskInstruction({ userNote: '監査ログを追加してタスクに積んで', userNoteSource: 'acp' });
+    const result = await session.createTaskInstruction({ userNote: 'Add audit log to the task', userNoteSource: 'acp' });
     expect(summaryPromptBuilder).toHaveBeenCalledWith(expect.objectContaining({
-      history: [], userNote: '監査ログを追加してタスクに積んで', userNoteSource: 'acp',
+      history: [], userNote: 'Add audit log to the task', userNoteSource: 'acp',
     }));
     expect(mockCallAIWithRetry.mock.calls[0]?.[0]).toBe('custom summary prompt');
     expect(result.kind).toBe('workflow_execution_requested');
@@ -1602,7 +1602,7 @@ describe('conversation session application API', () => {
     });
 
     const result = await session.createTaskInstruction({
-      userNote: 'この内容をタスクに積んで。workflow: review',
+      userNote: 'This content is added to the task.workflow: review',
     });
 
     expect(result).toEqual({
@@ -1619,7 +1619,7 @@ describe('conversation session application API', () => {
 
   it('should include a workflow identifier from user conversation history', async () => {
     const session = createSession();
-    await session.handleUserMessage({ text: 'workflow: review で ACP enqueue の実装方針を相談したい' });
+    await session.handleUserMessage({ text: 'workflow: review  ACP enqueue I want to consult the implementation policy of' });
     mockCallAIWithRetry.mockResolvedValueOnce({
       result: {
         content: 'Implement ACP support.',
@@ -1630,7 +1630,7 @@ describe('conversation session application API', () => {
     });
 
     const result = await session.createTaskInstruction({
-      userNote: 'この内容をタスクに積んで',
+      userNote: 'So let’s take a look at this',
     });
 
     expect(result).toEqual({
@@ -1657,7 +1657,7 @@ describe('conversation session application API', () => {
     });
 
     const result = await session.createTaskInstruction({
-      userNote: 'この内容をタスクに積んで',
+      userNote: 'So let’s take a look at this',
     });
 
     expect(result).toEqual({
@@ -1855,7 +1855,7 @@ describe('conversation session application API', () => {
       cwd: '/repo',
       formalSpec: true,
       modelCheckTimeoutSeconds: 300,
-      initialUserMessage: 'ACP対応を追加する',
+      initialUserMessage: 'ACP I’ll add a response',
       ctx: makeSessionContext(),
       strategy: {
         modelCheckTimeoutSeconds: 300,
@@ -1877,7 +1877,7 @@ describe('conversation session application API', () => {
 
     await session.handleUserMessage({ text: '/verify' });
 
-    expect(mockCallAIWithRetry.mock.calls[0]?.[0]).toContain('ACP対応を追加する');
+    expect(mockCallAIWithRetry.mock.calls[0]?.[0]).toContain('ACP I’ll add a response');
   });
 
   it('should pass the resolved workflow and source context to the summary prompt', async () => {

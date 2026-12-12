@@ -133,7 +133,7 @@ describe('readline operation feedback', () => {
     handler.mockResolvedValue(notice);
     const summary = vi.fn((_options: SummaryPromptOptions) => 'Summary prompt');
 
-    await run(['Prepare a login fix', `/${command}`, 'どうなった？', '/go', '/cancel'], {
+    await run(['Prepare a login fix', `/${command}`, 'What’s happening?', '/go', '/cancel'], {
       summaryPromptBuilder: summary, selectGoAction: vi.fn().mockResolvedValue('continue'),
     });
 
@@ -147,7 +147,7 @@ describe('readline operation feedback', () => {
     }
     expect(doubles.info).toHaveBeenCalledWith(notice);
     expect(doubles.ai.mock.calls[1]?.[0]).toContain(notice);
-    expect(doubles.ai.mock.calls[1]?.[0]).toContain('どうなった？');
+    expect(doubles.ai.mock.calls[1]?.[0]).toContain('What’s happening?');
     expect(summary.mock.calls[0]?.[0].history.map((message) => message.content)).toContain(notice);
     expect(doubles.ai).toHaveBeenCalledTimes(3);
   });
@@ -182,7 +182,7 @@ describe('readline operation feedback', () => {
     const dispatch = vi.fn().mockRejectedValue(failure);
     const summary = vi.fn((_options: SummaryPromptOptions) => 'Summary prompt');
 
-    await run(['Prepare a login fix', '/go', '積まれた？', '/go', '/cancel'], {
+    await run(['Prepare a login fix', '/go', 'Is it loaded?', '/go', '/cancel'], {
       selectGoAction: vi.fn().mockResolvedValueOnce(action).mockResolvedValue('continue'),
       dispatch, summaryPromptBuilder: summary,
     });
@@ -191,7 +191,7 @@ describe('readline operation feedback', () => {
     expect(doubles.line).toHaveBeenCalledTimes(5);
     expect(doubles.info).toHaveBeenCalledWith(expect.stringContaining(failure.message));
     expect(doubles.ai.mock.calls[2]?.[0]).toContain(failure.message);
-    expect(doubles.ai.mock.calls[2]?.[0]).toContain('積まれた？');
+    expect(doubles.ai.mock.calls[2]?.[0]).toContain('Is it loaded?');
     expect(summary.mock.calls[1]?.[0].history.map((message) => message.content).join('\n')).toContain(failure.message);
   });
 
@@ -207,7 +207,7 @@ describe('readline operation feedback', () => {
     const selectGoAction = vi.fn().mockResolvedValueOnce(action).mockResolvedValue('continue');
     const summary = vi.fn((_options: SummaryPromptOptions) => 'Summary prompt');
 
-    const result = await run(['Prepare a login fix', '/go', 'どうなった？', '/go', '/cancel'], {
+    const result = await run(['Prepare a login fix', '/go', 'What’s happening?', '/go', '/cancel'], {
       selectGoAction, dispatch, summaryPromptBuilder: summary,
     });
 
@@ -215,7 +215,7 @@ describe('readline operation feedback', () => {
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(doubles.info).toHaveBeenCalledWith(notice);
     expect(doubles.ai.mock.calls[2]?.[0]).toContain(notice);
-    expect(doubles.ai.mock.calls[2]?.[0]).toContain('どうなった？');
+    expect(doubles.ai.mock.calls[2]?.[0]).toContain('What’s happening?');
     expect(summary.mock.calls[1]?.[0].history.map((message) => message.content)).toContain(notice);
   });
 
@@ -225,7 +225,7 @@ describe('readline operation feedback', () => {
     const selectGoAction = vi.fn().mockResolvedValueOnce('save_task').mockResolvedValue('continue');
     const summary = vi.fn((_options: SummaryPromptOptions) => 'Summary prompt');
 
-    await run(['Prepare a login fix', '/go', '積まれた？', '/go', '/cancel'], {
+    await run(['Prepare a login fix', '/go', 'Is it loaded?', '/go', '/cancel'], {
       selectGoAction, dispatch, summaryPromptBuilder: summary,
     });
 
@@ -234,7 +234,7 @@ describe('readline operation feedback', () => {
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(doubles.info).toHaveBeenCalledWith(notice);
     expect(doubles.ai.mock.calls[2]?.[0]).toContain(notice);
-    expect(doubles.ai.mock.calls[2]?.[0]).toContain('積まれた？');
+    expect(doubles.ai.mock.calls[2]?.[0]).toContain('Is it loaded?');
     expect(summary.mock.calls[1]?.[0].history.map((message) => message.content)).toContain(notice);
   });
 });

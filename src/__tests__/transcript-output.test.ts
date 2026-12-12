@@ -35,7 +35,7 @@ describe('formatTranscriptEntryOutput', () => {
   });
 
   it.each(['user', 'assistant', 'system'] as const)('should not hard-wrap a long %s paragraph', (role) => {
-    const content = 'a long paragraph with spaces 日本語 '.repeat(100);
+    const content = 'a long paragraph with spaces English '.repeat(100);
     const output = formatTranscriptEntryOutput({ role, content }, FALLBACK_USER_MESSAGE_COLORS);
     expect(toDisplayText(output)).toContain(content);
     expect(output).not.toMatch(/\x1b\[(?:2|3)J/);

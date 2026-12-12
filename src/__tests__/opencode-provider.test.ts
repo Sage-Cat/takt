@@ -336,7 +336,7 @@ describe('OpenCodeProvider tool naming addendum', () => {
     expect(openCodeMocks.callOpenCode.mock.calls.at(-1)?.[2]).toMatchObject({ allowedTools: ['Read'], allowedMcpTools: [] });
   });
 
-  it('YAML guards を設定解決・provider 変換・guard suite まで伝播する', async () => {
+  it('Configure and support YAML guards and transmit to convert and user super', async () => {
     const globalRaw = parseYaml([
       'provider_options:',
       '  opencode:',

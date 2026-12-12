@@ -29,13 +29,13 @@ describe('createStreamDiagnostics', () => {
   });
 
   it('should log connected event with elapsedMs', () => {
-    // Given: 診断オブジェクト
+    // Given: Diagnosis Object
     const diagnostics = createStreamDiagnostics('component', { runId: 'r1' });
 
-    // When: 接続完了を通知する
+    // When: Notify connection completion
     diagnostics.onConnected();
 
-    // Then: elapsedMs を含むデバッグログが出力される
+    // Then: elapsedMs If you have a bug report, it’s going to print out the debug log containing it
     expect(debugMock).toHaveBeenCalledWith('Stream connected', {
       runId: 'r1',
       elapsedMs: 0,
@@ -43,14 +43,14 @@ describe('createStreamDiagnostics', () => {
   });
 
   it('should log first event only once even when called twice', () => {
-    // Given: 診断オブジェクト
+    // Given: Diagnosis Object
     const diagnostics = createStreamDiagnostics('component', { runId: 'r2' });
 
-    // When: first event を2回通知する
+    // When: Notification twice
     diagnostics.onFirstEvent('event-a');
     diagnostics.onFirstEvent('event-b');
 
-    // Then: first event ログは1回だけ出る
+    // The first log only works once
     expect(debugMock).toHaveBeenCalledTimes(1);
     expect(debugMock).toHaveBeenCalledWith('Stream first event', {
       runId: 'r2',
@@ -60,7 +60,7 @@ describe('createStreamDiagnostics', () => {
   });
 
   it('should include eventCount and durationMs on completion', () => {
-    // Given: 複数イベントを処理した診断オブジェクト
+    // Given: Diagnostic object with multiple events
     const diagnostics = createStreamDiagnostics('component', { runId: 'r3' });
     diagnostics.onConnected();
     diagnostics.onEvent('turn.started');
@@ -68,10 +68,10 @@ describe('createStreamDiagnostics', () => {
     diagnostics.onEvent('turn.completed');
     vi.advanceTimersByTime(80);
 
-    // When: 完了通知を行う
+    // When: Do finish notice
     diagnostics.onCompleted('normal', 'done');
 
-    // Then: 集計情報を含む完了ログが出力される
+    // Then: Complete log containing collection information will be printed
     expect(debugMock).toHaveBeenLastCalledWith('Stream completed', {
       runId: 'r3',
       reason: 'normal',
@@ -85,14 +85,14 @@ describe('createStreamDiagnostics', () => {
   });
 
   it('should increment eventCount and use it in stream error log', () => {
-    // Given: 1イベント処理済みの診断オブジェクト
+    // Given: 1 event-processed diagnostic object
     const diagnostics = createStreamDiagnostics('component', { runId: 'r4' });
     diagnostics.onEvent('turn.started');
 
-    // When: ストリームエラーを通知する
+    // When: Notify stream error
     diagnostics.onStreamError('turn.failed', 'failed');
 
-    // Then: eventCount がエラーログに反映される
+    // Then: eventCount is reflected in the error log
     expect(debugMock).toHaveBeenLastCalledWith('Stream error event', {
       runId: 'r4',
       eventType: 'turn.failed',

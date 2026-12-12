@@ -29,7 +29,7 @@ describe('Codex Windows system context configuration', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
     const root = mkdtempSync(join(tmpdir(), 'takt-codex-windows-context-'));
     temporaryDirectories.push(root);
-    const system = join(root, '共有データ');
+    const system = join(root, 'Data sharing');
     const home = join(root, 'home');
     const configDirectory = join(system, 'OpenAI', 'Codex');
     mkdirSync(configDirectory, { recursive: true });

@@ -197,7 +197,7 @@ describe('sensitiveText', () => {
   it.each([
     [['ab', 'abc', 'abcd'], 'zabz ab abc abcd', 'zabz [REDACTED] [REDACTED] [REDACTED]'],
     [['abacredential'], 'xababab', 'xabab[REDACTED]'],
-    [['秘密'], '公開秘密値 秘密', '公開秘密値 [REDACTED]'],
+    [['\u79d8\u5bc6'], '\u516c\u958b\u79d8\u5bc6\u5024 \u79d8\u5bc6', '\u516c\u958b\u79d8\u5bc6\u5024 [REDACTED]'],
     [['Bearer private', 'private'], 'Authorization: Bearer private', 'Authorization: [REDACTED]'],
     [['opaque echo private', 'private'], 'token=opaque echo private next', 'token=[REDACTED] next'],
   ] as const)('masks preview matches and proper suffix prefixes for %j', (values, text, expected) => {
@@ -208,7 +208,7 @@ describe('sensitiveText', () => {
 
   it('bounds the masked preview to the last 8KiB without splitting UTF-8 or consuming the pending line', () => {
     const buffer = new SensitiveTextStreamBuffer();
-    const text = 'omitted-head ' + 'あ'.repeat(3000) + ' tail opaque-';
+    const text = 'omitted-head ' + '\u3042'.repeat(3000) + ' tail opaque-';
     buffer.write(text, { token: 'opaque-value' });
     const preview = buffer.preview({});
     expect(Buffer.byteLength(preview)).toBeLessThanOrEqual(8192);

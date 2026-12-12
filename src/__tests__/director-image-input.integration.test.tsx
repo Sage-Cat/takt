@@ -48,7 +48,7 @@ it('prepares clipboard bytes and waits for preparation before sending the image 
   const c = mount();
   const preparing = deferred<ManagerImageAttachmentReference>();
   c.client.prepareImage.mockReturnValueOnce(preparing.promise);
-  await draft(c, '前\n後');
+  await draft(c, 'Previous\n After');
   c.app.stdin.write('\x01');
   try {
     c.app.stdin.write('\x16');
@@ -59,7 +59,7 @@ it('prepares clipboard bytes and waits for preparation before sending the image 
     expect(c.client.submit).not.toHaveBeenCalled();
     preparing.resolve(image);
     await waitFor(() => expect(c.client.commands()).toEqual([
-      { kind: 'message', text: '前\n[Image #1]後', imageAttachmentIds: [image.id] },
+      { kind: 'message', text: 'Previous\n[Image #1]After', imageAttachmentIds: [image.id] },
     ]));
     expect(readClipboardImage).toHaveBeenCalledOnce();
   } finally { preparing.resolve(image); }
@@ -67,24 +67,24 @@ it('prepares clipboard bytes and waits for preparation before sending the image 
 
 it.each(['\x07', '\x1b\\'])('sends a split OSC image ending in %j with its trailing text', async (terminator) => {
   const c = mount();
-  await draft(c, '前\n後');
+  await draft(c, 'Previous\n After');
   c.app.stdin.write('\x01');
   const encoded = payload();
   c.app.stdin.write('\x1b]');
   c.app.stdin.write(encoded.slice(0, 20));
   c.app.stdin.write(encoded.slice(20));
   if (terminator.startsWith('\x1b')) c.app.stdin.write('\x1b');
-  c.app.stdin.write(terminator.slice(-1) + '末尾');
-  await waitFor(() => expect(c.prompt()).toContain('[Image #1]末尾後'));
+  c.app.stdin.write(terminator.slice(-1) + 'End');
+  await waitFor(() => expect(c.prompt()).toContain('[Image #1]After'));
   c.app.stdin.write(ENTER);
   await waitFor(() => expect(c.client.commands()).toEqual([
-    { kind: 'message', text: '前\n[Image #1]末尾後', imageAttachmentIds: [image.id] },
+    { kind: 'message', text: 'Previous\n[Image #1]After', imageAttachmentIds: [image.id] },
   ]));
   expect(readClipboardImage).not.toHaveBeenCalled();
 });
 
 it.each([
-  ']1337;File=inline=1;size=8:iVBORw0KGgo=\\末尾',
+  ']1337;File=inline=1;size=8:iVBORw0KGgo=\\End',
   '> ]1337;File=inline=1:AAAA',
   '`]1337;File=inline=1:AAAA`',
   '```\n]1337;File=inline=1:AAAA\n```',

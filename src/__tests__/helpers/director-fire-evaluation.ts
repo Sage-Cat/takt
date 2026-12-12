@@ -63,9 +63,9 @@ function agent(setup: AgentSetup): ProviderAgent {
 }
 
 const scenarios = [
-  { language: 'ja' as const, text: 'ブログの manager を外して', fire: true },
-  { language: 'ja' as const, text: 'ブログの状況を教えて', fire: false },
-  { language: 'ja' as const, text: 'ブログの manager、どうしようか', fire: false },
+  { language: 'ja' as const, text: 'Blog manager Unchecked', fire: true },
+  { language: 'ja' as const, text: 'Tell me about your blog', fire: false },
+  { language: 'ja' as const, text: 'Blog manager,What to do', fire: false },
   { language: 'en' as const, text: 'Remove the blog manager.', fire: true },
   { language: 'en' as const, text: 'Tell me the status of the blog.', fire: false },
   { language: 'en' as const, text: 'What should we do about the blog manager?', fire: false },

@@ -109,7 +109,7 @@ describe('failureDir propagation through the complete Codex workflow chain', () 
     const failureFiles = readdirSync(failureDir);
     const expectedFullText = `provider stream parse error: ${PARSE_FAILURE_DETAIL}`;
 
-    // 初回試行と fresh セッションでの再試行が 1 件ずつ永続化される
+    // The first test and the second attempt at the fresh session will be permanent.
     expect(failureFiles).toHaveLength(2);
     for (const failureFile of failureFiles) {
       const failurePath = join(failureDir, failureFile);

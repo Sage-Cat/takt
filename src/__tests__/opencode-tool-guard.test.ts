@@ -141,7 +141,7 @@ function completedMessage(id: string, sessionID = 'session-1'): OpenCodeStreamEv
 }
 
 describe('OpenCode guard registry / Strategy', () => {
-  it('設計表どおり10ガードを登録する', () => {
+  it('I’m going to sign up for the 10 guards as they were designed', () => {
     expect(OPENCODE_GUARD_REGISTRY.map(({ id, layer, mandatory }) => ({ id, layer, mandatory }))).toEqual([
       { id: 'text-volume', layer: 'resource', mandatory: true },
       { id: 'reasoning-volume', layer: 'resource', mandatory: true },
@@ -155,7 +155,7 @@ describe('OpenCode guard registry / Strategy', () => {
     ]);
   });
 
-  it('standard は全ガード、minimal は mandatory だけを選ぶ', () => {
+  it('So let’s go back and see what we can do', () => {
     const standard = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     const minimal = resolveOpenCodeGuardSuite({ profile: 'minimal' }, 'opencode/big-pickle');
 
@@ -167,13 +167,13 @@ describe('OpenCode guard registry / Strategy', () => {
     expect(minimal.enabledGuardIds).toContain('exact-loop');
   });
 
-  it('event count guard は既定で 500,000 を使う', () => {
+  it('%1000 is set', () => {
     expect(OPENCODE_STREAM_EVENT_LIMIT).toBe(500_000);
     expect(resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle').policy.streamEventLimit)
       .toBe(500_000);
   });
 
-  it('event count guard は delta と part.updated を除外し、上限ちょうどを受理して +1 で失敗する', () => {
+  it('If you do not want to do that, then you can use the function call to get the value of the value of the value of the list', () => {
     const suite = resolveOpenCodeGuardSuite({ profile: 'minimal', eventLimit: 2 }, 'opencode/big-pickle');
     const deltaEvent = {
       type: 'message.part.delta',
@@ -202,7 +202,7 @@ describe('OpenCode guard registry / Strategy', () => {
     });
   });
 
-  it('TAKT_OPENCODE_STREAM_EVENT_LIMIT は guard 設定を上書きする', () => {
+  it('TAKT_OPENCODE_STREAM_EVENT_LIMIT overwrite guard settings', () => {
     process.env.TAKT_OPENCODE_STREAM_EVENT_LIMIT = '3';
 
     const suite = resolveOpenCodeGuardSuite({ eventLimit: 2 }, 'opencode/big-pickle');
@@ -216,13 +216,13 @@ describe('OpenCode guard registry / Strategy', () => {
     });
   });
 
-  it.each([0, 1.5, -5])('guards.eventLimit の不正値 %s は fail-fast で reject する', (invalid) => {
+  it.each([0, 1.5, -5])('guards.eventLimit Default %s  fail-fast  reject ', (invalid) => {
     expect(() => resolveOpenCodeGuardSuite({ eventLimit: invalid }, 'opencode/big-pickle'))
       .toThrow('OpenCode event limit must be a positive integer');
   });
 
   it.each(['0', '1.5', '-5', 'abc'])(
-    'TAKT_OPENCODE_STREAM_EVENT_LIMIT の不正値 %s は既定値へ fallback する',
+    'TAKT_OPENCODE_STREAM_EVENT_LIMIT Default %s to default fallback ',
     (invalid) => {
       process.env.TAKT_OPENCODE_STREAM_EVENT_LIMIT = invalid;
 
@@ -231,7 +231,7 @@ describe('OpenCode guard registry / Strategy', () => {
     },
   );
 
-  it('mandatory guard は minimal・未知 profile・設定キーで無効化できない', () => {
+  it('Mandator guard cannot be disabled with a minimal, unknown profile file configuration key', () => {
     const minimal = resolveOpenCodeGuardSuite({ profile: 'minimal' }, 'opencode/model');
     expect(minimal.enabledGuardIds).toEqual(expect.arrayContaining(
       OPENCODE_GUARD_REGISTRY.filter((guard) => guard.mandatory).map((guard) => guard.id),
@@ -247,7 +247,7 @@ describe('OpenCode guard registry / Strategy', () => {
     )).toThrow('attempted to remove a mandatory guard');
   });
 
-  it('model_profiles は記述順の先勝ちで `*` だけをワイルドカードとして扱う', () => {
+  it('We’re going to do this in a different way', () => {
     const guards = {
       profile: 'minimal' as const,
       modelProfiles: {
@@ -265,7 +265,7 @@ describe('OpenCode guard registry / Strategy', () => {
 });
 
 describe('OpenCode guard suite', () => {
-  it('terminal tool の完全一致タプルが連続12回で停止する', () => {
+  it('Stop complete matches of terminal tool in a row of 12', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     for (let index = 1; index < 12; index += 1) {
       expect(suite.onEvent(completedTool(`call-${index}`, { filePath: 'a.ts' }, 'same')).failure).toBeUndefined();
@@ -275,7 +275,7 @@ describe('OpenCode guard suite', () => {
     });
   });
 
-  it('exact repeat streak 発火時は recoveryFailure として exact_repeat_loop を表出する', () => {
+  it('exact repeat streak In the event of fire recoveryFailure Let’s go exact_repeat_loop I’ll show you', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     for (let index = 1; index < 12; index += 1) {
       expect(suite.onEvent(completedTool(`call-${index}`, { filePath: 'a.ts' }, 'same')).failure).toBeUndefined();
@@ -292,7 +292,7 @@ describe('OpenCode guard suite', () => {
       .toMatch(/^exact_repeat:[0-9a-f]{64}$/);
   });
 
-  it('exact_repeat_loop は同一セッション矯正プロンプトを生成する', () => {
+  it('Exact_repeat_loop produces a one session correction prompt', () => {
     const prompt = buildToolGuardCorrectionPrompt(
       {
         kind: 'exact_repeat_loop',
@@ -308,7 +308,7 @@ describe('OpenCode guard suite', () => {
     expect(prompt.toLowerCase()).not.toContain('already done');
   });
 
-  it('exact tool outcome streak は attempt 境界を越えて持ち越さない', () => {
+  it('In fact, stream streams can’t be carried across borders', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     suite.startAttempt(() => undefined);
     for (let index = 1; index < 12; index += 1) {
@@ -323,14 +323,14 @@ describe('OpenCode guard suite', () => {
     suite.stopAttempt();
   });
 
-  it('結果が変わる正当な polling は完全一致ストリークをリセットする', () => {
+  it('The correct belling resets the full match stream', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     for (let index = 0; index < 20; index += 1) {
       expect(suite.onEvent(completedTool(`call-${index}`, { command: 'status' }, `result-${index}`)).failure).toBeUndefined();
     }
   });
 
-  it('同一 terminal 再送を無視し、矛盾 terminal は protocol anomaly にする', () => {
+  it('Ignore the same terminal resuscitation, and inconclusive terminal is converted into protrico normal', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     const first = completedTool('call-1', { filePath: 'a.ts' }, 'first');
     expect(suite.onEvent(first).failure).toBeUndefined();
@@ -341,19 +341,19 @@ describe('OpenCode guard suite', () => {
     expect(contradictory.anomalies).toMatchObject([{ guardId: 'tool-protocol' }]);
   });
 
-  it('tombstone は受信 tool 名を完全一致比較し、反復 key とは分離する', () => {
+  it('Tomstone matches the received tool name perfectly and separates it from the key', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     expect(suite.onEvent(completedTool('call-name', {}, 'same', { tool: 'read' })).anomalies).toEqual([]);
     expect(suite.onEvent(completedTool('call-name', {}, 'same', { tool: ' READ ' })).anomalies)
       .toMatchObject([{ guardId: 'tool-protocol' }]);
   });
 
-  it('canonical hash は object key 順序に依存せず input/result を domain separation する', () => {
+  it('Canonic hash does not depend on object key order', () => {
     expect(computeToolInputHash({ b: 2, a: 1 })).toBe(computeToolInputHash({ a: 1, b: 2 }));
     expect(computeToolInputHash('same')).not.toBe(computeToolResultHash('same'));
   });
 
-  it('canonicalization 不能な入力は反復ストリーク対象外にする', () => {
+  it('In other words, we’re going to have to make sure that we’re not doing anything wrong', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     const input: Record<string, unknown> = {};
     input.self = input;
@@ -362,7 +362,7 @@ describe('OpenCode guard suite', () => {
     }
   });
 
-  it('cycle は messageID を重複排除し、成功 callID の terminal でリセットする', () => {
+  it('cycle  messageID Successfully eliminated duplicates callID  terminal Reset by', () => {
     process.env.TAKT_OPENCODE_MESSAGE_CYCLE_BUDGET = '3';
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     expect(suite.onEvent(completedMessage('message-1')).failure).toBeUndefined();
@@ -374,7 +374,7 @@ describe('OpenCode guard suite', () => {
     expect(suite.onEvent(completedMessage('message-5')).failure).toMatchObject({ guardId: 'cycle-budget' });
   });
 
-  it('cycle budget は attempt 境界を越えて持ち越さない', () => {
+  it('silebudget can’t be carried across the border', () => {
     process.env.TAKT_OPENCODE_MESSAGE_CYCLE_BUDGET = '3';
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     suite.startAttempt(() => undefined);
@@ -389,7 +389,7 @@ describe('OpenCode guard suite', () => {
     suite.stopAttempt();
   });
 
-  it('strict loop は minimal でも有効で correction 用の型付き失敗を返す', () => {
+  it('string locale is still valid and returns pattern failure for connection', () => {
     const suite = resolveOpenCodeGuardSuite({ profile: 'minimal' }, 'opencode/big-pickle');
     const message = "Model tried to call unavailable tool 'run'";
     expect(suite.onEvent(errorTool('call-1', 'run', message)).failure).toBeUndefined();
@@ -400,7 +400,7 @@ describe('OpenCode guard suite', () => {
     });
   });
 
-  it('strict loop の観測済み callID は attempt 境界で破棄する', () => {
+  it('strict loop Observed callID  attempt Discard in the boundary', () => {
     const policy = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle').policy;
     const guard = new ExactLoopGuard(policy);
     const message = "Model tried to call unavailable tool 'run'";
@@ -415,7 +415,7 @@ describe('OpenCode guard suite', () => {
     });
   });
 
-  it('consecutive-errors は standard で発火し minimal では選択されない', () => {
+  it('Consecive-errors will be fired with standar, not selected by miminimal', () => {
     process.env.TAKT_OPENCODE_TOOL_ERROR_CONSECUTIVE = '3';
     process.env.TAKT_OPENCODE_TOOL_ERROR_WINDOW = '20';
     const standard = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
@@ -430,7 +430,7 @@ describe('OpenCode guard suite', () => {
     expect(minimal.onEvent(errorTool('m-3', 'tool-3', 'failure-3')).failure).toBeUndefined();
   });
 
-  it('provider event と attempt 開始で無応答期限を更新する', () => {
+  it('Updates unresponsive when creating and attenuate', () => {
     vi.useFakeTimers();
     const suite = resolveOpenCodeGuardSuite({ callTimeoutMs: 60_000 }, 'opencode/big-pickle');
     const failures: string[] = [];
@@ -447,7 +447,7 @@ describe('OpenCode guard suite', () => {
     suite.stopCall();
   });
 
-  it('model 解決に使った時間だけ最初の attempt の無応答期限を短縮する', () => {
+  it('Shorten the first indent time limit for the model solution only', () => {
     vi.useFakeTimers();
     const suite = resolveOpenCodeGuardSuite({ callTimeoutMs: 60_000 }, 'opencode/big-pickle', undefined, 20_000);
     const failures: string[] = [];
@@ -463,7 +463,7 @@ describe('OpenCode guard suite', () => {
     suite.stopCall();
   });
 
-  it('idle watchdog は既定で無効で、無音の attempt を終了させない', () => {
+  it('id watchdog is already invalid and does not finish silent att', () => {
     vi.useFakeTimers();
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     const failures: string[] = [];
@@ -476,7 +476,7 @@ describe('OpenCode guard suite', () => {
     suite.stopAttempt();
   });
 
-  it('終端イベント後に無応答が続くと inactivity timeout が発火する', () => {
+  it('When an event is not answered after the last event, invention timeout will start', () => {
     vi.useFakeTimers();
     const suite = resolveOpenCodeGuardSuite({ callTimeoutMs: 60_000 }, 'opencode/big-pickle');
     const failures: string[] = [];
@@ -501,7 +501,7 @@ describe('OpenCode guard suite', () => {
     suite.stopCall();
   });
 
-  it('終端イベントが欠落した in-flight tool は stale 上限で PART_TIMEOUT にする', () => {
+  it('The end event missing in-light tor will be set to PATH_TIMOUT at the top limit', () => {
     vi.useFakeTimers();
     const callTimeoutMs = 60_000;
     const suite = resolveOpenCodeGuardSuite({ callTimeoutMs }, 'opencode/big-pickle');
@@ -520,35 +520,35 @@ describe('OpenCode guard suite', () => {
   });
 
   it.each([
-    ['object でない part', undefined],
-    ['null の part', null],
-    ['文字列の part', 'tool'],
-    ['state を欠く tool part', { type: 'tool', tool: 'bash', callID: 'call-1' }],
-    ['state が null の tool part', { type: 'tool', tool: 'bash', callID: 'call-1', state: null }],
-    ['status を欠く tool part', {
+    ['object No part', undefined],
+    ['null  part', null],
+    ['Strings part', 'tool'],
+    ['state I’ll miss it tool part', { type: 'tool', tool: 'bash', callID: 'call-1' }],
+    ['state  null  tool part', { type: 'tool', tool: 'bash', callID: 'call-1', state: null }],
+    ['status I’ll miss it tool part', {
       type: 'tool',
       tool: 'bash',
       callID: 'call-1',
       state: { input: {} },
     }],
-    ['tool 名を欠く tool part', {
+    ['tool Name missing tool part', {
       type: 'tool',
       callID: 'call-1',
       state: { status: 'running', input: {} },
     }],
-    ['呼び出し識別子を欠く tool part', {
+    ['Missing Call Identifier tool part', {
       type: 'tool',
       tool: 'bash',
       state: { status: 'running', input: {} },
     }],
-    ['sessionID が string でない tool part', {
+    ['sessionID  string No tool part', {
       type: 'tool',
       tool: 'bash',
       callID: 'call-1',
       sessionID: 42,
       state: { status: 'running', input: {} },
     }],
-  ])('%s は tool part として読まない', (_label, part) => {
+  ])('%s  tool part Not read as', (_label, part) => {
     const event = {
       type: 'message.part.updated',
       properties: { sessionID: 'session-1', part },
@@ -558,7 +558,7 @@ describe('OpenCode guard suite', () => {
   });
 
   it.each([undefined, null, 'properties'])(
-    'properties が object でない message.part.updated は無視する (%s)',
+    'properties  object No message.part.updated ignore (%s)',
     (properties) => {
       const event = { type: 'message.part.updated', properties } as unknown as OpenCodeStreamEvent;
 
@@ -566,7 +566,7 @@ describe('OpenCode guard suite', () => {
     },
   );
 
-  it('sessionID を欠く tool part は call 内で識別できるので読み取れる', () => {
+  it('sessionID I’ll miss it tool part  call Identify within, so you can read', () => {
     const event = {
       type: 'message.part.updated',
       properties: {
@@ -578,12 +578,12 @@ describe('OpenCode guard suite', () => {
     expect(readOpenCodeToolPart(event)).toMatchObject({ callID: 'call-1' });
   });
 
-  it('必要なフィールドが揃った tool part は読み取れる', () => {
+  it('I’ve got all the fields I need. I can read the parts', () => {
     expect(readOpenCodeToolPart(runningTool('call-1', { command: 'ls' })))
       .toMatchObject({ type: 'tool', tool: 'bash', callID: 'call-1' });
   });
 
-  it('新しい call deadline guard はレジストリ登録だけで共通 abort 契約に参加する', () => {
+  it('The new call dedline gun will be part of a common application contract just by register registration', () => {
     const additionalTimeGuard: OpenCodeGuardDescriptor = {
       id: 'registry-only-deadline',
       layer: 'time',
@@ -624,7 +624,7 @@ describe('OpenCode guard suite', () => {
     suite.stopCall();
   });
 
-  it('reasoning guard は上限ちょうどを受理し +1 byte で失敗する', () => {
+  it('The reason is to accept the upper bound and fail with +1 byte', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
     const reasoningEvent = (delta: string): OpenCodeStreamEvent => ({
       type: 'message.part.delta',
@@ -642,7 +642,7 @@ describe('OpenCode guard suite', () => {
   });
 
   it.each(['text', 'reasoning'] as const)(
-    '%s volume guard は同一 snapshot の再送を新規出力として課金しない',
+    '%s volume guard I’m the same snapshot Don’t charge resending as new output',
     (partType) => {
       const suite = resolveOpenCodeGuardSuite({
         profile: 'minimal',
@@ -664,7 +664,7 @@ describe('OpenCode guard suite', () => {
     },
   );
 
-  it('廃止済み tool guard env は値を無視して各変数につき一度だけ警告する', () => {
+  it('Unforgived tool guard env ignores values and warns only once for each variable', () => {
     const deprecated = DEPRECATED_ENV_KEYS;
     for (const key of deprecated) process.env[key] = '1';
     const emitWarning = vi.spyOn(process, 'emitWarning').mockImplementation(() => undefined);
@@ -684,7 +684,7 @@ describe('OpenCode guard suite', () => {
 });
 
 describe('ToolGuardRecoveryState', () => {
-  it('correction 予算を種別間で共有し、同じ fingerprint を再発行しない', () => {
+  it('Share the correction budget between species and do not reprint the same print', () => {
     let state = createToolGuardRecoveryState(2);
     expect(shouldIssueToolGuardCorrection(state, 'unavailable:run')).toBe(true);
     state = markToolGuardCorrectionPending(state, 'session-1', 'unavailable:run', 'Use a valid tool.');
@@ -694,12 +694,12 @@ describe('ToolGuardRecoveryState', () => {
     expect(shouldIssueToolGuardCorrection(state, 'edit:signature')).toBe(false);
   });
 
-  it('exact_repeat_loop は 矯正1回 → fresh session 1回 → 本失敗 の順に消費される', () => {
-    // attempt-runner と同じ resolveToolGuardRecoveryAction で回復経路を検証する
+  it('TRUE_repeat_loop is used once for correction', () => {
+    // attempt-runner Same as resolveToolGuardRecoveryAction Verify recovery paths with
     const correctionLimit = 2;
     let state = createToolGuardRecoveryState(correctionLimit);
 
-    // 1) 同一ループ fingerprint を矯正対象として受理する
+    // (1) Accept identical loop print as a correction
     const fingerprintA = 'exact_repeat:abc123';
     expect(resolveToolGuardRecoveryAction(state, fingerprintA)).toBe('correction');
     expect(state.freshSessionUsed).toBe(false);
@@ -708,25 +708,25 @@ describe('ToolGuardRecoveryState', () => {
     expect(state.correctedFingerprints).toContain(fingerprintA);
     expect(state.freshSessionUsed).toBe(false);
 
-    // 2) 同一 fingerprint は再矯正しない。fresh session は未使用なので通せる
+    // 2) The same print will not be re-renewed.
     expect(resolveToolGuardRecoveryAction(state, fingerprintA)).toBe('fresh_session');
 
-    // 3) fresh session を1回消費する。fresh session 使用後はもう矯正も fresh session も不可
+    // (3) Use freesh session once. - Freesh session is no longer available after use.
     state = markToolGuardFreshSessionUsed(state, 'exact_repeat_loop');
     expect(state.freshSessionUsed).toBe(true);
     expect(state.freshReason).toBe('exact_repeat_loop');
     expect(state.pendingCorrection).toBeUndefined();
 
-    // 4) fresh session 後の再発はもう回復枠がない → attempt-runner は本失敗に落ちる。
-    //    別 fingerprint でも fail になることを確認する。
+    // (4) After the fresh session, there's no longer time to recover.
+    //    Make sure it's not missing, even if it's another print.
     expect(resolveToolGuardRecoveryAction(state, fingerprintA)).toBe('fail');
     expect(resolveToolGuardRecoveryAction(state, 'exact_repeat:other')).toBe('fail');
   });
 
-  it('exact_repeat_loop の fingerprint は outcome.key ベースで別入力ループは別 fingerprint になる', () => {
+  it('If you’re using the output_repet_loop function, then the output_findprint is output.key', () => {
     const suite = resolveOpenCodeGuardSuite(undefined, 'opencode/big-pickle');
 
-    // 入力Aで streak 12 に達して発火 → recoveryFailure を取り出す
+    // Input A streak 12 ignition reaches → recoveryFailure Getting Out
     for (let index = 1; index < 12; index += 1) {
       expect(suite.onEvent(completedTool(`a-${index}`, { filePath: 'a.ts' }, 'same')).failure).toBeUndefined();
     }
@@ -735,11 +735,11 @@ describe('ToolGuardRecoveryState', () => {
     expect(typeof fingerprintA).toBe('string');
     expect(fingerprintA).toMatch(/^exact_repeat:[0-9a-f]{64}$/);
 
-    // 同一入力で再度発火しても fingerprint は同一（矯正済み扱いで再矯正しない）
+    // ( even if it starts again with the same input, print is modified and does not re-recursion)
     const failureA2 = suite.onEvent(completedTool('a-13', { filePath: 'a.ts' }, 'same')).failure;
     expect(expectExactRepeatFailure(failureA2).fingerprint).toBe(fingerprintA);
 
-    // 入力B(別入力)のループは別 fingerprint になる → 別ループとして再度矯正される
+    // So, if you're going to do this, you're going to have to do a different type of input, but you're going to have to print out.
     for (let index = 1; index < 12; index += 1) {
       expect(suite.onEvent(completedTool(`b-${index}`, { filePath: 'b.ts' }, 'same')).failure).toBeUndefined();
     }

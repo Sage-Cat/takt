@@ -119,7 +119,7 @@ describe('config traced env overrides', () => {
     }
   });
 
-  it('dotted path から traced-config 用の env 名を生成する', () => {
+  it('Generating an env name for the trace-conf from the doced path', () => {
     expect(envVarNameFromPath('provider_options.claude.sandbox.allow_unsandboxed_commands'))
       .toBe('TAKT_PROVIDER_OPTIONS_CLAUDE_SANDBOX_ALLOW_UNSANDBOXED_COMMANDS');
     expect(envVarNameFromPath('provider_options.codex.fast_mode'))
@@ -132,7 +132,7 @@ describe('config traced env overrides', () => {
       .toBe('TAKT_PROVIDER_OPTIONS_DEEPSEEK_HARNESS_REASONING_EFFORT');
   });
 
-  it('global config はホワイトリストされた env のみを反映する', () => {
+  it('Global config only reflects white listed env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\nprovider: claude\n', 'utf-8');
     process.env.TAKT_PROVIDER = 'codex';
@@ -144,7 +144,7 @@ describe('config traced env overrides', () => {
     expect(config.vcsProvider).toBeUndefined();
   });
 
-  it('global config の base_url 明示値は env override より優先される', () => {
+  it('The base_url’s clear value for global conf is preferred to env override', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -168,7 +168,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は provider_options の leaf env override を反映する', () => {
+  it('The result conf will reflect the record of the profile_codings', () => {
     const projectDir = join(testRoot, 'project');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -186,14 +186,14 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('claude permissions の leaf から traced-config 用の env 名を生成する', () => {
+  it('Generating an env name for trace-conf from claude permissions leaves', () => {
     expect(envVarNameFromPath('provider_options.claude.permissions.deny'))
       .toBe('TAKT_PROVIDER_OPTIONS_CLAUDE_PERMISSIONS_DENY');
     expect(envVarNameFromPath('provider_options.claude.permissions.import_user_read_deny'))
       .toBe('TAKT_PROVIDER_OPTIONS_CLAUDE_PERMISSIONS_IMPORT_USER_READ_DENY');
   });
 
-  it('project config は claude permissions の env override を反映する', () => {
+  it('The project’config ’requests the env override of claude permissions', () => {
     const projectDir = join(testRoot, 'project-claude-permissions-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -222,7 +222,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は claude permissions の yaml 値と env override を leaf ごとに反映する', () => {
+  it('Global config reflects a yam value of claude permissions and anv override on each file', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -248,7 +248,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は配列でない claude permissions.deny の env override を拒否する', () => {
+  it('The’progress ’progresss to non-array permissions.deny’ env override', () => {
     const projectDir = join(testRoot, 'project-claude-permissions-env-invalid');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -258,7 +258,7 @@ describe('config traced env overrides', () => {
     expect(() => loadProjectConfig(projectDir)).toThrow();
   });
 
-  it('project config は DeepSeek reasoning_effort の env override を反映する', () => {
+  it('Project conf reflects the env override of DeepSerpenting_effort', () => {
     const projectDir = join(testRoot, 'project-deepseek-reasoning-effort-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -341,7 +341,7 @@ describe('config traced env overrides', () => {
   it.each([
     { configValue: true, envValue: 'false', expectedValue: false },
     { configValue: false, envValue: 'true', expectedValue: true },
-  ])('project config は Codex fast_mode の boolean env override を反映する', ({ configValue, envValue, expectedValue }) => {
+  ])('project config  Codex fast_mode  boolean env override Contact Us', ({ configValue, envValue, expectedValue }) => {
     const projectDir = join(testRoot, `project-codex-fast-mode-${envValue}`);
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -359,7 +359,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は Codex fast_mode の明示値を読み込む', () => {
+  it('Global config will read the clear values for Index Fast_mode', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -372,7 +372,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は Codex permission control の env override を反映する', () => {
+  it('Project conf reflects the env override of the Index permission control control', () => {
     const projectDir = join(testRoot, 'project-codex-permission-control-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -386,7 +386,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it.each([true, false])('project config の network_access=%s と env の Codex permission control を解決する', (networkAccess) => {
+  it.each([true, false])('project config  network_access=%s  env  Codex permission control Resolve', (networkAccess) => {
     const projectDir = join(testRoot, `project-codex-permission-control-env-${networkAccess}`);
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -402,7 +402,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は Codex Skill scope ごとの env override を反映する', () => {
+  it('Project conf reflects the env override per Index kill scope', () => {
     const projectDir = join(testRoot, 'project-codex-skills-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -427,7 +427,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は Claude Skills の boolean env override を反映する', () => {
+  it('The program conf reflects the blue env override of the Claude Skills', () => {
     const projectDir = join(testRoot, 'project-claude-skills-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -450,7 +450,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は Claude Skills の不正な env override を拒否する', () => {
+  it('The project’conf ’refuses invalid env override for Claude Skills', () => {
     const projectDir = join(testRoot, 'project-claude-skills-invalid-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -460,7 +460,7 @@ describe('config traced env overrides', () => {
     expect(() => loadProjectConfig(projectDir)).toThrow(/boolean|enabled/i);
   });
 
-  it('project config は effort 系の env override を traced-config 経由で反映する', () => {
+  it('The procedure conf will reflect env overridide of the exfort system via trace-config', () => {
     const projectDir = join(testRoot, 'project-effort-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -486,7 +486,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config の base_url 明示値は env override より優先される', () => {
+  it('The base_url-value of the procedure’s configuration is preferred to the env override', () => {
     const projectDir = join(testRoot, 'project-base-url-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -512,7 +512,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config はファイル由来の非 loopback base_url を拒否する', () => {
+  it('The procedure config rejects non-loupback base_url from a file', () => {
     const projectDir = join(testRoot, 'project-base-url-external-file');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -589,7 +589,7 @@ describe('config traced env overrides', () => {
       .toThrow('provider_options.deepseek_harness.plugins is not allowed');
   });
 
-  it('project config に base_url がない場合は env override を反映する', () => {
+  it('If you don’t have a base_url in the result conf, reflect env override', () => {
     const projectDir = join(testRoot, 'project-base-url-env-fallback');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -612,7 +612,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は opencode.variant の env override を traced-config 経由で反映する', () => {
+  it('The’progress ’config reflects the opencode. variant env override via trace-conf', () => {
     const projectDir = join(testRoot, 'project-opencode-variant-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -638,7 +638,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は kiro.agent の env override を traced-config 経由で反映する', () => {
+  it('The procedure config reflects kiro.agent env override via trace-config', () => {
     const projectDir = join(testRoot, 'project-kiro-agent-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -660,7 +660,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は pi.extensions の JSON env override を traced-config 経由で反映する', () => {
+  it('The procedure’s configuration file is shown via the trace-config via JSON env override of extensions', () => {
     const projectDir = join(testRoot, 'project-pi-extensions-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -683,7 +683,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は pi.thinking_level を読み込む', () => {
+  it('The procedure configuration reads pi.thing_growth', () => {
     const projectDir = join(testRoot, 'project-pi-thinking-level-config');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -700,7 +700,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は pi.thinking_level の env override を traced-config 経由で反映する', () => {
+  it('The’progress ’config reflects the env overside of pi.thing_grow via transcend-conf', () => {
     const projectDir = join(testRoot, 'project-pi-thinking-level-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -718,7 +718,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は pi.system_prompt_mode の env override を traced-config 経由で反映する', () => {
+  it('The’prompt_mode’ emv override is shown via the transcd-config', () => {
     const projectDir = join(testRoot, 'project-pi-system-prompt-mode-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -766,7 +766,7 @@ describe('config traced env overrides', () => {
     { ...option, configValue: false, envValue: 'true', expectedValue: true },
     { ...option, configValue: true, envValue: 'false', expectedValue: false },
   ]))(
-    'project config は $envName=$envValue の boolean override を反映する',
+    'project config  $envName=$envValue  boolean override Contact Us',
     ({ envName, rawKey, internalKey, configValue, envValue, expectedValue }) => {
       const projectDir = join(testRoot, `project-pi-${rawKey}-${envValue}`);
       const configDir = getProjectConfigDir(projectDir);
@@ -786,7 +786,7 @@ describe('config traced env overrides', () => {
     },
   );
 
-  it('global config は provider_options.kiro.agent を読み込む', () => {
+  it('Global config will read profile_codions. kiro.agent', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -806,7 +806,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は root JSON env で subtree 全体を置き換える', () => {
+  it('The function conf will replace the entire subtree with root JSON env', () => {
     const projectDir = join(testRoot, 'project-root-json');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -835,7 +835,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は root JSON env と leaf env を併用したとき logging.level で leaf を優先する', () => {
+  it('Global config takes priority with loging.low when combined with root JSON env and leftf env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_LOGGING = JSON.stringify({
@@ -850,7 +850,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は root JSON env と leaf env を併用したとき logging.debug で leaf を優先する', () => {
+  it('Global config uses loging.debug when combined with root JSON env and leavef', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_LOGGING = JSON.stringify({
@@ -865,7 +865,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は observability の root JSON env を反映する', () => {
+  it('Global conf is a reflection of the observability root jSON env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_OBSERVABILITY = JSON.stringify({
@@ -885,7 +885,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は observability の root JSON env と leaf env 併用時に leaf を優先する', () => {
+  it('Global conf prioritys leftf when using observability’s root JSON env and leavef env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_OBSERVABILITY = JSON.stringify({
@@ -907,7 +907,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は observability の leaf env override を反映する', () => {
+  it('Prosecutor fig reflects observacity’s record env override', () => {
     const projectDir = join(testRoot, 'project-observability-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -936,7 +936,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は observability の root JSON env と leaf env 併用時に leaf を優先する', () => {
+  it('Example 1. preg_free_serv () example', () => {
     const projectDir = join(testRoot, 'project-observability-root-and-leaf');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -959,7 +959,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は root JSON env と leaf env を併用したとき provider_options で leaf を優先する', () => {
+  it('The result conf is used to preg_get_ends () to create a new environment', () => {
     const projectDir = join(testRoot, 'project-provider-options-root-and-leaf');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -983,7 +983,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('project config は workflow_runtime_prepare の新 env 名を反映する', () => {
+  it('The function conf reflects the new env name for workflow_runtime_prepare', () => {
     const projectDir = join(testRoot, 'project-workflow-runtime-prepare-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -997,7 +997,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_runtime_prepare の root JSON env を反映する', () => {
+  it('The function conf reflects the root JSON env of workflow_runtime_prepare', () => {
     const projectDir = join(testRoot, 'project-workflow-runtime-prepare-root-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1013,7 +1013,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_command_gates の leaf env を反映する', () => {
+  it('The function conf reflects the track env of workflow_commands', () => {
     const projectDir = join(testRoot, 'project-workflow-command-gates-leaf-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1027,7 +1027,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_command_gates の root JSON env を反映する', () => {
+  it('The function conf reflects the root JSON env of workflow_commands', () => {
     const projectDir = join(testRoot, 'project-workflow-command-gates-root-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1044,7 +1044,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('project config は workflow_machine_checks の leaf env を反映する', () => {
+  it('The function conf reflects workingflow_machine_checks’ root env', () => {
     const projectDir = join(testRoot, 'project-workflow-machine-checks-leaf-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1056,7 +1056,7 @@ describe('config traced env overrides', () => {
     expect(config.workflowMachineChecks).toEqual({ customScripts: true });
   });
 
-  it('project config は workflow_arpeggio の新 env 名を反映する', () => {
+  it('The function conf reflects the new env name for workflow_arpeggio', () => {
     const projectDir = join(testRoot, 'project-workflow-arpeggio-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1074,7 +1074,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_arpeggio の root JSON env を反映する', () => {
+  it('The function ig reflects the root jSON env of workflow_arpeggio', () => {
     const projectDir = join(testRoot, 'project-workflow-arpeggio-root-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1094,7 +1094,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_mcp_servers の新 env 名を反映する', () => {
+  it('The function conf reflects the new env name of workflow_mmpp_sert', () => {
     const projectDir = join(testRoot, 'project-workflow-mcp-servers-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1112,7 +1112,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は workflow_mcp_servers の root JSON env を反映する', () => {
+  it('The function conf reflects the root JSON env of the workflow_mmp_sert', () => {
     const projectDir = join(testRoot, 'project-workflow-mcp-servers-root-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1132,7 +1132,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は sync_project_local_takt_on_retry の env override を反映する', () => {
+  it('The function conf will reflect the env override of sync_program_range_takt_on_retry', () => {
     const projectDir = join(testRoot, 'project-sync-project-local-takt-on-retry-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1148,7 +1148,7 @@ describe('config traced env overrides', () => {
     expect(config.syncProjectLocalTaktOnRetry).toBe(true);
   });
 
-  it('project config は auto_requeue_max_attempts と ignore_exceed の env override を反映する', () => {
+  it('The function config reflects auto_request_max_attits and env_exceeded env override', () => {
     const projectDir = join(testRoot, 'project-run-retry-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1166,7 +1166,7 @@ describe('config traced env overrides', () => {
     expect(config.ignoreExceed).toBe(true);
   });
 
-  it('global config は enable_builtin_workflows の新 env 名を反映する', () => {
+  it('Global conf reflects the new env names of unusable_buitin_workflows', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_ENABLE_BUILTIN_WORKFLOWS = 'true';
@@ -1177,7 +1177,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('global config は workflow notification の新 env 名を反映する', () => {
+  it('Global configuration reflects a new env name for workflow notification', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_NOTIFICATION_SOUND_EVENTS_WORKFLOW_COMPLETE = 'true';
@@ -1192,7 +1192,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('global config は workflow_categories_file の新 env 名を反映する', () => {
+  it('Global conf reflects the new env names of workflow_cateries_file', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_CATEGORIES_FILE = '/tmp/workflow-categories.yaml';
@@ -1203,7 +1203,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('global config は workflow_runtime_prepare の root JSON env を反映する', () => {
+  it('Global conf reflects the root JSON env of workflow_runtime_prepare', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_RUNTIME_PREPARE = JSON.stringify({
@@ -1217,7 +1217,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は workflow_command_gates の leaf env を反映する', () => {
+  it('Global conf reflects workingflow_commands’ leavef env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_COMMAND_GATES_CUSTOM_SCRIPTS = 'true';
@@ -1229,7 +1229,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は workflow_command_gates の root JSON env を反映する', () => {
+  it('Global conf reflects the root JSON env of workflow_commands', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_COMMAND_GATES = JSON.stringify({
@@ -1243,7 +1243,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は workflow_machine_checks の root JSON env を反映する', () => {
+  it('Global conf will reflect the root JSON env of workflow_machine_checks', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_MACHINE_CHECKS = JSON.stringify({ custom_scripts: true });
@@ -1253,7 +1253,7 @@ describe('config traced env overrides', () => {
     expect(config.workflowMachineChecks).toEqual({ customScripts: true });
   });
 
-  it('global config は sync_project_local_takt_on_retry の env override を反映する', () => {
+  it('Global config reflects the env override of sync_program_range_takt_on_retry', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -1267,7 +1267,7 @@ describe('config traced env overrides', () => {
     expect(config.syncProjectLocalTaktOnRetry).toBe(false);
   });
 
-  it('global config は auto_requeue_max_attempts と ignore_exceed の env override を反映する', () => {
+  it('Global config reflects auto_requeue_max_attits and env_exceeded env override', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(
       globalConfigPath,
@@ -1283,7 +1283,7 @@ describe('config traced env overrides', () => {
     expect(config.ignoreExceed).toBe(true);
   });
 
-  it('global config は workflow 系 leaf env を反映する', () => {
+  it('Global configuration reflects the workflow system’s leftf env', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_RUNTIME_PREPARE_CUSTOM_SCRIPTS = 'true';
@@ -1315,7 +1315,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は workflow_arpeggio の root JSON env を反映する', () => {
+  it('Global config reflects the root JSON env of workflow_arpeguio', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_ARPEGGIO = JSON.stringify({
@@ -1333,7 +1333,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('global config は workflow_mcp_servers の root JSON env を反映する', () => {
+  it('Global conf reflects the root JSON env of workflow_mmp_servers', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: ja\n', 'utf-8');
     process.env.TAKT_WORKFLOW_MCP_SERVERS = JSON.stringify({
@@ -1352,7 +1352,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は非許可の provider_options env を無視する', () => {
+  it('The procedure conf will ignore unauthorized programs_options env', () => {
     const projectDir = join(testRoot, 'project-non-whitelist');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1370,7 +1370,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は任意の codex reasoning_effort env override を反映する', () => {
+  it('The procedure config reflects any codex argument_effort env override', () => {
     const projectDir = join(testRoot, 'project-custom-codex-effort-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1382,7 +1382,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は任意の claude effort env override を反映する', () => {
+  it('The function config reflects any claud efort env override', () => {
     const projectDir = join(testRoot, 'project-custom-claude-effort-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1394,7 +1394,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('project config は任意の copilot effort env override を反映する', () => {
+  it('The function config reflects any caopator env overradide', () => {
     const projectDir = join(testRoot, 'project-custom-copilot-effort-env');
     const configDir = getProjectConfigDir(projectDir);
     mkdirSync(configDir, { recursive: true });
@@ -1406,7 +1406,7 @@ describe('config traced env overrides', () => {
     });
   });
 
-  it('current logging env は global logging に反映する', () => {
+  it('The current log env reflects in global loging', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: en\n', 'utf-8');
     process.env.TAKT_LOGGING_LEVEL = 'warn';
@@ -1421,7 +1421,7 @@ describe('config traced env overrides', () => {
   });
 
 
-  it('current logging env がある場合も legacy logging env は current を優先する', () => {
+  it('If you have a current log, you have a current log, and you have a current log, and you have a current log', () => {
     mkdirSync(globalTaktDir, { recursive: true });
     writeFileSync(globalConfigPath, 'language: en\n', 'utf-8');
     process.env.TAKT_LOG_LEVEL = 'debug';

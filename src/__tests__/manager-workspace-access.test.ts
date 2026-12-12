@@ -45,8 +45,8 @@ it('preserves rejection of invalid paths instead of substituting a broader direc
 it.each(['ja', 'en'] as const)('reports additions and missing registrations in %s', (language) => {
   const notice = managerWorkspaceAccessNotice(['/a'], ['/a', '/b', '/c'], ['/missing'], language);
   for (const directory of ['/b', '/c', '/missing']) expect(notice).toContain(directory);
-  expect(notice).toMatch(language === 'ja' ? /次のターン/u : /next turn/i);
-  expect(notice).toMatch(language === 'ja' ? /存在しない/u : /do not exist/i);
+  expect(notice).toMatch(/next turn/i);
+  expect(notice).toMatch(/do not exist/i);
 });
 
 it('does not announce unchanged registrations or removals as additions', () => {

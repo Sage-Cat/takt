@@ -89,7 +89,7 @@ vi.mock('node:crypto', async (importOriginal) => {
 describe('manager goal task enqueue', () => {
   let cwd: string;
   let goalBranch: string;
-  const purpose = '入力検証を追加する';
+  const purpose = 'Adding input validation';
   const task = 'input-validation';
   const enqueueTool = 'takt_enqueue_goal_task';
 
@@ -127,7 +127,7 @@ describe('manager goal task enqueue', () => {
 
   async function withEnqueue<T>(action: (client: Client) => Promise<T>): Promise<T> {
     return withServer(cwd, 'manager', async (client) => {
-      // 拒否テストを「ツールが未登録」のエラーで成功させない。
+      // The refusal test cannot be succeeded with an error with an unlisted tool.
       expect((await client.listTools()).tools.map(({ name }) => name)).toContain(enqueueTool);
       return action(client);
     });
@@ -278,7 +278,7 @@ describe('manager goal task enqueue', () => {
     await withEnqueue(async (client) => {
       expect((await enqueue(client)).isError).toBeUndefined();
       const claimed = new TaskRunner(cwd).claimNextTasks(1)[0]!;
-      // 作業ツリーの出力先だけを fixture 内へ固定し、保存済みの土台を実 resolver へ渡す。
+      // Only the output of the work tree will be fixed inside fixture, and the saved foundation will actually be passed to the restorer.
       const resolved = await resolveTaskExecution({
         ...claimed, data: { ...claimed.data!, worktree: join(cwd, 'clones') },
       }, cwd);
@@ -471,7 +471,7 @@ describe('manager goal task enqueue', () => {
   it('preserves earlier work units when the task name collides', async () => {
     await withEnqueue(async (client) => {
       const created: Array<{ taskName: string; purpose: string }> = [];
-      for (const nextPurpose of ['既存の作業', '別の既存作業', purpose]) {
+      for (const nextPurpose of ['Existing work', 'Another existing work', purpose]) {
         const result = await enqueue(client, { purpose: nextPurpose });
         expect(result.isError).toBeUndefined();
         const { taskName } = JSON.parse(firstTextContent(result.content)) as { taskName: string };
@@ -489,7 +489,7 @@ describe('manager goal task enqueue', () => {
   it('recovers a saved task whose goal work unit was not published without enqueueing a duplicate', async () => {
     const units: Array<{ taskName: string; purpose: string }> = [];
     await withEnqueue(async (client) => {
-      for (const nextPurpose of ['保存済みの作業', purpose]) {
+      for (const nextPurpose of ['Saved work', purpose]) {
         const result = await enqueue(client, { purpose: nextPurpose });
         expect(result.isError).toBeUndefined();
         const { taskName } = JSON.parse(firstTextContent(result.content)) as { taskName: string };
@@ -498,7 +498,7 @@ describe('manager goal task enqueue', () => {
     });
     const file = join(cwd, '.takt', 'goals', goalId, 'goal.json');
     const saved = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-    // タスクの保存後、対応するゴール更新だけが公開されなかった状態を再現する。
+    // After saving the task, only the corresponding goal update will be recreated.
     writeFileSync(file, JSON.stringify({ ...saved, }));
 
     await withServer(cwd, 'manager', async (client) => {
@@ -513,15 +513,15 @@ describe('manager goal task enqueue', () => {
   it('keeps both work units when two MCP clients enqueue into the same goal', async () => {
     await withEnqueue(async (first) => withEnqueue(async (second) => {
       const results = await Promise.all([
-        enqueue(first, { purpose: '先行作業' }), enqueue(second, { purpose: '後続作業' }),
+        enqueue(first, { purpose: 'Preliminary work' }), enqueue(second, { purpose: 'Continued Work' }),
       ]);
       for (const result of results) expect(result.isError).toBeUndefined();
       const names = results.map((result) =>
         (JSON.parse(firstTextContent(result.content)) as { taskName: string }).taskName);
       expect(new Set(names).size).toBe(2);
       expect(savedGoalWork()).toEqual(expect.arrayContaining([
-        expect.objectContaining({ taskName: names[0], purpose: '先行作業' }),
-        expect.objectContaining({ taskName: names[1], purpose: '後続作業' }),
+        expect.objectContaining({ taskName: names[0], purpose: 'Preliminary work' }),
+        expect.objectContaining({ taskName: names[1], purpose: 'Continued Work' }),
       ]));
       expect(pendingTasks()).toHaveLength(2);
     }));
@@ -530,7 +530,7 @@ describe('manager goal task enqueue', () => {
   it('preserves both goal updates from independent MCP server processes', async () => {
     const connections: Awaited<ReturnType<typeof connectTestManagerMcp>>[] = [];
     try {
-      // 両サーバーを起動してから同じゴールへ同時に書き込む。
+      // Start both servers and write simultaneously to the same goal.
       const started = await Promise.allSettled([
         connectTestManagerMcp(cwd), connectTestManagerMcp(cwd),
       ]);
@@ -541,7 +541,7 @@ describe('manager goal task enqueue', () => {
       for (const connection of connections) {
         expect((await connection.client.listTools()).tools.map(({ name }) => name)).toContain(enqueueTool);
       }
-      const purposes = ['入力を検証する', '出力を検証する'];
+      const purposes = ['Verify the input', 'Verify output'];
       const results = await Promise.all(connections.map(({ client }, index) => enqueue(client, { purpose: purposes[index] })));
       expect(results.every((result) => result.isError !== true)).toBe(true);
       const names = results.map((result) => (JSON.parse(firstTextContent(result.content)) as { taskName: string }).taskName);
@@ -568,8 +568,8 @@ describe('manager goal task enqueue', () => {
   });
 
   function writeRuntimeAssignments(names: string[]): void {
-    // runtime.yaml の provider セクションと config.yaml の旧 provider 設定は併存できないため、
-    // 旧設定を外して runtime-v1 の assignments だけを定義する。
+    // I'm going to show you how to do this.
+    // Unset the old settings and only define runtime-v1as.
     writeFileSync(join(cwd, '.takt', 'config.yaml'), [
       'branch_name_strategy: romaji', 'base_branch: release',
       'manager:', '  workflows: all', '  auto_run: false',
@@ -851,7 +851,7 @@ describe('local goal integration and inspection through manager MCP', () => {
   let cwd: string;
   let branch: string;
   let base: string;
-  const summary = '受け入れ条件: 出力を取得できる。根拠: fixture のテスト成功と成果物確認。';
+  const summary = 'Acceptance criteria: Get output. Base: fixture Test success and deliverable confirmation.';
   const mergeTool = 'takt_merge_goal_task';
   const completeTool = 'takt_complete_goal';
   const checkTool = 'takt_check_goal_completion';
@@ -884,9 +884,9 @@ describe('local goal integration and inspection through manager MCP', () => {
 
   async function saveLargeGoalHistory() {
     await new GoalStore(cwd).update(goalId, (goal) => ({ ...goal,
-      workLog: Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: '作業'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' })),
-      questions: Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '質問'.repeat(20000), recipient: 'human', status: 'pending' })),
-      notifications: Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '通知'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' })),
+      workLog: Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: 'Work'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' })),
+      questions: Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Question'.repeat(20000), recipient: 'human', status: 'pending' })),
+      notifications: Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Notification'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' })),
     }));
   }
 
@@ -900,7 +900,7 @@ describe('local goal integration and inspection through manager MCP', () => {
     writeFileSync(join(runDir, 'meta.json'), JSON.stringify({ task, workflow: 'safe', runSlug,
       runRoot: `.takt/runs/${runSlug}`, reportDirectory: `.takt/runs/${runSlug}/reports`, logsDirectory: `.takt/runs/${runSlug}/logs`,
       contextDirectory: `.takt/runs/${runSlug}/context`, status: 'completed', startTime: '2026-10-14T00:00:00Z' }));
-    writeFileSync(join(runDir, 'reports', 'large.md'), '日本語'.repeat(100000));
+    writeFileSync(join(runDir, 'reports', 'large.md'), 'English'.repeat(100000));
     const responses: unknown[] = [];
     for (const toolSet of ['manager', 'read-only'] as const) await withServer(cwd, toolSet, async (client) => {
       for (const name of ['takt_get_goal', 'takt_list_goals', 'takt_get_run']) {
@@ -911,7 +911,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       }
       const report = await client.callTool({ name: 'takt_get_run', arguments: { cwd, runSlug, view: 'report', report: 'large.md', maxBytes: 12 } });
       expect(report.isError).toBeUndefined();
-      expect(JSON.parse(firstTextContent(report.content))).toMatchObject({ report: { content: '日本語日', truncated: true, nextOffset: 12 } });
+      expect(JSON.parse(firstTextContent(report.content))).toMatchObject({ report: { content: 'English', truncated: true, nextOffset: 12 } });
       for (const offset of [0, 4096]) {
         const result = await client.callTool({ name: 'takt_get_run', arguments: { cwd, runSlug, view: 'task', offset } });
         expect(result.isError).toBeUndefined();
@@ -924,7 +924,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       }
       const entry = await client.callTool({ name: 'takt_get_goal', arguments: { cwd, goalId, path: 'workLog.0.summary', textOffset: 12, maxBytes: 12 } });
       expect(entry.isError).toBeUndefined();
-      expect(JSON.parse(firstTextContent(entry.content))).toMatchObject({ content: '作業作業', offset: 12, truncated: true });
+      expect(JSON.parse(firstTextContent(entry.content))).toMatchObject({ content: 'Work', offset: 12, truncated: true });
       if (toolSet === 'manager') {
         const tools = (await client.listTools()).tools;
         expect(tools.find((tool) => tool.name === 'takt_list_goal_work_log')!.inputSchema.properties).toHaveProperty('limit');
@@ -1026,7 +1026,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       for (const [path, content] of Object.entries(files)) {
         const hash = run(['hash-object', '-w', '--stdin'], content);
         run(['update-index', '--add', '--cacheinfo', '100644', hash, path]);
-        // 大量の同期 Git 呼び出しで Vitest の通信を止めない。
+        // A lot of sync with Git call doesn't stop Vitest communication.
         await setImmediate();
       }
       const tree = run(['write-tree']);
@@ -1049,7 +1049,7 @@ describe('local goal integration and inspection through manager MCP', () => {
   }
 
   async function call(client: Client, name: string, extra: Record<string, unknown> = {}) {
-    expect((await client.listTools()).tools.map((tool) => tool.name), '拒否を未登録ツールのエラーで代替しない').toContain(name);
+    expect((await client.listTools()).tools.map((tool) => tool.name), 'Don’t replace rejection with unregistered tool errors').toContain(name);
     return client.callTool({ name, arguments: { cwd, goalId, ...extra } });
   }
 
@@ -1477,7 +1477,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       const before = await store.get(goalId);
       const firstNotification = before.notifications!.find(({ kind }) => kind === 'awaiting_merge')!;
       expect(firstNotification.body).toBe(summary);
-      const reason = '  取り込み前に入力検証を修正する  ';
+      const reason = '  Disable input verification before importing  ';
       const reopened = await call(client, reopenTool, { reason });
       expect(reopened.isError, firstTextContent(reopened.content)).toBeUndefined();
       const output = JSON.parse(firstTextContent(reopened.content));
@@ -1488,7 +1488,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       expect(saved.workLog.at(-1)).toMatchObject({ id: output.workLogEntryId, summary: reason });
       expect(saved.notifications).toEqual(before.notifications);
 
-      const enqueued = await call(client, 'takt_enqueue_goal_task', { task: '入力を検証する', purpose: '入力検証の修正', workflow: 'safe' });
+      const enqueued = await call(client, 'takt_enqueue_goal_task', { task: 'Verify the input', purpose: 'Input Verifyion Correction', workflow: 'safe' });
       expect(enqueued.isError, firstTextContent(enqueued.content)).toBeUndefined();
       const { taskName } = JSON.parse(firstTextContent(enqueued.content));
       const runner = new TaskRunner(cwd);
@@ -1501,13 +1501,13 @@ describe('local goal integration and inspection through manager MCP', () => {
       const task = runner.updateRunningTaskExecution(taskName, { runSlug: 'corrective-run', branch: source });
       runner.completeTask({ task, success: true, branch: source,
         completion: { success: true, interrupted: false, branch: source, sha: correctedSha },
-        response: '入力検証を修正した', executionLog: [], startedAt: '2026-10-15T00:00:00Z', completedAt: '2026-10-15T00:01:00Z' });
+        response: 'Fixed input validation', executionLog: [], startedAt: '2026-10-15T00:00:00Z', completedAt: '2026-10-15T00:01:00Z' });
       expect((await call(client, mergeTool, { taskName, expectedSha: correctedSha })).isError).toBeUndefined();
       expectIncluded(correctedSha, branch);
       expect((await store.get(goalId)).completion).toEqual(before.completion);
       const newSha = git(cwd, ['rev-parse', branch]);
       expect(newSha).not.toBe(sha);
-      const newSummary = '入力検証の修正と追加テストを確認した';
+      const newSummary = 'Fixed input validation and confirmed additional tests';
       expect((await call(client, completeTool, { expectedSha: newSha, summary: newSummary })).isError).toBeUndefined();
       const resubmitted = await store.get(goalId);
       expect(resubmitted).toMatchObject({ status: 'awaiting_merge', completion: { goalSha: newSha, summary: newSummary } });
@@ -1522,9 +1522,9 @@ describe('local goal integration and inspection through manager MCP', () => {
     const sha = await commitFiles(branch, { 'result.txt': 'ready\n' });
     git(cwd, ['update-ref', `refs/heads/${branch}`, sha]);
     await withServer(cwd, 'manager', async (client) => {
-      expect((await call(client, completeTool, { expectedSha: sha, summary: '完成根拠'.repeat(20000) })).isError).toBeUndefined();
+      expect((await call(client, completeTool, { expectedSha: sha, summary: 'Completed base'.repeat(20000) })).isError).toBeUndefined();
       const before = await new GoalStore(cwd).get(goalId);
-      const reason = '理'.repeat(128 * 1024);
+      const reason = 'Rifle'.repeat(128 * 1024);
       const result = await call(client, reopenTool, { reason });
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
       expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
@@ -1540,7 +1540,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       expect(saved.workLog.at(-1)).toMatchObject({ id: payload.workLogEntryId, summary: reason });
       const detail = await call(client, 'takt_get_goal', { path: 'workLog.summary', recordId: payload.workLogEntryId, textOffset: 0, maxBytes: 12 });
       expect(detail.isError).toBeUndefined();
-      expect(JSON.parse(firstTextContent(detail.content))).toMatchObject({ content: '理理理理', totalBytes: Buffer.byteLength(reason), nextOffset: 12 });
+      expect(JSON.parse(firstTextContent(detail.content))).toMatchObject({ content: 'Physics', totalBytes: Buffer.byteLength(reason), nextOffset: 12 });
     });
   });
 
@@ -1552,7 +1552,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       await new GoalStore(cwd).update(goalId, (goal) => ({ ...goal, executionStatus }));
       const file = join(cwd, '.takt', 'goals', goalId, 'goal.json');
       const before = readFileSync(file, 'utf8');
-      const result = await call(client, reopenTool, { reason: '追加の修正' });
+      const result = await call(client, reopenTool, { reason: 'Additional fixes' });
       expect(result.isError).toBe(true);
       expect(firstTextContent(result.content)).toContain(executionStatus);
       expect(readFileSync(file, 'utf8')).toBe(before);
@@ -1568,7 +1568,7 @@ describe('local goal integration and inspection through manager MCP', () => {
       git(cwd, ['update-ref', `refs/heads/${branch}`, later]);
       git(cwd, ['update-ref', 'refs/heads/main', sha]);
       const before = await new GoalStore(cwd).get(goalId);
-      const result = await call(client, reopenTool, { reason: '追加の修正' });
+      const result = await call(client, reopenTool, { reason: 'Additional fixes' });
       expect(result.isError).toBe(true);
       expect(firstTextContent(result.content)).toContain('takt_check_goal_completion');
       expect(await new GoalStore(cwd).get(goalId)).toEqual(before);
@@ -1746,7 +1746,7 @@ describe('manager instructions to running goal work', () => {
 
   async function startGoalTask(client: Client, root = cwd) {
     const enqueued = await client.callTool({ name: 'takt_enqueue_goal_task', arguments: {
-      cwd: root, goalId, purpose: '入力検証', task: '入力検証を実装する', workflow: 'safe',
+      cwd: root, goalId, purpose: 'Input Verification', task: 'Implementing input verification', workflow: 'safe',
     } });
     expect(enqueued.isError, firstTextContent(enqueued.content)).toBeUndefined();
     const { taskName } = JSON.parse(firstTextContent(enqueued.content)) as { taskName: string };
@@ -1759,7 +1759,7 @@ describe('manager instructions to running goal work', () => {
     mkdirSync(join(runDirectory, 'logs'), { recursive: true });
     mkdirSync(join(runDirectory, 'reports'), { recursive: true });
     writeFileSync(join(runDirectory, 'meta.json'), JSON.stringify({
-      task: '入力検証を実装する', workflow: 'safe', runSlug,
+      task: 'Implementing input verification', workflow: 'safe', runSlug,
       runRoot: `.takt/runs/${runSlug}`, reportDirectory: `.takt/runs/${runSlug}/reports`,
       contextDirectory: `.takt/runs/${runSlug}/context`, logsDirectory: `.takt/runs/${runSlug}/logs`,
       status: 'running', startTime: '2026-10-15T00:00:00Z', currentStep: 'work',
@@ -1775,7 +1775,7 @@ describe('manager instructions to running goal work', () => {
   }
 
   it.each([
-    { name: 'whitespace and newlines', content: '  範囲は入力検証のみ\n\t追加の変更は不要  \n' },
+    { name: 'whitespace and newlines', content: '  Only input validation\n\t No additional changes  \n' },
     { name: 'maximum-length text and large history', content: 'x'.repeat(128 * 1024) },
   ])('sends and rereads $name for the task enqueued on the same manager connection', async ({ content }) => {
     await withServer(cwd, 'manager', async (client) => {
@@ -1783,7 +1783,7 @@ describe('manager instructions to running goal work', () => {
       const store = new GoalStore(cwd);
       await store.update(goalId, (goal) => ({ ...goal, workLog: Array.from({ length: 80 }, (_, index) => ({
         id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`,
-        summary: '既存記録'.repeat(1000), recordedAt: '2026-10-15T00:00:00Z',
+        summary: 'Existing records'.repeat(1000), recordedAt: '2026-10-15T00:00:00Z',
       })) }));
       const before = await store.get(goalId);
       const result = await client.callTool({ name: 'takt_tell_run', arguments: {
@@ -1834,7 +1834,7 @@ describe('manager instructions to running goal work', () => {
     await withServer(cwd, 'manager', async (client) => {
       const target = await startGoalTask(client);
       const before = snapshot(target);
-      const content = '  追加指示\n ';
+      const content = '  Additional instructions\n ';
       const update = vi.spyOn(GoalStore.prototype, 'update').mockRejectedValue(new Error('write failed'));
       const result = await client.callTool({ name: 'takt_tell_run', arguments: {
         cwd, goalId, taskName: target.taskName, content,
@@ -1864,7 +1864,7 @@ describe('manager instructions to running goal work', () => {
         expect(JSON.parse(readFileSync(join(target.runDirectory, 'meta.json'), 'utf8')).status).toBe('running');
         const before = snapshot(target);
         const result = await client.callTool({ name: 'takt_tell_run', arguments: {
-          cwd, goalId, taskName: target.taskName, content: '  追加指示\n ',
+          cwd, goalId, taskName: target.taskName, content: '  Additional instructions\n ',
         } });
         expect(result.isError).toBe(true);
         expect(snapshot(target)).toEqual(before);
@@ -1893,7 +1893,7 @@ describe('manager instructions to running goal work', () => {
         const before = snapshot(target);
         const localGoal = readFileSync(join(cwd, '.takt', 'goals', goalId, 'goal.json'), 'utf8');
         const result = await client.callTool({ name: 'takt_tell_run', arguments: {
-          cwd: target.root, goalId, taskName: target.taskName, content: '追加指示',
+          cwd: target.root, goalId, taskName: target.taskName, content: 'Additional instructions',
           ...(condition === 'direct runSlug' ? { runSlug: target.runSlug } : {}),
         } });
         expect(result.isError).toBe(true);
@@ -1915,9 +1915,9 @@ describe('goal PR publication and merge through manager MCP', () => {
   let prHeadSha: string;
   let failBodyEdit: boolean;
   let failBodyRead: boolean;
-  const objective = '検証結果を人が確認できるようにする';
-  const summary = '受け入れ条件を満たした。対象のテストが成功した。';
-  const humanChecks = '結果の画面を開き、検証結果が表示されることを確認する。';
+  const objective = 'Enables people to check validation results';
+  const summary = 'I met the terms of acceptance. The test on the subject was successful.';
+  const humanChecks = 'Open the result screen and confirm that the validation result is displayed.';
   const pullRequest = { number: 1950, url: 'https://github.com/example/project/pull/1950' };
   const mergeTool = 'takt_merge_goal_pr';
 
@@ -1933,7 +1933,7 @@ describe('goal PR publication and merge through manager MCP', () => {
     git(cwd, ['init', '--bare', remote]);
     git(cwd, ['remote', 'add', 'origin', remote]);
     git(cwd, ['push', 'origin', 'main']);
-    branch = (await registerFixtureGoal(cwd, { objective, outOfScope: [], acceptanceCriteria: ['検証結果を確認できる'] })).branch;
+    branch = (await registerFixtureGoal(cwd, { objective, outOfScope: [], acceptanceCriteria: ['Check validation results'] })).branch;
     const blob = git(cwd, ['hash-object', '-w', '--stdin'], 'goal result\n');
     const tree = git(cwd, ['mktree'], `100644 blob ${blob}\tgoal-result.txt\n`);
     sha = git(cwd, ['commit-tree', tree, '-p', 'main', '-m', 'Expose goal verification results']);
@@ -2001,8 +2001,8 @@ describe('goal PR publication and merge through manager MCP', () => {
   }
 
   function seedPr(base = 'main') {
-    prs.push({ ...pullRequest, branch, base, title: objective, body: ['## 目的', objective,
-      '## 変更', '- goal-result.txt', '## 確かめたこと', 'Existing review', '## 人が確かめる手順', humanChecks].join('\n\n') });
+    prs.push({ ...pullRequest, branch, base, title: objective, body: ['## Purpose', objective,
+      '## Change', '- goal-result.txt', '## I’m sure I’m', 'Existing review', '## How to make a person', humanChecks].join('\n\n') });
   }
 
   async function saveWaitingGoal() {
@@ -2062,10 +2062,10 @@ describe('goal PR publication and merge through manager MCP', () => {
     git(cwd, ['update-ref', `refs/heads/${branch}`, nextSha]);
     if (failPush) git(cwd, ['remote', 'set-url', '--push', 'origin', join(cwd, 'missing-origin.git')]);
     await withServer(cwd, 'manager', async (client) => {
-      const submitted = await complete(client, { expectedSha: nextSha, summary: '追加成果を確認した。' });
+      const submitted = await complete(client, { expectedSha: nextSha, summary: 'I checked the results.' });
       expect(submitted.isError, firstTextContent(submitted.content)).toBeUndefined();
       expect(await new GoalStore(cwd).get(goalId)).toMatchObject({ status: 'awaiting_merge',
-        completion: { goalSha: nextSha, summary: '追加成果を確認した。' } });
+        completion: { goalSha: nextSha, summary: 'I checked the results.' } });
     });
 
     const before = await new GoalStore(cwd).get(goalId);
@@ -2131,7 +2131,7 @@ describe('goal PR publication and merge through manager MCP', () => {
     await withMerge(async (client) => {
       const call = (name: string, args: Record<string, unknown> = {}) => client.callTool({ name, arguments: { cwd, goalId, ...args } });
       if (reopened) {
-        const result = await call('takt_reopen_goal', { reason: '追加作業のため再開する' });
+        const result = await call('takt_reopen_goal', { reason: 'Resume for additional work' });
         expect(result.isError, firstTextContent(result.content)).toBeUndefined();
         expect(await new GoalStore(cwd).get(goalId)).toMatchObject({ status: 'created', pullRequest, completion: { goalSha: sha } });
       }
@@ -2157,7 +2157,7 @@ describe('goal PR publication and merge through manager MCP', () => {
       const store = new GoalStore(cwd);
       await store.update(goalId, (goal) => ({ ...goal, questions: [{
         id: '650e8400-e29b-41d4-a716-446655440001', kind: 'question', recipient: 'human',
-        body: '取り込みを確認してください', status: 'pending', createdAt: '2026-11-01T00:00:00.000Z',
+        body: 'Please check the intake', status: 'pending', createdAt: '2026-11-01T00:00:00.000Z',
       }] }));
       const before = await store.get(goalId);
       const savedFile = join(cwd, '.takt', 'goals', goalId, 'goal.json');
@@ -2241,16 +2241,16 @@ describe('goal PR publication and merge through manager MCP', () => {
       seedPr();
       const notes = [
         '<!-- This is an auto-generated comment: release notes by coderabbit.ai -->',
-        '* 改善  ', '<!-- end of auto-generated comment: release notes by coderabbit.ai -->',
+        '* Improved  ', '<!-- end of auto-generated comment: release notes by coderabbit.ai -->',
       ].join('\r\n');
-      const prefix = kind === 'marked' ? '## 運用メモ\r\n\r\n公開は金曜日  \r\n\r\n' : '';
+      const prefix = kind === 'marked' ? '## Operation Notes\r\n\r\n Open Friday  \r\n\r\n' : '';
       const suffix = kind === 'legacy without notes' ? '' : `\n\n${notes}`;
       prs[0]!.body = prefix + (kind === 'marked' ? markedBody(prs[0]!.body) : prs[0]!.body) + suffix;
       await withServer(cwd, 'manager', async (client) => {
         const result = await complete(client);
         expect(result.isError, firstTextContent(result.content)).toBeUndefined();
-        const generated = markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-          '## 確かめたこと', summary, '## 人が確かめる手順', humanChecks].join('\n\n'));
+        const generated = markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+          '## I’m sure I’m', summary, '## How to make a person', humanChecks].join('\n\n'));
         expect(prs[0]!.body).toBe(prefix + generated + suffix);
         expect(prs).toHaveLength(1);
         expect(githubPr.createPullRequest).not.toHaveBeenCalled();
@@ -2285,10 +2285,10 @@ describe('goal PR publication and merge through manager MCP', () => {
       const original = await new GoalStore(cwd).get(goalId);
       const notes = [
         '<!-- This is an auto-generated comment: release notes by coderabbit.ai -->',
-        '<!-- coderabbit-ai-generated:v1 -->', '', '## Summary by CodeRabbit', '* 検証を追加  ',
+        '<!-- coderabbit-ai-generated:v1 -->', '', '## Summary by CodeRabbit', '* Add validation  ',
         '<!-- end of auto-generated comment: release notes by coderabbit.ai -->',
       ].join('\n');
-      const appendix = '## 運用メモ\n\n公開は金曜日  ';
+      const appendix = '## Operation Notes\n\n Open Friday  ';
       prs[0]!.body += `\n\n${appendix}\n\n${notes}`;
       const resultBlob = git(cwd, ['hash-object', '-w', '--stdin'], 'goal result\n');
       const testBlob = git(cwd, ['hash-object', '-w', '--stdin'], 'additional test\n');
@@ -2296,25 +2296,25 @@ describe('goal PR publication and merge through manager MCP', () => {
       sha = git(cwd, ['commit-tree', tree, '-p', sha, '-m', 'Add verification coverage']);
       prHeadSha = sha;
       git(cwd, ['update-ref', `refs/heads/${branch}`, sha]);
-      const updatedSummary = '追加テストとレビュー指摘への対応を確認した。';
-      const updatedChecks = '追加した検証結果を画面で確認する。';
+      const updatedSummary = 'Reviewed responses to additional tests and review notes.';
+      const updatedChecks = 'Check the validation result you added on the screen.';
 
       const second = await complete(client, { summary: updatedSummary, humanChecks: updatedChecks });
 
       expect(second.isError, firstTextContent(second.content)).toBeUndefined();
-      const expectedBody = markedBody(['## 目的', objective, '## 変更', '- additional-test.ts', '- goal-result.txt',
-        '## 確かめたこと', updatedSummary, '## 人が確かめる手順', updatedChecks].join('\n\n')) + `\n\n${appendix}\n\n${notes}`;
+      const expectedBody = markedBody(['## Purpose', objective, '## Change', '- additional-test.ts', '- goal-result.txt',
+        '## I’m sure I’m', updatedSummary, '## How to make a person', updatedChecks].join('\n\n')) + `\n\n${appendix}\n\n${notes}`;
       expect(prs[0]!.body).toBe(expectedBody);
       expect(prs[0]!.body).not.toBe(originalBody);
       expect(await new GoalStore(cwd).get(goalId)).toMatchObject({ id: goalId, branch, pullRequest,
         completion: { goalSha: sha, summary: updatedSummary, humanChecks: updatedChecks, changeSummary: { filesChanged: 2 } } });
 
-      const finalSummary = '同じコミットの確認結果を補足した。';
-      const finalChecks = '補足した手順で画面を確認する。';
+      const finalSummary = 'Added the same commit confirmation result.';
+      const finalChecks = 'Check the screen with the supplementary procedure.';
       const third = await complete(client, { summary: finalSummary, humanChecks: finalChecks });
       expect(third.isError, firstTextContent(third.content)).toBeUndefined();
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- additional-test.ts', '- goal-result.txt',
-        '## 確かめたこと', finalSummary, '## 人が確かめる手順', finalChecks].join('\n\n')) + `\n\n${appendix}\n\n${notes}`);
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- additional-test.ts', '- goal-result.txt',
+        '## I’m sure I’m', finalSummary, '## How to make a person', finalChecks].join('\n\n')) + `\n\n${appendix}\n\n${notes}`);
       const saved = await new GoalStore(cwd).get(goalId);
       expect(saved).toMatchObject({ id: goalId, pullRequest, completion: { goalSha: sha, summary: finalSummary, humanChecks: finalChecks } });
       expect(saved.notifications).toEqual(original.notifications);
@@ -2331,11 +2331,11 @@ describe('goal PR publication and merge through manager MCP', () => {
   ])('reports a body $operation failure and retries the same PR with current $retry', async ({ operation, retry }) => {
     const sent = vi.spyOn(goalNotifications, 'sendSavedGoalNotifications').mockResolvedValue();
     await withServer(cwd, 'manager', async (client) => {
-      expect((await complete(client, { summary: '初回確認\n\n- 単体テスト成功' })).isError).toBeUndefined();
+      expect((await complete(client, { summary: 'First time confirmation\n\n- Single test success' })).isError).toBeUndefined();
       const bodyBefore = prs[0]!.body;
       const before = await new GoalStore(cwd).get(goalId);
-      const updatedSummary = '追加の検証に成功した。';
-      const updatedChecks = '追加の結果を確認する。';
+      const updatedSummary = 'Added validation.';
+      const updatedChecks = 'Check additional results.';
       vi.mocked(saveManagerEvent).mockClear();
       sent.mockClear();
       sent.mockImplementation(async (_root, previous, current) => {
@@ -2367,13 +2367,13 @@ describe('goal PR publication and merge through manager MCP', () => {
     });
     await withServer(cwd, 'manager', async (client) => {
       const saved = await new GoalStore(cwd).get(goalId);
-      const updatedSummary = '追加の検証に成功した。';
-      const updatedChecks = '追加の結果を確認する。';
+      const updatedSummary = 'Added validation.';
+      const updatedChecks = 'Check additional results.';
       failBodyEdit = false;
       failBodyRead = false;
       sent.mockReset().mockResolvedValue();
-      const nextSummary = retry === 'checks' ? updatedSummary : '今回の検証結果で再申請する';
-      const nextChecks = retry === 'checks' ? '別の結果を確認する' : updatedChecks;
+      const nextSummary = retry === 'checks' ? updatedSummary : 'Re-apply with this validation result';
+      const nextChecks = retry === 'checks' ? 'Check different results' : updatedChecks;
 
       const retried = await complete(client, { summary: nextSummary, humanChecks: retry === 'omitted checks' ? undefined : nextChecks });
 
@@ -2382,8 +2382,8 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(await new GoalStore(cwd).get(goalId)).toMatchObject({ pullRequest, completion: expectedCompletion, notifications: saved.notifications });
       expect(JSON.parse(firstTextContent(retried.content))).toMatchObject({ completion: expectedCompletion,
         goal: { pullRequest, completion: expectedCompletion } });
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-        '## 確かめたこと', nextSummary, '## 人が確かめる手順', nextChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+        '## I’m sure I’m', nextSummary, '## How to make a person', nextChecks].join('\n\n')));
       expect(prs).toHaveLength(1);
       expect(githubPr.createPullRequest).toHaveBeenCalledOnce();
       expect(saveManagerEvent).toHaveBeenCalledOnce();
@@ -2488,12 +2488,12 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(before.pullRequest).toBeUndefined();
       expect(prs).toEqual([]);
 
-      const result = await complete(client, { summary: '再試行で差し替えてはいけない根拠', humanChecks: '別の確認手順' });
+      const result = await complete(client, { summary: 'The basis not to be replaced by a retry', humanChecks: 'Another confirmation procedure' });
 
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
       expect(prs).toHaveLength(1);
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-        '## 確かめたこと', summary, '## 人が確かめる手順', humanChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+        '## I’m sure I’m', summary, '## How to make a person', humanChecks].join('\n\n')));
       expect(await store.get(goalId)).toMatchObject({ pullRequest, completion: before.completion });
       expect(JSON.parse(firstTextContent(result.content))).toMatchObject({
         completion: before.completion, goal: { completion: before.completion },
@@ -2507,12 +2507,12 @@ describe('goal PR publication and merge through manager MCP', () => {
     const before = await store.get(goalId);
     expect(before.completion?.humanChecks).toBeUndefined();
     await withServer(cwd, 'manager', async (client) => {
-      const result = await complete(client, { summary: '再試行で差し替えてはいけない根拠' });
+      const result = await complete(client, { summary: 'The basis not to be replaced by a retry' });
 
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
       expect(prs).toHaveLength(1);
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-        '## 確かめたこと', summary, '## 人が確かめる手順', humanChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+        '## I’m sure I’m', summary, '## How to make a person', humanChecks].join('\n\n')));
       const completion = { ...before.completion, humanChecks };
       expect(await store.get(goalId)).toMatchObject({ status: 'awaiting_merge', pullRequest, completion });
       expect(JSON.parse(firstTextContent(result.content))).toMatchObject({ completion, goal: { completion } });
@@ -2550,8 +2550,8 @@ describe('goal PR publication and merge through manager MCP', () => {
       git(remote, ['update-ref', `refs/heads/${branch}`, sha, previousSha]);
       expect(git(cwd, ['rev-parse', branch])).toBe(previousSha);
 
-      const newSummary = '更新した先端で受け入れ条件を確認し直した。';
-      const newChecks = '更新後の検証結果を画面で確認する。';
+      const newSummary = 'I checked the acceptance condition at the updated tip.';
+      const newChecks = 'Check the validation result after updating.';
       const result = await complete(client, { summary: newSummary, humanChecks: newChecks });
 
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
@@ -2561,8 +2561,8 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(saved).toMatchObject({ status: 'awaiting_merge', pullRequest, completion });
       expect(JSON.parse(firstTextContent(result.content))).toMatchObject({ completion, goal: { completion } });
       expect(prs).toHaveLength(1);
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-        '## 確かめたこと', newSummary, '## 人が確かめる手順', newChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+        '## I’m sure I’m', newSummary, '## How to make a person', newChecks].join('\n\n')));
       expect(git(remote, ['rev-parse', `refs/heads/${branch}`])).toBe(sha);
 
       const stale = await complete(client, { expectedSha: previousSha });
@@ -2597,14 +2597,14 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(await isGoalContentIncluded(cwd, approvedSha, approvedSha, undefined)).toBe(true);
       expect(await isGoalContentIncluded(cwd, sha, approvedSha, undefined)).toBe(false);
 
-      const reopened = await client.callTool({ name: 'takt_reopen_goal', arguments: { cwd, goalId, reason: '根拠を訂正する' } });
+      const reopened = await client.callTool({ name: 'takt_reopen_goal', arguments: { cwd, goalId, reason: 'Correct the basis' } });
       expect(reopened.isError).toBe(true);
       expect(firstTextContent(reopened.content)).toMatch(sameTipCorrection);
       expect(firstTextContent(reopened.content)).toMatch(advancedTipCorrection);
       expect(firstTextContent(reopened.content)).toContain('takt_check_goal_completion');
       expect(await store.get(goalId)).toEqual(before);
 
-      const correctedEvidence = { summary: '取り込み後の追加変更を含めて完成根拠を確認し直した。', humanChecks: '追加変更の検証結果を確認する。' };
+      const correctedEvidence = { summary: 'I re-confirmed the completion base including additional changes after importing.', humanChecks: 'Check the validation results for additional changes.' };
       const stale = await complete(client, { ...correctedEvidence, expectedSha: approvedSha });
       expect(stale.isError).toBe(true);
       expect(await store.get(goalId)).toEqual(before);
@@ -2618,8 +2618,8 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(saved).toMatchObject({ status: 'awaiting_merge', pullRequest, completion });
       expect(JSON.parse(firstTextContent(result.content))).toMatchObject({ completion, goal: { completion } });
       expect(prs).toHaveLength(1);
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt',
-        '## 確かめたこと', correctedEvidence.summary, '## 人が確かめる手順', correctedEvidence.humanChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt',
+        '## I’m sure I’m', correctedEvidence.summary, '## How to make a person', correctedEvidence.humanChecks].join('\n\n')));
       expect(git(remote, ['rev-parse', `refs/heads/${branch}`])).toBe(sha);
       expect(git(cwd, ['rev-parse', 'main'])).toBe(approvedSha);
     });
@@ -2635,11 +2635,11 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(before.pullRequest).toBeUndefined();
       git(cwd, ['update-ref', 'refs/heads/main', sha]);
 
-      const reopened = await client.callTool({ name: 'takt_reopen_goal', arguments: { cwd, goalId, reason: '根拠を訂正する' } });
+      const reopened = await client.callTool({ name: 'takt_reopen_goal', arguments: { cwd, goalId, reason: 'Correct the basis' } });
       expect(reopened.isError).toBe(true);
       expect(await store.get(goalId)).toEqual(before);
 
-      const correctedSummary = '実行済みの検証内容に合わせて完成根拠を訂正した。';
+      const correctedSummary = 'Corrected the completion base according to the executed verification.';
       const result = await complete(client, { summary: correctedSummary });
 
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
@@ -2661,7 +2661,7 @@ describe('goal PR publication and merge through manager MCP', () => {
       const check = () => client.callTool({ name: 'takt_check_goal_completion', arguments: { cwd, goalId } });
       expect(JSON.parse(firstTextContent((await check()).content))).toMatchObject({ included: false });
 
-      const reason = 'プルリクエストの宛先が release に変わったため';
+      const reason = 'Pull request destination release To change';
       const corrected = await client.callTool({ name: 'takt_update_goal_branches', arguments: { cwd, goalId, integrationBranch: 'release', reason } });
 
       expect(corrected.isError, firstTextContent(corrected.content)).toBeUndefined();
@@ -2693,7 +2693,7 @@ describe('goal PR publication and merge through manager MCP', () => {
             : condition === 'outside repository' ? { cwd: tmpdir() } : {};
       await withServer(cwd, 'manager', async (client) => {
         const result = await client.callTool({ name: 'takt_update_goal_branches',
-          arguments: { cwd, goalId, integrationBranch: 'release', reason: '宛先の訂正', ...overrides } });
+          arguments: { cwd, goalId, integrationBranch: 'release', reason: 'Correction of destination', ...overrides } });
         expect(result.isError).toBe(true);
       });
       expect(await store.get(goalId)).toEqual(before);
@@ -2746,11 +2746,11 @@ describe('goal PR publication and merge through manager MCP', () => {
 
   it.each([false, true])('recovers the same PR after the local completion save fails (existing PR: %s)', async (existing) => {
     if (existing) await withServer(cwd, 'manager', async (client) => {
-      expect((await complete(client, { summary: '初回確認\n\n- 単体テスト成功' })).isError).toBeUndefined();
+      expect((await complete(client, { summary: 'First time confirmation\n\n- Single test success' })).isError).toBeUndefined();
     });
     const before = await new GoalStore(cwd).get(goalId);
     vi.spyOn(GoalStore.prototype, 'update').mockRejectedValueOnce(new Error('fixture save failed'));
-    const failedSummary = '追加確認\n\n- 追加テスト成功';
+    const failedSummary = 'Add confirmation\n\n- Additional test success';
     await withServer(cwd, 'manager', async (client) => {
       expect((await complete(client, { summary: failedSummary })).isError).toBe(true);
       expect(await new GoalStore(cwd).get(goalId)).toEqual(before);
@@ -2758,15 +2758,15 @@ describe('goal PR publication and merge through manager MCP', () => {
       expect(prs[0]!.body).toContain(failedSummary);
     });
     await withServer(cwd, 'manager', async (client) => {
-      const finalSummary = '最終確認';
+      const finalSummary = 'Final confirmation';
       const retried = await complete(client, { summary: finalSummary });
       expect(retried.isError, firstTextContent(retried.content)).toBeUndefined();
       const saved = await new GoalStore(cwd).get(goalId);
       expect(saved).toMatchObject({ status: 'awaiting_merge', pullRequest, completion: { summary: finalSummary, humanChecks } });
       expect(JSON.parse(firstTextContent(retried.content))).toMatchObject({ completion: saved.completion,
         goal: { pullRequest, completion: saved.completion } });
-      expect(prs[0]!.body).toBe(markedBody(['## 目的', objective, '## 変更', '- goal-result.txt', '## 確かめたこと', finalSummary,
-        '## 人が確かめる手順', humanChecks].join('\n\n')));
+      expect(prs[0]!.body).toBe(markedBody(['## Purpose', objective, '## Change', '- goal-result.txt', '## I’m sure I’m', finalSummary,
+        '## How to make a person', humanChecks].join('\n\n')));
       expect(prs).toHaveLength(1);
       expect(githubPr.createPullRequest).toHaveBeenCalledOnce();
     });
@@ -2789,7 +2789,7 @@ describe('goal PR publication and merge through manager MCP', () => {
     else {
       git(cwd, ['remote', 'set-url', 'origin', environment === 'GitLab'
         ? 'https://gitlab.com/example/project.git' : 'https://bitbucket.org/example/project.git']);
-      // 外部ホストへ接続せず、PR公開の対応環境の判定を確認する。
+      // Do not connect to the external host, but check the public response setting.
       vi.spyOn(goalBranchSync, 'synchronizeGoalBranch').mockResolvedValue({ status: 'unpublished', localSha: sha });
       writeFileSync(join(cwd, '.takt', 'config.yaml'), 'provider: mock\nmanager:\n  auto_run: false\n');
       invalidateResolvedConfigCache(cwd);
@@ -2932,7 +2932,7 @@ describe('task integration status through MCP with real Git', () => {
       { name: 'failed-task', status: 'failed', goalIntegration: 'not_integrated' },
       { name: 'missing-commit-task', status: 'completed', goalIntegration: 'unknown' },
     ]);
-    expect(tasks[4]?.goalIntegrationReason).toEqual(expect.stringMatching(/commit.*(?:missing|not found|unavailable|cannot|could not)|コミット.*(?:見つから|存在し|読み取れ)/i));
+    expect(tasks[4]?.goalIntegrationReason).toEqual(expect.stringMatching(/commit.*(?:missing|not found|unavailable|cannot|could not)|Commitment.*(?:They’ll find us|Contact Us|readable)/i));
     for (const entry of tasks.slice(0, 4)) expect(entry).not.toHaveProperty('goalIntegrationReason');
   }
 
@@ -2961,8 +2961,8 @@ describe('goal creation through the standalone MCP', () => {
   let cwd: string;
   const createGoalTool = 'takt_create_goal';
   const createdId = '750e8400-e29b-41d4-a716-446655440000';
-  const objective = 'MCP から登録したゴールを扱えるようにする';
-  const purpose = '入力検証を追加する';
+  const objective = 'MCP To handle the goals registered from';
+  const purpose = 'Adding input validation';
 
   beforeEach(async () => {
     cwd = realpathSync(mkdtempSync(join(tmpdir(), 'takt-goal-create-')));
@@ -2977,7 +2977,7 @@ describe('goal creation through the standalone MCP', () => {
       'steps:', '  - name: work', '    persona: coder', '    instruction: Implement input validation',
       '    rules:', '      - condition: when(true)', '        next: COMPLETE', '',
     ].join('\n'));
-    // registered イベントの配信を検証するため、この describe では実際の保存処理に戻す。
+    // To verify the release of the registered event, return to the actual storage process in this descrive.
     vi.mocked(saveManagerEvent).mockImplementation(actualManagerEvents.saveManagerEvent!);
   }, 120_000);
 
@@ -2995,8 +2995,8 @@ describe('goal creation through the standalone MCP', () => {
 
   function createArguments(): Record<string, unknown> {
     return {
-      cwd, id: createdId, objective, outOfScope: ['GitHub連携'],
-      acceptanceCriteria: ['登録したゴールが一覧に現れる'], constraints: ['TypeScript を使う'],
+      cwd, id: createdId, objective, outOfScope: ['GitHub Contact Us'],
+      acceptanceCriteria: ['A list of the goals you registered'], constraints: ['TypeScript Use'],
     };
   }
 
@@ -3111,7 +3111,7 @@ describe('goal creation through the standalone MCP', () => {
   it('rejects schema-invalid input at the tool boundary without creating anything', async () => {
     await withServer(cwd, 'all', async (client) => {
       const result = await client.callTool({ name: createGoalTool, arguments: {
-        cwd, id: 'not-a-uuid', objective: '不正な入力', outOfScope: [], acceptanceCriteria: [], constraints: [],
+        cwd, id: 'not-a-uuid', objective: 'Unauthorized input', outOfScope: [], acceptanceCriteria: [], constraints: [],
       } });
       expect(result.isError).toBe(true);
       expect(firstTextContent(result.content)).toContain('Input validation error');
@@ -3155,7 +3155,7 @@ describe('goal creation through the standalone MCP', () => {
       expect((await createGoalThroughMcp(client)).isError).toBeUndefined();
       await new GoalStore(cwd).update(createdId, (goal) => ({ ...goal, questions: [{
         id: questionId, kind: 'question', recipient: 'human',
-        body: '出力形式はどれですか', status: 'pending', createdAt: '2026-11-01T00:00:00.000Z',
+        body: 'Which output format is', status: 'pending', createdAt: '2026-11-01T00:00:00.000Z',
       }] }));
 
       const runSpy = vi.spyOn(autoRun, 'ensureManagerRun').mockResolvedValue(undefined);

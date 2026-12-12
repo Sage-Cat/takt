@@ -37,10 +37,10 @@ it.each(['reply', 'notice', 'error'] as const)('posts the original %s in a Markd
   const { port, input, client } = fixture();
   vi.mocked(input.open).mockResolvedValue({ attachmentId: 'attachment', read: read() });
   vi.mocked(input.submit).mockResolvedValue({ kind: 'accepted', operationId: 'operation' });
-  await port.receive(endpoint, '確認してください');
+  await port.receive(endpoint, 'Please check');
   vi.mocked(client.postThreadMessage).mockClear();
   const record = conversationRecord('/canonical');
-  const message = '## 結果\n**競合の中身**: [PR](https://example.test/pr)\n`**保存する文字**`\n**/*.ts\n\n**/*.js\n説明 ```md\n**x**\n```\n<https://example.test|手順 > 詳細>';
+  const message = '## Result\n**Content of the Competition**: [PR](https://example.test/pr)\n`**Save text**`\n**/*.ts\n\n**/*.js\n Description ```md\n**x**\n```\n<https://example.test|Steps > Details>';
   const result = kind === 'error' ? { kind, code: 'operation_failed', message } : { kind, message };
   const output = { kind: 'result' as const, operationId: 'operation', result };
   const before = structuredClone(output);
@@ -63,13 +63,13 @@ it.each([
   const { port, input, client } = fixture();
   vi.mocked(input.open).mockResolvedValue({ attachmentId: 'attachment', read: read() });
   vi.mocked(input.submit).mockResolvedValue({ kind: 'accepted', operationId: 'operation' });
-  await port.receive(endpoint, '長い返事をください');
+  await port.receive(endpoint, 'Please take a long time');
   const post = vi.mocked(client.postThreadMessage);
   post.mockClear();
   const record = conversationRecord('/canonical');
   const opening = '```ts\n';
   const closing = '\n```';
-  const message = opening + 'あ'.repeat(length - opening.length - mention.length - closing.length) + mention + closing;
+  const message = opening + '\u20AC'.repeat(length - opening.length - mention.length - closing.length) + mention + closing;
   const text = message.replace('<@U012AB3CD>', '&lt;@U012AB3CD>');
   const output = { kind: 'result' as const, operationId: 'operation', result: { kind: 'reply' as const, message } };
   const before = structuredClone(output);
@@ -121,7 +121,7 @@ it.each(['ja', 'en'] as const)('posts labeled repository and optional branches w
       const messages = vi.mocked(client.postThreadMessage).mock.calls.slice(firstMessage);
       const text = messages.map(([, text]) => text).join('\n');
       const blocks = messages.flatMap(([, , blocks]) => blocks ?? []);
-      expect(text).toContain(lang === 'ja' ? 'リポジトリ: /workspace/selected-repository' : 'Repository: /workspace/selected-repository');
+      expect(text).toContain('Repository: /workspace/selected-repository');
       expect(text).toContain(`${getLabel('manager.summary.objective', lang)}:\n${pending.summary.objective}`);
       for (const field of ['startBranch', 'integrationBranch'] as const) {
         const label = getLabel(`manager.summary.${field}`, lang);
@@ -134,9 +134,9 @@ it.each(['ja', 'en'] as const)('posts labeled repository and optional branches w
       }
       expect(text).not.toContain(getLabel('manager.summary.dismissHint', lang));
       expect(blocks).toContainEqual(expect.objectContaining({ type: 'actions', elements: [
-        expect.objectContaining({ action_id: SLACK_GOAL_APPROVE, text: { type: 'plain_text', text: lang === 'ja' ? '登録する' : 'Register goal' } }),
+        expect.objectContaining({ action_id: SLACK_GOAL_APPROVE, text: { type: 'plain_text', text: 'Register goal' } }),
         expect.objectContaining({ action_id: SLACK_GOAL_VERIFY_QUINT }),
-        expect.objectContaining({ text: { type: 'plain_text', text: lang === 'ja' ? '登録せずに会話に戻る' : 'Return to conversation without registering' } }),
+        expect.objectContaining({ text: { type: 'plain_text', text: 'Return to conversation without registering' } }),
       ] }));
     }
   } finally { await port.close(); }
@@ -271,7 +271,7 @@ it.each(['ja', 'en'] as const)('posts explicit empty list items and preserves po
       { revision: record.revision, stateSequence: 1, operationId: 'operation' });
       const [, text, blocks] = vi.mocked(client.postThreadMessage).mock.calls.at(-1)!;
       for (const field of fields) {
-        const items = summary[field].length === 0 ? [lang === 'ja' ? 'なし' : 'None'] : summary[field];
+        const items = summary[field].length === 0 ? ['None'] : summary[field];
         const section = `${getLabel(`manager.summary.${field}`, lang)}:\n${items.map((item) => `- ${item}`).join('\n')}`;
         expect(text).toContain(section);
         expect(blocks).toContainEqual({ type: 'section', text: { type: 'plain_text', text: section } });
@@ -436,7 +436,7 @@ it.each(['resolve', 'open', 'submit'] as const)('posts a sanitized failure reaso
   else vi.mocked(input.submit).mockRejectedValue(error);
 
   try {
-    await port.receive(endpoint, '確認してください');
+    await port.receive(endpoint, 'Please check');
 
     expect(client.postThreadMessage).toHaveBeenCalledExactlyOnceWith(endpoint, expect.any(String));
     const [, message] = vi.mocked(client.postThreadMessage).mock.calls[0]!;
@@ -460,7 +460,7 @@ it.each(['ja', 'en'] as const)('keeps a classified operation failure label uncha
   vi.mocked(input.submit).mockRejectedValue(new ConversationError('operation_failed'));
 
   try {
-    await port.receive(endpoint, '確認してください');
+    await port.receive(endpoint, 'Please check');
 
     expect(client.postThreadMessage).toHaveBeenCalledExactlyOnceWith(endpoint, labels.getLabel('manager.conversation.operation_failed', language));
     expect(input.submit).toHaveBeenCalledOnce();

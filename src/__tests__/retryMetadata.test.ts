@@ -6,7 +6,7 @@ import type { RunMeta } from '../core/workflow/run/run-meta.js';
 import { readRetryMetadataByRunSlug, resolveRetryMetadataFromRunMeta } from '../core/workflow/run/retry-metadata.js';
 
 describe('resolveRetryMetadataFromRunMeta', () => {
-  it('resume_point の root step と iteration を retry metadata の基準にする', () => {
+  it('Set message_point root step and expression as the standard for retry metadata', () => {
     const resumePoint = {
       version: 2 as const,
       stack: [
@@ -46,7 +46,7 @@ describe('resolveRetryMetadataFromRunMeta', () => {
     });
   });
 
-  it('deep child stack を含む resume_point でも root step と iteration を retry metadata の基準にする', () => {
+  it('Even if you’re not using this function, you’re not going to be able to do it', () => {
     const resumePoint = {
       version: 2 as const,
       stack: [
@@ -93,7 +93,7 @@ describe('resolveRetryMetadataFromRunMeta', () => {
     });
   });
 
-  it('resume_point がなければ currentStep と currentIteration にフォールバックする', () => {
+  it('resume_point If it weren’t for you, currentStep  currentIteration Fallback to', () => {
     const runMeta: RunMeta = {
       task: 'Task A',
       workflow: 'default',
@@ -126,7 +126,7 @@ describe('readRetryMetadataByRunSlug', () => {
     fs.rmSync(projectDir, { recursive: true, force: true });
   });
 
-  it('meta.json が壊れていると preserveExisting と warning を返す', () => {
+  it('meta.json if broken preserveExisting  warning return', () => {
     const metaPath = path.join(projectDir, '.takt', 'runs', '20260413-task-a', 'meta.json');
     const warnings: string[] = [];
     fs.mkdirSync(path.dirname(metaPath), { recursive: true });

@@ -86,7 +86,7 @@ it.each([false, true])('publishes only its own saved recovery when another calle
     listTaskStateItems: () => tasks,
     failInterruptedRunningTasks: (_goalId?: string, onRecovered?: (task: TaskState) => void) => {
       const own = tasks.find((task) => task.name === 'own' && task.status === 'running');
-      // 一覧取得と更新の間に、競合相手が other-caller を保存した状態を再現する。
+      // Between fetching and update, the opponent reproduces the state in which the other-caller was saved.
       tasks = tasks.map((task) => record(task.name, 'failed'));
       if (own === undefined) return 0;
       onRecovered?.(record(own.name, 'failed'));

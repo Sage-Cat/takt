@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { listOpenPrs } from '../infra/github/pr.js';
 
 describe('GitHub CLI output buffer', () => {
-  it.skipIf(process.platform === 'win32')('実子プロセスの1MB超PR一覧を終端まで読み取る', () => {
+  it.skipIf(process.platform === 'win32')('of the child process 1MB Oh, no PR Read the list to the end', () => {
     const directory = mkdtempSync(join(tmpdir(), 'takt-gh-buffer-'));
     const originalPath = process.env.PATH;
     const originalResponse = process.env.TAKT_GH_TEST_RESPONSE;

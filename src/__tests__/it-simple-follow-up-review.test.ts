@@ -102,7 +102,7 @@ describe('simple workflow follow-up review', () => {
       expect(reviewPrompts).toHaveLength(2);
       expect(reviewPrompts[0]).not.toContain('REPAIR_PLAN_EVIDENCE');
       expect(reviewPrompts[1]).toContain('REPAIR_PLAN_EVIDENCE');
-      expect(reviewPrompts[1]).not.toContain('参照先の報告 ... はこの run に存在しない');
+      expect(reviewPrompts[1]).not.toContain('Reporting references ... This is run not present');
     },
   );
 });

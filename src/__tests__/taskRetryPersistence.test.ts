@@ -178,7 +178,7 @@ describe('persistFailedTaskRetry', () => {
     expect(mockAssertReusableWorktreePath).toHaveBeenCalledWith('/project', failedTask.worktreePath);
   });
 
-  it('未準備のPR merge cloneがまだ存在しなくても保存済みpathでrequeueする', async () => {
+  it('Even if not prepared PRmerge close exists in saved path', async () => {
     await persistFailedTaskRetry({ ...retryOptions,
       task: { ...failedTask, data: { task: failedTask.content, merge_task: true, merge_clone_prepared: false } },
     });

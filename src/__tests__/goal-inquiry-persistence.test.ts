@@ -41,7 +41,7 @@ describe('inquiry persistence through GoalStore', () => {
     delete legacyGoal.creationOrigin;
     delete legacyGoal.questionRoute;
     const legacy = JSON.stringify({ ...legacyGoal, questions: [{
-      id: questionId, body: '形式はどれですか', recipient: 'human', status: 'answered',
+      id: questionId, body: 'Which format is', recipient: 'human', status: 'answered',
       answer: { text: 'JSON', source: 'mcp', answeredAt: now },
     }] });
     files.set(path, legacy);
@@ -62,7 +62,7 @@ describe('inquiry persistence through GoalStore', () => {
     { answeredBy: 'director', source: 'mcp' },
   ] as const)('writes and restores $answeredBy answers through $source without inferring authorship from source', async ({ answeredBy, source }) => {
     const question = GoalQuestionSchema.parse({
-      id: questionId, body: '形式はどれですか', kind: 'question', questionType: 'routine',
+      id: questionId, body: 'Which format is', kind: 'question', questionType: 'routine',
       recipient: answeredBy, status: 'answered', answer: { text: 'JSON', source, answeredBy, answeredAt: now },
     });
     const goal = { ...goalRecord(), creationOrigin: 'manager' as const, questionRoute: answeredBy, questions: [question] };
@@ -134,8 +134,8 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it('writes and restores an optional permission proposal without mixing it with the inquiry body', async () => {
-    const input = { kind: 'approval' as const, body: 'この操作を許可しますか', operation,
-      permissionProposal: 'この作業場所でgit statusを実行することを許可する' };
+    const input = { kind: 'approval' as const, body: 'Allow this operation', operation,
+      permissionProposal: 'This work place git status Allows you to run' };
     const created = addGoalQuestion(goalRecord(), input);
     const store = new GoalStore('/project');
 
@@ -144,13 +144,13 @@ describe('inquiry persistence through GoalStore', () => {
 
     expect(restored.questions?.[0]).toMatchObject({ body: input.body, permissionProposal: input.permissionProposal });
     expect(JSON.parse(files.get(path)!).questions[0]).toMatchObject({ permissionProposal: input.permissionProposal });
-    await store.update(goalId, (current) => answerGoalQuestion(current, created.questionId, { decision: 'allow', scope: 'project', text: '回答コメント' }, 'tui', 'human'));
+    await store.update(goalId, (current) => answerGoalQuestion(current, created.questionId, { decision: 'allow', scope: 'project', text: 'Comment' }, 'tui', 'human'));
     expect((await store.get(goalId)).questions?.[0]).toMatchObject({ permissionProposal: input.permissionProposal,
-      answer: { decision: 'allow', scope: 'project', text: '回答コメント' } });
+      answer: { decision: 'allow', scope: 'project', text: 'Comment' } });
   });
 
   it('reads legacy JSON without kind as questions while retaining answers and only writes explicit kinds on update', async () => {
-    const pending = { id: questionId, recipient: 'human', body: '形式はどれですか', status: 'pending' };
+    const pending = { id: questionId, recipient: 'human', body: 'Which format is', status: 'pending' };
     const answered = { ...pending, id: '650e8400-e29b-41d4-a716-446655440002', status: 'answered',
       answer: { text: 'JSON', source: 'tui', answeredAt: now } };
     const withdrawn = { ...pending, id: '650e8400-e29b-41d4-a716-446655440003', status: 'withdrawn' };
@@ -172,9 +172,9 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it('writes and restores all three kinds and operation targets', async () => {
-    const question = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
-    const approval = addGoalQuestion(question.goal, { kind: 'approval', body: '操作を許可しますか', operation, targetSha: 'a'.repeat(40) });
-    const request = addGoalQuestion(approval.goal, { kind: 'operation_request', body: '認証を更新してください', targetSha: 'b'.repeat(40) });
+    const question = addGoalQuestion(goalRecord(), { body: 'Which format is' });
+    const approval = addGoalQuestion(question.goal, { kind: 'approval', body: 'Allow operation', operation, targetSha: 'a'.repeat(40) });
+    const request = addGoalQuestion(approval.goal, { kind: 'operation_request', body: 'Please update your certification', targetSha: 'b'.repeat(40) });
     const store = new GoalStore('/project');
 
     await store.create(request.goal);
@@ -188,7 +188,7 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it.each(['once', 'goal', 'project', 'workspace', 'global'] as const)('retains an allowed decision with %s scope after saving and restoring', async (scope) => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'approval', body: '操作を許可しますか', operation });
+    const created = addGoalQuestion(goalRecord(), { kind: 'approval', body: 'Allow operation', operation });
     const store = new GoalStore('/project');
     await store.create(created.goal);
     await store.update(goalId, (current) => answerGoalQuestion(current, created.questionId, { decision: 'allow', scope }, 'tui', 'human'));
@@ -199,7 +199,7 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it('retains a reasonless denial without granting a default scope', async () => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'approval', body: '操作を許可しますか', operation });
+    const created = addGoalQuestion(goalRecord(), { kind: 'approval', body: 'Allow operation', operation });
     const store = new GoalStore('/project');
     await store.create(created.goal);
     await store.update(goalId, (current) => answerGoalQuestion(current, created.questionId, { decision: 'deny' }, 'tui', 'human'));
@@ -211,7 +211,7 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it.each(['completed', 'unable'] as const)('retains the structured %s operation report', async (report) => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: '認証を更新してください' });
+    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: 'Please update your certification' });
     const store = new GoalStore('/project');
     await store.create(created.goal);
     await store.update(goalId, (current) => answerGoalQuestion(current, created.questionId, { report }, 'tui', 'human'));
@@ -220,12 +220,12 @@ describe('inquiry persistence through GoalStore', () => {
   });
 
   it('retains withdrawal reason and time through the existing store update', async () => {
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is' });
     const store = new GoalStore('/project');
     await store.create(created.goal);
-    const saved = await store.update(goalId, (current) => withdrawGoalQuestion(current, created.questionId, '不要になりました'));
+    const saved = await store.update(goalId, (current) => withdrawGoalQuestion(current, created.questionId, 'No need'));
 
     expect((await store.get(goalId)).questions).toEqual(saved.questions);
-    expect(saved.questions?.[0]).toMatchObject({ status: 'withdrawn', withdrawalReason: '不要になりました', withdrawnAt: expect.any(String) });
+    expect(saved.questions?.[0]).toMatchObject({ status: 'withdrawn', withdrawalReason: 'No need', withdrawnAt: expect.any(String) });
   });
 });

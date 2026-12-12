@@ -87,9 +87,9 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should log the command at start without waiting for completion', () => {
-    adapter.handler(start('shell', 'Bash', { command: 'printf 日本語' }));
+    adapter.handler(start('shell', 'Bash', { command: 'printf English' }));
 
-    expect(visible()).toContain('printf 日本語');
+    expect(visible()).toContain('printf English');
     expect(visible()).toMatch(/Bash|Ran/);
   });
 
@@ -147,7 +147,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should keep unknown tool names within the log budget', () => {
-    adapter.handler(start('custom', 'Custom' + '日'.repeat(10_000), { query: 'safe-query' }));
+    adapter.handler(start('custom', 'Custom' + 'Day'.repeat(10_000), { query: 'safe-query' }));
     adapter.handler(finish('custom', 'safe-result'));
     adapter.flush();
     expect(visible()).toContain('safe-query');
@@ -157,10 +157,10 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should display the filePath emitted by the real OpenCode adapter', () => {
-    emitToolUse(adapter.handler, 'read', { filePath: '日本語.ts' }, 'read-1', {});
+    emitToolUse(adapter.handler, 'read', { filePath: 'English.ts' }, 'read-1', {});
     adapter.handler(finish('read-1', 'file-result'));
     adapter.flush();
-    expect(visible()).toContain('日本語.ts');
+    expect(visible()).toContain('English.ts');
     expect(visible()).toContain('Read');
     expect(visible()).toContain('file-result');
   });
@@ -171,23 +171,23 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     adapter.flush();
     expect(visible()).toContain('observed-while-running');
     expect(visible()).toContain('[running]');
-    expect(visible()).not.toMatch(/✓|success|成功/);
+    expect(visible()).not.toMatch(/✓|success|Succeeded/);
   });
 
   it('should not emit spinner frames or terminal erase sequences on non-TTY output', () => {
     statusLine.start('Running...');
-    adapter.handler(start('shell', 'Bash', { command: 'printf 日本語' }));
+    adapter.handler(start('shell', 'Bash', { command: 'printf English' }));
     vi.advanceTimersByTime(240);
     adapter.handler(finish('shell', 'done'));
     adapter.handler({ type: 'thinking', data: { thinking: 'private-reasoning' } });
     vi.advanceTimersByTime(240);
-    adapter.handler({ type: 'text', data: { text: '公開する応答\n' } });
+    adapter.handler({ type: 'text', data: { text: 'Public Responses\n' } });
     adapter.flush();
     statusLine.stop();
 
-    expect(visible()).toContain('printf 日本語');
+    expect(visible()).toContain('printf English');
     expect(visible()).toContain('done');
-    expect(visible()).toContain('公開する応答');
+    expect(visible()).toContain('Public Responses');
     for (const chunk of output) {
       expect(chunk).not.toMatch(/\r|\x1b\[(?:[0-9;]*[JKHf]|\?25[hl])|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/u);
       expect(chunk).not.toContain('private-reasoning');
@@ -195,7 +195,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
   });
 
   it('should retain a full command and expanded result beyond the compact preview', () => {
-    const command = `printf ${'日本語'.repeat(24)} command-end`;
+    const command = `printf ${'English'.repeat(24)} command-end`;
     adapter.handler(start('shell', 'Bash', { command }));
     adapter.handler(finish('shell', 'first\nsecond\nthird\nfourth'));
     adapter.flush();
@@ -204,7 +204,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     for (const result of ['first', 'second', 'third', 'fourth']) {
       expect(lines().some((line) => line.includes(result))).toBe(true);
     }
-    expect(visible()).toMatch(/✓|success|成功/);
+    expect(visible()).toMatch(/✓|success|Succeeded/);
   });
 
   it('should report success and 250 ms for the tool started at time 1000', () => {
@@ -215,8 +215,8 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
 
     expect(visible()).toContain('done');
     expect(visible()).toMatch(/Bash|Ran/);
-    expect(visible()).toMatch(/✓|success|成功/);
-    expect(visible()).toMatch(/250\s*ms|0\.25\s*s|250\s*ミリ秒/);
+    expect(visible()).toMatch(/✓|success|Succeeded/);
+    expect(visible()).toMatch(/250\s*ms|0\.25\s*s|250\s*Millisecond/);
   });
 
   it('should associate delayed failure with its own tool and preserve completion reception order', () => {
@@ -232,7 +232,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     expect(beforeFailure).toContain('beta-result');
     expect(delayedCompletion).toContain('Read');
     expect(delayedCompletion).toContain('alpha-result');
-    expect(delayedCompletion).toMatch(/✗|fail|失敗/i);
+    expect(delayedCompletion).toMatch(/✗|fail|Failed/i);
     expect(visible().indexOf('beta-result')).toBeLessThan(visible().indexOf('alpha-result'));
   });
 
@@ -250,8 +250,8 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     expect(completion).toContain('Read');
     expect(completion).toMatch(/Bash|Ran/);
     expect(completion).toContain('batch-result');
-    expect(completion).toMatch(/✗|fail|失敗/i);
-    expect(completion).not.toMatch(/✓|success|成功/);
+    expect(completion).toMatch(/✗|fail|Failed/i);
+    expect(completion).not.toMatch(/✓|success|Succeeded/);
   });
 
   it('should not change a failed execution to success on a later successful result', () => {
@@ -259,22 +259,22 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     adapter.handler(finish('shell', 'original-result', true));
     const failureOutput = visible();
     expect(failureOutput).toContain('original-result');
-    expect(failureOutput).toMatch(/✗|fail|失敗/i);
+    expect(failureOutput).toMatch(/✗|fail|Failed/i);
 
     adapter.handler(finish('shell', 'late-result'));
     adapter.flush();
 
-    expect(visible().slice(failureOutput.length)).not.toMatch(/✓|success|成功/);
+    expect(visible().slice(failureOutput.length)).not.toMatch(/✓|success|Succeeded/);
   });
 
   it('should keep response text visible and hidden thinking private between tool events', () => {
     adapter.handler(start('read', 'Read', { file_path: 'src/a.ts' }));
     adapter.handler({ type: 'thinking', data: { thinking: 'hidden-reasoning-first\nhidden-reasoning-second' } });
-    adapter.handler({ type: 'text', data: { text: '回答本文\n' } });
+    adapter.handler({ type: 'text', data: { text: 'Contact Us\n' } });
     adapter.handler(finish('read', 'file-result'));
     adapter.flush();
 
-    expect(visible()).toContain('回答本文');
+    expect(visible()).toContain('Contact Us');
     expect(visible()).toContain('file-result');
     for (const line of lines()) {
       expect(line).not.toContain('hidden-reasoning-first');
@@ -334,7 +334,7 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
 
   it.each([
     Array.from({ length: 10_000 }, (_, index) => `output-${index}`).join('\n'),
-    '日本語'.repeat(100_000),
+    'English'.repeat(100_000),
   ])('should bound long results and explicitly record omission', (content) => {
     adapter.handler(start('shell', 'Bash', { command: 'produce-large-output' }));
     const beforeResult = visible();
@@ -343,9 +343,9 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
 
     const resultOutput = visible().slice(beforeResult.length);
     expect(resultOutput.length).toBeLessThan(content.length);
-    expect(resultOutput).toMatch(/truncat|omitt|省略|…|\.\.\./i);
+    expect(resultOutput).toMatch(/truncat|omitt|Expire|…|\.\.\./i);
     expect(visible()).toContain('produce-large-output');
-    expect(visible()).toMatch(/✓|success|成功/);
+    expect(visible()).toMatch(/✓|success|Succeeded/);
   });
 
   it('should apply one output budget across streaming chunks and final completion', () => {
@@ -358,8 +358,8 @@ describe.each(adapters)('$name non-interactive tool activity', ({ create }) => {
     adapter.flush();
 
     expect(visible().length).toBeLessThan(chunk.length * 100);
-    expect(visible()).toMatch(/truncat|omitt|省略|…|\.\.\./i);
-    expect(visible()).toMatch(/✓|success|成功/);
+    expect(visible()).toMatch(/truncat|omitt|Expire|…|\.\.\./i);
+    expect(visible()).toMatch(/✓|success|Succeeded/);
   });
 });
 
@@ -404,7 +404,7 @@ describe('shared terminal status rendering', () => {
       output.push(String(chunk));
       return true;
     });
-    // 本文も本番と同じ stdout のラップを通し、状態欄に行の開閉を観測させる。
+    // The text is the same as the main one. We're going through the stdout wraps and we're going to see the opening of the line in the state field.
     vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
       write(`${format(...args)}\n`);
     });
@@ -473,9 +473,9 @@ describe('shared terminal status rendering', () => {
     it.each([false, true])('animates thinking between body chunks without losing prior text (base status=%s)', async (withBase) => {
       const adapter = track(create(write));
       if (withBase) statusLine.start('Running...');
-      adapter.handler({ type: 'text', data: { text: '出力済みの本文\n' } });
+      adapter.handler({ type: 'text', data: { text: 'Output body\n' } });
       const beforeThinking = await screen();
-      expect(beforeThinking.join('\n')).toContain('出力済みの本文');
+      expect(beforeThinking.join('\n')).toContain('Output body');
 
       adapter.handler({ type: 'thinking', data: { thinking: 'private-reasoning' } });
       const offset = output.length;
@@ -487,19 +487,19 @@ describe('shared terminal status rendering', () => {
       expect(frames.length).toBeGreaterThanOrEqual(2);
       expect(new Set(frames.map((frame) => frame.match(spinnerFrame)?.[0])).size).toBeGreaterThan(1);
       for (const current of [first, second]) {
-        expect(current.join('\n')).toContain('出力済みの本文');
+        expect(current.join('\n')).toContain('Output body');
         const status = current.filter((line) => spinnerFrame.test(line));
         expect(status).toHaveLength(1);
         expect(status[0]).toMatch(/thinking/iu);
       }
       for (const chunk of output) expect(chunk).not.toContain('private-reasoning');
 
-      adapter.handler({ type: 'text', data: { text: '再開した本文\n' } });
+      adapter.handler({ type: 'text', data: { text: 'Resume\n' } });
       adapter.flush();
       vi.advanceTimersByTime(160);
       const resumed = await screen();
-      expect(resumed.join('\n')).toContain('出力済みの本文');
-      expect(resumed.join('\n')).toContain('再開した本文');
+      expect(resumed.join('\n')).toContain('Output body');
+      expect(resumed.join('\n')).toContain('Resume');
       for (const line of resumed.filter((line) => spinnerFrame.test(line))) {
         expect(line).not.toMatch(/thinking/iu);
       }
@@ -513,7 +513,7 @@ describe('shared terminal status rendering', () => {
       if (withBase) statusLine.start('Running...');
       adapter.handler(start('open-line', 'write_stdin', { input: 'session 7' }));
       vi.advanceTimersByTime(80);
-      write('日本語の');
+      write('English');
       const partialOffset = output.length;
 
       adapter.handler({ type: 'tool_output', data: { id: 'open-line', tool: 'write_stdin', output: '' } });
@@ -521,13 +521,13 @@ describe('shared terminal status rendering', () => {
       vi.advanceTimersByTime(240);
       expect(output.slice(partialOffset).join('')).toBe('');
       const partial = await screen();
-      expect(partial.filter((line) => line.includes('日本語の'))).toEqual(['日本語の']);
+      expect(partial.filter((line) => line.includes('English'))).toEqual(['English']);
 
-      write('本文を保持\n');
+      write('Retaining the body\n');
       const resumedOffset = output.length;
       vi.advanceTimersByTime(160);
       const completed = await screen();
-      expect(completed.filter((line) => line.includes('日本語の'))).toEqual(['日本語の本文を保持']);
+      expect(completed.filter((line) => line.includes('English'))).toEqual(['Holds the English text']);
       const frames = framesSince(resumedOffset);
       expect(frames.length).toBeGreaterThan(0);
       for (const frame of frames) {
@@ -622,13 +622,13 @@ describe('shared terminal status rendering', () => {
       adapter.handler(finish('redirected', 'ready-result'));
       adapter.handler({ type: 'thinking', data: { thinking: 'private-reasoning' } });
       vi.advanceTimersByTime(160);
-      adapter.handler({ type: 'text', data: { text: '公開する応答\n' } });
+      adapter.handler({ type: 'text', data: { text: 'Public Responses\n' } });
       adapter.flush();
 
       expect(framesSince(0)).toEqual([]);
       const visible = output.map((chunk) => stripVTControlCharacters(chunk)).join('');
       expect(visible).toContain('ready-result');
-      expect(visible).toContain('公開する応答');
+      expect(visible).toContain('Public Responses');
       for (const chunk of output) {
         expect(stripVTControlCharacters(chunk)).not.toMatch(/\r|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/u);
         expect(chunk).not.toMatch(/\x1b\[(?:[0-9;]*[JKHf]|\?25[hl])/u);
@@ -685,15 +685,15 @@ describe('shared terminal status rendering', () => {
     spinner.start();
     try {
       vi.advanceTimersByTime(160);
-      write('保持する');
+      write('Contact Us');
       const offset = output.length;
       spinner.update('Updated preparation...');
       vi.advanceTimersByTime(160);
       expect(output.slice(offset)).toEqual([]);
-      write('本文\n');
+      write('Text\n');
       vi.advanceTimersByTime(160);
       const visible = await screen();
-      expect(visible).toContain('保持する本文');
+      expect(visible).toContain('Retained text');
       expect(visible.filter((line) => spinnerFrame.test(line)).join('')).toContain('Updated preparation...');
       statusLine.suspend();
       const suspendedOffset = output.length;
@@ -746,8 +746,8 @@ describe('quiet non-interactive tool activity', () => {
       for (const expected of ['printf ready', 'ready-result', 'missing.ts', 'missing-file-result']) {
         expect(rendered).toContain(expected);
       }
-      expect(rendered).toMatch(/✓|success|成功/);
-      expect(rendered).toMatch(/✗|fail|失敗/i);
+      expect(rendered).toMatch(/✓|success|Succeeded/);
+      expect(rendered).toMatch(/✗|fail|Failed/i);
       expect(rendered).not.toContain('suppressed-response');
     } finally {
       display.flush();

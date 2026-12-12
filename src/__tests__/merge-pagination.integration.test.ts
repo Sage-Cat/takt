@@ -62,7 +62,7 @@ function serveOpenPrs(prs: ReturnType<typeof rawPr>[], options: { failPage?: num
 describe('Merge bulk GitHub pagination', () => {
   beforeEach(() => { vi.resetAllMocks(); });
 
-  it.each([100, 101, 201])('%s件のopen PR番号を全ページ確定してから作成順に処理する', async (count) => {
+  it.each([100, 101, 201])('%s The case open PR We’re going to go through all the pages and then we’re going to go through all the numbers', async (count) => {
     const prs = Array.from({ length: count }, (_, index) => rawPr(index + 1));
     const events = serveOpenPrs(prs);
     const executed: number[] = [];
@@ -74,7 +74,7 @@ describe('Merge bulk GitHub pagination', () => {
     expect(result).toEqual({ processedCount: count, mergedCount: count, preparedCount: 0, exitCode: 0 });
   });
 
-  it('詳細取得時にclosedとなったPRを除外し残りの条件を判定する', async () => {
+  it('We’re going to have to do something about this', async () => {
     const events = serveOpenPrs([rawPr(1), rawPr(2, { state: 'closed' }), rawPr(3, { user: { login: 'bob' } })]);
     const executePrWorkflow = vi.fn(async (_request: { prNumber: number }) => ({ success: true, merged: true, outcome: 'merged' as const }));
     expect(await run(executePrWorkflow, { author: 'alice' }))
@@ -83,7 +83,7 @@ describe('Merge bulk GitHub pagination', () => {
     expect(events.slice(0, 1)).toEqual(['list:1']);
   });
 
-  it('後続ページの取得失敗では詳細取得もworkflowも開始しない', async () => {
+  it('It’s not going to work. It’s going to work', async () => {
     const prs = Array.from({ length: 101 }, (_, index) => rawPr(index + 1));
     const events = serveOpenPrs(prs, { failPage: 2 });
     const executePrWorkflow = vi.fn(async () => ({ success: true, merged: true, outcome: 'merged' as const }));

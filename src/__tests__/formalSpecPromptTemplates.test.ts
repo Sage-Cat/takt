@@ -15,21 +15,21 @@ describe('verification artifact retention guidance', () => {
   it.each(['en', 'ja'] as const)('selects confirmed retention or manual recovery instructions for %s', (lang) => {
     const retained = buildFormalSpecInterpretationSystemPrompt(lang, 'passed');
     const unconfirmed = buildFormalSpecInterpretationSystemPrompt(lang, 'error');
-    const retentionClaim = lang === 'ja' ? /成果物は保持されています/ : /artifacts are retained/;
+    const retentionClaim = /artifacts are retained/;
 
     expect(retained).toMatch(retentionClaim);
-    expect(retained).toMatch(lang === 'ja' ? /手動で削除/ : /remove them manually/);
-    expect(unconfirmed).toMatch(lang === 'ja' ? /保持は確定できません/ : /could not be confirmed/);
-    expect(unconfirmed).toMatch(lang === 'ja' ? /手動で退避/ : /copy any needed artifacts manually/);
+    expect(retained).toMatch(/remove them manually/);
+    expect(unconfirmed).toMatch(/could not be confirmed/);
+    expect(unconfirmed).toMatch(/copy any needed artifacts manually/);
     expect(unconfirmed).not.toMatch(retentionClaim);
   });
 
   it.each(['en', 'ja'] as const)('does not infer retention when no status is reported for %s', (lang) => {
     const prompt = buildFormalSpecInterpretationSystemPrompt(lang, undefined);
 
-    expect(prompt).toMatch(lang === 'ja' ? /保持状態は報告されていません/ : /No retention status was reported/);
-    expect(prompt).not.toMatch(lang === 'ja' ? /成果物は保持されています/ : /artifacts are retained/);
-    expect(prompt).toMatch(lang === 'ja' ? /成功時の成果物は解釈後に削除/ : /Successful verification artifacts are removed after interpretation/);
+    expect(prompt).toMatch(/No retention status was reported/);
+    expect(prompt).not.toMatch(/artifacts are retained/);
+    expect(prompt).toMatch(/Successful verification artifacts are removed after interpretation/);
   });
 });
 
@@ -65,9 +65,9 @@ describe('retained verification artifact notice', () => {
       const heading = notice.split('\n')[0]!;
       if (status === 'error') {
         expect(notice).toContain(moveError);
-        expect(heading).toMatch(lang === 'ja' ? /確定できません/ : /could not be confirmed/);
+        expect(heading).toMatch(/could not be confirmed/);
       } else {
-        expect(heading).toMatch(lang === 'ja' ? /保持しました/ : /retained at/);
+        expect(heading).toMatch(/retained at/);
       }
     }
   });
@@ -98,13 +98,13 @@ function renderAssistantRetryPrompt(lang: 'en' | 'ja', enabled: boolean): string
   );
 }
 
-function renderJapaneseSummaryPrompt(formalSpec: boolean, formalSpecComments = true): string {
+function renderLegacyLocaleSummaryPrompt(formalSpec: boolean, formalSpecComments = true): string {
   return buildSummaryPrompt(
-    [{ role: 'user', content: '状態を更新する機能を追加する' }],
+    [{ role: 'user', content: 'Adding the ability to update the state' }],
     false,
     'ja',
-    '会話記録なし',
-    '会話:',
+    'No conversation record',
+    'Conversations:',
     undefined,
     undefined,
     undefined,
@@ -206,7 +206,7 @@ describe('Quint scenario result interpretation', () => {
 describe('task instruction formal specification prompt template wiring', () => {
   it.each([
     ['en', renderEnglishSummaryPrompt],
-    ['ja', renderJapaneseSummaryPrompt],
+    ['ja', renderLegacyLocaleSummaryPrompt],
   ] as const)(
     'applies formal specification and comment switches independently for %s',
     (_lang, renderPrompt) => {

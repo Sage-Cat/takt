@@ -7,7 +7,7 @@ import {
 } from '../infra/config/runtime-provider/schema.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
+ * Content complete (see plan. md):
  * - C1  runtime.yaml is read with schema validation (version literal, strict keys)
  * - C4  provider.profiles + 4 provider.targets maps parse
  * - C5/C14 target assignments are `profile` XOR `pool`; defaults use `profile` or `ladder`

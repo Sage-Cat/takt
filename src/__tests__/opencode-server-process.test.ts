@@ -154,9 +154,9 @@ describe('OpenCode server process', () => {
 
     const startOpenCodeServer = await getStartOpenCodeServer();
     const startPromise = startOpenCodeServer(startOptions());
-    const output = '起動に失敗しました: ファイルを書く\n';
-    const [first, second] = splitAtFirstByteOfUtf8Character(output, '書');
-    const rejection = expect(startPromise).rejects.toThrow('起動に失敗しました: ファイルを書く');
+    const output = '\u8d77\u52d5\u306b\u5931\u6557\u3057\u307e\u3057\u305f: \u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f\n';
+    const [first, second] = splitAtFirstByteOfUtf8Character(output, '\u66f8');
+    const rejection = expect(startPromise).rejects.toThrow('\u8d77\u52d5\u306b\u5931\u6557\u3057\u307e\u3057\u305f: \u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f');
 
     testChild.stderr.emit('data', first);
     testChild.stderr.emit('data', second);
@@ -225,8 +225,8 @@ describe('OpenCode server process', () => {
     const end = vi.spyOn(StringDecoder.prototype, 'end');
 
     try {
-      const output = 'fatal: ファイルを書く\n';
-      const [first, second] = splitAtFirstByteOfUtf8Character(output, '書');
+      const output = 'fatal: \u30d5\u30a1\u30a4\u30eb\u3092\u66f8\u304f\n';
+      const [first, second] = splitAtFirstByteOfUtf8Character(output, '\u66f8');
       testChild.stderr.emit('data', first);
       emitExit(testChild, 1, null);
 
@@ -239,7 +239,7 @@ describe('OpenCode server process', () => {
       testChild.child.emit('close', 1, null);
 
       const decoded = write.mock.results.map((result) => String(result.value)).join('');
-      expect(decoded).toContain('書');
+      expect(decoded).toContain('\u66f8');
       expect(decoded).not.toContain('\uFFFD');
       expect(end).toHaveBeenCalled();
     } finally {

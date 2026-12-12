@@ -193,7 +193,7 @@ describe('Runner MCP pool identity propagation (MCP-POOL-IDENTITY-MISSING)', () 
     expect(dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('Given different mcpServerIdentity values, When runAgent executes opencode twice, Then the adapter receives different identities so pool keys differ (要件191-195,269,333)', async () => {
+  it('Given different mcpServerIdentity values, When runAgent executes opencode twice, Then the adapter receives different identities so pool keys differ (Requirements 191-195,269,333)', async () => {
     const { runAgent } = await import('../agents/runner.js');
     await runAgent(undefined, 'task', {
       cwd: '/tmp',
@@ -221,7 +221,7 @@ describe('Runner MCP pool identity propagation (MCP-POOL-IDENTITY-MISSING)', () 
     expect(observedIdentities[0]).not.toBe(observedIdentities[1]);
   });
 
-  it('Given no mcpServerIdentity, When runAgent executes with mcpServers, Then different server structures receive different fallback identities (境界値)', async () => {
+  it('Given no mcpServerIdentity, When runAgent executes with mcpServers, Then different server structures receive different fallback identities (Boundary value)', async () => {
     const { runAgent } = await import('../agents/runner.js');
     await runAgent(undefined, 'task', {
       cwd: '/tmp',

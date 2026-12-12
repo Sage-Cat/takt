@@ -255,7 +255,7 @@ describe('instructBranch direct execution flow', () => {
     const ui = await vi.importActual<typeof import('../shared/ui/index.js')>('../shared/ui/index.js');
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.mocked(info).mockImplementation(ui.info);
-    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: '追加指示A' }));
+    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: 'Additional instructions A' }));
     try {
       expect(await instructBranch('/project', {
         kind, name, createdAt: '2026-02-14T00:00:00.000Z', filePath: '/project/.takt/tasks.yaml',
@@ -280,8 +280,8 @@ describe('instructBranch direct execution flow', () => {
     mockResolveTaskOrderContent.mockImplementation(() => 'done');
     mockAssertReusableWorktreePath.mockImplementation(() => undefined);
     mockSelectWorkflow.mockResolvedValue('default');
-    mockRunInstructMode.mockResolvedValue({ action: 'execute', task: '追加指示A', source: 'go' });
-    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.execute({ task: '追加指示A' }));
+    mockRunInstructMode.mockResolvedValue({ action: 'execute', task: 'Additional instructions A', source: 'go' });
+    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.execute({ task: 'Additional instructions A' }));
     mockExecFileSync.mockReturnValue('');
     mockConfirmWithCancel.mockReset().mockResolvedValue({ kind: 'value', value: true });
     mockGetWorkflowDescription.mockReturnValue({
@@ -326,7 +326,7 @@ describe('instructBranch direct execution flow', () => {
       content: 'done',
       branch: 'takt/done-task',
       worktreePath: '/project/.takt/worktrees/done-task',
-      data: { task: 'done', retry_note: '既存ノート' },
+      data: { task: 'done', retry_note: 'Existing Notes' },
     });
 
     expect(result).toBe(true);
@@ -650,7 +650,7 @@ describe('instructBranch direct execution flow', () => {
     mockResolveTaskOrderContent.mockReturnValue([
       'Full order with [Image #1].',
       '',
-      '## 添付画像',
+      '## Attached Images',
       '',
       '- [Image #1]: `attachments/image-1.png`',
     ].join('\n'));
@@ -701,7 +701,7 @@ describe('instructBranch direct execution flow', () => {
     mockResolveTaskOrderContent.mockReturnValue([
       'Full order with [Image #1].',
       '',
-      '## 添付画像',
+      '## Attached Images',
       '',
       '- [Image #1]: `attachments/image-1.png`',
     ].join('\n'));
@@ -1128,7 +1128,7 @@ describe('instructBranch direct execution flow', () => {
       branch: 'takt/failed-task',
       worktreePath: '/project/.takt/worktrees/failed-task',
       runSlug: 'failed-run',
-      data: { task: 'failed task\n追加条件を確認する' },
+      data: { task: 'failed task\n Check Additional Terms' },
     };
 
     await expect(instructBranch('/project', failedTask)).rejects.toThrow(
@@ -1216,7 +1216,7 @@ describe('instructBranch direct execution flow', () => {
     }) => realRunSessionReader.loadRunSessionContext(cwd, slug, options));
     const { provider, capture } = createMockProvider(['provider response']);
     mockGetProvider.mockReturnValue(provider);
-    setupRawStdin(toRawInputs(['project historyを確認する', '/cancel']));
+    setupRawStdin(toRawInputs(['project history Check', '/cancel']));
     const actualInstructMode = await vi.importActual<typeof import('../features/tasks/list/instructMode.js')>(
       '../features/tasks/list/instructMode.js',
     );
@@ -1364,7 +1364,7 @@ describe('instructBranch direct execution flow', () => {
   });
 
   it('should requeue task via requeueTask when save_task action', async () => {
-    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: '追加指示A' }));
+    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: 'Additional instructions A' }));
 
     const result = await instructBranch('/project', {
       kind: 'completed',
@@ -1399,7 +1399,7 @@ describe('instructBranch direct execution flow', () => {
     mockConfirmWithCancel.mockResolvedValue({ kind: 'value', value: false });
     mockSelectWorkflow.mockResolvedValue('selected-workflow');
     mockDispatchConversationAction.mockImplementation(async (_result, handlers) =>
-      handlers.save_task({ task: '追加指示A' }));
+      handlers.save_task({ task: 'Additional instructions A' }));
 
     const result = await instructBranch('/project', {
       kind: 'completed',
@@ -1432,7 +1432,7 @@ describe('instructBranch direct execution flow', () => {
     mockConfirmWithCancel.mockResolvedValue({ kind: 'value', value: true });
     mockSelectWorkflow.mockResolvedValue('default');
     mockDispatchConversationAction.mockImplementation(async (_result, handlers) =>
-      handlers.save_task({ task: '追加指示A' }));
+      handlers.save_task({ task: 'Additional instructions A' }));
 
     const result = await instructBranch('/project', {
       kind: 'completed',
@@ -1462,7 +1462,7 @@ describe('instructBranch direct execution flow', () => {
   });
 
   it('should clear an existing retry note when revised order is requeued', async () => {
-    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: '追加指示A' }));
+    mockDispatchConversationAction.mockImplementation(async (_result, handlers) => handlers.save_task({ task: 'Additional instructions A' }));
 
     const result = await instructBranch('/project', {
       kind: 'completed',
@@ -1472,7 +1472,7 @@ describe('instructBranch direct execution flow', () => {
       content: 'done',
       branch: 'takt/done-task',
       worktreePath: '/project/.takt/worktrees/done-task',
-      data: { task: 'done', retry_note: '既存ノート' },
+      data: { task: 'done', retry_note: 'Existing Notes' },
     });
 
     expect(result).toBe(true);

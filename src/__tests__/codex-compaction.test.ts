@@ -158,7 +158,7 @@ describe('Codex rollout compaction detection', () => {
       join(directory, `rollout-2026-11-12T12-01-00-${sessionId}.jsonl`),
       `${JSON.stringify({
         type: 'response_item',
-        payload: { type: 'message', content: [{ text: '作業依頼を教えてください' }] },
+        payload: { type: 'message', content: [{ text: 'Please tell me the work request' }] },
       })}\n`,
     );
 

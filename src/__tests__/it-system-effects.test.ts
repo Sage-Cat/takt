@@ -266,7 +266,7 @@ describe('system workflow execution integration', () => {
     );
   }
 
-  it('context と structured のテンプレートを effect に展開し effect.when で COMPLETE できる', async () => {
+  it('You can expand the templates of the context and content to fineness, and then you can use COMPLETE to do that', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -360,7 +360,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('comment_pr.pr の full template を context 数値へ解決できる', async () => {
+  it('?php $str = $str; $str = $str; $str = $str; $str = $str; $str = $str; $str = $str; $str = $str;?', async () => {
     mockCommentOnPr.mockReturnValue({ success: true });
 
     const config = normalizeWorkflowConfig(
@@ -416,7 +416,7 @@ describe('system workflow execution integration', () => {
     expect(mockCommentOnPr).toHaveBeenCalledWith(42, 'Queued', projectDir);
   });
 
-  it('step 修飾付き effect 参照で同一 effect type を安全に保持できる', async () => {
+  it('You can safely hold identical type with step modifiers', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -511,7 +511,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('enqueue_task.issue の full template を structured object へ解決できる', async () => {
+  it('You can solve the full current of enqueue_task.isue to an object', async () => {
     setMockScenario([
       {
         persona: 'planner',
@@ -619,7 +619,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('agent instruction でも effect を補間できる', async () => {
+  it('If you’re using the function function, you can use the function function', async () => {
     setMockScenario([
       {
         persona: 'reviewer',
@@ -679,7 +679,7 @@ describe('system workflow execution integration', () => {
     expect(instructions[0]).toContain('Comment success: true');
   });
 
-  it('merge_pr effect の成功結果で遷移できる', async () => {
+  it('We’re going to have to do it in the same way as before', async () => {
     const config = normalizeWorkflowConfig(
       {
         name: 'merge-pr-routing',
@@ -719,7 +719,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('close_pr effect の成功結果で遷移できる', async () => {
+  it('We’re going to have to go through all of these', async () => {
     const config = normalizeWorkflowConfig(
       {
         name: 'reject-pr-routing',
@@ -759,7 +759,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('pr_list と queue.items を when の配列参照と exists で評価して遷移できる', async () => {
+  it('pr_list and query.items can be evaluated by the array of when and with an exs', async () => {
     const createServices = vi.fn(() => ({
       resolveSystemInput(input: { type: string }) {
         if (input.type === 'pr_list') {
@@ -882,7 +882,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('selected_pr が存在しない場合は comment_on_pr に進まない', async () => {
+  it('If selected_pr does not exist, do not go to session_on_pr', async () => {
     const expectedFilter = {
       head_branch: 'takt/*',
       managed_by_takt: true,
@@ -962,7 +962,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('selected_pr が存在する場合は selected_issue があっても PR 分岐を優先する', async () => {
+  it('If selected_pr exists, then even selected_siesue should be preferred', async () => {
     const visitedSteps: string[] = [];
     const createServices = vi.fn(() => ({
       resolveSystemInput(input: { type: string }) {
@@ -1040,7 +1040,7 @@ describe('system workflow execution integration', () => {
     expect(visitedSteps).toEqual(['route_context', 'plan_from_existing_pr']);
   });
 
-  it('selected_pr がなく selected_issue が存在する場合は Issue 分岐に進む', async () => {
+  it('If selected_pr does not exist, go to the Selection branch', async () => {
     const visitedSteps: string[] = [];
     const createServices = vi.fn(() => ({
       resolveSystemInput(input: { type: string }) {
@@ -1123,7 +1123,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('selected_pr も selected_issue も存在しない場合は fresh improvement 分岐に進む', async () => {
+  it('If you don’t have either selected_pr or selected_issage, then you’re going to go to the freesh extension branch', async () => {
     const visitedSteps: string[] = [];
     const createServices = vi.fn(() => ({
       resolveSystemInput(input: { type: string }) {
@@ -1206,7 +1206,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('route_context の selected_issue は loop 間で次の issue に巡回できる', async () => {
+  it('The selected_issue of route_context can be visited between locales and the following issue', async () => {
     const selectionHistory: number[] = [];
     const repoIssues = [
       { number: 587, title: 'Newest repo issue', labels: ['takt-managed'] },
@@ -1297,7 +1297,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('route_context の selected_pr は loop 間で次の takt PR に巡回できる', async () => {
+  it('route_context selected_pr can travel between locales to the next tap P', async () => {
     const selectionHistory: number[] = [];
     const taktPrs = [
       {
@@ -1411,7 +1411,7 @@ describe('system workflow execution integration', () => {
     });
   });
 
-  it('selected_pr が存在しない場合は downstream の PR step 群を一切実行しない', async () => {
+  it('Do not run any poststeps of downstream if selected_pr does not exist', async () => {
     const executeEffect = vi.fn();
     const createServices = vi.fn(() => ({
       resolveSystemInput(input: { type: string; where?: unknown }) {
@@ -1515,7 +1515,7 @@ describe('system workflow execution integration', () => {
     expect(executeEffect).not.toHaveBeenCalled();
   });
 
-  it('executor 実経路でも pr_list と pr_selection は同一スナップショットを共有する', async () => {
+  it('If you’re not familiar with this, then you’re not going to be able to do it', async () => {
     mockListOpenPrs
       .mockReturnValueOnce([
         {
@@ -1614,7 +1614,7 @@ describe('system workflow execution integration', () => {
     expect(routeContext.prs.some((pr) => pr.number === routeContext.selected_pr.number)).toBe(true);
   });
 
-  it('executor 実経路でも auto-improvement-loop 既定フィルタは marker のない same-repo takt PR を除外する', async () => {
+  it('Even in the actual path, the auto-adult-loop defined filter will eliminate the same-repo Takt PR without Marker', async () => {
     mockListOpenPrs.mockReturnValue([
       {
         number: 41,
@@ -1707,7 +1707,7 @@ describe('system workflow execution integration', () => {
     expect(routeContext.selected_pr).toEqual({ exists: false });
   });
 
-  it('executor 実経路でも same-repo の human takt PR だけでは downstream PR step 群に進まない', async () => {
+  it('We’re going to go through the same path, and we’re going to go through the same path, but we’re going to go through the same path', async () => {
     mockListOpenPrs.mockReturnValue([
       {
         number: 55,

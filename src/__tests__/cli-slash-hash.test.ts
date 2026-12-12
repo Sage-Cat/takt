@@ -14,7 +14,7 @@ import { isDirectTask, resolveAgentOverrides, resolveRemovedRootCommand, resolve
 describe('isDirectTask', () => {
   describe('slash prefixed inputs', () => {
     it('returns false for slash prefixed single words (interactive mode)', () => {
-      expect(isDirectTask('/リファクタリングしてくれ')).toBe(false);
+      expect(isDirectTask('/Refactoring')).toBe(false);
     });
 
     it('returns false for slash prefixed multi-word inputs (interactive mode)', () => {
@@ -39,8 +39,8 @@ describe('isDirectTask', () => {
 
   describe('hash prefixed inputs', () => {
     it('returns false for hash prefixed non-numeric inputs WITH SPACES (interactive mode)', () => {
-      // '#についてのドキュメントを書いて' → not valid issue ref → interactive mode
-      expect(isDirectTask('#についての ドキュメントを書いて')).toBe(false);
+      // Write a document about '#'
+      expect(isDirectTask('#About Us Write a document')).toBe(false);
     });
 
     it('returns false for hash with single word (should enter interactive)', () => {
@@ -49,8 +49,8 @@ describe('isDirectTask', () => {
     });
 
     it('returns false for hash with non-numeric single word (should enter interactive)', () => {
-      // '#についてのドキュメント' → not issue ref → interactive
-      expect(isDirectTask('#についてのドキュメント')).toBe(false);
+      // Documents About '# '
+      expect(isDirectTask('#Documentation About')).toBe(false);
     });
 
     it('returns true for valid issue references', () => {
@@ -63,8 +63,8 @@ describe('isDirectTask', () => {
     });
 
     it('returns false for hash with number prefix followed by text (should enter interactive)', () => {
-      // '#32あああ' → not issue ref → interactive mode
-      expect(isDirectTask('#32あああ')).toBe(false);
+      // '#32'
+      expect(isDirectTask('#32 Oh')).toBe(false);
     });
   });
 
@@ -78,7 +78,7 @@ describe('isDirectTask', () => {
     });
 
     it('returns false for short inputs without prefix', () => {
-      expect(isDirectTask('短い')).toBe(false);
+      expect(isDirectTask('Short')).toBe(false);
     });
   });
 

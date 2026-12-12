@@ -100,7 +100,7 @@ describe('WorkflowEngine workflow_call resolution and trust', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('callable ではない child workflow を拒否する', async () => {
+  it('Reject child workflow, not callable', async () => {
     writeWorkflow(tmpDir, 'child.yaml', `name: child
 initial_step: review
 max_steps: 5
@@ -144,7 +144,7 @@ steps:
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('workflow_call cycle を検出して停止する', async () => {
+  it('Find workingflow_call sycle and stop', async () => {
     writeWorkflow(tmpDir, 'a.yaml', `name: a
 subworkflow:
   callable: true
@@ -193,7 +193,7 @@ steps:
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('workflow_call depth 制限を超えたら停止する', async () => {
+  it('Stop after workflow_call depth limit', async () => {
     for (let index = 1; index <= 6; index++) {
       const nextName = `w${index + 1}`;
       writeWorkflow(tmpDir, `w${index}.yaml`, index < 6
@@ -253,7 +253,7 @@ steps:
       label: 'ai() condition',
       rule: 'condition: ai("route to plan")\n        next: COMPLETE',
     },
-  ])('loadWorkflowOrThrow は workflow_call の不正な $label を実行前に reject する', ({ rule }) => {
+  ])('loadWorkflowOrThrow  workflow_call Unauthorized $label Before running reject ', ({ rule }) => {
     writeWorkflow(tmpDir, 'invalid-parent.yaml', `name: invalid-parent
 initial_step: delegate
 max_steps: 5
@@ -269,7 +269,7 @@ steps:
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('project workflow から project 外の privileged subworkflow 呼び出しを拒否する', async () => {
+  it('Otherwise, we’re not going to have to use this function', async () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalWorkflowPath = join(externalDir, 'privileged-child.yaml');
@@ -319,7 +319,7 @@ steps:
     expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
   });
 
-  it('relative child path は呼び出し元 workflow のディレクトリ基準で解決する', async () => {
+  it('The return child path will be resolved by the directory criteria for the source workflow', async () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalParentPath = join(externalDir, 'parent.yaml');
@@ -376,7 +376,7 @@ steps:
     expect(calledPersona).toContain('external-reviewer');
   });
 
-  it('external parent の plain identifier も project -> user -> builtin の順で解決する', () => {
+  it('?php $str = $str; $str = $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str; $str;; $str; $str; $str; $str; if ($str; $str; if ($str; $str; $str; if ($str; $str; $str; str; str; str; t; t; t; t; t; t; str; str; $str; str; str; t; t; t; t; t; t; 1; 1; 1; 1; 1;', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -453,7 +453,7 @@ steps:
     });
   });
 
-  it('external parent の named child は project 不在時に user workflow を優先する', () => {
+  it('The named child of the external parser takes priority over user workflow when not in the program', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -519,7 +519,7 @@ steps:
     });
   });
 
-  it('project parent の named child は user workflow へ fallback できる', () => {
+  it('Named children can fall back to user driveflow', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -569,7 +569,7 @@ steps:
     });
   });
 
-  it('project parent の named child は user workflow fallback 先の allow_git_commit を trust boundary で拒否する', () => {
+  it('The named child of the project document rejects the current path_git_ident in / locale', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -616,7 +616,7 @@ steps:
     );
   });
 
-  it('source metadata を持たない project parent も user workflow fallback を解決できる', () => {
+  it('You can also solve user drivelow fallbacks with no source metadata', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -674,7 +674,7 @@ steps:
     });
   });
 
-  it('project parent の named child は builtin fallback を trust boundary で拒否する', () => {
+  it('The named child of the project parent rejects the built-in deadback with trust blockry', () => {
     writeWorkflow(tmpDir, 'parent.yaml', `name: parent
 initial_step: delegate
 max_steps: 3
@@ -700,7 +700,7 @@ steps:
     expect(childWorkflow?.name).toBe('default');
   });
 
-  it('project parent は project workflow root 内 child の explicit path を呼べる', () => {
+  it('The procedure parser can call the child’s simple path in the program workflow root', () => {
     writeWorkflow(tmpDir, 'child.yaml', `name: project-child
 subworkflow:
   callable: true
@@ -741,7 +741,7 @@ steps:
     });
   });
 
-  it('project parent は absolute child path を既存どおり解決できる', () => {
+  it('The procedure parser can resolve abstract child path as it is', () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalWorkflowPath = join(externalDir, 'child.yaml');
@@ -782,7 +782,7 @@ steps:
     expect(childWorkflow?.name).toBe('external-child');
   });
 
-  it('project parent は tilde child path を既存どおり解決できる', async () => {
+  it('Project document can resolve child child path as it is', async () => {
     const fakeHomeDir = createTestTmpDir();
     cleanupDirs.push(fakeHomeDir);
     const testWorkflowDir = join(fakeHomeDir, '.takt', 'workflows', 'workflow-call-tilde-test');
@@ -842,7 +842,7 @@ steps:
     vi.resetModules();
   });
 
-  it('project parent は dot-segment を含む named child identifier を reject する', () => {
+  it('The function expression returns named child identifier, including dot-segment', () => {
     mkdirSync(join(tmpDir, '.takt'), { recursive: true });
     writeFileSync(join(tmpDir, '.takt', 'outside.yaml'), `name: escaped-child
 subworkflow:
@@ -881,7 +881,7 @@ steps:
     );
   });
 
-  it('project parent は @scope ref を既存どおり解決できる', () => {
+  it('The procedure parser can resolve @cope ref as it is', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -927,7 +927,7 @@ steps:
     expect(childWorkflow?.name).toBe('external-child');
   });
 
-  it('project parent は project に存在しない named child の user fallback を許可する', () => {
+  it('The function parser allows user fallback of named child that does not exist in the program', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -977,7 +977,7 @@ steps:
     });
   });
 
-  it('default worktree root 上の parent path は worktree workflow を non-project trust として解決する', () => {
+  it('The current path on the default worktree root resolves worktree workflow as non-progee trust', () => {
     const worktreeRoot = join(tmpDir, '..', 'takt-worktrees', basename(tmpDir));
     const worktreeDir = join(worktreeRoot, 'feature-branch');
     cleanupDirs = [...cleanupDirs, worktreeRoot];
@@ -1037,7 +1037,7 @@ steps:
     });
   });
 
-  it('default worktree root 上の parent path は user fallback child を許可する', () => {
+  it('The current path on the default workingtree root allows user failback child', () => {
     const configDir = createTestTmpDir();
     cleanupDirs.push(configDir);
     process.env.TAKT_CONFIG_DIR = configDir;
@@ -1095,7 +1095,7 @@ steps:
     });
   });
 
-  it('project parent は privileged な external child path を拒否する', () => {
+  it('The procedure parser rejects unprincipled external child path', () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalWorkflowPath = join(externalDir, 'child.yaml');
@@ -1138,7 +1138,7 @@ steps:
     );
   });
 
-  it('project parent は allow_git_commit を持つ external child path を拒否する', () => {
+  it('The function parser rejects an internal child path with a current_git_comit', () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalWorkflowPath = join(externalDir, 'child.yaml');
@@ -1180,7 +1180,7 @@ steps:
     );
   });
 
-  it('non-project parent から project child path を呼ぶ場合も path 解決できる', () => {
+  it('You can also solve the path if you want to call the procedure child path from non-probation parser', () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalParentPath = join(externalDir, 'parent.yaml');
@@ -1223,7 +1223,7 @@ steps:
     });
   });
 
-  it('non-project parent から privileged な project child を named lookup で呼ぶと拒否する', () => {
+  it('non-project parent from privileged Hey project child  named lookup Reject if you call', () => {
     const externalDir = createTestTmpDir();
     cleanupDirs.push(externalDir);
     const externalParentPath = join(externalDir, 'parent.yaml');

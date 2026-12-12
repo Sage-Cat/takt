@@ -139,7 +139,7 @@ describe('GitHub open PR pagination', () => {
     });
   }
 
-  it.each([100, 101, 102])('全ページ指定なら%sページの終端まで取得しPR項目を返す', (count) => {
+  it.each([100, 101, 102])('All Pages%s Get to the end of the page PR Apply an item', (count) => {
     pages(count);
     const result = Array.from(listOpenPrs('/project', { allPages: true }));
     expect(result.map((pr) => pr.number)).toEqual(Array.from({ length: count }, (_, index) => index + 1));
@@ -148,25 +148,25 @@ describe('GitHub open PR pagination', () => {
     expect(execFileSync).toHaveBeenCalledTimes(count + 1);
   });
 
-  it('通常一覧は100ページ目が終端なら成功する', () => {
+  it('It’s a good idea. It’s a good idea', () => {
     pages(100);
     expect(listOpenPrs('/project')).toHaveLength(100);
     expect(execFileSync).toHaveBeenCalledTimes(101);
   });
 
-  it.each([undefined, { allPages: false }])('全ページ指定%jなら100ページ目のnextで既存上限エラーになる', (options) => {
+  it.each([undefined, { allPages: false }])('All Pages%j Okay 100 Page Top next Causes an existing upper limit error', (options) => {
     pages(101);
     expect(() => listOpenPrs('/project', options)).toThrow();
     expect(execFileSync).toHaveBeenCalledTimes(101);
   });
 
-  it.each([1, 2, 102])('%sページの循環を再取得前に拒否する', (count) => {
+  it.each([1, 2, 102])('%s Reject before reacquiring the page circulation', (count) => {
     pages(count, (page) => page < count ? page + 1 : 1);
     expect(() => Array.from(listOpenPrs('/project', { allPages: true }))).toThrow();
     expect(execFileSync).toHaveBeenCalledTimes(count + 1);
   });
 
-  it('一括一覧は消費されるまでページを取得せず次ページも先読みしない', () => {
+  it('Batches do not get pages until they are consumed and do not read the next page first', () => {
     pages(3);
     const iterator = listOpenPrs('/project', { allPages: true })[Symbol.iterator]();
     expect(execFileSync).toHaveBeenCalledTimes(1);
@@ -178,14 +178,14 @@ describe('GitHub open PR pagination', () => {
     expect(execFileSync).toHaveBeenCalledTimes(3);
   });
 
-  it('空一覧は一括でも通常でも空の結果として終端になる', () => {
+  it('It’s going to look something like this', () => {
     execFileSync.mockImplementation((_command: string, args: string[]) => args[0] === 'repo'
       ? JSON.stringify({ nameWithOwner: 'org/repo' }) : 'HTTP/2 200 OK\n\n[]');
     expect(Array.from(listOpenPrs('/project', { allPages: true }))).toEqual([]);
     expect(listOpenPrs('/project')).toEqual([]);
   });
 
-  it('一括取得のnextに数値ページがなければ再取得前に拒否する', () => {
+  it('If you don’t have a number page next to the tab, reject it before resuming', () => {
     pages(1, () => 2);
     const response = execFileSync.getMockImplementation()!;
     execFileSync.mockImplementation((command: string, args: string[]) => {
@@ -2083,7 +2083,7 @@ describe('GitHub PR command boundary', () => {
     }
   });
 
-  it('取得したforkのhead metadataとbase branchをmerge実行へ返す', async () => {
+  it('We’re going to go through all of these. We’re going to go through all of them', async () => {
     queueCacciaPullRequestDetails('git@github.com:contributor/repo.git', 'https://github.com/org/repo.git', 'git@github.com:org/repo.git');
     queueAsyncGhResponses({ baseRefName: 'release', isCrossRepository: true });
     await expect(fetchPrDetails(7, '/project')).resolves.toMatchObject({
@@ -2094,7 +2094,7 @@ describe('GitHub PR command boundary', () => {
     });
   });
 
-  it('取得中のhead不整合を両方の観測SHAを持つ専用エラーで返す', async () => {
+  it('Returns an incompatible hash with a single error with both measurement SSAs', async () => {
     queueAsyncGhResponses(
       { url: 'https://github.com/org/repo/pull/7', headRefOid: 'head-a' },
       { data: { repository: { pullRequest: {
@@ -2108,19 +2108,19 @@ describe('GitHub PR command boundary', () => {
     expect(execFile).toHaveBeenCalledTimes(2);
   });
 
-  it('base branchが欠損するmerge metadataを拒否する', async () => {
+  it('Turn off the base banch missing', async () => {
     queueCacciaPullRequestDetails('git@github.com:contributor/repo.git', 'https://github.com/org/repo.git', 'git@github.com:org/repo.git');
     queueAsyncGhResponses({});
     await expect(fetchPrDetails(7, '/project')).rejects.toThrow('Missing PR base branch');
   });
 
-  it('同一repositoryのPRを検査省略のmetadataとして返す', async () => {
+  it('Returns the same repository PR as the test-responsive mutadata', async () => {
     queueCacciaPullRequestDetails('git@github.com:org/repo.git', 'https://github.com/org/repo.git', 'git@github.com:org/repo.git');
     queueAsyncGhResponses({ baseRefName: 'main', isCrossRepository: false });
     await expect(fetchPrDetails(7, '/project')).resolves.toMatchObject({ sameRepository: true });
   });
 
-  it('repositoryの判定値が欠損したmetadataを拒否する', async () => {
+  it('Denial of misdiagnosed mutAData for repository', async () => {
     queueCacciaPullRequestDetails('git@github.com:org/repo.git', 'https://github.com/org/repo.git', 'git@github.com:org/repo.git');
     queueAsyncGhResponses({ baseRefName: 'main' });
     await expect(fetchPrDetails(7, '/project')).rejects.toThrow();

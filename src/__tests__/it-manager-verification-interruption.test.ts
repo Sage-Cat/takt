@@ -139,7 +139,7 @@ it.each([true, false])('preserves undelivered requirements through daemon settle
   const f = await fixture(mode);
   expect(f.queued).toBe(mode ? 'turn_progress' : 'turn_finished');
   expect(await f.interrupt()).toEqual({ kind: 'interrupted' });
-  // 同じ接続への書き込みは順に完了するため、詰まった表示の送信が終わってから turn_finished が送られる。
+  // Since the writing to the same connection is completed in order, return_finished is sent after the busy display is sent.
   f.release();
   await f.finalQueued.promise;
   await f.committed;

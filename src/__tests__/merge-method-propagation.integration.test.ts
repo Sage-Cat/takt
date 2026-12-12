@@ -94,20 +94,20 @@ describe.skipIf(process.platform === 'win32')('Configured merge method through W
 
   afterEach(cleanup);
 
-  describe.each(['status-pids', 'final-status-pid'])('%sのPID記録の検証', (fileName) => {
+  describe.each(['status-pids', 'final-status-pid'])('%s PID Verification of Records', (fileName) => {
     it.each([
-      { name: '単一の有効PID', record: '12345\n', expected: [12345] },
-      { name: '複数の有効PID', record: '12345\n34567\n23456', expected: [12345, 34567, 23456] },
-      { name: '空文字', record: '', expected: [] },
-      { name: '空白', record: ' \n', expected: [] },
-      { name: 'ゼロ', record: '0', expected: [] },
-      { name: '負数', record: '-1', expected: [] },
-      { name: '小数', record: '1.5', expected: [] },
-      { name: '非数値', record: 'bad', expected: [] },
-      { name: '無限大', record: 'Infinity', expected: [] },
-      { name: '安全な整数の範囲外', record: '9007199254740992', expected: [] },
-      { name: '有効PID間の不正値', record: '12345\nbad\n23456', expected: [12345, 23456] },
-    ])('$nameでは正の安全な整数だけへSIGKILLを送る', ({ record, expected }) => {
+      { name: 'Single Effective PID', record: '12345\n', expected: [12345] },
+      { name: 'Multi-enabled PID', record: '12345\n34567\n23456', expected: [12345, 34567, 23456] },
+      { name: 'Empty Character', record: '', expected: [] },
+      { name: 'Space', record: ' \n', expected: [] },
+      { name: 'Zero', record: '0', expected: [] },
+      { name: 'Negative', record: '-1', expected: [] },
+      { name: 'A decimal', record: '1.5', expected: [] },
+      { name: 'Non-number', record: 'bad', expected: [] },
+      { name: 'Infinite', record: 'Infinity', expected: [] },
+      { name: 'Safe integer out of range', record: '9007199254740992', expected: [] },
+      { name: 'Enabled PID In between', record: '12345\nbad\n23456', expected: [12345, 23456] },
+    ])('$name to the correct and safe integer SIGKILL Contact Us', ({ record, expected }) => {
       const signals: Parameters<typeof process.kill>[] = [];
       vi.spyOn(process, 'kill').mockImplementation((pid, signal) => {
         signals.push([pid, signal]);
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32')('Configured merge method through W
     });
   });
 
-  it.each(['12345', ''])('先のPID記録が%jでも次のファイルの有効PIDを処理する', (record) => {
+  it.each(['12345', ''])('At the end PID Recorded%j but the following files are enabled PID Processing', (record) => {
     const signals: Parameters<typeof process.kill>[] = [];
     vi.spyOn(process, 'kill').mockImplementation((pid, signal) => {
       signals.push([pid, signal]);
@@ -139,7 +139,7 @@ describe.skipIf(process.platform === 'win32')('Configured merge method through W
     expect(existsSync(root)).toBe(false);
   });
 
-  it.each(['status-pids', 'final-status-pid'])('%sに記録した稼働中の子を後処理で終了する', async (fileName) => {
+  it.each(['status-pids', 'final-status-pid'])('%s Postprocessing and exiting active children on record', async (fileName) => {
     const children = Array.from({ length: fileName === 'status-pids' ? 2 : 1 }, () =>
       spawn(process.execPath, ['-e', [
         "process.on('SIGTERM', () => {});",
@@ -172,7 +172,7 @@ describe.skipIf(process.platform === 'win32')('Configured merge method through W
     }
   });
 
-  it.each(['rebase', 'merge'] as const)('設定方式%sを実Workflow APIからProviderの実引数まで伝播する', async (method) => {
+  it.each(['rebase', 'merge'] as const)('Setting method%s- Yeah Workflow API from Provider Transparency to real arguments', async (method) => {
     writeFileSync(join(project, '.takt/config.yaml'), [
       'provider: claude', 'vcs_provider: github', 'merge:',
       '  workflow: ./merge-method.yaml', `  method: ${method}`,
@@ -192,7 +192,7 @@ describe.skipIf(process.platform === 'win32')('Configured merge method through W
     expect(git(project, 'branch', '--show-current')).toBe('main');
   });
 
-  it('停止する取得を上限まで試行しtimeout理由をコメントして未マージcloneを保持する', async () => {
+  it('Try to get to the top of the line and comment on the reason for the timeout to stop and keep the unmargined graph', async () => {
     writeFileSync(join(project, '.takt/config.yaml'), 'provider: claude\nvcs_provider: github\n');
     writeFileSync(join(project, 'merge-method.yaml'), [
       'name: status-timeout', 'initial_step: wait_ci', 'steps:',
@@ -239,7 +239,7 @@ if (previous.length < 3) { process.on('SIGTERM', () => {}); setInterval(() => {}
     for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
   });
 
-  it('最終確認の停止を既定15秒で終了させ失敗したcloneを保持する', async () => {
+  it('The last confirmation stops in a fixed 15 seconds and holds the missing cell', async () => {
     writeFileSync(join(project, '.takt/config.yaml'), 'provider: claude\nvcs_provider: github\n');
     writeFileSync(join(project, 'merge-method.yaml'), [
       'name: final-status-timeout', 'initial_step: comment', 'steps:',

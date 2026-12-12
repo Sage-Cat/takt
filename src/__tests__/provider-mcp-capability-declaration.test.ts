@@ -6,21 +6,21 @@ import {
 } from '../infra/providers/provider-capabilities.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-CAPABILITY-DECLARE` (要件25,26,107)
- *   - provider 実装が MCP capability と対応 transport を宣言する
- *   - 固定 provider 名 Set（`MCP_SERVER_PROVIDERS`）を廃止する
- *   - `provider-capabilities.ts` は `getProvider(p).supportedMcpTransports` を参照する
+ * Content complete (see plan. md):
+ * - `MCP-CAPABILITY-DECLARE` (Requirements 25,26,107)
+ *   -Provider implementation declares MCP capbility and corresponding transfers
+ *   - Fixed provider Name Set(`MCP_SERVER_PROVIDERS`)abolish
+ *   - `provider-capabilities.ts`  `getProvider(p).supportedMcpTransports` See also
  *
- * 反例:
- *   - `provider-capabilities.ts` に provider 名 Set が残る
- *   - provider が `supportedMcpTransports` を宣言しない
+ * Examples:
+ *   - `provider-capabilities.ts`  provider Name Set I’ll stay
+ *   - provider  `supportedMcpTransports` Do not declare:
  *
- * 注意:
- *   既存 `provider-capabilities.test.ts` は cursor/kiro/copilot などが mcpServers 未対応
- *   であることを前提としているが、issue #1137 でこれらは runtime MCP assignment を
- *   受け付けるようになる。既存テストは実装ステップで更新される想定。
- *   このファイルは新規の宣言ベース capability 契約を検証する。
+ * Warning:
+ *   Existing `provider-capabilities.test.ts`  cursor/kiro/copilot I don’t know mcpServers Unsupported
+ *   So, we're assuming that this is a function of theta one, which is theta one.
+ *   You're going to accept it. The existing test will be updated in the implementation step.
+ *   This file confirms a new declaration based on the capbility agreement.
  */
 
 afterEach(() => {
@@ -101,11 +101,11 @@ describe('Provider MCP capability declaration (MCP-CAPABILITY-DECLARE)', () => {
     expect(providerSupportsMcpServers('kiro')).toBe(false);
   });
 
-  it('Given a provider that declares an empty transport set, Then providerSupportsMcpServers returns false (要件29, empty set = MCP disabled)', () => {
+  it('Given a provider that declares an empty transport set, Then providerSupportsMcpServers returns false (Requirements 29, empty set = MCP disabled)', () => {
     // Inject a fake provider whose `supportedMcpTransports` is an empty set
     // into the registry and call `providerSupportsMcpServers` directly so the
     // resolver's contract (`mcpTransports.size > 0` → false on empty set,
-    // order.md:152, 要件29) is exercised through the real function path.
+    // ?php $a = array ('r', $a', $a, $a, $a, $a, $b, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $a, $val, $val, $val, $val, $val--
     const emptyTransportsProvider = {
       supportedMcpTransports: new Set<'stdio' | 'sse' | 'http'>([]),
       supportsStructuredOutput: false,

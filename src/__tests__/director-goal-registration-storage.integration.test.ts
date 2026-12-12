@@ -79,7 +79,7 @@ it.each(['completed', 'failed'] as const)('preserves the returned proposal and r
   const event = proposalEvent();
   if (event.event.kind !== 'director_message' || event.event.registration === undefined) throw new Error('Expected approved proposal');
   const proposal = event.event.registration;
-  const reason = '受け入れ条件を保つには担当外のリポジトリが必要です';
+  const reason = 'Repositories outside of the department are required to maintain acceptance conditions';
   await store.accept(event);
   const turn = { conversationId: event.conversationId, operationId: event.operationId, generation: 1 };
   await store.markStarted(event.eventId, turn);

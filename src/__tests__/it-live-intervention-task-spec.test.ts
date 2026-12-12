@@ -26,7 +26,7 @@ vi.mock('node:fs', async (importOriginal) => {
 
 const RUN_SLUG = 'run-a';
 const TASK_DIR = '.takt/tasks/tell-task';
-const ORIGINAL_ORDER = '# Task\r\n\r\n既存の指示を保持する。  \r\n\r\n';
+const ORIGINAL_ORDER = '# Task\r\n\r\n Hold existing instructions.  \r\n\r\n';
 
 function captureStderr(): string[] {
   const messages: string[] = [];
@@ -121,7 +121,7 @@ describe('MCP tell task specification persistence', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime('2026-10-18T01:00:00.000Z');
     const fixture = await createFixture(false);
-    await fixture.store.issue('既存の配送記録');
+    await fixture.store.issue('Existing Delivery Records');
     await fixture.deliver();
     let sourceBeforeIssue = fs.readFileSync(fixture.sourceOrderPath, 'utf8');
     let stagedBeforeIssue = fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8');
@@ -136,7 +136,7 @@ describe('MCP tell task specification persistence', () => {
     expect(sourceBeforeIssue.startsWith(ORIGINAL_ORDER)).toBe(true);
     expect(stagedBeforeIssue).toBe(sourceBeforeIssue);
 
-    for (const content of ['最初の追加指示\n空白を保持する。  ', '二番目の追加指示']) {
+    for (const content of ['Initial Instructions\n Holds blanks.  ', 'Second additional instructions']) {
       const result = await fixture.tell(content);
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
       const response = JSON.parse(firstTextContent(result.content)) as { instructionId: number };
@@ -151,7 +151,7 @@ describe('MCP tell task specification persistence', () => {
       const appended = source.slice(sourceBeforeIssue.length);
       expect(source.startsWith(sourceBeforeIssue)).toBe(true);
       expect(staged.startsWith(stagedBeforeIssue)).toBe(true);
-      expect(appended).toContain('追加の指示');
+      expect(appended).toContain('Additional instructions');
       expect(appended).toContain(content);
       expect(appended).toMatch(new RegExp(`\\b${response.instructionId}\\b`));
       expect(appended).toContain(instruction!.issuedAt);
@@ -165,7 +165,7 @@ describe('MCP tell task specification persistence', () => {
 
   it('leaves both order files unchanged when the run terminates before dispatch', async () => {
     const fixture = await createFixture(false);
-    await fixture.tell('未配送の指示');
+    await fixture.tell('Undelivery Instruction');
     await fixture.store.recordTerminal('failed');
     expect(fixture.store.read()).toMatchObject({ unconsumedWarned: 1 });
     expect(fs.readFileSync(fixture.sourceOrderPath, 'utf8')).toBe(ORIGINAL_ORDER);
@@ -178,12 +178,12 @@ describe('MCP tell task specification persistence', () => {
     fs.mkdirSync(clonePaths.contextTaskAbs, { recursive: true });
     fs.writeFileSync(clonePaths.contextTaskOrderAbs, 'clone context must stay unchanged');
 
-    const result = await fixture.tell('merge の追加指示');
+    const result = await fixture.tell('merge Additional instructions');
 
     expect(result.isError, firstTextContent(result.content)).toBeUndefined();
     await fixture.deliver();
-    expect(fs.readFileSync(fixture.sourceOrderPath, 'utf8')).toContain('merge の追加指示');
-    expect(fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8')).toContain('merge の追加指示');
+    expect(fs.readFileSync(fixture.sourceOrderPath, 'utf8')).toContain('merge Additional instructions');
+    expect(fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8')).toContain('merge Additional instructions');
     expect(fs.readFileSync(clonePaths.contextTaskOrderAbs, 'utf8')).toBe('clone context must stay unchanged');
     expect(fs.existsSync(join(clonePaths.runRootAbs, 'interventions.jsonl'))).toBe(false);
   });
@@ -192,25 +192,25 @@ describe('MCP tell task specification persistence', () => {
     const fixture = await createFixture(false);
     const attachmentRel = '.takt/runs/run-a/context/task/attachments/a.png';
     const body = [
-      '参照: attachments/a.png', '`attachments/a.png`',
+      'Reference: attachments/a.png', '`attachments/a.png`',
       'docs/attachments/a.png', `\`${attachmentRel}\``,
     ].join('\n');
     fs.writeFileSync(fixture.sourceOrderPath, body);
     fixture.stage();
 
-    const result = await fixture.tell('確認を追加する: `attachments/a.png`');
+    const result = await fixture.tell('Add confirmation: `attachments/a.png`');
     await fixture.deliver();
 
     expect(result.isError, firstTextContent(result.content)).toBeUndefined();
     const source = fs.readFileSync(fixture.sourceOrderPath, 'utf8');
     const staged = fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8');
     expect(source.startsWith(body)).toBe(true);
-    expect(source).toContain('確認を追加する: `attachments/a.png`');
+    expect(source).toContain('Add confirmation: `attachments/a.png`');
     expect(staged.split('\n').slice(0, 4)).toEqual([
-      `参照: \`${attachmentRel}\``, `\`${attachmentRel}\``,
+      `Reference: \`${attachmentRel}\``, `\`${attachmentRel}\``,
       'docs/attachments/a.png', `\`${attachmentRel}\``,
     ]);
-    expect(staged).toContain(`確認を追加する: \`${attachmentRel}\``);
+    expect(staged).toContain(`Add confirmation: \`${attachmentRel}\``);
     expect(fs.readFileSync(join(fixture.execCwd, attachmentRel), 'utf8')).toBe('original-image');
   });
 
@@ -226,7 +226,7 @@ describe('MCP tell task specification persistence', () => {
     fs.mkdirSync(join(projectCwd, TASK_DIR, 'attachments/nested'));
     fs.writeFileSync(join(projectCwd, TASK_DIR, 'attachments/nested/new.png'), 'new-image');
 
-    const result = await fixture.tell('追加画像を確認する: `attachments/nested/new.png`');
+    const result = await fixture.tell('Check additional images: `attachments/nested/new.png`');
     expect(result.isError, firstTextContent(result.content)).toBeUndefined();
     await fixture.deliver();
 
@@ -247,15 +247,15 @@ describe('MCP tell task specification persistence', () => {
     fs.mkdirSync(fixture.sourceOrderPath);
     const warnings = captureStderr();
 
-    const result = await fixture.tell('追記に失敗しても配送する');
+    const result = await fixture.tell('Deliver even if failed');
 
     expect(result.isError, firstTextContent(result.content)).toBeUndefined();
     expect(JSON.parse(firstTextContent(result.content))).toMatchObject({ runSlug: RUN_SLUG, instructionId: 1 });
     expect(fixture.store.read().instructions).toEqual([
-      expect.objectContaining({ instructionId: 1, content: '追記に失敗しても配送する', state: 'pending' }),
+      expect.objectContaining({ instructionId: 1, content: 'Deliver even if failed', state: 'pending' }),
     ]);
     expect(JSON.parse(fs.readFileSync(fixture.store.getFilePath(), 'utf8'))).toMatchObject({
-      type: 'issued', instructionId: 1, content: '追記に失敗しても配送する',
+      type: 'issued', instructionId: 1, content: 'Deliver even if failed',
     });
     await fixture.deliver();
     expect(fixture.store.read()).toMatchObject({ pending: 0, deliveredNextStep: 1 });
@@ -297,14 +297,14 @@ describe('MCP tell task specification persistence', () => {
         rename(source, destination);
       });
 
-      const result = await fixture.tell('失敗時にも正本に残す指示');
+      const result = await fixture.tell('The instruction left on the right even when failing');
       await fixture.deliver();
 
       expect(result.isError, firstTextContent(result.content)).toBeUndefined();
       expect(injected).toBe(true);
       expect(publishedWhileStaging).toBe(ORIGINAL_ORDER);
       expect(fixture.store.read()).toMatchObject({ issuedTotal: 1, pending: 0, deliveredNextStep: 1 });
-      expect(fs.readFileSync(fixture.sourceOrderPath, 'utf8')).toContain('失敗時にも正本に残す指示');
+      expect(fs.readFileSync(fixture.sourceOrderPath, 'utf8')).toContain('The instruction left on the right even when failing');
       expect(fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8')).toBe(ORIGINAL_ORDER);
       expect(fs.readFileSync(stagedAttachmentPath, 'utf8')).toBe('original-image');
       expect(fs.readFileSync(extraPath, 'utf8')).toBe('existing agent notes');
@@ -313,13 +313,13 @@ describe('MCP tell task specification persistence', () => {
       copySpy.mockRestore();
       renameSpy.mockRestore();
 
-      const retried = await fixture.tell('次の追加指示');
+      const retried = await fixture.tell('Next Additional Instructions');
       await fixture.deliver();
 
       expect(retried.isError, firstTextContent(retried.content)).toBeUndefined();
       const staged = fs.readFileSync(fixture.runPaths.contextTaskOrderAbs, 'utf8');
-      expect(staged).toContain('失敗時にも正本に残す指示');
-      expect(staged).toContain('次の追加指示');
+      expect(staged).toContain('The instruction left on the right even when failing');
+      expect(staged).toContain('Next Additional Instructions');
       expect(fs.readFileSync(stagedAttachmentPath, 'utf8')).toBe('original-image');
       expect(fs.readFileSync(extraPath, 'utf8')).toBe('existing agent notes');
       expect(fs.readdirSync(fixture.runPaths.contextAbs).sort()).toEqual(contextBefore);

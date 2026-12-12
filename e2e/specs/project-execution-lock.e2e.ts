@@ -22,7 +22,7 @@ interface Owner {
   state: 'starting' | 'running' | 'stopping';
 }
 
-describe('E2E: プロジェクト単位の実行ロック', () => {
+describe('E2E: Project unit running lock', () => {
   let isolated: IsolatedEnv;
   let repo: LocalRepo;
   let env: NodeJS.ProcessEnv;
@@ -134,7 +134,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
   it.each([
     { first: 'run', second: 'run' }, { first: 'run', second: 'watch' },
     { first: 'watch', second: 'run' }, { first: 'watch', second: 'watch' },
-  ] as const)('$first が保持中は後発 $second が所有者を表示し、最初の取得前に終了する', async ({ first, second }) => {
+  ] as const)('$second reports the owner and exits before starting while $first holds the lock', async ({ first, second }) => {
     seedTasks();
     const initial = start(first);
     const held = await ready(initial, true);
@@ -149,7 +149,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     expect(owner()).toEqual(held);
   }, 30_000);
 
-  it('空キュー待機中の watch を SIGKILL した後は別所有者として引き継ぐ', async () => {
+  it('After waiting an empty watch, take over as second owner', async () => {
     const first = start('watch');
     const old = await ready(first, false);
     first.kill('SIGKILL');
@@ -163,7 +163,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     expect(current.processIdentity.startTime.length).toBeGreaterThan(0);
   }, 30_000);
 
-  it('所有者のポーリング中は一時的な ENOENT を再試行する', async () => {
+  it('Retry ENOENT temporarily while the owner is pacing', async () => {
     const observer = startObserver();
     const pid = observer.pid;
     if (pid === undefined) throw new Error('Observer process did not start');
@@ -187,7 +187,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     expect(observed.pid).toBe(pid);
   });
 
-  it('所有者のポーリング中は ENOENT 以外の読み取りエラーを維持する', async () => {
+  it('Keep reading errors other than ENOENT while the owner is playing', async () => {
     const observer = startObserver();
     const lock = join(repo.path, '.takt', 'execution.lock');
     mkdirSync(lock, { recursive: true });
@@ -196,7 +196,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     await expect(ready(observer, false)).rejects.toThrow(SyntaxError);
   });
 
-  it('保持中の watch を生かしたまま CLI add で投入してキューを読み取れる', async () => {
+  it('Keep while the watch is holding alive', async () => {
     const watcher = start('watch');
     const held = await ready(watcher, false);
     const added = runTakt({ args: ['--provider', 'mock', '--workflow', workflow, 'add', 'Added during execution'],
@@ -209,7 +209,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     expect(watcher.exitCode).toBeNull();
   }, 45_000);
 
-  it('空キュー run の正常終了後に watch が取得できる', async () => {
+  it('Watch can be retrieved after the empty run is successfully finished', async () => {
     const run = start('run');
     expect((await waitForClose(run, 10_000)).code, output.get(run)).toBe(0);
     expect(owner()).toBeUndefined();
@@ -217,7 +217,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     await ready(watcher, false);
   }, 30_000);
 
-  it('同じ watch は SIGINT 後に停止中を記録し、実行中タスクの自然な保存完了まで保持する', async () => {
+  it('The same watch will record the stopping after SIGENT and maintain the saving of the running task until it is completed', async () => {
     seedTasks();
     writeFileSync(env.TAKT_MOCK_SCENARIO!, JSON.stringify([
       { persona: coderPersona, status: 'done', content: '[EXECUTE:1]\nDone', delay_ms: 3_000 },
@@ -236,7 +236,7 @@ describe('E2E: プロジェクト単位の実行ロック', () => {
     expect(owner()).toBeUndefined();
   }, 30_000);
 
-  it.each(['single', 'double', 'timeout'] as const)('SIGINT 終了（%s）で記録を解放し、次の実行を開始できる', async (termination) => {
+  it.each(['single', 'double', 'timeout'] as const)('SIGINT Close%s)to release the record and start the next', async (termination) => {
     const kind = termination === 'single' ? 'run' : 'watch';
     seedTasks();
     env.TAKT_SHUTDOWN_TIMEOUT_MS = termination === 'timeout' ? '250' : '10000';

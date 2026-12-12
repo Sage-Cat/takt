@@ -6,7 +6,7 @@ import { WorkflowStepRawSchema } from '../core/models/schemas.js';
 import { normalizeWorkflowConfig } from '../infra/config/loaders/workflowParser.js';
 
 describe('team_leader schema', () => {
-  it('トップレベルの dynamic_facets と companion を受け付ける', () => {
+  it('Accept top level dynamic_faces and complex', () => {
     const result = WorkflowStepRawSchema.safeParse({
       name: 'implement',
       instruction: 'decompose',
@@ -24,7 +24,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('max_parts <= 3 の設定を受け付ける', () => {
+  it('Max_pars < = 3', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -39,7 +39,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('max_concurrency と initial_max_parts の設定を受け付ける', () => {
+  it('Accept the configuration of max_connection and initial_max_parts', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -61,7 +61,7 @@ describe('team_leader schema', () => {
     expect(teamLeader.initial_max_parts).toBe(5);
   });
 
-  it('initial_max_parts と fail_on_part_error の設定を受け付ける', () => {
+  it('Accept initial_max_parts and file_on_part_error settings', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -76,7 +76,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('initial_max_parts は20を超えても受け付ける', () => {
+  it('First_max_parts are accepted even after 20', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -88,7 +88,7 @@ describe('team_leader schema', () => {
     expect(WorkflowStepRawSchema.safeParse(raw).success).toBe(true);
   });
 
-  it('max_parts > 3 は拒否する', () => {
+  it('Max_pars > 3 rejects', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -101,7 +101,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('max_concurrency > 3 は拒否する', () => {
+  it('Max_connection > 3 rejects', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -114,7 +114,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('max_parts と max_concurrency の同時指定は拒否する', () => {
+  it('Denysing max_pars and max_connection', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -128,7 +128,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('refill_threshold の非0値は batch 障壁と両立しないため拒否する', () => {
+  it('If the value of the value of the value of the value of the value is equal to the value of the value of the value of the value of the value of the value of the value of the value of the value of the value', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -142,7 +142,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('refill_threshold: 0 は互換キーとして受け付ける', () => {
+  it('refill_threshold: 0 accepts as a compatible key', () => {
     const raw = {
       name: 'implement',
       team_leader: {
@@ -156,7 +156,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('parallel と team_leader の同時指定は拒否する', () => {
+  it('Deny parallel and team_reader', () => {
     const raw = {
       name: 'implement',
       parallel: [{ name: 'sub', instruction: 'x' }],
@@ -170,7 +170,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('arpeggio と team_leader の同時指定は拒否する', () => {
+  it('Reject the same definition of anapeggio and team_reader', () => {
     const raw = {
       name: 'implement',
       arpeggio: {
@@ -188,7 +188,7 @@ describe('team_leader schema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('team_leader では allow_git_commit を受け付ける', () => {
+  it('Assume that we’re going to have to add a new element to the list', () => {
     const raw = {
       name: 'implement',
       allow_git_commit: true,
@@ -270,7 +270,7 @@ describe('team_leader schema', () => {
 });
 
 describe('normalizeWorkflowConfig team_leader', () => {
-  it('トップレベルの dynamic_facets と companion を内部形式へ保持する', () => {
+  it('Keep top level dynamic_faces and collaboration in internal format', () => {
     const workflowDir = join(process.cwd(), 'src', '__tests__');
     const config = normalizeWorkflowConfig({
       name: 'workflow',
@@ -297,7 +297,7 @@ describe('normalizeWorkflowConfig team_leader', () => {
     }));
   });
 
-  it('team_leader の並列・初回分解設定を内部形式へ正規化する', () => {
+  it('normalize team_reader’s first-time decoding settings to internal format', () => {
     const workflowDir = join(process.cwd(), 'src', '__tests__');
     const raw = {
       name: 'workflow',
@@ -398,7 +398,7 @@ describe('normalizeWorkflowConfig team_leader', () => {
     expect(step?.teamLeader?.providerRoutingPersonaKey).toBeUndefined();
   });
 
-  it('旧名 max_parts を maxConcurrency として正規化する', () => {
+  it('Old name max_parts  maxConcurrency Normalize as', () => {
     const workflowDir = join(process.cwd(), 'src', '__tests__');
     const raw = {
       name: 'workflow',

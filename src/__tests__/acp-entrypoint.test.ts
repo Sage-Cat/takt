@@ -511,7 +511,7 @@ describe('ACP package entrypoint', () => {
         const sessionResponse = await agent.request(methods.agent.session.new, sessionNewRequest) as NewSessionResponse;
         return agent.request(methods.agent.session.prompt, {
           sessionId: sessionResponse.sessionId,
-          prompt: [{ type: 'text', text: 'pending task にして' }],
+          prompt: [{ type: 'text', text: 'pending task Let me do it' }],
         });
       });
 

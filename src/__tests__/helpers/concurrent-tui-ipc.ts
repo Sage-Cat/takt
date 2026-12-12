@@ -72,7 +72,7 @@ export async function mountInk(buildTree) {
   const completed = new Promise((resolve, reject) => { settle = resolve; fail = reject; });
   const tree = buildTree({ settle, fail });
   const client = tree.props.client;
-  // 実際に登録された周期と、そのコールバックが起こす refresh を対応付ける。
+  // This corresponds to the actual time period and the rest of the rest of the callback.
   const schedule = globalThis.setInterval;
   let intervalMs;
   globalThis.setInterval = (callback, milliseconds, ...args) => schedule((...values) => {
@@ -140,7 +140,7 @@ export async function resolveGitRepositoryDirectory(...args) {
 \` };
     }
     if (url !== ${JSON.stringify(built('features/manager/daemonConversationPort.js'))}) return loaded;
-    // 呼び出しと返却の間に待機を追加せず、公開 service 操作の所要時間だけを観測する。
+    // Do not add waiting between calls and returns, but observe only the critical time of public service operations.
     const source = String(loaded.source).replace('export function createDaemonConversationInput(', 'function observedConversationService(');
     if (source === String(loaded.source)) throw new Error('Conversation service observation hook did not match');
     return { ...loaded, source: source + \`
@@ -201,7 +201,7 @@ const observed = new WeakSet();
 const write = Socket.prototype.write;
 Socket.prototype.write = function(chunk, ...args) {
   let value;
-  try { value = JSON.parse(String(chunk)); } catch { /* 標準出力の Socket は IPC フレームではない。 */ }
+  try { value = JSON.parse(String(chunk)); } catch { /* Standard output Socket  IPC not frame. */ }
   if (value?.type === 'request' && value.protocolVersion === 1) {
     record({ event: 'request', method: value.method, requestId: value.requestId, conversationId: value.params?.conversationId,
       attachmentId: value.params?.attachmentId });

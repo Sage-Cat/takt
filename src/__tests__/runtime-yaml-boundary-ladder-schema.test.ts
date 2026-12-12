@@ -5,7 +5,7 @@ import { RuntimeProviderFileSchema } from '../infra/config/runtime-provider/sche
  * Issue #1208 Stage 1 — runtime.yaml `ladder` assignment (the third assignment form).
  * Implemented in the following `implement` step; assertions expected to fail until then.
  *
- * Contracts (plan.md 完了契約):
+ * Contents (plan. md completed):
  * - CT-LAD-1 assignment gains `ladder: [profileA, profileB]`; profile | pool | ladder are mutually
  *   exclusive — exactly one may be present (order.md:86-94).
  *

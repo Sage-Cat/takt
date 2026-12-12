@@ -11,7 +11,7 @@ const candidate: PrListItem = {
   head_branch: 'docs/guide', managed_by_takt: false, same_repository: true,
   draft: false, updated_at: '2026-10-14T00:00:00Z',
 };
-const selectionText = 'ドキュメントのみ';
+const selectionText = 'Document only';
 const files = Array.from({ length: 101 }, (_, index) => `docs/guide-${index}.md`);
 const fetchPrSelectionData = vi.fn();
 const executePrWorkflow = vi.fn();
@@ -29,23 +29,23 @@ describe('Merge AI selection decisions', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.provider.mockReturnValue({ fetchPrSelectionData });
-    fetchPrSelectionData.mockReturnValue({ number: 10, title: '利用ガイド更新', body: 'PR #10 の手順を説明する', files: [...files],
+    fetchPrSelectionData.mockReturnValue({ number: 10, title: 'Renewal of the guide', body: 'PR #10 Follow Us', files: [...files],
       patch: 'PRIVATE_DIFF_BODY', comments: ['PRIVATE_REVIEW_COMMENT'] });
     executePrWorkflow.mockResolvedValue({ success: true, merged: true, outcome: 'merged' });
     mocks.agent.mockResolvedValue({ persona: 'selector', status: 'done', content: '',
-      structuredOutput: { selected: true, reason: '文書のみの変更' } });
+      structuredOutput: { selected: true, reason: 'Changes in documents only' } });
   });
 
-  it.each([true, false])('構造化されたselected=%sの判定を実行対象へ反映する', async (selected) => {
-    mocks.agent.mockResolvedValue({ status: 'done', content: selected ? '除外してください' : '選択してください',
-      structuredOutput: { selected, reason: selected ? '文書の判定' : '' } });
+  it.each([true, false])('Structured selected=%s Determine the target', async (selected) => {
+    mocks.agent.mockResolvedValue({ status: 'done', content: selected ? 'I’d like you to remove it' : 'Please select',
+      structuredOutput: { selected, reason: selected ? 'Determination of documents' : '' } });
     expect(await run()).toEqual({ processedCount: selected ? 1 : 0, mergedCount: selected ? 1 : 0, preparedCount: 0, exitCode: 0 });
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(executePrWorkflow).toHaveBeenCalledTimes(selected ? 1 : 0);
     if (selected) expect(executePrWorkflow.mock.calls[0]?.[0]).toMatchObject({ prNumber: 10 });
   });
 
-  it('タイトル・本文・ラベル・両ブランチ・全パスだけを判定材料として渡す', async () => {
+  it('Only the title, the text, the label, the branches and all the paths pass as a test material', async () => {
     await run();
     expect(fetchPrSelectionData).toHaveBeenCalledWith(10, '/project');
     expect(mocks.agent).toHaveBeenCalledOnce();
@@ -53,24 +53,24 @@ describe('Merge AI selection decisions', () => {
     const payload: unknown = JSON.parse(prompt.slice(prompt.indexOf('{')));
     expect(payload).toEqual({
       selectionText,
-      title: '利用ガイド更新',
-      body: 'PR #10 の手順を説明する',
+      title: 'Renewal of the guide',
+      body: 'PR #10 Follow Us',
       labels: candidate.labels,
       headBranch: candidate.head_branch,
       baseBranch: candidate.base_branch,
       files,
     });
-    expect(payload).toHaveProperty('body', 'PR #10 の手順を説明する');
+    expect(payload).toHaveProperty('body', 'PR #10 Follow Us');
     expect(payload).not.toHaveProperty('number');
     expect(options).toMatchObject({ cwd: '/project', projectCwd: '/project', allowedTools: [], permissionMode: 'readonly',
       outputSchema: expect.objectContaining({ type: 'object' }) });
   });
 
   it.each([
-    undefined, null, {}, 'selected=true', { selected: 'true', reason: '文書' },
+    undefined, null, {}, 'selected=true', { selected: 'true', reason: 'Document' },
     { selected: true }, { selected: true, reason: '' }, { selected: true, reason: '   ' },
-  ])('無効な構造化判定%jを自然文で代用せず拒否する', async (structuredOutput) => {
-    mocks.agent.mockResolvedValue({ status: 'done', content: '{"selected":true,"reason":"文書"}', structuredOutput });
+  ])('Invalid structure detection%j Defend without substitute for natural text', async (structuredOutput) => {
+    mocks.agent.mockResolvedValue({ status: 'done', content: '{"selected":true,"reason":"Document"}', structuredOutput });
     await expect(run()).rejects.toThrow();
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(executePrWorkflow).not.toHaveBeenCalled();
@@ -80,28 +80,28 @@ describe('Merge AI selection decisions', () => {
     { status: 'error', error: 'provider failed' },
     { status: 'blocked' },
     { status: 'done', error: 'provider failed' },
-  ])('有効な判定を伴う失敗応答%jでも実行しない', async (failure) => {
-    mocks.agent.mockResolvedValue({ ...failure, structuredOutput: { selected: true, reason: '文書' } });
+  ])('Failure response with valid judgment%j But not run', async (failure) => {
+    mocks.agent.mockResolvedValue({ ...failure, structuredOutput: { selected: true, reason: 'Document' } });
     await expect(run()).rejects.toThrow();
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('プロバイダー例外を全件選択へ読み替えない', async () => {
+  it('Do not change provider exception to all selections', async () => {
     mocks.agent.mockRejectedValue(new Error('provider unavailable'));
     await expect(run()).rejects.toThrow();
     expect(mocks.agent).toHaveBeenCalledOnce();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('選別材料の取得失敗ではAIもワークフローも起動しない', async () => {
+  it('Do not start either AI or Workflow in fetching materials', async () => {
     fetchPrSelectionData.mockImplementation(() => { throw new Error('files unavailable'); });
     await expect(run()).rejects.toThrow();
     expect(mocks.agent).not.toHaveBeenCalled();
     expect(executePrWorkflow).not.toHaveBeenCalled();
   });
 
-  it('選別材料の取得能力がないproviderでは実行しない', async () => {
+  it('We don’t have the ability to get the selection material', async () => {
     mocks.provider.mockReturnValue({});
     await expect(run()).rejects.toThrow();
     expect(mocks.agent).not.toHaveBeenCalled();

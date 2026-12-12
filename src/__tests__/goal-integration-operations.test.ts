@@ -50,7 +50,7 @@ it.each(['ja', 'en'])('passes human verification steps and resolved language %s 
 beforeEach(() => { vi.resetAllMocks(); doubles.get.mockResolvedValue(goalRecord()); doubles.config.mockReturnValue({ mainMerge: 'approve', preserveGoalWorktree: false, policy }); doubles.resolve.mockReturnValue('ja'); doubles.merge.mockResolvedValue({ status: 'merged' }); doubles.complete.mockResolvedValue({ status: 'awaiting_merge' }); doubles.check.mockResolvedValue({ included: true }); });
 it.each(['paused', 'aborted'] as const)('rejects writes against a %s goal before invoking tools', async (executionStatus) => {
   doubles.get.mockResolvedValue({ ...goalRecord(), executionStatus });
-  for (const result of [await mergeTaktGoalTask({ ...input, taskName: 'task', expectedSha: 'a'.repeat(40) }, {}, signal), await completeTaktGoal({ ...input, expectedSha: 'a'.repeat(40), summary: 'evidence' }, {}, signal), await checkTaktGoalCompletion(input, {}, signal), await reopenTaktGoal({ ...input, reason: '追加の修正' }, {}, signal), await updateTaktGoalBranches({ ...input, integrationBranch: 'integration/takt-mcp', reason: '宛先が変わったため' }, {}, signal)]) expect(result.isError).toBe(true);
+  for (const result of [await mergeTaktGoalTask({ ...input, taskName: 'task', expectedSha: 'a'.repeat(40) }, {}, signal), await completeTaktGoal({ ...input, expectedSha: 'a'.repeat(40), summary: 'evidence' }, {}, signal), await checkTaktGoalCompletion(input, {}, signal), await reopenTaktGoal({ ...input, reason: 'Additional fixes' }, {}, signal), await updateTaktGoalBranches({ ...input, integrationBranch: 'integration/takt-mcp', reason: 'Because the destination has changed' }, {}, signal)]) expect(result.isError).toBe(true);
   expect(doubles.merge).not.toHaveBeenCalled(); expect(doubles.complete).not.toHaveBeenCalled(); expect(doubles.check).not.toHaveBeenCalled();
   expect(doubles.reopen).not.toHaveBeenCalled(); expect(doubles.updateBranches).not.toHaveBeenCalled(); expect(doubles.notify).not.toHaveBeenCalled();
 });
@@ -65,7 +65,7 @@ it.each([undefined, '', ' \n\t ', 'a'.repeat(128 * 1024 + 1)])('rejects an inval
 
 it('corrects branches on a created goal and returns the saved integration branch', async () => {
   const integrationBranch = 'integration/takt-mcp';
-  const reason = '宛先が変わったため';
+  const reason = 'Because the destination has changed';
   const previous = goalRecord();
   const saved = { ...previous, integrationBranch, workLog: [{ id: '550e8400-e29b-41d4-a716-446655440001', summary: reason, recordedAt: '2026-10-15T00:00:00Z' }] };
   doubles.get.mockResolvedValue(previous);
@@ -85,7 +85,7 @@ it('corrects branches on a created goal and returns the saved integration branch
 
 it('passes the reason and cancellation through integration and notifies using the saved goal before responding', async () => {
   const previous = goalRecord();
-  const saved = { ...previous, workLog: [{ id: '550e8400-e29b-41d4-a716-446655440001', summary: '  追加の修正  ', recordedAt: '2026-10-15T00:00:00Z' }] };
+  const saved = { ...previous, workLog: [{ id: '550e8400-e29b-41d4-a716-446655440001', summary: '  Additional fixes  ', recordedAt: '2026-10-15T00:00:00Z' }] };
   doubles.get.mockResolvedValue(previous);
   doubles.reopen.mockImplementation(async () => {
     doubles.get.mockResolvedValue(saved);
@@ -216,10 +216,10 @@ it('returns a completion check error without notifying when the approval changed
 });
 it.each(['merge', 'complete', 'check'] as const)('bounds %s results while retaining saved state and completion instructions', async (kind) => {
   const completion = { goalBranch: 'goal', goalSha: 'a'.repeat(40), targetBranch: 'main',
-    summary: '完成根拠'.repeat(20000), instructions: ['git merge ' + 'a'.repeat(40)], reason: 'human merge',
+    summary: 'Completed base'.repeat(20000), instructions: ['git merge ' + 'a'.repeat(40)], reason: 'human merge',
     changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false } };
   const goal = { ...goalRecord(), status: 'awaiting_merge', completion,
-    workLog: Array.from({ length: 200 }, () => ({ summary: '履歴'.repeat(20000) })) };
+    workLog: Array.from({ length: 200 }, () => ({ summary: 'History'.repeat(20000) })) };
   doubles[kind].mockResolvedValue({ status: kind === 'merge' ? 'merged' : 'awaiting_merge', included: false, sha: 'b'.repeat(40), completion, goal });
   const result = kind === 'merge' ? await mergeTaktGoalTask({ ...input, taskName: 'task', expectedSha: 'a'.repeat(40) }, {}, signal)
     : kind === 'complete' ? await completeTaktGoal({ ...input, summary: 'evidence', expectedSha: 'a'.repeat(40) }, {}, signal)

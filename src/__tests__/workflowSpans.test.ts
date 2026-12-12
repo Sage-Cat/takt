@@ -1047,7 +1047,7 @@ describe('workflow OpenTelemetry spans', () => {
     }));
   });
 
-  it('Team Leader part cancellationをusage missingなしのcancelled phaseとして記録する', async () => {
+  it('Tem Reader part cancellation is recorded as unrecognizable case', async () => {
     const { module, spans, metricRecords } = await loadWorkflowSpansWithMockedApi();
     const cancellation = new TeamLeaderPartCancellation('part-1');
 

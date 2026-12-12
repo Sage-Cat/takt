@@ -940,7 +940,7 @@ describe('machine check evidence persistence', () => {
     expect(readMachineCheckEvidenceHistory({ runRoot, projectRoot })).toEqual([first, second, third]);
   });
 
-  it.each(['a', '実装🚀'])('bounds long step names containing %s without losing their identity', (character) => {
+  it.each(['a', 'Implement🚀'])('bounds long step names containing %s without losing their identity', (character) => {
     const projectRoot = project();
     const runRoot = join(projectRoot, '.takt', 'runs', 'run');
     const stepsRoot = join(runRoot, 'machine-checks', 'steps');

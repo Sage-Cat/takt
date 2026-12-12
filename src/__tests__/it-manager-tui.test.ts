@@ -102,7 +102,7 @@ it.each(['disconnected', 'answered', 'pending', 'snapshot'] as const)(
     }
   });
 
-it('Given 送信応答を待つ TUI When 人が続けて発言する Then 両方送信し、会話ログに書かずに待機件数を表示する', async () => {
+it('TUI when people keep sending and sending &lt;i&gt;and then show the number of waiting cases without writing in the conversation log', async () => {
   const context = mount('ja');
   let accepted!: () => void;
   const firstId = randomUUID();
@@ -110,11 +110,11 @@ it('Given 送信応答を待つ TUI When 人が続けて発言する Then 両方
     accepted = () => { onAccepted?.(firstId); resolve({ kind: 'accepted', operationId: firstId }); };
   })).mockResolvedValueOnce({ kind: 'accepted', operationId: randomUUID(), queuedMessageCount: 1 });
   try {
-    await typeAndSubmit(context, '最初の発言');
+    await typeAndSubmit(context, 'First speech');
     await waitFor(() => expect(context.client.commands()).toHaveLength(1));
-    await typeAndSubmit(context, '次の発言');
+    await typeAndSubmit(context, 'Next');
     await waitFor(() => expect(context.client.commands()).toEqual([
-      { kind: 'message', text: '最初の発言' }, { kind: 'message', text: '次の発言' },
+      { kind: 'message', text: 'First speech' }, { kind: 'message', text: 'Next' },
     ]));
     context.client.change({ state: { ...context.client.getSnapshot().state!, running: { operationId: firstId, kind: 'message' }, queuedMessageCount: 1 } });
     await waitFor(() => expect(context.app.lastFrame()).toContain(getLabel('manager.conversation.waiting', 'ja', { count: '1' })));
@@ -182,13 +182,13 @@ it('returns to the same Manager proposal on Escape and explicitly approves track
   await showProposal(context);
   context.app.stdin.write(UP);
   context.app.stdin.write(ENTER);
-  await waitFor(() => expect(context.app.lastFrame()).toContain('このゴールの Issue を作りますか？'));
+  await waitFor(() => expect(context.app.lastFrame()).toContain('This goal Issue How to make?'));
   context.app.stdin.write(UP);
   context.app.stdin.write(ESC);
-  await waitFor(() => expect(context.app.lastFrame()).toContain('この内容でゴールを登録しますか？'));
+  await waitFor(() => expect(context.app.lastFrame()).toContain('How do I register my goal?'));
   expect(context.client.commands()).toEqual([]);
   context.app.stdin.write(ENTER);
-  await waitFor(() => expect(context.app.lastFrame()).toContain('このゴールの Issue を作りますか？'));
+  await waitFor(() => expect(context.app.lastFrame()).toContain('This goal Issue How to make?'));
   context.app.stdin.write(UP);
   context.app.stdin.write(ENTER);
   await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'approve_summary', createIssue: true,
@@ -306,7 +306,7 @@ it.each(['ja', 'en'] as const)('approves exactly the restored revision after con
   await waitFor(() => {
     expect(context.app.lastFrame()).toContain(goal.id);
     expect(context.app.lastFrame()).toContain(goal.branch);
-    expect(context.app.lastFrame()).not.toContain(lang === 'ja' ? '登録する' : 'Register goal');
+    expect(context.app.lastFrame()).not.toContain(lang === 'ja' ? 'Sign up' : 'Register goal');
     expect(context.app.lastFrame()).toContain(summaryB.objective);
   });
 });
@@ -318,8 +318,8 @@ it.each(['ja', 'en'] as const)('returns to conversation input without registrati
   context.app.stdin.write(ENTER);
   await waitFor(() => {
     expect(context.client.commands()).toEqual([{ kind: 'dismiss_summary', proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, conversationId: managerConversationId }]);
-    expect(context.app.lastFrame()).not.toContain(lang === 'ja' ? '登録する' : 'Register goal');
-    expect(promptFrame(context)).toContain(lang === 'ja' ? 'ゴールを相談してください' : 'Discuss your goal');
+    expect(context.app.lastFrame()).not.toContain(lang === 'ja' ? 'Sign up' : 'Register goal');
+    expect(promptFrame(context)).toContain(lang === 'ja' ? 'Contact Us' : 'Discuss your goal');
   });
   await finish(context, 'Continue discussing the goal');
   await typeAndSubmit(context, 'Adjust the acceptance criteria');
@@ -329,7 +329,7 @@ it.each(['ja', 'en'] as const)('returns to conversation input without registrati
   ]));
 });
 
-it.each([ENTER, ESC, '修正', '/g', '\x1b[13;2u', '\x1b[13;3u'])('immediately withdraws revision four on editing or continuing with %j', async (input) => {
+it.each([ENTER, ESC, 'Fix', '/g', '\x1b[13;2u', '\x1b[13;3u'])('immediately withdraws revision four on editing or continuing with %j', async (input) => {
   const context = mount();
   await showProposal(context);
   context.app.stdin.write(input);
@@ -369,13 +369,13 @@ it('displays a stale approval error and requires review of the refreshed revisio
 it.each(['ja', 'en'] as const)('keeps original array boundaries and multiline bullet indentation in %s', async (lang) => {
   for (const field of ['outOfScope', 'acceptanceCriteria', 'constraints'] as const) {
     const context = mount(lang);
-    const summary = { ...summaryA, [field]: ['CSV\n通知\n配信', 'CSV; 通知', 'CSV","通知', 'CSV', 'CSV'] };
+    const summary = { ...summaryA, [field]: ['CSV\n Notification\n Delivery', 'CSV; Notification', 'CSV","Notification', 'CSV', 'CSV'] };
     await showProposal(context, summary);
     const lines = context.app.lastFrame()!.split('\n').map((line) => line.replace(/^│/u, '').replace(/[│\s]+$/gu, ''));
     const index = lines.findIndex((line) => /^\s*- CSV$/u.test(line));
     expect(index).toBeGreaterThanOrEqual(0);
     const indentation = lines[index]!.match(/^\s*/u)![0].length;
-    expect(lines.slice(index, index + 3).map((line) => line.slice(indentation))).toEqual(['- CSV', '  通知', '  配信']);
+    expect(lines.slice(index, index + 3).map((line) => line.slice(indentation))).toEqual(['- CSV', '  Notification', '  Delivery']);
     expect(lines.filter((line) => line.trim() === '- CSV').length).toBeGreaterThanOrEqual(3);
     expect((context.client.getSnapshot().state?.proposals[0] ?? null)?.summary[field]).toEqual(summary[field]);
     approveSummary(context);
@@ -386,12 +386,12 @@ it.each(['ja', 'en'] as const)('keeps original array boundaries and multiline bu
 
 it.each(['ja', 'en'] as const)('sanitizes each bullet independently without changing the authoritative summary in %s', async (lang) => {
   const context = mount(lang);
-  const summary = { ...summaryA, outOfScope: ['CSV\x1b[', '通知'], acceptanceCriteria: ['\x1b[31mCSVを取得できる\x1b[0m'] };
+  const summary = { ...summaryA, outOfScope: ['CSV\x1b[', 'Notification'], acceptanceCriteria: ['\x1b[31mCSV Get\x1b[0m'] };
   await showProposal(context, summary);
   const frame = context.app.lastFrame()!;
   expect(frame).toContain('- CSV');
-  expect(frame).toContain('- 通知');
-  expect(frame).toContain('- CSVを取得できる');
+  expect(frame).toContain('- Notification');
+  expect(frame).toContain('- CSV Get');
   expect(frame).not.toContain('\x1b');
   expect((context.client.getSnapshot().state?.proposals[0] ?? null)?.summary).toEqual(summary);
 });

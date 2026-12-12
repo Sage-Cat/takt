@@ -13,7 +13,7 @@ import {
 describe('ACP task context', () => {
   it('should extract explicit branch, base branch, and PR number from prompt text', () => {
     const result = extractAcpTaskContextFromText(
-      'この内容をタスクに積んで branch: takt/123/fix-acp base_branch: main PR #123',
+      'So let’s take a look at this branch: takt/123/fix-acp base_branch: main PR #123',
     );
 
     expect(result).toEqual({
@@ -25,7 +25,7 @@ describe('ACP task context', () => {
 
   it('should extract camelCase and snake_case key forms from prompt text', () => {
     const result = extractAcpTaskContextFromText(
-      'pending task にして branch=feature/acp baseBranch=develop pr_number=456',
+      'pending task Let me do it branch=feature/acp baseBranch=develop pr_number=456',
     );
 
     expect(result).toEqual({
@@ -37,7 +37,7 @@ describe('ACP task context', () => {
 
   it('should preserve dotted branch and base branch names', () => {
     const result = extractAcpTaskContextFromText(
-      'タスクに積んで branch=release/1.2 baseBranch=release/2026.07.',
+      'Put it on the task branch=release/1.2 baseBranch=release/2026.07.',
     );
 
     expect(result).toEqual({
@@ -47,17 +47,17 @@ describe('ACP task context', () => {
   });
 
   it('should not infer a PR number from a bare issue-style number', () => {
-    const result = extractAcpTaskContextFromText('この内容をタスクに積んで #123');
+    const result = extractAcpTaskContextFromText('So let’s take a look at this #123');
 
     expect(result).toBeUndefined();
   });
 
   it.each([
-    'PR #0 をタスクに積んで',
-    'prNumber: -1 をタスクに積んで',
-    'pr_number=1.5 をタスクに積んで',
-    'prNumber: abc をタスクに積んで',
-    `prNumber: ${Number.MAX_SAFE_INTEGER + 1} をタスクに積んで`,
+    'PR #0 I’m going to load it on a task',
+    'prNumber: -1 I’m going to load it on a task',
+    'pr_number=1.5 I’m going to load it on a task',
+    'prNumber: abc I’m going to load it on a task',
+    `prNumber: ${Number.MAX_SAFE_INTEGER + 1} I’m going to load it on a task`,
   ])('should reject invalid explicit PR numbers from prompt text: %s', (text) => {
     expect(() => extractAcpTaskContextFromText(text)).toThrow(
       'ACP prNumber must be a positive safe integer.',

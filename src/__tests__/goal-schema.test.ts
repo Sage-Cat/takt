@@ -216,7 +216,7 @@ describe('goal execution state and question participants', () => {
 describe('saved inquiry validation', () => {
   const question = {
     id: '650e8400-e29b-41d4-a716-446655440001',
-    recipient: 'human', questionType: 'routine', body: '形式を選んでください', status: 'pending',
+    recipient: 'human', questionType: 'routine', body: 'Please select the format', status: 'pending',
   };
 
   it('accepts director recipients only for goal questions and keeps standalone recipients human', () => {

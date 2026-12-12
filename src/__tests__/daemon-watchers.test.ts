@@ -32,7 +32,7 @@ function deferred<T>() {
 }
 
 function harness() {
-  // JSON 往復で、B の保存境界と同様にオブジェクト共有を避ける。
+  // In JSON round and round, avoid sharing objects as well as B's storage boundaries.
   const saved = new Map<string, WatchRecord>();
   const records: WatchRecordStore = {
     async read(key) { const value = saved.get(key); return value === undefined ? undefined : structuredClone(value); },
@@ -93,11 +93,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe('永続的な発行記録', () => {
+describe('Persistent issuance record', () => {
   const observation = (): WatchObservation => ({ targetId: base.targetId, generation: base.generation,
     observedAt: new Date().toISOString(), kind: 'run_launch_stalled', repositoryDirectory: '/repo' });
 
-  it('同じ異常を再通知せず、再起動後も抑え、正常復帰後の再発は新たなIDにする', async () => {
+  it('If you don’t recommunicate the same abnormality, stop it after it’s restarted, and make it a new identity after it’s returned', async () => {
     const h = harness();
     await h.observations.abnormal(base, observation());
     await h.observations.abnormal(base, observation());
@@ -110,7 +110,7 @@ describe('永続的な発行記録', () => {
     expect(new Set([...h.accepted.values()].map((input) => input.requestId)).size).toBe(2);
   });
 
-  it('受付拒否の後も保存済みの入力をそのまま再送する', async () => {
+  it('Resend saved input after receiving rejection', async () => {
     const h = harness();
     h.accept.mockResolvedValueOnce({ kind: 'rejected', reason: 'capacity' });
     await expect(h.observations.abnormal(base, observation())).rejects.toThrow();
@@ -121,7 +121,7 @@ describe('永続的な発行記録', () => {
     expect(h.accepted.size).toBe(1);
   });
 
-  it('受付後の保存失敗では再起動してもイベントを増やさない', async () => {
+  it('Resave failed after reception does not increase events when restarting', async () => {
     const h = harness();
     const write = h.records.write.bind(h.records);
     const records = { ...h.records, write: vi.fn(write).mockImplementationOnce(write).mockRejectedValueOnce(new Error('disk')) };
@@ -134,14 +134,14 @@ describe('永続的な発行記録', () => {
     expect(h.accepted.size).toBe(1);
   });
 
-  it('受付前の保存に失敗した場合はイベントを送らない', async () => {
+  it('Do not send an event when saving before reception failed', async () => {
     const h = harness();
     const observations = new WatchObservations({ ...h.records, write: vi.fn().mockRejectedValue(new Error('disk')) }, { accept: h.accept }, Date.now);
     await expect(observations.abnormal(base, observation())).rejects.toThrow();
     expect(h.accept).not.toHaveBeenCalled();
   });
 
-  it('対象・世代・種類ごとに独立して重複を抑える', async () => {
+  it('It’s not a double. It’s a double', async () => {
     const h = harness();
     for (const target of [base, { ...base, generation: 'execution-2' }, { ...base, targetId: 'run-2' }]) {
       await h.observations.abnormal(target, { ...observation(), targetId: target.targetId, generation: target.generation });
@@ -150,7 +150,7 @@ describe('永続的な発行記録', () => {
     expect(h.accepted.size).toBe(4);
   });
 
-  it('同じ watch_failed 理由は重複抑制し、理由が変われば新しい episode を通知する', async () => {
+  it('The same watch_mailed reason is double-regulation, and if the reason changes, the new page is notified', async () => {
     const h = harness();
     const first = { ...h.observations.evidence(base), kind: 'watch_failed' as const, reason: 'generic failure' };
     await h.observations.abnormal(base, first);
@@ -165,11 +165,11 @@ describe('永続的な発行記録', () => {
   });
 });
 
-describe('run の生死', () => {
+describe('run Life and death', () => {
   it.each<ProcessObservation>([
     { kind: 'dead' }, { kind: 'alive', owner: { pid: 123, startTime: 'reused' } },
     { kind: 'alive', owner: { pid: 456, startTime: 'start-1' } },
-  ])('死亡・PID再利用の証拠だけを発行する: %j', async (value) => {
+  ])('Death PID Issuing only reuse evidence: %j', async (value) => {
     const h = harness();
     const inspect = vi.fn().mockResolvedValue(value);
     await h.checks.process(run, { inspect }, options(), async () => run);
@@ -177,7 +177,7 @@ describe('run の生死', () => {
     expect(observedKinds(h.accepted)).toEqual(['run_process_lost']);
   });
 
-  it('照会失敗・unknown を死亡や正常復帰として扱わない', async () => {
+  it('We don’t treat Dr. Richard Kimble as dead or normal again', async () => {
     const h = harness();
     await h.checks.process(run, { inspect: vi.fn().mockResolvedValue({ kind: 'dead' }) }, options(), async () => run);
     await expect(h.checks.process(run, { inspect: vi.fn().mockResolvedValue({ kind: 'unknown', reason: 'denied' }) }, options(), async () => run)).rejects.toThrow();
@@ -187,13 +187,13 @@ describe('run の生死', () => {
   });
 
   it.each([undefined, { ...run, running: false }, { ...run, generation: 'new' }, { ...run, owner: { pid: 999, startTime: 'new' } }])(
-    '照会中に完了・世代変更した実行には発行しない: %j', async (current) => {
+    'Do not issue a completed or changed generation during the inquiry: %j', async (current) => {
       const h = harness();
       await h.checks.process(run, { inspect: vi.fn().mockResolvedValue({ kind: 'dead' }) }, options(), async () => current);
       expect(h.accept).not.toHaveBeenCalled();
     });
 
-  it('正常復帰後の再死亡を一度ずつ通知する', async () => {
+  it('I’ll inform him of his return once he’s returned to normal', async () => {
     const h = harness();
     const inspect = vi.fn();
     for (const value of [{ kind: 'dead' }, { kind: 'alive', owner: run.owner }, { kind: 'dead' }]) {
@@ -203,7 +203,7 @@ describe('run の生死', () => {
     expect(observedKinds(h.accepted)).toEqual(['run_process_lost', 'run_process_lost']);
   });
 
-  it('照会中の取消しでは死亡イベントを発行しない', async () => {
+  it('Do not issue a death event to be dismissed during inspection', async () => {
     const h = harness();
     const controller = new AbortController();
     const inspect = vi.fn(async () => { controller.abort(); return { kind: 'dead' as const }; });
@@ -212,14 +212,14 @@ describe('run の生死', () => {
   });
 });
 
-describe('期限と監視障害', () => {
-  it('日時欠落を期限超過にしない', async () => {
+describe('Expiration and Monitoring Disorders', () => {
+  it('Do not expire time missing', async () => {
     const h = harness();
     await expect(h.checks.launch({ ...launch, pendingSince: null })).rejects.toThrow();
     expect(h.accept).not.toHaveBeenCalled();
   });
 
-  it('起動停滞は30秒後に確認し、owner不明を不在と扱わない', async () => {
+  it('In the case of the machine, it’s not going to work', async () => {
     const h = harness();
     vi.setSystemTime(Date.now() + RUN_LAUNCH_STALL_MS - 1);
     await h.checks.launch(launch);
@@ -234,14 +234,14 @@ describe('期限と監視障害', () => {
   });
 
   it.each([{ autoRun: false }, { runnablePending: false }, { owner: 'present' as const }, { launching: true }])(
-    '起動を必要としない状態には発行しない: %j', async (patch) => {
+    'Not issued in a state that does not require startup: %j', async (patch) => {
       const h = harness();
       vi.setSystemTime(Date.now() + 100_000);
       await h.checks.launch({ ...launch, ...patch });
       expect(h.accept).not.toHaveBeenCalled();
     });
 
-  it('3連続失敗で一度だけ通知し、成功で解除して再発を通知する', async () => {
+  it('For example, if you want to make a mistake, you need to make sure that it doesn’t happen', async () => {
     const h = harness();
     const fail = async () => { throw new Error('unavailable'); };
     await h.checks.check(base, fail);
@@ -266,7 +266,7 @@ describe('期限と監視障害', () => {
     expect(JSON.stringify(events[0]?.event)).toContain('gh auth login');
   });
 
-  it('別の種類の観測成功ではプロセス照会の障害を解除しない', async () => {
+  it('In other types of observational success, do not unscramble the process', async () => {
     const h = harness();
     const launches = new WatchChecks(h.observations, Date.now, h.onError, 'launch');
     const fail = async () => { throw new Error('unknown'); };
@@ -283,8 +283,8 @@ function commandWith(response: object, patch: Partial<CommandResult> = {}) {
 }
 const prResponse = (state = 'MERGED') => ({ mergeable: 'MERGEABLE', number: 9, url: pr.url, state, headRefName: 'goal', baseRefName: 'main' });
 
-describe('保存済みPRの照会', () => {
-  it('衝突を初回に一度だけ通知し、再起動後も同じ衝突を繰り返さない', async () => {
+describe('I’ve got a secure PR interview', () => {
+  it('If you want to make sure that you don’t have to do it again, you can do it again', async () => {
     const h = harness();
     const command = commandWith({ ...prResponse('OPEN'), mergeable: 'CONFLICTING' });
     await observePullRequest(pr, command, h.observations, options(), '/config');
@@ -302,7 +302,7 @@ describe('保存済みPRの照会', () => {
     }), expect.any(Object));
   });
 
-  it('衝突の解消を記録し、再起動後に再発したら一度だけ通知する', async () => {
+  it('Record resolution of conflicts and inform only once after restarting', async () => {
     const h = harness();
     for (const mergeable of ['MERGEABLE', 'CONFLICTING', 'MERGEABLE']) {
       await observePullRequest(pr, commandWith({ ...prResponse('OPEN'), mergeable }), h.observations, options(), '/config');
@@ -315,7 +315,7 @@ describe('保存済みPRの照会', () => {
     expect(h.accept).toHaveBeenCalledTimes(2);
   });
 
-  it('CLOSEDで衝突の記録を解除し、再起動後に再オープンして衝突したら一度だけ通知する', async () => {
+  it('Unrecognize conflicts at CLOSED, restart after restart, and inform only once', async () => {
     const h = harness();
     const conflicting = commandWith({ ...prResponse('OPEN'), mergeable: 'CONFLICTING' });
     const closed = commandWith({ ...prResponse('CLOSED'), mergeable: 'UNKNOWN' });
@@ -333,7 +333,7 @@ describe('保存済みPRの照会', () => {
     expect(h.accept).toHaveBeenCalledTimes(3);
   });
 
-  it('UNKNOWNを衝突の発生にも解消にも扱わず、再起動後も異常の記録を保持する', async () => {
+  it('Keep abnormal records after restarting', async () => {
     const h = harness();
     await observePullRequest(pr, commandWith({ ...prResponse('OPEN'), mergeable: 'UNKNOWN' }), h.observations, options(), '/config');
     expect(h.accept).not.toHaveBeenCalled();
@@ -346,7 +346,7 @@ describe('保存済みPRの照会', () => {
     expect(h.accept).toHaveBeenCalledOnce();
   });
 
-  it('照会失敗で衝突の記録を解除しない', async () => {
+  it('Do not unrecognize the crash due to a failure', async () => {
     const h = harness();
     const response = { ...prResponse('OPEN'), mergeable: 'CONFLICTING' };
     await observePullRequest(pr, commandWith(response), h.observations, options(), '/config');
@@ -357,7 +357,7 @@ describe('保存済みPRの照会', () => {
     expect(h.accept).toHaveBeenCalledOnce();
   });
 
-  it('OPENを観測せずCLOSEDからMERGEDになっても、再起動後に別の変化として一度だけ通知する', async () => {
+  it('If you don’t observe OPEN, you’re going to be from COSED to MERGED', async () => {
     const h = harness();
     await observePullRequest(pr, commandWith(prResponse('CLOSED')), h.observations, options(), '/config');
     const restarted = new WatchObservations(h.records, { accept: h.accept }, Date.now);
@@ -369,7 +369,7 @@ describe('保存済みPRの照会', () => {
     ]);
   });
 
-  it.each(['MERGED', 'CLOSED'])('初回から%sのPRを照合して一度だけ通知する', async (state) => {
+  it.each(['MERGED', 'CLOSED'])('First time%s PR I’ll check it out and let you know once', async (state) => {
     const h = harness();
     const command = commandWith(prResponse(state));
     const io = options();
@@ -382,20 +382,20 @@ describe('保存済みPRの照会', () => {
   });
 
   it.each([{ number: 8 }, { url: 'https://github.com/other/repo/pull/9' }, { headRefName: 'other' }, { baseRefName: 'other' }])(
-    '不一致をマージと扱わない: %j', async (patch) => {
+    'Not dealing with unmatched merges: %j', async (patch) => {
       const h = harness();
       await observePullRequest(pr, commandWith({ ...prResponse(), ...patch }), h.observations, options(), '/config');
       expect(observedKinds(h.accepted)).toEqual(['pr_mismatch']);
     });
 
   it.each([{ code: 1 }, { truncated: true }, { signal: 'SIGTERM' as const }, { stdout: Buffer.from('{}') }])(
-    '照会不能をマージと扱わない: %j', async (patch) => {
+    'No Merges: %j', async (patch) => {
       const h = harness();
       await expect(observePullRequest(pr, commandWith(prResponse(), patch), h.observations, options(), '/config')).rejects.toThrow();
       expect(h.accept).not.toHaveBeenCalled();
     });
 
-  it('awaiting_merge以外を照会せず、OPENは正常として回復する', async () => {
+  it('We’re going to go through each of these steps', async () => {
     const h = harness();
     const command = commandWith(prResponse());
     await observePullRequest({ ...pr, awaitingMerge: false }, command, h.observations, options(), '/config');
@@ -406,7 +406,7 @@ describe('保存済みPRの照会', () => {
     expect(h.accepted.size).toBe(2);
   });
 
-  it('照会完了時に取り消されていたら結果を発行しない', async () => {
+  it('If they’re removed when the interview is complete, they won’t issue any results', async () => {
     const h = harness();
     const controller = new AbortController();
     const command = commandWith(prResponse());
@@ -417,8 +417,8 @@ describe('保存済みPRの照会', () => {
   });
 });
 
-describe('観測の直列化と停止', () => {
-  it('保留中の観測は重ならず、通知をまとめ、完了後に次の周期を予約する', async () => {
+describe('Verbulate & Stop Observations', () => {
+  it('Reservations do not have much to observe, organize notifications and reserve the next cycle after completion', async () => {
     const first = deferred<void>();
     const entered = deferred<void>();
     const observe = vi.fn().mockImplementationOnce(async () => { entered.resolve(); await first.promise; }).mockResolvedValue(undefined);
@@ -437,7 +437,7 @@ describe('観測の直列化と停止', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('停止で取消し、進行中の後始末が済むまでcloseを完了しない', async () => {
+  it('Do not complete the seal until after the process is finished', async () => {
     const entered = deferred<AbortSignal>();
     const finish = deferred<void>();
     const observe = vi.fn(async (signal: AbortSignal) => { entered.resolve(signal); await finish.promise; });
@@ -460,8 +460,8 @@ function entry(name: string, directory = false): Dirent {
 }
 const directoryTarget: DirectoryWatchTarget = { ...base, directory: '/inbox', kind: 'inbox' };
 
-describe('fs.watchと限定照合', () => {
-  it('通知取りこぼしを周期で拾い、変更時だけ通知し、削除も観測する', async () => {
+describe('F.W.I.E.L.D. and limited access', () => {
+  it('It’s a regular process of picking up the notifications, informing them when they change, and observing the removal', async () => {
     const changed = vi.fn(async (_value: WatchFileChange) => undefined);
     const errors = vi.fn();
     filesystem.list.mockResolvedValue([entry('event.json')]);
@@ -483,7 +483,7 @@ describe('fs.watchと限定照合', () => {
     expect(filesystem.watch.mock.results[0]?.value.close).toHaveBeenCalledOnce();
   });
 
-  it('受付失敗を既読にせず同じ世代で照合し直す', async () => {
+  it('Recheck reception failure in the same generation instead of reading it', async () => {
     filesystem.list.mockResolvedValue([entry('event.json')]);
     filesystem.json.mockResolvedValue({ value: 1 });
     const changed = vi.fn(async (_value: WatchFileChange) => undefined).mockRejectedValueOnce(new Error('capacity'));
@@ -498,7 +498,7 @@ describe('fs.watchと限定照合', () => {
     await loop.close();
   });
 
-  it('fs.watchの通知を受けて照合し、ディレクトリ置換時はwatchを張り直す', async () => {
+  it('I’m going to check it out. I’ll check it out', async () => {
     const loop = startDirectoryWatcher({ targets: async () => [directoryTarget], changed: vi.fn(), onError: vi.fn() });
     await loop.drain();
     filesystem.stat.mockResolvedValue({ dev: 1, ino: 2, isDirectory: () => true });
@@ -509,7 +509,7 @@ describe('fs.watchと限定照合', () => {
     await loop.close();
   });
 
-  it('未作成の受け箱は親を監視し、作成後は受け箱へ張り直す', async () => {
+  it('It’s a little bit more complicated than that', async () => {
     filesystem.stat.mockImplementation(async (path: string) => {
       if (path === '/inbox') throw Object.assign(new Error('missing'), { code: 'ENOENT' });
       return { dev: 1, ino: 1, isDirectory: () => true };
@@ -524,7 +524,7 @@ describe('fs.watchと限定照合', () => {
     await loop.close();
   });
 
-  it('workspace.jsonはworkspace単位のディレクトリも監視する', async () => {
+  it('We’re going to have to look at the workspace.json', async () => {
     const id = '77e242c3-046c-4afb-8984-1736cad17245';
     filesystem.list.mockResolvedValue([entry(id, true)]);
     filesystem.json.mockResolvedValue({ id, name: 'workspace', repositoryDirectories: ['/repo'] });
@@ -538,7 +538,7 @@ describe('fs.watchと限定照合', () => {
   });
 });
 
-it('組立済みの見張りは各周期で観測し、停止後には再開しない', async () => {
+it('It’s a very simple thing to do', async () => {
   const h = harness();
   const source: DaemonWatchSource = { runs: vi.fn().mockResolvedValue([]), run: vi.fn(), pullRequests: vi.fn().mockResolvedValue([]),
     inquiries: vi.fn().mockResolvedValue(undefined), launches: vi.fn().mockResolvedValue([]), directories: vi.fn().mockResolvedValue([]) };
@@ -557,7 +557,7 @@ it('組立済みの見張りは各周期で観測し、停止後には再開し�
   expect(h.accept).not.toHaveBeenCalled();
 });
 
-it('長く動く run でも時間による異常イベントを発行しない', async () => {
+it('It’s a long moving run, but it doesn’t issue any time abnormal events', async () => {
   const h = harness();
   const target = { ...run, startedAt: '2020-01-01T00:00:00.000Z' };
   const source: DaemonWatchSource = {
@@ -582,7 +582,7 @@ it('長く動く run でも時間による異常イベントを発行しない',
   } finally { await watchers.close(); }
 });
 
-it('組立済みのrun監視が保存状態を再確認し、Ingressへ観測だけを届ける', async () => {
+it('We’re going to have to make sure we’re in the same state as before', async () => {
   const h = harness();
   filesystem.stat.mockResolvedValue({ dev: 1, ino: 1, size: 2, mtimeMs: Date.now(), ctimeMs: Date.now(), isFile: () => true });
   const source: DaemonWatchSource = { runs: vi.fn().mockResolvedValue([run]), run: vi.fn().mockResolvedValue(run),

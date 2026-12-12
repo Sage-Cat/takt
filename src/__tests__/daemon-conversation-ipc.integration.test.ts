@@ -268,7 +268,7 @@ it('sends the initial state before activity that arrives while that state is sti
     const version = { revision: snapshot.revision, stateSequence: snapshot.stateSequence + 1, operationId: snapshot.operationId };
     const sending = service.deliver(selected.conversationId, activity, version);
     expect(second.latestState()).toBeUndefined();
-    // 別のリクエストを往復させ、writer が動いても activity を先行送信しないことを確かめる。
+    // Make sure that another request is sent back and forth and that even if the writer moves, it doesn't send action forward.
     const forged = second.request('submit', { attachmentId: secondOpen.attachmentId, speaker: { namespace: 'agent', id: 'director' },
       command: { kind: 'message', text: 'Reject forged speaker' } });
     expect(second.frames.filter(({ output }) => output?.purpose === 'output')).toHaveLength(0);
@@ -354,7 +354,7 @@ it('continues the daemon-owned director session over IPC after detach without ch
   expect(execute).not.toHaveBeenCalled();
 
   const accepted = (await first.request('submit', { attachmentId: initial.attachmentId, speaker: selected.speaker,
-    command: { kind: 'message', text: 'manager の状況を確認してください' } })).result!;
+    command: { kind: 'message', text: 'manager Check the status of' } })).result!;
   expect(accepted.kind).toBe('accepted');
   await fixture.settled();
   expect(fixture.activeOperationCount).toBe(0);
@@ -382,7 +382,7 @@ it('continues the daemon-owned director session over IPC after detach without ch
     kind: 'state', state: { conversationId: director.id, assignment: director.assignment, running: null },
   });
   const next = (await second.request('submit', { attachmentId: reopened.attachmentId, speaker: selected.speaker,
-    command: { kind: 'message', text: '続けてください' } })).result!;
+    command: { kind: 'message', text: 'Contact Us' } })).result!;
   expect(next.kind).toBe('accepted');
   await fixture.settled();
   expect(fixture.activeOperationCount).toBe(0);
@@ -438,7 +438,7 @@ it('keeps an accepted director turn alive after its last TUI disconnects', async
     return { message: 'director finished', summary: null, sessionId: 'director-finished', assignment: input.assignment };
   });
   const accepted = (await value.request('submit', { attachmentId: initial.attachmentId, speaker: selected.speaker,
-    command: { kind: 'message', text: '確認を続けてください' } })).result!;
+    command: { kind: 'message', text: 'Please continue to check' } })).result!;
   expect(accepted.kind).toBe('accepted');
   await vi.waitFor(() => expect(release).toBeTypeOf('function'));
   value.socket.destroy();

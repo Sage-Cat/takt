@@ -7,33 +7,33 @@ function workflow(name: string, steps: WorkflowStep[], description?: string): Wo
   return { name, steps, description, maxSteps: 20, initialStep: steps[0]!.name };
 }
 
-const expectedTree = `- root（ワークフロー）: 全体の役目
-  - review: 並列レビュー
+const expectedTree = `- root (workflow): Overall roles
+  - review: Parallel Review
     - direct
-    - nested: 子を呼ぶ
-      - shared（ワークフロー）
+    - nested: Call child
+      - shared (workflow)
         - dynamic
-          - fixed: 常に実行
-          - optional（実行時に選ばれたときだけ動く）: 選択された場合
+          - fixed: Always run
+          - optional (runs only when selected at runtime): When selected
   - again
-    - shared（ワークフロー）
+    - shared (workflow)
       - dynamic
-        - fixed: 常に実行
-        - optional（実行時に選ばれたときだけ動く）: 選択された場合`;
+        - fixed: Always run
+        - optional (runs only when selected at runtime): When selected`;
 
 function fixture() {
   const child = workflow('shared', [makeStep({ name: 'dynamic', parallel: {
     kind: 'dynamic', selection: { mode: 'replace' },
-    fixed: [{ name: 'fixed', instruction: '', personaDisplayName: 'fixed', description: '常に実行' }],
-    pool: [{ name: 'optional', instruction: '', personaDisplayName: 'optional', description: '選択された場合' }],
+    fixed: [{ name: 'fixed', instruction: '', personaDisplayName: 'fixed', description: 'Always run' }],
+    pool: [{ name: 'optional', instruction: '', personaDisplayName: 'optional', description: 'When selected' }],
   } })]);
   const root = workflow('root', [
-    makeStep({ name: 'review', description: '並列レビュー', parallel: [
+    makeStep({ name: 'review', description: 'Parallel Review', parallel: [
       makeStep({ name: 'direct' }),
-      { name: 'nested', kind: 'workflow_call', instruction: '', personaDisplayName: 'call', call: 'shared', description: '子を呼ぶ', rules: [] },
+      { name: 'nested', kind: 'workflow_call', instruction: '', personaDisplayName: 'call', call: 'shared', description: 'Call child', rules: [] },
     ] }),
     { name: 'again', kind: 'workflow_call', instruction: '', personaDisplayName: 'call', call: 'shared', rules: [] },
-  ], '全体の役目');
+  ], 'Overall roles');
   const resolver = vi.fn(() => child);
   return { root, resolver, tree: buildWorkflowPromptTree(root, resolver, '/project', '/work') };
 }
@@ -41,9 +41,9 @@ function fixture() {
 describe('workflow prompt definition tree', () => {
   it('renders static and dynamic parallel definitions, descriptions, and each occurrence of a shared workflow', () => {
     const { tree, resolver } = fixture();
-    const rendered = renderWorkflowPromptTree(tree, [['steps', 0]], 'ja');
-    expect(rendered).toBe(expectedTree.replace('review: 並列レビュー', 'review: 並列レビュー ← 現在'));
-    expect(rendered.match(/← 現在/g)).toHaveLength(1);
+    const rendered = renderWorkflowPromptTree(tree, [['steps', 0]], 'en');
+    expect(rendered).toBe(expectedTree.replace('review: Parallel Review', 'review: Parallel Review ← current'));
+    expect(rendered.match(/← current/g)).toHaveLength(1);
     expect(resolver.mock.calls).toHaveLength(2);
   });
 
@@ -52,9 +52,9 @@ describe('workflow prompt definition tree', () => {
     const location = locateWorkflowPromptStep(tree, [], ['steps', 0, 'parallel', 0]);
     expect(location.route).toEqual([['steps', 0, 'parallel', 0]]);
     expect(location.parallelParent).toBe('review');
-    const rendered = renderWorkflowPromptTree(tree, location.route, 'ja');
-    expect(rendered).toBe(expectedTree.replace('    - direct', '    - direct ← 現在'));
-    expect(rendered.match(/← 現在/g)).toHaveLength(1);
+    const rendered = renderWorkflowPromptTree(tree, location.route, 'en');
+    expect(rendered).toBe(expectedTree.replace('    - direct', '    - direct ← current'));
+    expect(rendered.match(/← current/g)).toHaveLength(1);
   });
 
   it.each(['fixed', 'optional'] as const)('resolves the call inside a parallel parent and marks its dynamic %s substep', (name) => {
@@ -65,40 +65,40 @@ describe('workflow prompt definition tree', () => {
     ];
     const location = locateWorkflowPromptStep(tree, prefix, ['steps', 0, 'parallel', name === 'fixed' ? 'fixed' : 'pool', 0]);
     expect(location.route).toEqual([['steps', 0, 'parallel', 1], ['steps', 0, 'parallel', name === 'fixed' ? 'fixed' : 'pool', 0]]);
-    const line = name === 'fixed' ? '          - fixed: 常に実行' : '          - optional（実行時に選ばれたときだけ動く）: 選択された場合';
-    const rendered = renderWorkflowPromptTree(tree, location.route, 'ja');
-    expect(rendered).toBe(expectedTree.replace(line, `${line} ← 現在`));
-    expect(rendered.match(/← 現在/g)).toHaveLength(1);
+    const line = name === 'fixed' ? '          - fixed: Always run' : '          - optional (runs only when selected at runtime): When selected';
+    const rendered = renderWorkflowPromptTree(tree, location.route, 'en');
+    expect(rendered).toBe(expectedTree.replace(line, `${line} ← current`));
+    expect(rendered.match(/← current/g)).toHaveLength(1);
   });
 
   it('marks only the second call site of the same workflow', () => {
     const { tree } = fixture();
     const prefix = [makeWorkflowResumePointEntry({ workflow: 'root', workflow_ref: 'root', step: 'again', kind: 'workflow_call' })];
     const location = locateWorkflowPromptStep(tree, prefix, ['steps', 0, 'parallel', 'fixed', 0]);
-    const rendered = renderWorkflowPromptTree(tree, location.route, 'ja');
-    expect(rendered).toBe(`- root（ワークフロー）: 全体の役目
-  - review: 並列レビュー
+    const rendered = renderWorkflowPromptTree(tree, location.route, 'en');
+    expect(rendered).toBe(`- root (workflow): Overall roles
+  - review: Parallel Review
     - direct
-    - nested: 子を呼ぶ
-      - shared（ワークフロー）
+    - nested: Call child
+      - shared (workflow)
         - dynamic
-          - fixed: 常に実行
-          - optional（実行時に選ばれたときだけ動く）: 選択された場合
+          - fixed: Always run
+          - optional (runs only when selected at runtime): When selected
   - again
-    - shared（ワークフロー）
+    - shared (workflow)
       - dynamic
-        - fixed: 常に実行 ← 現在
-        - optional（実行時に選ばれたときだけ動く）: 選択された場合`);
-    expect(rendered.match(/← 現在/g)).toHaveLength(1);
+        - fixed: Always run ← current
+        - optional (runs only when selected at runtime): When selected`);
+    expect(rendered.match(/← current/g)).toHaveLength(1);
   });
 
   it('uses the active parallel scope when a top-level step has the same name', () => {
     const root = workflow('root', [makeStep({ name: 'same' }), makeStep({ name: 'parallel', parallel: [makeStep({ name: 'same' })] })]);
     const tree = buildWorkflowPromptTree(root, undefined, '/project', '/work');
-    expect(renderWorkflowPromptTree(tree, locateWorkflowPromptStep(tree, [], ['steps', 1, 'parallel', 0]).route, 'ja')).toBe(`- root（ワークフロー）
+    expect(renderWorkflowPromptTree(tree, locateWorkflowPromptStep(tree, [], ['steps', 1, 'parallel', 0]).route, 'en')).toBe(`- root (workflow)
   - same
   - parallel
-    - same ← 現在`);
+    - same ← current`);
   });
 
   it('distinguishes same-name parallel parents and children by their complete paths', () => {
@@ -108,19 +108,19 @@ describe('workflow prompt definition tree', () => {
     const child = locateWorkflowPromptStep(tree, [], ['steps', 0, 'parallel', 0]);
     expect(parent.parallelParent).toBeUndefined();
     expect(child.parallelParent).toBe('same');
-    expect(renderWorkflowPromptTree(tree, parent.route, 'ja')).toBe(`- root（ワークフロー）
-  - same ← 現在
+    expect(renderWorkflowPromptTree(tree, parent.route, 'en')).toBe(`- root (workflow)
+  - same ← current
     - same`);
-    expect(renderWorkflowPromptTree(tree, child.route, 'ja')).toBe(`- root（ワークフロー）
+    expect(renderWorkflowPromptTree(tree, child.route, 'en')).toBe(`- root (workflow)
   - same
-    - same ← 現在`);
+    - same ← current`);
   });
 
   it('retains definition lines across phase renders without resolving calls again', () => {
     const { root, tree, resolver } = fixture();
-    root.description = '後から変わった説明';
-    expect(renderWorkflowPromptTree(tree, [['steps', 0]], 'ja')).toBe(expectedTree.replace('review: 並列レビュー', 'review: 並列レビュー ← 現在'));
-    expect(renderWorkflowPromptTree(tree, [['steps', 1]], 'ja')).toBe(expectedTree.replace('  - again', '  - again ← 現在'));
+    root.description = 'Changed later';
+    expect(renderWorkflowPromptTree(tree, [['steps', 0]], 'en')).toBe(expectedTree.replace('review: Parallel Review', 'review: Parallel Review ← current'));
+    expect(renderWorkflowPromptTree(tree, [['steps', 1]], 'en')).toBe(expectedTree.replace('  - again', '  - again ← current'));
     expect(resolver.mock.calls).toHaveLength(2);
   });
 
@@ -143,10 +143,10 @@ describe('workflow prompt definition tree', () => {
     expect(resolver).toHaveBeenCalledTimes(1);
   });
 
-  describe.each([
-    { language: 'ja', marker: '← 現在', workflowLabel: '（ワークフロー）' },
-    { language: 'en', marker: '← current', workflowLabel: ' (workflow)' },
-  ] as const)('$language current marker', ({ language, marker, workflowLabel }) => {
+  describe('current marker', () => {
+    const language = 'en';
+    const marker = '← current';
+    const workflowLabel = ' (workflow)';
     it.each(['workflow', 'current step', 'other step'] as const)('preserves a marker in the %s description and marks only the current step', (position) => {
       const workflowDescription = position === 'workflow' ? `Workflow mentions ${marker} here` : 'Workflow description';
       const currentDescription = position === 'current step' ? `Current step mentions ${marker} here` : 'Current step description';
@@ -186,10 +186,10 @@ describe('workflow prompt definition tree', () => {
     const tree = buildWorkflowPromptTree(workflow('root', [makeStep({ name: 'current' })]), undefined, '/project', '/work');
     const duplicateRouteTree = { ...tree, rows: [...tree.rows, tree.rows[1]!] };
 
-    expect(() => renderWorkflowPromptTree(duplicateRouteTree, [['steps', 0]], 'ja')).toThrow();
+    expect(() => renderWorkflowPromptTree(duplicateRouteTree, [['steps', 0]], 'en')).toThrow();
   });
 
   it('fails when the current route does not identify exactly one row', () => {
-    expect(() => renderWorkflowPromptTree(fixture().tree, [['steps', 99]], 'ja')).toThrow(/exactly one/);
+    expect(() => renderWorkflowPromptTree(fixture().tree, [['steps', 99]], 'en')).toThrow(/exactly one/);
   });
 });

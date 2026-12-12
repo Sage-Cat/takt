@@ -299,7 +299,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
 
     it.each([
-      { value: 'モデル/demo-1', expected: 'モデル/demo-1' },
+      { value: 'Models/demo-1', expected: 'Models/demo-1' },
       { value: 'demo]52;c;c2FmZQ==', expected: 'demo]52;c;c2FmZQ==' },
       { value: 'demo\x1b[2JX', expected: 'demoX' },
       { value: 'demo\x1b]', expected: 'demo\\x1b]' },
@@ -379,7 +379,7 @@ describe('bindWorkflowExecutionEvents', () => {
     describe.each(['configuredModel', 'providerInfo.model'] as const)('%s', (source) => {
       it.each([
         { model: 'demo', expected: 'demo' },
-        { model: 'モデル/demo-1', expected: 'モデル/demo-1' },
+        { model: 'Models/demo-1', expected: 'Models/demo-1' },
         { model: 'demo52;c;c2FmZQ==', expected: 'demo52;c;c2FmZQ==' },
         { model: 'demo\x1b]52;c;c2FmZQ==\x07', expected: 'demo' },
         { model: 'demo\x1b[2JX', expected: 'demoX' },
@@ -458,7 +458,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('workflow_call lifecycle を SessionLogger と run の回数記録へ橋渡しする', () => {
+  it('Uselow_calllife to cross the number of times sessionloger and run', () => {
     const { engine, sessionLogger, runMetaManager } = createBridgeHarness();
     const lifecycle = {
       parentWorkflow: 'project:sha256:parent',
@@ -486,7 +486,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(sessionLogger.onWorkflowCallComplete).toHaveBeenCalledWith(complete);
   });
 
-  it('Companion監査のSessionLogger失敗をワークフローへ伝播させない', () => {
+  it('Do not transfer session logger failure from the Compon Audit to the workflow', () => {
     const sessionLogger = {
       onCompanionCall: vi.fn(() => { throw new Error('call audit append failed'); }),
       onCompanionReviewRound: vi.fn(() => { throw new Error('review audit append failed'); }),
@@ -528,7 +528,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(sessionLogger.onCompanionReviewSkipped).toHaveBeenCalledOnce();
   });
 
-  it('SessionLoggerの監査NDJSON失敗時に未永続レコードをメモリへ残さない', () => {
+  it('Do not leave an indefinitely lasting record in memory when sessionlogger has failed', () => {
     const logsDir = mkdtempSync(join(tmpdir(), 'takt-companion-audit-failure-'));
     try {
       const sessionLogger = new SessionLogger(logsDir, false);
@@ -564,7 +564,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('child workflow の companion review event を relay と親 bridge 経由で run NDJSON に記録する', async () => {
+  it('Record child workflow complex review via relay and parent bridge to run NJSON', async () => {
     const logsDir = mkdtempSync(join(tmpdir(), 'takt-companion-relay-'));
     try {
       const ndjsonPath = initNdjsonLog('session-relay', 'task', 'parent', { logsDir });
@@ -737,7 +737,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('event bridge が run meta と実行結果を同期する', () => {
+  it('The result of the execution is synchronized with run meta', () => {
     const { bridge, engine, runMetaManager, prefixWriter, resumePoint } = createBridgeHarness();
 
     const step = {
@@ -793,7 +793,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(bridge.state.sessionLog.iterations).toBe(1);
   });
 
-  it('内部 step は観測名を維持しつつ再開可能な実 step を run meta に保存する', () => {
+  it('The internal step holds the measurement name while storing the actual step that can be resumable in run meta', () => {
     const { bridge, engine, runMetaManager, resumePoint } = createBridgeHarness();
     const judgeStep = {
       name: '_loop_judge_review_fix',
@@ -839,7 +839,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(bridge.state.lastStepName).toBe('review');
   });
 
-  it('step の開始・完了を event payload の発生元 stack で相関する', () => {
+  it('correlations with the original stack of row load which starts and completes the step', () => {
     const { engine, sessionLogger } = createBridgeHarness();
     const step = {
       name: 'child-review',
@@ -905,7 +905,7 @@ describe('bindWorkflowExecutionEvents', () => {
     );
   });
 
-  it('workflow abort kind を実行状態に保持する', () => {
+  it('Keep workingflow abbt kind in a running state', () => {
     const { bridge, engine } = createBridgeHarness();
 
     engine.emit(
@@ -925,8 +925,8 @@ describe('bindWorkflowExecutionEvents', () => {
   });
 
   it.each(['step_transition', 'interrupt', 'step_error'] as const)(
-    'Cacciaの診断は通常のABORT遷移だけで保持する: %s', (kind) => {
-      const diagnostic = '設計判断が必要; missing T4, T5';
+    'Caccia It’s a normal diagnosis ABORT Holding only with transition: %s', (kind) => {
+      const diagnostic = 'Design decision required; missing T4, T5';
       const { bridge, engine } = createBridgeHarness({ getCacciaFailureReason: () => diagnostic });
       engine.emit('workflow:abort', { iteration: 3 }, 'Original failure', kind,
         { kind, step: 'review', reason: 'Original failure', error: 'Original failure' });
@@ -937,7 +937,7 @@ describe('bindWorkflowExecutionEvents', () => {
     },
   );
 
-  it('Cacciaの診断が解除された後のABORTはその時点の理由を保持する', () => {
+  it('We’re going to have to make sure that it’s not too late', () => {
     let diagnostic: string | undefined = 'Earlier Caccia failure';
     const { bridge, engine } = createBridgeHarness({ getCacciaFailureReason: () => diagnostic });
     diagnostic = undefined;
@@ -947,7 +947,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(bridge.state.failure?.error).toBe('Current failure');
   });
 
-  it('タスク中断の終端イベントで別タスクのClaude queryを停止しない', () => {
+  it('Do not stop separate task query at the end of the task interruption', () => {
     const { engine, bridge } = createBridgeHarness({ currentProvider: 'claude' });
     const sibling = { interrupt: vi.fn(async () => {}) };
     const siblingId = 'goal-abort-sibling-query';
@@ -962,7 +962,7 @@ describe('bindWorkflowExecutionEvents', () => {
     } finally { unregisterQuery(siblingId); }
   });
 
-  it('terminal投影失敗をadditionalに保持しcleanupを完了して最初のabort intentを維持する', () => {
+  it('We’re going to do the same thing', () => {
     const projectionFailure = new Error('resume-point projection failed');
     const display = { flush: vi.fn() };
     const {
@@ -1114,7 +1114,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(payload.failure).toEqual(expectedFailure);
   });
 
-  it('workflow complete event が TraceQL discovery を完了出力へ渡す', () => {
+  it('Workflow complete program will pass TorrentQiscosity to the finish output', () => {
     const { bridge, engine } = createBridgeHarness({
       traceDiscovery: {
         queries: ['{ resource.service.name = "takt" && span."takt.run.id" = "run-843" }'],
@@ -1129,7 +1129,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('workflow abort event が TraceQL discovery を abort 出力へ渡す', () => {
+  it('Workflow annotation will pass TroceQiscosity to ant output', () => {
     const { bridge, engine } = createBridgeHarness({
       traceDiscovery: {
         queries: ['{ resource.service.name = "takt" && span."takt.task.issue_number" = 792 }'],
@@ -1155,7 +1155,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('routing decision event を analytics emitter に渡す', () => {
+  it('Passing router to analytics emter', () => {
     const { engine, analyticsEmitter } = createBridgeHarness();
     const step = {
       name: 'implement.part-1',
@@ -1194,7 +1194,7 @@ describe('bindWorkflowExecutionEvents', () => {
     );
   });
 
-  it('workflow_call 親子の完了順が入れ子でも開始時の usage context を保持する', () => {
+  it('Workingflow_call will retain the start message context', () => {
     const { engine, usageEventLogger, analyticsEmitter } = createBridgeHarness();
     const parentStep = {
       name: 'call-child',
@@ -1281,7 +1281,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('workflow_call中は子workflowのstep数で進捗表示し、親へ戻ったら親のstep数へ戻す', () => {
+  it('Workingflow_call shows progress with the first number of children in the child', () => {
     const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
       const harness = createBridgeHarness({
@@ -1329,7 +1329,7 @@ describe('bindWorkflowExecutionEvents', () => {
       displayRef.current!.showInit('gpt-test');
       expect(consoleLogSpy.mock.calls[0]?.[0]).toContain('step 1/3');
 
-      // workflow_call の子 step は親の steps に存在しない名前 — 子workflowの steps (2件) で数える
+      // Workingflow_call child step is counted by name in its parent's steps.
       engine.emit('step:start', implementStep, 2, 'implement', providerInfo, 'child', implementStep.name, 1, [], 0, 2);
       consoleLogSpy.mockClear();
       displayRef.current!.showInit('gpt-test');
@@ -1340,7 +1340,7 @@ describe('bindWorkflowExecutionEvents', () => {
       displayRef.current!.showInit('gpt-test');
       expect(consoleLogSpy.mock.calls[0]?.[0]).toContain('step 2/2');
 
-      // 親へ戻った後は親の steps (3件) で数える — step 2/3 が飛ばされず表示される
+      // When you get back to your parents, you're going to see a single step 2/3 of the parent that doesn't fly.
       engine.emit('step:start', superviseStep, 4, 'supervise', providerInfo, 'parent', superviseStep.name, 1, [], 2, 3);
       consoleLogSpy.mockClear();
       displayRef.current!.showInit('gpt-test');
@@ -1350,7 +1350,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('parallel substep reportは対応するstep:startなしで実行境界のcontextを使う', () => {
+  it('parallel substep report uses the execution border context without corresponding step: start', () => {
     const { engine, analyticsEmitter } = createBridgeHarness();
     const reportRoot = mkdtempSync(join(tmpdir(), 'takt-parallel-report-context-'));
     const reportPath = join(reportRoot, 'architecture-review.md');
@@ -1408,7 +1408,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('同名 parallel child の逆順完了でも開始 scope ごとの analytics context を保持する', () => {
+  it('Keep sequentials context per scope, even starting the parallel child in reverse order', () => {
     const { engine, analyticsEmitter } = createBridgeHarness();
     const slowStep = {
       name: 'review',
@@ -1519,7 +1519,7 @@ describe('bindWorkflowExecutionEvents', () => {
   it.each([
     ['parallel', { parallel: { steps: [] } }],
     ['team_leader', { teamLeader: { maxConcurrency: 1, refillThreshold: 0, timeoutMs: 1000 } }],
-  ])('%s parent の集約レスポンスを usage として記録しない', (_stepType, delegatedConfig) => {
+  ])('does not count the %s parent aggregate response as provider usage', (_stepType, delegatedConfig) => {
     const { engine, usageEventLogger } = createBridgeHarness();
     const step = {
       name: 'review',
@@ -1548,7 +1548,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(usageEventLogger.logUsageFor).not.toHaveBeenCalled();
   });
 
-  it('Codex base URL を step start の provider option 表示では伏せる', () => {
+  it('Down the Index base URL in the ”stepstart” application option display', () => {
     const { engine, out } = createBridgeHarness({
       currentProvider: 'codex',
       configuredModel: 'gpt-5.2',
@@ -1572,7 +1572,7 @@ describe('bindWorkflowExecutionEvents', () => {
   it.each([
     { fastMode: true, label: 'enabled' },
     { fastMode: false, label: 'disabled' },
-  ])('verbose 時に Codex fast mode=%s と解決ソースを表示する', ({ fastMode, label }) => {
+  ])('verbose Sometimes Codex fast mode=%s Show solution sources with', ({ fastMode, label }) => {
     resetDebugLogger();
     setVerboseConsole(true);
     try {
@@ -1600,7 +1600,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('Codex fast mode が未指定ならサマリー行を表示しない', () => {
+  it('Do not show submarry lines if index fast mode is not specified', () => {
     resetDebugLogger();
     setVerboseConsole(true);
     try {
@@ -1629,7 +1629,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('verbose 時に Claude SDK base URL を伏せて解決ソースを表示する', () => {
+  it('Show solution source onverge time with the Claude SDK base URL down', () => {
     resetDebugLogger();
     setVerboseConsole(true);
     try {
@@ -1657,7 +1657,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }
   });
 
-  it('event sink へ progress、confirmation request、provider output を渡す', async () => {
+  it('If you want to add a new link to the link, you can add a new link to it', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -1669,7 +1669,7 @@ describe('bindWorkflowExecutionEvents', () => {
     engine.emit('step:start', step, 1, 'instruction', { provider: 'mock', model: 'gpt-test' }, 'parent', step.name);
     bridge.emitProviderOutput({ type: 'text', data: { text: 'streamed answer' } });
     engine.emit('step:blocked', step, {
-      content: '質問: Which file should be updated?',
+      content: 'Question: Which file should be updated?',
       status: 'blocked',
     });
     await bridge.flushEventSink();
@@ -1705,7 +1705,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink へ step completed の専用イベントを渡す', async () => {
+  it('Passs a single step complete event to the selected link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -1730,7 +1730,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('step error は端末表示だけをサニタイズし、event sink には元値を渡す', async () => {
+  it('If you’ve got a terminal, it’s going to print out all of the links', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine, out } = createBridgeHarness({ eventSink });
     const step = {
@@ -1761,7 +1761,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it(`step error の最終端末表示を${MAX_TERMINAL_OUTPUT_BYTES}バイト以内に収め、truncation markerを保持する`, async () => {
+  it(`step error The final terminal display${MAX_TERMINAL_OUTPUT_BYTES}within the byte truncation marker Keep`, async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine, out } = createBridgeHarness({ eventSink });
     const step = {
@@ -1796,7 +1796,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('rate limit の step error を provider と retry time を含む要約で端末表示する', () => {
+  it('Show rate limit step error in a summary containing provier and retry time', () => {
     const errorMessage = "You've hit your usage limit. Try again at 7:04 PM";
     const { engine, out } = createBridgeHarness();
     const step = {
@@ -1828,10 +1828,10 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(terminalMessage).toContain(errorMessage);
   });
 
-  it('UTF-8 byte budget を超える長い rate limit 要約を省き、元エラーを表示する', () => {
+  it('UTF-8 bytebuget, remove a long line limit summary and show original error', () => {
     const errorMessage = 'Original provider error remains visible';
-    const resetAtRaw = '時'.repeat(
-      Math.floor(MAX_TERMINAL_OUTPUT_BYTES / Buffer.byteLength('時', 'utf8')),
+    const resetAtRaw = 'Time'.repeat(
+      Math.floor(MAX_TERMINAL_OUTPUT_BYTES / Buffer.byteLength('Time', 'utf8')),
     );
     const rateLimitSummary = `codex usage limit reached — retry after ${resetAtRaw}`;
     const summarizedMessage = `${rateLimitSummary}: ${errorMessage}`;
@@ -1869,7 +1869,7 @@ describe('bindWorkflowExecutionEvents', () => {
     );
   });
 
-  it('sanitize 後に byte budget を超える rate limit 要約を省き、収まる元エラーを表示する', () => {
+  it('If you want to make sure that you don’t have to do this, you need to remove the ”right limit” summary after sequitize and show the source error', () => {
     const resetAtRaw = `${'\0'.repeat(1_500)} original-error-end`;
     const errorMessage = `Claude SDK rate limit event: resets ${resetAtRaw}`;
     const rateLimitSummary = `claude-sdk rate limit reached — retry after ${resetAtRaw}`;
@@ -1911,7 +1911,7 @@ describe('bindWorkflowExecutionEvents', () => {
     );
   });
 
-  it('resetAtRaw のない Claude SDK 応答でも元エラーのリセット情報と原因を端末表示に残す', () => {
+  it('resetAtRaw None Claude SDK Even in response, the original error reset information and cause remains in terminal display', () => {
     const errorMessage = 'Claude SDK rate limit event: status=rejected, rateLimitType=five_hour, overageStatus=rejected, overageDisabledReason=out_of_credits, resetsAt=1775059200, overageResetsAt=1775059200, isUsingOverage=false';
     const { engine, out } = createBridgeHarness();
     const step = {
@@ -1943,7 +1943,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(terminalMessage).not.toMatch(/[\n\r]/);
   });
 
-  it('event sink へ rate limited の専用イベントを渡す', async () => {
+  it('Hand the custom romantic event to the selected link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -1966,7 +1966,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink へ blocked の専用イベントを渡す', async () => {
+  it('Pass ”blocked” exclusive event to selected link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -1976,7 +1976,7 @@ describe('bindWorkflowExecutionEvents', () => {
     } as WorkflowStep;
 
     engine.emit('step:blocked', step, {
-      content: '質問: Proceed?',
+      content: 'Question: Proceed?',
       status: 'blocked',
     });
     await bridge.flushEventSink();
@@ -1989,7 +1989,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink へ run started を共通 bridge 経由で渡す', async () => {
+  it('Send running started via common bridge', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge } = createBridgeHarness({ eventSink });
 
@@ -2009,7 +2009,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink へ provider output の公開種別を渡す', async () => {
+  it('Hand over the public variety to the selected link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2071,7 +2071,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink dispatch を発行順に直列化する', async () => {
+  it('Composes the issueed link sequence', async () => {
     const delivered: string[] = [];
     let releaseFirst: (() => void) | undefined;
     const firstDispatched = new Promise<void>((resolve) => {
@@ -2096,7 +2096,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(delivered).toEqual(['first', 'second']);
   });
 
-  it('同一 step の confirmation request に一意な ID を付ける', async () => {
+  it('Add a unique ID to the configuration request for the same step', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2107,11 +2107,11 @@ describe('bindWorkflowExecutionEvents', () => {
 
     engine.emit('step:start', step, 1, 'instruction', { provider: 'mock', model: 'gpt-test' }, 'parent', step.name);
     engine.emit('step:blocked', step, {
-      content: '質問: First question?',
+      content: 'Question: First question?',
       status: 'blocked',
     });
     engine.emit('step:blocked', step, {
-      content: '質問: Second question?',
+      content: 'Question: Second question?',
       status: 'blocked',
     });
     await bridge.flushEventSink();
@@ -2125,7 +2125,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('event sink へ tool use と tool result を構造化して渡す', async () => {
+  it('Send to custom link using and tool result structure', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2161,7 +2161,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('event sink へ複数 tool use の tool result を FIFO で対応づける', async () => {
+  it('A FIFO corresponding to multiple torol results to the associated link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2225,7 +2225,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('event sink へ並列 tool result を provider の ID で対応づける', async () => {
+  it('parallel to link to torl result with a provier ID', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2262,7 +2262,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('対応する tool use がない ID や重複 ID を tool completion にしない', async () => {
+  it('Do not make the ID or duplicate IDs to tool Completion without corresponding to tolo use', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2317,7 +2317,7 @@ describe('bindWorkflowExecutionEvents', () => {
     }));
   });
 
-  it('event sink へ空の tool result でも pending tool call の完了を渡す', async () => {
+  it('If you do not want to do this, you can add a new link to the link', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2367,7 +2367,7 @@ describe('bindWorkflowExecutionEvents', () => {
     ]);
   });
 
-  it('event sink へ permission と rate limit stream event を渡す', async () => {
+  it('Pass permissions to selected link and channel stream', async () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const { bridge, engine } = createBridgeHarness({ eventSink });
     const step = {
@@ -2430,7 +2430,7 @@ describe('bindWorkflowExecutionEvents', () => {
     });
   });
 
-  it('workflow completed 成功/失敗をbackend-neutral payloadへstageする', () => {
+  it('Set workflow complete success/ failure to backward-nutral payload', () => {
     const eventSink = vi.fn().mockResolvedValue(undefined);
     const successHarness = createBridgeHarness({ eventSink });
 
@@ -2469,7 +2469,7 @@ describe('bindWorkflowExecutionEvents', () => {
     expect(eventSink).not.toHaveBeenCalled();
   });
 
-  it('event sink 失敗はworkflowをabortせずlive delivery issueにする', async () => {
+  it('If you want to make sure that you don’t have to do this, you can do it', async () => {
     const eventSinkError = new Error('session/update failed');
     const { bridge, engine } = createBridgeHarness({
       eventSink: vi.fn().mockRejectedValue(eventSinkError),
@@ -2495,7 +2495,7 @@ describe('bindWorkflowExecutionEvents', () => {
     );
   });
 
-  it('event sink の同期throwもworkflow outcomeを変更しない', async () => {
+  it('Do not change the sync with msg_row', async () => {
     const eventSinkError = new Error('session/update threw');
     const { bridge, engine } = createBridgeHarness({
       eventSink: vi.fn(() => {

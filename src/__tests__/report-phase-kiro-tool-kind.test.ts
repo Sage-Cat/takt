@@ -24,8 +24,8 @@ describe('report-phase tool check with Kiro V3 tool kinds', () => {
   });
 
   it('Given a Kiro shell call with a model-written title, When checked, Then it is rejected', () => {
-    const error = detectReportPhaseToolCall(kiroToolUse('t3', '実装箇所の行番号を確認する', 'execute'), allowed, new Map(), matchByKindOnly);
-    expect(error?.message).toContain('実装箇所の行番号を確認する');
+    const error = detectReportPhaseToolCall(kiroToolUse('t3', 'Check the line number of the implementation location', 'execute'), allowed, new Map(), matchByKindOnly);
+    expect(error?.message).toContain('Check the line number of the implementation location');
   });
 
   it('Given a Kiro edit call, When checked, Then it is rejected', () => {

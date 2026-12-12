@@ -792,11 +792,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'この会話をタスクに積んで' }],
+      prompt: [{ type: 'text', text: 'Stack this conversation into a task' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: 'この会話をタスクに積んで',
+      userNote: 'Stack this conversation into a task',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(saveTaskFile).toHaveBeenCalledWith('/repo', 'Implement ACP support', {
@@ -846,12 +846,12 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで branch: takt/123/fix-acp base_branch: main PR #123',
+        text: 'So let’s take a look at this branch: takt/123/fix-acp base_branch: main PR #123',
       }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: 'この内容をタスクに積んで branch: takt/123/fix-acp base_branch: main PR #123',
+      userNote: 'So let’s take a look at this branch: takt/123/fix-acp base_branch: main PR #123',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(saveTaskFile).toHaveBeenCalledWith('/repo', 'Implement ACP support', {
@@ -894,11 +894,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'Issueを作ってタスクに積んで' }],
+      prompt: [{ type: 'text', text: 'Issue So I’m going to start with a couple of examples' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: 'Issueを作ってタスクに積んで',
+      userNote: 'Issue So I’m going to start with a couple of examples',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(createIssueFromTaskResult).toHaveBeenCalledWith('Implement ACP support', expect.objectContaining({
@@ -967,8 +967,8 @@ describe('TAKT ACP agent adapter', () => {
   });
 
   it.each([
-    'pending task にして prNumber: -1',
-    'タスクに積んで。今すぐ実行して PR #0',
+    'pending task Let me do it prNumber: -1',
+    'Put it on the task. Run now PR #0',
   ])('should reject invalid explicit PR number prompt text before side effects: %s', async (text) => {
     const runWorkflowExecution = vi.fn();
     const saveTaskFile = vi.fn();
@@ -1019,7 +1019,7 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで branch=HEAD:refs/heads/takt/injected',
+        text: 'So let’s take a look at this branch=HEAD:refs/heads/takt/injected',
       }],
     })).rejects.toThrow('ACP branch must be a branch name, not a refspec');
 
@@ -1050,7 +1050,7 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで branch=@{-1}',
+        text: 'So let’s take a look at this branch=@{-1}',
       }],
     })).rejects.toThrow('ACP branch must be a plain branch name, not a reflog selector');
 
@@ -1081,7 +1081,7 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで branch=--upload-pack=echo',
+        text: 'So let’s take a look at this branch=--upload-pack=echo',
       }],
     })).rejects.toThrow('ACP branch must be a plain local branch name, not a Git option');
 
@@ -1112,7 +1112,7 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで baseBranch=origin/main',
+        text: 'So let’s take a look at this baseBranch=origin/main',
       }],
     })).rejects.toThrow('ACP branch must be a branch name, not a remote-tracking ref');
 
@@ -1148,18 +1148,18 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: 'この内容をタスクに積んで branch=--help',
+        text: 'So let’s take a look at this branch=--help',
       }],
     })).rejects.toThrow('ACP branch must be a plain local branch name, not a Git option');
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '次の通常会話です' }],
+      prompt: [{ type: 'text', text: 'Next is a regular conversation' }],
     });
 
     expect(receivedSignal?.aborted).toBe(false);
     expect(handleUserMessage).toHaveBeenCalledWith(expect.objectContaining({
-      text: '次の通常会話です',
+      text: 'Next is a regular conversation',
     }));
     expect(createTaskInstruction).not.toHaveBeenCalled();
     expect(saveTaskFile).not.toHaveBeenCalled();
@@ -1273,7 +1273,7 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'pending task にして' }],
+      prompt: [{ type: 'text', text: 'pending task Let me do it' }],
     });
 
     expect(saveTaskFile).toHaveBeenCalledWith('/repo', 'Implement ACP support', {
@@ -1311,11 +1311,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '今すぐ実行してではなくタスクに積んで' }],
+      prompt: [{ type: 'text', text: 'We’re not going to run it now' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: '今すぐ実行してではなくタスクに積んで',
+      userNote: 'We’re not going to run it now',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(saveTaskFile).toHaveBeenCalledWith('/repo', 'Implement ACP support', {
@@ -1350,11 +1350,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'タスクに積んで。今すぐ実行して' }],
+      prompt: [{ type: 'text', text: 'Put it on the task. Run now' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: 'タスクに積んで。今すぐ実行して',
+      userNote: 'Put it on the task. Run now',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(runWorkflowExecution).toHaveBeenCalledWith(expect.objectContaining({
@@ -1394,12 +1394,12 @@ describe('TAKT ACP agent adapter', () => {
       sessionId,
       prompt: [{
         type: 'text',
-        text: '今すぐ実行して。 branch: takt/654/direct-context baseBranch=main prNumber=654',
+        text: 'Run now. branch: takt/654/direct-context baseBranch=main prNumber=654',
       }],
     });
     const enqueueResult = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'pending task にして' }],
+      prompt: [{ type: 'text', text: 'pending task Let me do it' }],
     });
 
     expect(runWorkflowExecution).toHaveBeenCalledWith(expect.objectContaining({
@@ -1439,7 +1439,7 @@ describe('TAKT ACP agent adapter', () => {
 
     await expect(agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '今すぐ実行して。 branch=--help' }],
+      prompt: [{ type: 'text', text: 'Run now. branch=--help' }],
     })).rejects.toThrow('ACP branch must be a plain local branch name, not a Git option');
 
     expect(createTaskInstruction).not.toHaveBeenCalled();
@@ -1554,7 +1554,7 @@ describe('TAKT ACP agent adapter', () => {
 
       const result = await agent.handleSessionPrompt({
         sessionId,
-        prompt: [{ type: 'text', text: 'この内容をタスクに積んで。workflow: review' }],
+        prompt: [{ type: 'text', text: 'This content is added to the task.workflow: review' }],
       });
 
       const tasksFile = join(projectDir, '.takt', 'tasks.yaml');
@@ -1610,7 +1610,7 @@ describe('TAKT ACP agent adapter', () => {
         sessionId,
         prompt: [{
           type: 'text',
-          text: 'この内容をタスクに積んで branch=takt/456/acp-review baseBranch=main prNumber=456',
+          text: 'So let’s take a look at this branch=takt/456/acp-review baseBranch=main prNumber=456',
         }],
       });
 
@@ -1670,11 +1670,11 @@ describe('TAKT ACP agent adapter', () => {
 
       await agent.handleSessionPrompt({
         sessionId,
-        prompt: [{ type: 'text', text: 'workflow: review で ACP の実装方針を相談したい' }],
+        prompt: [{ type: 'text', text: 'workflow: review  ACP I want to consult the implementation policy of' }],
       });
       const result = await agent.handleSessionPrompt({
         sessionId,
-        prompt: [{ type: 'text', text: 'この内容をタスクに積んで' }],
+        prompt: [{ type: 'text', text: 'So let’s take a look at this' }],
       });
 
       const tasksFile = join(projectDir, '.takt', 'tasks.yaml');
@@ -1706,13 +1706,13 @@ describe('TAKT ACP agent adapter', () => {
 
   describe.each(['en', 'ja'] as const)('ACP source reaches the real summary in %s', (lang) => {
     it.each([
-      ['監査ログを追加して今すぐ実行して', 'acp', 'direct', 'enqueue'],
-      ['監査ログを追加してタスクに積んで', 'acp', 'enqueue', 'direct'],
-      ['監査ログを追加して /go の説明も含めてタスクに積んで', 'acp', 'enqueue', 'enqueue'],
-      ['監査ログのIssueを作ってタスクに積んで', 'acp', 'create_issue_and_enqueue', 'enqueue'],
-      ['監査ログのIssueを作ってタスクに積んで。/go の説明も含めて', 'acp', 'create_issue_and_enqueue', 'enqueue'],
-      ['/go 監査ログを追加してタスクに積んで', 'go', 'enqueue', 'enqueue'],
-      ['監査ログを追加して /go', 'go', 'direct', 'direct'],
+      ['Add audit log and run now', 'acp', 'direct', 'enqueue'],
+      ['Add audit log to the task', 'acp', 'enqueue', 'direct'],
+      ['Add audit log /go We’re going to go through all of these', 'acp', 'enqueue', 'enqueue'],
+      ['Audit Logs Issue So I’m going to start with a couple of examples', 'acp', 'create_issue_and_enqueue', 'enqueue'],
+      ['Audit Logs Issue Create a task./go including explanation', 'acp', 'create_issue_and_enqueue', 'enqueue'],
+      ['/go Add audit log to the task', 'go', 'enqueue', 'enqueue'],
+      ['Add audit log /go', 'go', 'direct', 'direct'],
     ] as const)('preserves source and action for %s', async (text, source, action, defaultAction) => {
       const generated = '# Audit logs\n\nImplement audit logging.';
       mockCallAIWithRetry.mockResolvedValueOnce({ result: { success: true, content: generated } });
@@ -1729,8 +1729,8 @@ describe('TAKT ACP agent adapter', () => {
       const { sessionId } = await agent.handleSessionNew(newSessionParams({ defaultAction }));
       expect(await agent.handleSessionPrompt({ sessionId, prompt: [{ type: 'text', text }] })).toEqual({ stopReason: 'end_turn' });
       const headings = String(mockCallAIWithRetry.mock.calls[0]?.[0]).split('\n').filter((line) => /^## /u.test(line));
-      const acpHeading = lang === 'ja' ? '## ACP から来た発話' : '## Utterance from ACP';
-      const goHeading = lang === 'ja' ? '## /go から来た発話' : '## Utterance from /go';
+      const acpHeading = lang === 'ja' ? '## ACP A story coming from' : '## Utterance from ACP';
+      const goHeading = lang === 'ja' ? '## /go A story coming from' : '## Utterance from /go';
       expect(headings).toContain(source === 'acp' ? acpHeading : goHeading);
       expect(headings).not.toContain(source === 'acp' ? goHeading : acpHeading);
       if (action === 'direct') {
@@ -1770,7 +1770,7 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'pending task にして' }],
+      prompt: [{ type: 'text', text: 'pending task Let me do it' }],
     });
 
     expect(result).toEqual({ stopReason: 'refusal' });
@@ -1805,7 +1805,7 @@ describe('TAKT ACP agent adapter', () => {
 
     const promptPromise = agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'この内容をタスクに積んで' }],
+      prompt: [{ type: 'text', text: 'So let’s take a look at this' }],
     });
     await vi.waitFor(() => {
       expect(saveTaskFile).toHaveBeenCalled();
@@ -1845,11 +1845,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'この修正方針を相談したい' }],
+      prompt: [{ type: 'text', text: 'I would like to consult this revision policy' }],
     });
 
     expect(handleUserMessage).toHaveBeenCalledWith(expect.objectContaining({
-      text: 'この修正方針を相談したい',
+      text: 'I would like to consult this revision policy',
     }));
     expect(saveTaskFile).not.toHaveBeenCalled();
     expect(runWorkflowExecution).not.toHaveBeenCalled();
@@ -1877,11 +1877,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'branch=HEAD:refs/heads/foo とは何ですか' }],
+      prompt: [{ type: 'text', text: 'branch=HEAD:refs/heads/foo What is' }],
     });
 
     expect(handleUserMessage).toHaveBeenCalledWith(expect.objectContaining({
-      text: 'branch=HEAD:refs/heads/foo とは何ですか',
+      text: 'branch=HEAD:refs/heads/foo What is',
     }));
     expect(createTaskInstruction).not.toHaveBeenCalled();
     expect(saveTaskFile).not.toHaveBeenCalled();
@@ -1910,11 +1910,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: 'タスクに積んでいいか相談したい' }],
+      prompt: [{ type: 'text', text: 'I want to consult if I need to work on tasks' }],
     });
 
     expect(handleUserMessage).toHaveBeenCalledWith(expect.objectContaining({
-      text: 'タスクに積んでいいか相談したい',
+      text: 'I want to consult if I need to work on tasks',
     }));
     expect(createTaskInstruction).not.toHaveBeenCalled();
     expect(saveTaskFile).not.toHaveBeenCalled();
@@ -1943,11 +1943,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '今すぐ実行していいか相談したい' }],
+      prompt: [{ type: 'text', text: 'I want to consult if I want to run it now' }],
     });
 
     expect(handleUserMessage).toHaveBeenCalledWith(expect.objectContaining({
-      text: '今すぐ実行していいか相談したい',
+      text: 'I want to consult if I want to run it now',
     }));
     expect(createTaskInstruction).not.toHaveBeenCalled();
     expect(saveTaskFile).not.toHaveBeenCalled();
@@ -1983,11 +1983,11 @@ describe('TAKT ACP agent adapter', () => {
 
     const result = await agent.handleSessionPrompt({
       sessionId,
-      prompt: [{ type: 'text', text: '今すぐ実行して' }],
+      prompt: [{ type: 'text', text: 'Do it now' }],
     });
 
     expect(createTaskInstruction).toHaveBeenCalledWith(expect.objectContaining({
-      userNote: '今すぐ実行して',
+      userNote: 'Do it now',
       abortSignal: expect.any(AbortSignal),
     }));
     expect(runWorkflowExecution).toHaveBeenCalledWith(expect.objectContaining({

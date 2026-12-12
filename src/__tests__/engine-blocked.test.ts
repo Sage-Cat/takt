@@ -289,7 +289,7 @@ describe('WorkflowEngine Integration: Blocked Handling', () => {
 
     expect(readFileSync(snapshotPath, 'utf-8')).toBe('Need clarification');
     expect(readFileSync(latestPath, 'utf-8')).toBe('Need clarification');
-    // 上位ディレクトリにパストラバーサルでファイルが書き込まれていないことを確認
+    // Confirm that no file has been written in passtrabaral to upper directory
     expect(readdirSync(tmpDir).some(name => /^escape\.1\.\d{8}T\d{6}Z\.md$/.test(name))).toBe(false);
     expect(onUserInput).toHaveBeenCalledOnce();
   });
@@ -303,7 +303,7 @@ describe('WorkflowEngine Integration: Blocked Handling', () => {
     mockRunAgentSequence([
       makeResponse({ persona: 'plan', content: 'Plan done' }),
       makeResponse({ persona: 'implement', status: 'error', content: 'Transport error', error: 'Transport error' }),
-      // エンジンの fresh retry が 1 回走り、同じ error で確定する
+      // Let's go ahead and run this function.
       makeResponse({ persona: 'implement', status: 'error', content: 'Transport error', error: 'Transport error' }),
     ]);
 

@@ -222,7 +222,7 @@ describe('createIssueFromTask', () => {
   });
 
   describe('cwd propagation', () => {
-    it('cwd を指定した場合は createIssue に cwd を渡す', () => {
+    it('passes the supplied working directory to Issue creation', () => {
       // Given
       mockCreateIssue.mockReturnValue(createIssueSuccess(1));
 
@@ -236,7 +236,7 @@ describe('createIssueFromTask', () => {
       );
     });
 
-    it('cwd 省略時は createIssue に undefined を渡す', () => {
+    it('passes no working directory when none was supplied', () => {
       // Given
       mockCreateIssue.mockReturnValue(createIssueSuccess(1));
 
@@ -390,7 +390,7 @@ describe('createIssueFromTask', () => {
       mockCreateIssue.mockReturnValue(createIssueSuccess(10));
 
       // When
-      createIssueFromTask(task, { title: '# タスク指示書' });
+      createIssueFromTask(task, { title: '# \u30BF\u30B9\u30AF\u6307\u793A\u66F8' });
 
       // Then
       expect(mockCreateIssue).toHaveBeenCalledWith(
@@ -422,17 +422,17 @@ describe('createIssueFromTask', () => {
       }));
     });
 
-    it('falls back when structured title is a Japanese Markdown summary heading', () => {
+    it('falls back when structured title is a legacy Markdown summary heading', () => {
       // Given
-      const task = '## AIでIssueタイトルを要約する\nDetails';
+      const task = '## Summarize the task for the issue title\nDetails';
       mockCreateIssue.mockReturnValue(createIssueSuccess(14));
 
       // When
-      createIssueFromTask(task, { title: '## 概要' });
+      createIssueFromTask(task, { title: '## \u6982\u8981' });
 
       // Then
       expect(mockCreateIssue).toHaveBeenCalledWith(
-        { title: 'AIでIssueタイトルを要約する', body: task },
+        { title: 'Summarize the task for the issue title', body: task },
         undefined,
       );
       expect(mockLogInfo).toHaveBeenCalledWith('Issue created', expect.objectContaining({
@@ -542,7 +542,7 @@ describe('extractTitle', () => {
 
     it('should prefer first Markdown heading over preceding plain text', () => {
       // Given: AI preamble followed by heading
-      const task = '失礼しました。修正します。\n## Fix broken title\nDetails here';
+      const task = 'I will correct the title.\n## Fix broken title\nDetails here';
 
       // When
       const result = extractTitle(task);
@@ -610,7 +610,7 @@ describe('extractTitle', () => {
 
     it('skips a prohibited task order heading and uses the next valid heading', () => {
       // Given
-      const task = '# タスク指示書\n\n## Generate concise AI issue titles\nDetails here';
+      const task = '# \u30BF\u30B9\u30AF\u6307\u793A\u66F8\n\n## Generate concise AI issue titles\nDetails here';
 
       // When
       const result = extractTitle(task);
@@ -641,14 +641,14 @@ describe('extractTitle', () => {
       expect(result).toBe('Generate concise AI issue titles');
     });
 
-    it('skips prohibited Japanese bullet candidates and uses the next valid bullet title', () => {
+    it('skips prohibited legacy bullet candidates and uses the next valid bullet title', () => {
       // Given
       const task = [
         '## Summary',
-        'タスク指示書',
+        '\u30BF\u30B9\u30AF\u6307\u793A\u66F8',
         '',
         '## Goals',
-        '- タスク指示書',
+        '- \u30BF\u30B9\u30AF\u6307\u793A\u66F8',
         '- Generate concise AI issue titles',
       ].join('\n');
 
@@ -695,20 +695,20 @@ describe('extractTitle', () => {
       expect(result).toBe('Generate concise AI issue titles');
     });
 
-    it('skips Japanese structured task template section headings and uses the summary line', () => {
+    it('skips legacy structured task template section headings and uses the summary line', () => {
       // Given
-      const task = '## 概要\nAIでIssueタイトルを要約する\n## 目的\n- 短いタイトルにする';
+      const task = '## \u6982\u8981\nSummarize the task for the issue title\n## \u76EE\u7684\n- Keep the title short';
 
       // When
       const result = extractTitle(task);
 
       // Then
-      expect(result).toBe('AIでIssueタイトルを要約する');
+      expect(result).toBe('Summarize the task for the issue title');
     });
 
     it('rejects task content when every extracted title candidate is invalid', () => {
       // Given
-      const task = '# タスク指示書\nabc';
+      const task = '# \u30BF\u30B9\u30AF\u6307\u793A\u66F8\nabc';
 
       // When / Then
       expect(() => extractTitle(task)).toThrow('No valid issue title could be generated');
@@ -716,7 +716,7 @@ describe('extractTitle', () => {
 
     it('does not create an issue when fallback title extraction has no valid candidate', () => {
       // Given
-      const task = '# タスク指示書\nabc';
+      const task = '# \u30BF\u30B9\u30AF\u6307\u793A\u66F8\nabc';
 
       // When
       const result = createIssueFromTask(task);

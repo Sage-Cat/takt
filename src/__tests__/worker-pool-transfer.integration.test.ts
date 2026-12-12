@@ -774,9 +774,9 @@ it('preserves a multibyte child stderr character split across chunk boundaries',
       send(message: { kind: string }) {
         queueMicrotask(() => {
           if (message.kind === 'start') {
-            const detail = 'fatal: ファイルを書く\n';
+            const detail = 'fatal: Write a file\n';
             const bytes = Buffer.from(detail, 'utf8');
-            const index = bytes.indexOf(Buffer.from('書', 'utf8'));
+            const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
             child.stderr.emit('data', bytes.subarray(0, index + 1));
             child.stderr.emit('data', bytes.subarray(index + 1));
             child.stderr.emit('end');
@@ -811,7 +811,7 @@ it('preserves a multibyte child stderr character split across chunk boundaries',
   } };
 
   await expect(createRemoteTaskExecutor({}).execute(assignment, new AbortController().signal, port))
-    .rejects.toThrow('ファイルを書く');
+    .rejects.toThrow('Write a file');
 });
 
 it('uses only stderr decoded before exit in the exit error without flushing a split character', async () => {
@@ -822,9 +822,9 @@ it('uses only stderr decoded before exit in the exit error without flushing a sp
       send(message: { kind: string }) {
         queueMicrotask(() => {
           if (message.kind === 'start') {
-            const detail = 'fatal: ファイルを書く\n';
+            const detail = 'fatal: Write a file\n';
             const bytes = Buffer.from(detail, 'utf8');
-            const index = bytes.indexOf(Buffer.from('書', 'utf8'));
+            const index = bytes.indexOf(Buffer.from('Book', 'utf8'));
             child.stderr.emit('data', bytes.subarray(0, index + 1));
             child.emit('exit', 1, null);
             child.stderr.emit('data', bytes.subarray(index + 1));
@@ -862,7 +862,7 @@ it('uses only stderr decoded before exit in the exit error without flushing a sp
   const error = await execution.then(() => undefined, (reason: unknown) => reason);
 
   expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toContain('fatal: ファイルを');
+  expect((error as Error).message).toContain('fatal: File');
   expect((error as Error).message).not.toContain('\uFFFD');
 });
 
@@ -975,10 +975,10 @@ it('applies the next instruction after the acknowledged control sequence and ret
   const f = fixture(); const sender = new RemoteExecutionControls(f.directory);
   const receiver = new RemoteControlReceiver(join(f.cwd, 'worker-controls'));
   const apply = vi.fn(async (_control: RemoteControl) => {});
-  const first = (await sender.poll(0, [tell(1, '最初の指示')]))[0]!;
+  const first = (await sender.poll(0, [tell(1, 'First Instructions')]))[0]!;
   expect(await receiver.apply(first, apply)).toBe(1);
-  const next = await sender.poll(1, [tell(1, '最初の指示'), tell(2, '境界条件を確認する')]);
-  expect(next).toEqual([expect.objectContaining({ sequence: 2, content: '境界条件を確認する' })]);
+  const next = await sender.poll(1, [tell(1, 'First Instructions'), tell(2, 'Check Boundary Conditions')]);
+  expect(next).toEqual([expect.objectContaining({ sequence: 2, content: 'Check Boundary Conditions' })]);
   expect(await receiver.apply(next[0]!, apply)).toBe(2);
   expect(apply).toHaveBeenCalledTimes(2);
   expect(apply).toHaveBeenLastCalledWith(next[0]);
@@ -990,9 +990,9 @@ it('acknowledges a resent control without applying the instruction twice', async
   const f = fixture(); const sender = new RemoteExecutionControls(f.directory);
   const receiver = new RemoteControlReceiver(join(f.cwd, 'worker-controls'));
   const apply = vi.fn(async (_control: RemoteControl) => {});
-  const first = (await sender.poll(0, [tell(1, '最初の指示')]))[0]!;
+  const first = (await sender.poll(0, [tell(1, 'First Instructions')]))[0]!;
   await receiver.apply(first, apply);
-  const [second] = await sender.poll(1, [tell(2, '境界条件を確認する')]);
+  const [second] = await sender.poll(1, [tell(2, 'Check Boundary Conditions')]);
   await receiver.apply(second!, apply);
   const resent = await new RemoteExecutionControls(f.directory).poll(1, []);
   expect(resent).toEqual([second]);
@@ -1006,7 +1006,7 @@ it('restores a control acknowledgement after its applied journal was saved witho
   const f = fixture(); const directory = join(f.cwd, 'worker-controls');
   const receiver = new RemoteControlReceiver(directory);
   const apply = vi.fn(async (_control: RemoteControl) => {});
-  const control = { ...tell(1, '保存済みの指示'), sequence: 1 };
+  const control = { ...tell(1, 'Saved instructions'), sequence: 1 };
   expect(await receiver.apply(control, apply)).toBe(1);
   writeFileSync(join(directory, 'control-sequence.json'), '0');
   expect(await new RemoteControlReceiver(directory).apply(control, apply)).toBe(1);

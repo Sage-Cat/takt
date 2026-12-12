@@ -9,7 +9,7 @@ import {
 import type { StreamCallback } from '../core/workflow/types.js';
 
 describe('CodexStreamHandler emitResult', () => {
-  it('失敗分類を result イベントへ含める', () => {
+  it('Include failure classification in the result event', () => {
     const onStream: StreamCallback = vi.fn();
 
     emitResult(onStream, false, 'Workflow interrupted by user (SIGINT)', 'session-1', 'external_abort');
@@ -28,7 +28,7 @@ describe('CodexStreamHandler emitResult', () => {
 });
 
 describe('CodexStreamHandler active tool tracking', () => {
-  it('user-facing stream callback がなくても command_execution の active tool state を更新する', () => {
+  it('Update the active state of command_exaction even when there is no user-fashing stream callback', () => {
     const state = createStreamTrackingState();
 
     emitCodexItemStart(
@@ -58,7 +58,7 @@ describe('CodexStreamHandler active tool tracking', () => {
     expect(state.activeTool).toBeUndefined();
   });
 
-  it('id が無い command_execution completed でも active tool state を残さない', () => {
+  it('Unided command_exaction complete', () => {
     const state = createStreamTrackingState();
 
     emitCodexItemStart(
@@ -87,7 +87,7 @@ describe('CodexStreamHandler active tool tracking', () => {
     expect(state.activeTool).toBeUndefined();
   });
 
-  it('id が無い command_execution 完了後の次の command を active tool state に記録する', () => {
+  it('If no id is completed, the next command will be recorded in action command state', () => {
     const state = createStreamTrackingState();
 
     emitCodexItemStart({ type: 'command_execution', command: 'npm test' }, undefined, state);
@@ -115,7 +115,7 @@ describe('CodexStreamHandler active tool tracking', () => {
 });
 
 describe('CodexStreamHandler reasoning summaries', () => {
-  it('reasoning item を thinking イベントへ変換し、更新内容を重複させない', () => {
+  it('Converting item to thinking events and not duplicated updates', () => {
     const onStream: StreamCallback = vi.fn();
     const state = createStreamTrackingState();
 

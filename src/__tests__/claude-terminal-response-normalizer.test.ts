@@ -154,12 +154,12 @@ describe('Claude terminal response normalizer', () => {
   });
 
   it('Given a rate limit notice follows a normal response, When normalizing with lastAssistantText, Then rate_limited response is returned', () => {
-    // #1674: 通常の応答 → tool_use → 通知文 の流れ。assistantText は複数行になる
+    // #1674: Normal Response → tool_use → Notices Flow.assistantText is multiple lines
     const notice = "You're out of extra usage · resets 2:30pm (Asia/Tokyo)";
     const result = normalizeClaudeTerminalResponse({
       agentName: 'coder',
       sessionId: 'claude-session-1',
-      assistantText: `ファイルを読みます。\n${notice}`,
+      assistantText: `Read the file.\n${notice}`,
       lastAssistantText: notice,
     });
 
@@ -177,11 +177,11 @@ describe('Claude terminal response normalizer', () => {
   });
 
   it('Given the last assistant entry quotes the notice inside a longer reply, When normalizing, Then it is not treated as rate_limited', () => {
-    const lastAssistantText = "Claude CLI は上限到達時に You're out of extra usage · resets 2:30pm (Asia/Tokyo) と返します。";
+    const lastAssistantText = "Claude CLI when reaching the upper limit You're out of extra usage · resets 2:30pm (Asia/Tokyo) return.";
     const result = normalizeClaudeTerminalResponse({
       agentName: 'coder',
       sessionId: 'claude-session-1',
-      assistantText: `確認します。\n${lastAssistantText}`,
+      assistantText: `I’ll make sure.\n${lastAssistantText}`,
       lastAssistantText,
     });
 
@@ -190,8 +190,8 @@ describe('Claude terminal response normalizer', () => {
   });
 
   it('Given assistant text only mentions the rate limit wording, When normalizing, Then it is not treated as rate_limited', () => {
-    // #1674: ファイル内容の報告や説明に通知文の語が含まれるだけ
-    const assistantText = 'このリポジトリの検出パターンは usage_limit_exceeded です。';
+    // #1674:
+    const assistantText = 'This repository detection pattern is usage_limit_exceeded That’s right.';
     const result = normalizeClaudeTerminalResponse({
       agentName: 'coder',
       sessionId: 'claude-session-1',

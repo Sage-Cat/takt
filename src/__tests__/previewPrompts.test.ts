@@ -193,7 +193,7 @@ describe('previewPrompts', () => {
     consoleLogSpy.mockRestore();
   });
 
-  it('workflow未設定時はDEFAULT_WORKFLOW_NAMEでロードする', async () => {
+  it('Load with DFAULT_WORKFLOW_NAME when not working', async () => {
     await previewPrompts('/project', undefined, undefined);
 
     expect(mockLoadWorkflowByIdentifier).toHaveBeenCalledWith('default', '/project');
@@ -204,7 +204,7 @@ describe('previewPrompts', () => {
     expect(mockInfo).toHaveBeenCalledWith('Companion review mode: completion');
   });
 
-  it('resolved live modeを補助入口の表示へ渡す', async () => {
+  it('Pass saved live mode to display auxiliary entry', async () => {
     const runtimeEnvironment = compiledEnvironment();
     runtimeEnvironment.companionReviewMode = 'live';
     mockResolveAuxiliaryRuntimeEnvironment.mockReturnValueOnce(runtimeEnvironment);
@@ -217,7 +217,7 @@ describe('previewPrompts', () => {
   it.each([
     'completion',
     'live',
-  ] as const)('実際のInstructionBuilderへresolved Companion contextを渡す (%s)', async (reviewMode) => {
+  ] as const)('Actual InstructionBuilder Hey resolved Companion context Passing (%s)', async (reviewMode) => {
     const runtimeEnvironment = compiledEnvironment();
     runtimeEnvironment.companionReviewMode = reviewMode;
     mockResolveAuxiliaryRuntimeEnvironment.mockReturnValueOnce(runtimeEnvironment);
@@ -242,9 +242,9 @@ describe('previewPrompts', () => {
     expect(prompt).toContain('/project/.takt/runs/preview/companion/implement');
   });
 
-  // takt prompt は診断ツール。レビュー範囲を解決できなくてもプロンプト本体の
-  // プレビューは出す（実行時の fail-fast は変えない）。
-  it('スコープ解決が失敗してもプレビューを継続し理由を表示する', async () => {
+  // And I'm going to show you how to do that.
+  // (The preview does not change the file-fast when running.)
+  it('Continue previewing even when scope resolution fails to show why', async () => {
     mockResolveReviewScopeBaseRange.mockImplementationOnce(() => {
       throw new Error('spawnSync git ENOENT');
     });
@@ -253,7 +253,7 @@ describe('previewPrompts', () => {
     expect(mockResolveReviewScopeBaseRange).toHaveBeenCalled();
   });
 
-  it('パス収集が失敗してもプレビューを継続し理由を表示する', async () => {
+  it('Continue previewing and showing reasons even if pass-recouping fails', async () => {
     mockCollectTaskReviewScope.mockImplementationOnce(() => {
       throw new Error('git ls-files --others: repository path is not reversibly UTF-8 encoded');
     });
@@ -263,7 +263,7 @@ describe('previewPrompts', () => {
     expect(mockResolveReviewScopeBaseRange).toHaveBeenCalledWith('/project');
   });
 
-  it('合成ステップのPhase 1プレビューにはworkflow-wide ruleを渡さない', async () => {
+  it('Do not pass a copy of the synthetic step 1 preview', async () => {
     const workflowRules = [{
       ref: 'review-boundary',
       position: 'after_execution_rules',
@@ -304,7 +304,7 @@ describe('previewPrompts', () => {
     );
   });
 
-  it('selector plugin sourceのauth/passwd query値を端末表示前にredactする', async () => {
+  it('We’re going to use the same method. We’re going to use the same method', async () => {
     mockResolveWorkflowSelector.mockReturnValueOnce({
       applies: true,
       selectorProvider: {
@@ -360,7 +360,7 @@ describe('previewPrompts', () => {
     expect(output).toContain('git:https://github.com/acme/plugin.git?auth=[configured]&passwd=[configured]&note=auth&label=passwd');
   });
 
-  it('CLI selector override を dynamic preview の解決境界へ渡す', async () => {
+  it('Pass LY selector override to the resolution border of dynamic view', async () => {
     const overrides = { provider: 'mock' as const, model: 'mock-selector' };
     mockLoadWorkflowByIdentifier.mockReturnValueOnce({
       name: 'dynamic-preview',
@@ -401,7 +401,7 @@ describe('previewPrompts', () => {
     );
   });
 
-  it('未存在ワークフローでは workflow 用語のエラーを表示し他の UI を出さない', async () => {
+  it('Show workflow error in non-existent workflow and do not release other UIs', async () => {
     mockLoadWorkflowByIdentifier.mockReturnValueOnce(undefined);
 
     await previewPrompts('/project', 'missing-workflow');
@@ -410,7 +410,7 @@ describe('previewPrompts', () => {
     expect(mockError).toHaveBeenCalled();
   });
 
-  it('共通判定が不要とした step では Phase 3 prompt を表示しない', async () => {
+  it('Do not show Pasie 3 prompt on step, which does not require a common decision', async () => {
     await previewPrompts('/project');
 
     expect(mockNeedsStatusJudgmentPhase).toHaveBeenCalledWith(
@@ -420,7 +420,7 @@ describe('previewPrompts', () => {
     expect(mockJudgmentBuild).not.toHaveBeenCalled();
   });
 
-  it('共通判定が必要とした step では Phase 3 prompt を表示する', async () => {
+  it('In step, which requires a common decision, show Pasie 3prompt', async () => {
     mockNeedsStatusJudgmentPhase.mockReturnValueOnce(true);
 
     await previewPrompts('/project');

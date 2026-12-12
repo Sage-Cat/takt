@@ -172,7 +172,7 @@ describe('task order revision contract', () => {
       fileName: 'image-1.png',
     };
     const proposal = ensureOrderAttachmentContent(
-      'Use [Image #1].\n\n## 添付画像\n\n- [Image #1]: `attachments/wrong.png`',
+      'Use [Image #1].\n\n## Attached Images\n\n- [Image #1]: `attachments/wrong.png`',
       [attachment],
       'ja',
     );

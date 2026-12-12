@@ -195,7 +195,7 @@ describe('workflow bootstrap report inheritance', () => {
 
     expect(mocks.out.warn).toHaveBeenCalledTimes(1);
     const notice = String(mocks.out.warn.mock.calls[0]![0]);
-    expect(notice).toMatch(/skip|飛ば|除外/i);
+    expect(notice).toMatch(/skip|Jump|Exclude/i);
     expect(notice).toMatch(/\b3\b/);
     expect(mocks.out.error).not.toHaveBeenCalled();
     expect(publishRunMeta).toHaveBeenCalledWith(expect.objectContaining({

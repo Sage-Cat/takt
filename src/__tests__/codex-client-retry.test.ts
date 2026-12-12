@@ -267,7 +267,7 @@ describe('CodexClient retry', () => {
   });
 
   it.each([undefined, 'takt', 'codex'] as const)(
-    '新規・再開スレッドで Git repository check を省略する (permissionControl=%s)',
+    'New and resumed threads Git repository check omit (permissionControl=%s)',
     async (permissionControl) => {
       runPlans = [
         {
@@ -305,7 +305,7 @@ describe('CodexClient retry', () => {
     },
   );
 
-  it('turn.failed の429は8回の待機後に rate_limited を返す', async () => {
+  it('return.mailed 429 returns rate_released after 8 stops', async () => {
     vi.useFakeTimers();
     runPlans = Array.from({ length: 9 }, () => ({
       type: 'events',
@@ -338,7 +338,7 @@ describe('CodexClient retry', () => {
   });
 
   it.each(['turn.failed', 'error', 'exception'] as const)(
-    '%s の429を同じ呼び出し内で2回再試行して成功する', async (channel) => {
+    '%s 429 in the same call 2 Retry and succeed', async (channel) => {
       vi.useFakeTimers();
       const failure: RunPlan = channel === 'exception'
         ? { type: 'throw', error: new Error('HTTP 429: Too Many Requests') }
@@ -389,7 +389,7 @@ describe('CodexClient retry', () => {
     { eventType: 'item.started', item: { id: 'command', type: 'command_execution', command: 'touch marker' } },
     { eventType: 'item.updated', item: { id: 'file', type: 'file_change', changes: [{ path: 'file.ts', kind: 'update' }] } },
     { eventType: 'item.completed', item: { id: 'mcp', type: 'mcp_tool_call', tool: 'write_file', arguments: { path: 'file.ts' } } },
-  ])('$eventType のツールイベント後に429を受けても同じ入力を再実行しない', async ({ eventType, item }) => {
+  ])('$eventType after the tool event 429 Do not re-run the same input even if received', async ({ eventType, item }) => {
     runPlans = [{ type: 'events', events: [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: eventType, item },
@@ -407,7 +407,7 @@ describe('CodexClient retry', () => {
     expect(onStream.mock.calls.filter(([event]) => event.type === 'result')).toHaveLength(1);
   });
 
-  it('ツールイベント後に stream が429を投げても再実行しない', async () => {
+  it('Do not rerun stream after tool event 429', async () => {
     runPlans = [{
       type: 'stream',
       createEvents: async function* () {
@@ -424,7 +424,7 @@ describe('CodexClient retry', () => {
     expect(resumeThreadCalls).toHaveLength(0);
   });
 
-  it('ツールイベント後に error event の429を受けても再実行しない', async () => {
+  it('Do not rerun error message 429 after tool event', async () => {
     runPlans = [{ type: 'events', events: [
       { type: 'thread.started', thread_id: 'thread-1' },
       { type: 'item.completed', item: { id: 'command', type: 'command_execution', command: 'touch marker', exit_code: 0 } },
@@ -439,7 +439,7 @@ describe('CodexClient retry', () => {
   });
 
   it.each(['HTTP 429', 'Too Many Requests', 'rate limit exceeded', 'rate_limit_error'])(
-    '使い切りを含まない失敗文言を再試行する: %s', async (message) => {
+    'Retry failure statements that do not contain use: %s', async (message) => {
       vi.useFakeTimers();
       runPlans = [{ type: 'events', events: [{ type: 'turn.failed', error: { message } }] }, {
         type: 'events', events: [
@@ -463,7 +463,7 @@ describe('CodexClient retry', () => {
     'usage_limit_exceeded',
     'Your workspace is out of credits. Add credits to continue.',
     'You hit your spend cap set in your workspace. Increase your spend cap to continue.',
-  ])('使い切り単独と429の混在は出現順によらず即終了する: %s', async (notice) => {
+  ])('Use alone and 429 The mix is not immediately finished in the appearance order: %s', async (notice) => {
     vi.useFakeTimers();
     for (const message of [notice, `HTTP 429: ${notice}`, `${notice} HTTP 429: Too Many Requests`]) {
       runPlans = [{ type: 'events', events: [{ type: 'turn.failed', error: { message } }] }];
@@ -476,7 +476,7 @@ describe('CodexClient retry', () => {
     }
   });
 
-  it('429の再試行中に使い切り通知を受けたら以後は呼び出さない', async () => {
+  it('I won’t call you again if I get a notice to use during the 429 retry', async () => {
     vi.useFakeTimers();
     runPlans = ['HTTP 429: Too Many Requests', 'HTTP 429: usage_limit_exceeded'].map((message) => ({
       type: 'events', events: [{ type: 'turn.failed', error: { message } }],
@@ -488,7 +488,7 @@ describe('CodexClient retry', () => {
     expect(runPlanIndex).toBe(2);
   });
 
-  it.each(['turn.failed', 'error', 'exception'] as const)('%s の429の待機中に中断したら次の試行を開始しない', async (channel) => {
+  it.each(['turn.failed', 'error', 'exception'] as const)('%s 429 If you interrupt while waiting, do not start the following attempt', async (channel) => {
     vi.useFakeTimers();
     const controller = new AbortController();
     runPlans = [channel === 'exception'
@@ -504,7 +504,7 @@ describe('CodexClient retry', () => {
     expect(runPlanIndex).toBe(1);
   });
 
-  it('429と既存の一時障害は同じ8回の標準再試行予算を消費する', async () => {
+  it('We’re not going to do that. We’re going to do that', async () => {
     vi.useFakeTimers();
     runPlans = Array.from({ length: 9 }, (_, index) => ({
       type: 'events', events: [{ type: 'turn.failed', error: {
@@ -582,7 +582,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('安全フィルタ拒否後の rate limit 応答に refusal retry 数を含める', async () => {
+  it('Include the number of resuscitations in response after refusing to filter safety', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -613,7 +613,7 @@ describe('CodexClient retry', () => {
     expect(result.retryCount).toBe(1);
   });
 
-  it('imageAttachments がある場合は Codex SDK に local_image 入力として渡す', async () => {
+  it('imageAttachments If you have Codex SDK  local_image Pass as input', async () => {
     runPlans = [
       {
         type: 'events',
@@ -628,27 +628,27 @@ describe('CodexClient retry', () => {
     const client = new CodexClient();
     const imagePath = createTempImage('image-1.png');
 
-    const result = await client.call('coder', 'この画像を見て [Image #1]', {
+    const result = await client.call('coder', 'See this image [Image #1]', {
       cwd: '/tmp',
       imageAttachments: [{ placeholder: '[Image #1]', path: imagePath }],
     });
 
     expect(result.status).toBe('done');
     expect(runStreamedInputs[0]).toEqual([
-      { type: 'text', text: 'この画像を見て [Image #1]' },
+      { type: 'text', text: 'See this image [Image #1]' },
       { type: 'text', text: '[Image #1]' },
       { type: 'local_image', path: imagePath },
     ]);
   });
 
-  it('imageAttachments の validation error は reject せず AgentResponse.error として返す', async () => {
+  it('imageAttachments  validation error  reject No AgentResponse.error I’ll give it back', async () => {
     const client = new CodexClient();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'takt-codex-missing-image-test-'));
     tempRoots.add(root);
     const missingPath = path.join(root, 'missing.png');
     const onStream = vi.fn();
 
-    const result = await client.call('coder', 'この画像を見て [Image #1]', {
+    const result = await client.call('coder', 'See this image [Image #1]', {
       cwd: '/tmp',
       imageAttachments: [{ placeholder: '[Image #1]', path: missingPath }],
       onStream,
@@ -669,7 +669,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('turn.failed の at capacity を 1 秒後に retry して成功を返す', async () => {
+  it('Returns return success by retrying the return. failed at capacity in 1 second', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -716,7 +716,7 @@ describe('CodexClient retry', () => {
     expect(attemptOrder).toEqual(['activity', 'provider', 'activity', 'provider']);
   });
 
-  it('内部 retry ごとに新しい tool activity call ID を保つ', async () => {
+  it('Keep a new directory ID for each internal loop', async () => {
     vi.useFakeTimers();
     runPlans = [
       { type: 'events', events: [
@@ -749,7 +749,7 @@ describe('CodexClient retry', () => {
     expect(results[0]!.toolActivity?.callId).toBe(uses[1]!.toolActivity!.callId);
   });
 
-  it('config profile の内部マーカーを呼び出し単位の Codex 環境へ設定する', async () => {
+  it('Set internal markers of the conf file to the index environment by calling', async () => {
     runPlans = [{
       type: 'events',
       events: [
@@ -771,7 +771,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('config profile の内部マーカーを retry ごとに保持する', async () => {
+  it('Keep internal markers of the conf file every attempt', async () => {
     vi.useFakeTimers();
     runPlans = [
       {
@@ -806,7 +806,7 @@ describe('CodexClient retry', () => {
     ]);
   });
 
-  it('並行 run の config profile を呼び出し履歴間で混在させない', async () => {
+  it('Do not mix parallel run’s file in history', async () => {
     runPlans = [
       {
         type: 'events',
@@ -847,7 +847,7 @@ describe('CodexClient retry', () => {
       .toEqual(['review', 'implement']);
   });
 
-  it('プロファイル選択失敗を profile なしで再試行せず AgentResponse.error にする', async () => {
+  it('Set profile selection failure to be agentaction. error without retrying without profile file', async () => {
     runPlans = [{
       type: 'throw',
       error: new Error('Codex Exec exited with code 1: profile missing'),
@@ -867,7 +867,7 @@ describe('CodexClient retry', () => {
       .toBe('missing-profile');
   });
 
-  it('retry と session resume に同じ Codex Skill override を適用する', async () => {
+  it('Apply the same Index Skill Override to search and session status', async () => {
     vi.useFakeTimers();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'takt-codex-skill-retry-'));
     tempRoots.add(root);
@@ -922,7 +922,7 @@ describe('CodexClient retry', () => {
     ]);
   });
 
-  it('Codex の tool shell に CLI process と同じ PATH を渡す', async () => {
+  it('Passing the same PATH as the CLI process to the index tool shell', async () => {
     const shellPath = '/opt/takt/bin:/usr/bin:/bin';
     vi.stubEnv('PATH', shellPath);
     runPlans = [
@@ -1030,7 +1030,7 @@ describe('CodexClient retry', () => {
     }
   });
 
-  it('例外経路の at capacity を 1 秒、2 秒の指数バックオフで retry する', async () => {
+  it('Try to remove the exception path at capacility with an exponential backoff of 1 or 2 seconds', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -1068,7 +1068,7 @@ describe('CodexClient retry', () => {
     expect(result.retryCount).toBe(2);
   });
 
-  it('at capacity が続く場合は 初回実行後に 8 回 retry して最後の失敗を返す', async () => {
+  it('If atcapacity continues, resume eight times after the first run and return the last failure', async () => {
     vi.useFakeTimers();
 
     runPlans = Array.from({ length: 9 }, () => ({
@@ -1090,7 +1090,7 @@ describe('CodexClient retry', () => {
     expect(result.retryCount).toBe(8);
   });
 
-  it('at capacity が続く場合は 30 秒 cap で最後の retry を行う', async () => {
+  it('If the current condition continues at the end of 30 seconds, the last attempt will be done in the cap', async () => {
     vi.useFakeTimers();
 
     runPlans = Array.from({ length: 9 }, () => ({
@@ -1127,7 +1127,7 @@ describe('CodexClient retry', () => {
   });
 
   it.each(CODEX_RECONNECT_RETRYABLE_MESSAGES)(
-    'turn.failed の %s provider_error を 1 秒後に retry して成功を返す',
+    'turn.failed  %s provider_error  1 After a second retry And I’ll return it',
     async (reconnectMessage) => {
       vi.useFakeTimers();
 
@@ -1171,7 +1171,7 @@ describe('CodexClient retry', () => {
     },
   );
 
-  it('stream error event の Reconnecting provider_error は retry せず同一 stream を継続して成功を返す', async () => {
+  it('stream error_error will not attempt to continue with the same stream and return success', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1194,7 +1194,7 @@ describe('CodexClient retry', () => {
     expect(result.content).toBe('stream error continued');
   });
 
-  it('stream error event 後に有効な出力があれば turn.completed なしの自然終了でも成功を返す', async () => {
+  it('If there is a valid output after stream error, it returns success when it doesn’t return return.compted', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1216,7 +1216,7 @@ describe('CodexClient retry', () => {
     expect(result.content).toBe('stream output without turn completed');
   });
 
-  it('stream error event だけで自然終了した場合は retry せず最後の error を provider_error として返す', async () => {
+  it('If stream error_error_error is the only natural exit, do not try to return the last error as tester_error', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1246,7 +1246,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('安全フィルタ拒否の応答は新セッションで retry して成功を返す', async () => {
+  it('Retry success in new session response to safe filter rejection', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -1278,7 +1278,7 @@ describe('CodexClient retry', () => {
     await vi.advanceTimersByTimeAsync(1000);
     const result = await resultPromise;
 
-    // 呼び出し元がセッションを渡していないため、拒否文脈を持ち越さない新セッションで再試行する
+    // Retry in new sessions that do not carry rejected context because the call source has not passed the session
     expect(startThreadCalls).toHaveLength(2);
     expect(resumeThreadCalls).toHaveLength(0);
     expect(result.status).toBe('done');
@@ -1290,7 +1290,7 @@ describe('CodexClient retry', () => {
     ]);
   });
 
-  it('渡された既存セッションは安全フィルタ拒否の retry でも破棄しない', async () => {
+  it('The existing session that has been passed is a safe filter-request, but it won’t be destroyed', async () => {
     vi.useFakeTimers();
 
     const refusal = 'Request was flagged for possible cybersecurity risk.';
@@ -1324,7 +1324,7 @@ describe('CodexClient retry', () => {
     expect(result.content).toBe('phase output');
   });
 
-  it('安全フィルタ拒否が続く場合は retry 上限後に provider_error を返す', async () => {
+  it('If a safe filter is continued, return the profiler_error after try limit', async () => {
     vi.useFakeTimers();
 
     const refusal = 'This request was flagged for possible cybersecurity risk. To get authorized, join the Trusted Access for Cyber program.';
@@ -1352,8 +1352,8 @@ describe('CodexClient retry', () => {
     expect(result.retryCount).toBe(2);
   });
 
-  it('拒否文を引用した短い structured output は拒否として扱わない', async () => {
-    const judgment = '{"step": 1, "reason": "前回の実行は flagged for possible cybersecurity risk という拒否で失敗したため再レビューが必要"}';
+  it('Not treated as rejected', async () => {
+    const judgment = '{"step": 1, "reason": "Last Run flagged for possible cybersecurity risk re-review is required because it fails with the rejection"}';
     runPlans = [
       {
         type: 'events',
@@ -1376,8 +1376,8 @@ describe('CodexClient retry', () => {
     expect(result.structuredOutput).toEqual(expect.objectContaining({ step: 1 }));
   });
 
-  it('進捗メモの後に続く、拒否文を引用した structured output も拒否として扱わない', async () => {
-    const judgment = '{"step": 1, "reason": "前回の実行は flagged for possible cybersecurity risk という拒否で失敗したため再レビューが必要"}';
+  it('I’m not going to treat you as rejected output, which is followed by the progress note', async () => {
+    const judgment = '{"step": 1, "reason": "Last Run flagged for possible cybersecurity risk re-review is required because it fails with the rejection"}';
     runPlans = [
       {
         type: 'events',
@@ -1399,7 +1399,7 @@ describe('CodexClient retry', () => {
     expect(result).toMatchObject({ status: 'done', content: judgment, structuredOutput: { step: 1 } });
   });
 
-  it('ツール呼び出しで終わるターンは、その前の進捗メモを回答にせず空の成功結果と session ID を返す', async () => {
+  it('The turns that end with the tool call return empty success results and session ID without answering previous progress notes', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1425,7 +1425,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('拒否文で始まり末尾にJSONが続く応答は structured output があっても拒否として扱う', async () => {
+  it('We’re going to have to use our form_output function to make sure that we don’t get a response that starts with a negative statement that ends with JSON', async () => {
     vi.useFakeTimers();
 
     const refusalWithJson = 'This request was flagged for possible cybersecurity risk. {"error":"refused"}';
@@ -1462,8 +1462,8 @@ describe('CodexClient retry', () => {
     expect(result.structuredOutput).toEqual(expect.objectContaining({ step: 2 }));
   });
 
-  it('拒否文を引用しただけの長い正常応答は拒否として扱わない', async () => {
-    const quoted = `レビュー結果: 前回の実行は "flagged for possible cybersecurity risk" という拒否で失敗していました。${'この点を踏まえた分析と該当箇所の検証結果を以下に記載します。'.repeat(25)}`;
+  it('A long normal response just quotes a rejection is not treated as a refusal', async () => {
+    const quoted = `Review results: Last Run "flagged for possible cybersecurity risk" failed.${'The analysis based on this point and the validation results of the relevant part are listed below.'.repeat(25)}`;
     runPlans = [
       {
         type: 'events',
@@ -1483,7 +1483,7 @@ describe('CodexClient retry', () => {
     expect(result.content).toBe(quoted);
   });
 
-  it('command 実行中に stream error event だけで自然終了した場合は retry せず reconnect 診断を返す', async () => {
+  it('If you’re running a command and you’re running a command and you’re exiting by itself, you don’t want to try and return a diagnosis', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1531,7 +1531,7 @@ describe('CodexClient retry', () => {
   });
 
   it.each(CODEX_RECONNECT_RETRYABLE_MESSAGES)(
-    '例外経路の %s provider_error を 1 秒後に retry して成功を返す',
+    'An exception path %s provider_error  1 After a second retry And I’ll return it',
     async (reconnectMessage) => {
       vi.useFakeTimers();
 
@@ -1569,7 +1569,7 @@ describe('CodexClient retry', () => {
     },
   );
 
-  it('Reconnecting 系 provider_error の retry を使い切った場合は実行中 command の結果不明を診断する', async () => {
+  it('Diagnosing the result of command unknown while running if the connection system_error test is used out', async () => {
     vi.useFakeTimers();
 
     runPlans = Array.from({ length: 9 }, () => ({
@@ -1607,7 +1607,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('例外経路の Reconnecting 系 provider_error の retry を使い切った場合も実行中 command の結果不明を診断する', async () => {
+  it('Even if you have used out the Reconnecting System (Reconnecting_error) of an exception path, diagnose the result of command unknown while running', async () => {
     vi.useFakeTimers();
 
     runPlans = Array.from({ length: 9 }, () => ({
@@ -1642,7 +1642,7 @@ describe('CodexClient retry', () => {
     expect(result.content).toContain('Command result: unknown');
   });
 
-  it('Reconnecting 系 provider_error の command 診断は機密値をマスクする', async () => {
+  it('Reconnection system proxy_error command mask classified values', async () => {
     vi.useFakeTimers();
 
     const secretCommand = [
@@ -1760,7 +1760,7 @@ describe('CodexClient retry', () => {
     expect(result.error).not.toContain('single option leaked tail');
   });
 
-  it('ストリームの idle timeout を 1 回 retry して成功を返す', async () => {
+  it('Returns success by retrying the stream’s id timeout once', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -1810,7 +1810,7 @@ describe('CodexClient retry', () => {
     ]);
   });
 
-  it('ストリームの idle timeout は最大 2 回まで retry して停止する', async () => {
+  it('The’idle timeout ’ of the stream will be retryed to two times and stop', async () => {
     vi.useFakeTimers();
 
     runPlans = Array.from({ length: 3 }, () => createIdleTimeoutPlan());
@@ -1844,7 +1844,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('non-retriable provider error は provider_error 分類を返す', async () => {
+  it('Non-recognized error returns proviser_error class', async () => {
     runPlans = [
       {
         type: 'events',
@@ -1874,7 +1874,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('通常 retry を 8 回使い切った後でも idle timeout を retry して成功を返す', async () => {
+  it('If you want to do this, you need to do it again', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -1922,7 +1922,7 @@ describe('CodexClient retry', () => {
     expect(result.retryCount).toBe(9);
   });
 
-  it('external abort は retry せずに停止する', async () => {
+  it('In this case, we’re going to return the value of the string', async () => {
     let notifyStreamReady!: () => void;
     const streamReady = new Promise<void>((resolve) => {
       notifyStreamReady = resolve;
@@ -1963,7 +1963,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('part timeout abort は retry せずに timeout分類を返す', async () => {
+  it('Part timeout abt returns timeout class without trying', async () => {
     let notifyStreamReady!: () => void;
     const streamReady = new Promise<void>((resolve) => {
       notifyStreamReady = resolve;
@@ -2004,7 +2004,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('call 前に aborted 済み signal でも part_timeout 分類を返す', async () => {
+  it('I’m going to return part_timeout, but I’m going to return part_timeout', async () => {
     runPlans = [
       { type: 'throw', error: new Error('stream aborted before run') },
     ];
@@ -2036,7 +2036,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('retry delay 中の abort は external_abort 分類を返して retry しない', async () => {
+  it('The object in the loop will not try to return an internal_abt category', async () => {
     vi.useFakeTimers();
 
     runPlans = [
@@ -2115,7 +2115,7 @@ describe('CodexClient retry', () => {
         }
         append(
           { type: 'event_msg', payload: { type: 'task_started', turn_id: turnId } },
-          { type: 'compacted', payload: { replacement_history: [{ role: 'assistant', content: '圧縮後の要約' }] } },
+          { type: 'compacted', payload: { replacement_history: [{ role: 'assistant', content: 'Post compression summary' }] } },
           { type: 'turn_context', payload: { turn_id: turnId } },
         );
         const deadline = setTimeout(() => controller.abort(new Error('fixture did not receive SIGINT')), 2_000);
@@ -2231,7 +2231,7 @@ describe('CodexClient retry', () => {
       : []);
   });
 
-  it.each([false, true])('rollout の compacted 検出後に同一 thread・同一 options で元の Phase 1 指示を再投入する (explicit new_context=%s)', async (explicitNewContext) => {
+  it.each([false, true])('rollout  compacted Same after detection thread- I’m the same options Original Phase 1 Re-enter instructions (explicit new_context=%s)', async (explicitNewContext) => {
     const now = new Date();
     const directory = path.join(
       projectDirectory,
@@ -2265,7 +2265,7 @@ describe('CodexClient retry', () => {
         type: 'events',
         events: [
           { type: 'thread.started', thread_id: 'thread-compacted' },
-          { type: 'item.completed', item: { id: 'lost', type: 'agent_message', text: '作業依頼を教えてください' } },
+          { type: 'item.completed', item: { id: 'lost', type: 'agent_message', text: 'Please tell me the work request' } },
           { type: 'turn.completed', usage: { input_tokens: 1, output_tokens: 1 } },
         ],
       },
@@ -2338,7 +2338,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('破棄した thread の compacted 通知で safety refusal 後の新規 thread の成功を復帰対象にしない', async () => {
+  it('Do not make a new success of ”read” after safe retreat with the compiled notice of ”read.”', async () => {
     vi.useFakeTimers();
     const retryTimer = vi.spyOn(globalThis, 'setTimeout');
     runPlans = [
@@ -2403,7 +2403,7 @@ describe('CodexClient retry', () => {
     ]]);
   });
 
-  it('safety refusal 後の新規 thread も個別に compaction 復帰し transport と rollout の重複検出で再復帰しない', async () => {
+  it('Safe restorative new reads will be combined separately and will not be re-recovered with a duplicate detection of transport and rollout', async () => {
     vi.useFakeTimers();
     const retryTimer = vi.spyOn(globalThis, 'setTimeout');
     const now = new Date();
@@ -2510,7 +2510,7 @@ describe('CodexClient retry', () => {
     ]]);
   });
 
-  it('同一 thread の transient retry では compacted 通知を保持して復帰する', async () => {
+  it('If you do not want to do this, you can use the same sort of process', async () => {
     vi.useFakeTimers();
     const retryTimer = vi.spyOn(globalThis, 'setTimeout');
     runPlans = [
@@ -2588,7 +2588,7 @@ describe('CodexClient retry', () => {
     ]]);
   });
 
-  it('resume 前の rollout 観測失敗でも同一 session の正常応答を返す', async () => {
+  it('Returns the same session normal response even if previous rollout errors', async () => {
     const codexHomeFile = path.join(projectDirectory, 'codex-home-file');
     fs.writeFileSync(codexHomeFile, 'not a directory');
     runPlans = [{
@@ -2623,7 +2623,7 @@ describe('CodexClient retry', () => {
     });
   });
 
-  it('rollout 末尾の不完全な JSON を未検出として扱い完了済みの応答を返す', async () => {
+  it('Returns an finished response to an incomplete JSON at the end of the rollout as undetected', async () => {
     const now = new Date();
     const directory = path.join(
       projectDirectory,
@@ -2665,7 +2665,7 @@ describe('CodexClient retry', () => {
     expect(onStream.mock.calls.filter(([event]) => event.type === 'context_compacted')).toHaveLength(0);
   });
 
-  it('進捗メモ保存中の TypeError を provider エラーにせず、新規 session で Phase 1 を再実行しない', async () => {
+  it('Do not rerun Phase 1 in new session instead of a projecter error when saving progress notes', async () => {
     const failure = new TypeError('Cannot read properties of undefined');
     const turn = (id: string): RunPlan => ({ type: 'events', events: [
       { type: 'thread.started', thread_id: id },
@@ -2711,7 +2711,7 @@ describe('CodexClient retry', () => {
     } finally { append.mockRestore(); }
   });
 
-  it('session ID がない compaction 復帰は失敗応答と result event を返し新規 thread を開始しない', async () => {
+  it('Rehabilitation with no session ID returns failure response and result return new read', async () => {
     startThreadId = undefined;
     runPlans = [{
       type: 'events',

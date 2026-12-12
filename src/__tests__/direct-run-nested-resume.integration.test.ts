@@ -181,7 +181,7 @@ describe('direct run nested checkpoint persistence', () => {
     temporaryProjects.clear();
   });
 
-  it('保存した nested checkpoint を direct run で二度再開し、二度目の保存位置から継続する', async () => {
+  it('Resuming stored checkpoint twice in dirvet run and continuing from the second save position', async () => {
     setAgentResponses([
       makeResponse({ persona: 'child-review', content: 'needs fix' }),
       new Error('child fix exploded'),

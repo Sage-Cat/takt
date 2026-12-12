@@ -94,7 +94,7 @@ function hasObservabilityArtifacts(runRoot: string): boolean {
   );
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Observability file outputs (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: LocalRepo;

@@ -90,7 +90,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(result.rationale).toBe('task needs backend and transaction expertise');
     });
 
-    it('should accept an empty selection (C-SELECTOR-OUTPUT: 空選択は正常)', () => {
+    it('Should accept an empty section (C-SELECTOR-UPT: blank selection is normal)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -101,7 +101,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(result.selectedIds).toEqual([]);
     });
 
-    it('should accept a selection exactly at maxSelected (C-SELECTOR-OUTPUT: 境界値)', () => {
+    it('Should accept a sequential at maxSelected (C-SELECTOR-UPT: border value)', () => {
       const contract = createSelectorContract(candidates(poolIds), 2);
       const response: AgentResponse = {
         status: 'done',
@@ -139,7 +139,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(result.rationale).toBe('[REDACTED]');
     });
 
-    it('should reject a pool-external ID (C-SELECTOR-FAILFAST: 未知 ID)', () => {
+    it('Should return a poultial ID (C-SELECTOR-FAILIST: unknown ID)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -153,7 +153,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(reject).toThrow('allowed candidate ids: ["backend","transaction","backward-compatibility"]');
     });
 
-    it('should reject duplicate IDs (C-SELECTOR-FAILFAST: 重複)', () => {
+    it('Should return duplicate IDs (C-SELECTOR-FAILES: duplicate)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -163,7 +163,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(() => validateSelectorResponse(response, poolContract, 'fix', redact, { label: 'Dynamic facet' })).toThrow();
     });
 
-    it('should reject a non-array selected_ids (C-SELECTOR-FAILFAST: 非配列)', () => {
+    it('Should return a non-array selected_ids (C-SELECTOR-FAILES: non-array)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -173,7 +173,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(() => validateSelectorResponse(response, poolContract, 'fix', redact, { label: 'Dynamic facet' })).toThrow();
     });
 
-    it('should reject a non-string element in selected_ids (C-SELECTOR-FAILFAST: 非文字列)', () => {
+    it('Should return a non-string element in selected_ids (C-SELECT-FAILES: non-string)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -183,7 +183,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(() => validateSelectorResponse(response, poolContract, 'fix', redact, { label: 'Dynamic facet' })).toThrow();
     });
 
-    it('should reject a missing rationale (C-SELECTOR-OUTPUT: rationale 必須)', () => {
+    it('Should return a magic ring (C-SELECTOR-UPUT: must be lilingale)', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -193,7 +193,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(() => validateSelectorResponse(response, poolContract, 'fix', redact, { label: 'Dynamic facet' })).toThrow();
     });
 
-    it('should reject when structured output is absent (C-SELECTOR-FAILFAST: structured output 不成立)', () => {
+    it('If not, then the output should not be valid', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',
@@ -234,7 +234,7 @@ describe('CandidateSelector strict ID selection primitive (C-SHARED-SELECTOR, C-
       expect(() => validateSelectorResponse(response, poolContract, 'fix', redact, { label: 'Dynamic facet' })).toThrow();
     });
 
-    it('should reject duplicate IDs even when the count exceeds max_selected (C-SELECTOR-FAILFAST: 重複かつ超過)', () => {
+    it('If the number of rows is specified, the number of rows in the list is set to the number of rows in the list', () => {
       const response: AgentResponse = {
         status: 'done',
         content: '',

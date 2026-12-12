@@ -188,7 +188,7 @@ describe('prepareFailedTaskRetry', () => {
     expect(mockAssertReusableWorktreePath).toHaveBeenCalledWith('/project', '');
   });
 
-  it('未準備のmerge cloneでは会話をproject rootで行いrun履歴もrootから読む', () => {
+  it('And I’m going to show you a couple of examples', () => {
     const task: TaskListItem = { ...failedTask, data: { ...failedTask.data, task: failedTask.content, merge_task: true,
       merge_clone_prepared: false } };
     const preparation = prepareFailedTaskRetry(task, '/project');
@@ -345,8 +345,8 @@ describe('prepareFailedTaskRetry', () => {
     }, start, lang);
 
     expect(description).toContain('startup-run');
-    expect(description).toMatch(lang === 'en' ? /initial.*source.*none/is : /初期.*継承元.*なし/s);
-    expect(description).toMatch(lang === 'en' ? /no saved resume position/ : /再開位置がない/);
+    expect(description).toMatch(/initial.*source.*none/is);
+    expect(description).toMatch(/no saved resume position/);
   });
 
   it('sanitizes selected and skipped run names before including them in a notice', () => {

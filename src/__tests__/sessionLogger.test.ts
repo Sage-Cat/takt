@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe('SessionLogger', () => {
-  it('explicit run path へ private prompt record を追記する', () => {
+  it('Apply the private record to the simple run path', () => {
     const logsDir = createTempLogsDir();
     const promptLogPath = join(logsDir, 'run-one', 'logs', 'session-one-prompts.jsonl');
     mkdirSync(join(logsDir, 'run-one', 'logs'), { recursive: true });
@@ -99,7 +99,7 @@ describe('SessionLogger', () => {
     }
   });
 
-  it('prompt record の永続化失敗で workflow を中断しない', () => {
+  it('Do not interrupt workflow with prompt record’s permanentization failure', () => {
     const logsDir = createTempLogsDir();
     const blockingPath = join(logsDir, 'not-a-directory');
     const promptLogPath = join(blockingPath, 'session-one-prompts.jsonl');
@@ -115,7 +115,7 @@ describe('SessionLogger', () => {
     expect(JSON.stringify(mockPromptLogWarn.mock.calls[0])).not.toContain(logsDir);
   });
 
-  it('終端セッション再解析の不正レコードにログファイルパスを含める', () => {
+  it('Include log file path in invalid record for terminal session redo', () => {
     const logsDir = createTempLogsDir();
     const start = {
       task: 'terminal task',
@@ -149,7 +149,7 @@ describe('SessionLogger', () => {
     }
   });
 
-  it('companion review round と queue coalescing を run NDJSON に永続化する', () => {
+  it('Perpetuating complex view andqueue collection to run NJSON', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-companion', 'task', 'workflow', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -206,7 +206,7 @@ describe('SessionLogger', () => {
     ]));
   });
 
-  it('review roundのreviewMode欠落と未知値をNDJSON parserで拒否する', () => {
+  it('Reject unknown value in the NTJSON parser in view background', () => {
     const record = {
       type: 'companion_review_round' as const,
       step: 'implement',
@@ -231,7 +231,7 @@ describe('SessionLogger', () => {
       .toThrow(/review mode is invalid/);
   });
 
-  it('Companion の実呼び出し、採否結果、skip理由を run NDJSON に永続化する', () => {
+  it('Perpetuate the union’s real call, the result, and the skip reason for the run NJSON', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-companion-audit', 'task', 'workflow', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -361,7 +361,7 @@ describe('SessionLogger', () => {
       result: { status: 'failed' as const, reason: 'token=super-secret' },
       expected: { status: 'failed', reason: 'token=[REDACTED]' },
     },
-  ])('workflow_call $name lifecycle を NDJSON に永続化する', ({ result, expected }) => {
+  ])('workflow_call $name lifecycle  NDJSON Lasting', ({ result, expected }) => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-workflow-call', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -414,7 +414,7 @@ describe('SessionLogger', () => {
     }
   });
 
-  it('parallel の canonical role と participation identity を全 lifecycle に付与する', () => {
+  it('Grant canonic lell and division identity to all lifeforms', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-parallel-metadata', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -522,7 +522,7 @@ describe('SessionLogger', () => {
     expect(parallelMetadata(child)).toEqual(parallelMetadata(call));
   });
 
-  it('step_complete に parent parallel identity を付与する', () => {
+  it('ep_complete with current parameter identity', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-parallel-step-complete', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -561,7 +561,7 @@ describe('SessionLogger', () => {
     expect(complete?.parallel).not.toHaveProperty('parentParticipationId');
   });
 
-  it('phase_complete に direct participant identity を付与する', () => {
+  it('php_completion', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-parallel-phase-complete', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -592,7 +592,7 @@ describe('SessionLogger', () => {
     });
   });
 
-  it('workflow_call_complete に workflow call participant identity を付与する', () => {
+  it('To workflow_call_completion, grant workflow callipict identity', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-parallel-call-complete', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -632,7 +632,7 @@ describe('SessionLogger', () => {
     });
   });
 
-  it('parallel metadata に prompt text を含めない', () => {
+  it('parallel metadata does not include prompt text', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-parallel-private', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, false);
@@ -681,7 +681,7 @@ describe('SessionLogger', () => {
     }))).toThrow(expected);
   });
 
-  it('subworkflow stack を step/phase records にそのまま書き出す', () => {
+  it('Write subjectkflow stacks as they are in step/ case records', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-1', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, true);
@@ -754,7 +754,7 @@ describe('SessionLogger', () => {
     }
   });
 
-  it('session logger の step scope key を trace parser と往復しても stack 別 step を混同しない', () => {
+  it('Even if the session logger step scope key is back and forth with the trace parser, the stack separate step will not be confused', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-2', 'task', 'parent', { logsDir });
     const logger = new SessionLogger(ndjsonPath, true);
@@ -822,7 +822,7 @@ describe('SessionLogger', () => {
     ]));
   });
 
-  it('debug prompt と trace parser は同名 parallel child を scope で相関する', () => {
+  it('Debug prompt and trace parser are correlated with the same name parallel child in scope', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog(
       'session-parallel-prompts',
@@ -981,7 +981,7 @@ describe('SessionLogger', () => {
     ]));
   });
 
-  it('workflow step scope key は : と > を含む名前でも可逆かつ一意である', () => {
+  it('Workflow step scope key is both reverse and unique in name containing:: >', () => {
     const firstStack = [
       { workflow: 'parent:alpha', workflow_ref: 'project:sha256:parent-alpha', step: 'review', kind: 'agent' as const, occurrence: 1 },
     ];
@@ -1003,7 +1003,7 @@ describe('SessionLogger', () => {
     });
   });
 
-  it('workflow_ref が異なる同名 workflow でも step scope key は衝突しない', () => {
+  it('Even if workingflow_ref is a different name, step scope key does not collide', () => {
     const firstStack = [
       { workflow: 'shared/workflow', workflow_ref: 'project:sha256:a', step: 'delegate', kind: 'workflow_call' as const, occurrence: 1 },
     ];
@@ -1014,7 +1014,7 @@ describe('SessionLogger', () => {
     expect(buildWorkflowStepScopeKey('review', firstStack)).not.toBe(buildWorkflowStepScopeKey('review', secondStack));
   });
 
-  it('同一workflow_callの別occurrenceはstep scope keyが衝突しない', () => {
+  it('So this is the same thing as the first one, and the second one is the second one', () => {
     const firstStack = [{
       workflow: 'shared/workflow',
       workflow_ref: 'project:sha256:shared',
@@ -1136,7 +1136,7 @@ describe('SessionLogger', () => {
     expect(stepStart).not.toHaveProperty('modelSource');
   });
 
-  it('step_complete の failureCategory を NDJSON と trace parser へ保持する', () => {
+  it('step_complete  failureCategory  NDJSON  trace parser Contact Us', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-failure-category', 'task', 'workflow', { logsDir });
     const logger = new SessionLogger(ndjsonPath, true);
@@ -1186,7 +1186,7 @@ describe('SessionLogger', () => {
     ]));
   });
 
-  it('workflow_abort の failureCategory を NDJSON に保持する', () => {
+  it('workflow_abort  failureCategory  NDJSON Contact Us', () => {
     const logsDir = createTempLogsDir();
     const ndjsonPath = initNdjsonLog('session-abort-category', 'task', 'workflow', { logsDir });
     const logger = new SessionLogger(ndjsonPath, true);

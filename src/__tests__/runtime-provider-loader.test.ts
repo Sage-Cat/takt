@@ -20,13 +20,13 @@ import {
 import { RUNTIME_PROVIDER_FILENAME } from '../infra/config/runtime-provider/constants.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
+ * Content complete (see plan. md):
  * - C1 fixed two paths (~/.takt/runtime.yaml, <project>/.takt/runtime.yaml), schema-validated
  * - C3 project settings take priority over global
  * - C2 same-name profile is replaced wholesale (no field-level merge)
  *
  * The loader takes explicit directories (no implicit homedir/cwd fallback), matching
- * the "解決責務の一元化 / pass paths from above" policy.
+ * The "associating of the solution" / pass paths from above "policy.
  */
 
 let root: string;
@@ -1115,7 +1115,7 @@ describe('runtime-provider loader', () => {
       if (runtime !== undefined) writeRuntimeYaml(globalDir, stringifyYaml(runtime).split('\n'));
 
       expect(() => select('cost')).toThrow('cost');
-      expect(() => select('cost')).toThrow(/no.*assignment|assignment.*(?:none|not defined|undefined)|定義.*(?:ない|なし)/i);
+      expect(() => select('cost')).toThrow(/no.*assignment|assignment.*(?:none|not defined|undefined)|Definition.*(?:No|None)/i);
     });
   });
 });

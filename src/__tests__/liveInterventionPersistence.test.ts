@@ -17,7 +17,7 @@ const spec: ResolvedTaskSpec = {
   runSlug: 'run-a', sourceTaskDir: '/project/.takt/tasks/task-a', attachmentManifest: [],
   taskPrompt: 'Read the spec', orderContent: 'original', stagedOrderContent: 'original',
 };
-const instructions = [{ instructionId: 7, issuedAt: '2026-10-18T01:00:00.000Z', content: '追加本文  ' }];
+const instructions = [{ instructionId: 7, issuedAt: '2026-10-18T01:00:00.000Z', content: 'Add Body  ' }];
 
 describe('persistDeliveredLiveInstructions', () => {
   beforeEach(() => {
@@ -36,7 +36,7 @@ describe('persistDeliveredLiveInstructions', () => {
     const [descriptor, appended, encoding] = vi.mocked(fs.appendFileSync).mock.calls[0]!;
     expect(descriptor).toBe(123);
     expect(encoding).toBe('utf-8');
-    expect(String(appended)).toContain('追加の指示');
+    expect(String(appended)).toContain('Additional instructions');
     expect(String(appended)).toMatch(/\b7\b/);
     expect(String(appended)).toContain(instructions[0]!.issuedAt);
     expect(String(appended)).toContain(instructions[0]!.content);
@@ -55,7 +55,7 @@ describe('persistDeliveredLiveInstructions', () => {
   it('closes a failed append and continues with the next delivered instruction', () => {
     vi.mocked(fs.appendFileSync).mockImplementationOnce(() => { throw new Error('append failed'); });
     persistDeliveredLiveInstructions('/project', '/clone', spec, paths, [
-      ...instructions, { instructionId: 8, issuedAt: 'later', content: '次の指示' },
+      ...instructions, { instructionId: 8, issuedAt: 'later', content: 'Next instruction' },
     ]);
     expect(fs.closeSync).toHaveBeenCalledTimes(2);
     expect(fs.appendFileSync).toHaveBeenCalledTimes(2);

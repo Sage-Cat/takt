@@ -34,9 +34,9 @@ it('restores a director proposal and its handoff receipt through snapshots and l
   const f = fixture({ kind: 'daemon' });
   const managerId = conversationId({ kind: 'repository', repositoryDirectory: '/blog' });
   const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision: 4, repositoryDirectory: '/blog', managerId,
-    summary: { objective: '記事一覧', outOfScope: ['編集'], acceptanceCriteria: ['一覧できる'], constraints: [] } };
+    summary: { objective: 'List of articles', outOfScope: ['Edit'], acceptanceCriteria: ['Can Be Listed'], constraints: [] } };
   const other = { ...pending, proposalId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-    summary: { ...pending.summary, objective: '検索' } };
+    summary: { ...pending.summary, objective: 'Search' } };
   const state = { ...f.state, proposals: [pending, other] };
   const read = f.metadata(4, 1);
   for (const frame of await f.frames(read, [{ kind: 'state', state },
@@ -106,7 +106,7 @@ it('transfers saved tool history and rejects mismatched generation and completed
   }
 });
 
-it.each(['コードを読む', 'あ'.repeat(256)])('receives bounded Bash descriptions through output transfers: %s', async (description) => {
+it.each(['Read the Code', 'Oh'.repeat(256)])('receives bounded Bash descriptions through output transfers: %s', async (description) => {
   const { receiver, observer, metadata, frames } = fixture();
   const operationId = randomUUID();
   const output = { kind: 'activity', operationId, generation: 1, activity: { kind: 'tool', tool: 'Bash', description } };
@@ -121,7 +121,7 @@ it('receives bounded intermediate text and rejects overflow and extra fields', a
   for (const frame of await f.frames(f.metadata(5, 2, operationId), [output], 'output')) f.receiver.receive(frame);
   expect(f.observer.output).toHaveBeenCalledExactlyOnceWith(output, expect.objectContaining({ operationId }));
   for (const invalid of [
-    { ...output, message: 'あ'.repeat(Math.ceil(MAX_CONVERSATION_TEXT_BYTES / 3)) },
+    { ...output, message: 'Oh'.repeat(Math.ceil(MAX_CONVERSATION_TEXT_BYTES / 3)) },
     { ...output, command: 'private command' },
   ]) {
     const f = fixture();
@@ -172,7 +172,7 @@ it('preserves a known turn start time through a running snapshot', async () => {
 });
 
 it.each([
-  { kind: 'tool', tool: 'Bash', description: 'あ'.repeat(257) },
+  { kind: 'tool', tool: 'Bash', description: 'Oh'.repeat(257) },
   { kind: 'tool', tool: 'Bash', description: 'line\nline' },
   { kind: 'tool', tool: 'Bash', description: '\u001b[31mred' },
   { kind: 'tool', tool: 'Bash', description: 'line\u2028line' },
@@ -210,7 +210,7 @@ it.each(['output', 'snapshot'] as const)('preserves a created goal proposal thro
   const f = fixture();
   const operationId = randomUUID();
   const result = { kind: 'proposal_created', proposal: { revision: 7, repositoryDirectory: '/repository' },
-    message: 'ゴール案を作成しました' };
+    message: 'Created a goal' };
   const read = f.metadata(7, 2, operationId);
   const item = purpose === 'output' ? { kind: 'result', operationId, result }
     : { kind: 'turn_result', operationId, acceptedSequence: 1, result };
@@ -235,7 +235,7 @@ it.each([
   const f = fixture();
   const operationId = randomUUID();
   const result = { kind: 'proposal_created', proposal: { revision: 7, repositoryDirectory: '/repository' },
-    message: 'ゴール案を作成しました', ...invalid };
+    message: 'Created a goal', ...invalid };
   const values = await f.frames(f.metadata(7, 2, operationId), [{ kind: 'result', operationId, result }], 'output');
 
   expect(() => { for (const frame of values) f.receiver.receive(frame); }).toThrow();

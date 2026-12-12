@@ -68,23 +68,20 @@ describe.each(['ja', 'en'] as const)('goal proposal confirmation in %s', (lang) 
     const rows = text.split('\n').slice(1, -1).map((row) => row.replace(/^│\s*|\s*│$/gu, ''));
     expect(rows.slice(0, 3)).toEqual([summaryA.objective, `${getLabel('manager.summary.repository', lang)}: manager-repository`,
       getLabel('manager.summary.detailsInTranscript', lang)]);
-    expect(rows.slice(3)).toEqual(lang === 'ja' ? [
-      'この内容でゴールを登録しますか？', 'このゴールについて話す', 'Quint で検証', '登録する', '登録せずに会話に戻る',
-      '「登録せずに会話に戻る」を選ぶか修正内容を直接入力すると、登録案を取り下げます。',
-    ] : [
+    expect(rows.slice(3)).toEqual([
       'Register this goal?', 'Discuss this goal', 'Verify with Quint', 'Register goal', 'Return to conversation without registering',
       'Choosing “Return to conversation without registering” or typing changes dismisses the proposal.',
     ]);
   });
 
   it('keeps the first line, repository and registration controls visible in a narrow proposal', () => {
-    const summary = { ...summaryA, objective: `${'CSVの出力を改善する'.repeat(12)}\n後続の詳しい説明` };
+    const summary = { ...summaryA, objective: `${'CSV Output Power Supply'.repeat(12)}\n Detailed explanation of subsequent` };
     const text = stripAnsi(renderToString(createElement(ManagerSummaryDialog, { pending: { ...pending, summary }, choice: 'dismiss', issueChoice: null, lang }), { columns: 38 }));
     const [, heading, repository] = text.split('\n');
-    expect(heading).toContain('CSVの出力を改善する');
+    expect(heading).toContain('CSV Output Power Supply');
     expect(heading).toContain('…');
     expect(repository).toContain('manager-repository');
-    expect(text).not.toContain('後続の詳しい説明');
+    expect(text).not.toContain('Detailed explanation of subsequent');
     expect(text).toContain(getLabel('manager.summary.approve', lang));
     expect(text.split('\n')).toHaveLength(summaryDialogRows(38, lang));
   });
@@ -248,7 +245,7 @@ describe.each(['ja', 'en'] as const)('goal proposal confirmation in %s', (lang) 
       await waitFor(() => {
         expect(context.client.commands()).toEqual([kind === 'approve_summary' ? approveCommand : dismissCommand]);
         expect(context.app.lastFrame()).not.toContain(getLabel('manager.summary.confirmation', lang));
-        expect(context.app.lastFrame()).toContain(lang === 'ja' ? '処理中' : 'Working');
+        expect(context.app.lastFrame()).toContain('Working');
       });
       for (const frame of context.app.frames.slice(firstSubmittedFrame)) {
         expect(frame).not.toContain(getLabel('manager.summary.confirmation', lang));
@@ -267,7 +264,7 @@ describe.each(['ja', 'en'] as const)('goal proposal confirmation in %s', (lang) 
     context.client.output({ kind: 'progress', operationId: kind, message: 'Operation pending' });
     await waitFor(() => {
       expect(context.app.lastFrame()).toContain('Operation pending');
-      expect(context.app.lastFrame()).toContain(lang === 'ja' ? '処理中' : 'Working');
+      expect(context.app.lastFrame()).toContain('Working');
       expect(context.app.lastFrame()).not.toContain(getLabel('manager.summary.confirmation', lang));
     });
   });

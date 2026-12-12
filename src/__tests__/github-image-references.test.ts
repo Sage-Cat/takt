@@ -8,7 +8,7 @@ describe('extractGithubImageReferences', () => {
   it('extracts Markdown and HTML images in source order with their original spans', () => {
     const markdown = `![a](<${x}> "title")`;
     const html = `<img width="100" src='${y}' />`;
-    const body = `説明\n${markdown}\n${html}\n終わり`;
+    const body = `Description\n${markdown}\n${html}\n Close`;
 
     const references = extractGithubImageReferences(body);
 

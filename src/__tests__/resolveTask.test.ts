@@ -1415,7 +1415,7 @@ describe('resolveTaskExecution', () => {
     expect(result.prNumber).toBe(938);
   });
 
-  it('clone の保存通知が失敗したら作成済みの clone とメタデータを削除して元の例外を返す', async () => {
+  it('Remove the created close and metadata when the close save notice fails and return the original exception', async () => {
     const root = createTempProjectDir();
     const clonePath = path.join(root, 'clone');
     fs.mkdirSync(clonePath);
@@ -2359,7 +2359,7 @@ describe('resolveTaskExecution', () => {
     branchExistsSpy.mockRestore();
   });
 
-  it('draft_pr: true が draftPr: true として解決される', async () => {
+  it('draft_pr: True solved as draftPr: True', async () => {
     const root = createTempProjectDir();
     const task = createTask({
       data: {
@@ -2376,7 +2376,7 @@ describe('resolveTaskExecution', () => {
     expect(result.shouldPublishBranchToOrigin).toBe(true);
   });
 
-  it('managed_pr: true が managedPr: true として解決される', async () => {
+  it('managed_pr: true  managedPr: true as resolved', async () => {
     const root = createTempProjectDir();
     const worktreePath = path.join(root, '.takt', 'worktrees', 'managed-pr-worktree');
     fs.mkdirSync(worktreePath, { recursive: true });
@@ -2399,7 +2399,7 @@ describe('resolveTaskExecution', () => {
     });
   });
 
-  it('should_publish_branch_to_origin: true が shouldPublishBranchToOrigin: true として解決される', async () => {
+  it('should_publish_branch_to_origin: true  shouldPublishBranchToOrigin: true as resolved', async () => {
     const root = createTempProjectDir();
     const task = createTask({
       data: {
@@ -2413,7 +2413,7 @@ describe('resolveTaskExecution', () => {
     expect(result.shouldPublishBranchToOrigin).toBe(true);
   });
 
-  it('auto_pr: true のみでも shouldPublishBranchToOrigin: true として解決される', async () => {
+  it('auto_pr: true Just for the love of it shouldPublishBranchToOrigin: true as resolved', async () => {
     const root = createTempProjectDir();
     const task = createTask({
       data: {
@@ -2428,7 +2428,7 @@ describe('resolveTaskExecution', () => {
     expect(result.shouldPublishBranchToOrigin).toBe(true);
   });
 
-  it('auto_pr: true のとき should_publish_branch_to_origin: false でも shouldPublishBranchToOrigin は true（OR 解決・#557）', async () => {
+  it('auto_pr: true It was should_publish_branch_to_origin: false But... shouldPublishBranchToOrigin  true(OR Contact Us#557)', async () => {
     const root = createTempProjectDir();
     const task = createTask({
       data: ({
@@ -2502,13 +2502,13 @@ describe('resolveTaskIssue', () => {
     expect(process.env.GITHUB_TOKEN).toBe('fixture-resolve-parent-alias');
   });
 
-  it('issueNumber が undefined の場合は undefined を返す', () => {
+  it('issueNumber  undefined In the case undefined return', () => {
     const result = resolveTaskIssue(undefined, '/tmp/test');
 
     expect(result).toBeUndefined();
   });
 
-  it('CLI が利用不可の場合は undefined を返し、projectCwd を checkCliStatus に渡す', () => {
+  it('CLI If not available undefined (For fully formatted text, see publication)projectCwd  checkCliStatus Pass to', () => {
     const mockProvider = {
       checkCliStatus: vi.fn().mockReturnValue({ available: false, error: 'not installed' }),
       fetchIssue: vi.fn(),
@@ -2522,7 +2522,7 @@ describe('resolveTaskIssue', () => {
     expect(mockProvider.fetchIssue).not.toHaveBeenCalled();
   });
 
-  it('fetchIssue が成功した場合は issue 配列を返す', () => {
+  it('fetchIssue If successful issue Returns an array', () => {
     const issue = { number: 42, title: 'Test', body: 'Body', labels: [], comments: [] };
     const mockProvider = {
       checkCliStatus: vi.fn().mockReturnValue({ available: true }),
@@ -2537,7 +2537,7 @@ describe('resolveTaskIssue', () => {
     expect(mockProvider.fetchIssue).toHaveBeenCalledWith(42, '/my/project');
   });
 
-  it('fetchIssue が例外を投げた場合は undefined を返す', () => {
+  it('fetchIssue If the exception is thrown, undefined return', () => {
     const mockProvider = {
       checkCliStatus: vi.fn().mockReturnValue({ available: true }),
       fetchIssue: vi.fn().mockImplementation(() => { throw new Error('API error'); }),

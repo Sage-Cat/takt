@@ -51,8 +51,8 @@ function osc(data: Buffer, declaredSize = data.length): string {
 }
 
 async function typeMultilineDraft(context: ReturnType<typeof mountImages>): Promise<void> {
-  context.app.stdin.write('\x1b[200~前\n後\x1b[201~');
-  await waitFor(() => expect(promptFrame(context)).toContain('後'));
+  context.app.stdin.write('\x1b[200~Previous\n After\x1b[201~');
+  await waitFor(() => expect(promptFrame(context)).toContain('After'));
   context.app.stdin.write('\x01');
 }
 
@@ -71,12 +71,12 @@ it.each(['\x07', '\x1b\\'])('inserts one split OSC image ending in %j at the mul
   context.app.stdin.write(payload.slice(0, 30));
   context.app.stdin.write(payload.slice(30));
   if (terminator.startsWith('\x1b')) context.app.stdin.write('\x1b');
-  context.app.stdin.write(terminator.slice(-1) + '末尾');
-  await waitFor(() => expect(promptFrame(context)).toContain('[Image #1]末尾後'));
+  context.app.stdin.write(terminator.slice(-1) + 'End');
+  await waitFor(() => expect(promptFrame(context)).toContain('[Image #1]After'));
   context.app.stdin.write(ENTER);
 
   await waitFor(() => expect(context.client.commands()).toEqual([
-    { kind: 'message', text: '前\n[Image #1]末尾後', imageAttachmentIds: [imageId] },
+    { kind: 'message', text: 'Previous\n[Image #1]After', imageAttachmentIds: [imageId] },
   ]));
   expect(context.client.prepareImage).toHaveBeenCalledOnce();
   expect(readClipboardImage).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ it('waits for clipboard image preparation before submitting the same draft exact
     preparation.resolve({ id: imageId, placeholder: '[Image #1]', path: '/private/manager-images/image-1.png' });
 
     await waitFor(() => expect(context.client.commands()).toEqual([
-      { kind: 'message', text: '前\n[Image #1]後', imageAttachmentIds: [imageId] },
+      { kind: 'message', text: 'Previous\n[Image #1]After', imageAttachmentIds: [imageId] },
     ]));
     expect(readClipboardImage).toHaveBeenCalledOnce();
   } finally {
@@ -192,7 +192,7 @@ it('keeps consecutive prepared image numbers and associates only referenced imag
 });
 
 it.each([
-  ']1337;File=inline=1;size=4:iVBORw==\\末尾',
+  ']1337;File=inline=1;size=4:iVBORw==\\End',
   ']1337;File=inline=1:AAAA',
   '> ]1337;File=inline=1:AAAA',
   '`]1337;File=inline=1:AAAA`',
@@ -207,7 +207,7 @@ it.each([
   await waitFor(() => expect(promptFrame(context)).toContain(']1337;File='));
   context.app.stdin.write(ENTER);
 
-  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: '前\n' + text + '後' }]));
+  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: 'Previous\n' + text + 'After' }]));
   expect(context.client.prepareImage).not.toHaveBeenCalled();
   expect(readClipboardImage).not.toHaveBeenCalled();
 });
@@ -217,31 +217,31 @@ it.each([
   ['oversized declaration', osc(png, MAX_INLINE_IMAGE_BYTES + 1)],
 ])('shows an error for %s without putting image payload or references into the draft', async (_reason, payload) => {
   const context = mountImages();
-  context.app.stdin.write('本文');
-  await waitFor(() => expect(promptFrame(context)).toContain('本文'));
+  context.app.stdin.write('Text');
+  await waitFor(() => expect(promptFrame(context)).toContain('Text'));
 
   context.app.stdin.write('\x1b]');
   context.app.stdin.write(payload);
   await waitFor(() => expect(context.app.lastFrame()).toContain(getLabel('tui.errors.imagePasteFailed', 'en')));
-  expect(promptFrame(context)).toContain('本文');
+  expect(promptFrame(context)).toContain('Text');
   context.app.stdin.write(ENTER);
 
-  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: '本文' }]));
+  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: 'Text' }]));
   expect(context.client.prepareImage).not.toHaveBeenCalled();
 });
 
 it('preserves the existing draft after a clipboard read failure without submitting a broken image reference', async () => {
   const context = mountImages();
   vi.mocked(readClipboardImage).mockRejectedValueOnce(new Error('Clipboard read failed'));
-  context.app.stdin.write('本文');
-  await waitFor(() => expect(promptFrame(context)).toContain('本文'));
+  context.app.stdin.write('Text');
+  await waitFor(() => expect(promptFrame(context)).toContain('Text'));
 
   context.app.stdin.write('\x16');
   await waitFor(() => expect(context.app.lastFrame()).toContain(getLabel('tui.errors.imagePasteFailed', 'en')));
-  expect(promptFrame(context)).toContain('本文');
+  expect(promptFrame(context)).toContain('Text');
   context.app.stdin.write(ENTER);
 
-  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: '本文' }]));
+  await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: 'Text' }]));
   expect(context.client.prepareImage).not.toHaveBeenCalled();
 });
 
@@ -254,20 +254,20 @@ it.each(['clipboard', 'split OSC'] as const)('rejects symlinked temporary image 
     mkdirSync(parent, { recursive: true });
     symlinkSync(component === '.takt' ? '.' : target, join(parent, component), 'dir');
     const before = listDirectoryEntries(target);
-    context.app.stdin.write('確認');
-    await waitFor(() => expect(promptFrame(context)).toContain('確認'));
+    context.app.stdin.write('Confirm');
+    await waitFor(() => expect(promptFrame(context)).toContain('Confirm'));
 
     if (gesture === 'clipboard') context.app.stdin.write('\x16');
     else {
       const payload = osc(png);
-      context.app.stdin.write('\x1b]'); context.app.stdin.write(payload.slice(0, 20)); context.app.stdin.write(payload.slice(20) + '末尾');
+      context.app.stdin.write('\x1b]'); context.app.stdin.write(payload.slice(0, 20)); context.app.stdin.write(payload.slice(20) + 'End');
     }
     await waitFor(() => expect(context.app.lastFrame()).toContain(getLabel('tui.errors.imagePasteFailed', 'en')));
-    expect(promptFrame(context)).toContain(gesture === 'clipboard' ? '確認' : '確認末尾');
+    expect(promptFrame(context)).toContain(gesture === 'clipboard' ? 'Confirm' : 'Confirmed End');
     expect(listDirectoryEntries(target)).toEqual(before);
     expect(context.client.prepareImage).not.toHaveBeenCalled();
     context.app.stdin.write(ENTER);
-    await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: gesture === 'clipboard' ? '確認' : '確認末尾' }]));
+    await waitFor(() => expect(context.client.commands()).toEqual([{ kind: 'message', text: gesture === 'clipboard' ? 'Confirm' : 'Confirmed End' }]));
     context.app.unmount();
   }
 });

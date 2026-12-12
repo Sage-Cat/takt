@@ -111,9 +111,9 @@ describe('getBuiltinFacetDir — facets/ prefix', () => {
     // When: path is built
     const dir = getBuiltinFacetDir('ja', 'knowledge');
 
-    // Then: segment order is ja → facets → knowledge
+    // Then: the facets directory is below the English resources
     const normalized = dir.replace(/\\/g, '/');
-    expect(normalized).toMatch(/ja\/facets\/knowledge/);
+    expect(normalized).toMatch(/en\/facets\/knowledge/);
   });
 
   it('should work for all facet types with facets/ prefix', () => {

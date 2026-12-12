@@ -278,7 +278,7 @@ describe('WorkflowEngine live intervention integration', () => {
   it('passes a tell received by the coder exactly once to later child agents and the parent planner', async () => {
     const runSlug = 'tell-coder-to-adjudicator';
     const fixture = createTellTaskSpecFixture(runSlug);
-    const content = 'docs は変えない';
+    const content = 'docs not changed';
     const workflowDir = join(fixture.cloneCwd, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });
     writeFileSync(join(workflowDir, 'tell-child.yaml'), stringifyYaml({
@@ -357,7 +357,7 @@ describe('WorkflowEngine live intervention integration', () => {
 
   it('includes a new instruction arriving after preparation without duplicating delivered history', async () => {
     let liveState = reduceLiveInterventionEvent(createLiveInterventionState(), {
-      type: 'issued', instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs は変えない',
+      type: 'issued', instructionId: 1, issuedAt: '2026-10-29T00:00:00.000Z', content: 'docs not changed',
     });
     const channel: LiveInterventionChannel = {
       read: () => liveState,
@@ -396,7 +396,7 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(issuedAfterPreparation).toBe(true);
     const calls = vi.mocked(runAgent).mock.calls;
     expect(calls).toHaveLength(2);
-    expect(calls[1]![1].split('docs は変えない')).toHaveLength(2);
+    expect(calls[1]![1].split('docs not changed')).toHaveLength(2);
     expect(calls[1]![1].split('focused tests only')).toHaveLength(2);
     expect(channel.commitDelivery).toHaveBeenCalledTimes(2);
     expect(liveState).toMatchObject({ pending: 0, deliveredNextStep: 2 });
@@ -404,8 +404,8 @@ describe('WorkflowEngine live intervention integration', () => {
 
   it('passes delivered history and a new pending instruction once in issue order to subsequent agents', async () => {
     const store = new LiveInterventionFileStore(projectCwd, REPORT_DIR);
-    const first = 'docs は変えない';
-    const second = '対象のテストだけ実行する';
+    const first = 'docs not changed';
+    const second = 'Run only the target test';
     await store.issue(first);
     vi.mocked(runReportPhase).mockImplementationOnce(async () => {
       await store.issue(second);
@@ -442,7 +442,7 @@ describe('WorkflowEngine live intervention integration', () => {
   ))('lets a later agent read $source instructions persisted after $mode delivery', async ({ source, mode }) => {
     const runSlug = 'tell-persisted-workflow';
     const fixture = createTellTaskSpecFixture(runSlug, source);
-    const content = '後続の役もこの追加指示を読む。';
+    const content = 'Read this additional instructions for subsequent roles.';
     const orderReads: string[] = [];
     let issued = false;
     vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) => {
@@ -501,7 +501,7 @@ describe('WorkflowEngine live intervention integration', () => {
     async (mode) => {
       const runSlug = `tell-append-failure-${mode.replaceAll('_', '-')}`;
       const fixture = createTellTaskSpecFixture(runSlug);
-      const content = 'order.md の失敗で配送を止めない。';
+      const content = 'order.md fails to stop shipping.';
       const issueWithAppendFailure = async () => {
         rmSync(fixture.sourceOrderPath);
         mkdirSync(fixture.sourceOrderPath);
@@ -552,7 +552,7 @@ describe('WorkflowEngine live intervention integration', () => {
   ))('restores only delivered instructions after requeue from $source (delivered=$delivered)', async ({ source, delivered }) => {
     const runSlug = 'tell-before-resume';
     const fixture = createTellTaskSpecFixture(runSlug, source);
-    const content = '再開後もこの追加指示を保持する。';
+    const content = 'Keep this additional instruction even after resuming.';
     let issued = false;
     vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) => {
       options.onPromptResolved?.({ systemPrompt: persona ?? '', userInstruction: instruction });
@@ -613,7 +613,7 @@ describe('WorkflowEngine live intervention integration', () => {
 
   it.each([
     { language: 'en' as const, heading: 'additional instructions from the user' },
-    { language: 'ja' as const, heading: 'ユーザー' },
+    { language: 'ja' as const, heading: 'User' },
   ])('waits for Phase 1 and sends the full same-session history in $language', async ({ language, heading }) => {
     const store = new LiveInterventionFileStore(projectCwd, REPORT_DIR);
     const firstTurn = createDeferred<AgentResponse>();
@@ -651,8 +651,8 @@ describe('WorkflowEngine live intervention integration', () => {
     const runPromise = engine.run();
     await started;
 
-    await store.issue('Aを追加して', '2026-09-03T00:00:00.000Z');
-    await store.issue('さっきのAはやっぱりなし', '2026-09-03T00:00:01.000Z');
+    await store.issue('A Add', '2026-09-03T00:00:00.000Z');
+    await store.issue('Close A I’m sorry', '2026-09-03T00:00:01.000Z');
     firstTurn.resolve(makeResponse({ content: 'first turn completed', sessionId: 'phase-one-session' }));
 
     const state = await runPromise;
@@ -666,9 +666,9 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(firstOptions?.sessionId).toBeUndefined();
     expect(followUpOptions?.sessionId).toBe('phase-one-session');
     expect(abortSignals[0]?.aborted).toBe(false);
-    expect(calls[0]?.[1]).not.toContain('Aを追加して');
-    expect(followUpPrompt.indexOf('Aを追加して')).toBeLessThan(
-      followUpPrompt.indexOf('さっきのAはやっぱりなし'),
+    expect(calls[0]?.[1]).not.toContain('A Add');
+    expect(followUpPrompt.indexOf('A Add')).toBeLessThan(
+      followUpPrompt.indexOf('Close A I’m sorry'),
     );
     expect(followUpPrompt).toContain(heading);
     expect(store.read()).toMatchObject({
@@ -874,7 +874,7 @@ describe('WorkflowEngine live intervention integration', () => {
       ],
     };
     vi.mocked(runReportPhase).mockImplementation(async () => {
-      await store.issue('発行順を維持する', '2026-09-03T00:00:00.000Z');
+      await store.issue('Keep the issue order', '2026-09-03T00:00:00.000Z');
     });
     vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) =>
       dispatchMockResponse(
@@ -890,8 +890,8 @@ describe('WorkflowEngine live intervention integration', () => {
 
     expect(state.status).toBe('completed');
     expect(calls).toHaveLength(2);
-    expect(calls[0]?.[1]).not.toContain('発行順を維持する');
-    expect(calls[1]?.[1]).toContain('発行順を維持する');
+    expect(calls[0]?.[1]).not.toContain('Keep the issue order');
+    expect(calls[1]?.[1]).toContain('Keep the issue order');
     expect(store.read()).toMatchObject({
       pending: 0,
       deliveredSameSession: 0,
@@ -916,7 +916,7 @@ describe('WorkflowEngine live intervention integration', () => {
       ],
     };
     vi.mocked(runStatusJudgmentPhase).mockImplementation(async () => {
-      await store.issue('Phase 3の後で反映', '2026-09-03T00:00:00.000Z');
+      await store.issue('Phase 3 after reflecting', '2026-09-03T00:00:00.000Z');
       return { label: 'needs-fix', method: 'auto_select' };
     });
     vi.mocked(runAgent).mockImplementation(async (persona, instruction, options) =>
@@ -934,8 +934,8 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(state.status).toBe('completed');
     expect(vi.mocked(runStatusJudgmentPhase)).toHaveBeenCalledTimes(1);
     expect(calls).toHaveLength(2);
-    expect(calls[0]?.[1]).not.toContain('Phase 3の後で反映');
-    expect(calls[1]?.[1]).toContain('Phase 3の後で反映');
+    expect(calls[0]?.[1]).not.toContain('Phase 3 after reflecting');
+    expect(calls[1]?.[1]).toContain('Phase 3 after reflecting');
     expect(store.read()).toMatchObject({
       pending: 0,
       deliveredSameSession: 0,
@@ -1069,8 +1069,8 @@ describe('WorkflowEngine live intervention integration', () => {
         makeResponse({ content: 'done', sessionId: 'completed-session' }),
       ));
     vi.mocked(runStatusJudgmentPhase).mockImplementation(async () => {
-      await store.issue('未消化の一件目', '2026-09-03T00:00:00.000Z');
-      await store.issue('未消化の二件目', '2026-09-03T00:00:01.000Z');
+      await store.issue('The first undigested', '2026-09-03T00:00:00.000Z');
+      await store.issue('Second undigested matter', '2026-09-03T00:00:01.000Z');
       failLiveInterventionRead('terminal');
       return { label: 'approved', method: 'auto_select' };
     });
@@ -1112,10 +1112,10 @@ describe('WorkflowEngine live intervention integration', () => {
         options,
         makeResponse({ status: 'error', content: 'provider failed', error: 'provider failed' }),
       );
-      // エンジンの fresh retry でも同じ error を返す。指示の発行は初回のみ（呼び出しごとの副作用ではない）
+      // The output of the command is not a side effect of the initial call.)
       if (providerCalls === 0) {
-        await store.issue('未消化の一件目', '2026-09-03T00:00:00.000Z');
-        await store.issue('未消化の二件目', '2026-09-03T00:00:01.000Z');
+        await store.issue('The first undigested', '2026-09-03T00:00:00.000Z');
+        await store.issue('Second undigested matter', '2026-09-03T00:00:01.000Z');
         failLiveInterventionRead('terminal');
       }
       providerCalls += 1;
@@ -1301,7 +1301,7 @@ describe('WorkflowEngine live intervention integration', () => {
       });
       options.onDispatch?.(options.permissionMode);
       if (reviewerCalls === 2) {
-        await store.issue('completion retry中に確認する');
+        await store.issue('completion retry Check in');
       }
       return makeResponse({
         persona: typeof persona === 'string' ? persona : 'reviewer',
@@ -1321,7 +1321,7 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(reviewerCallRecords[0]?.[2].sessionId).toBeUndefined();
     expect(reviewerCallRecords[1]?.[2].sessionId).toBe('review-session-1');
     expect(reviewerCallRecords[2]?.[2].sessionId).toBe('review-session-2');
-    expect(reviewerCallRecords[2]?.[1]).toContain('completion retry中に確認する');
+    expect(reviewerCallRecords[2]?.[1]).toContain('completion retry Check in');
     expect(store.read()).toMatchObject({
       pending: 0,
       deliveredSameSession: 1,
@@ -1453,7 +1453,7 @@ describe('WorkflowEngine live intervention integration', () => {
       });
       options.onDispatch?.(options.permissionMode);
       if (reviewerCalls === 2) {
-        await store.issue('completion retry中のlive応答を検証する');
+        await store.issue('completion retry In there live Validate responses');
       }
       return makeResponse({
         persona: typeof persona === 'string' ? persona : 'reviewer',
@@ -1649,7 +1649,7 @@ describe('WorkflowEngine live intervention integration', () => {
         userInstruction: instruction,
       });
       if (mainCalls === 2) {
-        await store.issue('Companion follow-up中に確認する');
+        await store.issue('Companion follow-up Check in');
       }
       options.onDispatch?.(options.permissionMode);
       return makeResponse({
@@ -1674,7 +1674,7 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(reviewerCallRecords[1]?.sessionId).toBe('implementer-session-1');
     expect(reviewerCallRecords[2]?.sessionId).toBe('implementer-session-2');
     expect(reviewerCallRecords[1]?.instruction).toContain('Fix the changed implementation.');
-    expect(reviewerCallRecords[2]?.instruction).toContain('Companion follow-up中に確認する');
+    expect(reviewerCallRecords[2]?.instruction).toContain('Companion follow-up Check in');
     expect(store.read()).toMatchObject({
       pending: 0,
       deliveredSameSession: 1,
@@ -1824,7 +1824,7 @@ describe('WorkflowEngine live intervention integration', () => {
         userInstruction: instruction,
       });
       if (mainCalls === 2) {
-        await store.issue('Companion follow-up中のlive応答を検証する');
+        await store.issue('Companion follow-up In there live Validate responses');
       }
       options.onDispatch?.(options.permissionMode);
       return makeResponse({
@@ -1893,7 +1893,7 @@ describe('WorkflowEngine live intervention integration', () => {
           userInstruction: instruction,
         });
         if (mainCalls === 2) {
-          await store.issue('live statusを確認する');
+          await store.issue('live status Check');
         }
         options.onDispatch?.(options.permissionMode);
         return makeResponse({
@@ -1967,7 +1967,7 @@ describe('WorkflowEngine live intervention integration', () => {
           userInstruction: instruction,
         });
         options.onDispatch?.(options.permissionMode);
-        // error の follow-up はエンジンの fresh retry が 1 回走るため、再試行（3 回目）も失敗させる
+        // The error follow-up will also fail (retry three times) because the engine's freesh resume runs once.
         const shouldFail = status === 'error' ? mainCalls >= 2 : mainCalls === 2;
         return makeResponse({
           persona: typeof persona === 'string' ? persona : 'implementer',
@@ -2253,7 +2253,7 @@ describe('WorkflowEngine live intervention integration', () => {
       if (options.internalAgentName === 'reviewer') {
         companionReviewCalls += 1;
         if (companionReviewCalls === 2) {
-          await store.issue('completion retry内Companionのlive応答を検証する');
+          await store.issue('completion retry Inside Companion live Validate responses');
         }
         return makeResponse({
           persona: 'reviewer',
@@ -2385,7 +2385,7 @@ describe('WorkflowEngine live intervention integration', () => {
         });
         options.onDispatch?.(options.permissionMode);
         if (mainCalls === 3) {
-          await store.issue('completion retry中のCompanion live statusを検証する');
+          await store.issue('completion retry In there Companion live status Verify');
         }
         return makeResponse({
           persona: typeof persona === 'string' ? persona : 'reviewer',
@@ -2507,7 +2507,7 @@ describe('WorkflowEngine live intervention integration', () => {
     expect(events.find((event) => event.type === 'terminal')).toMatchObject({
       status: 'completed', unconsumedInstructionIds: [],
     });
-    expect(mockOutputWarn.mock.calls.filter(([message]) => /未消化の追加指示/u.test(String(message)))).toEqual([]);
+    expect(mockOutputWarn.mock.calls.filter(([message]) => /Addition of undigestion/u.test(String(message)))).toEqual([]);
     expect(existsSync(join(cloneCwd, '.takt', 'runs', runSlug, 'interventions.jsonl'))).toBe(false);
   });
 
@@ -2608,7 +2608,7 @@ describe('WorkflowEngine live intervention integration', () => {
         },
       );
       const exactWarnings = mockOutputWarn.mock.calls.filter(([message]) => (
-        message === '未消化の追加指示が 2 件あります'
+        message === 'Adding undigested instructions 2 Contact Us'
       ));
 
       expect(result.success).toBe(true);
@@ -2636,7 +2636,7 @@ describe('WorkflowEngine live intervention integration', () => {
         options,
         makeResponse({ status: 'error', content: 'provider failed', error: 'provider failed' }),
       );
-      // エンジンの fresh retry でも同じ error を返す。指示の発行は初回のみ（呼び出しごとの副作用ではない）
+      // The output of the command is not a side effect of the initial call.)
       if (providerCalls === 0) {
         await store.issue('failed instruction one', '2026-09-03T00:00:00.000Z');
         await store.issue('failed instruction two', '2026-09-03T00:00:01.000Z');
@@ -2659,7 +2659,7 @@ describe('WorkflowEngine live intervention integration', () => {
         },
       );
       const exactWarnings = mockOutputWarn.mock.calls.filter(([message]) => (
-        message === '未消化の追加指示が 2 件あります'
+        message === 'Adding undigested instructions 2 Contact Us'
       ));
 
       expect(result.success).toBe(false);
@@ -2677,9 +2677,9 @@ describe('WorkflowEngine live intervention integration', () => {
   });
 
   it.each([
-    { outputMode: 'terminal' as const, language: 'ja' as const, warning: '未消化の追加指示が 2 件あります', expectedWarningCount: 1 },
+    { outputMode: 'terminal' as const, language: 'ja' as const, warning: 'Adding undigested instructions 2 Contact Us', expectedWarningCount: 1 },
     { outputMode: 'terminal' as const, language: 'en' as const, warning: 'There are 2 unconsumed additional instructions', expectedWarningCount: 1 },
-    { outputMode: 'silent' as const, language: 'ja' as const, warning: '未消化の追加指示が 2 件あります', expectedWarningCount: 0 },
+    { outputMode: 'silent' as const, language: 'ja' as const, warning: 'Adding undigested instructions 2 Contact Us', expectedWarningCount: 0 },
   ])('terminalizes bootstrap failure and respects the $outputMode output adapter', async ({
     outputMode,
     language,
@@ -2771,7 +2771,7 @@ describe('WorkflowEngine live intervention integration', () => {
         .split('\n')
         .map((line) => JSON.parse(line) as Record<string, unknown>);
       const exactWarnings = mockOutputWarn.mock.calls.filter(([message]) => (
-        message === '未消化の追加指示が 2 件あります'
+        message === 'Adding undigested instructions 2 Contact Us'
       ));
 
       expect(exactWarnings).toHaveLength(0);

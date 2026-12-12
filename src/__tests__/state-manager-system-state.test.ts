@@ -19,7 +19,7 @@ function makeOptions(): WorkflowEngineOptions {
 }
 
 describe('state-manager system state', () => {
-  it('system workflow 用の state 領域を初期化する', () => {
+  it('Initialize state space for system workflow', () => {
     const state = createInitialState(makeConfig(), makeOptions()) as Record<string, unknown>;
 
     expect(state.structuredOutputs).toBeInstanceOf(Map);

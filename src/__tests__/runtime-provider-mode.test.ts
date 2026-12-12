@@ -7,7 +7,7 @@ import {
 import type { RuntimeProviderFile } from '../infra/config/runtime-provider/schema.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
+ * Content complete (see plan. md):
  * - C11/C25 runtime mode is decided by the presence of an *active* `provider` section,
  *           not by the file merely existing
  * - C12 runtime-v1 + legacy provider config detected together fails fast, and the error

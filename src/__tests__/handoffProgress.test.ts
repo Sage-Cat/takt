@@ -34,16 +34,16 @@ describe('handoff progress', () => {
   it.each(['reviseInstruction', 'composeTell'] as const)('updates only text tails during %s', async (stage) => {
     await withHandoffProgress(true, stage, 'en', async (onStream) => {
       const send = (text: string) => onStream!({ type: 'text', data: { text } });
-      send('Old line\n日');
-      send('本語');
+      send('Old line\n\u65e5');
+      send('\u672c\u8a9e');
       send('\n');
       send('\n');
-      send('短');
+      send('\u77ed');
       onStream!({ type: 'thinking', data: { thinking: 'hidden' } });
       onStream!({ type: 'tool_use', data: { tool: 'hidden', input: {}, id: 'id' } });
       expect(vi.mocked(statusLine.update).mock.calls.map(([message]) => message)).toEqual([
-        `en:tui.ui.${stage}  日`, `en:tui.ui.${stage}  日本語`,
-        `en:tui.ui.${stage}  日本語`, `en:tui.ui.${stage}`, `en:tui.ui.${stage}  短`,
+        `en:tui.ui.${stage}  \u65e5`, `en:tui.ui.${stage}  \u65e5\u672c\u8a9e`,
+        `en:tui.ui.${stage}  \u65e5\u672c\u8a9e`, `en:tui.ui.${stage}`, `en:tui.ui.${stage}  \u77ed`,
       ]);
     });
   });

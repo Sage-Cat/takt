@@ -422,8 +422,8 @@ describe('DefaultSystemStepServices', () => {
     mockListOpenIssues.mockReturnValue([
       {
         number: 586,
-        title: 'ワークフロー計画のガードレール改善',
-        labels: ['品質改善'],
+        title: 'Improving Guardrail for Workflow Plans',
+        labels: ['Quality Improvement'],
         updated_at: '2026-04-20T10:00:00Z',
       },
     ]);
@@ -1528,7 +1528,7 @@ describe('DefaultSystemStepServices', () => {
     });
   });
 
-  it('task_queue_context に items 配列を含める', () => {
+  it('Includeite arrays in search_queue_context', () => {
     mockTaskRunnerListAllTaskItems.mockReturnValue([
       { name: 'task-1', kind: 'running', issueNumber: 586, prNumber: 42 },
       { name: 'task-2', kind: 'pending' },
@@ -1558,7 +1558,7 @@ describe('DefaultSystemStepServices', () => {
     }));
   });
 
-  it('task_queue_context は items と count 系で同じ queue 集合を返す', () => {
+  it('string_queue_context returns the same query set in the count system', () => {
     mockTaskRunnerListAllTaskItems.mockReturnValue([
       { name: 'orchestration-loop', kind: 'running', issueNumber: 586, prNumber: 42 },
       { name: 'task-2', kind: 'pending' },
@@ -1588,7 +1588,7 @@ describe('DefaultSystemStepServices', () => {
     });
   });
 
-  it('task_queue_context で exclude_current_task を指定すると current task を除外した queue を返す', () => {
+  it('Returns a query that excludes the current query in search_queue_context', () => {
     mockTaskRunnerListAllTaskItems.mockReturnValue([
       { name: 'orchestration-loop', runSlug: 'run-self', kind: 'running', issueNumber: 586, prNumber: 42 },
       { name: 'task-2', runSlug: 'run-other', kind: 'running', issueNumber: 587, prNumber: 43 },
@@ -1625,7 +1625,7 @@ describe('DefaultSystemStepServices', () => {
     });
   });
 
-  it('task_queue_context で exclude_current_task を指定した場合、run slug がなければ失敗する', () => {
+  it('If you specify the current_task in search_queue_context, fail without runslug', () => {
     const services = new DefaultSystemStepServices({
       cwd: '/repo/worktree',
       projectCwd: '/repo',
@@ -1640,7 +1640,7 @@ describe('DefaultSystemStepServices', () => {
     })).toThrow('task_queue_context.exclude_current_task requires current task run slug');
   });
 
-  it('pr_list は CLI が利用不可なら listOpenPrs を呼ばずに失敗する', () => {
+  it('pr_list  CLI If not available listOpenPrs fails without calling', () => {
     vi.mocked(getGitProvider).mockReturnValueOnce({
       ...getGitProvider(),
       checkCliStatus: vi.fn(() => ({ available: false as const, error: 'gh unavailable' })),
@@ -1660,7 +1660,7 @@ describe('DefaultSystemStepServices', () => {
     expect(mockListOpenPrs).not.toHaveBeenCalled();
   });
 
-  it('issue_list は CLI が利用不可なら listOpenIssues を呼ばずに失敗する', () => {
+  it('issue_list  CLI If not available listOpenIssues fails without calling', () => {
     vi.mocked(getGitProvider).mockReturnValueOnce({
       ...getGitProvider(),
       checkCliStatus: vi.fn(() => ({ available: false as const, error: 'gh unavailable' })),
@@ -1680,7 +1680,7 @@ describe('DefaultSystemStepServices', () => {
     expect(mockListOpenIssues).not.toHaveBeenCalled();
   });
 
-  it('issue_list は SystemStepServicesOptions の gitProvider を優先する', () => {
+  it('issue_list  SystemStepServicesOptions  gitProvider Prioritize', () => {
     const requestProvider = createSystemStepGitProvider({
       listOpenIssues: vi.fn(() => [{
         number: 586,
@@ -1714,7 +1714,7 @@ describe('DefaultSystemStepServices', () => {
     ]);
   });
 
-  it('comment_pr は SystemStepServicesOptions の gitProvider を優先する', async () => {
+  it('comment_pr  SystemStepServicesOptions  gitProvider Prioritize', async () => {
     const requestProvider = createSystemStepGitProvider({
       commentOnPr: vi.fn(() => ({ success: true as const })),
     });
@@ -1740,7 +1740,7 @@ describe('DefaultSystemStepServices', () => {
     expect(result).toEqual({ success: true, failed: false });
   });
 
-  it('enqueue_task の Issue 作成は SystemStepServicesOptions の gitProvider を優先する', async () => {
+  it('enqueue_task  Issue Create SystemStepServicesOptions  gitProvider Prioritize', async () => {
     const requestProvider = createSystemStepGitProvider({
       createIssue: vi.fn(),
       closeIssue: vi.fn(),
@@ -1789,7 +1789,7 @@ describe('DefaultSystemStepServices', () => {
     });
   });
 
-  it('sync_with_root は SystemStepServicesOptions の gitProvider を優先する', async () => {
+  it('sync_with_root  SystemStepServicesOptions  gitProvider Prioritize', async () => {
     const requestProvider = createSystemStepGitProvider({
       fetchPrReviewComments: vi.fn(() => ({
         number: 42,
@@ -3028,7 +3028,7 @@ describe('DefaultSystemStepServices', () => {
     });
   });
 
-  it('plain_textは改行と長いバッククォート列を含む本文全体を囲む', async () => {
+  it('The first thing we need to do is use plain_text', async () => {
     const services = new DefaultSystemStepServices({ cwd: '/repo/worktree', projectCwd: '/repo', task: 'Comment' });
     const body = '[unit](https://example.invalid)\n`````\n[run](https://example.invalid/run)';
     await services.executeEffect({ type: 'comment_pr', pr: 42, body, body_format: 'plain_text' },
@@ -3036,14 +3036,14 @@ describe('DefaultSystemStepServices', () => {
     expect(mockCommentOnPr).toHaveBeenCalledWith(42, `\`\`\`\`\`\`text\n${body}\n\`\`\`\`\`\``, '/repo');
   });
 
-  it('body中の設定名は出力方式を変更せず未指定時はMarkdown本文をそのまま渡す', async () => {
+  it('The configuration name inside the body does not change the output method. If not specified, give Markdown text as it is', async () => {
     const services = new DefaultSystemStepServices({ cwd: '/repo/worktree', projectCwd: '/repo', task: 'Comment' });
     const body = 'body_format: plain_text [run](https://github.com/org/repo/actions/runs/10)';
     await services.executeEffect({ type: 'comment_pr', pr: 42, body }, { pr: 42, body }, {} as never);
     expect(mockCommentOnPr).toHaveBeenCalledWith(42, body, '/repo');
   });
 
-  it('解決済みpayloadの不正なbody_formatは投稿前に拒否する', async () => {
+  it('Dissolved payload invalid body_format will be rejected before post', async () => {
     const services = new DefaultSystemStepServices({ cwd: '/repo/worktree', projectCwd: '/repo', task: 'Comment' });
     await expect(services.executeEffect({ type: 'comment_pr', pr: 42, body: 'Comment' },
       { pr: 42, body: 'Comment', body_format: 'html' }, {} as never)).rejects.toThrow();
@@ -3491,7 +3491,7 @@ describe('DefaultSystemStepServices', () => {
     expect(result).toEqual({ success: true, failed: false });
   });
 
-  it.each([false, true])('merge_prは現在のclone HEADを使い、preserveHeadBranch=%sを反映する', async (preserveHeadBranch) => {
+  it.each([false, true])('merge_pr current clone HEAD(Laughter)preserveHeadBranch=%s Contact Us', async (preserveHeadBranch) => {
     const headSha = 'b'.repeat(40);
     mockExecFileSync.mockReturnValue(headSha);
     mockMergePr.mockReturnValue({ success: true });

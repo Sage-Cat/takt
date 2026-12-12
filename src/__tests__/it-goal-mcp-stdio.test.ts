@@ -133,16 +133,16 @@ describe('standalone inquiries through manager MCP tools', () => {
     let existing: Awaited<ReturnType<StandaloneInquiryStore['create']>>;
     try {
       vi.mocked(crypto.randomUUID).mockReturnValue(collision);
-      existing = await store.create({ body: '既存の相談' });
+      existing = await store.create({ body: 'Existing Consultation' });
     } finally { vi.mocked(crypto.randomUUID).mockImplementation(actual.randomUUID); }
     await connect('manager');
 
-    const questionId = await askStandalone({ cwd, body: '対象のゴールを教えてください',
+    const questionId = await askStandalone({ cwd, body: 'Please tell me the target goal',
       options: ['A', 'B'], recommendation: 'A' });
 
     expect(questionId).not.toBe(existing.id);
     expect(await store.get(questionId)).toMatchObject({ id: questionId, kind: 'question', status: 'pending',
-      recipient: 'human', body: '対象のゴールを教えてください', options: ['A', 'B'], recommendation: 'A',
+      recipient: 'human', body: 'Please tell me the target goal', options: ['A', 'B'], recommendation: 'A',
       operation: { cwd, toolName: 'takt_ask_standalone_question' } });
     expect((await list()).inquiries.map(({ id }) => id).sort()).toEqual([existing.id, questionId].sort());
     expect(await store.get(existing.id)).toEqual(existing);
@@ -155,25 +155,25 @@ describe('standalone inquiries through manager MCP tools', () => {
     const actual = await vi.importActual<typeof import('node:crypto')>('node:crypto');
     try {
       vi.mocked(crypto.randomUUID).mockReturnValue(collision);
-      const existing = await store.create({ body: '既存の相談' });
+      const existing = await store.create({ body: 'Existing Consultation' });
       await connect('manager');
       expect((await client.listTools()).tools.map(({ name }) => name)).toContain('takt_ask_standalone_question');
       const result = await client.callTool({ name: 'takt_ask_standalone_question',
-        arguments: { cwd, body: '対象のゴールを教えてください' } });
+        arguments: { cwd, body: 'Please tell me the target goal' } });
       expect(result.isError).toBe(true);
       expect(await store.list()).toEqual([existing]);
     } finally { vi.mocked(crypto.randomUUID).mockImplementation(actual.randomUUID); }
   });
 
   it('uses the current workspace owner and canonical repository root for a nested cwd', async () => {
-    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '担当', repositoryDirectories: [cwd, outside] });
+    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Officer', repositoryDirectories: [cwd, outside] });
     owner = { kind: 'workspace', workspaceId: workspace.id };
     const nested = join(outside, 'nested');
     mkdirSync(nested);
     await connect('manager');
     expect((await client.listTools()).tools.map(({ name }) => name)).toContain('takt_ask_standalone_question');
     expect(TAKT_MCP_MANAGER_TOOL_NAMES).toContain('takt_ask_standalone_question');
-    const questionId = await askStandalone({ cwd: nested, body: 'どのゴールですか' });
+    const questionId = await askStandalone({ cwd: nested, body: 'Which goal is?' });
     expect(await new StandaloneInquiryStore(configDirectory, owner).get(questionId))
       .toMatchObject({ operation: { cwd: outside }, status: 'pending' });
     expect((await list({ cwd: outside })).inquiries.map(({ id }) => id)).toEqual([questionId]);
@@ -184,7 +184,7 @@ describe('standalone inquiries through manager MCP tools', () => {
     await connect('manager');
     expect((await client.listTools()).tools.map(({ name }) => name)).toContain('takt_ask_standalone_question');
     const result = await client.callTool({ name: 'takt_ask_standalone_question', arguments: {
-      ...(condition === 'missing' ? {} : { cwd: condition === 'outside' ? outside : 'relative/path' }), body: '担当先の確認',
+      ...(condition === 'missing' ? {} : { cwd: condition === 'outside' ? outside : 'relative/path' }), body: 'Check your contact details',
     } });
     expect(result.isError).toBe(true);
     expect(await new StandaloneInquiryStore(configDirectory, owner).list()).toEqual([]);
@@ -193,20 +193,20 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it('creates and lists a standalone operation request', async () => {
     await connect('manager');
-    const questionId = await askStandalone({ cwd, body: 'この操作を実行してください', kind: 'operation_request' });
+    const questionId = await askStandalone({ cwd, body: 'Run this action', kind: 'operation_request' });
     const store = new StandaloneInquiryStore(configDirectory, owner);
     expect(await store.get(questionId)).toMatchObject({
       id: questionId,
       kind: 'operation_request',
       status: 'pending',
-      body: 'この操作を実行してください',
+      body: 'Run this action',
       operation: { cwd, toolName: 'takt_ask_standalone_question' },
     });
     expect(await list()).toMatchObject({
       inquiries: expect.arrayContaining([expect.objectContaining({
         id: questionId,
         kind: 'operation_request',
-        body: 'この操作を実行してください',
+        body: 'Run this action',
       })]),
       totalCount: 1,
     });
@@ -215,19 +215,19 @@ describe('standalone inquiries through manager MCP tools', () => {
   it('does not create standalone approval inquiries through the question tool', async () => {
     await connect('manager');
     expect((await client.listTools()).tools.map(({ name }) => name)).toContain('takt_ask_standalone_question');
-    const result = await client.callTool({ name: 'takt_ask_standalone_question', arguments: { cwd, body: '確認', kind: 'approval' } });
+    const result = await client.callTool({ name: 'takt_ask_standalone_question', arguments: { cwd, body: 'Confirm', kind: 'approval' } });
     expect(result.isError).toBe(true);
     expect(await new StandaloneInquiryStore(configDirectory, owner).list()).toEqual([]);
   });
 
   it('reads only pending standalone inquiries with approval identity, kind, body and creation time without saving', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const approval = await store.create({ kind: 'approval', body: '終了した操作の承認を確認してください',
+    const approval = await store.create({ kind: 'approval', body: 'Please confirm the approval of the finished operation',
       operation: { toolName: 'Write', args: '{}', cwd } });
-    const answered = await store.create({ body: '回答済みの相談' });
+    const answered = await store.create({ body: 'Answered consultation' });
     await store.answer(answered.id, 'JSON');
-    const withdrawn = await store.create({ body: '取り下げ済みの相談' });
-    await store.withdraw(withdrawn.id, '解決済みです');
+    const withdrawn = await store.create({ body: 'Deducted consultation' });
+    await store.withdraw(withdrawn.id, 'Resolved');
     const goalQuestion = { ...approval, id: crypto.webcrypto.randomUUID() };
     await new GoalStore(cwd).create({ ...goalRecord(), questions: [goalQuestion] });
     const before = await store.list();
@@ -243,11 +243,11 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it('withdraws an obsolete approval with its original reason and timestamp and reduces pending data in the same session', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const approval = await store.create({ kind: 'approval', body: '終了した操作の承認',
+    const approval = await store.create({ kind: 'approval', body: 'Ended Operation Approval',
       operation: { toolName: 'Write', args: '{}', cwd } });
     await connect('manager');
     expect((await list()).inquiries.map(({ id }) => id)).toEqual([approval.id]);
-    const reason = '  対象の操作は終了しました\n' + '理由'.repeat(12000);
+    const reason = '  The target operation has ended\n' + 'Why?'.repeat(12000);
     const before = Date.now();
 
     expect(await withdraw(approval.id, reason)).toMatch(/withdrawn/u);
@@ -264,16 +264,16 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it.each([
     { kind: 'question' as const, answer: { text: 'JSON' } },
-    { kind: 'operation_request' as const, answer: { report: 'completed' as const, text: '実施しました' } },
+    { kind: 'operation_request' as const, answer: { report: 'completed' as const, text: 'Contact Us' } },
     { kind: 'approval' as const, answer: { decision: 'allow' as const, scope: 'project' as const } },
   ])('returns answered status without replacing a saved $kind answer', async ({ kind, answer }) => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const pending = await store.create({ kind, body: '確認してください',
+    const pending = await store.create({ kind, body: 'Please check',
       ...(kind === 'approval' ? { operation: { toolName: 'Write', args: '{}', cwd } } : {}) });
     const answered = await store.answer(pending.id, answer);
     await connect('manager');
 
-    expect(await withdraw(pending.id, 'もう不要です')).toMatch(/answered/u);
+    expect(await withdraw(pending.id, 'No more')).toMatch(/answered/u);
 
     expect(await new StandaloneInquiryStore(configDirectory, owner).list()).toEqual([answered]);
     expect((await list()).inquiries).toEqual([]);
@@ -281,44 +281,44 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it('keeps the first withdrawal reason and time when the tool is called again', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const pending = await store.create({ body: '確認してください' });
-    const original = await store.withdraw(pending.id, '最初の理由');
+    const pending = await store.create({ body: 'Please check' });
+    const original = await store.withdraw(pending.id, 'First Reason');
     await connect('manager');
 
-    expect(await withdraw(pending.id, '別の理由')).toMatch(/withdrawn/u);
+    expect(await withdraw(pending.id, 'Another Reason')).toMatch(/withdrawn/u);
 
     expect(await new StandaloneInquiryStore(configDirectory, owner).list()).toEqual([original]);
   });
 
   it.each(['manager', 'all'] as const)('reads and withdraws only the assigned repository with %s tools', async (toolSet) => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const local = await store.create({ body: '現在の担当先の相談' });
+    const local = await store.create({ body: 'Your current client’s advice' });
     const otherStore = new StandaloneInquiryStore(configDirectory, { kind: 'repository', repositoryDirectory: outside });
-    const other = await otherStore.create({ body: '別の担当先の相談' });
+    const other = await otherStore.create({ body: 'Consultation of another person' });
     await connect(toolSet);
 
     expect((await list()).inquiries.map(({ id }) => id)).toEqual([local.id]);
     for (const args of [{ cwd, id: other.id }, { cwd: outside, id: other.id }]) {
-      const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { ...args, reason: '不要です' } });
+      const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { ...args, reason: 'No need' } });
       expect(result.isError).toBe(true);
     }
     const denied = await client.callTool({ name: 'takt_list_standalone_inquiries', arguments: { cwd: outside } });
     expect(denied.isError).toBe(true);
     expect(await otherStore.list()).toEqual([other]);
-    await withdraw(local.id, '現在の担当先で解決しました');
+    await withdraw(local.id, 'Resolved at the current location');
     expect(await otherStore.list()).toEqual([other]);
   });
 
   it.each(['manager', 'all'] as const)('uses workspace ownership without reading project inquiries with %s tools', async (toolSet) => {
-    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '担当 workspace', repositoryDirectories: [cwd, outside] });
+    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Officer workspace', repositoryDirectories: [cwd, outside] });
     owner = { kind: 'workspace', workspaceId: workspace.id };
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const shared = await store.create({ body: 'workspace の相談' });
+    const shared = await store.create({ body: 'workspace Contact Us' });
     const localStore = new StandaloneInquiryStore(configDirectory, { kind: 'repository', repositoryDirectory: outside });
-    const local = await localStore.create({ body: 'project の相談' });
-    const otherWorkspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '別の workspace', repositoryDirectories: [] });
+    const local = await localStore.create({ body: 'project Contact Us' });
+    const otherWorkspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Another one workspace', repositoryDirectories: [] });
     const otherStore = new StandaloneInquiryStore(configDirectory, { kind: 'workspace', workspaceId: otherWorkspace.id });
-    const other = await otherStore.create({ body: '別の workspace の相談' });
+    const other = await otherStore.create({ body: 'Another one workspace Contact Us' });
     await connect(toolSet);
 
     for (const directory of toolSet === 'manager' ? [cwd, outside] : [cwd]) {
@@ -326,10 +326,10 @@ describe('standalone inquiries through manager MCP tools', () => {
     }
     const requestCwd = toolSet === 'manager' ? outside : cwd;
     for (const id of [local.id, other.id]) {
-      const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { cwd: requestCwd, id, reason: '不要です' } });
+      const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { cwd: requestCwd, id, reason: 'No need' } });
       expect(result.isError).toBe(true);
     }
-    const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { cwd: requestCwd, id: shared.id, reason: '解決済みです' } });
+    const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: { cwd: requestCwd, id: shared.id, reason: 'Resolved' } });
     expect(result.isError, firstTextContent(result.content)).not.toBe(true);
     expect(await new StandaloneInquiryStore(configDirectory, owner).listPending()).toEqual([]);
     expect(await localStore.list()).toEqual([local]);
@@ -338,17 +338,17 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it('resolves the new workspace owner after adding a repository in the same MCP session', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const local = await store.create({ body: 'project の相談' });
+    const local = await store.create({ body: 'project Contact Us' });
     await connect('manager');
     expect((await list()).inquiries.map(({ id }) => id)).toEqual([local.id]);
     const result = await client.callTool({ name: 'takt_add_workspace_repository', arguments: { repositoryDirectory: outside } });
     expect(result.isError, firstTextContent(result.content)).not.toBe(true);
     const workspace = z.object({ workspace: z.object({ id: z.uuid() }) }).parse(JSON.parse(firstTextContent(result.content))).workspace;
     const workspaceStore = new StandaloneInquiryStore(configDirectory, { kind: 'workspace', workspaceId: workspace.id });
-    const shared = await workspaceStore.create({ body: '新しい workspace の相談' });
+    const shared = await workspaceStore.create({ body: 'New workspace Contact Us' });
 
     expect((await list()).inquiries.map(({ id }) => id)).toEqual([shared.id]);
-    await withdraw(shared.id, 'workspace で解決しました');
+    await withdraw(shared.id, 'workspace solved in');
     expect(await workspaceStore.listPending()).toEqual([]);
     expect(await store.list()).toEqual([local]);
   });
@@ -358,8 +358,8 @@ describe('standalone inquiries through manager MCP tools', () => {
     expect(await list()).toMatchObject({ inquiries: [], totalCount: 0, nextOffset: null });
     const store = new StandaloneInquiryStore(configDirectory, owner);
     const expected = [];
-    for (let index = 0; index < 5; index++) expected.push(await store.create({ body: `未回答 ${index}` }));
-    const answered = await store.create({ body: '回答済み' });
+    for (let index = 0; index < 5; index++) expected.push(await store.create({ body: `not answered ${index}` }));
+    const answered = await store.create({ body: 'Answered' });
     await store.answer(answered.id, 'JSON');
     const ids: string[] = [];
     let offset = 0;
@@ -380,7 +380,7 @@ describe('standalone inquiries through manager MCP tools', () => {
 
   it('keeps continuation offsets aligned with byte-bounded pages without truncating saved bodies', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const body = '日本語\u0001\n"\\'.repeat(8000);
+    const body = 'English\u0001\n"\\'.repeat(8000);
     const saved = [];
     for (let index = 0; index < 3; index++) saved.push(await store.create({ body: `${index}: ${body}` }));
     await connect('manager');
@@ -405,40 +405,40 @@ describe('standalone inquiries through manager MCP tools', () => {
   });
 
   it('defaults a saved missing kind without inventing a creation time or rewriting the file', async () => {
-    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '時刻なし', repositoryDirectories: [cwd] });
+    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'No time', repositoryDirectories: [cwd] });
     owner = { kind: 'workspace', workspaceId: workspace.id };
     const id = crypto.webcrypto.randomUUID();
     const directory = join(configDirectory, 'workspaces', workspace.id, 'inquiries');
     mkdirSync(directory, { recursive: true });
     const path = join(directory, `${id}.json`);
-    const serialized = JSON.stringify({ id, body: '保存済みの相談', recipient: 'human', status: 'pending' });
+    const serialized = JSON.stringify({ id, body: 'Saved consultation', recipient: 'human', status: 'pending' });
     writeFileSync(path, serialized);
     await connect('manager');
 
-    expect((await list()).inquiries).toEqual([{ id, body: '保存済みの相談', kind: 'question', createdAt: null }]);
+    expect((await list()).inquiries).toEqual([{ id, body: 'Saved consultation', kind: 'question', createdAt: null }]);
     expect(readFileSync(path, 'utf8')).toBe(serialized);
   });
 
   it('reports an unknown inquiry ID as an error without changing the saved inquiries', async () => {
     const store = new StandaloneInquiryStore(configDirectory, owner);
-    const saved = await store.create({ body: '現在の相談' });
+    const saved = await store.create({ body: 'Current Consultation' });
     await connect('manager');
     expect((await client.listTools()).tools.map(({ name }) => name)).toContain('takt_withdraw_standalone_inquiry');
     const result = await client.callTool({ name: 'takt_withdraw_standalone_inquiry', arguments: {
-      cwd, id: crypto.webcrypto.randomUUID(), reason: '不要です',
+      cwd, id: crypto.webcrypto.randomUUID(), reason: 'No need',
     } });
     expect(result.isError).toBe(true);
     expect(await store.list()).toEqual([saved]);
   });
 
   it('reports an invalid saved inquiry instead of returning a successful partial page', async () => {
-    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: '保存エラー', repositoryDirectories: [cwd] });
+    const workspace = await createWorkspace({ globalConfigDirectory: configDirectory, name: 'Save Error', repositoryDirectories: [cwd] });
     owner = { kind: 'workspace', workspaceId: workspace.id };
     const directory = join(configDirectory, 'workspaces', workspace.id, 'inquiries');
     mkdirSync(directory, { recursive: true });
     const records = [
-      { id: '650e8400-e29b-41d4-a716-446655440001', body: '未回答', recipient: 'human', status: 'pending' },
-      { id: '650e8400-e29b-41d4-a716-446655440002', body: '回答の欠落', recipient: 'human', status: 'answered' },
+      { id: '650e8400-e29b-41d4-a716-446655440001', body: 'not answered', recipient: 'human', status: 'pending' },
+      { id: '650e8400-e29b-41d4-a716-446655440002', body: 'Disadvantages of Answers', recipient: 'human', status: 'answered' },
     ];
     for (const record of records) writeFileSync(join(directory, `${record.id}.json`), JSON.stringify(record));
     await connect('manager');
@@ -535,7 +535,7 @@ describe('manager goal execution tools through MCP', () => {
       expect(goals.isError).not.toBe(true);
       for (const operation of names) expect(tools).not.toContain(operation);
       const result = await reader.callTool({ name, arguments: {
-        cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: '作業を取りやめます' } : {}),
+        cwd, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Stop working' } : {}),
       } });
       expect(result.isError).toBe(true);
       expect((await store.get(goalId)).executionStatus).toBe(executionStatus);
@@ -564,7 +564,7 @@ describe('manager goal execution tools through MCP', () => {
       const tools = (await reader.listTools()).tools.map(({ name }) => name);
       for (const name of names) {
         expect(tools).not.toContain(name);
-        const result = await reader.callTool({ name, arguments: { cwd, goalId, reason: '中止します' } });
+        const result = await reader.callTool({ name, arguments: { cwd, goalId, reason: 'Cancel' } });
         expect(result.isError).toBe(true);
       }
       expect((await store.get(goalId)).executionStatus).toBe('active');
@@ -573,12 +573,12 @@ describe('manager goal execution tools through MCP', () => {
 
   it('pauses, resumes and aborts the same goal while preserving its records and branch', async () => {
     const question = { id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human' as const, kind: 'question' as const,
-      body: '出力形式を選んでください', status: 'pending' as const };
+      body: 'Select the output format', status: 'pending' as const };
     await store.update(goalId, (goal) => ({ ...goal, questions: [question] }));
     const runner = new TaskRunner(cwd);
-    const task = runner.addTask('未実行の作業', { workflow: 'default', worktree: false, goal_id: goalId,
-      goal_purpose: '結果を確認する', branch: goalRecord().branch });
-    const unrelated = runner.addTask('別の作業', { workflow: 'default', worktree: false });
+    const task = runner.addTask('Unrunning work', { workflow: 'default', worktree: false, goal_id: goalId,
+      goal_purpose: 'Check results', branch: goalRecord().branch });
+    const unrelated = runner.addTask('Another work', { workflow: 'default', worktree: false });
     const before = await store.get(goalId);
     const branchSha = () => execFileSync('git', ['rev-parse', goalRecord().branch], { cwd, encoding: 'utf8' }).trim();
     const sha = branchSha();
@@ -612,7 +612,7 @@ describe('manager goal execution tools through MCP', () => {
       monitor.check();
       expect(controller.signal.aborted).toBe(false);
 
-      await invoke('takt_abort_goal', { reason: '要件の変更により中止します' });
+      await invoke('takt_abort_goal', { reason: 'Cancel by changing the requirements' });
       const aborted = await store.get(goalId);
       expect(aborted).toMatchObject({ id: goalId, executionStatus: 'aborted', objective: before.objective,
         branch: before.branch, workLog: before.workLog, acceptanceCriteria: before.acceptanceCriteria });
@@ -641,7 +641,7 @@ describe('manager goal execution tools through MCP', () => {
       expect((await client.listTools()).tools.map(({ name }) => name)).toEqual(expect.arrayContaining(names));
       for (const name of names) {
         const result = await client.callTool({ name, arguments: {
-          cwd: outside, goalId, ...(name === 'takt_abort_goal' ? { reason: '中止します' } : {}),
+          cwd: outside, goalId, ...(name === 'takt_abort_goal' ? { reason: 'Cancel' } : {}),
         } });
         expect(result.isError).toBe(true);
       }
@@ -682,7 +682,7 @@ it('keeps the workspace assignment after removing the original repository in the
     const removed = await remove();
     expect(removed.isError, firstTextContent(removed.content)).toBeUndefined();
     expect(JSON.parse(firstTextContent(removed.content)).workspace.repositoryDirectories).toEqual([added]);
-    const rename = await client.callTool({ name: 'takt_rename_workspace', arguments: { name: '更新した担当' } });
+    const rename = await client.callTool({ name: 'takt_rename_workspace', arguments: { name: 'Contact Us' } });
     expect(rename.isError, firstTextContent(rename.content)).toBeUndefined();
     expect((await client.callTool({ name: 'takt_list_goals', arguments: { cwd: added } })).isError).toBeUndefined();
     expect((await client.callTool({ name: 'takt_list_goals', arguments: { cwd: original } })).isError).toBe(true);
@@ -702,7 +702,7 @@ const questionSchema = z.object({
   answer: z.object({ text: z.string(), source: z.literal('tui'), answeredAt: z.iso.datetime() }).optional(),
 });
 const askedQuestion = {
-  body: '出力形式はどれですか', options: ['CSV', 'JSON'], recommendation: 'CSV',
+  body: 'Which output format is', options: ['CSV', 'JSON'], recommendation: 'CSV',
 };
 
 function expectAnswerSelectionGuidance(text: string, questionId: string): void {
@@ -858,7 +858,7 @@ describe('manager questions, answers and notifications through production bounda
     mkdirSync(join(selected, '.takt'), { recursive: true });
     initializeGitFixture(selected, []);
     writeFileSync(join(selected, '.takt', 'config.yaml'), `provider: mock\nlanguage: ${language}\nmanager:\n  auto_run: false\n  notifications:\n    question: true\n`);
-    const workspace = await createWorkspace({ globalConfigDirectory: process.env.TAKT_CONFIG_DIR!, name: '通知の担当', repositoryDirectories: [cwd, selected] });
+    const workspace = await createWorkspace({ globalConfigDirectory: process.env.TAKT_CONFIG_DIR!, name: 'Contact Us', repositoryDirectories: [cwd, selected] });
     const nested = join(selected, 'nested');
     mkdirSync(nested);
     try {
@@ -871,7 +871,7 @@ describe('manager questions, answers and notifications through production bounda
       expect(requests[0]).toMatchObject({ method: 'POST', contentType: 'application/json' });
       const text = requests[0]!.text;
       expect(text.split('\n')).toEqual([
-        `*Manager｜${getLabel('manager.slack.inquiryStatus.human', language)} · second-repository · ${askedQuestion.body}*`,
+        `*Manager|${getLabel('manager.slack.inquiryStatus.human', language)} · second-repository · ${askedQuestion.body}*`,
         '',
         `*${getLabel('manager.slack.decision', language)}*`,
         askedQuestion.body,
@@ -880,7 +880,7 @@ describe('manager questions, answers and notifications through production bounda
         askedQuestion.recommendation,
         '',
         `*${getLabel('manager.answerOptions', language)}*`,
-        language === 'ja' ? '1. CSV（推奨）' : '1. CSV (recommended)',
+        language === 'ja' ? '1. CSV((Recommended)' : '1. CSV (recommended)',
         '2. JSON',
         '',
         getLabel('manager.notificationAnswer', language),
@@ -913,7 +913,7 @@ describe('manager questions, answers and notifications through production bounda
 
   async function enqueue(workKey?: string) {
     return client.callTool({ name: 'takt_enqueue_goal_task', arguments: {
-      cwd, goalId, task: 'Implement output validation', purpose: '出力を検証する', workflow: 'safe',
+      cwd, goalId, task: 'Implement output validation', purpose: 'Verify output', workflow: 'safe',
       ...(workKey === undefined ? {} : { workKey }),
     } });
   }
@@ -939,19 +939,19 @@ describe('manager questions, answers and notifications through production bounda
     expect(question).toMatchObject({ ...askedQuestion, status: 'pending' });
     const stored = await invoke('takt_get_goal');
     expect(stored.goal).toMatchObject({ questions: [question] });
-    const minimal = await ask({ body: '保存先はどこですか' });
-    expect(minimal).toMatchObject({ body: '保存先はどこですか', status: 'pending' });
+    const minimal = await ask({ body: 'Where can I save?' });
+    expect(minimal).toMatchObject({ body: 'Where can I save?', status: 'pending' });
     expect(minimal.id).not.toBe(question.id);
   });
 
   it('preserves an existing question when the next generated ID collides', async () => {
     const collision = '650e8400-e29b-41d4-a716-446655440001';
     vi.mocked(crypto.randomUUID).mockReturnValue(collision);
-    const existing = await ask({ body: '保存先はどこですか' });
+    const existing = await ask({ body: 'Where can I save?' });
     expect(existing.id).toBe(collision);
     const actual = await vi.importActual<typeof import('node:crypto')>('node:crypto');
     vi.mocked(crypto.randomUUID).mockImplementation(actual.randomUUID);
-    // ロック・一時ファイルもIDを生成するため、衝突を有限の列で与える。
+    // A lock temporary file also gives a collision in a finite column to generate an ID.
     for (let index = 0; index < 32; index += 1) vi.mocked(crypto.randomUUID).mockReturnValueOnce(collision);
 
     const result = await client.callTool({ name: 'takt_ask_goal_question', arguments: { cwd, goalId, ...askedQuestion } });
@@ -1037,7 +1037,7 @@ describe('manager questions, answers and notifications through production bounda
     const body = 'warning';
     await invoke('takt_notify_goal', { kind, body, severity: 'warning' });
     expect(requests).toHaveLength(1);
-    const severity = language === 'ja' ? '重要度: 警告' : 'Severity: Warning';
+    const severity = language === 'ja' ? 'Importantity: Warning' : 'Severity: Warning';
     expect(requests[0]!.text.split('\n')).toContain(body);
     expect(requests[0]!.text.split('\n')[1]).toBe(severity);
     expect(requests[0]!.text).not.toContain(goalId.slice(0, 8));
@@ -1088,9 +1088,9 @@ describe('manager questions, answers and notifications through production bounda
     expect((await enqueue('export')).isError).not.toBe(true);
     expect(new TaskRunner(cwd).listPendingTaskItems()).toHaveLength(1);
     expect((await invoke('takt_get_goal_question', { questionId: question.id })).question).toMatchObject({ status: 'pending' });
-    await invoke('takt_notify_goal', { kind: 'custom', body: '独立した通知', severity: 'info' });
+    await invoke('takt_notify_goal', { kind: 'custom', body: 'Independent notifications', severity: 'info' });
     expect(requests).toHaveLength(1);
-    expect(requests[0]!.text).toContain('独立した通知');
+    expect(requests[0]!.text).toContain('Independent notifications');
   });
 
   async function produce(kind: NotificationKind): Promise<void> {
@@ -1108,7 +1108,7 @@ describe('manager questions, answers and notifications through production bounda
       git(['update-ref', `refs/heads/${source}`, sha]);
       const runner = new TaskRunner(cwd);
       const added = runner.addTask('validated work', { workflow: 'safe', worktree: false,
-        goal_id: goalId, goal_purpose: '出力の検証', branch: source });
+        goal_id: goalId, goal_purpose: 'Verification of output', branch: source });
       const claimed = runner.claimNextTasks(1)[0]!;
       const task = runner.updateRunningTaskExecution(claimed.name, { runSlug: 'question-fixture-run', branch: source });
       const completion = { success: true, interrupted: false, branch: source, sha };
@@ -1117,7 +1117,7 @@ describe('manager questions, answers and notifications through production bounda
       expect(await invoke('takt_merge_goal_task', { taskName: added.name, expectedSha: sha })).toMatchObject({ status: 'merged' });
     } else {
       git(['update-ref', `refs/heads/${branch}`, sha]);
-      expect(await invoke('takt_complete_goal', { expectedSha: sha, summary: '出力の検証が完了しました' })).toMatchObject({ status: 'awaiting_merge' });
+      expect(await invoke('takt_complete_goal', { expectedSha: sha, summary: 'Output verification completed' })).toMatchObject({ status: 'awaiting_merge' });
       if (kind === 'completed') {
         git(['update-ref', 'refs/heads/main', sha]);
         expect(await invoke('takt_check_goal_completion')).toMatchObject({ included: true });
@@ -1150,7 +1150,7 @@ describe('manager questions, answers and notifications through production bounda
     if (kind === 'progress') {
       expect(saved.workLog).toHaveLength(1);
       expect(saved.workLog[0]!.summary).toContain('Integrated');
-      expect(requests[0]!.text).toContain('出力の検証');
+      expect(requests[0]!.text).toContain('Verification of output');
     }
   });
 
@@ -1169,9 +1169,9 @@ describe('manager questions, answers and notifications through production bounda
       expect(git(['merge-base', '--is-ancestor', taskSha, goalRecord().branch])).toBe('');
     }
     else if (kind === 'completed' || kind === 'awaiting_merge') expect(goal).toMatchObject({ status: kind });
-    await invoke('takt_notify_goal', { kind: kind === 'custom' ? 'blocked' : 'custom', body: '別種類の通知', severity: 'info' });
+    await invoke('takt_notify_goal', { kind: kind === 'custom' ? 'blocked' : 'custom', body: 'Different types of notifications', severity: 'info' });
     expect(requests).toHaveLength(1);
-    expect(requests[0]!.text).toContain('別種類の通知');
+    expect(requests[0]!.text).toContain('Different types of notifications');
   });
 
   it('notifies awaiting merge and then completion only after the human merge is included', async () => {
@@ -1221,12 +1221,12 @@ describe('manager questions, answers and notifications through production bounda
   });
 
   it('records a free-text TUI answer without treating an AI self-report as a human operation', async () => {
-    const question = await ask({ body: '出力先のパスを教えてください' });
+    const question = await ask({ body: 'Please tell me the path to the output' });
     const answer = '/tmp/customer export';
-    setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: `回答済み: ${question.id} ${answer}`, summary: null }) }]);
+    setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: `Answered: ${question.id} ${answer}`, summary: null }) }]);
     await mountManager();
-    await send('質問の内容を確認してください');
-    await vi.waitFor(() => expect(app!.lastFrame()).toContain('回答済み:'), { timeout: 30_000 });
+    await send('Please check the contents of the question');
+    await vi.waitFor(() => expect(app!.lastFrame()).toContain('Answered:'), { timeout: 30_000 });
     expect((await invoke('takt_get_goal_question', { questionId: question.id })).question).toMatchObject({ status: 'pending' });
     expect(new TaskRunner(cwd).listTaskStateItems()).toEqual([]);
     expect(ensureDaemon).not.toHaveBeenCalled();
@@ -1256,8 +1256,8 @@ describe('manager questions, answers and notifications through production bounda
     } finally { finishAutoRun(); }
     await vi.waitFor(() => expect(app!.lastFrame()).toContain('Answer saved'));
     expect(new TaskRunner(cwd).listTaskStateItems()).toEqual([]);
-    const pending = await ask({ body: '通知の宛先はどこですか' });
-    const withdrawn = await ask({ body: '不要になった確認' });
+    const pending = await ask({ body: 'Where is the notification destination?' });
+    const withdrawn = await ask({ body: 'No need confirmation' });
     await invoke('takt_withdraw_goal_question', { questionId: withdrawn.id });
     const list = z.object({ questions: z.array(questionSchema) }).parse(await invoke('takt_list_goal_questions'));
     expect(list.questions).toEqual(expect.arrayContaining([
@@ -1268,8 +1268,8 @@ describe('manager questions, answers and notifications through production bounda
   });
 
   it('shows new notifications in the same mounted TUI without replaying saved notifications on reopening', async () => {
-    const first = ['保存済みの進捗', '保存済みの確認事項', '保存済みの次の作業', '保存済みの詳細末尾'];
-    const second = ['新着の停止理由', '新着の確認事項', '新着の次の作業', '新着の詳細末尾'];
+    const first = ['Saved progress', 'Pre-Save confirmations', 'Saved Next Work', 'Saved Details Terminal'];
+    const second = ['Reasons for stopping the new', 'I’ve got a new one to check', 'New Next Work', 'New arrival details'];
     const project = basename(cwd);
     const status = [getLabel('manager.assignmentHeading', 'en', { name: project }),
       getLabel('manager.counts', 'en', { goals: '1', awaiting: '0', questions: '0' })].join(' | ');
@@ -1288,8 +1288,8 @@ describe('manager questions, answers and notifications through production bounda
       expect(frame).not.toContain(customHeading);
     });
     await invoke('takt_notify_goal', { kind: 'blocked', body: second.join('\n'), severity: 'warning' });
-    setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: '状況を確認しました', summary: null }) }]);
-    await send('状況を教えてください');
+    setMockScenario([{ persona: 'manager', status: 'done', content: JSON.stringify({ message: 'Check Status', summary: null }) }]);
+    await send('Please tell me the situation');
     await vi.waitFor(() => {
       const frame = app!.lastFrame()!;
       const text = frame.replace(/\s+/gu, ' ');
@@ -1304,7 +1304,7 @@ describe('manager questions, answers and notifications through production bounda
       expect(text).toContain(getLabel('manager.notificationBlockedAction', 'en', { project }));
       for (const line of first) expect(frame).not.toContain(line);
       expect(frame).not.toContain(customHeading);
-      expect(frame).toContain('状況を確認しました');
+      expect(frame).toContain('Check Status');
       expect(frame).not.toContain('Working');
     }, { timeout: 10000 });
     app!.unmount();
@@ -1376,7 +1376,7 @@ describe('default stdio manager runtime assignment candidates', () => {
 
   async function enqueue(reader: Client, extra: Record<string, unknown> = {}) {
     return reader.callTool({ name: 'takt_enqueue_goal_task', arguments: {
-      cwd, goalId, purpose: '入力検証を追加する', task: 'input-validation', workflow: 'safe', ...extra,
+      cwd, goalId, purpose: 'Adding input validation', task: 'input-validation', workflow: 'safe', ...extra,
     } });
   }
 

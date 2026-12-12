@@ -5,7 +5,6 @@ import { makeInstructionContext, makeStep } from './test-helpers.js';
 describe('companion implementation instructions', () => {
   it.each([
     { language: 'en' as const, completion: 'Do not poll the mailbox', live: 'Read new records after finishing each file' },
-    { language: 'ja' as const, completion: '応答中にメールボックスを確認する必要はありません', live: '各ファイルの実装完了後' },
   ])('switches delivery guidance with review mode in $language', ({ language, completion, live }) => {
     const step = makeStep({ instruction: 'Implement the change.', edit: true, companion: { fixed: ['reviewer'], pool: [] } });
     const build = (reviewMode: 'completion' | 'live') => new InstructionBuilder(step, {

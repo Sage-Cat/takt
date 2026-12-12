@@ -9,7 +9,7 @@ vi.mock('../features/tui/skillFiles.js', async (original) => ({
 beforeEach(() => { vi.mocked(loadSkill).mockReset(); });
 
 it('preserves ordinary text without reading a skill', async () => {
-  const text = '説明 /skill:claude:coding';
+  const text = 'Description /skill:claude:coding';
   expect(await prepareSkillSubmission(text, 'en')).toEqual({ kind: 'message', text });
   expect(loadSkill).not.toHaveBeenCalled();
 });
@@ -22,8 +22,8 @@ it.each(['/skill:', '/skill:unknown:coding', '/skill:claude:../secret'])(
 
 it.each(['claude', 'codex', 'opencode'] as const)('expands %s with its directory and following instruction', async (tool) => {
   vi.mocked(loadSkill).mockResolvedValue({ directory: '/skills/coding', content: 'BODY\n' });
-  expect(await prepareSkillSubmission(`/skill:${tool}:coding ../secret を説明して`, 'ja')).toEqual({
-    kind: 'message', text: `Skill ${tool}:coding\nSkill directory: /skills/coding\n\n<skill>\nBODY\n\n</skill>\n\n../secret を説明して`,
+  expect(await prepareSkillSubmission(`/skill:${tool}:coding ../secret Explain`, 'ja')).toEqual({
+    kind: 'message', text: `Skill ${tool}:coding\nSkill directory: /skills/coding\n\n<skill>\nBODY\n\n</skill>\n\n../secret Explain`,
   });
   expect(loadSkill).toHaveBeenCalledExactlyOnceWith(tool, 'coding');
 });

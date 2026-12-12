@@ -64,7 +64,7 @@ function getDefaultBranch(repoPath: string): string {
  *
  * Regression test for: "Base branch does not exist: main" when running `takt --pr`
  */
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: Clone branch resolution (mock)', () => {
   let isolatedEnv: IsolatedEnv;
   let testRepo: TestRepo;

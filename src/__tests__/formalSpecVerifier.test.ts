@@ -465,7 +465,7 @@ describe('runFormalSpecVerification', () => {
       const endOfFirst = alloyProcessEvents.find(({ number, phase }) => number === 0 && phase === 'end')!;
       expect(startOfThird.time).toBe(endOfSecond.time);
       expect(startOfThird.time).toBeLessThan(endOfFirst.time);
-      // stdout は SAT 判定の代用にしないため各コマンドの receipt も照合する。
+      // Since stdout doesn't replace the SAT determination, it also checks the resegit of each command.
       expect(result.alloy.commandResults?.map(({ number }) => number)).toEqual([0, 1, 2]);
       for (const command of result.alloy.commandResults!) {
         const stage = `alloy-${command.type}-${command.number}`;

@@ -393,7 +393,7 @@ it('keeps a connection that reads promptly while a request is being processed an
   const submitted = socket.request('submit', { attachmentId: opened.result.attachmentId, speaker: selected.speaker, command: { kind: 'message', text: 'held' } });
   await entered.promise;
   const messages = Array.from({ length: 20 }, (_, index) => `message-${index}`);
-  // 読み取りが遅くない接続として、進捗ごとに書き込みが進む機会を与える。
+  // As a connection that is not slow to read, it gives you the chance to write on each step of progress.
   for (const message of messages) { await f.progress(message); await tick(); }
   expect(socket.destroyed).toBe(false);
 

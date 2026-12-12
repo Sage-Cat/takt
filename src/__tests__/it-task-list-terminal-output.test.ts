@@ -235,10 +235,10 @@ describe.each(names)('saved task name %j', (name, displayName) => {
     const terminal = createEscMenuTerminal();
     try {
       const operation = createPullRequestForTask(projectDir, task);
-      await terminal.waitForPrompt('PR を作成しますか', 0);
+      await terminal.waitForPrompt('PR How to create', 0);
       await terminal.send('y\r');
       expect(await operation).toBe(true);
-      const prompt = vi.mocked(process.stdout.write).mock.calls.map(([chunk]) => String(chunk)).find((chunk) => chunk.includes('PR を作成しますか'))!;
+      const prompt = vi.mocked(process.stdout.write).mock.calls.map(([chunk]) => String(chunk)).find((chunk) => chunk.includes('PR How to create'))!;
       expectSafeName(prompt, displayName);
       expect(stageAndCommit).toHaveBeenCalledWith(projectDir, `takt: ${name}`, expect.any(Object));
     } finally {

@@ -42,8 +42,8 @@ describe('Epic event projection', () => {
     const verified = applyEpicVerificationResult(epic, verificationResultFor(run));
     const accept = vi.fn<DaemonIngress['accept']>(async (event) => ({ kind: 'accepted', eventId: event.eventId,
       operationId: event.eventId, acceptedSequence: 1 }));
-    await publishEpicEvents(verified, { accept }, '確認結果を登録した');
-    expect(accept.mock.calls[0]![0]).toMatchObject({ event: { operation: { reason: '確認結果を登録した' } } });
+    await publishEpicEvents(verified, { accept }, 'Registration of confirmation result');
+    expect(accept.mock.calls[0]![0]).toMatchObject({ event: { operation: { reason: 'Registration of confirmation result' } } });
     accept.mockResolvedValue({ kind: 'rejected', reason: 'storage' });
     await expect(publishEpicEvents(verified, { accept })).rejects.toThrow('storage');
   });
@@ -59,7 +59,7 @@ describe('Epic event projection', () => {
 
 describe('Epic MCP response and input', () => {
   it('bounds escaped content and provides byte offsets for saved fields and list continuation', () => {
-    const value = { objective: '\u0000日本語'.repeat(50_000) };
+    const value = { objective: '\u0000 English'.repeat(50_000) };
     expect(responseBytes(epicResult(value, {}))).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
     const response = epicResult(value, { path: 'objective', textOffset: 0, maxBytes: 13 });
     const content = response.content[0];

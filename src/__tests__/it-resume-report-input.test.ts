@@ -356,7 +356,7 @@ describe('WorkflowEngine report inputs after report generation failure', () => {
     expect((await source.run()).status).toBe('aborted');
     expect(childReport).toBeDefined();
     expect(readFileSync(childReport!, 'utf-8')).toBe(priorBody);
-    // 親 getter の子フレームの保存方法とは分けて、実際の失敗記録の復元を検証する。
+    // The parent getter's child frame is separated from the way it saves it, but the actual failure record has been restored.
     const checkpoint = parseWorkflowResumePoint(JSON.parse(JSON.stringify({
       ...source.getResumePoint(),
       missing_report_generations: sourceRuntime.reportGenerationIndex!.serialized(),
@@ -979,7 +979,7 @@ describe('WorkflowEngine inherited resume records', () => {
 
   it('does not inherit participation from an earlier occurrence of the same outer call', async () => {
     const f = await stoppedFixture();
-    // レポートと参加記録は1回目のまま、保存位置と呼び出し記録だけ2回目に進める。
+    // The report and participation records will continue as the first and only save position and call records will proceed second.
     const outer = f.point.stack[0]!;
     f.point.stack[0] = { ...outer, occurrence: 2, call_instance: 2, step_iterations: { 'delegate-a': 2 } };
     const outerIdentity = buildWorkflowCallInvocationIdentity(getWorkflowReference(f.root), 'delegate-a', []);

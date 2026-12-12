@@ -24,7 +24,7 @@ import { epicDefinition } from './helpers/epic-fixtures.js';
 import { goalId, goalRecord } from './helpers/goal-fixtures.js';
 
 const lockWait = vi.hoisted(() => ({ before: undefined as (() => Promise<void>) | undefined }));
-// ロックを待つ間に別の操作が進む順序を、時間に頼らず再現するため、次に取るロックの前に一度だけ処理を挟む。
+// To reproduce the order in which another operation goes on while waiting for the lock, rather than relying on time, we only cut the process once before the next lock.
 vi.mock('../infra/epics/lock.js', async (importOriginal) => {
   const original = await importOriginal<typeof import('../infra/epics/lock.js')>();
   return {

@@ -210,7 +210,7 @@ it('keeps independent handoffs alive for multiple starters until each opens or d
   const next = (await second.request('open', selected)).result!;
   expect(await second.items(next.read.transferId)).toContainEqual(expect.objectContaining({ kind: 'state' }));
   await second.request('detach', { attachmentId: next.attachmentId });
-  // open 済み接続自体は idle 終了を妨げない。
+  // The opened connection itself doesn't interfere with the end of the idle.
   await f.stopWhenIdle();
 });
 
@@ -221,7 +221,7 @@ it('releases a handoff abandoned before open and resumes normal idle shutdown', 
   await f.idleAfter(1000);
   expect(f.runner.closed).toBe(false);
   socket.destroy();
-  // サーバー側の close 通知まで待つ。
+  // Wait till the server's close notice.
   await new Promise<void>((resolve) => setImmediate(resolve));
   await vi.waitFor(async () => { await f.idleAfter(500); expect(f.runner.closed).toBe(true); });
   await f.stopWhenIdle();

@@ -81,21 +81,21 @@ describe('Merge launch after PR creation', () => {
     mocks.merge.mockResolvedValue(undefined);
   });
 
-  it.each(entries)('%sはCaccia無効時も作成した同じPRをmerge起動入口へ渡す', async (_name, execute) => {
+  it.each(entries)('%s Caccia Same as created when disabled PR merge Pass to the startup entrance', async (_name, execute) => {
     await execute();
     expect(mocks.merge).toHaveBeenCalledOnce();
     expect(mocks.merge.mock.calls[0]?.slice(0, 2)).toEqual(['/project', prUrl]);
     expect(mocks.caccia).not.toHaveBeenCalled();
   });
 
-  it.each(entries)('%sはPR作成失敗時にmergeを起動しない', async (_name, execute) => {
+  it.each(entries)('%s PR When creating failures merge Don’t start', async (_name, execute) => {
     mocks.createPr.mockReturnValue({ success: false, error: 'PR creation failed' });
     mocks.submitPr.mockReturnValue(undefined);
     await execute();
     expect(mocks.merge).not.toHaveBeenCalled();
   });
 
-  it('通常実行は中断signalを自動起動へ引き継ぐ', async () => {
+  it('We’re going to run the call. We’re going to run the call', async () => {
     const controller = new AbortController();
     await postExecutionFlow({ execCwd: '/clone', projectCwd: '/project', task: 'Implement task',
       branch: 'takt/task', shouldCreatePr: true, draftPr: false, abortSignal: controller.signal });
@@ -103,7 +103,7 @@ describe('Merge launch after PR creation', () => {
       expect.objectContaining({ outputMode: 'terminal' }), undefined);
   });
 
-  it.each(['terminal', 'silent'] as const)('通常実行とpipelineは親の%s表示設定を自動mergeへ渡す', async (outputMode) => {
+  it.each(['terminal', 'silent'] as const)('Normal execution and pipeline parent%s Automatic display setting merge Pass to', async (outputMode) => {
     const display = { outputMode, taskPrefix: 'parent-task', taskColorIndex: 2, taskDisplayLabel: 'parent-label' };
     await postExecutionFlow({ execCwd: '/clone', projectCwd: '/project', task: 'Implement task',
       branch: 'takt/task', shouldCreatePr: true, draftPr: false, ...display });
@@ -207,7 +207,7 @@ describe('Merge launch after PR creation', () => {
       mocks.merge.mockImplementation(async () => { events.push('merge started'); });
       const pending = execute();
       try {
-        // 呼び出し漏れでも待ち続けないよう、状態の確認には期限を設ける。
+        // You can set a deadline to check your state so you won't keep waiting for a call leak.
         await vi.waitFor(() => expect(mocks.caccia).toHaveBeenCalledOnce());
         expect(mocks.merge).not.toHaveBeenCalled();
       } finally {

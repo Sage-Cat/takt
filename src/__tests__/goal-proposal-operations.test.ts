@@ -56,9 +56,9 @@ const signal = new AbortController().signal;
 const repositoryAssignment = { kind: 'repository' as const, repositoryDirectory: cwd };
 const ownerConversationId = conversationId(repositoryAssignment);
 const summary: ManagerGoalSummary = {
-  objective: 'MCP からゴール登録を承認できる',
-  outOfScope: ['takt-dash の実装'],
-  acceptanceCriteria: ['承認した登録案がゴールとして登録される'],
+  objective: 'MCP You can approve your goal registration',
+  outOfScope: ['takt-dash implementation'],
+  acceptanceCriteria: ['Approved registration is registered as a goal'],
   constraints: [],
 };
 
@@ -212,7 +212,7 @@ it('rejects the pending proposal through a dismissal without a reason field', as
 
   const pending = rejectTaktGoalProposal({ cwd, revision, conversationId: ownerConversationId }, {}, signal);
   await vi.waitFor(() => expect(emit).toBeDefined());
-  emit!({ kind: 'result', operationId, result: { kind: 'notice', message: '登録案を取り下げました' } });
+  emit!({ kind: 'result', operationId, result: { kind: 'notice', message: 'We have closed the registration plan' } });
   const result = await pending;
 
   expect(result.isError, firstTextContent(result.content)).toBeUndefined();
@@ -271,7 +271,7 @@ it('ignores results of other operations while waiting for the approval result', 
   const pending = approveTaktGoalProposal({ cwd, revision, conversationId: ownerConversationId }, {}, signal);
   await vi.waitFor(() => expect(emit).toBeDefined());
   emit!({ kind: 'result', operationId: '750e8400-e29b-41d4-a716-446655440088',
-    result: { kind: 'error', code: 'stale_summary', message: '別の操作の結果' } });
+    result: { kind: 'error', code: 'stale_summary', message: 'Results of different operations' } });
   emit!({ kind: 'result', operationId, result: { kind: 'goal_registered', goal: registered } });
   const result = await pending;
 
@@ -344,11 +344,11 @@ describe('takt_get_goal_proposal', () => {
 
   it('lets a proposal larger than one response be read in full before approval', async () => {
     const large: ManagerGoalSummary = {
-      objective: '登録案の目的。'.repeat(5000),
-      outOfScope: ['対象外'],
-      acceptanceCriteria: [0, 1, 2].map((index) => `受け入れ条件 ${index} `.repeat(2500)),
-      constraints: ['制約'.repeat(20000)],
-      specifications: { gherkin: 'Scenario: 登録\n'.repeat(3000) },
+      objective: 'Propose registration. '.repeat(5000),
+      outOfScope: ['Not applicable'],
+      acceptanceCriteria: [0, 1, 2].map((index) => `Acceptance criteria ${index} `.repeat(2500)),
+      constraints: ['Limits'.repeat(20000)],
+      specifications: { gherkin: 'Scenario: Sign up\n'.repeat(3000) },
     };
     pending(large);
 
@@ -379,10 +379,10 @@ describe('takt_get_goal_proposal', () => {
   });
 
   it('pages a selected list with offset and limit', async () => {
-    pending({ ...summary, acceptanceCriteria: ['一', '二', '三'] });
+    pending({ ...summary, acceptanceCriteria: ['One', 'Two', 'Three'] });
 
     expect(await read({ path: 'summary.acceptanceCriteria', offset: 1, limit: 1 })).toMatchObject({
-      revision, path: 'summary.acceptanceCriteria', items: ['二'], totalCount: 3, offset: 1, nextOffset: 2,
+      revision, path: 'summary.acceptanceCriteria', items: ['Two'], totalCount: 3, offset: 1, nextOffset: 2,
     });
   });
 
@@ -473,7 +473,7 @@ describe('when the MCP server is limited to a project root', () => {
       : rejectTaktGoalProposal(workspaceInput, { allowedProjectRoot: root }, signal);
     await vi.waitFor(() => expect(emit).toBeDefined());
     emit!({ kind: 'result', operationId, result: operation === 'approve'
-      ? { kind: 'goal_registered', goal: goalRecord() } : { kind: 'notice', message: '登録案を取り下げました' } });
+      ? { kind: 'goal_registered', goal: goalRecord() } : { kind: 'notice', message: 'We have closed the registration plan' } });
     const result = await pending;
 
     expect(result.isError, firstTextContent(result.content)).toBeUndefined();

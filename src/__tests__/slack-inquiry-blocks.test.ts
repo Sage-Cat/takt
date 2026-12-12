@@ -37,7 +37,7 @@ it('shows a recommendation and its reason with the choices', () => {
 });
 
 it('distinguishes choices with the same long prefix using their number and full displayed text', () => {
-  const options = [`${'A'.repeat(75)}東`, `${'A'.repeat(75)}西`];
+  const options = [`${'A'.repeat(75)}East`, `${'A'.repeat(75)}West`];
   const result = buildSlackInquiry({ ...approval(), question: createInquiry({ body: 'Q', options }) }, assignment, 'ja');
   const blocks = result.blocks;
   const texts = blocks.filter((block): block is SectionBlock => block.type === 'section').map(({ text }) => text!.text);
@@ -63,7 +63,7 @@ it('places the request and its impact before interactive choices and preserves t
   const result = buildSlackInquiry(target, assignment, 'en');
   const contentIndex = result.blocks.findIndex((block) => block.type === 'markdown' && block.text.includes(question.body));
   const optionIndex = result.blocks.findIndex((block) => block.type === 'section' && block.accessory?.type === 'button');
-  expect(result.blocks[0]).toMatchObject({ type: 'header', text: { text: expect.stringContaining('Manager｜Response needed') } });
+  expect(result.blocks[0]).toMatchObject({ type: 'header', text: { text: expect.stringContaining('Manager|Response needed') } });
   expect(contentIndex).toBeGreaterThan(0);
   expect(optionIndex).toBeGreaterThan(contentIndex);
   expect(result.text).toContain(question.id);

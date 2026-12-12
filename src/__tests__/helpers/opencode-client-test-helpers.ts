@@ -10,14 +10,14 @@ import {
 import { vi, expect } from 'vitest';
 
 /**
- * OpenCodeClient 系テストの共有ヘルパ。
- * vi.mock / vi.hoisted はファイル単位でしか効かないため、各テストファイル側に残し、
- * モックストリームやイベントビルダーなど純粋なヘルパだけをここへ集約する。
+ * Sharing Herperpa of OpenCodeCrient System Test.
+ * We're going to go through the test files. We're going to go through each test file.
+ * Only pure Hellpas come here, such as Mocstream and Event Builders.
  */
 
 /**
- * 自セッションの進捗が止まったまま、サーバ全体のバスに無関係イベントが
- * 流れ続ける状況を再現するストリーム。旧実装はこれで永遠に延命していた。
+ * There's no progress in your session. There's no relevant event on the entire bus.
+ * A stream that reproduces the flow of currents. The old implementation has lasted on forever.
  */
 export class ChatterOnlyEventStream implements AsyncIterable<unknown> {
   private pendingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -237,8 +237,8 @@ export function createTestSpan(traceId: string, spanId: string): Span {
   } as unknown as Span;
 }
 
-// セッションの deny は後から昇格できないため、edit/write はセッションスコープで
-// 常に許可される（フェーズごとの制限は per-prompt tools マップが担う）
+// We're going to go through all of this. We're going to go through all of this.
+// The constant limit on the phases is the per-prompt countermap.
 export const EMPTY_TOOLS_SESSION_PERMISSION_RULESET = [
   { permission: '*', pattern: '*', action: 'deny' },
   { permission: 'edit', pattern: '*', action: 'allow' },
@@ -344,10 +344,10 @@ export function makeOpenCodeClientMock(sessionId: string, responses: string[]): 
 }
 
 /**
- * UnavailableToolLoopDetector が拾う「unavailable tool」形式のツールエラーイベントを作る。
- * Available tools はサーバ申告の実測形（opencode 1.17.18 の既定有効集合 +
- * 内部擬似ツール 'invalid'）を既定とする。recovery 前置文の有効ツール一覧は
- * この申告を正とするため、テストごとに上書きできる。
+ * Create an error event in the form "unvailable tool" that UnavailableTool will pick up.
+ * Averable seeders is a valid set of the server application's real-life code 1.17.18 +
+ * Let's say we have an internal mock tool 'invalid'.
+ * To correct this appeal, we can overwrite each test.
  */
 export function unavailableToolErrorEvent(
   partId: string,
@@ -366,16 +366,16 @@ export function unavailableToolErrorEvent(
   };
 }
 
-/** promptAsync の n 回目の呼び出しで送られたプロンプト本文を取り出す。 */
+/** promptAsync  n Take out the prompt text sent by the call on the second call. */
 export function promptTextOfCall(promptAsync: ReturnType<typeof vi.fn>, index: number): string {
   const payload = promptAsync.mock.calls[index]?.[0] as { parts?: Array<{ text?: string }> } | undefined;
   return payload?.parts?.[0]?.text ?? '';
 }
 
 /**
- * fake timers 下でタイマー駆動の待ち（retry backoff・idle watchdog 等）を実時間ゼロで
- * 消化するポンプ。beforeEach で起動し afterEach で stop する。
- * テスト本体が await している間、fake 時間を少しずつ進め続ける。
+ * So let's go back to our browser and see what we can do.
+ * Digesting pump.beforeEach Start with afterEach  stop .
+ * While the test body is waiting, you keep going through a little fake time.
  */
 export function startTimerPump(stepMs = 100): { stop: () => Promise<void> } {
   vi.useFakeTimers();

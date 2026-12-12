@@ -83,7 +83,7 @@ describe('getWorkflowDescription', () => {
     ].join('\n'));
   }
 
-  it('dynamic parallel の mode と fixed/pool role、static child facet を preview に含める (DFP-002, DFP-008)', () => {
+  it('Include in the preview mode of dynamic parallel and fixed/ cool, technical child face (DFP-002, PDF-08)', () => {
     const projectDir = createProject();
     const workflowDir = join(projectDir, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });
@@ -228,7 +228,7 @@ describe('getWorkflowDescription', () => {
     });
   });
 
-  it('pool未割当のruntime auto-routingはdefaults previewを上書きしない', () => {
+  it('So let’s go ahead and do that', () => {
     const projectDir = createProject();
     const globalConfigDir = createProject();
     writePreviewRuntime(projectDir, false);
@@ -312,7 +312,7 @@ describe('getWorkflowDescription', () => {
     });
   });
 
-  it('firstStep overrideだけをpersona previewへ適用し通常stepの解決を維持する', () => {
+  it('firstStep override Just for a second persona preview Apply to Normal step Keeping Solution', () => {
     const projectDir = createProject();
     const globalConfigDir = createProject();
     const configDir = join(projectDir, '.takt');
@@ -350,7 +350,7 @@ describe('getWorkflowDescription', () => {
     });
   });
 
-  it('workflow descriptionへresolved live companion review modeを保持する', () => {
+  it('Keep live complex view mode in workingflow description', () => {
     const projectDir = createProject();
     const globalConfigDir = createProject();
     writePreviewRuntime(projectDir, false, 'live');
@@ -363,7 +363,7 @@ describe('getWorkflowDescription', () => {
     expect(description.companionReviewMode).toBe('live');
   });
 
-  it('明示的なruntime pool割当は動的provider/modelを固定値としてpreviewしない', () => {
+  it('We’re going to have to do something about this', () => {
     const projectDir = createProject();
     const globalConfigDir = createProject();
     writePreviewRuntime(projectDir, true);
@@ -377,7 +377,7 @@ describe('getWorkflowDescription', () => {
     expect(description.stepPreviews[0]).not.toHaveProperty('model');
   });
 
-  it('OpenCode selectorをshared transportでpreviewできる', () => {
+  it('OpenCode selector can be viewed by using the Shared Transport', () => {
     const projectDir = createProject();
     const workflowDir = join(projectDir, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });
@@ -412,7 +412,7 @@ describe('getWorkflowDescription', () => {
     ).stepPreviews).toHaveLength(1);
   });
 
-  it('AI向けselector previewへ実行用provider optionsを含めない', () => {
+  it('Do not include extensions for AI', () => {
     const projectDir = createProject();
     const workflowDir = join(projectDir, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });
@@ -461,7 +461,7 @@ describe('getWorkflowDescription', () => {
     expect(serializedPreview).not.toContain('127.0.0.1:8787');
   });
 
-  it('dynamic parallelを含まないworkflowでは未使用の不正selector設定を解決しない', () => {
+  it('Unusable selection settings will not be solved in the workkflow without dynamic parall', () => {
     const projectDir = createProject();
     const workflowDir = join(projectDir, '.takt', 'workflows');
     mkdirSync(workflowDir, { recursive: true });

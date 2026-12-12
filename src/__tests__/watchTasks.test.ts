@@ -74,7 +74,7 @@ describe('watchTasks', () => {
     });
   });
 
-  it('空の初期キューでも解決済みの設定を run と共有する worker pool へ渡す', async () => {
+  it('Even an empty initial queue will pass the resolved settings to the worker pop share with run', async () => {
     await watchTasks('/project');
 
     expect(mocks.runWithWorkerPool).toHaveBeenCalledTimes(1);
@@ -88,7 +88,7 @@ describe('watchTasks', () => {
     expect(args[7]).toBe('watch');
   });
 
-  it('watch開始時に中断されたrunningタスクをfailedへ倒してから pool を開始する', async () => {
+  it('Drops the suspended running task to failed on watch start and starts the ”lool”', async () => {
     mocks.failInterruptedRunningTasks.mockReturnValue(1);
 
     await watchTasks('/project');
@@ -99,7 +99,7 @@ describe('watchTasks', () => {
       .toBeLessThan(mocks.runWithWorkerPool.mock.invocationCallOrder[0]!);
   });
 
-  it('config 解決が失敗した場合は task 状態変更と pool 開始を行わない', async () => {
+  it('If the configuration solution failed, then we don’t want to do the ”task” state change and the ”pool” start', async () => {
     const configError = new Error('Invalid config');
     mocks.resolveWorkflowConfigValues.mockImplementation(() => { throw configError; });
 
@@ -114,7 +114,7 @@ describe('watchTasks', () => {
     { configIgnoreExceed: true, cliIgnoreExceed: undefined, expected: true },
     { configIgnoreExceed: false, cliIgnoreExceed: true, expected: true },
     { configIgnoreExceed: false, cliIgnoreExceed: undefined, expected: undefined },
-  ])('config=$configIgnoreExceed CLI=$cliIgnoreExceed の ignoreExceed を pool の実行設定へ変換する', async ({ configIgnoreExceed, cliIgnoreExceed, expected }) => {
+  ])('config=$configIgnoreExceed CLI=$cliIgnoreExceed  ignoreExceed  pool Convert to execution settings', async ({ configIgnoreExceed, cliIgnoreExceed, expected }) => {
     mocks.resolveWorkflowConfigValues.mockReturnValue({
       concurrency: 1, taskPollIntervalMs: 500, autoRequeueMaxAttempts: 0, ignoreExceed: configIgnoreExceed,
     });
@@ -125,7 +125,7 @@ describe('watchTasks', () => {
     expect(mocks.runWithWorkerPool.mock.calls[0]![5]?.ignoreIterationLimit).toBe(expected);
   });
 
-  it('provider・model・source・autoStrategy を共有 pool へ渡す', async () => {
+  it('provider·model·source·autoStrategy Share pool Pass to', async () => {
     const overrides = {
       provider: 'codex', providerSource: 'cli', model: 'gpt-5', modelSource: 'cli', autoStrategy: 'balanced',
     } as const;
@@ -136,7 +136,7 @@ describe('watchTasks', () => {
     expect(mocks.runWithWorkerPool.mock.calls[0]![4]).toEqual(overrides);
   });
 
-  it.each([true, false])('実行結果 success=%s でも watch 終了時に集計を出さない', async (taskSuccess) => {
+  it.each([true, false])('Run Results success=%s But... watch Don’t count at the end', async (taskSuccess) => {
     await finishWatch(taskSuccess);
 
     expect(mocks.status).not.toHaveBeenCalled();
@@ -145,14 +145,14 @@ describe('watchTasks', () => {
     expect(summaryHeaders).toEqual([]);
   });
 
-  it.each([true, false])('実行結果 success=%s でも watch 終了時に run 通知音を呼ばない', async (taskSuccess) => {
+  it.each([true, false])('Run Results success=%s But... watch Close run Don’t call notification sounds', async (taskSuccess) => {
     await finishWatch(taskSuccess);
 
     expect(mocks.notifySuccess).not.toHaveBeenCalled();
     expect(mocks.notifyError).not.toHaveBeenCalled();
   });
 
-  it.each([true, false])('実行結果 success=%s でも watch 終了時に Slack run サマリーを送信しない', async (taskSuccess) => {
+  it.each([true, false])('Run Results success=%s But... watch Close Slack run Don’t send Summary', async (taskSuccess) => {
     await finishWatch(taskSuccess);
 
     expect(mocks.sendSlackNotification).not.toHaveBeenCalled();

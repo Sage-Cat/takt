@@ -207,14 +207,14 @@ describe('TaskRunner (tasks.yaml)', () => {
   it.each([
     { source: 'content', summary: undefined },
     { source: 'content_file', summary: undefined },
-    { source: 'content', summary: '運用用要約' },
-    { source: 'content_file', summary: '運用用要約' },
+    { source: 'content', summary: 'Operation Summary' },
+    { source: 'content_file', summary: 'Operation Summary' },
   ] as const)('preserves the description when migrating $source with summary=$summary and reusing the clone spec after requeue', ({ source, summary }) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       vi.setSystemTime('2026-10-18T01:00:00Z');
-      const content = '  元の作業\n詳細  ';
-      const expectedSummary = summary ?? '元の作業';
+      const content = '  Original work\n Details  ';
+      const expectedSummary = summary ?? 'Original work';
       writeFileSync(join(testDir, 'task.txt'), content);
       writeTasksFile(testDir, [createPendingRecord({
         content: source === 'content' ? content : undefined,
@@ -236,7 +236,7 @@ describe('TaskRunner (tasks.yaml)', () => {
       expect(record).not.toHaveProperty('content');
       expect(record).not.toHaveProperty('content_file');
       expect(readFileSync(join(testDir, 'task.txt'), 'utf8')).toBe(content);
-      writeFileSync(orderPath, '変更された先頭行\n追加指示');
+      writeFileSync(orderPath, 'Changed First Line\n Additional instructions');
       runner.forceFailRunningTask(task.name, { error: 'retry' });
       runner.requeueTask(task.name, ['failed']);
       const claimed = runner.claimNextTasks(1)[0]!;
@@ -246,14 +246,14 @@ describe('TaskRunner (tasks.yaml)', () => {
       expect(resumed.taskDir).toBe(running.taskDir);
       expect(resumed.summary).toBe(expectedSummary);
       expect(loadTasksFile(testDir).tasks[0]?.summary).toBe(expectedSummary);
-      expect(readFileSync(orderPath, 'utf8')).toBe('変更された先頭行\n追加指示');
+      expect(readFileSync(orderPath, 'utf8')).toBe('Changed First Line\n Additional instructions');
     } finally {
       vi.useRealTimers();
     }
   });
 
   it.each(['content', 'content_file'] as const)('limits the migrated %s description to the first 80 characters', (source) => {
-    const content = `  ${'あ'.repeat(81)}\n詳細  `;
+    const content = `  ${'Oh'.repeat(81)}\n Details  `;
     writeFileSync(join(testDir, 'task.txt'), content);
     writeTasksFile(testDir, [createPendingRecord({
       content: source === 'content' ? content : undefined,
@@ -266,7 +266,7 @@ describe('TaskRunner (tasks.yaml)', () => {
       runSlug: 'clone-first', worktreePath: join(testDir, '.takt/worktrees/clone'),
     });
 
-    expect(loadTasksFile(testDir).tasks[0]?.summary).toBe('あ'.repeat(80));
+    expect(loadTasksFile(testDir).tasks[0]?.summary).toBe('Oh'.repeat(80));
     expect(readFileSync(join(testDir, running.taskDir!, 'order.md'), 'utf8')).toBe(content);
   });
 
@@ -321,24 +321,24 @@ describe('TaskRunner (tasks.yaml)', () => {
         headSha: 'a'.repeat(40), headRepositoryUrl: '/head', headRepositoryPushUrls: ['/head'],
         workflow: 'merge-review', worktreePath: join(testDir, '.takt/worktrees/merge'),
         method: 'squash', threatCheckMaxDiffBytes: 1024 });
-      const existing = prepareTaskSpecDirectory(testDir, task.content, { orderContent: '既存タスクを保持する' });
+      const existing = prepareTaskSpecDirectory(testDir, task.content, { orderContent: 'Hold existing tasks' });
       const running = runner.updateRunningTaskExecution(task.name, { runSlug: 'merge-first' });
       expect(running.taskDir).not.toBe(existing.taskDirRelative);
-      expect(readFileSync(join(existing.taskDir, 'order.md'), 'utf8')).toBe('既存タスクを保持する');
+      expect(readFileSync(join(existing.taskDir, 'order.md'), 'utf8')).toBe('Hold existing tasks');
       const source = join(testDir, running.taskDir!, 'order.md');
       expect(readFileSync(source, 'utf8')).toBe(task.content);
       expect(running.summary).toBe(task.summary);
       expect(loadTasksFile(testDir).tasks[0]).toMatchObject({ task_dir: running.taskDir, run_slug: 'merge-first' });
       expect(loadTasksFile(testDir).tasks[0]).not.toHaveProperty('content');
       expect(loadTasksFile(testDir).tasks[0]).not.toHaveProperty('content_file');
-      writeFileSync(source, task.content + '\n追加指示');
+      writeFileSync(source, task.content + '\n Additional instructions');
       runner.forceFailRunningTask(task.name, { error: 'retry' });
       runner.requeueTask(task.name, ['failed']);
       runner.claimNextTasks(1);
       const resumed = runner.updateRunningTaskExecution(task.name, { runSlug: 'merge-resumed' });
       expect(resumed.taskDir).toBe(running.taskDir);
       expect(resumed.summary).toBe(task.summary);
-      expect(readFileSync(source, 'utf8')).toBe(task.content + '\n追加指示');
+      expect(readFileSync(source, 'utf8')).toBe(task.content + '\n Additional instructions');
     } finally {
       vi.useRealTimers();
     }

@@ -59,7 +59,7 @@ async function renderThroughEntry(entry: string, nodeEnv: string | undefined): P
     }
   `;
 
-  // 実際の静的依存を評価した後、daemon 起動などの入口本体だけを描画計測へ置き換える。
+  // After assessing the actual static dependence, only the entrance body, such as the daemon startup, replaces drawing with measurement.
   const preload = `
     import { registerHooks } from 'node:module';
     registerHooks({ load(url, context, nextLoad) {

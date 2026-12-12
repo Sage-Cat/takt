@@ -25,11 +25,11 @@ function createTempImage(extension = '.png'): string {
 
 describe('provider image attachment prompt support', () => {
   it('should expand image placeholders to local image path references', () => {
-    const result = expandImageAttachmentPlaceholders('見て [Image #1]', [
+    const result = expandImageAttachmentPlaceholders('Look [Image #1]', [
       { placeholder: '[Image #1]', path: '/tmp/image-1.png' },
     ]);
 
-    expect(result).toBe('見て [Image #1] (`/tmp/image-1.png`)');
+    expect(result).toBe('Look [Image #1] (`/tmp/image-1.png`)');
   });
 
   it('should append image path references when the prompt has no matching placeholders', () => {
@@ -41,12 +41,12 @@ describe('provider image attachment prompt support', () => {
   });
 
   it('should preserve expanded placeholders and append only unreferenced image attachments', () => {
-    const result = expandImageAttachmentPlaceholders('見て [Image #1]', [
+    const result = expandImageAttachmentPlaceholders('Look [Image #1]', [
       { placeholder: '[Image #1]', path: '/tmp/image-1.png' },
       { placeholder: '[Image #2]', path: '/tmp/image-2.png' },
     ]);
 
-    expect(result).toBe('見て [Image #1] (`/tmp/image-1.png`)\n\n[Image #2] path: `/tmp/image-2.png`');
+    expect(result).toBe('Look [Image #1] (`/tmp/image-1.png`)\n\n[Image #2] path: `/tmp/image-2.png`');
   });
 });
 
@@ -57,7 +57,7 @@ describe('buildClaudePromptInput', () => {
 
   it('should build an SDK user message stream with base64 image blocks', async () => {
     const imagePath = createTempImage('.png');
-    const input = buildClaudePromptInput('見て [Image #1]', [
+    const input = buildClaudePromptInput('Look [Image #1]', [
       { placeholder: '[Image #1]', path: imagePath },
     ]);
 
@@ -73,7 +73,7 @@ describe('buildClaudePromptInput', () => {
         message: {
           role: 'user',
           content: [
-            { type: 'text', text: '見て [Image #1]' },
+            { type: 'text', text: 'Look [Image #1]' },
             { type: 'text', text: '[Image #1]' },
             {
               type: 'image',
@@ -94,7 +94,7 @@ describe('buildClaudePromptInput', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'takt-provider-image-missing-test-'));
     tempRoots.add(root);
     const missingPath = path.join(root, 'missing.png');
-    const input = buildClaudePromptInput('見て [Image #1]', [
+    const input = buildClaudePromptInput('Look [Image #1]', [
       { placeholder: '[Image #1]', path: missingPath },
     ]);
 

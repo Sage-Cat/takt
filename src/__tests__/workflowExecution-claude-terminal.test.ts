@@ -246,7 +246,7 @@ describe('executeWorkflow claude-terminal integration', () => {
     expect(terminalMocks.waitForAssistantResponse).toHaveBeenCalledTimes(2);
   });
 
-  it('reportsを作る前に失敗したrunからの再開を停止し、operation lineageは失敗記録に保持する', async () => {
+  it('Stop resuming from the failed run before creating reports', async () => {
     const { executeWorkflow } = await import('../features/tasks/execute/workflowExecution.js');
     const sourceRunSlug = '20260801-bootstrap-source';
     const failedRunSlug = '20260801-bootstrap-failed';
@@ -315,7 +315,7 @@ describe('executeWorkflow claude-terminal integration', () => {
     });
   });
 
-  it('元runが存在しない再開はterminalを起動せずfailedを記録する', async () => {
+  it('Resuming the original run does not start the terminal but records the failed', async () => {
     const { executeWorkflow } = await import('../features/tasks/execute/workflowExecution.js');
     const sourceRunSlug = '20260801-lineage-source-missing';
     const targetRunSlug = '20260801-lineage-missing-target';
@@ -328,7 +328,7 @@ describe('executeWorkflow claude-terminal integration', () => {
     expect(meta).toMatchObject({ status: 'failed', iterations: 0 });
   });
 
-  it('reportsがある場合はoperation lineage不足でもartifact sourceを公開せず後続requeueを同一journalで実行する', async () => {
+  it('If there is a report, we’re going to return it', async () => {
     const { executeWorkflow } = await import('../features/tasks/execute/workflowExecution.js');
     const sourceRunSlug = '20260801-lineage-source-incomplete';
     const fallbackRunSlug = '20260801-lineage-incomplete-fallback';
@@ -388,7 +388,7 @@ describe('executeWorkflow claude-terminal integration', () => {
     });
   });
 
-  it('attachment処理で失敗したrunにreportsがなければ後続requeueを停止する', async () => {
+  it('If you don’t have reports in the run that failed in the attachment process, we stop the following query', async () => {
     const { executeWorkflow } = await import('../features/tasks/execute/workflowExecution.js');
     const fallbackRunSlug = '20260801-lineage-terminal-fallback';
     const resumedRunSlug = '20260801-lineage-terminal-resumed';
@@ -456,7 +456,7 @@ describe('executeWorkflow claude-terminal integration', () => {
     });
   });
 
-  it('リンクを飛ばしてsnapshotを保存し、最初のfixへreview本文を渡す', async () => {
+  it('We’re going to go through all of the links. We’re going to go through all of them', async () => {
     const { executeWorkflow } = await import('../features/tasks/execute/workflowExecution.js');
     const workflow = makeReviewFixConfig();
     const sourceRunSlug = '20260801-engine-artifact-source';

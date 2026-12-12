@@ -190,7 +190,7 @@ describe('buildPrBody', () => {
 });
 
 describe('buildTaktManagedPrOptions', () => {
-  it('managed PR 契約を body marker だけで返す', () => {
+  it('I’ll return the managed PR deal with body Marker alone', () => {
     const result = buildTaktManagedPrOptions('Report text');
 
     expect(result.body.endsWith(TAKT_MANAGED_PR_MARKER)).toBe(true);
@@ -198,7 +198,7 @@ describe('buildTaktManagedPrOptions', () => {
     expect(result.body).toContain('Report text');
   });
 
-  it('body に marker が含まれていても重複させない', () => {
+  it('Do not duplicate body containing marker', () => {
     const body = `Report text\n\n${TAKT_MANAGED_PR_MARKER}`;
 
     const result = buildTaktManagedPrOptions(body);
@@ -208,7 +208,7 @@ describe('buildTaktManagedPrOptions', () => {
     });
   });
 
-  it('body 内に混入した marker を除去して末尾 marker だけに正規化する', () => {
+  it('Remove mixed marker and normalize to end marker', () => {
     const beforeMarker = 'first report section';
     const afterMarker = 'second report section';
     const result = buildTaktManagedPrOptions(`${beforeMarker}\n\n${TAKT_MANAGED_PR_MARKER}\n\n${afterMarker}`);
@@ -221,25 +221,25 @@ describe('buildTaktManagedPrOptions', () => {
 });
 
 describe('isTaktManagedPrBody', () => {
-  it('marker がある本文だけを TAKT 管理 PR と判定する', () => {
+  it('Only a text with a Marker will be identified as TAKT Administrative PR', () => {
     const body = `task payload\n\nreport payload\n\n${TAKT_MANAGED_PR_MARKER}`;
 
     expect(isTaktManagedPrBody(body)).toBe(true);
   });
 
-  it('legacy な本文テンプレート流用だけでは TAKT 管理 PR と判定しない', () => {
+  it('Do not judge TAKT management PR simply by a legay book template flow', () => {
     const body = 'task payload\n\nreport payload';
 
     expect(isTaktManagedPrBody(body)).toBe(false);
   });
 
-  it('same-repo の手動 takt PR を模した本文でも marker なしなら false を返す', () => {
+  it('If no marker is available, return false', () => {
     const body = 'Manual follow-up\n\nTask completed successfully.';
 
     expect(isTaktManagedPrBody(body)).toBe(false);
   });
 
-  it('本文途中の marker 混入だけでは TAKT 管理 PR と判定しない', () => {
+  it('The text is not determined to be TAKT Administrative PR by just the mixer', () => {
     const body = `issue payload\n\n${TAKT_MANAGED_PR_MARKER}\n\nreport payload`;
 
     expect(isTaktManagedPrBody(body)).toBe(false);
@@ -247,7 +247,7 @@ describe('isTaktManagedPrBody', () => {
 });
 
 describe('stripTaktManagedPrMarker', () => {
-  it('本文中の marker を除去して空行を詰める', () => {
+  it('Remove Marker in Text and close empty lines', () => {
     const beforeMarker = 'issue payload';
     const afterMarker = 'report payload';
     const body = `${beforeMarker}\n\n${TAKT_MANAGED_PR_MARKER}\n\n${afterMarker}`;

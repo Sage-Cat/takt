@@ -172,7 +172,7 @@ export async function mountInk(buildTree) {
         && pending?.revision === message.revision && frame.includes(normalize(pending.summary.objective))
         && frame.includes(label('manager.summaryInputHint'))
         && !frame.includes(label('manager.conversation.reading')) && !frame.includes(label('manager.conversation.incomplete'));
-      // 確認と入力の間に親子通信や周期更新を挟まない。
+      // Between confirmation and input, the parent and child communication and the cycle update are not interrupted.
       if (inputSent) {
         if (message.kind === 'approve_summary') {
           app.stdin.write('\\x1b[A');
@@ -190,7 +190,7 @@ export async function mountInk(buildTree) {
 }
 `);
   const preload = join(directory, 'observe.mjs');
-  // 本文と capability は記録せず、実処理の所有 PID と公開操作だけを観測する。
+  // Texts and capbility are not recorded, and the actual processing owner only observes PIDs and public operations.
   writeFileSync(preload, `
 import { registerHooks } from 'node:module';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
@@ -226,17 +226,17 @@ MockProvider.prototype.setup = function(config) {
       if (Date.now() >= deadline) throw new Error('Test provider was not released');
       if (showActivity && !toolShown && existsSync(${JSON.stringify(toolGate)})) {
         toolShown = true;
-        options.onStream?.({ type: 'text', data: { text: 'コードを読んで' } });
-        options.onStream?.({ type: 'text', data: { text: 'いるところです。' } });
+        options.onStream?.({ type: 'text', data: { text: 'Read the code' } });
+        options.onStream?.({ type: 'text', data: { text: 'Contact Us' } });
         options.onStream?.({ type: 'tool_use', data: { id: 'activity-tool', tool: 'Bash', input: {
-          description: '見回りの予定のコードを読む', command: 'private-input-marker',
+          description: 'Read the expected code', command: 'private-input-marker',
         } } });
       }
       await delay(20);
     }
     if (showActivity && toolShown) {
       options.onStream?.({ type: 'tool_result', data: { id: 'activity-tool', content: 'private-result-marker', isError: false } });
-      options.onStream?.({ type: 'text', data: { text: '調べがつきました。' } });
+      options.onStream?.({ type: 'text', data: { text: 'I checked it.' } });
     }
     const result = await agent.call(prompt, options);
     record({ event: 'provider_complete', agent: config.name });
@@ -246,7 +246,7 @@ MockProvider.prototype.setup = function(config) {
 const write = Socket.prototype.write;
 Socket.prototype.write = function(chunk, ...args) {
   let value;
-  try { value = JSON.parse(String(chunk)); } catch { /* 通信以外の標準出力も Socket を使う。 */ }
+  try { value = JSON.parse(String(chunk)); } catch { /* Standard output other than communication Socket Use it. */ }
   if (value?.type === 'request' && value.protocolVersion === 1) record({ event: 'request', method: value.method, requestId: value.requestId,
     conversationId: value.params?.conversationId, command: value.params?.command?.kind, revision: value.params?.command?.revision,
     operationId: value.params?.command?.operationId });
@@ -349,7 +349,7 @@ finally { process.disconnect(); }
     clients.push({ child, owned });
     let id = 0;
     try {
-      // 起動全体にはdaemon確認・認証・openが含まれ、それぞれのIPC期限とは異なる。
+      // The entire launch includes daemon confirmation, authentication and enen, and it's different from each IPC time limit.
       await vi.waitFor(() => {
         expect(messages.find((message) => message.kind === 'failure')?.message, errors).toBeUndefined();
         expect(messages.some((message) => message.kind === 'mounted'), errors).toBe(true);
@@ -419,7 +419,7 @@ finally { process.disconnect(); }
 
 export async function expectDaemonSurvivesIdle(directory: string, owner: DaemonOwner): Promise<void> {
   const started = Date.now();
-  // 認証接続を保持すると通常 daemon も生存するため、観測中は socket を開かない。
+  // Normally, when holding a authentication connection, Daemon will also survive, so the socket will not be opened during observation.
   await vi.waitFor(async () => {
     expect(await readDaemonOwner(directory)).toEqual(owner);
     expect(await isDaemonOwnerRunning(owner, { signal: new AbortController().signal, timeoutMs: 5000 })).toBe(true);
@@ -428,11 +428,11 @@ export async function expectDaemonSurvivesIdle(directory: string, owner: DaemonO
 }
 
 export async function waitForManager(tui: ManagerTuiProcess, text: string): Promise<void> {
-  // provider実行と保存を含む表示完了の待機は、個々のIPC要求期限とは別に扱う。
+  // The wait for the projecter run and the storage to complete will be handled separately from the individual IPC request time limit.
   await vi.waitFor(async () => {
     const frame = await tui.frame();
     expect(frame).toContain(text);
-    if (text === 'Discuss your goal' || text === 'ゴールを相談してください') expect(frame).not.toMatch(/Working|処理中/u);
+    if (text === 'Discuss your goal' || text === 'Contact Us') expect(frame).not.toMatch(/Working|Contact Us/u);
   }, { timeout: 30000 });
 }
 

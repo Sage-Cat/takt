@@ -47,14 +47,14 @@ describe('acquireProjectExecutionLock', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('開始時刻を取得できなければファイル操作を始めない', () => {
+  it('If you cannot get start time, do not start the file operation', () => {
     mocks.identity.mockReturnValue(undefined);
     expect(() => acquireProjectExecutionLock('/project', 'run')).toThrow(/start time/);
     expect(mocks.mkdir).not.toHaveBeenCalled();
     expect(mocks.open).not.toHaveBeenCalled();
   });
 
-  it('記録の同期失敗では公開せず、一時記録とディレクトリを後片付けする', () => {
+  it('Do not publish on record sync failure, but clean up temporary records and directories', () => {
     const failure = new Error('fsync failed');
     mocks.sync.mockImplementation(() => { throw failure; });
     expect(() => acquireProjectExecutionLock('/project', 'watch')).toThrow(failure);
@@ -64,7 +64,7 @@ describe('acquireProjectExecutionLock', () => {
     expect(mocks.rmdir).toHaveBeenCalledWith(staging);
   });
 
-  it('公開のI/Oエラーを競合として読み替えず、一時記録を解放する', () => {
+  it('Free a temporary record instead of re-reading a public I/O error as a competition', () => {
     const failure = Object.assign(new Error('permission denied'), { code: 'EACCES' });
     mocks.rename.mockImplementation(() => { throw failure; });
     expect(() => acquireProjectExecutionLock('/project', 'run')).toThrow(failure);
@@ -73,12 +73,12 @@ describe('acquireProjectExecutionLock', () => {
     expect(mocks.rmdir).toHaveBeenCalledWith(staging);
   });
 
-  it.each(['darwin', 'linux'] as const)('%s の旧形式の生存所有者を引き継がない', (platform) => {
+  it.each(['darwin', 'linux'] as const)('%s no inheritance of the old form of survivors', (platform) => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform);
     mocks.list.mockImplementation((path: string) => path === staging ? [] : [`owner-${ownerId}.json`]);
     mocks.fileStat.mockReturnValue({ isFile: () => true });
     mocks.read.mockReturnValue(JSON.stringify({ ownerId, pid: 4101, kind: 'run', state: 'running',
-      processIdentity: { startTime: '日 10/ 4 19:28:57 2026' } }));
+      processIdentity: { startTime: 'Day 10/ 4 19:28:57 2026' } }));
     mocks.alive.mockReturnValue(true);
     mocks.currentIdentity.mockReturnValue({ startTime: 'darwin-start-v2:1791244800' });
     mocks.rename.mockImplementationOnce(() => { throw Object.assign(new Error('exists'), { code: 'EEXIST' }); });
@@ -92,7 +92,7 @@ describe('acquireProjectExecutionLock', () => {
     { platform: 'darwin', recorded: 'ps-lstart-utc-v1:Sun Feb 29 10:28:57 2026', current: 'darwin-start-v2:1791244800' },
     { platform: 'win32', recorded: '2026-02-29T14:23:40.1234567Z', current: '2026-10-03T14:23:40.1234567Z' },
     { platform: 'win32', recorded: '2026-04-31T14:23:40.1234567Z', current: '2026-10-03T14:23:40.1234567Z' },
-  ] as const)('$platform の不正な開始時刻 $recorded では生存所有者を引き継がない', ({ platform, recorded, current }) => {
+  ] as const)('$platform Unauthorized start time $recorded does not inherit the survivor', ({ platform, recorded, current }) => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform);
     mocks.list.mockImplementation((path: string) => path === staging ? [] : [`owner-${ownerId}.json`]);
     mocks.fileStat.mockReturnValue({ isFile: () => true });
@@ -110,7 +110,7 @@ describe('acquireProjectExecutionLock', () => {
   it.each([
     { ownerId: '../outside' }, { pid: 0 }, { kind: 'manager' }, { state: 'finished' },
     { processIdentity: { startTime: '' } }, { processIdentity: [] },
-  ])('不正な必須所有者情報 %j は引き継がず維持する', (invalid) => {
+  ])('Unauthorized owner information %j is not inherited and maintained', (invalid) => {
     mocks.list.mockImplementation((directory: string) => directory.endsWith('.staging')
       ? [] : [`owner-${ownerId}.json`]);
     mocks.fileStat.mockReturnValue({ isFile: () => true });
@@ -184,7 +184,7 @@ describe('acquireProjectExecutionLock', () => {
     }
   });
 
-  describe('Windows のディレクトリ公開', () => {
+  describe('Directory Publication of Windows', () => {
     const owner = { ownerId, pid: 4101, kind: 'run', state: 'running',
       processIdentity: { startTime: '2026-10-03T14:23:40.1234567Z' } };
     const conflict = Object.assign(new Error('rename denied'), { code: 'EPERM' });
@@ -202,7 +202,7 @@ describe('acquireProjectExecutionLock', () => {
     const kinds = ['run', 'watch'] as const;
     const states = ['starting', 'running', 'stopping'] as const;
     const conflicts = kinds.flatMap((ownerKind) => kinds.flatMap((nextKind) => states.map((state) => ({ ownerKind, nextKind, state }))));
-    it.each(conflicts)('$ownerKind/$state の生存所有者を $nextKind が種別・PID付きで拒否する', ({ ownerKind, nextKind, state }) => {
+    it.each(conflicts)('$ownerKind/$state survivors of $nextKind I’m sorry, I’m sorry PID Defend with', ({ ownerKind, nextKind, state }) => {
       mocks.read.mockReturnValue(JSON.stringify({ ...owner, kind: ownerKind, state }));
       expect(() => acquireProjectExecutionLock(projectDir, nextKind)).toThrow(new RegExp(`${ownerKind}.*${owner.pid}`));
       expect(mocks.unlink).not.toHaveBeenCalledWith(ownerPath);
@@ -211,7 +211,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rmdir).toHaveBeenCalledWith(staging);
     });
 
-    it.each(kinds)('死亡所有者を回復して %s の完成記録を公開する', (kind) => {
+    it.each(kinds)('Recovers the death owner %s Publish a complete record of', (kind) => {
       mocks.alive.mockReturnValue(false);
       const lock = acquireProjectExecutionLock(projectDir, kind);
       expect(mocks.unlink).toHaveBeenCalledWith(ownerPath);
@@ -223,7 +223,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rename).toHaveBeenLastCalledWith(staging, directory);
     });
 
-    it.each(kinds)('開始時刻が不一致の生存PIDから %s が引き継ぐ', (kind) => {
+    it.each(kinds)('Inconsistent survival of start time PID from %s Contact Us', (kind) => {
       mocks.currentIdentity.mockReturnValue({ startTime: '2026-10-03T14:23:41.1234567Z' });
       const lock = acquireProjectExecutionLock(projectDir, kind);
       expect(mocks.currentIdentity).toHaveBeenCalledWith(owner.pid);
@@ -233,7 +233,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rename).toHaveBeenCalledTimes(2);
     });
 
-    it('生存PIDの識別不能は回復の根拠にせず所有者を保持する', () => {
+    it('Unidentified survival PID retains its owner, not on the basis of recovery', () => {
       mocks.currentIdentity.mockReturnValue(undefined);
       expect(() => acquireProjectExecutionLock(projectDir, 'watch')).toThrow(new RegExp(`run.*${owner.pid}`));
       expect(mocks.unlink).not.toHaveBeenCalledWith(ownerPath);
@@ -241,7 +241,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rename).toHaveBeenCalledTimes(1);
     });
 
-    it('EPERMでも破損した所有者記録を死亡済みとして消さない', () => {
+    it('The EPERM won’t erase the damaged owner’s records if they’re already dead', () => {
       mocks.read.mockReturnValue('{');
       expect(() => acquireProjectExecutionLock(projectDir, 'run')).toThrow(SyntaxError);
       expect(mocks.alive).not.toHaveBeenCalled();
@@ -250,7 +250,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rename).toHaveBeenCalledTimes(1);
     });
 
-    it('WindowsでもEACCESをディレクトリ衝突へ読み替えない', () => {
+    it('Do not reread EACCES into directory conflicts even on Windows', () => {
       const denied = Object.assign(new Error('rename denied'), { code: 'EACCES' });
       mocks.rename.mockReset().mockImplementation(() => { throw denied; });
       expect(() => acquireProjectExecutionLock(projectDir, 'run')).toThrow(denied);
@@ -260,10 +260,10 @@ describe('acquireProjectExecutionLock', () => {
     });
 
     it.each([
-      { target: '不存在', stat: undefined },
-      { target: '通常ファイル', stat: { isDirectory: () => false, isSymbolicLink: () => false } },
-      { target: 'シンボリックリンク', stat: { isDirectory: () => false, isSymbolicLink: () => true } },
-    ])('宛先が $target ならEPERMを競合と扱わず伝播する', ({ stat }) => {
+      { target: 'Untitled', stat: undefined },
+      { target: 'Normal files', stat: { isDirectory: () => false, isSymbolicLink: () => false } },
+      { target: 'Cinbolic link', stat: { isDirectory: () => false, isSymbolicLink: () => true } },
+    ])('Contact Us $target Okay EPERM It’s not a competition. It’s a spread', ({ stat }) => {
       mocks.stat.mockImplementation((path: string) => path === directory ? stat : directoryStat);
       expect(() => acquireProjectExecutionLock(projectDir, 'run')).toThrow(conflict);
       expect(mocks.read).not.toHaveBeenCalled();
@@ -272,7 +272,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rmdir).toHaveBeenCalledWith(staging);
     });
 
-    it('宛先を調べる権限がなければ読取エラーを伝播して既存所有者を保持する', () => {
+    it('If you do not have permission to check the destination, pass an error in the read error to keep the existing owner', () => {
       const denied = Object.assign(new Error('stat denied'), { code: 'EACCES' });
       mocks.stat.mockImplementation((path: string) => {
         if (path === directory) throw denied;
@@ -284,7 +284,7 @@ describe('acquireProjectExecutionLock', () => {
       expect(mocks.rename).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['darwin', 'linux'] as const)('%s のEPERMは既存ディレクトリがあっても伝播する', (platform) => {
+    it.each(['darwin', 'linux'] as const)('%s EPERM?php Even if there is a existing directory;?', (platform) => {
       vi.spyOn(process, 'platform', 'get').mockReturnValue(platform);
       expect(() => acquireProjectExecutionLock(projectDir, 'run')).toThrow(conflict);
       expect(mocks.read).not.toHaveBeenCalled();

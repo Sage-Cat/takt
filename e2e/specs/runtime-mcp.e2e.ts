@@ -9,20 +9,20 @@ import { createLocalRepo, type LocalRepo } from '../helpers/test-repo.js';
 import { cleanupResources } from '../helpers/cleanup.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-E2E` (要件93,94,95)
- *   - 最小 workflow から fixture MCP tool を1回呼び、既知の nonce を最終出力へ含める
- *     opt-in E2E を provider ごとに用意する
- *   - 通常 CI では mock E2E を必須とし credential/CLI 必要な provider E2E は個別実行可能
- *   - MCP 設定を渡しただけでなく実際の tool call event/result と nonce を確認する
+ * Content complete (see plan. md):
+ * - `MCP-E2E` (Requirements 93,94,95)
+ *   - Minimal workflow to include known non-sums in the final output
+ *     Prepare opt-in E2E for progress
+ *   - Usually CI requires a 'mock 'E2E ' and the required proger E2E is independent
+ *   - not only passes the MCP configuration but also checks the actual tool call/ result and non
  *
- * 反例:
- *   - MCP 設定を渡しただけで tool call を確認しない
+ * Examples:
+ *   - Just passing the MCP configuration and not checking the tool call
  *
- * 注意:
- *   - mock CI E2E は必須（TAKT_E2E_PROVIDER 未設定時も実行）
- *   - provider E2E は TAKT_E2E_PROVIDER 設定時に実行
- *   - 既知の nonce: `fixed-test-nonce`
+ * Warning:
+ *   - Lock CI2E must be run when TAKT_E2E_PROVER is not set.
+ *   -Provider E2E runs at TAKT_E2E_PROVIDER configuration
+ *   - Known nonce: `fixed-test-nonce`
  */
 
 const provider = process.env.TAKT_E2E_PROVIDER;

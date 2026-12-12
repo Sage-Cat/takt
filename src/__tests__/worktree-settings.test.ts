@@ -111,7 +111,7 @@ describe('worktree-settings terminal sanitization', () => {
     await expect(promptWorktreeSettings('/project', { allowCancel: true })).resolves.toEqual(cancelled);
 
     expect(mockConfirmWithCancel).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining('Base branch として feature/work を使いますか？'),
+      expect.stringContaining('Base branch Let’s go feature/work Do you use it?'),
       true,
     );
     expect(mockPromptInputWithCancel).not.toHaveBeenCalled();

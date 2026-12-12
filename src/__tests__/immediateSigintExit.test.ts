@@ -35,7 +35,7 @@ function install(commandName: string, runtime: FakeProcess): void {
 }
 
 describe('installImmediateSigintExit', () => {
-  it('run では raw mode の Ctrl+C を SIGINT に流す', () => {
+  it('Run with raw mode Ctrl+C to SIGINT', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -48,7 +48,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).toHaveBeenCalledTimes(1);
   });
 
-  it('run では Kitty keyboard protocol の Ctrl+C を SIGINT に流す', () => {
+  it('At run, Kipy keyboard Protocol Ctrl+C is transferred to SIGINT', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -59,7 +59,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).toHaveBeenCalledTimes(1);
   });
 
-  it('分割された Kitty keyboard protocol の Ctrl+C も検出する', () => {
+  it('also detecting the Ctrl+C of split kitty', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -71,7 +71,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).toHaveBeenCalledTimes(1);
   });
 
-  it('Kitty keyboard protocol の Ctrl+C release は SIGINT に流さない', () => {
+  it('Kitty keyboard protocol Ctrl+C release will not drift to SIGENT', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -82,7 +82,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).not.toHaveBeenCalled();
   });
 
-  it('watch では複数回の Ctrl+C をそのまま SIGINT に流す', () => {
+  it('In the watch, the multiple Ctrl+C will flow directly to SIGINT', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -95,13 +95,13 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).toHaveBeenCalledTimes(2);
   });
 
-  it('境界で分けた複数バイト文字の後の Ctrl+C を 1 回だけ SIGINT に流し encoding を変えない', () => {
+  it('Do not change encoding by sending Ctrl+C after multiple byte characters separated by border only once', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
 
     install('run', runtime);
-    const character = Buffer.from('書', 'utf8');
+    const character = Buffer.from('Book', 'utf8');
     runtime.stdin.emit('data', character.subarray(0, 1));
     runtime.stdin.emit('data', character.subarray(1));
     runtime.stdin.emit('data', Buffer.from('\u0003', 'utf-8'));
@@ -110,7 +110,7 @@ describe('installImmediateSigintExit', () => {
     expect(runtime.stdin.setEncoding).not.toHaveBeenCalled();
   });
 
-  it('run/watch 以外では何もしない', () => {
+  it('Do nothing except run/ watch', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -123,7 +123,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).not.toHaveBeenCalled();
   });
 
-  it('終了時に自前で有効化した raw mode を戻す', () => {
+  it('Revert raw mode enabled in front of you on exit', () => {
     const runtime = new FakeProcess();
 
     install('run', runtime);
@@ -135,7 +135,7 @@ describe('installImmediateSigintExit', () => {
     expect(runtime.stdin.paused).toBe(true);
   });
 
-  it('既に raw mode の場合は終了時に戻さない', () => {
+  it('Do not put it back at the end for already raw mode', () => {
     const runtime = new FakeProcess();
     runtime.stdin.isRaw = true;
 
@@ -147,7 +147,7 @@ describe('installImmediateSigintExit', () => {
     expect(runtime.stdin.isRaw).toBe(true);
   });
 
-  it('TTY でない場合はリスナーを仕込まない', () => {
+  it('Do not plant a squirrel if not TTY', () => {
     const runtime = new FakeProcess();
     runtime.stdin.isTTY = false;
     const sigintListener = vi.fn();
@@ -160,7 +160,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).not.toHaveBeenCalled();
   });
 
-  it('返された cleanup で data listener と raw mode を片付ける', () => {
+  it('Clears data listener and raw mode with returned cleanup', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -179,7 +179,7 @@ describe('installImmediateSigintExit', () => {
     expect(runtime.stdin.paused).toBe(true);
   });
 
-  it('run 中に共有 stdin が pause されても Ctrl+C 監視を維持する', () => {
+  it('Keep Ctrl+C monitoring even if shared strdin is caused while running', () => {
     const runtime = new FakeProcess();
     const sigintListener = vi.fn();
     runtime.on('SIGINT', sigintListener);
@@ -192,7 +192,7 @@ describe('installImmediateSigintExit', () => {
     expect(sigintListener).toHaveBeenCalledTimes(1);
   });
 
-  it('cleanup は複数回呼んでも安全', () => {
+  it('It’s safe to call ”closeup” multiple times', () => {
     const runtime = new FakeProcess();
     const cleanup = installImmediateSigintExit(
       'watch',

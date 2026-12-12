@@ -475,9 +475,9 @@ describe('runTui', () => {
           kind: 'execute', task: 'Original proposal', origin: 'accept',
         });
         expect(call).toHaveBeenCalledTimes(1);
-        await expect(next.conversation.submit(input('どうなった？'))).resolves.toMatchObject({ kind: 'assistant_response' });
+        await expect(next.conversation.submit(input('What’s happening?'))).resolves.toMatchObject({ kind: 'assistant_response' });
         expect(call.mock.calls[1]?.[0]).toContain(notice);
-        expect(call.mock.calls[1]?.[0]).toContain('どうなった？');
+        expect(call.mock.calls[1]?.[0]).toContain('What’s happening?');
         expect(handler).toHaveBeenCalledTimes(1);
       } finally {
         tree.conversationProps().onExit(
@@ -522,9 +522,9 @@ describe('runTui', () => {
           kind: 'execute', task: 'Original proposal', origin: 'accept',
         });
         expect(call).toHaveBeenCalledTimes(1);
-        await next.conversation.submit(input('どうなった？'));
+        await next.conversation.submit(input('What’s happening?'));
         expect(call.mock.calls[1]?.[0]).toContain(notice);
-        expect(call.mock.calls[1]?.[0]).toContain('どうなった？');
+        expect(call.mock.calls[1]?.[0]).toContain('What’s happening?');
         expect(dispatch).toHaveBeenCalledTimes(1);
       } finally {
         tree.conversationProps().onExit(
@@ -580,10 +580,10 @@ describe('runTui', () => {
           }
           const records = next.conversation.snapshotHistory?.().filter((message) => message.operationResult);
           expect(records?.map((message) => message.content)).toEqual([notice]);
-          await expect(next.conversation.submit(input('どうなった？'))).resolves.toMatchObject({ kind: 'assistant_response' });
+          await expect(next.conversation.submit(input('What’s happening?'))).resolves.toMatchObject({ kind: 'assistant_response' });
           expect(call).toHaveBeenCalledTimes(2);
           expect(call.mock.calls[1]?.[0]).toContain(notice);
-          expect(call.mock.calls[1]?.[0]).toContain('どうなった？');
+          expect(call.mock.calls[1]?.[0]).toContain('What’s happening?');
         } finally {
           tree.conversationProps().onExit(
             { kind: 'result', result: { action: 'cancel', task: '' } }, { history: [], queue: [] },
@@ -620,9 +620,9 @@ describe('runTui', () => {
         const notice = next.initialEntries.find((entry) => entry.role === 'system')?.content;
         expect(notice).toContain(reason);
         expect(next.conversation.snapshotHistory?.().map((message) => message.content)).toContain(notice);
-        await next.conversation.submit(input('積まれた？'));
+        await next.conversation.submit(input('Is it loaded?'));
         expect(call.mock.calls[2]?.[0]).toContain(reason);
-        expect(call.mock.calls[2]?.[0]).toContain('積まれた？');
+        expect(call.mock.calls[2]?.[0]).toContain('Is it loaded?');
         expect(dispatch).toHaveBeenCalledTimes(1);
       } finally {
         tree.conversationProps().onExit(
@@ -656,7 +656,7 @@ describe('runTui', () => {
         const notice = next.initialEntries.find((entry) => entry.role === 'system')?.content;
         expect(notice).toMatch(/cancel/i);
         expect(next.conversation.snapshotHistory?.().map((message) => message.content)).toContain(notice);
-        await next.conversation.submit(input('積まれた？'));
+        await next.conversation.submit(input('Is it loaded?'));
         expect(call.mock.calls[1]?.[0]).toContain(notice);
         expect(dispatch).toHaveBeenCalledTimes(1);
       } finally {

@@ -802,8 +802,8 @@ describe('ParallelRunner terminal sub-step statuses', () => {
       persona: 'security-review',
       content: '[SECURITY-REVIEW:1] approved',
     }));
-    // error 席は新セッションで1回再試行される。terminal のままにするため
-    // 再試行分も同じエラーを返す
+    // The error seat will be retryed in the new session.
+    // Returns the same error for retry
     queueAgentResponse(makeAgentResponse({
       persona: 'ai-antipattern-review-2nd',
       status: 'error',
@@ -823,7 +823,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(state.lastOutput).toBe(result.response);
   });
 
-  it('parse error で落ちた sub-step だけを新規セッションで再実行し、他の sub-step を再実行せず集約ルールを評価する', async () => {
+  it('Rerun sub-steps in new sessions, only sub-steps that fall with parse error, and evaluate collection rules without rerun other sub-steps', async () => {
     const { runner, deps } = makeRunner();
     const step = makeParallelStep();
     const state = makeState();
@@ -887,7 +887,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(result.response.retryCount).toBe(3);
   });
 
-  it('明示した any("error") で part timeout を集約し、親を done として再試行ルールへ渡す', async () => {
+  it('We’re going to have to do something like this. We’re going to do something like this', async () => {
     const { runner } = makeRunner();
     const step = makeErrorAwareParallelStep();
     const state = makeState();
@@ -922,7 +922,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
   });
 
   it.each(['provider_stream_parse_error', 'rate_limited'] as const)(
-    '%s の早期終端後は明示的 error 再試行を新しい1回目から数える',
+    '%s after the early termination of error New Retry 1 I’ll count from the circle',
     async (terminalKind) => {
       const { runner } = makeRunner();
       const step = makeErrorAwareParallelStep();
@@ -987,7 +987,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     },
   );
 
-  it('明示的 error 集約へ保存する詳細を機密除去後の UTF-8 byte 上限に収める', async () => {
+  it('Sets the UTF-8 byte upper bound after the classified removal to store the specific error collection', async () => {
     const { runner } = makeRunner();
     const step = makeErrorAwareParallelStep();
     const state = makeState();
@@ -996,7 +996,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
       if (evaluatedStep.name === 'security-review') return { index: 0, method: 'phase3_tag' };
       return undefined;
     });
-    const oversizedError = `api_key=top-secret ${'界'.repeat(MAX_AGENT_FAILURE_MESSAGE_BYTES)}`;
+    const oversizedError = `api_key=top-secret ${'World'.repeat(MAX_AGENT_FAILURE_MESSAGE_BYTES)}`;
     const errorResponse = makeAgentResponse({
       persona: 'ai-antipattern-review-2nd',
       status: 'error',
@@ -1314,7 +1314,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
       error: 'Security reviewer failed after retry.',
       failureCategory: 'provider_error',
     }));
-    // 再試行分も同じエラー（terminal 維持）
+    // Retry is the same error.
     queueAgentResponse(makeAgentResponse({
       persona: 'security-review',
       status: 'error',
@@ -1777,7 +1777,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
       persona: 'security-review',
       content: '[SECURITY-REVIEW:1] approved',
     }));
-    // 再試行は成功するが sessionId を返さない
+    // Retry will succeed, but will not return sessionId
     queueAgentResponse({
       ...makeAgentResponse({
         persona: 'ai-antipattern-review-2nd',
@@ -1790,7 +1790,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     const result = await runner.runParallelStep(step, state, 'test task', 5, updateSession);
 
     expect(result.response.status).toBe('done');
-    // 劣化していた旧セッションが resume 対象に残らない（undefined で削除）
+    // (Defaulting old session with unspecified list)
     expect(updateSession).toHaveBeenCalledWith(expect.stringContaining('ai-antipattern-review-2nd'), undefined);
   });
 
@@ -1812,7 +1812,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
 
     const result = await runner.runParallelStep(step, state, 'test task', 5, vi.fn());
 
-    // rate limit は新セッション再試行の対象外（既存の rate_limited 経路に委ねる）
+    // ?php $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar = $bar; $bar = $bar; $bar = $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar = $bar = $bar; $bar; $bar = $bar; $bar = $bar; $bar = $bar; $bar; $bar = $bar = $bar; $bar = $bar = $barbar = $bar = $bar; $bar = $bar = $bar = $bar = $bar = $bar $barbarbarbarbar = $bar $bar $bar $bar $barbar $bar $bar $bar = $bar $bar $bar $bar $bar $bar $bar $bar $bar $bar $
     expect(vi.mocked(executeAgent)).toHaveBeenCalledTimes(2);
     expect(result.response.status).toBe('error');
   });
@@ -1831,7 +1831,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
       persona: 'security-review',
       content: '[SECURITY-REVIEW:1] approved',
     }));
-    // 再試行分も同じエラー（terminal 維持）
+    // Retry is the same error.
     queueAgentResponse(makeAgentResponse({
       persona: 'ai-antipattern-review-2nd',
       status: 'error',
@@ -1905,8 +1905,8 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     }
   });
 
-  it('同じ周回・同じ試行の fallback では、結論済みの sub-step を実行せず1回目の結果で集約する', async () => {
-    // Given: 1回目の試行で片方が rate_limited、もう片方が done
+  it('So we’re going to go through the same loop and the same test and the same particleback', async () => {
+    // I'm going to do this in a different color.
     const { runner } = makeRunner();
     const step = makeParallelStep();
     const state = makeState();
@@ -1916,7 +1916,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(rateLimited.response.status).toBe('rate_limited');
     giveBackConsumedStepIterations(state, step, rateLimited);
 
-    // When: 同じ周回（stepIteration）・同じ試行（iteration）の fallback でやり直す
+    // When: Same lap stepIteration)- Same trial iteration) fallback Contact Us
     const retried = await runner.runParallelStep(
       step, state, 'test task', 5, vi.fn(), makeRateLimitFallbackRuntime(state.iteration), 1,
     );
@@ -1932,8 +1932,8 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(state.stepOutputs.get(CONCLUDED_REVIEW)?.content).toBe('[STEP:1] approved on call 1');
   });
 
-  it('live intervention の指示が届いている fallback では、結論済みだった sub-step も指示つきで実行し直す', async () => {
-    // Given: 1回目の試行で片方が rate_limited、もう片方が done。やり直しの前に指示が1件届いている
+  it('If you’ve got a lot of instructions for the live interpreter, you’ve already reached a decision', async () => {
+    // I'm going to do it again. I'm going to do it again.
     const { runner, deps } = makeRunner();
     const step = makeParallelStep();
     const state = makeState();
@@ -1964,7 +1964,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     };
     (deps.engineOptions as { liveIntervention?: LiveInterventionChannel }).liveIntervention = liveIntervention;
 
-    // When: 同じ周回・同じ試行の fallback でやり直す
+    // When: Redo with the same circle and the same test
     const retried = await runner.runParallelStep(
       step, state, 'test task', 5, vi.fn(), makeRateLimitFallbackRuntime(state.iteration), 1,
     );
@@ -1981,8 +1981,8 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(state.stepOutputs.get(CONCLUDED_REVIEW)?.content).toBe('[STEP:1] approved on call 2');
   });
 
-  it('結論を再利用した fallback の途中で live intervention の指示が届いたら、やり直しで結論済みだった sub-step も指示つきで実行する', async () => {
-    // Given: 1回目の試行で片方が rate_limited、もう片方が done。fallback の開始時点では指示が届いていない
+  it('If you’re in the middle of a live interpreter that’s re-used the decision, and when you get the instructions for the live execution, then you’re done', async () => {
+    // I'm going to start with the first test.
     const { runner, deps } = makeRunner();
     deps.stepExecutor.drainReportFiles = vi.fn(() => []);
     const step = makeParallelStep();
@@ -1993,7 +1993,7 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     expect(rateLimited.response.status).toBe('rate_limited');
     giveBackConsumedStepIterations(state, step, rateLimited);
     const livePrompt = 'LIVE INSTRUCTION: also check X';
-    // fallback で rate_limited だった sub-step が Phase 1 を終えた時点から、指示が1件届いている
+    // So, we're going to go through the code and we're going to go through the code.
     const isInstructionIssued = (): boolean => agentCallCount(RATE_LIMITED_REVIEW) >= 2;
     const liveIntervention: LiveInterventionChannel = {
       read: () => {
@@ -2021,12 +2021,12 @@ describe('ParallelRunner terminal sub-step statuses', () => {
     };
     (deps.engineOptions as { liveIntervention?: LiveInterventionChannel }).liveIntervention = liveIntervention;
 
-    // When: 同じ周回・同じ試行の fallback でやり直す
+    // When: Redo with the same circle and the same test
     const retried = await runner.runParallelStep(
       step, state, 'test task', 5, vi.fn(), makeRateLimitFallbackRuntime(state.iteration), 1,
     );
 
-    // Then: 指示なしの試行では結論を再利用し、指示が届いた後のやり直しでは両方の sub-step を指示つきで実行する
+    // Then: In a trial without instructions, re-use the conclusion, and when the instructions are received, execute both sub-steps under-steps under instructions
     const instructionsOf = (persona: string): string[] => vi.mocked(executeAgent).mock.calls
       .filter(([calledPersona]) => calledPersona === persona)
       .map(([, instruction]) => String(instruction));
@@ -2047,22 +2047,22 @@ describe('ParallelRunner terminal sub-step statuses', () => {
 
   it.each([
     {
-      difference: 'fallback がない',
+      difference: 'fallback Not available',
       retryStepIteration: 1,
       buildRuntime: (_iteration: number): RuntimeStepResolution | undefined => undefined,
     },
     {
-      difference: '周回（親の step iteration）が違う',
+      difference: 'It’s the father of the mother of the ring step iteration)That’s not true',
       retryStepIteration: 2,
       buildRuntime: (iteration: number): RuntimeStepResolution | undefined => makeRateLimitFallbackRuntime(iteration),
     },
     {
-      difference: '試行（fallback の originalIteration）が違う',
+      difference: 'Tests fallback  originalIteration)That’s not true',
       retryStepIteration: 1,
       buildRuntime: (iteration: number): RuntimeStepResolution | undefined => makeRateLimitFallbackRuntime(iteration + 1),
     },
-  ])('$difference 再実行では、結論済みだった sub-step も実行し直す', async ({ retryStepIteration, buildRuntime }) => {
-    // Given: 1回目の試行で片方が rate_limited、もう片方が done
+  ])('$difference In re-run, it was concluded sub-step Don’t run', async ({ retryStepIteration, buildRuntime }) => {
+    // I'm going to do this in a different color.
     const { runner } = makeRunner();
     const step = makeParallelStep();
     const state = makeState();

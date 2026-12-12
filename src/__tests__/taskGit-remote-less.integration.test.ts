@@ -55,7 +55,7 @@ describe('remote-less shared clone branch publication', () => {
     expect(readFileSync(join(cloneDir, 'result.txt'), 'utf-8')).toBe('failed-run fix\n');
   });
 
-  it('named remoteへ直接pushし、projectCwd relayを使わない', () => {
+  it('named remote to direct push I don’t know projectCwd relay Not used', () => {
     git(cloneDir, ['remote', 'add', 'upstream', originDir]);
     const cloneTip = git(cloneDir, ['rev-parse', 'takt/failed-task']);
 
@@ -65,14 +65,14 @@ describe('remote-less shared clone branch publication', () => {
     expect(() => git(projectDir, ['rev-parse', 'refs/heads/takt/failed-task'])).toThrow();
   });
 
-  it('remoteありの直接push失敗時はrelayへフォールバックしない', () => {
+  it('Do not fall back directly to ”relay” when you have a request', () => {
     git(cloneDir, ['remote', 'add', 'upstream', join(rootDir, 'missing.git')]);
 
     expect(() => publishTaskBranch(cloneDir, projectDir, 'takt/failed-task')).toThrow();
     expect(() => git(projectDir, ['rev-parse', 'refs/heads/takt/failed-task'])).toThrow();
   });
 
-  it('複数のnon-origin remoteがある場合は公開先を推測しない', () => {
+  it('Do not guess where to go if you have multiple non-origine memory posts', () => {
     git(cloneDir, ['remote', 'add', 'upstream', originDir]);
     git(cloneDir, ['remote', 'add', 'backup', originDir]);
 

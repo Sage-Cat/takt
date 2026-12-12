@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { parseParts } from '../core/workflow/engine/task-decomposer.js';
 
 describe('parseParts', () => {
-  it('最後のjsonコードブロックをパースする', () => {
+  it('Pass the last json code block', () => {
     const content = [
-      '説明',
+      'Description',
       '```json',
       '[{"id":"old","title":"old","instruction":"old"}]',
       '```',
-      '最終案',
+      'Final plan',
       '```json',
       '[{"id":"a","title":"A","instruction":"Do A"},{"id":"b","title":"B","instruction":"Do B"}]',
       '```',
@@ -29,13 +29,13 @@ describe('parseParts', () => {
     });
   });
 
-  it('jsonコードブロックがない場合はエラー', () => {
+  it('Error if there is no json block', () => {
     expect(() => parseParts('no json', 3)).toThrow(
       'Team leader output must include a ```json ... ``` block',
     );
   });
 
-  it('initial_max_partsを超えたらエラー', () => {
+  it('Error when crossing initial_max_parts', () => {
     const content = '```json\n[{"id":"a","title":"A","instruction":"Do A"},{"id":"b","title":"B","instruction":"Do B"}]\n```';
 
     expect(() => parseParts(content, 1)).toThrow(
@@ -43,7 +43,7 @@ describe('parseParts', () => {
     );
   });
 
-  it('initial_max_parts未指定時はpart数を制限しない', () => {
+  it('?php $a = $a = $b = $b; $b = $b = $b; $b = $b = $b; $b = $b = $b; $b = $b = $b; $b = $b = $b; $b = $b; $b = $b = $b = $b; $b = $b = $b; $b = $b; $b = $b = $b = $b; $b = $b = $b = $bc; $b = $b = $b = $bc; $b = $bc; $b = $b = $bar; $b = $b = $b; $b = $b = $bc = $b = $b = $bbbc = $b = $b = $b = $b = $bb = $b = $b; $bbbc = $bc = $b = $b = $b = $b = $b = $bbbbb; $b; $b; $b; $b; $b = $b = $bbbbb', () => {
     const entries = Array.from(
       { length: 25 },
       (_, index) => ({ id: `p${index + 1}`, title: `P${index + 1}`, instruction: 'Do it' }),
@@ -53,7 +53,7 @@ describe('parseParts', () => {
     expect(parseParts(content)).toHaveLength(25);
   });
 
-  it('必須フィールドが不足したらエラー', () => {
+  it('Error if the required field is missing', () => {
     const content = '```json\n[{"id":"a","title":"A"}]\n```';
 
     expect(() => parseParts(content, 3)).toThrow(
@@ -61,7 +61,7 @@ describe('parseParts', () => {
     );
   });
 
-  it('jsonコードブロックが配列でない場合はエラー', () => {
+  it('Error if json block is not an array', () => {
     const content = '```json\n{"not":"array"}\n```';
 
     expect(() => parseParts(content, 3)).toThrow(
@@ -69,7 +69,7 @@ describe('parseParts', () => {
     );
   });
 
-  it('空配列の場合はエラー', () => {
+  it('Error for empty array', () => {
     const content = '```json\n[]\n```';
 
     expect(() => parseParts(content, 3)).toThrow(
@@ -77,7 +77,7 @@ describe('parseParts', () => {
     );
   });
 
-  it('重複したpart idがある場合はエラー', () => {
+  it('Error if you have duplicate past id', () => {
     const content = [
       '```json',
       '[{"id":"dup","title":"A","instruction":"Do A"},{"id":"dup","title":"B","instruction":"Do B"}]',
@@ -87,7 +87,7 @@ describe('parseParts', () => {
     expect(() => parseParts(content, 3)).toThrow('Duplicate part id: dup');
   });
 
-  it('timeout continuation 用の予約済み part id はエラー', () => {
+  it('A reserved part id for timeout connection is an error', () => {
     const content = [
       '```json',
       '[{"id":"timeout-continuation-2","title":"A","instruction":"Do A"}]',
@@ -99,7 +99,7 @@ describe('parseParts', () => {
     );
   });
 
-  it('part に timeout_ms が含まれる場合はエラー', () => {
+  it('Error if part contains timeout_ms', () => {
     const content = '```json\n[{"id":"a","title":"A","instruction":"Do A","timeout_ms":1200}]\n```';
 
     expect(() => parseParts(content, 3)).toThrow(

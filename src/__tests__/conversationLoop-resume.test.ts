@@ -1270,7 +1270,7 @@ describe('/issue command', () => {
 
   it('should treat inline /issue text and /issueX as ordinary messages without fetching Issues', async () => {
     setupRawStdin(toRawInputs([
-      'この /issue #456 を説明して',
+      'This /issue #456 Explain',
       '/issueX 456',
       '/go',
     ]));
@@ -1305,9 +1305,9 @@ describe('/issue command', () => {
     expect(sourceContexts).toEqual([formattedIssue(123), formattedIssue(123)]);
     expect(summaryOptions[0]?.sourceContext).toBe(formattedIssue(123));
     expect(summaryOptions[0]?.history.filter((message) => message.role === 'user').map((message) => message.content))
-      .toEqual(['この /issue #456 を説明して', '/issueX 456']);
+      .toEqual(['This /issue #456 Explain', '/issueX 456']);
     expect(capture.callCount).toBe(3);
-    expect(capture.prompts[0]).toContain('この /issue #456 を説明して');
+    expect(capture.prompts[0]).toContain('This /issue #456 Explain');
     expect(capture.prompts[1]).toContain('/issueX 456');
     expect(result.action).toBe('execute');
   });
@@ -1533,7 +1533,7 @@ describe('/verify command', () => {
 describe('/go command', () => {
   describe.each(['en', 'ja'] as const)('inline utterance in %s', (lang) => {
     it.each([false, true])('renders the real /go prompt without merging the utterance when history=%s', async (hasHistory) => {
-      const note = lang === 'ja' ? 'それでお願いします' : 'That works for me.';
+      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
       setupRawStdin(toRawInputs([...(hasHistory ? ['Implement authentication.'] : []), `/go ${note}`]));
       const { provider, capture } = createScenarioProvider([
         ...(hasHistory ? [{ content: 'Use iOS only.' }] : []),

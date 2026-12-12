@@ -263,7 +263,7 @@ describe('MCP task goal integration', () => {
     });
     const output = await list();
     expect(output.tasks[0]).toMatchObject({ name: 'missing', goalIntegration: 'unknown' });
-    expect(output.tasks[0]?.goalIntegrationReason).toEqual(expect.stringMatching(/commit.*(?:missing|not found|unavailable|cannot|could not)|コミット.*(?:見つから|存在し|読み取れ)/i));
+    expect(output.tasks[0]?.goalIntegrationReason).toEqual(expect.stringMatching(/commit.*(?:missing|not found|unavailable|cannot|could not)|Commitment.*(?:They’ll find us|Contact Us|readable)/i));
     expect(output.tasks[1]).toMatchObject({ goalIntegration: 'integrated' });
     expect(vi.mocked(goalGit.runGoalGit).mock.calls[0]?.slice(0, 2)).toEqual([
       cwd, ['cat-file', '-e', '--', `${missingSha}^{commit}`],
@@ -359,9 +359,9 @@ describe('MCP task goal integration', () => {
   });
 
   it('bounds integration reasons to 64 KiB and preserves pagination without gaps', async () => {
-    const tasks = Array.from({ length: 12 }, (_, index) => task({ name: `task-${index}`, summary: '説明'.repeat(1000) }));
+    const tasks = Array.from({ length: 12 }, (_, index) => task({ name: `task-${index}`, summary: 'Description'.repeat(1000) }));
     vi.mocked(TaskRunner.prototype.listTaskStateItems).mockReturnValue(tasks);
-    vi.mocked(goalGit.resolveGoalBranchSha).mockRejectedValue(new Error('branch unavailable: ' + '理由'.repeat(1000)));
+    vi.mocked(goalGit.resolveGoalBranchSha).mockRejectedValue(new Error('branch unavailable: ' + 'Why?'.repeat(1000)));
     const names: unknown[] = [];
     let offset = 0;
     for (let pageIndex = 0; pageIndex < tasks.length; pageIndex++) {
@@ -569,10 +569,10 @@ describe('MCP goal operations', () => {
     expect((await getTaktGoal({ cwd: '/repo', goalId }, {})).isError).toBe(true);
   });
   it.each([false, true])('bounds large patrol responses and allows saved text retrieval with readOnly=%s', async (readOnly) => {
-    const goal: Goal = { ...goalRecord(), objective: '日本語'.repeat(30000),
-      workLog: Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: '記録'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' })),
-      questions: Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '質問'.repeat(20000), recipient: 'human', status: 'pending' })),
-      notifications: Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: '通知'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' })) };
+    const goal: Goal = { ...goalRecord(), objective: '\u20AC\u20A3'.repeat(30000),
+      workLog: Array.from({ length: 100 }, (_, index) => ({ id: `550e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, summary: '\u20AC\u20A3'.repeat(20000), recordedAt: '2026-10-14T00:00:00Z' })),
+      questions: Array.from({ length: 100 }, (_, index) => ({ id: `650e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Question'.repeat(20000), recipient: 'human', status: 'pending' })),
+      notifications: Array.from({ length: 100 }, (_, index) => ({ id: `750e8400-e29b-41d4-a716-${String(index).padStart(12, '0')}`, body: 'Notification'.repeat(20000), kind: 'custom', recordedAt: '2026-10-14T00:00:00Z' })) };
     goalDoubles.get.mockResolvedValue(goal);
     goalDoubles.list.mockResolvedValue({ goals: Array.from({ length: 60 }, () => goal), errors: [] });
     for (const result of [await getTaktGoal({ cwd: '/repo', goalId }, { readOnly }), await listTaktGoals({ cwd: '/repo', limit: 50 }, { readOnly })]) {
@@ -586,10 +586,10 @@ describe('MCP goal operations', () => {
     }
     const page = await getTaktGoal({ cwd: '/repo', goalId, path: 'workLog.summary', recordId: goal.workLog[99]!.id, maxBytes: 12 }, {});
     const first = JSON.parse(firstTextContent(page.content));
-    expect(first).toMatchObject({ content: '記録記録', totalBytes: 120000, nextOffset: 12, truncated: true });
+    expect(first).toMatchObject({ content: '\u20AC\u20A3\u20AC\u20A3', totalBytes: 120000, nextOffset: 12, truncated: true });
     const next = JSON.parse(firstTextContent((await getTaktGoal({ cwd: '/repo', goalId, path: 'objective', textOffset: 12, maxBytes: 12 }, {})).content));
     expect(next.offset).toBe(12);
-    expect(next.content).toBe('本語日本');
+    expect(next.content).toBe('\u20AC\u20A3\u20AC\u20A3');
   });
 });
 

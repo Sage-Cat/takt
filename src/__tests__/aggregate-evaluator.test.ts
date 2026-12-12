@@ -68,19 +68,19 @@ function stateWithError(stepName: string): WorkflowState {
 }
 
 describe('AggregateEvaluator', () => {
-  it('all() は全sub-stepの確定ラベルが一致するときだけ真になる', () => {
+  it('We’re going to return true', () => {
     expect(new AggregateEvaluator(parent(), state({ architecture: 0, coding: 0 }))
       .evaluateCondition(aggregate('all("approved")'))).toBe(true);
     expect(new AggregateEvaluator(parent(), state({ architecture: 0, coding: 1 }))
       .evaluateCondition(aggregate('all("approved")'))).toBe(false);
   });
 
-  it('any() はいずれかのsub-stepの確定ラベルが一致するとき真になる', () => {
+  it('We’re going to have to return true if any of these sub-steps match', () => {
     expect(new AggregateEvaluator(parent(), state({ architecture: 0, coding: 1 }))
       .evaluateCondition(aggregate('any("needs_fix")'))).toBe(true);
   });
 
-  it('terminal error を明示的な error 集約ラベルとして評価する', () => {
+  it('Rat the terminal error as an explicit error collection label', () => {
     const evaluatedState = stateWithError('coding');
     const evaluator = new AggregateEvaluator(parent(), evaluatedState);
 
@@ -232,17 +232,17 @@ describe('AggregateEvaluator', () => {
       .evaluateCondition(aggregate('all("approved")'))).toBe(false);
   });
 
-  it('順序付きall() は各sub-stepのラベル列が一致しなければ偽になる', () => {
+  it('We’re going to have to do this in order. We’re going to do this in order', () => {
     expect(new AggregateEvaluator(parent(), state({ architecture: 1, coding: 0 }))
       .evaluateCondition(aggregate('all("approved", "needs_fix")'))).toBe(false);
   });
 
-  it('順序付きall() は各sub-stepの確定conditionが同じ順序で一致するとき真になる', () => {
+  it('We’re going to have to do that', () => {
     expect(new AggregateEvaluator(parent(), state({ architecture: 0, coding: 1 }))
       .evaluateCondition(aggregate('all("approved", "needs_fix")'))).toBe(true);
   });
 
-  it('順序付きall() はcondition数とsub-step数が異なるとき偽になる', () => {
+  it('We’re going to have to do this in reverse order', () => {
     expect(new AggregateEvaluator(parent(), state({ architecture: 0, coding: 1 }))
       .evaluateCondition(aggregate('all("approved", "needs_fix", "blocked")'))).toBe(false);
   });
@@ -250,12 +250,12 @@ describe('AggregateEvaluator', () => {
   it.each([
     'when(true)',
     'approved && when(true)',
-  ])('all() はsub-stepで確定した非semantic condition %s の全体と照合する', (condition) => {
+  ])('all() sub-step Defined in non semantic condition %s align with the whole', (condition) => {
     expect(new AggregateEvaluator(parent([condition]), state({ architecture: 0, coding: 0 }))
       .evaluateCondition(aggregate(`all(${JSON.stringify(condition)})`))).toBe(true);
   });
 
-  it('any() はsub-stepで確定した非semantic conditionの全体と照合する', () => {
+  it('Here’s how it works', () => {
     expect(new AggregateEvaluator(parent(['when(true)', 'approved']), state({ architecture: 0, coding: 1 }))
       .evaluateCondition(aggregate('any("when(true)")'))).toBe(true);
   });
@@ -264,17 +264,17 @@ describe('AggregateEvaluator', () => {
     { aggregateCondition: 'all("when( true )")', indexes: { architecture: 0, coding: 0 } },
     { aggregateCondition: 'all("when( true )", "approved")', indexes: { architecture: 0, coding: 1 } },
     { aggregateCondition: 'any("when( true )")', indexes: { architecture: 0, coding: 1 } },
-  ])('$aggregateCondition はsub-step conditionと同じ標準形で照合する', ({ aggregateCondition, indexes }) => {
+  ])('$aggregateCondition sub-step condition Determine the same standard form', ({ aggregateCondition, indexes }) => {
     expect(new AggregateEvaluator(parent(['when(true)', 'approved']), state(indexes))
       .evaluateCondition(aggregate(aggregateCondition))).toBe(true);
   });
 
-  it.each(['all', 'any'] as const)('%s() は確定conditionがないsub-stepを一致扱いしない', (aggregateType) => {
+  it.each(['all', 'any'] as const)('%s() I’m sure condition Not available sub-step not matching', (aggregateType) => {
     expect(new AggregateEvaluator(parent(), state({}))
       .evaluateCondition(aggregate(`${aggregateType}("approved")`))).toBe(false);
   });
 
-  it('aggregate以外のconditionとparallelを持たないstepは偽になる', () => {
+  it('We’re going to have to return false', () => {
     const nonParallel = parent();
     nonParallel.parallel = undefined;
 

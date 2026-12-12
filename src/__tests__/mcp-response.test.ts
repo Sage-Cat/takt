@@ -8,7 +8,7 @@ import { getGoalInputSchema, getRunInputSchema, goalWriteInputSchema } from '../
 import { GoalSchema } from '../infra/goals/schema.js';
 
 describe('bounded MCP responses', () => {
-  it.each(['a', '日本語', '\\"\n\u0000', '😀'])('bounds escaped UTF-8 text and retains valid JSON for %j', (character) => {
+  it.each(['a', '\u20AC\u20A3\u20B9', '\\"\n\u0000', '😀'])('bounds escaped UTF-8 text and retains valid JSON for %j', (character) => {
     const result = jsonResult({ status: 'created', body: character.repeat(70000) });
     expect(result.isError).toBeUndefined();
     expect(responseBytes(result)).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
@@ -59,11 +59,11 @@ describe('bounded MCP responses', () => {
   });
   it('preserves real errors and small text', () => {
     expect(textResult('failed', true)).toEqual({ isError: true, content: [{ type: 'text', text: 'failed' }] });
-    expect(responseBytes(textResult('失敗'.repeat(50000), true))).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
+    expect(responseBytes(textResult('Failed'.repeat(50000), true))).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
     expect(jsonResult({ ok: true })).toEqual({ content: [{ type: 'text', text: '{"ok":true}' }] });
   });
   it.each([false, true])('updates the returned range when final JSON escaping shortens a text page (tail=%s)', (tail) => {
-    const text = '先頭' + '\u0000'.repeat(8000) + '末尾';
+    const text = 'Start:' + '\u0000'.repeat(8000) + ':end.';
     const original = sliceUtf8(text, 0, 4096, tail);
     const result = jsonResult({ metadata: { task: '\u0000'.repeat(6000), workflow: '\u0000'.repeat(6000) }, page: original });
     const payload = JSON.parse(firstTextContent(result.content));
@@ -74,7 +74,7 @@ describe('bounded MCP responses', () => {
     expect(page.content).toBe(Buffer.from(text).subarray(page.offset, page.offset + page.returnedBytes).toString('utf8'));
     const next = sliceUtf8(text, page.nextOffset, 4096, tail);
     if (tail) {
-      expect(page.content.endsWith('末尾')).toBe(true);
+      expect(page.content.endsWith(':end.')).toBe(true);
       expect(next.offset + next.returnedBytes).toBe(page.offset);
     } else expect(next.offset).toBe(page.offset + page.returnedBytes);
   });
@@ -99,7 +99,7 @@ describe('bounded MCP responses', () => {
 
 describe('UTF-8 text ranges', () => {
   it('reassembles forward ranges without splitting multibyte characters', () => {
-    const original = '日本語😀'.repeat(20);
+    const original = '\u20AC\u20A3\u20B9😀'.repeat(20);
     let text = '';
     let offset = 0;
     for (;;) {
@@ -112,7 +112,7 @@ describe('UTF-8 text ranges', () => {
     expect(text).toBe(original);
   });
   it('reassembles backward ranges and handles complete and exhausted ranges', () => {
-    const original = '先頭日本語😀末尾';
+    const original = 'Start:\u20AC\u20A3\u20B9😀:end.';
     let text = '';
     let offset = 0;
     for (;;) {
@@ -129,7 +129,7 @@ describe('UTF-8 text ranges', () => {
 
 describe('goal response projections', () => {
   it('bounds human verification previews and keeps the complete saved field retrievable', () => {
-    const humanChecks = '画面を開いて結果を確認する。'.repeat(1000);
+    const humanChecks = 'Open the screen and check the results.'.repeat(1000);
     const pullRequest = { number: 1950, url: 'https://github.com/example/project/pull/1950' };
     const goal = GoalSchema.parse({ ...goalRecord(), pullRequest,
       completion: { goalBranch: 'goal', goalSha: 'a'.repeat(40), targetBranch: 'main', summary: 'evidence', humanChecks,
@@ -151,8 +151,8 @@ describe('goal response projections', () => {
     for (const limit of [0, 51, 1.5]) expect(getRunInputSchema.safeParse({ cwd: '/project', runSlug: 'run', limit }).success).toBe(false);
   });
   it('selects stored fields and record IDs and rejects missing fields', () => {
-    const root = { workLog: [{ id: 'record', summary: '日本語' }] };
-    expect(selectGoalValue(root, 'workLog.summary', 'record')).toBe('日本語');
+    const root = { workLog: [{ id: 'record', summary: '\u20AC\u20A3\u20B9' }] };
+    expect(selectGoalValue(root, 'workLog.summary', 'record')).toBe('\u20AC\u20A3\u20B9');
     expect(goalValuePage('abcdef', { textOffset: 2, maxBytes: 4 })).toMatchObject({ content: 'cdef', offset: 2 });
     expect(goalValuePage(1, {})).toEqual({ value: 1 });
     expect(() => selectGoalValue(root, 'missing')).toThrow();
@@ -164,10 +164,10 @@ describe('goal response projections', () => {
     expect(goalWriteSummary(goalRecord())).toMatchObject({ status: 'created', executionStatus: 'active' });
     expect(completionSummary(undefined)).toBeUndefined();
     expect(integrationSummary({ status: 'merged', goal: goalRecord() })).toMatchObject({ status: 'merged', goal: { status: 'created' } });
-    expect(questionSummary({ id: 'q', body: '質問', status: 'pending', recipient: 'human' })).toMatchObject({ id: 'q', body: '質問' });
+    expect(questionSummary({ id: 'q', body: 'Question', status: 'pending', recipient: 'human' })).toMatchObject({ id: 'q', body: 'Question' });
   });
   it('reports how much question text and how many options were omitted', () => {
-    const text = '日本語'.repeat(1000);
+    const text = '\u20AC\u20A3\u20B9'.repeat(1000);
     const result = questionSummary({ id: 'q', body: text, status: 'answered', recipient: 'human',
       options: [text, 'a', 'b', 'c'], recommendation: text,
       answer: { answeredBy: 'human' as const, text, source: 'tui', answeredAt: '2026-10-14T00:00:00Z' } });
@@ -180,7 +180,7 @@ describe('goal response projections', () => {
     })).toBe(true);
   });
   it('keeps original goal totals accurate when final output further shortens previews', () => {
-    const text = '日本語'.repeat(3000);
+    const text = '\u20AC\u20A3\u20B9'.repeat(3000);
     const goal = GoalSchema.parse({ ...goalRecord(), objective: text,
       workLog: [{ id: goalRecord().id, summary: text, recordedAt: '2026-10-14T00:00:00Z' }],
       questions: [{ id: goalRecord().id, body: text, recipient: 'human', status: 'pending' }],

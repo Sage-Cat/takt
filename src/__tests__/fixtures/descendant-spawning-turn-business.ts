@@ -4,13 +4,13 @@ import { createInterface } from 'node:readline';
 import type { TurnBusiness } from '../../features/daemonTurn/processRuntime.js';
 
 /**
- * プロバイダーの SDK が `spawnManagedProcess` を通らずに起こした子（`detached` なし）の代わり。
- * 子孫の PID は `descendants:<pid>,...` の進捗で知らせる。
+ * The provider SDK  `spawnManagedProcess` Children that have not passed through`detached` instead of)
+ * The offspring' PIDs will be informed by their progress.
  *
- * - TAKT_TEST_TURN_ABORT=ignore（既定）: execute は決して終わらない。子のハンドルがイベントループを生かし続ける。
- * - TAKT_TEST_TURN_ABORT=honor: 中断で `interrupted` を返すが、子は残す。
- * - TAKT_TEST_TURN_DROPS_SIGTERM_LISTENERS=1: SDK が SIGTERM のリスナーを外した状況を作る。
- * - TAKT_TEST_TURN_DELAYED_CHILD_SHUTDOWN=1: 直接の子が SIGTERM を受け取ってから時間をおいて終了する。
+ * - TAKT_TEST_ABORT=ignore (specified): excretion is never over. The child's handle keeps the event loop alive.
+ * - TAKT_TEST_TURN_ABORT=honor: Interrupt `interrupted` . . . . but leave the child.
+ * - TAKT_TEST_DROUPS_SIXM_LISTENTES=1:
+ * - TAKT_TEST_DELYN_CHLIED_SHUTDOWN=1: Finish a while after the direct child receives SIGTERM.
  */
 export function createTurnBusiness(): TurnBusiness {
   return {

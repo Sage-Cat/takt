@@ -544,7 +544,7 @@ describe('IT: config provider_options reflection', () => {
         return {
           ...makeDoneResponse(),
           persona: 'selector',
-          structuredOutput: { selected_ids: ['frontend'], rationale: '界'.repeat(1_000) },
+          structuredOutput: { selected_ids: ['frontend'], rationale: 'World'.repeat(1_000) },
         };
       }
       return makeDoneResponse();

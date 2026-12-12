@@ -108,7 +108,7 @@ async function inquiryDaemon(options: { slack: boolean; failPost?: string }) {
     }),
   };
   vi.spyOn(slackClient, 'createSlackClient').mockReturnValue(client);
-  // ファイル監視の自動通知と idle 終了を止め、同じ watcher の実行を changed/drain で進める。
+  // Auto Notifications for File Monitoring and closing and running the same watcher in changed/ dry.
   vi.spyOn(watchDirectories, 'startDirectoryWatcher').mockReturnValue({ wake() {}, async drain() {}, async close() {} });
   const startLoop = watchLoops.startWatchLoop;
   vi.spyOn(watchLoops, 'startWatchLoop').mockImplementation((interval, observe, onError) => interval === 500
@@ -208,12 +208,12 @@ it.each(['manager', 'director'])('retries %s Slack updates across human director
       await f.tick();
       expect(f.messages.get(failedChannel)).toEqual(previous);
       if (route === 'director' && failedChannel === 'director') {
-        // 同じ会話の Slack 更新が失敗しても snapshot は配送される。
+        // Even if the Slick update of the same conversation fails, Snapshot will be delivered.
         await vi.waitFor(() => expect(f.tui.getSnapshot().items.filter(item => item.kind === 'inquiry' && item.inquiry.question.id === question.id))
           .toHaveLength(0));
       }
       await f.tick();
-      // 昇格は配送された snapshot、戻しは画面と同じ refresh で観測する。
+      // The raise was delivered. Snapshot, and return is observed at the same time as the screen.
       if (route === 'director') {
         await vi.waitFor(() => expect(f.tui.getSnapshot().items.filter(item => item.kind === 'inquiry' && item.inquiry.question.id === question.id))
           .toHaveLength(0));
@@ -661,7 +661,7 @@ it('reports corrupt tasks and patrols ordinary active goals while excluding awai
 
 async function savePendingEpic() {
   const globalConfigDirectory = join(directory, 'global');
-  const workspace = await createWorkspace({ globalConfigDirectory, name: '結合確認待ち', repositoryDirectories: [] });
+  const workspace = await createWorkspace({ globalConfigDirectory, name: 'Waiting for binding confirmation', repositoryDirectories: [] });
   await writeFile(join(globalConfigDirectory, 'workspaces', workspace.id, 'workspace.json'), JSON.stringify({
     ...workspace, repositoryDirectories: [directory],
   }));
@@ -685,7 +685,7 @@ it('keeps a pending Epic active after all goals complete and becomes idle only a
   expect((await source.patrols()).filter((target) => target.workspaceId === context.workspaceId))
     .toMatchObject([{ epicIds: [context.epicId] }]);
   await abortEpic({ globalConfigDirectory: context.globalConfigDirectory, workspaceId: context.workspaceId,
-    epicId: context.epicId, reason: '確認を中止する' });
+    epicId: context.epicId, reason: 'Cancel confirmation' });
   expect(await source.hasWork(files)).toBe(false);
   expect((await source.patrols()).filter((target) => target.workspaceId === context.workspaceId)).toEqual([]);
   expect(await getEpic({ globalConfigDirectory: context.globalConfigDirectory, workspaceId: context.workspaceId, epicId: context.epicId }))

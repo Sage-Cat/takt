@@ -108,7 +108,7 @@ const version = { revision: 1, stateSequence: 1, operationId: 'operation' };
 
 function proposal(revision = 4) {
   const pending = { proposalId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', revision, managerId: conversationId({ kind: 'repository', repositoryDirectory: '/blog' }), repositoryDirectory: '/blog',
-    summary: { objective: revision === 4 ? '記事一覧' : '検索付き記事一覧', outOfScope: ['記事編集'], acceptanceCriteria: ['公開記事を一覧できる'], constraints: [] } };
+    summary: { objective: revision === 4 ? 'List of articles' : 'List of articles with search', outOfScope: ['Editing'], acceptanceCriteria: ['You can list public articles'], constraints: [] } };
   return { kind: 'pending' as const, state: { conversationId: id, assignment: { kind: 'daemon' as const }, revision,
     proposals: [pending], approvals: [], running: null, interrupted: false } };
 }
@@ -125,7 +125,7 @@ function proposalNotice(eventId: string, revision = 4, objective?: string) {
 function redisplayNotice(eventId: string) {
   const first = proposalNotice(eventId, 4, 'A'.repeat(60000));
   const second = { ...proposal().state.proposals[0]!, proposalId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-    summary: { ...proposal().state.proposals[0]!.summary, objective: '案 B' } };
+    summary: { ...proposal().state.proposals[0]!.summary, objective: 'That’s a plan B' } };
   return { ...first, proposalEvent: { proposals: [...first.proposalEvent.proposals, second] } };
 }
 
@@ -314,10 +314,10 @@ it('closes the Slack Issue confirmation without dismissing or registering the pr
   try {
     await port.receiveAction(endpoint, SLACK_GOAL_APPROVE, value);
     const blocks = client.postThreadMessage.mock.calls[0]![2]!;
-    const cancel = proposalButtons(blocks).find((button) => button.text.text === '登録案に戻る')!;
+    const cancel = proposalButtons(blocks).find((button) => button.text.text === 'Return to proposal')!;
     await port.receiveAction({ ...endpoint, messageTs: 'confirmation-message' }, cancel.action_id!, cancel.value!);
     expect(client.updateMessage).toHaveBeenCalledExactlyOnceWith({ channelId: endpoint.channelId, parentTs: 'confirmation-message' },
-      '登録案から操作を続けられます。', [{ type: 'section', text: { type: 'plain_text', text: '登録案から操作を続けられます。' } }]);
+      'Continue from the goal proposal.', [{ type: 'section', text: { type: 'plain_text', text: 'Continue from the goal proposal.' } }]);
     expect(input.submit).not.toHaveBeenCalled();
   } finally { await port.close(); }
 });
@@ -419,7 +419,7 @@ it('posts a long Director reply once as full text after escaping mentions', asyn
   try {
     await port.receive(endpoint, 'status');
     const mention = '<!channel>';
-    const body = 'あ'.repeat(12_000 - mention.length) + mention;
+    const body = 'Oh'.repeat(12_000 - mention.length) + mention;
     const delivery = input.open.mock.calls[0]![1];
     await delivery.deliver(id, { ...result(), result: { kind: 'reply', message: body } }, version);
 
@@ -723,7 +723,7 @@ it.each(['What can go wrong?', 'make-goal', '/make-goal'])('keeps %s as discussi
   read.items = (async function* () { yield { kind: 'inquiry' as const, inquiry: { target, question, objective: 'Prepare report' } }; })();
   try {
     await port.delivery.deliver(id, { kind: 'inquiry', target, question }, version);
-    await port.receive({ ...endpoint, parentTs: 'posted' }, `相談: ${text}`);
+    await port.receive({ ...endpoint, parentTs: 'posted' }, `Discuss: ${text}`);
     const [submission] = input.submit.mock.calls[0]!;
     expect(submission.command).toEqual({ kind: 'message', text: expect.stringContaining(question.id) });
     expect(submission.command).toMatchObject({ text: expect.stringContaining(target.repositoryDirectory) });

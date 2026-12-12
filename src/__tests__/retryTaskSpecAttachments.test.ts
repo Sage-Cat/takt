@@ -46,7 +46,7 @@ describe('prepareRetryTaskSpecWithAttachments', () => {
       [
         'Original task with [Image #1].',
         '',
-        '## 添付画像',
+        '## Attached Images',
         '',
         '- [Image #1]: `attachments/image-1.png`',
       ].join('\n'),
@@ -89,7 +89,7 @@ describe('prepareRetryTaskSpecWithAttachments', () => {
       [
         'Original task with [Image #1].',
         '',
-        '## 添付画像',
+        '## Attached Images',
         '',
         '- [Image #1]: `attachments/image-1.png`',
       ].join('\n'),

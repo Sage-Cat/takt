@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe('task worktree summary', () => {
-  it('committed、staged、unstaged、untracked の概要と commit 対象一覧を収集する', () => {
+  it('We’re going to go through all of the links in the list', () => {
     const result = collectTaskWorktreeSummary('/worktree', 'main', 'takt/fix');
 
     expect(result.files).toEqual(expect.arrayContaining(['src/staged.ts', 'src/work.ts', 'evidence.md']));
@@ -44,14 +44,14 @@ describe('task worktree summary', () => {
     expect(result.text).toContain('evidence.md');
   });
 
-  it('preview用の収集中に add、commit、fetch、push を実行しない', () => {
+  it('Do not run add, include,fetch, and splash while collecting for view', () => {
     collectTaskWorktreeSummary('/worktree', 'main', 'takt/fix');
 
     const commands = mockExecFileSync.mock.calls.map(([, args]) => args as string[]);
     expect(commands.every((args) => !['add', 'commit', 'fetch', 'push'].includes(args[0]!))).toBe(true);
   });
 
-  it('base ref が無い場合は committed diff だけを省略し、作業ツリーの概要を維持する', () => {
+  it('If you don’t have a base ref, you’re going to have to remove only an empty diff and keep the work tree abstract', () => {
     mockExecFileSync.mockImplementation((_command, args) => {
       const gitArgs = args as string[];
       if (gitArgs[0] === 'status') {
@@ -84,11 +84,11 @@ describe('task worktree summary', () => {
     );
   });
 
-  it('refspec や Git option を branch ref として受け付けない', () => {
+  it('Refspec or Git option will not be accepted as banch ref', () => {
     expect(() => collectTaskWorktreeSummary('/worktree', 'main', '--output=/tmp/summary')).toThrow();
   });
 
-  it('ref検証自体のGit失敗は committed diff の省略として握りつぶさない', () => {
+  it('If you don’t want to do that, then you’re going to have to do the same thing', () => {
     mockExecFileSync.mockImplementation((_command, args) => {
       const gitArgs = args as string[];
       if (gitArgs[0] === 'status') {

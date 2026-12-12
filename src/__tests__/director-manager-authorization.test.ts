@@ -6,7 +6,7 @@ import type { TurnEvent } from '../core/daemon/events.js';
 const message = (text: string): TurnEvent => ({ kind: 'human_command', command: { kind: 'message', text },
   speaker: { namespace: 'test', id: 'operator' } });
 
-it.each(['/work/blog でやって', '前の発言で指定した場所を追加して'])('allows a repository selected in a human message turn: %s', (text) => {
+it.each(['/work/blog Contact Us', 'Add the specified location in the previous message'])('allows a repository selected in a human message turn: %s', (text) => {
   expect(() => assertDirectorManagerHumanMessage(message(text))).not.toThrow();
 });
 

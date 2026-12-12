@@ -107,7 +107,7 @@ describe('command system input execution entrypoints', () => {
     try {
       success = await execute(projectDir, workflowPath);
     } catch {
-      // 読み込み時の例外と実行結果での失敗は各入口の既存契約に従う。
+      // The exceptions to reading and the failure of running results follow the existing agreement on each entrance.
     }
     expect(success).toBe(false);
     expect(existsSync(join(projectDir, 'command-ran'))).toBe(false);

@@ -15,13 +15,13 @@ afterEach(() => vi.useRealTimers());
 
 function approval(overrides: Partial<typeof operation> = {}, targetSha = 'a'.repeat(40)) {
   return addGoalQuestion(goalRecord(), {
-    kind: 'approval', body: 'この操作を許可しますか', operation: { ...operation, ...overrides }, targetSha,
+    kind: 'approval', body: 'Allow this operation', operation: { ...operation, ...overrides }, targetSha,
   });
 }
 
 function inquiry(goal: Goal, id: string): GoalQuestion {
   const found = goal.questions?.find((question) => question.id === id);
-  if (found === undefined) throw new Error('テスト対象の問い合わせがありません');
+  if (found === undefined) throw new Error('There is no test inquiry');
   return found;
 }
 
@@ -29,13 +29,13 @@ describe('inquiry creation', () => {
   it.each(['question', 'approval', 'operation_request'] as const)('creates an explicit %s kind without changing the input goal', (kind) => {
     const original = goalRecord();
     const before = structuredClone(original);
-    const created = addGoalQuestion(original, { kind, body: '確認してください', ...(kind === 'approval' ? { operation } : {}) });
+    const created = addGoalQuestion(original, { kind, body: 'Please check', ...(kind === 'approval' ? { operation } : {}) });
     expect(inquiry(created.goal, created.questionId)).toMatchObject({ kind, status: 'pending', createdAt: now });
     expect(original).toEqual(before);
   });
 
   it('defaults the existing question call to an explicit question kind', () => {
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is' });
     expect(inquiry(created.goal, created.questionId)).toMatchObject({ kind: 'question' });
   });
 
@@ -62,7 +62,7 @@ describe('goal question routing', () => {
   describe.each(routes)('$creationOrigin origin with current route $questionRoute', (routing) => {
     it.each(questionTypes)('routes %s using the current route and preserves the question type', (questionType) => {
       const goal = { ...goalRecord(), ...routing };
-      const input = { body: 'A と B のどちらを使いますか', questionType };
+      const input = { body: 'A  B Which one is used?', questionType };
       const before = structuredClone(goal);
 
       const created = addGoalQuestion(goal, input);
@@ -97,8 +97,8 @@ describe('structured inquiry answers', () => {
 
   it('keeps an explicit approval scope and comment', () => {
     const created = approval();
-    const answered = answerGoalQuestion(created.goal, created.questionId, { decision: 'allow', scope: 'project', text: '確認済みです' }, 'tui', 'human');
-    expect(inquiry(answered, created.questionId).answer).toMatchObject({ decision: 'allow', scope: 'project', text: '確認済みです' });
+    const answered = answerGoalQuestion(created.goal, created.questionId, { decision: 'allow', scope: 'project', text: 'Checked' }, 'tui', 'human');
+    expect(inquiry(answered, created.questionId).answer).toMatchObject({ decision: 'allow', scope: 'project', text: 'Checked' });
   });
 
   it.each([
@@ -112,26 +112,26 @@ describe('structured inquiry answers', () => {
   });
 
   it.each(['completed', 'unable'] as const)('records an operation report of %s without a comment', (report) => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: '認証を更新してください' });
+    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: 'Please update your certification' });
     const answered = answerGoalQuestion(created.goal, created.questionId, { report }, 'tui', 'human');
     expect(inquiry(answered, created.questionId)).toMatchObject({ status: 'answered', answer: { text: '', report } });
   });
 
   it('does not infer an operation report from free text', () => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: '認証を更新してください' });
-    expect(() => answerGoalQuestion(created.goal, created.questionId, '実施しました', 'tui', 'human')).toThrow();
+    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: 'Please update your certification' });
+    expect(() => answerGoalQuestion(created.goal, created.questionId, 'Contact Us', 'tui', 'human')).toThrow();
   });
 
   it('rejects an unknown report in a saved operation request', () => {
-    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: '認証を更新してください' });
+    const created = addGoalQuestion(goalRecord(), { kind: 'operation_request', body: 'Please update your certification' });
     expect(GoalQuestionSchema.safeParse({
       ...inquiry(created.goal, created.questionId), status: 'answered',
       answer: { answeredBy: 'human' as const, text: '', report: 'unknown', source: 'tui', answeredAt: now },
     }).success).toBe(false);
   });
 
-  it.each(['自由文の回答', 'JSON'])('preserves the legacy question answer %s without granting a scope', (text) => {
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか', options: ['CSV', 'JSON'] });
+  it.each(['Answers to Free Texts', 'JSON'])('preserves the legacy question answer %s without granting a scope', (text) => {
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is', options: ['CSV', 'JSON'] });
     const answered = answerGoalQuestion(created.goal, created.questionId, text, 'tui', 'human');
     expect(inquiry(answered, created.questionId).answer).toEqual({ text, source: 'tui', answeredBy: 'human', answeredAt: now });
   });
@@ -140,17 +140,17 @@ describe('structured inquiry answers', () => {
 describe('inquiry withdrawal', () => {
   it('records a withdrawal reason and time and preserves them on a repeated withdrawal', () => {
     const created = approval();
-    const withdrawn = withdrawGoalQuestion(created.goal, created.questionId, '操作が不要になりました');
+    const withdrawn = withdrawGoalQuestion(created.goal, created.questionId, 'No operation required');
     expect(inquiry(withdrawn, created.questionId)).toMatchObject({
-      status: 'withdrawn', withdrawalReason: '操作が不要になりました', withdrawnAt: now,
+      status: 'withdrawn', withdrawalReason: 'No operation required', withdrawnAt: now,
     });
     vi.setSystemTime(later);
-    expect(withdrawGoalQuestion(withdrawn, created.questionId, '別の理由')).toEqual(withdrawn);
+    expect(withdrawGoalQuestion(withdrawn, created.questionId, 'Another Reason')).toEqual(withdrawn);
     expect(inquiry(created.goal, created.questionId).status).toBe('pending');
   });
 
   it('keeps the existing reasonless withdrawal call valid', () => {
-    const created = addGoalQuestion(goalRecord(), { body: '形式はどれですか' });
+    const created = addGoalQuestion(goalRecord(), { body: 'Which format is' });
     expect(inquiry(withdrawGoalQuestion(created.goal, created.questionId), created.questionId)).toMatchObject({
       status: 'withdrawn', withdrawnAt: now,
     });
@@ -160,29 +160,29 @@ describe('inquiry withdrawal', () => {
     let goal: Goal = goalRecord();
     const pendingIds: string[] = [];
     for (const kind of ['question', 'approval', 'operation_request'] as const) {
-      const created = addGoalQuestion(goal, { kind, body: '確認してください', ...(kind === 'approval' ? { operation } : {}) });
+      const created = addGoalQuestion(goal, { kind, body: 'Please check', ...(kind === 'approval' ? { operation } : {}) });
       goal = created.goal;
       pendingIds.push(created.questionId);
     }
-    const answered = addGoalQuestion(goal, { body: '回答済みの質問' });
+    const answered = addGoalQuestion(goal, { body: 'Answered questions' });
     goal = answerGoalQuestion(answered.goal, answered.questionId, 'JSON', 'tui', 'human');
-    const withdrawn = addGoalQuestion(goal, { body: '取り下げ済みの質問' });
-    goal = withdrawGoalQuestion(withdrawn.goal, withdrawn.questionId, '元の理由');
+    const withdrawn = addGoalQuestion(goal, { body: 'Deducted Questions' });
+    goal = withdrawGoalQuestion(withdrawn.goal, withdrawn.questionId, 'Original Reason');
     const before = structuredClone(goal);
     vi.setSystemTime(later);
 
-    const closed = withdrawPendingGoalQuestions(goal, 'ゴールを中止しました', now);
+    const closed = withdrawPendingGoalQuestions(goal, 'The goal has been canceled', now);
 
     for (const id of pendingIds) expect(inquiry(closed, id)).toMatchObject({
-      status: 'withdrawn', withdrawalReason: 'ゴールを中止しました', withdrawnAt: now,
+      status: 'withdrawn', withdrawalReason: 'The goal has been canceled', withdrawnAt: now,
     });
     expect(inquiry(closed, answered.questionId)).toEqual(inquiry(before, answered.questionId));
     expect(inquiry(closed, withdrawn.questionId)).toEqual(inquiry(before, withdrawn.questionId));
     expect(goal).toEqual(before);
-    expect(withdrawPendingGoalQuestions(closed, '再実行', later)).toEqual(closed);
+    expect(withdrawPendingGoalQuestions(closed, 'Re-run', later)).toEqual(closed);
   });
 
   it('accepts a goal without inquiries in bulk withdrawal', () => {
-    expect(withdrawPendingGoalQuestions(goalRecord(), 'ゴールを中止しました', now)).toEqual(goalRecord());
+    expect(withdrawPendingGoalQuestions(goalRecord(), 'The goal has been canceled', now)).toEqual(goalRecord());
   });
 });

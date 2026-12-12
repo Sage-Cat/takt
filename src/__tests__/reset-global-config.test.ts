@@ -23,22 +23,22 @@ describe('resetGlobalConfigToTemplate', () => {
     rmSync(testRoot, { recursive: true, force: true });
   });
 
-  it('should backup existing config and replace with language-matched template', () => {
+  it('should backup existing config and replace it with the English template', () => {
     writeFileSync(configPath, ['language: ja', 'provider: mock'].join('\n'), 'utf-8');
 
     const result = resetGlobalConfigToTemplate(new Date('2026-02-19T12:00:00Z'));
 
-    expect(result.language).toBe('ja');
+    expect(result.language).toBe('en');
     expect(result.backupPath).toBeDefined();
     expect(existsSync(result.backupPath!)).toBe(true);
     expect(readFileSync(result.backupPath!, 'utf-8')).toContain('provider: mock');
 
     const newConfig = readFileSync(configPath, 'utf-8');
-    expect(newConfig).toContain('language: ja');
+    expect(newConfig).toContain('language: en');
     // Template should only have 'language' as an active (non-commented) setting
     const activeLines = newConfig.split('\n').filter(line => !line.startsWith('#') && line.trim() !== '');
     expect(activeLines.length).toBe(1);
-    expect(activeLines[0]).toMatch(/^language: ja/);
+    expect(activeLines[0]).toMatch(/^language: en/);
   });
 
   it('should create config from default language template when config does not exist', () => {

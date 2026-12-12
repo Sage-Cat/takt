@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { ProjectConfigSchema } from '../core/models/index.js';
 
 describe('ProjectConfigSchema vcs_provider', () => {
-  it('vcs_provider: "github" を受け入れる', () => {
+  it('vcs_provider: accept ”gestub”', () => {
     // Given
     const config = { vcs_provider: 'github' };
 
@@ -23,7 +23,7 @@ describe('ProjectConfigSchema vcs_provider', () => {
     }
   });
 
-  it('vcs_provider: "gitlab" を受け入れる', () => {
+  it('vcs_provider: accept ”guitab”', () => {
     // Given
     const config = { vcs_provider: 'gitlab' };
 
@@ -37,7 +37,7 @@ describe('ProjectConfigSchema vcs_provider', () => {
     }
   });
 
-  it('vcs_provider が未指定の場合は省略可能', () => {
+  it('If vcs_provider is not specified, it can be omitted', () => {
     // Given
     const config = {};
 
@@ -51,7 +51,7 @@ describe('ProjectConfigSchema vcs_provider', () => {
     }
   });
 
-  it('無効な vcs_provider 値を拒否する', () => {
+  it('Reject invalid vcs_provider values', () => {
     // Given
     const config = { vcs_provider: 'bitbucket' };
 
@@ -62,7 +62,7 @@ describe('ProjectConfigSchema vcs_provider', () => {
     expect(result.success).toBe(false);
   });
 
-  it('vcs_provider に空文字を拒否する', () => {
+  it('Reject empty characters to vcs_provider', () => {
     // Given
     const config = { vcs_provider: '' };
 
@@ -73,7 +73,7 @@ describe('ProjectConfigSchema vcs_provider', () => {
     expect(result.success).toBe(false);
   });
 
-  it('.strict() により未知のフィールドを拒否する（vcs_provider の typo 検出）', () => {
+  it('?strlict () rejects an unknown field ?vcs_administor typo detection)', () => {
     // Given
     const config = { vcs_provder: 'github' };
 

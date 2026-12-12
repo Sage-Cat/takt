@@ -143,7 +143,7 @@ describe('goal task retry through manager MCP and persistent task execution', ()
     writeFileSync(join(cwd, taskDir, 'order.md'), originalOrder);
     runner = new TaskRunner(cwd);
     runner.addTask(taskName, { task_dir: taskDir, workflow: workflowName, worktree: true,
-      worktree_path: clone, branch, goal_id: goalId, goal_purpose: '入力検証', goal_work_key: 'validation' });
+      worktree_path: clone, branch, goal_id: goalId, goal_purpose: 'Input Verification', goal_work_key: 'validation' });
     const claimed = runner.claimNextTasks(1)[0]!;
     const running = runner.updateRunningTaskExecution(claimed.name, { runSlug: 'failed-run', worktreePath: clone, branch });
     runner.failTask({ task: running, success: false, response: 'provider unavailable', executionLog: [],
@@ -544,10 +544,10 @@ describe('goal task retry through manager MCP and persistent task execution', ()
       await executeQueued('implementer', { namespace, content: 'Previously completed planning' });
     });
 
-    // Scenario: 所有元が不明な checkpoint を別の run の report と組み合わせない
-    // Given: run slug 未記録のタスクと同じ位置を持つ最新 run に report がない
-    // When: requeue / retry する
-    // Then: 古い run 自身の位置から再開し、その位置もなければ初期段階から始める
+    // Scenario: Do not combine checkpoint with another run report with unknown ownership
+    // Give: The latest run, with the same position as the unrecognized task, has no report.
+    // When: requeue / try
+    // Then: Old run start from its own position and start from its beginning without it
     it.each(entrances.flatMap((entrance) => [false, true].map((hasOlderPoint) => ({ entrance, hasOlderPoint }))))(
       'keeps an unowned checkpoint out of older reports via $entrance with older checkpoint=$hasOlderPoint',
       async ({ entrance, hasOlderPoint }) => {
@@ -787,16 +787,16 @@ describe('goal task retry through manager MCP and persistent task execution', ()
         expect(result.isError, firstTextContent(result.content)).toBeUndefined();
         return JSON.parse(firstTextContent(result.content));
       };
-      await read('takt_record_goal_work_log', { summary: '操作前' });
-      const reason = '別の方法に変更'.repeat(3000);
+      await read('takt_record_goal_work_log', { summary: 'Before operation' });
+      const reason = 'Change to another method'.repeat(3000);
       const result = await read(`takt_${kind}_goal_task`, { taskName,
         ...(kind === 'retry' ? { task: revisedOrder } : kind === 'remove' ? { reason, discardUnmerged: true } : { retryNote: note }),
       });
       expect(result.status).toBe(kind === 'remove' ? 'removed' : 'pending');
-      await read('takt_record_goal_work_log', { summary: '操作後' });
+      await read('takt_record_goal_work_log', { summary: 'After operation' });
       const latest = await read('takt_list_goal_work_log', { limit: 1 });
       expect(latest).toMatchObject({ totalCount: 3, returnedCount: 1, nextOffset: 1, truncated: true });
-      expect(latest.workLog[0].summary).toBe('操作後');
+      expect(latest.workLog[0].summary).toBe('After operation');
       const page = await read('takt_list_goal_work_log', { limit: 1, offset: latest.nextOffset });
       const recordId = page.workLog[0].id;
       let summary = '';

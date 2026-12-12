@@ -10,15 +10,15 @@ import type {
 } from '../core/models/workflow-provider-options.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ENV` (要件15,16)
- *   - `${NAME}` 環境変数参照を agent 起動前に解決する
- *   - 未定義の必須環境変数は fail-fast する
- *   - env は `Record<string,string>` として解決済み値を返す（stdio env へそのまま渡せる）
+ * Content complete (see plan. md):
+ * - `MCP-ENV` (Requirements 15,16)
+ *   I'm going to solve the environment variable reference before it starts.
+ *   - Undefined required environment variable will fail-fat
+ *   -env can be passed back to sstdio env as the solution.
  *
- * 反例:
- *   - 未定義 env を空文字で黙埋めする → fail-fast しない
- *   - ヘッダー内の ${...} を未解決のまま残す → fail-fast しない
+ * Examples:
+ *   - Do not bury undefined env in empty character →
+ *   - Leave ${...} in headers unsolved.
  */
 
 describe('interpolateMcpEnv (MCP-ENV)', () => {
@@ -110,7 +110,7 @@ describe('interpolateMcpEnv (MCP-ENV)', () => {
     expect((result as McpStdioServerConfig).env?.STATIC).toBe('literal-value');
   });
 
-  it('Given a stdio server with an undefined required env var, When interpolated, Then it fails fast (要件16)', () => {
+  it('Given a stdio server with an undefined required env var, when interposed, then it fails fast (Q.16)', () => {
     expect(() =>
       interpolateMcpEnv({
         type: 'stdio',
@@ -129,7 +129,7 @@ describe('interpolateMcpEnv (MCP-ENV)', () => {
     expect((result as McpHttpServerConfig).headers?.Authorization).toBe('Bearer bearer-value');
   });
 
-  it('Given an http server with an undefined header env var, When interpolated, Then it fails fast (要件16)', () => {
+  it('Give an http server with an undefined header env var, when imploded, then it fails fast (1516)', () => {
     expect(() =>
       interpolateMcpEnv({
         type: 'http',

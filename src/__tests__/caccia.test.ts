@@ -209,7 +209,7 @@ describe('Caccia workflow report parsing', () => {
     expect(failure.message).toContain('ENOENT permission denied; design decision needed for T4, T5');
     expect(failure.message).not.toContain('/private/project/file.ts');
     expect(failure.message).not.toContain('ghp_abcdefghijklmnopqrstuvwxyz1234567890');
-    expect(failure.message).toContain('＠reviewer');
+    expect(failure.message).toContain('\uff20reviewer');
   });
 
   it('rejects a complete report when its workflow failed and preserves both reasons', () => {
@@ -259,22 +259,22 @@ describe('Caccia workflow report parsing', () => {
   });
 
   it('parses the top-level abort reason independently of the decision reasons', () => {
-    expect(parseReport(JSON.stringify({ outcome: 'abort', reason: '設計判断が必要', decisions: [
-      { thread_id: 'T1', valid: true, reason: '修正済み' },
-    ] }))).toEqual({ outcome: 'abort', reason: '設計判断が必要', decisions: [
-      { threadId: 'T1', valid: true, reason: '修正済み' },
+    expect(parseReport(JSON.stringify({ outcome: 'abort', reason: 'Design decision required', decisions: [
+      { thread_id: 'T1', valid: true, reason: 'Fixed' },
+    ] }))).toEqual({ outcome: 'abort', reason: 'Design decision required', decisions: [
+      { threadId: 'T1', valid: true, reason: 'Fixed' },
     ] });
   });
 
   it('keeps abort when the reason contains a complete JSON example', () => {
-    const reason = '例は {"outcome":"complete"} だが設計判断が必要';
+    const reason = 'Examples {"outcome":"complete"} However, design decisions are required';
     expect(parseReport(JSON.stringify({ outcome: 'abort', reason, decisions: [] })))
       .toEqual({ outcome: 'abort', reason, decisions: [] });
   });
 
   it.each([
-    ['empty abort reason', { outcome: 'abort', reason: '', decisions: [{ thread_id: 'T1', valid: true, reason: '設計判断が必要' }] }],
-    ['whitespace abort reason', { outcome: 'abort', reason: ' \n\t ', decisions: [{ thread_id: 'T1', valid: true, reason: '設計判断が必要' }] }],
+    ['empty abort reason', { outcome: 'abort', reason: '', decisions: [{ thread_id: 'T1', valid: true, reason: 'Design decision required' }] }],
+    ['whitespace abort reason', { outcome: 'abort', reason: ' \n\t ', decisions: [{ thread_id: 'T1', valid: true, reason: 'Design decision required' }] }],
     ['missing abort reason', { outcome: 'abort', decisions: [] }],
     ['unknown outcome', { outcome: 'pending', reason: '', decisions: [] }],
     ['missing outcome', { reason: '', decisions: [] }],
@@ -425,10 +425,10 @@ describe('Caccia progress display', () => {
       const push = observations.find(({ phase }) => phase === 'commitAndPush')!;
       const resolves = observations.filter(({ phase }) => phase === 'resolveReviewThread');
       const cleanup = observations.find(({ phase }) => phase === 'removeTemporaryClone')!;
-      expect(waits[0]?.text).toMatch(/(?:wait.*review|review.*wait|レビュー.*待)/iu);
-      expect(clone.text).toMatch(/(?:thread|スレッド).*2|2.*(?:thread|スレッド)/iu);
+      expect(waits[0]?.text).toMatch(/(?:wait.*review|review.*wait|Review.*Wait)/iu);
+      expect(clone.text).toMatch(/(?:thread|Threads).*2|2.*(?:thread|Threads)/iu);
       expect(clone.text).toMatch(/1\s*\/\s*1/u);
-      expect(clone.text).toMatch(/clone|クローン/iu);
+      expect(clone.text).toMatch(/clone|Clone/iu);
       expect(push.text).not.toContain('pushed-head-1');
       expect(resolves[0]?.text).toContain('pushed-head-1');
       expect(resolves[0]?.text).not.toContain('finding-one');
@@ -436,8 +436,8 @@ describe('Caccia progress display', () => {
       expect(resolves[1]?.text).not.toContain('finding-two');
       expect(cleanup.text).toContain('finding-two');
       expect(waits).toHaveLength(2);
-      expect(waits[1]!.text.match(/[^\n]*(?:wait|待)[^\n]*/giu)!.length)
-        .toBeGreaterThan(waits[0]!.text.match(/[^\n]*(?:wait|待)[^\n]*/giu)!.length);
+      expect(waits[1]!.text.match(/[^\n]*(?:wait|Wait)[^\n]*/giu)!.length)
+        .toBeGreaterThan(waits[0]!.text.match(/[^\n]*(?:wait|Wait)[^\n]*/giu)!.length);
       expect(result.outcome).toBe('success');
     } finally { screen.restore(); }
   });
@@ -469,7 +469,7 @@ describe('Caccia progress display', () => {
     vi.mocked(dependencies.fetchCurrentPullRequestHeadSha).mockResolvedValue('reviewed-head');
     try {
       await runCaccia(standaloneInput(), dependencies);
-      const pushLines = screen.text().split('\n').filter((line) => /push|プッシュ/iu.test(line));
+      const pushLines = screen.text().split('\n').filter((line) => /push|Push/iu.test(line));
       expect(pushLines).toEqual([]);
       expect(screen.text()).toContain('invalid-thread');
     } finally { screen.restore(); }
@@ -492,11 +492,11 @@ describe('Caccia progress display', () => {
       await vi.advanceTimersByTimeAsync(0);
       const initialText = screen.text();
       expect(initialText).toMatch(/CodeRabbit/u);
-      expect(initialText).toMatch(/wait|待/iu);
+      expect(initialText).toMatch(/wait|Wait/iu);
       await vi.advanceTimersByTimeAsync(5_000);
       expect(statusSpy).toHaveBeenCalledTimes(2);
       expect(screen.text().length).toBeGreaterThan(initialText.length);
-      expect(screen.text().slice(initialText.length)).toMatch(/wait|待/iu);
+      expect(screen.text().slice(initialText.length)).toMatch(/wait|Wait/iu);
     } finally {
       controller.abort(new Error('test finished'));
       await outcome;
@@ -521,9 +521,9 @@ describe('Caccia progress display', () => {
   });
 
   it.each([
-    ['success', /success|complete|no unresolved|成功|完了|未解決.*(?:なし|ありません)/iu],
-    ['skipped', /skip|スキップ/iu],
-    ['limit', /limit|上限/iu],
+    ['success', /success|complete|no unresolved|Succeeded|Completed|Unsolved.*(?:None|No)/iu],
+    ['skipped', /skip|Skip/iu],
+    ['limit', /limit|Upper limit/iu],
   ] as const)('prints the linked %s result using the parent label', async (outcome, resultPattern) => {
     const screen = captureScreen();
     const { dependencies } = createHarness(outcome === 'limit'
@@ -706,7 +706,7 @@ describe('Caccia forced shutdown', () => {
 });
 
 describe('Caccia loop', () => {
-  it('linked実行の初回レビューをpushしたheadに固定する', async () => {
+  it('Sets the first loaded run to a splashed hashed hash', async () => {
     const { dependencies } = createHarness([[thread('finding-1')], []]);
     const input: CacciaInput = {
       entry: 'linked', prNumber: 42, projectCwd: '/project',
@@ -722,7 +722,7 @@ describe('Caccia loop', () => {
     });
   });
 
-  it('linked実行では別headの初回レビューを拒否する', async () => {
+  it('Reject the first test review of separate heids in the riced run', async () => {
     const { dependencies } = createHarness();
     vi.mocked(dependencies.waitForCodeRabbitReview).mockResolvedValue({ headSha: 'external-head' });
     const input: CacciaInput = {
@@ -735,7 +735,7 @@ describe('Caccia loop', () => {
   });
 
   it.each(['hasUnknownCodeRabbitThreadActivity', 'hasUnknownCodeRabbitPostActivity'] as const)(
-    '%s が不明ならlinked mergeの待機省略をせずレビューを待つ', async (unknownActivity) => {
+    '%s If you are unsure linked merge wait for a review without waiting for', async (unknownActivity) => {
       vi.useFakeTimers({ now: 1_000 });
       const configSpy = vi.spyOn(config, 'resolveConfigValue').mockReturnValue(undefined);
       const detectionSpy = vi.spyOn(gitDetection, 'detectVcsProvider').mockReturnValue('github');
@@ -770,7 +770,7 @@ describe('Caccia loop', () => {
   );
 
   it.each([{ reviewedHeadShas: [] }, { reviewedHeadShas: ['previous-head'] }])(
-    '投稿者不明の活動が続きレビュー %j がHEAD未完了なら期限まで待ち活動不在skipを返さない', async ({ reviewedHeadShas }) => {
+    'Review of unidentified activities %j HEAD If it is not completed, there is no waiting activity until the deadline skip Don’t return', async ({ reviewedHeadShas }) => {
       vi.useFakeTimers({ now: 1_000 });
       const configSpy = vi.spyOn(config, 'resolveConfigValue').mockReturnValue(undefined);
       const detectionSpy = vi.spyOn(gitDetection, 'detectVcsProvider').mockReturnValue('github');
@@ -797,7 +797,7 @@ describe('Caccia loop', () => {
     },
   );
 
-  it('投稿がなくpending statusだけならlinked mergeでもレビュー到着まで待つ', async () => {
+  it('If there’s no post, we’ll wait until the preview arrives', async () => {
     vi.useFakeTimers({ now: 1_000 });
     const configSpy = vi.spyOn(config, 'resolveConfigValue').mockReturnValue(undefined);
     const detectionSpy = vi.spyOn(gitDetection, 'detectVcsProvider').mockReturnValue('github');
@@ -824,7 +824,7 @@ describe('Caccia loop', () => {
     }
   });
 
-  it('人のスレッドへのCodeRabbit返信だけでもlinked mergeはレビュー到着まで待つ', async () => {
+  it('”I’m going to have to wait until I’ve reached my preview.”', async () => {
     vi.useFakeTimers({ now: 1_000 });
     const configSpy = vi.spyOn(config, 'resolveConfigValue').mockReturnValue(undefined);
     const detectionSpy = vi.spyOn(gitDetection, 'detectVcsProvider').mockReturnValue('github');
@@ -1567,7 +1567,7 @@ describe('Caccia loop', () => {
         'Timed out waiting for pull request #42 head to reflect workflow-local-commit',
       );
       expect((error as Error).message).not.toContain('last HEAD lookup failed');
-      expect(screen.text().split('\n').filter((line) => /push|プッシュ/iu.test(line))).toEqual([]);
+      expect(screen.text().split('\n').filter((line) => /push|Push/iu.test(line))).toEqual([]);
 
       expect(dependencies.fetchCurrentPullRequestHeadSha).toHaveBeenCalledWith(
         42,
@@ -1805,7 +1805,7 @@ describe('Caccia loop', () => {
     const { dependencies } = createHarness([[thread('finding-1')]]);
     vi.mocked(dependencies.executeWorkflow).mockResolvedValue(completeWorkflowReport({
       reportPath: '/project/.takt/runs/caccia/report.json',
-      decisions: [{ threadId: 'other', valid: false, reason: 'finding-1について判断した' }],
+      decisions: [{ threadId: 'other', valid: false, reason: 'finding-1 Determined' }],
     }));
 
     await expect(runCaccia(standaloneInput(), dependencies)).rejects.toThrow();

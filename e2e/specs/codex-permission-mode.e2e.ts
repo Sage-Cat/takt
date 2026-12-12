@@ -43,7 +43,7 @@ describe('E2E: Codex permission mode readonly/full', () => {
     try { isolatedEnv.cleanup(); } catch { /* best-effort */ }
   });
 
-  it('readonly で失敗し full で成功する', () => {
+  it('Read only fails and succeeds at full', () => {
     updateIsolatedConfig(isolatedEnv.taktDir, {
       provider_profiles: {
         codex: { default_permission_mode: 'readonly' },

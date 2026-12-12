@@ -262,7 +262,7 @@ describe('projectConfig', () => {
 
       expect(warning).toHaveBeenCalledOnce();
       expect(String(warning.mock.calls[0]?.[0])).toMatch(/assistant\.gherkin/);
-      expect(String(warning.mock.calls[0]?.[0])).toMatch(/deprecated|廃止/i);
+      expect(String(warning.mock.calls[0]?.[0])).toMatch(/deprecated|Close/i);
       expect(loaded.assistant?.formalSpec).toBeUndefined();
       expect(readFileSync(configPath, 'utf-8')).toBe(original);
     });

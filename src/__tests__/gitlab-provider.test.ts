@@ -70,7 +70,7 @@ beforeEach(() => {
 
 describe('GitLabProvider', () => {
   describe('checkCliStatus', () => {
-    it('checkGlabCli() の結果をそのまま返す', () => {
+    it('checkGlabCli() return the result as it is', () => {
       // Given
       const status = { available: true };
       mockCheckGlabCli.mockReturnValue(status);
@@ -84,7 +84,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(status);
     });
 
-    it('glab CLI が利用不可の場合は available: false を返す', () => {
+    it('If gab CLI is not available, return available: fose', () => {
       // Given
       mockCheckGlabCli.mockReturnValue({ available: false, error: 'glab is not installed' });
       const provider = new GitLabProvider();
@@ -99,7 +99,7 @@ describe('GitLabProvider', () => {
       expect(result.error).toBe('glab is not installed');
     });
 
-    it('glab CLI が認証未済の場合は available: false を返す', () => {
+    it('If gabCLI is unspecified, return available: fose', () => {
       // Given
       mockCheckGlabCli.mockReturnValue({
         available: false,
@@ -117,7 +117,7 @@ describe('GitLabProvider', () => {
       expect(result.error).toContain('not authenticated');
     });
 
-    it('cwd を指定した場合は checkGlabCli にそのまま転送する', () => {
+    it('cwd If you specify checkGlabCli Transfer as it is', () => {
       // Given
       const status = { available: true };
       mockCheckGlabCli.mockReturnValue(status);
@@ -131,7 +131,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(status);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       mockCheckGlabCli.mockReturnValue({ available: true });
       const provider = new GitLabProvider();
@@ -145,7 +145,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('fetchIssue', () => {
-    it('fetchIssue(n, cwd) に委譲し結果を返す', () => {
+    it('Returns result tofetchIssuen, cwd)', () => {
       // Given
       const issue = { number: 42, title: 'Test issue', body: 'Body', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -159,7 +159,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(issue);
     });
 
-    it('cwd を指定した場合は fetchIssue にそのまま転送する', () => {
+    it('cwd If you specify fetchIssue Transfer as it is', () => {
       // Given
       const issue = { number: 10, title: 'Issue', body: '', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -173,7 +173,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(issue);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const issue = { number: 20, title: 'Issue', body: '', labels: [], comments: [] };
       mockFetchIssue.mockReturnValue(issue);
@@ -188,7 +188,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('listOpenIssues', () => {
-    it('listOpenIssues() に委譲し結果を返す', () => {
+    it('listOpenIssues() delegates and returns results', () => {
       const issues = [
         { number: 586, title: 'Repo issue', labels: ['takt-managed'], updated_at: '2026-04-20T12:00:00Z' },
       ];
@@ -201,7 +201,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(issues);
     });
 
-    it('cwd を指定した場合は listOpenIssues にそのまま転送する', () => {
+    it('cwd If you specify listOpenIssues Transfer as it is', () => {
       const issues = [
         { number: 586, title: 'Repo issue', labels: ['takt-managed'], updated_at: '2026-04-20T12:00:00Z' },
       ];
@@ -216,7 +216,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('createIssue', () => {
-    it('createIssue(opts) に委譲し結果を返す', () => {
+    it('createIssue(opts) delegates and returns results', () => {
       // Given
       const opts = { title: 'New issue', body: 'Description' };
       const issueResult = createIssueSuccess(1, 'https://gitlab.com/org/repo/-/issues/1');
@@ -231,7 +231,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(issueResult);
     });
 
-    it('ラベルを含む場合、opts をそのまま委譲する', () => {
+    it('If label is included, leave the tops as they are', () => {
       // Given
       const opts = { title: 'Bug', body: 'Details', labels: ['bug', 'urgent'] };
       mockCreateIssue.mockReturnValue(createIssueSuccess(2, 'https://gitlab.com/org/repo/-/issues/2'));
@@ -244,7 +244,7 @@ describe('GitLabProvider', () => {
       expect(mockCreateIssue).toHaveBeenCalledWith(opts, process.cwd());
     });
 
-    it('cwd を指定した場合は createIssue にそのまま転送する', () => {
+    it('cwd If you specify createIssue Transfer as it is', () => {
       // Given
       const opts = { title: 'Issue', body: 'Body' };
       mockCreateIssue.mockReturnValue(createIssueSuccess(3, 'https://gitlab.com/org/repo/-/issues/3'));
@@ -257,7 +257,7 @@ describe('GitLabProvider', () => {
       expect(mockCreateIssue).toHaveBeenCalledWith(opts, '/my/project');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const opts = { title: 'Issue', body: 'Body' };
       mockCreateIssue.mockReturnValue(createIssueSuccess(4, 'https://gitlab.com/org/repo/-/issues/4'));
@@ -272,7 +272,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('closeIssue', () => {
-    it('closeIssue(issueNumber, comment, cwd) に委譲し結果を返す', () => {
+    it('closeIssue(issueNumber, comment, cwd) delegates and returns results', () => {
       const closeResult = { success: true };
       mockCloseIssue.mockReturnValue(closeResult);
       const provider = new GitLabProvider();
@@ -283,7 +283,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(closeResult);
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockCloseIssue.mockReturnValue({ success: false, error: 'close blocked' });
       const provider = new GitLabProvider();
 
@@ -292,7 +292,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual({ success: false, error: 'close blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockCloseIssue.mockReturnValue({ success: true });
       const provider = new GitLabProvider();
 
@@ -303,7 +303,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('fetchPrReviewComments', () => {
-    it('fetchMrReviewComments(n, cwd) に委譲し結果を返す', () => {
+    it('fetchMrReviewComments(n, cwd) delegates and returns results', () => {
       // Given
       const prReview: PrReviewData = {
         number: 456,
@@ -326,7 +326,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(prReview);
     });
 
-    it('cwd を指定した場合は fetchMrReviewComments にそのまま転送する', () => {
+    it('cwd If you specify fetchMrReviewComments Transfer as it is', () => {
       // Given
       const prReview: PrReviewData = {
         number: 100,
@@ -349,7 +349,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(prReview);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const prReview: PrReviewData = {
         number: 200,
@@ -373,7 +373,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('findExistingPr', () => {
-    it('findExistingMr(branch, cwd) に委譲し MR を返す', () => {
+    it('findExistingMr(branch, cwd) Contact Us MR return', () => {
       // Given
       const mr = { number: 10, url: 'https://gitlab.com/org/repo/-/merge_requests/10' };
       mockFindExistingMr.mockReturnValue(mr);
@@ -387,7 +387,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(mr);
     });
 
-    it('MR が存在しない場合は undefined を返す', () => {
+    it('If MR does not exist, return’undefined ’', () => {
       // Given
       mockFindExistingMr.mockReturnValue(undefined);
       const provider = new GitLabProvider();
@@ -399,7 +399,7 @@ describe('GitLabProvider', () => {
       expect(result).toBeUndefined();
     });
 
-    it('cwd を指定した場合は findExistingMr にそのまま転送する', () => {
+    it('If cwd is specified, transfer it directly to findExistingMr', () => {
       // Given
       const mr = { number: 20, url: 'https://gitlab.com/org/repo/-/merge_requests/20' };
       mockFindExistingMr.mockReturnValue(mr);
@@ -413,7 +413,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(mr);
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       mockFindExistingMr.mockReturnValue(undefined);
       const provider = new GitLabProvider();
@@ -427,7 +427,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('createPullRequest', () => {
-    it('createMergeRequest(opts, cwd) に委譲し結果を返す', () => {
+    it('createMergeRequest(opts, cwd) delegates and returns results', () => {
       // Given
       const opts = { branch: 'feat/new', title: 'My MR', body: 'MR body', draft: false };
       const mrResult = { success: true, url: 'https://gitlab.com/org/repo/-/merge_requests/5' };
@@ -442,7 +442,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(mrResult);
     });
 
-    it('draft: true の場合、opts をそのまま委譲する', () => {
+    it('draft: If true, leave the opts as it is', () => {
       // Given
       const opts = { branch: 'feat/draft', title: 'Draft MR', body: 'body', draft: true };
       mockCreateMergeRequest.mockReturnValue({ success: true, url: 'https://gitlab.com/org/repo/-/merge_requests/6' });
@@ -455,7 +455,7 @@ describe('GitLabProvider', () => {
       expect(mockCreateMergeRequest).toHaveBeenCalledWith(expect.objectContaining({ draft: true }), '/project');
     });
 
-    it('cwd を指定した場合は createMergeRequest にそのまま転送する', () => {
+    it('If cwd is specified, transfer it directly to createMergeRequest', () => {
       // Given
       const opts = { branch: 'feat/x', title: 'MR', body: 'body', draft: false };
       mockCreateMergeRequest.mockReturnValue({ success: true, url: 'https://gitlab.com/org/repo/-/merge_requests/7' });
@@ -468,7 +468,7 @@ describe('GitLabProvider', () => {
       expect(mockCreateMergeRequest).toHaveBeenCalledWith(opts, '/worktree/clone');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const opts = { branch: 'feat/y', title: 'MR', body: 'body', draft: false };
       mockCreateMergeRequest.mockReturnValue({ success: true, url: 'https://gitlab.com/org/repo/-/merge_requests/8' });
@@ -483,7 +483,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('commentOnPr', () => {
-    it('commentOnMr(mrNumber, body, cwd) に委譲し CommentResult を返す', () => {
+    it('commentOnMr(mrNumber, body, cwd) Contact Us CommentResult return', () => {
       // Given
       const commentResult: CommentResult = { success: true };
       mockCommentOnMr.mockReturnValue(commentResult);
@@ -497,7 +497,7 @@ describe('GitLabProvider', () => {
       expect(result).toBe(commentResult);
     });
 
-    it('コメント失敗時はエラー結果を委譲して返す', () => {
+    it('If comment fails, leave the error result to the left', () => {
       // Given
       const commentResult: CommentResult = { success: false, error: 'Permission denied' };
       mockCommentOnMr.mockReturnValue(commentResult);
@@ -511,7 +511,7 @@ describe('GitLabProvider', () => {
       expect(result.error).toBe('Permission denied');
     });
 
-    it('cwd を指定した場合は commentOnMr にそのまま転送する', () => {
+    it('cwd If you specify commentOnMr Transfer as it is', () => {
       // Given
       const commentResult: CommentResult = { success: true };
       mockCommentOnMr.mockReturnValue(commentResult);
@@ -524,7 +524,7 @@ describe('GitLabProvider', () => {
       expect(mockCommentOnMr).toHaveBeenCalledWith(10, 'body', '/worktree/clone');
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       // Given
       const commentResult: CommentResult = { success: true };
       mockCommentOnMr.mockReturnValue(commentResult);
@@ -539,7 +539,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('commentOnIssue', () => {
-    it('commentOnIssue(issueNumber, body, cwd) に委譲し結果を返す', () => {
+    it('commentOnIssue(issueNumber, body, cwd) delegates and returns results', () => {
       const commentResult: IssueCommentResult = { success: true };
       mockCommentOnIssue.mockReturnValue(commentResult);
       const provider = new GitLabProvider();
@@ -550,7 +550,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual(commentResult);
     });
 
-    it('コメント投稿失敗時は理由付き失敗結果を委譲して返す', () => {
+    it('If you post a comment, you’re going to return the result with a reason', () => {
       const commentResult: IssueCommentResult = { success: false, error: 'Permission denied' };
       mockCommentOnIssue.mockReturnValue(commentResult);
       const provider = new GitLabProvider();
@@ -560,7 +560,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual(commentResult);
     });
 
-    it('cwd 省略時は commentOnIssue に process.cwd() を渡す', () => {
+    it('cwd When omitted commentOnIssue  process.cwd() Passing', () => {
       mockCommentOnIssue.mockReturnValue({ success: true });
       const provider = new GitLabProvider();
 
@@ -571,15 +571,15 @@ describe('GitLabProvider', () => {
   });
 
   describe('mergePr', () => {
-    it.each(['squash', 'merge', 'rebase'] as const)('未対応方式%sを無視せず拒否する', (method) => {
+    it.each(['squash', 'merge', 'rebase'] as const)('Unsupported%s ignore and reject', (method) => {
       expect(new GitLabProvider().mergePr(42, '/project', method)).toMatchObject({ success: false });
       expect(mockMergeMr).not.toHaveBeenCalled();
     });
-    it('未対応のhead一致条件を無視せず拒否する', () => {
+    it('Unrecognized heds are denied', () => {
       expect(new GitLabProvider().mergePr(42, '/project', undefined, 'a'.repeat(40))).toMatchObject({ success: false });
       expect(mockMergeMr).not.toHaveBeenCalled();
     });
-    it('mergeMr(prNumber, cwd) に委譲し MergeResult を返す', () => {
+    it('mergeMr(prNumber, cwd) Contact Us MergeResult return', () => {
       mockMergeMr.mockReturnValue({ success: true });
       const provider = new GitLabProvider();
 
@@ -589,7 +589,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual({ success: true });
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockMergeMr.mockReturnValue({ success: false, error: 'merge blocked' });
       const provider = new GitLabProvider();
 
@@ -598,7 +598,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual({ success: false, error: 'merge blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockMergeMr.mockReturnValue({ success: true });
       const provider = new GitLabProvider();
 
@@ -609,7 +609,7 @@ describe('GitLabProvider', () => {
   });
 
   describe('closePr', () => {
-    it('closeMr(prNumber, cwd) に委譲し結果を返す', () => {
+    it('closeMr(prNumber, cwd) delegates and returns results', () => {
       mockCloseMr.mockReturnValue({ success: true });
       const provider = new GitLabProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };
@@ -621,7 +621,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual({ success: true });
     });
 
-    it('失敗時はエラー結果を委譲して返す', () => {
+    it('If failure occurs, leave the error result to the left', () => {
       mockCloseMr.mockReturnValue({ success: false, error: 'close blocked' });
       const provider = new GitLabProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };
@@ -632,7 +632,7 @@ describe('GitLabProvider', () => {
       expect(result).toEqual({ success: false, error: 'close blocked' });
     });
 
-    it('cwd 省略時は process.cwd() をフォールバックとして渡す', () => {
+    it('When cwd is omitted, pass process.cwd () as a fallback', () => {
       mockCloseMr.mockReturnValue({ success: true });
       const provider = new GitLabProvider() as unknown as {
         closePr(prNumber: number, cwd?: string): { success: boolean; error?: string };

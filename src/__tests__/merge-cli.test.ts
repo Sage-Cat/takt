@@ -45,19 +45,19 @@ describe('takt merge CLI', () => {
   });
   afterEach(() => { process.exitCode = previousExitCode; });
 
-  it('番号省略で一括処理を起動しmerge設定のconcurrencyを渡す', async () => {
+  it('Start the batch process with a number omitted and pass in the control setting', async () => {
     await mergeCommand().parseAsync([], { from: 'user' });
     expect(runMerge).toHaveBeenCalledOnce();
     expect(runMerge.mock.calls[0]?.[0]).toMatchObject({ projectCwd: '/project', concurrency: 4 });
     expect(process.exitCode).toBe(0);
   });
 
-  it('CLIのconcurrencyをmerge設定より優先する', async () => {
+  it('Prefer CLL security to the current settings', async () => {
     await mergeCommand().parseAsync(['--concurrency', '5'], { from: 'user' });
     expect(runMerge.mock.calls[0]?.[0]).toMatchObject({ concurrency: 5 });
   });
 
-  it('PR番号と全条件・workflowオプションを受け付ける', async () => {
+  it('Accept PR numbers and full conditions and options', async () => {
     await mergeCommand().parseAsync(['123', '--author', 'alice', '--label', 'ready', '--label', 'automation',
       '--base', 'main', '--head', 'takt/*', '--managed-by-takt', '--include-forks', '--include-draft',
       '--workflow', 'merge-review'], { from: 'user' });
@@ -69,14 +69,14 @@ describe('takt merge CLI', () => {
 
   it.each([
     [3, 2], [4, 2], [3, 1],
-  ])('処理%d件・マージ%d件を各ラベルへ対応付け未マージの終了コードを返す', async (processedCount, mergedCount) => {
+  ])('Operation%d RECRUIT%d Returns the end code of unmerged to each label', async (processedCount, mergedCount) => {
     runMerge.mockResolvedValue({ processedCount, mergedCount, preparedCount: 0, exitCode: 1 });
     await mergeCommand().parseAsync([], { from: 'user' });
     expect(process.exitCode).toBe(1);
     expect(ui.info).toHaveBeenCalledWith(`Processed: ${processedCount}, merged: ${mergedCount}, prepared: 0`);
   });
 
-  it('実行例外で終了コードを非ゼロにする', async () => {
+  it('Set end code to zero with run exception', async () => {
     runMerge.mockRejectedValue(new Error('merge workflow failed'));
     await mergeCommand().parseAsync(['123'], { from: 'user' });
     expect(process.exitCode).not.toBe(0);
@@ -84,12 +84,12 @@ describe('takt merge CLI', () => {
     expect(ui.error).toHaveBeenCalled();
   });
 
-  it.each(['0', '9007199254740992'])('不正なPR番号%sでは処理を開始しない', async (value) => {
+  it.each(['0', '9007199254740992'])('Unfair PR Numbers%s does not start processing', async (value) => {
     await expect(mergeCommand().parseAsync([value], { from: 'user' })).rejects.toThrow();
     expect(runMerge).not.toHaveBeenCalled();
   });
 
-  it.each(['プロンプト変更以外', 'abc', '1.5', '-1'])('数値以外の位置引数%sを選別テキストとして渡す', async (selectionText) => {
+  it.each(['Other than changing prompts', 'abc', '1.5', '-1'])('Positional arguments other than numbers%s Pass as a sorting text', async (selectionText) => {
     await mergeCommand().parseAsync(['--', selectionText], { from: 'user' });
     expect(runMerge).toHaveBeenCalledOnce();
     expect(runMerge.mock.calls[0]?.[0]).toMatchObject({ selectionText });
@@ -97,61 +97,61 @@ describe('takt merge CLI', () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it.each(['', '   '])('空の選別テキスト%jでは処理を開始しない', async (value) => {
+  it.each(['', '   '])('Empty sorting text%j does not start processing', async (value) => {
     await expect(mergeCommand().parseAsync([value], { from: 'user' })).rejects.toThrow();
     expect(runMerge).not.toHaveBeenCalled();
   });
 
-  it('選択番号と理由・除外番号を通常出力に表示する', async () => {
+  it('Display selection and reason and exception numbers in output usually', async () => {
     runMerge.mockImplementation(async (options) => {
       options.onSelectionResult([
-        { number: 10, selected: true, reason: 'ドキュメントだけの変更' },
-        { number: 11, selected: false, reason: '実装を含む' },
+        { number: 10, selected: true, reason: 'Document only Change' },
+        { number: 11, selected: false, reason: 'Includes implementation' },
       ]);
       return { processedCount: 1, mergedCount: 1, preparedCount: 0, exitCode: 0 };
     });
-    await mergeCommand().parseAsync(['ドキュメントのみ'], { from: 'user' });
+    await mergeCommand().parseAsync(['Document only'], { from: 'user' });
     const lines = ui.info.mock.calls.map(([line]) => String(line));
-    expect(lines.some((line) => /#?10\b/u.test(line) && line.includes('ドキュメントだけの変更'))).toBe(true);
+    expect(lines.some((line) => /#?10\b/u.test(line) && line.includes('Document only Change'))).toBe(true);
     expect(lines.some((line) => /#?11\b/u.test(line))).toBe(true);
     expect(ui.info).toHaveBeenCalledWith('Processed: 1, merged: 1, prepared: 0');
     expect(process.exitCode).toBe(0);
   });
 
-  it('テキスト選別の失敗を非ゼロ終了として表示する', async () => {
+  it('Show selected text failure as a non-zero end', async () => {
     runMerge.mockRejectedValue(new Error('AI selection failed'));
-    await mergeCommand().parseAsync(['ドキュメントのみ'], { from: 'user' });
+    await mergeCommand().parseAsync(['Document only'], { from: 'user' });
     expect(runMerge).toHaveBeenCalledOnce();
     expect(process.exitCode).toBe(1);
     expect(ui.error).toHaveBeenCalledWith(expect.stringContaining('AI selection failed'));
     expect(ui.info).not.toHaveBeenCalledWith(expect.stringContaining('Processed:'));
   });
 
-  it('位置引数を二つ指定した場合は処理を開始しない', async () => {
-    await expect(mergeCommand().parseAsync(['123', '文書のみ'], { from: 'user' })).rejects.toThrow();
+  it('Do not start processing if two positions are specified', async () => {
+    await expect(mergeCommand().parseAsync(['123', 'Document only'], { from: 'user' })).rejects.toThrow();
     expect(runMerge).not.toHaveBeenCalled();
   });
 
-  it('選択理由の端末制御文字を通常出力へ渡さない', async () => {
+  it('Do not normally pass terminal control characters for selection to output', async () => {
     runMerge.mockImplementation(async (options) => {
-      options.onSelectionResult([{ number: 10, selected: true, reason: '\u001b[31m文書の変更\u001b[0m' }]);
+      options.onSelectionResult([{ number: 10, selected: true, reason: '\u001b[31m Document Change\u001b[0m' }]);
       return { processedCount: 1, mergedCount: 1, preparedCount: 0, exitCode: 0 };
     });
-    await mergeCommand().parseAsync(['文書のみ'], { from: 'user' });
+    await mergeCommand().parseAsync(['Document only'], { from: 'user' });
     const line = ui.info.mock.calls.map(([value]) => String(value)).find((value) => value.includes('#10'));
-    expect(line).toContain('文書の変更');
+    expect(line).toContain('Document Change');
     expect(line).not.toContain('\u001b');
   });
 
-  it('テキスト選別ゼロ件の処理件数を表示し正常終了する', async () => {
+  it('Shows the number of text-selecting operations and exits normally', async () => {
     runMerge.mockResolvedValue({ processedCount: 0, mergedCount: 0, preparedCount: 0, exitCode: 0 });
-    await mergeCommand().parseAsync(['ドキュメントのみ'], { from: 'user' });
+    await mergeCommand().parseAsync(['Document only'], { from: 'user' });
     expect(runMerge).toHaveBeenCalledOnce();
     expect(ui.info).toHaveBeenCalledWith('Processed: 0, merged: 0, prepared: 0');
     expect(process.exitCode).toBe(0);
   });
 
-  it.each(['0', '-1', '1.5', '9007199254740992'])('不正なconcurrency %sで処理を開始しない', async (value) => {
+  it.each(['0', '-1', '1.5', '9007199254740992'])('Unfair concurrency %s Don’t start processing', async (value) => {
     await expect(mergeCommand().parseAsync(['--concurrency', value], { from: 'user' })).rejects.toThrow();
     expect(runMerge).not.toHaveBeenCalled();
   });

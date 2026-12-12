@@ -279,8 +279,8 @@ function parseChildError(result: ChildProcessResult): {
 
 const LOCK_SWAP_CONFLICT = 'Operation journal lock identity changed while reading';
 
-// 敗者は、勝者の書き込み後の状態を読んで負けることも、読み取り中にロックを
-// 差し替えられて負けることもある。どちらになるかはタイミングで決まる。
+// It's not a game. It's a game.
+// Sometimes we're replaced and we lose. It depends on the timing of which way we're going to be.
 function expectConcurrentLoss(
   result: ChildProcessResult,
   expectedDetail: string,

@@ -363,7 +363,7 @@ describe('manager conversation configuration and provider boundary', () => {
     const session = createManagerTurnExecutor(cwd, plan);
 
     {
-      expect(await executeTurn(session, { text: 'ゴールを相談したい' })).toMatchObject({ message: 'question', summary: null });
+      expect(await executeTurn(session, { text: 'I want to consult the goal' })).toMatchObject({ message: 'question', summary: null });
 
       expect(persona.trim().length).toBeGreaterThan(0);
       expect(instruction.trim().length).toBeGreaterThan(0);
@@ -412,7 +412,7 @@ describe('manager conversation configuration and provider boundary', () => {
     const plan = createManagerConversationPlan(cwd, { language: 'en' });
     const session = createManagerTurnExecutor(cwd, plan);
 
-    await executeTurn(session, { text: 'ソースを読み、既存のゴールを確認してください' });
+    await executeTurn(session, { text: 'Read Sources and Check Existing Goals' });
 
     expect(call).toHaveBeenCalledTimes(1);
     const options = call.mock.calls[0]![1];
@@ -433,13 +433,13 @@ describe('manager conversation configuration and provider boundary', () => {
     const provider = new MockProvider();
     const call = vi.fn<ProviderAgent['call']>().mockResolvedValue({
       persona: 'manager', status: 'done', timestamp: new Date('2026-10-05T12:00:00Z'),
-      content: JSON.stringify({ message: '確認しました', summary: null }),
+      content: JSON.stringify({ message: 'I’ve checked', summary: null }),
     });
     const setup = vi.spyOn(provider, 'setup').mockReturnValue({ call });
     vi.spyOn(providers, 'getProvider').mockReturnValue(provider);
     const session = createManagerTurnExecutor(cwd, createManagerConversationPlan(cwd, { language }));
     {
-      await executeTurn(session, { text: '次の作業を判断してください' });
+      await executeTurn(session, { text: 'Determine the following work:' });
       const prompt = setup.mock.calls[0]![0].systemPrompt;
       expect(prompt).toContain(`fixture-${language}-policies`);
       expect(prompt).toContain(`fixture-${language}-knowledge`);
@@ -588,7 +588,7 @@ describe('manager conversation configuration and provider boundary', () => {
         browser: { command: '/browser-mcp' },
       } } });
     {
-      expect(await executeTurn(session, { text: '相談' }, assignment)).toMatchObject({ summary: null });
+      expect(await executeTurn(session, { text: 'Counsel' }, assignment)).toMatchObject({ summary: null });
       expect(codex.constructor).toHaveBeenCalledTimes(1);
       const sdkOptions = codex.constructor.mock.calls[0]![0] as CodexOptions;
       expect(sdkOptions.config?.mcp_servers).toMatchObject({
@@ -644,7 +644,7 @@ describe('manager conversation configuration and provider boundary', () => {
     'passes $permission permission and owned HTTP headers through the $provider SDK adapter', async ({ provider, permission }) => {
     saveProjectConfig(cwd, { ...loadProjectConfig(cwd), manager: { permission } });
     vi.mocked(callClaudeCustom).mockResolvedValue({
-      persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: '確認', summary: null }),
+      persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: 'Confirm', summary: null }),
     });
     const plan = createManagerConversationPlan(cwd, { provider });
     const assignment = { kind: 'repository' as const, repositoryDirectory: cwd };
@@ -655,7 +655,7 @@ describe('manager conversation configuration and provider boundary', () => {
     };
     const session = createManagerTurnExecutor(cwd, { ...plan, ctx: { ...plan.ctx, mcpServers: servers } });
     {
-      expect((await executeTurn(session, { text: '確認' }, assignment)).message).toBeTypeOf('string');
+      expect((await executeTurn(session, { text: 'Confirm' }, assignment)).message).toBeTypeOf('string');
       const options = buildSdkOptions(vi.mocked(callClaudeCustom).mock.calls[0]![3]);
       expect(options.permissionMode).toBe(permission === 'auto' ? 'auto' : 'bypassPermissions');
       if (permission === 'auto') expect(options).not.toHaveProperty('allowDangerouslySkipPermissions');
@@ -673,13 +673,13 @@ describe('manager conversation configuration and provider boundary', () => {
     writeFileSync(join(cwd, '.takt', 'runtime.yaml'), `version: 1\n${section ?? ''}\n`);
     const provider = new MockProvider();
     vi.spyOn(provider, 'setup').mockReturnValue({ call: vi.fn<ProviderAgent['call']>().mockResolvedValue({
-      persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: '確認', summary: null }),
+      persona: 'manager', status: 'done', timestamp: new Date(), content: JSON.stringify({ message: 'Confirm', summary: null }),
     }) });
     vi.spyOn(providers, 'getProvider').mockReturnValue(provider);
     const plan = createManagerConversationPlan(cwd, {});
     expect(plan.ctx.mcpServers).toEqual({});
     const session = createManagerTurnExecutor(cwd, plan);
-    { expect((await executeTurn(session, { text: '相談' })).message).toBeTypeOf('string'); }
+    { expect((await executeTurn(session, { text: 'Counsel' })).message).toBeTypeOf('string'); }
   });
 
   it('resolves defaults and manager persona additions with persona and internal exclusions', () => {

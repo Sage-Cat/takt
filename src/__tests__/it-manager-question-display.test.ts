@@ -66,7 +66,7 @@ vi.mock('../infra/task/process.js', async (importOriginal) => ({
     : undefined,
 }));
 
-// 負荷が高いと TUI の入力からエージェント呼び出しまで 1 秒を超えるため、既定の上限では足りない。
+// If the load is high, the agent calls from the input in the GUI, and because it lasts more than a second, the fixed limit is not enough.
 function waitFor<T>(callback: () => T | Promise<T>): Promise<T> { return vi.waitFor(callback, { timeout: 5_000 }); }
 
 let cwd: string;
@@ -74,7 +74,7 @@ let app: ReturnType<typeof render> | undefined;
 let session: ManagerServiceClient | undefined;
 
 beforeEach(() => {
-  // ink-testing-library の stdout には rows がなく、未指定だと再描画ごとに同期 tput が走る。
+  // The link-testing-library stdout has norows, and if unspecified, sync toput runs for every redraw.
   vi.stubEnv('COLUMNS', '100');
   vi.stubEnv('LINES', '24');
   vi.spyOn(repositories, 'resolveGitRepositoryDirectory').mockImplementation(async (directory) => realpathSync(directory));
@@ -134,7 +134,7 @@ async function mountGoalControls(lang: 'ja' | 'en', goal: Goal) {
 
 async function mountNewNoticeControls(lang: 'ja' | 'en', goal: Goal) {
   const controls = await mountGoalControls(lang, { ...goal, notifications: [] });
-  await waitFor(() => expect(app!.lastFrame()).not.toMatch(/処理中|Working/u));
+  await waitFor(() => expect(app!.lastFrame()).not.toMatch(/Contact Us|Working/u));
   const recordedAt = new Date(Date.now() + 1).toISOString();
   const saved = await controls.store.update(goal.id, () => ({ ...goal,
     notifications: goal.notifications!.map((notification) => ({ ...notification, recordedAt })),
@@ -161,7 +161,7 @@ function expectGoalMemory(memory: string, goal: Goal): void {
 }
 
 const humanMessageClassification = {
-  ja: /人(?:間)?の(?:発言|メッセージ)から(?:始ま|開始)/u,
+  ja: /People(?:Interval)?(?:Speaks|Message)from(?:Beginning|Start)/u,
   en: /\b(?:began|started)\s+with\s+(?:a\s+)?human\s+(?:message|utterance)\b/iu,
 };
 
@@ -183,7 +183,7 @@ function expectConversationInput(prompt: string, text: string, goal: Goal, lang:
 }
 
 it.each(['ja', 'en'] as const)('distinguishes human messages from director relays and environment notices in %s turn prompts', (lang) => {
-  const text = `人の発言から始まりました。 / This turn began with a human message. /pause ${goalId}`;
+  const text = `It started with a man’s speech. / This turn began with a human message. /pause ${goalId}`;
   const speaker = { namespace: 'local', id: 'operator' };
   const directorConversationId = 'director';
   const cases: { event: TurnEvent; source: RegExp }[] = [
@@ -191,21 +191,21 @@ it.each(['ja', 'en'] as const)('distinguishes human messages from director relay
       source: humanMessageClassification[lang] },
     ...[
       { origin: 'human' as const, source: lang === 'ja'
-        ? /director\s*が中継した人の指示/u : /human\s+instruction\s+relayed\s+by\s+the\s+director/iu },
+        ? /director\s*The instructions of the person who relayed/u : /human\s+instruction\s+relayed\s+by\s+the\s+director/iu },
       { origin: 'director' as const, source: lang === 'ja'
-        ? /director\s*自身の依頼/u : /director's\s+own\s+request/iu },
+        ? /director\s*Your Request/u : /director's\s+own\s+request/iu },
       { origin: undefined, source: lang === 'ja'
-        ? /director\s*経由の伝言/u : /message\s+delivered\s+through\s+the\s+director/iu },
+        ? /director\s*Message from the/u : /message\s+delivered\s+through\s+the\s+director/iu },
     ].map(({ origin, source }) => ({
       event: { kind: 'director_message' as const, text, directorConversationId, origin },
       source,
     })),
     { event: { kind: 'watch_observation', observation: {
       kind: 'watch_failed', targetId: 'watcher', generation: 'generation', observedAt: '2026-11-10T00:00:00Z', reason: text,
-    } }, source: lang === 'ja' ? /見張りが届けたイベント/u : /event\s+delivered\s+by\s+the\s+watcher/iu },
+    } }, source: lang === 'ja' ? /Events that have been delivered to the audience/u : /event\s+delivered\s+by\s+the\s+watcher/iu },
     { event: { kind: 'task_failed', task: { repositoryDirectory: cwd, goalId, taskName: 'task' },
       result: { success: false, interrupted: false, failureReason: text } },
-      source: lang === 'ja' ? /イベントから(?:始ま|開始)[^\n]*task_failed/u : /(?:began|started)\s+with\s+an?\s+event[^\n]*task_failed/iu },
+      source: lang === 'ja' ? /From Events(?:Beginning|Start)[^\n]*task_failed/u : /(?:began|started)\s+with\s+an?\s+event[^\n]*task_failed/iu },
   ];
   for (const { event, source } of cases) {
     const { preamble, body } = readTurnInput(buildManagerTurnPrompt({ lang, event }));
@@ -216,7 +216,7 @@ it.each(['ja', 'en'] as const)('distinguishes human messages from director relay
       expect(preamble, event.kind).not.toMatch(humanMessageClassification[lang]);
     }
     if (event.kind === 'director_message') {
-      expect(preamble).toMatch(new RegExp(`\\borigin\\s*(?:は|is)\\s*${event.origin ?? 'unknown'}\\b`, 'iu'));
+      expect(preamble).toMatch(new RegExp(`\\borigin\\s*(?:|is)\\s*${event.origin ?? 'unknown'}\\b`, 'iu'));
       expect(body).toEqual({ text, directorConversationId, origin: event.origin ?? 'unknown' });
     } else if (event.kind !== 'human_command') {
       expect(body).toEqual({ event, instruction: expect.any(String) });
@@ -224,7 +224,7 @@ it.each(['ja', 'en'] as const)('distinguishes human messages from director relay
   }
 });
 
-const irreversibleWarning = /取り消せ|元に戻せ|不可逆|cannot.*undo|irreversible/iu;
+const irreversibleWarning = /Cancel|Put it back|Unusable|cannot.*undo|irreversible/iu;
 
 async function expectAbortConfirmation(goal: Goal): Promise<void> {
   await waitFor(() => {
@@ -244,7 +244,7 @@ async function selectGoal(goal: Goal, action: 'pause' | 'resume' | 'abort'): Pro
 }
 
 async function selectGoalAction(action: 'pause' | 'resume' | 'abort'): Promise<void> {
-  const patterns = { pause: /一時停止|pause/iu, resume: /再開|resume/iu, abort: /中止|abort/iu };
+  const patterns = { pause: /Pause|pause/iu, resume: /Resume|resume/iu, abort: /Cancel|abort/iu };
   const rows = (): string[] => {
     const boxes = app!.lastFrame()!.match(/╭[^\n]*\n[\s\S]*?╰[^\n]*/gu) ?? [];
     const menu = boxes.find((box) => /↑|↓/u.test(box) && /Enter/u.test(box) && /Esc/u.test(box));
@@ -265,7 +265,7 @@ async function selectGoalAction(action: 'pause' | 'resume' | 'abort'): Promise<v
 async function openMenu(kind: 'answer' | 'goal'): Promise<void> {
   await session!.ready;
   await session!.refresh();
-  await waitFor(() => expect(app!.lastFrame()).not.toMatch(/処理中|Working/u));
+  await waitFor(() => expect(app!.lastFrame()).not.toMatch(/Contact Us|Working/u));
   app!.stdin.write(kind === 'answer' ? '\x12' : '\x07');
 }
 
@@ -349,11 +349,11 @@ it.each(['choice', 'free text'] as const)('persists only the selected inquiry th
 });
 
 it.each(['multiline', 'wrapped'] as const)('scrolls a %s inquiry and returns to its list without changing the saved record', async (layout) => {
-  const start = '本文開始';
-  const end = '本文終了';
+  const start = 'Start of text';
+  const end = 'End of body';
   const body = layout === 'multiline'
-    ? [start, ...Array.from({ length: 30 }, (_, index) => `本文の続き ${index}`), end].join('\n')
-    : `${start}${'日本語e\u0301👩‍💻'.repeat(50)}${end}`;
+    ? [start, ...Array.from({ length: 30 }, (_, index) => `Contact Us ${index}`), end].join('\n')
+    : `${start}${'English e\u0301👩‍💻'.repeat(50)}${end}`;
   const pending: GoalQuestion = { id: '650e8400-e29b-41d4-a716-446655440001', recipient: 'human', status: 'pending', body };
   const goal: Goal = { ...goalRecord(), objective: 'Scroll persistence fixture', questions: [pending] };
   const { store, call } = await mountGoalControls('en', goal);
@@ -462,12 +462,12 @@ it.each(['enter', 'escape'] as const)('blocks inquiry entry during registration 
     app!.stdin.write('\r');
     app!.stdin.write('\r');
     await waitFor(() => expect(approval).toHaveBeenCalledOnce());
-    app!.stdin.write('会話の下書き');
-    await waitFor(() => expect(app!.lastFrame()).toContain('会話の下書き'));
+    app!.stdin.write('Conversation doodle');
+    await waitFor(() => expect(app!.lastFrame()).toContain('Conversation doodle'));
     app!.stdin.write('\x12');
-    app!.stdin.write('保持');
+    app!.stdin.write('Keep');
     await waitFor(() => {
-      expect(app!.lastFrame()).toContain('会話の下書き保持');
+      expect(app!.lastFrame()).toContain('Keeps a draft of the conversation');
       expect(app!.lastFrame()).not.toContain('Enter your answer');
       expect(app!.lastFrame()).not.toContain(getLabel('manager.selectionHint', 'en'));
     });
@@ -478,24 +478,24 @@ it.each(['enter', 'escape'] as const)('blocks inquiry entry during registration 
     await waitFor(() => expect(app!.lastFrame()).toContain(getLabel('manager.selectionHint', 'en')));
     app!.stdin.write('\r');
     await waitFor(() => expect(app!.lastFrame()).toContain('Enter your answer'));
-    app!.stdin.write('CSVで保存');
-    await waitFor(() => expect(app!.lastFrame()).toContain('CSVで保存'));
+    app!.stdin.write('CSV Save');
+    await waitFor(() => expect(app!.lastFrame()).toContain('CSV Save'));
     app!.stdin.write(confirm === 'enter' ? '\r' : '\x1b[27u');
     await waitFor(() => expect(app!.lastFrame()).not.toContain('Enter your answer'));
     const saved = await store.get(goal.id);
     if (confirm === 'enter') {
       await waitFor(async () => expect((await store.get(goal.id)).questions![0]).toMatchObject({
-        status: 'answered', answer: { text: 'CSVで保存', source: 'tui' },
+        status: 'answered', answer: { text: 'CSV Save', source: 'tui' },
       }));
       expect(answer).toHaveBeenCalledExactlyOnceWith({ kind: 'answer_question', target: { goalId: goal.id, repositoryDirectory: cwd },
-        questionId: question.id, answer: { text: 'CSVで保存' } });
+        questionId: question.id, answer: { text: 'CSV Save' } });
     } else {
       expect(saved.questions).toEqual(beforeAnswer.questions);
       expect(answer).not.toHaveBeenCalled();
     }
-    expect(call.mock.calls.map(([text]) => text)).not.toContain('CSVで保存');
+    expect(call.mock.calls.map(([text]) => text)).not.toContain('CSV Save');
     expect(call).toHaveBeenCalledOnce();
-    expect(app!.lastFrame()).toContain('会話の下書き保持');
+    expect(app!.lastFrame()).toContain('Keeps a draft of the conversation');
   } finally { finish(); }
 });
 
@@ -757,8 +757,8 @@ it.each([
   await waitFor(async () => expect((await store.get(saved.id)).executionStatus).toBe('aborted'));
   expect(await store.get(saved.id)).toEqual({ ...saved, executionStatus: 'aborted' });
   const expectAbortedGoal = (): void => {
-    expect(app!.lastFrame()!.split('\n').find((row) => /(?:進行中|Ongoing)\s+\d/u.test(row))).toMatch(lang === 'ja'
-      ? /進行中\s+0\b/u : /Ongoing\s+0\b/u);
+    expect(app!.lastFrame()!.split('\n').find((row) => /(?:In progress|Ongoing)\s+\d/u.test(row))).toMatch(lang === 'ja'
+      ? /In progress\s+0\b/u : /Ongoing\s+0\b/u);
   };
   await waitFor(expectAbortedGoal);
   expect(call).not.toHaveBeenCalled();
@@ -790,10 +790,10 @@ it.each(['default', 'escape'] as const)('cancels abort with %s without changing 
 });
 
 it.each([
-  `操作例: /abort ${goalId}`, `> /abort ${goalId}`, `/aborted ${goalId}`,
+  `Examples: /abort ${goalId}`, `> /abort ${goalId}`, `/aborted ${goalId}`,
   `\`\`\`text\n/abort ${goalId}\n\`\`\``, `~~~text\n> /abort ${goalId}\n~~~`,
   `\`\`\`text\n> ~~~\n/abort ${goalId}\n~~~\n\`\`\``, `\`\`\`\n/abort ${goalId}`,
-  `説明\n/abort ${goalId}`,
+  `Description\n/abort ${goalId}`,
 ].flatMap((text) => (['ja', 'en'] as const).map((lang) => ({ lang, text }))))('keeps abort examples as conversation text without opening confirmation in $lang: $text', async ({ lang, text }) => {
   const saved = goalRecord();
   const { store, call, send } = await mountGoalControls(lang, saved);
@@ -835,7 +835,7 @@ it('invalidates only pending work belonging to the confirmed goal and preserves 
   const after = reader.listTaskStateItems();
   expect(after).toHaveLength(before.length);
   const invalidated = after.find(({ name }) => name === pending.name)!;
-  expect(invalidated).toMatchObject({ goalId: saved.id, status: 'failed', failure: { error: expect.stringMatching(/goal.*abort|ゴール.*中止/iu), retryable: false } });
+  expect(invalidated).toMatchObject({ goalId: saved.id, status: 'failed', failure: { error: expect.stringMatching(/goal.*abort|Goal.*Cancel/iu), retryable: false } });
   expect(invalidated.startedAt).toBeUndefined();
   expect(invalidated.completedAt).toBeUndefined();
   const restored = new TaskStore(cwd).read().tasks;
@@ -1011,7 +1011,7 @@ it.each(['ja', 'en'] as const)('pauses and resumes an awaiting-merge goal from c
     const boxes = app!.lastFrame()!.match(/╭[^\n]*\n[\s\S]*?╰[^\n]*/gu) ?? [];
     const list = boxes.find((box) => /↑|↓/u.test(box) && /Enter/u.test(box));
     expect(list).toContain(saved.objective);
-    expect(list).toMatch(lang === 'ja' ? /一時停止|停止中/u : /paused/iu);
+    expect(list).toMatch(lang === 'ja' ? /Pause|Close/u : /paused/iu);
   });
   expect(call).not.toHaveBeenCalled();
   await selectGoal(saved, 'resume');
@@ -1030,9 +1030,9 @@ it.each(['ja', 'en'] as const)('pauses and resumes an awaiting-merge goal from c
 });
 
 it.each([
-  '操作例: /pause', '> /pause', '```\n/pause', '~~~\n/pause',
+  'Examples: /pause', '> /pause', '```\n/pause', '~~~\n/pause',
   '```\n/pause GOAL\n```', '~~~\n/pause GOAL\n~~~', '/paused',
-  '説明\n/pause',
+  'Description\n/pause',
 ].flatMap((prefix) => (['ja', 'en'] as const).map((lang) => ({ lang, prefix }))))('keeps command-like conversation text as ordinary input in $lang: $prefix', async ({ lang, prefix }) => {
   const saved = goalRecord();
   const { store, call, send } = await mountGoalControls(lang, saved);
@@ -1049,9 +1049,9 @@ it.each([
 });
 
 it('shows compact pending questions and an ID-free answer hint when notifications are disabled, excluding withdrawn questions on reopening', async () => {
-  const input = { body: '出力形式はどれですか', options: ['CSV', 'JSON'], recommendation: 'CSV' };
+  const input = { body: 'Which output format is', options: ['CSV', 'JSON'], recommendation: 'CSV' };
   const added = addGoalQuestion(goalRecord(), input);
-  const remaining = addGoalQuestion(added.goal, { body: '保存先はどこですか' });
+  const remaining = addGoalQuestion(added.goal, { body: 'Where can I save?' });
   const policy = resolveManagerConfig(cwd).notifications;
   expect(policy.question).toBe(false);
   const store = new GoalStore(cwd);
@@ -1074,8 +1074,8 @@ it('shows compact pending questions and an ID-free answer hint when notification
     const frame = app!.lastFrame()!;
     const rows = frame.split('\n');
     expect(rows.find((row) => row.includes(input.body))).toContain(saved.objective);
-    expect(rows.find((row) => row.includes(input.body))).toContain('質問');
-    expect(frame).toContain('保存先はどこですか');
+    expect(rows.find((row) => row.includes(input.body))).toContain('Question');
+    expect(frame).toContain('Where can I save?');
     expect(frame).toContain(getLabel('manager.selectionHint', 'ja'));
     for (const row of rows) {
       for (const id of [goalId, added.questionId, remaining.questionId]) expect(row).not.toContain(id);
@@ -1091,7 +1091,7 @@ it('shows compact pending questions and an ID-free answer hint when notification
   await openMenu('answer');
   await waitFor(() => {
     const frame = app!.lastFrame();
-    expect(frame).toContain('保存先はどこですか');
+    expect(frame).toContain('Where can I save?');
     expect(frame).toContain(getLabel('manager.selectionHint', 'ja'));
     expect(frame).not.toContain(added.questionId);
     expect(frame).not.toContain(input.body);
@@ -1105,7 +1105,7 @@ it.each(['startup', 'polling'] as const)('hides default question notifications o
   invalidateResolvedConfigCache(cwd);
   expect(resolveManagerConfig(cwd).notifications.question).toBe(true);
   const { store, call } = await mountGoalControls('ja', goalRecord());
-  await waitFor(() => expect(app!.lastFrame()).not.toContain('処理中'));
+  await waitFor(() => expect(app!.lastFrame()).not.toContain('Contact Us'));
   if (phase === 'startup') app!.unmount();
   const server = createTaktMcpServer({}, { toolSet: 'manager', allowedProjectRoot: cwd });
   const client = new Client({ name: 'manager-question-display-test', version: '1.0.0' });
@@ -1113,7 +1113,7 @@ it.each(['startup', 'polling'] as const)('hides default question notifications o
   try {
     await server.connect(serverTransport);
     await client.connect(clientTransport);
-    const input = { body: '出力形式を選んでください', options: ['CSV', 'JSON'], recommendation: 'CSVを推奨します' };
+    const input = { body: 'Select the output format', options: ['CSV', 'JSON'], recommendation: 'CSV Recommended' };
     const result = await client.callTool({ name: 'takt_ask_goal_question', arguments: { cwd, goalId, ...input } });
     expect(result.isError, JSON.stringify(result)).not.toBe(true);
     const saved = await store.get(goalId);
@@ -1123,8 +1123,8 @@ it.each(['startup', 'polling'] as const)('hides default question notifications o
     expect(display.questions).toHaveLength(1);
     expect(display.events).toEqual([]);
     if (phase === 'startup') await remount('ja');
-    await waitFor(() => expect(app!.lastFrame()).toContain('未回答 1'));
-    const transcript = (): string => app!.lastFrame()!.split(/進行中\s+\d/u)[0]!;
+    await waitFor(() => expect(app!.lastFrame()).toContain('not answered 1'));
+    const transcript = (): string => app!.lastFrame()!.split(/In progress\s+\d/u)[0]!;
     for (const value of [input.body, ...input.options, input.recommendation]) expect(transcript()).not.toContain(value);
     await openMenu('answer');
     await waitFor(() => expect(app!.lastFrame()).toContain(getLabel('manager.selectionHint', 'ja')));
@@ -1139,7 +1139,7 @@ it.each(['startup', 'polling'] as const)('hides default question notifications o
     });
     expect(await store.get(goalId)).toEqual(saved);
     app!.stdin.write('\x1b[27u');
-    await waitFor(() => expect(app!.lastFrame()).not.toContain('回答を入力してください'));
+    await waitFor(() => expect(app!.lastFrame()).not.toContain('Please enter the answer'));
     const custom = { ...saved, notifications: saved.notifications!.map((notification) => ({
       ...notification, kind: 'custom' as const, recordedAt: new Date(Date.now() + 1).toISOString(),
     })) };
@@ -1158,14 +1158,14 @@ it.each(['startup', 'polling'] as const)('hides default question notifications o
 it.each([true, false])('keeps human inquiries and custom notifications without projecting question notices into the TUI (notifications=%s)', async (enabled) => {
   writeFileSync(join(cwd, '.takt', 'config.yaml'), `provider: mock\nmanager:\n  auto_run: false\n  notifications:\n    question: ${enabled}\n`);
   invalidateResolvedConfigCache(cwd);
-  const human = addGoalQuestion(goalRecord(), { recipient: 'human', body: '出力形式はどれですか' });
-  const second = addGoalQuestion(human.goal, { body: '出力先はどこですか' });
+  const human = addGoalQuestion(goalRecord(), { recipient: 'human', body: 'Which output format is' });
+  const second = addGoalQuestion(human.goal, { body: 'Where is the output destination?' });
   const questions = second.goal.questions!;
   const policy = { question: true, awaiting_merge: true, completed: true, progress: true, blocked: true, custom: true };
   let saved = second.goal;
   for (const question of questions) saved = appendGoalNotification(saved, { kind: 'question', body: formatGoalQuestionNotification(question, 'ja') }, policy);
-  saved = appendGoalNotification(saved, { kind: 'custom', body: `${second.questionId}: 一般通知` }, policy);
-  saved = appendGoalNotification(saved, { kind: 'question', body: `関連質問 ${second.questionId}: 本文中のID` }, policy);
+  saved = appendGoalNotification(saved, { kind: 'custom', body: `${second.questionId}: General notice` }, policy);
+  saved = appendGoalNotification(saved, { kind: 'question', body: `Related Questions ${second.questionId}: In the body ID` }, policy);
   await new GoalStore(cwd).create(saved);
   const display = await readManagerTestDisplay(cwd);
   expect(display.questions.map(({ question }) => question.id).sort()).toEqual([human.questionId, second.questionId].sort());
@@ -1180,8 +1180,8 @@ it.each([true, false])('keeps human inquiries and custom notifications without p
   await openMenu('answer');
   await waitFor(() => {
     const frame = app!.lastFrame()!;
-    expect(frame).toContain('出力形式はどれですか');
-    expect(frame).toContain('出力先はどこですか');
+    expect(frame).toContain('Which output format is');
+    expect(frame).toContain('Where is the output destination?');
     const selectionHint = getLabel('manager.selectionHint', 'ja');
     const guidance = frame.split('\n').filter((row) => row.includes(selectionHint));
     expect(guidance.length).toBeGreaterThan(0);
@@ -1189,7 +1189,7 @@ it.each([true, false])('keeps human inquiries and custom notifications without p
       expect(row).not.toContain(human.questionId);
       expect(row).not.toContain(second.questionId);
     }
-    expect(frame).not.toContain(`${second.questionId}: 一般通知`);
+    expect(frame).not.toContain(`${second.questionId}: General notice`);
   });
 });
 
@@ -1204,7 +1204,7 @@ it.each(['ja', 'en'] as const)('renders saved notification text in the %s TUI la
   await waitFor(() => {
     const frame = app!.lastFrame()!;
     const rows = frame.split('\n');
-    const heading = rows.find((row) => (lang === 'ja' ? /ゴールが完成|ゴールが完了/u : /goal completed|goal is complete/iu).test(row));
+    const heading = rows.find((row) => (lang === 'ja' ? /Finished goal|Goal Completed/u : /goal completed|goal is complete/iu).test(row));
     expect(heading).toContain(basename(cwd));
     expect(frame).toContain(saved.objective);
     expect(frame).toContain(saved.id.slice(0, 8));
@@ -1220,8 +1220,8 @@ it.each([
   { lang: 'ja' as const, kind: 'blocked' as const }, { lang: 'en' as const, kind: 'blocked' as const },
   { lang: 'ja' as const, kind: 'custom' as const }, { lang: 'en' as const, kind: 'custom' as const },
 ])('renders the long $kind body digest from saved events in the $lang TUI', async ({ lang, kind }) => {
-  const reason = lang === 'ja' ? '認証に失敗しました。' : 'Authentication failed.';
-  const action = lang === 'ja' ? '検証用の認証情報を更新してください。' : 'Update test credentials.';
+  const reason = lang === 'ja' ? 'Authentication failed.' : 'Authentication failed.';
+  const action = lang === 'ja' ? 'Please update the verification information.' : 'Update test credentials.';
   const details = Array.from({ length: 20 }, (_, index) => `Detail ${index}: ${'x'.repeat(40)}.`).join('\n');
   const body = `${reason}\ne\u0301\n${details}\n${action}  `;
   const initial: Goal = { ...goalRecord(), objective: 'Customer export checks', notifications: [{
@@ -1232,7 +1232,7 @@ it.each([
   expect(display.events).toHaveLength(1);
   expect(display.events[0]!.id).toBe(JSON.stringify([cwd, saved.id, 'notification', saved.notifications![0]!.id]));
   expect(display.events[0]!.message.split('\n').slice(2, 5)).toEqual(body.split('\n').slice(0, 3));
-  expect(display.events[0]!.message.split('\n')[5]).toMatch(lang === 'ja' ? /省略/u : /omitted/iu);
+  expect(display.events[0]!.message.split('\n')[5]).toMatch(lang === 'ja' ? /Expire/u : /omitted/iu);
   expect(display.events[0]!.message).not.toMatch(/Ctrl\+N|\^N/u);
   expect(await store.get(saved.id)).toEqual(saved);
   expect(call).not.toHaveBeenCalled();
@@ -1242,7 +1242,7 @@ it.each([
     expect(visible).toContain(body.split('\n').slice(0, 3).join('').normalize('NFC').replace(/\s+/gu, ''));
     expect(visible).not.toContain('Detail3:');
     expect(visible).not.toContain(action.replace(/\s+/gu, ''));
-    expect(frame).toMatch(lang === 'ja' ? (kind === 'blocked' ? /進められません/u : /お知らせ/u)
+    expect(frame).toMatch(lang === 'ja' ? (kind === 'blocked' ? /Cannot proceed/u : /Good news/u)
       : (kind === 'blocked' ? /cannot proceed/iu : /notification/iu));
     expect(frame).toContain(saved.id.slice(0, 8));
   });
@@ -1257,8 +1257,8 @@ it.each([
     ...(severity === undefined ? {} : { severity }), recordedAt: '2026-10-08T00:00:00Z',
   }] };
   const { store, call, saved } = await mountNewNoticeControls(lang, initial);
-  const prefix = lang === 'ja' ? '重要度: ' : 'Severity: ';
-  const expected = prefix + (lang === 'ja' ? '警告' : 'Warning');
+  const prefix = lang === 'ja' ? 'Importantity: ' : 'Severity: ';
+  const expected = prefix + (lang === 'ja' ? 'Warning' : 'Warning');
   await waitFor(() => {
     const frame = app!.lastFrame()!;
     expect(frame).toContain('warning');
@@ -1362,7 +1362,7 @@ it.each(['ja', 'en'] as const)('reopens the %s TUI without withdrawn question de
 
 it.each(['question', 'awaiting_merge', 'completed', 'progress', 'blocked', 'custom'] as const)(
   'applies the current %s switch to saved TUI notifications without hiding questions or exposing work records', async (kind) => {
-    const question = addGoalQuestion(goalRecord(), { body: '形式を選んでください' });
+    const question = addGoalQuestion(goalRecord(), { body: 'Please select the format' });
     const policy = { question: true, awaiting_merge: true, completed: true, progress: true, blocked: true, custom: true };
     let goal = question.goal;
     for (const notificationKind of Object.keys(policy) as Array<keyof typeof policy>) {

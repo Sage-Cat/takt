@@ -7,18 +7,18 @@ import type { McpAssignmentSection } from '../infra/config/runtime-provider/mcp-
 import type { McpServerConfig, WorkflowStep } from '../core/models/index.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ENGINE-WIRING` (要件112,113,114)
- *   - `CompiledProviderEnvironment` へ runtime-v1 のみ `mcpAssignment` を追加する
- *   - `WorkflowEngineOptions` へ `mcpAssignment` を追加し `OptionsBuilder.resolveMcpServersForStep` で適用する
- *   - `mcpAssignment` を workflow_call 子 engine へ継承する
+ * Content complete (see plan. md):
+ * - `MCP-ENGINE-WIRING` (Requirements 112,113,114)
+ *   - `CompiledProviderEnvironment` Hey runtime-v1 Only `mcpAssignment` Adding a
+ *   - `WorkflowEngineOptions` Hey `mcpAssignment` Add `OptionsBuilder.resolveMcpServersForStep` And I’ll apply it
+ *   - `mcpAssignment`  workflow_call Child engine Contact Us
  *
- * 反例:
- *   - `mcpAssignment` 配線漏れ
- *   - 子 engine へ継承しない
+ * Examples:
+ *   - `mcpAssignment` Wiring leak
+ *   - I won't inherit to the genine.
  *
- * このテストは source grep ではなく実行可能な振る舞い検証で配線を確認する
- * (Policy「設定値・ログ・スナップショットのみで振る舞いを承認 → REJECT」への適合)。
+ * This test will check the wires with a runable test of behavior instead of source grep.
+ * I'm sure you'll agree with me.
  */
 
 function buildMcpSection(): McpAssignmentSection {
@@ -115,7 +115,7 @@ describe('CompiledProviderEnvironment mcpAssignment field (MCP-ENGINE-WIRING)', 
     expect(servers).toBeUndefined();
   });
 
-  it('Given child WorkflowEngineOptions inheriting mcpAssignment from parent, When the child resolves MCP servers for a step, Then the inherited assignment applies (要件114)', () => {
+  it('Given child WorkflowEngineOptions inheriting mcpAssignment from parent, When the child resolves MCP servers for a step, Then the inherited assignment applies (Requirements 114)', () => {
     const section = buildMcpSection();
     const parentOptions: WorkflowEngineOptions = {
       mcpAssignment: section,

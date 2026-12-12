@@ -56,7 +56,7 @@ describe('goal tell operation', () => {
   let goal: Goal;
   let task: TaskState;
   let target: liveIntervention.TellableRunningTask;
-  const input = { cwd: '/project', goalId: goalRecord().id, taskName: 'active', content: '  追加指示\n ' };
+  const input = { cwd: '/project', goalId: goalRecord().id, taskName: 'active', content: '  Additional instructions\n ' };
   const signal = new AbortController().signal;
 
   beforeEach(() => {
@@ -293,7 +293,7 @@ function writeRunningCloneFixture(cwd: string) {
 it.each([
   { name: 'short', content: 'Saved additional instruction.', maxBytes: 4096 },
   { name: 'long', content: 'a'.repeat(65537), maxBytes: 4096 },
-  { name: 'UTF-8', content: '追加指示', maxBytes: 4 },
+  { name: 'UTF-8', content: 'Additional instructions', maxBytes: 4 },
 ])('retrieves the complete $name instruction by the ID returned from tell', async ({ content, maxBytes }) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-instruction-'));
   const { runSlug, cloneCwd, interventionPath } = writeRunningCloneFixture(cwd);
@@ -416,21 +416,21 @@ it('lists saved instructions in order with empty and 50-item page boundaries and
 it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrievable artifacts for %s', async (toolSet) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-bounded-'));
   const slug = 'large-run';
-  const { runDir } = writeRunFixture(cwd, slug, 'implement', '先頭' + '日本語'.repeat(100000) + '末尾');
-  for (let index = 0; index < 60; index++) writeFileSync(join(runDir, 'reports', `report-${String(index).padStart(3, '0')}.md`), '大容量'.repeat(30000));
+  const { runDir } = writeRunFixture(cwd, slug, 'implement', 'Precedent' + 'English'.repeat(100000) + 'End');
+  for (let index = 0; index < 60; index++) writeFileSync(join(runDir, 'reports', `report-${String(index).padStart(3, '0')}.md`), 'Large capacity'.repeat(30000));
   const metaPath = join(runDir, 'meta.json');
   const metadata = { ...JSON.parse(readFileSync(metaPath, 'utf8')), task: 'S'.repeat(16), currentIteration: 2, phase: 2 };
   writeFileSync(metaPath, JSON.stringify(metadata));
   writeFileSync(join(runDir, 'interventions.jsonl'), JSON.stringify({
-    type: 'issued', instructionId: 1, issuedAt: '2026-09-09T00:00:00.000Z', content: '追加指示',
+    type: 'issued', instructionId: 1, issuedAt: '2026-09-09T00:00:00.000Z', content: 'Additional instructions',
   }) + '\n');
   const timestamp = '2026-09-09T00:02:00.000Z';
   const log = (step: string, content: string, iteration: number) => ({ type: 'step_complete', step, persona: 'coder', status: 'done', iteration, content, instruction: 'work', timestamp });
   writeFileSync(join(runDir, 'logs', 'session.jsonl'), [
     { type: 'workflow_start', task: slug, workflowName: 'default', startTime: timestamp },
-    log('plan', '先頭の計画' + '長文'.repeat(50000) + '計画の末尾', 1),
+    log('plan', 'First Plan' + 'Longtext'.repeat(50000) + 'End of the plan', 1),
     { type: 'step_start', step: 'implement', persona: 'coder', iteration: 2, timestamp },
-    log('implement', '先頭の実装' + '長文'.repeat(50000) + '実装の末尾', 2),
+    log('implement', 'First implementation' + 'Longtext'.repeat(50000) + 'End of implementation', 2),
   ].map((record) => JSON.stringify(record)).join('\n') + '\n');
   const server = createTaktMcpServer({}, { allowedProjectRoot: cwd, toolSet, includeReferenceMarkers: true });
   const client = new Client({ name: 'bounded-run-test', version: '1' });
@@ -493,28 +493,28 @@ it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrie
     expect(summary).toMatchObject({ status: 'running', currentStep: 'implement', currentIteration: 2,
       currentStepStartedAt: timestamp, currentStepExecutionCount: 1, phase: 2,
       stepLogs: [{ index: 0, step: 'plan', persona: 'coder', status: 'done', iteration: 1, timestamp }, { index: 1, step: 'implement', persona: 'coder', status: 'done', iteration: 2, timestamp }] });
-    expect(summary.reports[0]).toEqual({ filename: '00-progress.md', sizeBytes: Buffer.byteLength('先頭' + '日本語'.repeat(100000) + '末尾') });
+    expect(summary.reports[0]).toEqual({ filename: '00-progress.md', sizeBytes: Buffer.byteLength('Precedent' + 'English'.repeat(100000) + 'End') });
     for (const step of summary.stepLogs) expect(step).not.toHaveProperty('content');
     for (const report of summary.reports) expect(report).not.toHaveProperty('content');
     expect(summary.reportPage).toMatchObject({ totalCount: 61, returnedCount: 50, nextOffset: 50, truncated: true });
     expect((await read({ offset: 50 })).reports).toHaveLength(11);
     const latest = await read({ view: 'log', maxBytes: 24 });
     expect(latest.log).toMatchObject({ index: 1, truncated: true });
-    expect(latest.log.content.endsWith('実装の末尾')).toBe(true);
+    expect(latest.log.content.endsWith('End of implementation')).toBe(true);
     const earlier = await read({ view: 'log', stepIndex: 0, maxBytes: 24 });
-    expect(earlier.log.content.endsWith('計画の末尾')).toBe(true);
+    expect(earlier.log.content.endsWith('End of the plan')).toBe(true);
     const preceding = await read({ view: 'log', maxBytes: 24, offset: latest.log.nextOffset });
     expect(preceding.log.offset + preceding.log.returnedBytes).toBe(latest.log.offset);
     const report = await read({ view: 'report', report: '00-progress.md', maxBytes: 24 });
     expect(report.report).toMatchObject({ offset: 0, truncated: true, nextOffset: 24 });
-    expect(report.report.content.startsWith('先頭')).toBe(true);
+    expect(report.report.content.startsWith('Precedent')).toBe(true);
     const next = await read({ view: 'report', report: '00-progress.md', maxBytes: 24, offset: report.report.nextOffset });
     expect(next.report.offset).toBe(24);
-    writeFileSync(join(runDir, 'reports', 'small.md'), '短い本文');
-    expect((await read({ view: 'report', report: 'small.md' })).report).toMatchObject({ content: '短い本文', truncated: false, nextOffset: null });
+    writeFileSync(join(runDir, 'reports', 'small.md'), 'Short Text');
+    expect((await read({ view: 'report', report: 'small.md' })).report).toMatchObject({ content: 'Short Text', truncated: false, nextOffset: null });
     const originalMeta = readFileSync(metaPath, 'utf8');
     writeFileSync(metaPath, JSON.stringify({ ...JSON.parse(originalMeta), task: '\u0000'.repeat(6000), workflow: '\u0000'.repeat(6000), currentStep: '\u0000'.repeat(6000) }));
-    const escaped = '先頭' + '\u0000'.repeat(8000) + '末尾';
+    const escaped = 'Precedent' + '\u0000'.repeat(8000) + 'End';
     writeFileSync(join(runDir, 'reports', 'escaped.md'), escaped);
     const escapedReport = (await read({ view: 'report', report: 'escaped.md' })).report;
     expect(escapedReport.returnedBytes).toBeLessThan(4096);
@@ -528,15 +528,15 @@ it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrie
     const escapedLog = (await read({ view: 'log' })).log;
     expect(escapedLog.returnedBytes).toBeLessThan(4096);
     expect(escapedLog.returnedBytes).toBe(Buffer.byteLength(escapedLog.content));
-    expect(escapedLog.content.endsWith('末尾')).toBe(true);
+    expect(escapedLog.content.endsWith('End')).toBe(true);
     const escapedPrevious = (await read({ view: 'log', offset: escapedLog.nextOffset })).log;
     expect(escapedPrevious.offset + escapedPrevious.returnedBytes).toBe(escapedLog.offset);
     writeFileSync(metaPath, originalMeta);
     writeFileSync(join(runDir, 'logs', 'session.jsonl'), [
       { type: 'workflow_start', task: slug, workflowName: 'default', startTime: timestamp },
-      log('small', '短いログ', 3),
+      log('small', 'Short Logs', 3),
     ].map((record) => JSON.stringify(record)).join('\n'));
-    expect((await read({ view: 'log' })).log).toMatchObject({ content: '短いログ', truncated: false, nextOffset: null });
+    expect((await read({ view: 'log' })).log).toMatchObject({ content: 'Short Logs', truncated: false, nextOffset: null });
     const forbidden = await client.callTool({ name: 'takt_get_run', arguments: { cwd, runSlug: slug, view: 'report', report: '../meta.json' } });
     expect(forbidden.isError).toBe(true);
   } finally {
@@ -546,7 +546,7 @@ it.each(['read-only', 'all'] as const)('returns bounded run summaries and retrie
   }
 });
 
-it.each(['Short task', '日本語'])('reads task text with UTF-8 byte bounds and validates page sizes: %j', async (task) => {
+it.each(['Short task', 'English'])('reads task text with UTF-8 byte bounds and validates page sizes: %j', async (task) => {
   const cwd = mkdtempSync(join(tmpdir(), 'takt-mcp-task-'));
   const runSlug = 'task-run';
   const { runDir } = writeRunFixture(cwd, runSlug, 'implement');
@@ -572,11 +572,11 @@ it.each(['Short task', '日本語'])('reads task text with UTF-8 byte bounds and
     expect(complete.task).toEqual({ content: task, totalBytes: Buffer.byteLength(task), offset: 0,
       returnedBytes: Buffer.byteLength(task), direction: 'forward', truncated: false, nextOffset: null });
     const first = await read({ view: 'task', maxBytes: 4 });
-    if (task === '日本語') {
-      expect(first.task).toEqual({ content: '日', totalBytes: 9, offset: 0, returnedBytes: 3,
+    if (task === 'English') {
+      expect(first.task).toEqual({ content: 'Day', totalBytes: 9, offset: 0, returnedBytes: 3,
         direction: 'forward', truncated: true, nextOffset: 3 });
       expect((await read({ view: 'task', maxBytes: 4, offset: first.task.nextOffset })).task)
-        .toMatchObject({ content: '本', offset: 3, returnedBytes: 3, nextOffset: 6 });
+        .toMatchObject({ content: 'Books', offset: 3, returnedBytes: 3, nextOffset: 6 });
     }
     for (const maxBytes of [3, 4097]) {
       const rejected = await client.callTool({ name: 'takt_get_run', arguments: { cwd, runSlug, view: 'task', maxBytes } });
@@ -608,27 +608,27 @@ function expectFailureSources(description: unknown, requirement: string, pattern
 }
 
 function expectDraftPriorityAndInheritance(description: unknown, explicitSubject: string): void {
-  expectDescriptionMatches(description, '明示値がproject・global設定より優先する説明',
+  expectDescriptionMatches(description, 'So let’s see project·global Explanation prioritized than setting',
     new RegExp(String.raw`(?:^|[.;]\s*)(?:an\s+)?explicit\s+${explicitSubject}\s+(?:is\s+saved(?:\s+as\s+draft_pr)?\s+and\s+)?(?:overrides|takes priority over)\s+project\s+and\s+global\s+(?:draft(?:_pr)?\s+)?settings\s*(?:[.;]|$)`, 'i'));
-  expectDescriptionMatches(description, '省略時に設定を継承する説明',
+  expectDescriptionMatches(description, 'An explanation to inherit the setting at the time of omitted',
     /(?:^|[.;]\s*)(?:omission(?:\s+of\s+draftPr)?\s+(?:saves\s+no\s+draft_pr\s+value\s+and\s+)?preserves\s+(?:configuration\s+)?inheritance|when\s+(?:draftPr\s+is\s+)?omitted,?\s+(?:no\s+draft_pr\s+is\s+saved\s+and\s+)?configuration\s+settings\s+apply)\s*(?:[.;]|$)/i);
-  expect(description, '明示値の設定優先を否定する矛盾がない説明').not.toMatch(
+  expect(description, 'Explanation without contradictions that deny the setting priority of the explicit value').not.toMatch(
     new RegExp(String.raw`\bexplicit\s+(?:draftPr|${explicitSubject})\s+(?:is\s+saved(?:\s+as\s+draft_pr)?\s+and\s+)?(?:does\s+not\s+(?:override|take\s+priority\s+over)|never\s+(?:overrides|takes\s+priority\s+over))\s+project\s+and\s+global\s+(?:draft(?:_pr)?\s+)?settings\b`, 'i'));
-  expect(description, '省略時の設定継承を否定する矛盾がない説明').not.toMatch(
+  expect(description, 'An explanation that does not contradictory to deny the setting inheritance of the omission').not.toMatch(
     /\b(?:when\s+(?:draftPr\s+is\s+)?omitted,?\s+(?:no\s+draft_pr\s+is\s+saved\s+and\s+)?configuration\s+settings\s+(?:do\s+not|never)\s+apply|omission(?:\s+of\s+draftPr)?\s+(?:saves\s+no\s+draft_pr\s+value\s+and\s+)?(?:does\s+not\s+preserve|never\s+preserves)\s+(?:configuration\s+)?inheritance)\b/i);
 }
 
 function expectOmittedDraftIsNull(description: unknown): void {
-  expectDescriptionMatches(description, '省略時のdraftPrがnullで返る説明',
+  expectDescriptionMatches(description, 'Default draftPr null Returns',
     /\b(?:draftPr\s*\(\s*null\s+when\s+omitted\b|(?:the\s+success\s+result|a\s+successful\s+reply)\s+(?:echoes|returns)\s+the\s+saved\s+value,\s+or\s+null\s+when\s+omitted\b|(?:an\s+)?omitted\s+draftPr\s+is\s+null\b)/i);
-  expect(description, '省略時nullを否定する矛盾がない説明').not.toMatch(
+  expect(description, 'Default null No Contradictory Negative Description').not.toMatch(
     /\b(?:draftPr\s+is\s+(?:not|never)\s+null\s+when\s+omitted|(?:an\s+)?omitted\s+draftPr\s+is\s+(?:not|never)\s+null)\b/i);
 }
 
 function expectEnqueueDescription(description: unknown): void {
   expectDraftPriorityAndInheritance(description, 'draftPr');
   for (const field of ['worktree', 'autoPr', 'draftPr']) {
-    expectDescriptionMatches(description, `成功結果が保存済み${field}を返す説明`,
+    expectDescriptionMatches(description, `Saved success results${field}The description for ”America”`,
       new RegExp(String.raw`\b(?:success|successful replies)\s+returns?\s+(?:the\s+)?saved\s+[^.;()]*\b${field}\b`, 'i'));
   }
   expectOmittedDraftIsNull(description);
@@ -636,34 +636,34 @@ function expectEnqueueDescription(description: unknown): void {
 
 function expectDraftSchemaDescription(description: unknown): void {
   for (const value of ['true', 'false']) {
-    expectDescriptionMatches(description, `明示した${value}を保存する説明`,
+    expectDescriptionMatches(description, `Identify${value}Description to save`,
       new RegExp(String.raw`\bexplicit\s+(?=[^.;]*\b${value}\b)(?:true|false)(?:\s+or\s+(?:true|false))?\s+is\s+saved\b`, 'i'));
   }
   expectDraftPriorityAndInheritance(description, String.raw`(?:true\s+or\s+false|false\s+or\s+true)`);
-  expectDescriptionMatches(description, '省略時にdraft_prを保存しない説明',
+  expectDescriptionMatches(description, 'Default draft_pr Description not to save',
     /\b(?:omission\s+saves\s+no\s+draft_pr\s+value|when omitted,?\s+no\s+draft_pr\s+is\s+saved)\b/i);
-  expectDescriptionMatches(description, '成功結果が保存値を返す説明',
+  expectDescriptionMatches(description, 'Explanation of success result returns the saved value',
     /\b(?:the\s+success\s+result|a\s+successful\s+reply)\s+(?:echoes|returns)\s+the\s+saved\s+value\b/i);
   expectOmittedDraftIsNull(description);
 }
 
 function expectListDescription(description: unknown): void {
   const basicInformation = String.raw`(?:available\s+basic\s+information|obtainable\s+summary\s+data)`;
-  expectFailureSources(description, 'worktreeとrunの個別失敗で該当タスクの基本情報とerrorを返す説明',
+  expectFailureSources(description, 'worktree run The basic information of the task and the error The description for ”America”',
     new RegExp(String.raw`(?:^|[.;]\s*)(?:individual|a)\s+((?:worktree|run)(?:\s+or\s+(?:worktree|run))?)\s+(?:failures?|problem)\s+(?:returns?\s+that\s+task's\s+${basicInformation}\s+with\s+an\s+error|adds?\s+an\s+error\s+to\s+the\s+affected\s+task's\s+${basicInformation})\s*(?:while\s+preserving\s+the\s+other\s+tasks\s*)?(?:[.;]|$)`, 'i'),
     ['worktree', 'run']);
-  expectDescriptionMatches(description, '他のタスクを保持する説明',
+  expectDescriptionMatches(description, 'Explanation to hold other tasks',
     /(?:\bwhile\s+preserving\s+the\s+other\s+tasks|(?:^|[.;]\s*)unaffected\s+tasks\s+are\s+returned\s+unchanged)\s*(?:[.;]|$)/i);
-  expect(description, '他のタスクを保持する条件を否定する矛盾がない説明').not.toMatch(
+  expect(description, 'Denying the condition to hold other tasks without conflict').not.toMatch(
     /\b(?:preserving\s+the\s+other\s+tasks\s+is\s+(?:not|never)\s+guaranteed|unaffected\s+tasks\s+are\s+(?:not|never)\s+returned\s+unchanged)\b/i);
-  expectDescriptionMatches(description, '不正なworktree参照先を読まない説明',
+  expectDescriptionMatches(description, 'Unfair worktree Description not to read references',
     /\b(?:invalid|untrusted)\s+worktree\s+references\s+are\s+(?:not\s+read|never\s+accessed)\b/i);
-  expectFailureSources(description, 'queueとcwdのアクセス失敗が呼び出し全体のエラーになる説明',
+  expectFailureSources(description, 'queue cwd An explanation that the access failure causes the entire call error',
     /(?:^|[.;]\s*)(?:an?\s+)?((?:unreadable\s+)?queue(?:\s+or\s+(?:unauthorized\s+)?cwd)?|(?:unauthorized\s+)?cwd(?:\s+or\s+(?:unreadable\s+)?queue)?)\s+(?:access\s+failures\s+remain\s+whole-tool\s+errors|makes\s+the\s+entire\s+call\s+fail)\s*(?:[.;]|$)/i,
     ['queue', 'cwd']);
-  expect(description, 'worktreeとrunの失敗を全体エラーにする矛盾がない説明').not.toMatch(
+  expect(description, 'worktree run The failure of the overall error is not a conflict').not.toMatch(
     /\b(?:worktree|run)(?:\s+or\s+(?:worktree|run))?\s+(?:failures?|problem)\s+(?:makes?\s+the\s+entire\s+call\s+fail|remain\s+whole-tool\s+errors)\b/i);
-  expect(description, 'queueとcwdの失敗を個別エラーにする矛盾がない説明').not.toMatch(
+  expect(description, 'queue cwd The failure of the individual error is not inconsistent').not.toMatch(
     /\b(?:unreadable\s+queue|unauthorized\s+cwd)(?:\s+(?:access\s+)?failures?)?\s+adds?\s+an\s+error\s+to\s+(?:the\s+affected|that)\s+task\b/i);
 }
 
@@ -691,7 +691,7 @@ describe('MCP public description assertions', () => {
     ['appended', enqueue + ' draftPr is not null when omitted.'],
   ])('rejects %s omitted-null denial in an enqueue description', (_name, description) => {
     expectEnqueueDescription(enqueue);
-    expect(() => expectEnqueueDescription(description)).toThrow(/省略時/);
+    expect(() => expectEnqueueDescription(description)).toThrow(/Default/);
   });
 
   it.each([
@@ -699,20 +699,20 @@ describe('MCP public description assertions', () => {
     ['appended', schema + ' draftPr is not null when omitted.'],
   ])('rejects %s omitted-null denial in a draftPr schema description', (_name, description) => {
     expectDraftSchemaDescription(schema);
-    expect(() => expectDraftSchemaDescription(description)).toThrow(/省略時/);
+    expect(() => expectDraftSchemaDescription(description)).toThrow(/Default/);
   });
 
   it.each([
-    ['priority', 'Explicit draftPr does not override project and global settings.', '明示値の設定優先'],
-    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', '省略時の設定継承'],
+    ['priority', 'Explicit draftPr does not override project and global settings.', 'Priority setting of explicit value'],
+    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Setting inheritance at omitted time'],
   ])('rejects appended %s denial in an enqueue description', (_name, contradiction, requirement) => {
     expectEnqueueDescription(enqueue);
     expect(() => expectEnqueueDescription(enqueue + ' ' + contradiction)).toThrow(requirement);
   });
 
   it.each([
-    ['priority', 'Explicit draftPr does not override project and global settings.', '明示値の設定優先'],
-    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', '省略時の設定継承'],
+    ['priority', 'Explicit draftPr does not override project and global settings.', 'Priority setting of explicit value'],
+    ['inheritance', 'When draftPr is omitted, configuration settings do not apply.', 'Setting inheritance at omitted time'],
   ])('rejects appended %s denial in a draftPr schema description', (_name, contradiction, requirement) => {
     expectDraftSchemaDescription(schema);
     expect(() => expectDraftSchemaDescription(schema + ' ' + contradiction)).toThrow(requirement);
@@ -739,14 +739,14 @@ describe('MCP public description assertions', () => {
     ['unchanged unaffected tasks', 'Unaffected tasks are not returned unchanged.'],
   ])('rejects appended %s denial in a list description', (_name, contradiction) => {
     expectListDescription(list);
-    expect(() => expectListDescription(list + ' ' + contradiction)).toThrow(/他のタスクを保持/);
+    expect(() => expectListDescription(list + ' ' + contradiction)).toThrow(/Keep other tasks/);
   });
 
   it.each([
-    ['worktree', 'Worktree failures make the entire call fail.', 'worktreeとrun'],
-    ['run', 'Run failures make the entire call fail.', 'worktreeとrun'],
-    ['queue', 'An unreadable queue adds an error to the affected task.', 'queueとcwd'],
-    ['cwd', 'An unauthorized cwd adds an error to the affected task.', 'queueとcwd'],
+    ['worktree', 'Worktree failures make the entire call fail.', 'worktree run'],
+    ['run', 'Run failures make the entire call fail.', 'worktree run'],
+    ['queue', 'An unreadable queue adds an error to the affected task.', 'queue cwd'],
+    ['cwd', 'An unauthorized cwd adds an error to the affected task.', 'queue cwd'],
   ])('rejects appended %s failure-scope contradiction in a list description', (_name, contradiction, requirement) => {
     expectListDescription(list);
     expect(() => expectListDescription(list + ' ' + contradiction)).toThrow(requirement);
@@ -763,13 +763,13 @@ describe('MCP package entrypoint', () => {
     { name: 'takt_list_standalone_inquiries', extra: { limit: 51 } },
     { name: 'takt_list_standalone_inquiries', extra: { limit: 1.5 } },
     { name: 'takt_list_standalone_inquiries', extra: { owner: { kind: 'repository', repositoryDirectory: '/other' } } },
-    { name: 'takt_withdraw_standalone_inquiry', extra: { cwd: 'relative', reason: '不要です' } },
+    { name: 'takt_withdraw_standalone_inquiry', extra: { cwd: 'relative', reason: 'No need' } },
     { name: 'takt_withdraw_standalone_inquiry', extra: {} },
     { name: 'takt_withdraw_standalone_inquiry', extra: { reason: '' } },
     { name: 'takt_withdraw_standalone_inquiry', extra: { reason: ' \n\t ' } },
     { name: 'takt_withdraw_standalone_inquiry', extra: { reason: 'x'.repeat(128 * 1024 + 1) } },
-    { name: 'takt_withdraw_standalone_inquiry', extra: { id: 'not-a-uuid', reason: '不要です' } },
-    { name: 'takt_withdraw_standalone_inquiry', extra: { owner: { kind: 'workspace', workspaceId: '750e8400-e29b-41d4-a716-446655440001' }, reason: '不要です' } },
+    { name: 'takt_withdraw_standalone_inquiry', extra: { id: 'not-a-uuid', reason: 'No need' } },
+    { name: 'takt_withdraw_standalone_inquiry', extra: { owner: { kind: 'workspace', workspaceId: '750e8400-e29b-41d4-a716-446655440001' }, reason: 'No need' } },
   ])('rejects invalid standalone input before accessing storage: $name case %#', async ({ name, extra }) => {
     const server = createTaktMcpServer({}, { toolSet: 'all' });
     const client = new Client({ name: 'standalone-input-validation', version: '1' });
@@ -802,7 +802,7 @@ describe('MCP package entrypoint', () => {
         expect(standalone).toEqual([]);
         for (const name of names) {
           expect((await client.callTool({ name, arguments: {
-            cwd: process.cwd(), id: '650e8400-e29b-41d4-a716-446655440001', reason: '不要になりました',
+            cwd: process.cwd(), id: '650e8400-e29b-41d4-a716-446655440001', reason: 'No need',
           } })).isError).toBe(true);
         }
         return;
@@ -915,10 +915,10 @@ describe('MCP package entrypoint', () => {
         expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(MCP_RESPONSE_MAX_BYTES);
         return JSON.parse(firstTextContent(result.content));
       };
-      const input = { kind: 'operation_request', body: '認証を更新してください', targetSha: 'a'.repeat(40) };
+      const input = { kind: 'operation_request', body: 'Please update your certification', targetSha: 'a'.repeat(40) };
       const { questionId } = await call('takt_ask_goal_question', input);
       expect((await call('takt_get_goal_question', { questionId })).question).toMatchObject({ ...input, id: questionId, status: 'pending' });
-      const reason = '  別の方法で解決しました\n' + '理由'.repeat(12000);
+      const reason = '  We’ve solved it in another way\n' + 'Why?'.repeat(12000);
       const before = Date.now();
       await call('takt_withdraw_goal_question', { questionId, reason });
       const saved = (await new GoalStore(cwd).get(goal.id)).questions!.find((question) => question.id === questionId)!;
@@ -1024,7 +1024,7 @@ describe('MCP package entrypoint', () => {
         'Unaffected tasks are not returned unchanged.',
       ]) {
         expect(() => expectListDescription(listTool?.description + ' ' + contradiction))
-          .toThrow(/他のタスクを保持/);
+          .toThrow(/Keep other tasks/);
       }
       expect(tools.tools.find((tool) => tool.name === 'takt_get_run')).toEqual(expect.objectContaining({
         inputSchema: expect.objectContaining({
@@ -1180,9 +1180,9 @@ describe('MCP package entrypoint', () => {
       for (const name of ['takt_list_goals', 'takt_get_goal']) {
         const tool = tools.find((candidate) => candidate.name === name);
         const cwdSchema = tool?.inputSchema.properties?.cwd as { description?: unknown } | undefined;
-        expectDescriptionMatches(cwdSchema?.description, `${name}: プロジェクトの絶対パスを説明する`,
+        expectDescriptionMatches(cwdSchema?.description, `${name}: Explains the project’s absolute path`,
           /absolute\s+path\s+to\s+the\s+TAKT\s+project/i);
-        expectDescriptionMatches(cwdSchema?.description, `${name}: ゴール保存先を説明する`,
+        expectDescriptionMatches(cwdSchema?.description, `${name}: I’m gonna tell you where the goal is`,
           /goals\s+are\s+stored\s+in\s+\.takt\/goals\//i);
       }
 
@@ -1192,9 +1192,9 @@ describe('MCP package entrypoint', () => {
       for (const name of taskToolNames) {
         const tool = tools.find((candidate) => candidate.name === name);
         const cwdSchema = tool?.inputSchema.properties?.cwd as { description?: unknown } | undefined;
-        expectDescriptionMatches(cwdSchema?.description, `${name}: プロジェクトの絶対パスを説明する`,
+        expectDescriptionMatches(cwdSchema?.description, `${name}: Explains the project’s absolute path`,
           /absolute\s+path\s+to\s+the\s+TAKT\s+project/i);
-        expectDescriptionMatches(cwdSchema?.description, `${name}: タスク保存先の読み書きを説明する`,
+        expectDescriptionMatches(cwdSchema?.description, `${name}: Enables read/write of the task destination`,
           /\.takt\/tasks\.yaml\s+is\s+read\s+or\s+written/i);
       }
     } finally {

@@ -124,7 +124,7 @@ describe('WorkflowEngine workflow_call iteration budget and abort', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('子 workflow が ABORT したら親 workflow_call は ABORT rule で通常分岐し previous_response を引き継ぐ', async () => {
+  it('When child workflow does ABORT, parent workflow_call usually branches in ABORT rule and takes over pre-ventive_response', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -193,7 +193,7 @@ steps:
     expect(plannerPrompt).toContain('child abort output');
   });
 
-  it('子 workflow が例外 abort したら親 previous_response に stale な成功出力を渡さない', async () => {
+  it('Do not pass a valid success output to parent if child workflow is an exception', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -290,7 +290,7 @@ steps:
     expect(plannerPrompt).not.toContain('Review done');
   });
 
-  it('子 workflow で max_steps を延長した場合も親 run へ共有予算を引き継いで継続する', async () => {
+  it('If you extend Max_steps at child workflow, continue with the share budget to run to the parent', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -382,7 +382,7 @@ steps:
     ]);
   });
 
-  it('ignoreIterationLimit は workflow_call 配下の child workflow にも伝搬して完走できる', async () => {
+  it('ignoreIterationLimit  workflow_call Contact Us child workflow We can take them to the airport. We can run it', async () => {
     writeWorkflow(tmpDir, 'takt/coding.yaml', `name: takt/coding
 subworkflow:
   callable: true
@@ -470,7 +470,7 @@ steps:
     ]);
   });
 
-  it('max_steps: infinite は workflow_call 配下を含む実 step 全体へ適用する', async () => {
+  it('Max_steps: infinite applies to the entire real step, including workingflow_call', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -526,7 +526,7 @@ steps:
     expect(onIterationLimit).not.toHaveBeenCalled();
   });
 
-  it('nested workflow_call の階層数を共通 iteration へ加算しない', async () => {
+  it('Do not add the level of needed workflow_call to common practice', async () => {
     writeWorkflow(tmpDir, 'shared/outer.yaml', `name: shared/outer
 subworkflow:
   callable: true
@@ -589,7 +589,7 @@ steps:
     ]);
   });
 
-  it('runSingleIteration でも workflow_call を数えず child 実 step だけを数える', async () => {
+  it('runSingleIteration But... workflow_call Contact Us child Fruits step Count only', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -693,7 +693,7 @@ steps:
     }
   });
 
-  it('runSingleIteration の child 全体で延長後の共有上限を直ちに利用する', async () => {
+  it('runSingleIteration  child Instantly use the shared upper limit after extension', async () => {
     writeWorkflow(tmpDir, 'shared/three-step.yaml', `name: shared/three-step
 subworkflow:
   callable: true
@@ -753,7 +753,7 @@ steps:
     }));
   });
 
-  it('retry 時は resume_point.elapsed_ms を引き継いで resume_point を再構築する', () => {
+  it('When trying, take over regex_point.repeated_ms to rebuild the return_point', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-04-13T00:00:10.000Z'));
 
@@ -832,7 +832,7 @@ steps:
     expect(resumePoint?.elapsed_ms).toBe(183245);
   });
 
-  it('同名だが別 source の child workflow path は cycle とみなさない', async () => {
+  it('The same name, but the source’s source’s child workflow path is not cycle', async () => {
     writeWorkflow(tmpDir, 'nested/child.yaml', `name: shared/workflow
 subworkflow:
   callable: true

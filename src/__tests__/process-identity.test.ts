@@ -115,8 +115,8 @@ describe('isRecordedProcessAlive', () => {
   });
 });
 
-describe('Windows のプロセス識別', () => {
-  it('指定した別 PID の UTC 開始時刻を精度を保って返す', async () => {
+describe('Windows Process Identification', () => {
+  it('Returns the specified PID UTC start time with precision', async () => {
     vi.mocked(execFileSync).mockReturnValue(`${startTime}\r\n`);
     const { getProcessIdentity } = await import('../infra/task/process.js');
 
@@ -127,7 +127,7 @@ describe('Windows のプロセス識別', () => {
     ], inspectionOptions);
   });
 
-  it('cwd・PATH に同名候補があっても OS 側の検証済み実体だけを起動する', async () => {
+  it('If cwd PATH has a similar candidate, only the OS’s confirmed reality will be activated', async () => {
     const projectDir = join(tmpdir(), 'takt-project');
     const projectExecutable = join(projectDir, 'powershell.exe');
     const canonicalPowershell = join(system32, 'WindowsPowerShell', 'v1.0', 'POWERSHELL.EXE');
@@ -144,7 +144,7 @@ describe('Windows のプロセス識別', () => {
     expect(statSync).not.toHaveBeenCalledWith(projectExecutable);
   });
 
-  it('OS 側の候補がプロジェクトの実体へ解決される場合は起動せず未知を返す', async () => {
+  it('Returns unknown if the OS candidate is resolved to the actual project', async () => {
     const projectExecutable = join(tmpdir(), 'takt-project', 'powershell.exe');
     vi.mocked(realpathSync).mockImplementation((path) => String(path) === powershell ? projectExecutable : String(path));
     const { getProcessIdentity } = await import('../infra/task/process.js');
@@ -153,7 +153,7 @@ describe('Windows のプロセス識別', () => {
     expect(execFileSync).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, '', 'Windows'])('OS ルート %j は起動前に拒否する', async (root) => {
+  it.each([undefined, '', 'Windows'])('OS Routes %j deny before startup', async (root) => {
     vi.stubEnv('SystemRoot', root);
     const { getProcessIdentity } = await import('../infra/task/process.js');
 
@@ -161,7 +161,7 @@ describe('Windows のプロセス識別', () => {
     expect(execFileSync).not.toHaveBeenCalled();
   });
 
-  it('OS 側の実行ファイルが利用不能なら未知を返し、復旧後に自己識別を再取得する', async () => {
+  it('If OS-side executable is not available, return unknown and re-recognize self-identification after recovery', async () => {
     vi.mocked(statSync).mockImplementation(() => { throw new Error('unavailable'); });
     const { getSelfProcessIdentity, getProcessIdentity } = await import('../infra/task/process.js');
 
@@ -173,7 +173,7 @@ describe('Windows のプロセス識別', () => {
     expect(statSync).toHaveBeenCalledTimes(2);
   });
 
-  it('自己 PID の開始時刻を一度だけ照会して両 helper で共有する', async () => {
+  it('Share the auto-pID’s start time with two helprs', async () => {
     vi.mocked(execFileSync).mockReturnValue(startTime);
     const { getProcessIdentity, getSelfProcessIdentity } = await import('../infra/task/process.js');
 
@@ -186,7 +186,7 @@ describe('Windows のプロセス識別', () => {
     );
   });
 
-  it('別 PID は再照会し、再利用された PID の開始時刻変化を検出する', async () => {
+  it('Another PID will be cross-referenced and detect start-time changes in the reusable PID', async () => {
     const nextStartTime = '2026-10-03T14:23:41.1234567Z';
     vi.mocked(execFileSync).mockReturnValueOnce(startTime).mockReturnValueOnce(nextStartTime);
     const { getProcessIdentity, sameProcessIdentity } = await import('../infra/task/process.js');
@@ -206,14 +206,14 @@ describe('Windows のプロセス識別', () => {
     '2026-02-29T14:23:40.1234567Z', '2026-04-31T14:23:40.1234567Z',
     '1900-02-29T14:23:40.1234567Z', '0000-01-01T00:00:00.0000000Z',
     `${startTime}\n${startTime}`,
-  ])('指定 UTC 形式を確認できない出力 %j は未知にする', async (output) => {
+  ])('Specify UTC Output that can not be confirmed %j We don’t know', async (output) => {
     vi.mocked(execFileSync).mockReturnValue(output);
     const { getProcessIdentity } = await import('../infra/task/process.js');
 
     expect(getProcessIdentity(otherPid)).toBeUndefined();
   });
 
-  it.each(['ENOENT', 'EACCES', 'ETIMEDOUT', 'process lookup failed'])('照会の失敗 %s は未知にし、代用しない', async (code) => {
+  it.each(['ENOENT', 'EACCES', 'ETIMEDOUT', 'process lookup failed'])('Failure of inquiry %s is unknown and not substitute', async (code) => {
     vi.mocked(execFileSync).mockImplementation(() => { throw Object.assign(new Error(code), { code }); });
     const { getProcessIdentity } = await import('../infra/task/process.js');
 
@@ -221,7 +221,7 @@ describe('Windows のプロセス識別', () => {
     expect(execFileSync).toHaveBeenCalledTimes(1);
   });
 
-  it('自己識別の照会失敗後は次の試行で再取得し、成功値だけをキャッシュする', async () => {
+  it('If self-discerning fails, re-fetch in the next test and cache only success values', async () => {
     vi.mocked(execFileSync).mockImplementation(() => { throw new Error('lookup failed'); });
     const { getSelfProcessIdentity, getProcessIdentity, sameProcessIdentity } = await import('../infra/task/process.js');
 
@@ -236,7 +236,7 @@ describe('Windows のプロセス識別', () => {
     expect(sameProcessIdentity({ startTime }, { startTime })).toBe(true);
   });
 
-  it.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])('無効 PID %s は照会しない', async (pid) => {
+  it.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])('Invalid PID %s not inquiry', async (pid) => {
     const { getProcessIdentity } = await import('../infra/task/process.js');
 
     expect(getProcessIdentity(pid)).toBeUndefined();
@@ -244,7 +244,7 @@ describe('Windows のプロセス識別', () => {
   });
 });
 
-describe('Unix のプロセス識別', () => {
+describe('Unix Process ID', () => {
   const boot = '550e8400-e29b-41d4-a716-446655440000';
   const darwinOutput = 'Sun Oct  4 10:28:57 2026';
   const darwinTime = `darwin-start-v2:${Date.UTC(2026, 9, 4, 10, 28, 57) / 1000}`;
@@ -258,7 +258,7 @@ describe('Unix のプロセス識別', () => {
     vi.mocked(readFileSync).mockImplementation((path) => String(path).endsWith('boot_id') ? boot : linuxStat(Number(String(path).split('/')[2])));
   }
 
-  it.each(['darwin', 'linux'] as const)('%s は専用FDのない任意のPIDの開始時刻で再利用を検出する', async (platform) => {
+  it.each(['darwin', 'linux'] as const)('%s - Only FD None PID Detect reuse at the start time of', async (platform) => {
     select(platform);
     const { getProcessIdentity, sameProcessIdentity, hasProcessIdentityMismatch } = await import('../infra/task/process.js');
     const first = getProcessIdentity(otherPid);
@@ -273,7 +273,7 @@ describe('Unix のプロセス識別', () => {
     expect(hasProcessIdentityMismatch(first, second)).toBe(true);
   });
 
-  it.each(['darwin', 'linux'] as const)('%s は反復照会と自己照会で同じ値を保持する', async (platform) => {
+  it.each(['darwin', 'linux'] as const)('%s holds the same value in iteration and self-inquiry', async (platform) => {
     select(platform);
     const { getProcessIdentity, getSelfProcessIdentity, sameProcessIdentity } = await import('../infra/task/process.js');
     const first = getProcessIdentity(otherPid);
@@ -292,7 +292,7 @@ describe('Unix のプロセス識別', () => {
     }
   });
 
-  it('Darwin の照会は呼出元のロケールと日時環境を固定する', async () => {
+  it('The Dalwin interview will hold the call locale and date and time environment', async () => {
     select('darwin');
     vi.stubEnv('LC_ALL', 'ja_JP.UTF-8'); vi.stubEnv('TZ', 'JST-9');
     const { getProcessIdentity } = await import('../infra/task/process.js');
@@ -302,15 +302,15 @@ describe('Unix のプロセス識別', () => {
     }));
   });
 
-  it.each(['', 'unknown', '日 10/ 4 19:28:57 2026', 'Sun Feb 29 10:28:57 2026',
-    'Sun Oct  4 24:28:57 2026', 'Mon Oct  4 10:28:57 2026', `${darwinOutput}\n${darwinOutput}`])('Darwin の不正な取得値 %j を未知にする', async (output) => {
+  it.each(['', 'unknown', 'Day 10/ 4 19:28:57 2026', 'Sun Feb 29 10:28:57 2026',
+    'Sun Oct  4 24:28:57 2026', 'Mon Oct  4 10:28:57 2026', `${darwinOutput}\n${darwinOutput}`])('Darwin Unauthorized acquisition value %j to be unknown', async (output) => {
     select('darwin');
     vi.mocked(execFileSync).mockReturnValue(output);
     const { getProcessIdentity } = await import('../infra/task/process.js');
     expect(getProcessIdentity(otherPid)).toBeUndefined();
   });
 
-  it.each(['boot', 'pid', 'truncated', 'negative', 'overflow'] as const)('Linux の不正な取得値を未知にする: %s', async (change) => {
+  it.each(['boot', 'pid', 'truncated', 'negative', 'overflow'] as const)('Linux Unauthorized acquisition of: %s', async (change) => {
     select('linux');
     vi.mocked(readFileSync).mockImplementation((path) => String(path).endsWith('boot_id')
       ? change === 'boot' ? 'unknown' : boot
@@ -320,7 +320,7 @@ describe('Unix のプロセス識別', () => {
     const { getProcessIdentity } = await import('../infra/task/process.js');
     expect(getProcessIdentity(otherPid)).toBeUndefined();
   });
-  it('Linux は再起動前後の同じ開始tickを同一プロセスと扱わない', async () => {
+  it('Linux does not deal with the same process after and after restarting', async () => {
     select('linux');
     const { getProcessIdentity, sameProcessIdentity, hasProcessIdentityMismatch } = await import('../infra/task/process.js');
     const first = getProcessIdentity(otherPid);
@@ -331,13 +331,13 @@ describe('Unix のプロセス識別', () => {
   });
 
   it.each([
-    'ps-lstart-utc-v1:Sun Oct  4 10:28:57 2026', '日 10/ 4 19:28:57 2026', 'unknown',
+    'ps-lstart-utc-v1:Sun Oct  4 10:28:57 2026', 'Day 10/ 4 19:28:57 2026', 'unknown',
     'darwin-start-v1:1791244800:100000', 'darwin-start-v2:0', 'darwin-start-v2:01791244800',
     'darwin-start-v2:1791244800\n', `linux-start-v1:${boot}:123450`,
     `linux-start-v2:${boot}:123450:650e8400-e29b-41d4-a716-446655440001`,
     `${linuxTime}\n`, `linux-start-v3:${boot}:18446744073709551616`,
     '2026-02-29T14:23:40.1234567Z', `${startTime}\n`,
-  ])('旧形式・不正値 %j は一致も不一致も証明しない', async (invalid) => {
+  ])('Old format, fraudulent value %j does not prove matching or unmatched', async (invalid) => {
     const { sameProcessIdentity, hasProcessIdentityMismatch } = await import('../infra/task/process.js');
     expect(sameProcessIdentity({ startTime: invalid }, { startTime: invalid })).toBe(false);
     for (const valid of [darwinTime, linuxTime, startTime]) {
@@ -345,18 +345,18 @@ describe('Unix のプロセス識別', () => {
       expect(hasProcessIdentityMismatch({ startTime: valid }, { startTime: invalid })).toBe(false);
     }
   });
-  it('異なる OS 形式は比較可能な不一致として扱わない', async () => {
+  it('Different OS formats don’t deal with them as relatively incompatible', async () => {
     const { hasProcessIdentityMismatch } = await import('../infra/task/process.js');
     expect(hasProcessIdentityMismatch({ startTime: darwinTime }, { startTime: linuxTime })).toBe(false);
   });
-  it.each(['darwin', 'linux'] as const)('%s の取得失敗は未知にする', async (platform) => {
+  it.each(['darwin', 'linux'] as const)('%s Getting Failed Not Known', async (platform) => {
     select(platform);
     vi.mocked(execFileSync).mockImplementation(() => { throw new Error('unavailable'); });
     vi.mocked(readFileSync).mockImplementation(() => { throw new Error('unavailable'); });
     const { getProcessIdentity } = await import('../infra/task/process.js');
     expect(getProcessIdentity(otherPid)).toBeUndefined();
   });
-  it('未対応 OS は外部照会せず未知にする', async () => {
+  it('Unrecognized OS do not cross-reference', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('freebsd');
     const { getProcessIdentity } = await import('../infra/task/process.js');
     expect(getProcessIdentity(otherPid)).toBeUndefined();

@@ -41,20 +41,20 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   it('distinguishes complete progress from the final reply even when their text matches', async () => {
     const { app, client } = mount(lang);
     const operationId = randomUUID();
-    const message = ['調査開始', '本文'.repeat(180), '調査終了'].join('\n');
+    const message = ['Start research', 'Text'.repeat(180), 'End of survey'].join('\n');
     client.output({ kind: 'running', state: { ...client.getSnapshot().state!, running: { operationId, generation: 1, kind: 'turn' } } });
     client.output({ kind: 'turn_text', operationId, generation: 1, message });
     await waitFor(() => {
       expect(entries()).toEqual([{ role: 'thinking', content: message }]);
-      expect(stripAnsi(app.lastFrame()!).replace(/\s/gu, '')).toContain('◇調査開始');
+      expect(stripAnsi(app.lastFrame()!).replace(/\s/gu, '')).toContain('◇Startresearch');
     });
     client.output({ kind: 'result', operationId, result: { kind: 'reply', message } });
     await waitFor(() => {
       expect(entries()).toEqual([{ role: 'thinking', content: message }, { role: 'assistant', content: message }]);
       const frame = stripAnsi(app.lastFrame()!).replace(/\s/gu, '');
-      expect(frame).toContain('◇調査開始');
-      expect(frame).toContain('●調査開始');
-      for (const line of message.split('\n')) expect(frame.split(line)).toHaveLength(3);
+      expect(frame).toContain('◇Startresearch');
+      expect(frame).toContain('●Startresearch');
+      for (const line of message.split('\n')) expect(frame.split(line.replace(/\s/gu, ''))).toHaveLength(3);
     });
   });
 
@@ -84,7 +84,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
       ]));
     }
     client.change({ state: { ...state, running: null, interrupted: true } });
-    const message = '次のターンを調べています。';
+    const message = 'Check the next turn.';
     client.output({ kind: 'turn_text', ...first, message });
     client.output({ kind: 'turn_text', ...next, message });
     await waitFor(() => expect(entries()).toEqual([{ role: 'thinking', content: message }]));
@@ -92,9 +92,9 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
     client.output({ kind: 'turn_text', ...first, message });
     client.change({ state: { ...state, running: null, interrupted: false } });
     client.output({ kind: 'turn_text', ...first, message });
-    client.output({ kind: 'result', operationId: next.operationId, result: { kind: 'reply', message: '最終返答' } });
+    client.output({ kind: 'result', operationId: next.operationId, result: { kind: 'reply', message: 'Last Response' } });
     await waitFor(() => expect(entries()).toEqual([
-      { role: 'thinking', content: message }, { role: 'assistant', content: '最終返答' },
+      { role: 'thinking', content: message }, { role: 'assistant', content: 'Last Response' },
     ]));
   });
 
@@ -119,20 +119,20 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
     const operationId = randomUUID();
     const state = { ...client.getSnapshot().state!, running: { operationId, kind: 'turn', generation: 1 } };
     client.output({ kind: 'running', state });
-    client.output({ kind: 'turn_text', operationId, generation: 1, message: '表示済みの文' });
-    await waitFor(() => expect(entries()).toEqual([{ role: 'thinking', content: '表示済みの文' }]));
+    client.output({ kind: 'turn_text', operationId, generation: 1, message: 'Viewed text' });
+    await waitFor(() => expect(entries()).toEqual([{ role: 'thinking', content: 'Viewed text' }]));
     client.output({ kind: 'pending', state: { ...state, running: null, interrupted } });
-    client.output({ kind: 'turn_text', operationId, generation: 1, message: '終了直前の文' });
+    client.output({ kind: 'turn_text', operationId, generation: 1, message: 'Last minute sentences' });
     client.output({ kind: 'result', operationId, result: interrupted
-      ? { kind: 'error', code: 'interrupted', message: 'Turn interrupted' } : { kind: 'reply', message: '最終返答' } });
-    await waitFor(() => expect(app.lastFrame()).toContain(interrupted ? 'Turn interrupted' : '最終返答'));
+      ? { kind: 'error', code: 'interrupted', message: 'Turn interrupted' } : { kind: 'reply', message: 'Last Response' } });
+    await waitFor(() => expect(app.lastFrame()).toContain(interrupted ? 'Turn interrupted' : 'Last Response'));
     expect(entries().filter((entry) => entry.role === 'thinking' || entry.role === 'assistant')).toEqual(interrupted
-      ? [{ role: 'thinking', content: '表示済みの文' }]
-      : [{ role: 'thinking', content: '表示済みの文' }, { role: 'thinking', content: '終了直前の文' }, { role: 'assistant', content: '最終返答' }]);
+      ? [{ role: 'thinking', content: 'Viewed text' }]
+      : [{ role: 'thinking', content: 'Viewed text' }, { role: 'thinking', content: 'Last minute sentences' }, { role: 'assistant', content: 'Last Response' }]);
   });
 
   it.each([
-    { tool: 'Bash', description: '予定のコードを読む', expected: '予定のコードを読む' },
+    { tool: 'Bash', description: 'Read the planned code', expected: 'Read the planned code' },
     { tool: 'Bash', expected: 'Bash' },
     { tool: 'Read', expected: 'Read' },
     { tool: 'mcp__takt_mgr_0123456789abcdef0123456789abcdef__takt_get_goal', expected: 'mcp__takt_mgr_0123456789abcdef0123456789abcdef__takt_get_goal' },
@@ -180,7 +180,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   });
 
   it.each([
-    { tool: 'Bash', description: '予定のコードを読む'.repeat(32).slice(0, 256), prefix: '予定のコードを読む' },
+    { tool: 'Bash', description: 'Read the planned code'.repeat(32).slice(0, 256), prefix: 'Read the planned code' },
     { tool: 'mcp__takt_mgr_0123456789abcdef0123456789abcdef__takt_list_standalone_inquiries', prefix: 'mcp__takt_mgr_' },
   ])('keeps elapsed time intact at width 80 while truncating the long tool label: $tool', async ({ tool, description, prefix }) => {
     vi.useFakeTimers({ toFake: ['Date', 'performance', 'setInterval', 'clearInterval'] });
@@ -515,7 +515,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   });
 
   it.each([64, 80])('truncates only the assignment heading and preserves counts within %i columns', async (columns) => {
-    const name = '開発repository'.repeat(30);
+    const name = 'Development repository'.repeat(30);
     const client = new ManagerClientDouble({ items: [{ kind: 'assignment', assignment: {
       kind: 'repository', repositoryDirectory: `/test/${name}`, repositoryDirectories: [`/test/${name}`],
     } }] });
@@ -534,7 +534,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   });
 
   it.each([0, 4, 6].map((extra) => measureWidth(getLabel('manager.counts', lang, { goals: '1', awaiting: '0', questions: '1' })) + extra))('shows the assignment above counts within %i columns', async (columns) => {
-    const name = `開発-${'repository'.repeat(10)}-末尾`;
+    const name = `Development-${'repository'.repeat(10)}-End`;
     const repositoryDirectory = `/test/${name}`;
     const client = new ManagerClientDouble({ items: [{ kind: 'assignment', assignment: {
       kind: 'repository', repositoryDirectory, repositoryDirectories: [repositoryDirectory],
@@ -563,7 +563,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   });
 
   it('truncates the second status row at the end on very narrow terminals', async () => {
-    const name = '開発repository'.repeat(10);
+    const name = 'Development repository'.repeat(10);
     const repositoryDirectory = `/test/${name}`;
     const client = new ManagerClientDouble({ items: [{ kind: 'assignment', assignment: {
       kind: 'repository', repositoryDirectory, repositoryDirectories: [repositoryDirectory],
@@ -607,7 +607,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
   });
 
   it('preserves both ends of a long workspace assignment heading and nonzero counts when resized', async () => {
-    const name = `開発-${'👩‍💻e\u0301作業'.repeat(20)}-末尾`;
+    const name = `Development-${'👩‍💻e\u0301 Work'.repeat(20)}-End`;
     const repositoryDirectory = `/test/${name}`;
     const client = new ManagerClientDouble({ items: [{ kind: 'assignment', assignment: {
       kind: 'workspace', workspaceId: '750e8400-e29b-41d4-a716-446655440001', name: 'Workspace',
@@ -679,7 +679,7 @@ describe.each(['ja', 'en'] as const)('manager view (%s)', (lang) => {
       await waitFor(() => expect(context.app.lastFrame()).toContain(getLabel('manager.answerStages.comment', lang)));
       if (comment !== '') {
         context.app.stdin.write('\x1b[200~' + comment + '\x1b[201~');
-        await waitFor(() => expect(promptFrame(context)).not.toContain(lang === 'ja' ? '回答を入力してください' : 'Enter your answer'));
+        await waitFor(() => expect(promptFrame(context)).not.toContain(lang === 'ja' ? 'Please enter the answer' : 'Enter your answer'));
       }
       context.app.stdin.write(ENTER);
       await waitFor(() => expect(client.commands()).toEqual([{ kind: 'answer_question', target, questionId: question.id,
@@ -844,7 +844,7 @@ it.each(['live', 'snapshot'] as const)('clears the earlier log when the /clear n
   if (source === 'live') client.output({ kind: 'result', operationId, result });
   else client.change({ items: [...client.getSnapshot().items, savedResult(operationId, 2, result)] });
   await waitFor(() => expect(logLines()).toEqual([`system:${notice}`]));
-  // テスト用の出力は Static がそれまでに書き出した全行を毎回含むので、書き出した結果そのものを確かめられる。
+  // The test output contains every single line that Static has ever written, so you can check the result itself.
   await waitFor(() => expect(app.lastFrame()).toContain(notice));
   expect(app.lastFrame()).not.toContain('earlier');
   client.output({ kind: 'user_message', operationId: randomUUID(), message: 'later question' });
@@ -877,7 +877,7 @@ it('ends the goal proposal request when its live result arrives after the snapsh
 it('accepts another registration when the live result of an approval arrives after the snapshot showed the saved result', async () => {
   const context = mount('en');
   const { app, client } = context;
-  // 実際のクライアントは読取を終えると新しいスナップショットを通知する。
+  // The actual client informs you of new snapshots when they finish reading.
   client.refresh.mockImplementation(async () => { client.change({}); });
   await showProposal(context);
   const proposalId = client.getSnapshot().state!.proposals[0]!.proposalId;

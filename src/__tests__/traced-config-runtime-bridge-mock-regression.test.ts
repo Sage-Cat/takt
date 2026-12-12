@@ -7,7 +7,7 @@ describe('tracedConfigRuntimeBridge mock regression', () => {
     vi.restoreAllMocks();
   });
 
-  it('caller が node:child_process を mock しても runtime bridge は実ランタイム経路で trace を読める', async () => {
+  it('Even if the caller knocks the ”node: child_process,” runtime bridge can read trace in the actual runtime path', async () => {
     vi.resetModules();
 
     const mockedExecFileSync = vi.fn(() => '');

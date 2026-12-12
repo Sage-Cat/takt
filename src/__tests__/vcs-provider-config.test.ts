@@ -25,7 +25,7 @@ describe('vcsProvider project config wiring', () => {
     }
   });
 
-  it('vcs_provider: github を vcsProvider として読み込む', () => {
+  it('vcs_provider: github  vcsProvider read as', () => {
     // Given
     const configPath = join(testDir, '.takt', 'config.yaml');
     writeFileSync(configPath, 'vcs_provider: github\n', 'utf-8');
@@ -37,7 +37,7 @@ describe('vcsProvider project config wiring', () => {
     expect(loaded.vcsProvider).toBe('github');
   });
 
-  it('vcs_provider: gitlab を vcsProvider として読み込む', () => {
+  it('vcs_provider: gitlab  vcsProvider read as', () => {
     // Given
     const configPath = join(testDir, '.takt', 'config.yaml');
     writeFileSync(configPath, 'vcs_provider: gitlab\n', 'utf-8');
@@ -49,7 +49,7 @@ describe('vcsProvider project config wiring', () => {
     expect(loaded.vcsProvider).toBe('gitlab');
   });
 
-  it('vcs_provider が未設定の場合 vcsProvider は undefined', () => {
+  it('vcs_provider If not set vcsProvider  undefined', () => {
     // Given
     const configPath = join(testDir, '.takt', 'config.yaml');
     writeFileSync(configPath, 'provider: claude\n', 'utf-8');
@@ -61,7 +61,7 @@ describe('vcsProvider project config wiring', () => {
     expect(loaded.vcsProvider).toBeUndefined();
   });
 
-  it('vcsProvider を save → load でラウンドトリップできる', () => {
+  it('vcsProvider  save → load Round trip with', () => {
     // Given
     const configPath = join(testDir, '.takt', 'config.yaml');
     writeFileSync(configPath, '', 'utf-8');
@@ -74,7 +74,7 @@ describe('vcsProvider project config wiring', () => {
     expect(loaded.vcsProvider).toBe('gitlab');
   });
 
-  it('save 後の YAML ファイルに vcs_provider（snake_case）が含まれる', () => {
+  it('The YAML file after saving contains vcs_providersnake_case', () => {
     // Given
     const configPath = join(testDir, '.takt', 'config.yaml');
     writeFileSync(configPath, '', 'utf-8');
@@ -123,7 +123,7 @@ describe('vcsProvider global config wiring', () => {
     }
   });
 
-  it('グローバル設定の vcs_provider: gitlab を読み込む', () => {
+  it('vcs_provider: load Gitb in global settings', () => {
     // Given
     writeFileSync(testConfigPath, 'language: en\nvcs_provider: gitlab\n', 'utf-8');
 
@@ -135,7 +135,7 @@ describe('vcsProvider global config wiring', () => {
     expect(loaded.vcsProvider).toBe('gitlab');
   });
 
-  it('グローバル設定の vcs_provider が未設定の場合 undefined', () => {
+  it('If the global configuration vcs_provider is not set, it is not defined', () => {
     // Given
     writeFileSync(testConfigPath, 'language: en\n', 'utf-8');
 

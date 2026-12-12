@@ -77,7 +77,7 @@ function sourceResumePoint(
 }
 
 describe('WorkflowResumeContinuation', () => {
-  it('通常実行の nested workflow_call namespace を祖先 invocation ごとに分離する', () => {
+  it('Separate normally executed workflow_callspaces from ancestors', () => {
     const parent = { name: 'parent', steps: [] } as unknown as WorkflowConfig;
     const child = { name: 'child', steps: [] } as unknown as WorkflowConfig;
     const grandchild = { name: 'grandchild', steps: [] } as unknown as WorkflowConfig;
@@ -104,7 +104,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(first.namespace).not.toBe(second.namespace);
   });
 
-  it('requeue で継承した workflow_call 成果物の最大 occurrence の続きから採番する', () => {
+  it('Keep track of the maximum number of workflow_call results inherited by query', () => {
     const workflow = {
       name: 'parent',
       initialStep: 'remediation',
@@ -167,7 +167,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(state.stepIterations.get('remediation')).toBe(8);
   });
 
-  it('selected restart は保存 occurrence を復元し、後続の新規呼び出しで artifact 最大値から継続する', () => {
+  it('The selected start restores the occlusion and continues with the current call from the artifact’s maximum', () => {
     const workflow = {
       name: 'parent',
       initialStep: 'remediation',
@@ -230,7 +230,7 @@ describe('WorkflowResumeContinuation', () => {
     })).toBe(7);
   });
 
-  it('top-level と parallel 内の同名 workflow_call artifact を混同しない', () => {
+  it('Do not confuse top-level with same name in parallel workflow_callartifact', () => {
     const child = { name: 'child', steps: [] } as unknown as WorkflowConfig;
     const workflow = {
       name: 'parent',
@@ -257,7 +257,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.getMaxOccurrence(workflow, 'delegate', [parallelFrame])).toBe(1);
   });
 
-  it('異なる parallel 親の同名 workflow_call artifact を混同しない', () => {
+  it('Do not mix workflow_callartifact with different parallel parents’ same name', () => {
     const child = { name: 'child', steps: [] } as unknown as WorkflowConfig;
     const workflow = { name: 'parent', steps: [] } as unknown as WorkflowConfig;
     const siteAFrame = buildWorkflowResumePointEntry(workflow, 'review-a', 'parallel', 3);
@@ -273,7 +273,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.getMaxOccurrence(workflow, 'delegate', [siteBFrame])).toBe(2);
   });
 
-  it('nested workflow_call artifact を祖先 call-site ごとに分離する', () => {
+  it('separated the required workflow_callartifact from the original call-site', () => {
     const parent = { name: 'parent', steps: [] } as unknown as WorkflowConfig;
     const child = { name: 'child', steps: [] } as unknown as WorkflowConfig;
     const grandchild = { name: 'grandchild', steps: [] } as unknown as WorkflowConfig;
@@ -290,7 +290,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.getMaxOccurrence(child, 'delegate', [outerB])).toBe(1);
   });
 
-  it('root agent checkpoint の invocation graph から ref 変更後も nested occurrence と保存 namespace を復元する', () => {
+  it('Restoring needed ccursence and save names space after a change from the involuntation map in root agent checkpoint', () => {
     const previousRoot = attachWorkflowOpaqueRef(
       { name: 'root', steps: [] } as unknown as WorkflowConfig,
       'old-root-ref',
@@ -336,7 +336,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.hasArtifactNamespacePath(['subworkflows', nested.namespace])).toBe(true);
   });
 
-  it('partial manifest に artifact がない call-site の occurrence を進めない', () => {
+  it('Cannot proceed with call-site occlusion without artifact', () => {
     const child = { name: 'child', steps: [] } as unknown as WorkflowConfig;
     const workflow = { name: 'parent', steps: [] } as unknown as WorkflowConfig;
     const siteAFrame = buildWorkflowResumePointEntry(workflow, 'review-a', 'parallel', 1);
@@ -352,7 +352,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.getMaxOccurrence(workflow, 'delegate', [siteBFrame])).toBeUndefined();
   });
 
-  it('旧 digest の最新 invocation に成果物がなくても一意な call-site の artifact を移行する', () => {
+  it('Moves on the unique call-site artifact without the latest product of the old jest', () => {
     const child = { name: 'takt-experimental-review', steps: [] } as unknown as WorkflowConfig;
     const workflow = { name: 'takt-experimental-core', steps: [] } as unknown as WorkflowConfig;
     const currentLatest = invocationRecord(workflow, 'review', child, [], 2);
@@ -365,7 +365,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(index.getMaxOccurrence(workflow, 'review', [])).toBe(1);
   });
 
-  it('fallback 除外された現行形式 artifact の namespace を新規採番で再利用しない', () => {
+  it('Do not reuse the namespace of the current state-of-the-artifact format on the new account', () => {
     const child = { name: 'takt-experimental-review', steps: [] } as unknown as WorkflowConfig;
     const workflow = {
       name: 'takt-experimental-core',
@@ -431,7 +431,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(newNamespace).not.toBe(siteAArtifact.namespace);
   });
 
-  it('実事故の旧形式 artifact が曖昧なら黙って除外して新規採番する', () => {
+  it('The old form of the real accident if artifact is vague', () => {
     const child = { name: 'takt-experimental-review', steps: [] } as unknown as WorkflowConfig;
     const workflow = {
       name: 'takt-experimental-core',
@@ -493,7 +493,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(newNamespace).not.toBe(LEGACY_ACCIDENT_NAMESPACE);
   });
 
-  it('通常 resume は artifact occurrence index を適用しない', () => {
+  it('Normal regexp does not apply the Artifact statement index', () => {
     const workflow = {
       name: 'parent',
       initialStep: 'delegate',
@@ -531,7 +531,7 @@ describe('WorkflowResumeContinuation', () => {
       state,
     })).toBe(1);
   });
-  it('nested workflow_callのsource continuationを一度だけ消費する', () => {
+  it('We’re going to need to use the source constructor for the necessary workflow_call', () => {
     const parentWorkflow = {
       name: 'parent',
       initialStep: 'outer-call',
@@ -625,7 +625,7 @@ describe('WorkflowResumeContinuation', () => {
     })).toBeUndefined();
   });
 
-  it('親階層の消費後も子階層の初回再開を独立して消費する', () => {
+  it('So, we’re going to do this in a different way', () => {
     const parentWorkflow = {
       name: 'parent',
       initialStep: 'outer-call',
@@ -737,7 +737,7 @@ describe('WorkflowResumeContinuation', () => {
     })).toBe(4);
   });
 
-  it('parallel source frameを同名の通常agentがclaimしない', () => {
+  it('We’re going to use the same name', () => {
     const workflow = {
       name: 'parent',
       initialStep: 'reviewers',
@@ -792,7 +792,7 @@ describe('WorkflowResumeContinuation', () => {
     expect(state.stepIterations.get('reviewers')).toBe(1);
   });
 
-  it('top-levelとparallel descendantの同名workflow_call occurrenceを独立してresumeする', () => {
+  it('We’re going to return the same name as the top-level and parallel descendant', () => {
     const descendantIdentity = buildScopedStepIterationIdentity(
       'delegate',
       ['reviewers'],

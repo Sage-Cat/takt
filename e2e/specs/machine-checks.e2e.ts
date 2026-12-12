@@ -267,7 +267,7 @@ steps:
   return workflowPath;
 }
 
-// E2E更新時は docs/testing/e2e.md も更新すること
+// We're going to go through all of these.
 describe('E2E: machine checks (mock)', () => {
   it.each([
     { source: 'if (format) run({ format }); else run();\n', status: 'FAIL' },

@@ -90,7 +90,7 @@ describe('phase usage event mapper', () => {
     }));
   });
 
-  it('cancelled phaseのusage eventを生成しない', () => {
+  it('Do not generate cancelled php messages', () => {
     expect(mapSpanEndToPhaseUsageEvent({
       name: 'phase.implement.execute',
       attributes: {

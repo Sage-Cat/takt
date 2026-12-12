@@ -10,12 +10,12 @@ export const verificationCompletedAt = '2026-11-11T00:01:00.000Z';
 
 export function epicDefinition() {
   return {
-    objective: 'API と画面の連携を確認する',
+    objective: 'API and check screen collaboration',
     acceptanceCriteria: [
-      { id: 'api', description: 'API が応答する' },
-      { id: 'ui', description: '画面に応答が表示される' },
+      { id: 'api', description: 'API Contact Us' },
+      { id: 'ui', description: 'The response is displayed on the screen' },
     ],
-    verificationProcedure: { version: 1, steps: ['固定 SHA で組み立てる', 'API と画面を確認する'] },
+    verificationProcedure: { version: 1, steps: ['Fixed SHA assemble with', 'API and check the screen'] },
   };
 }
 
@@ -29,7 +29,7 @@ export function epicRecord() {
     members: [],
     targets: [],
     verificationRuns: [],
-    changes: [{ reason: '連携確認を依頼した', recordedAt: verificationStartedAt, kind: 'created' as const }],
+    changes: [{ reason: 'Requested cooperation confirmation', recordedAt: verificationStartedAt, kind: 'created' as const }],
   };
 }
 
@@ -40,7 +40,7 @@ export function completedEpicGoal(targetSha: string, goalSha: string): Goal {
     pullRequest: { number: 42, url: 'https://github.com/example/project/pull/42' },
     completion: {
       goalBranch: goalRecord().branch, goalSha, targetBranch: 'main', targetSha,
-      summary: '取り込みと確認を完了した',
+      summary: 'Completed import and confirmation',
       changeSummary: { filesChanged: 0, additions: 0, deletions: 0, files: [], truncated: false, totalsTruncated: false },
       instructions: [],
     },
@@ -56,7 +56,7 @@ export function epicVerificationResult() {
     startedAt: verificationStartedAt,
     completedAt: verificationCompletedAt,
     outcome: 'succeeded' as const,
-    environment: { name: 'integration', description: '分離した結合確認環境' },
+    environment: { name: 'integration', description: 'Dissociated CONFIDENCE Environment' },
     artifacts: [{
       reference: 'artifact://integration/build-1',
       sources: [{ repositoryDirectory: '/repositories/api', goalId: goalRecord().id, targetSha: 'b'.repeat(40) }],

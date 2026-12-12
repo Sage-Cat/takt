@@ -27,7 +27,7 @@ let savedGoals: Map<string, Goal[]>;
 let standalone: GoalQuestion[];
 
 function question(id: string, overrides: Partial<GoalQuestion>): GoalQuestion {
-  return GoalQuestionSchema.parse({ id, body: '確認してください', status: 'pending', recipient: 'human', createdAt: now, ...overrides });
+  return GoalQuestionSchema.parse({ id, body: 'Please check', status: 'pending', recipient: 'human', createdAt: now, ...overrides });
 }
 
 beforeEach(() => {
@@ -55,10 +55,10 @@ describe('pending inquiry collection', () => {
     const first = question(firstId, { kind: 'question' });
     const second = question(secondId, { kind: 'operation_request' });
     const unowned = question(thirdId, { kind: 'operation_request' });
-    savedGoals.set('/repos/a', [{ ...goalRecord(), objective: '最初の目的', questions: [first] }]);
-    savedGoals.set('/repos/b', [{ ...goalRecord(), id: secondGoalId, objective: '別の目的', executionStatus: 'aborted', questions: [second] }]);
+    savedGoals.set('/repos/a', [{ ...goalRecord(), objective: 'First Purpose', questions: [first] }]);
+    savedGoals.set('/repos/b', [{ ...goalRecord(), id: secondGoalId, objective: 'Different Purposes', executionStatus: 'aborted', questions: [second] }]);
     savedGoals.set('/repos/outside', [{ ...goalRecord(), questions: [unowned] }]);
-    const free = StandaloneInquirySchema.parse(question('650e8400-e29b-41d4-a716-446655440004', { body: 'ゴールなしの相談' }));
+    const free = StandaloneInquirySchema.parse(question('650e8400-e29b-41d4-a716-446655440004', { body: 'Consultation without goal' }));
     standalone = [free];
 
     const result = await listPendingInquiries(config, workspace);
@@ -66,8 +66,8 @@ describe('pending inquiry collection', () => {
     expect(result.errors).toEqual([]);
     expect(result.inquiries).toHaveLength(3);
     expect(result.inquiries).toEqual(expect.arrayContaining([
-      expect.objectContaining({ goalId: firstGoalId, repositoryDirectory: '/repos/a', objective: '最初の目的', kind: 'question', question: first, summary: first.body }),
-      expect.objectContaining({ goalId: secondGoalId, repositoryDirectory: '/repos/b', objective: '別の目的', kind: 'operation_request', question: second, summary: second.body }),
+      expect.objectContaining({ goalId: firstGoalId, repositoryDirectory: '/repos/a', objective: 'First Purpose', kind: 'question', question: first, summary: first.body }),
+      expect.objectContaining({ goalId: secondGoalId, repositoryDirectory: '/repos/b', objective: 'Different Purposes', kind: 'operation_request', question: second, summary: second.body }),
       expect.objectContaining({ goalId: null, kind: 'question', question: free, summary: free.body }),
     ]));
     expect(result.inquiries.map((entry: { question: GoalQuestion }) => entry.question.id)).not.toContain(unowned.id);
@@ -91,7 +91,7 @@ describe('pending inquiry collection', () => {
   it('filters answered and withdrawn inquiries at the shared entry for both origins', async () => {
     const pending = question(firstId, {});
     const answered = question(secondId, { status: 'answered', answer: { answeredBy: 'human' as const, text: 'JSON', source: 'tui', answeredAt: now } });
-    const withdrawn = question(thirdId, { status: 'withdrawn', withdrawalReason: '不要です', withdrawnAt: now });
+    const withdrawn = question(thirdId, { status: 'withdrawn', withdrawalReason: 'No need', withdrawnAt: now });
     savedGoals.set('/repos/a', [{ ...goalRecord(), questions: [answered, pending, withdrawn] }]);
     standalone = [withdrawn, answered, pending];
     const result = await listPendingInquiries(config, repository);
@@ -101,7 +101,7 @@ describe('pending inquiry collection', () => {
   });
 
   it('normalizes old missing kinds and returns an empty collection for goals without questions', async () => {
-    const legacy: GoalQuestion = { id: firstId, body: '旧形式の質問', recipient: 'human', status: 'pending' };
+    const legacy: GoalQuestion = { id: firstId, body: 'Old-Form Questions', recipient: 'human', status: 'pending' };
     savedGoals.set('/repos/a', [goalRecord(), { ...goalRecord(), id: secondGoalId, questions: [legacy] }]);
     const result = await listPendingInquiries(config, repository);
     expect(result.inquiries).toEqual([expect.objectContaining({ goalId: secondGoalId, kind: 'question', summary: legacy.body })]);
@@ -135,12 +135,12 @@ describe('pending inquiry collection', () => {
   });
 
   it('summarizes long UTF-8 bodies while preserving the complete inquiry', async () => {
-    const body = '相談内容: ' + '問い合わせ'.repeat(10000);
+    const body = 'Contact Us: ' + 'Contact Us'.repeat(10000);
     const full = question(firstId, { body });
     standalone = [full];
     const result = await listPendingInquiries(config, repository);
     const entry = result.inquiries[0]!;
-    expect(entry.summary.startsWith('相談内容: ')).toBe(true);
+    expect(entry.summary.startsWith('Contact Us: ')).toBe(true);
     expect(Buffer.byteLength(entry.summary)).toBeLessThan(Buffer.byteLength(body));
     expect(Buffer.byteLength(entry.summary)).toBeLessThanOrEqual(512);
     expect(entry.summary).not.toContain('\uFFFD');

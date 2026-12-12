@@ -37,7 +37,7 @@ function fixture() {
 }
 it('routes Ctrl+O and history paging without changing the draft, completion selection or active turn', () => {
   const f = fixture(); const input = f.bind();
-  f.options.editorRef.current = { ...createEditorState('日本語の下書き'), cursor: 3 };
+  f.options.editorRef.current = { ...createEditorState('English'), cursor: 3 };
   const editor = structuredClone(f.options.editorRef.current);
   input('o', { ...key, ctrl: true });
   input('', { ...key, pageDown: true });

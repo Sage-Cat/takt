@@ -113,7 +113,7 @@ it('keeps make-goal instructions hidden on both connected manager screens', asyn
         const screen = await client.inspect();
         for (const frame of screen.frames) {
           const body = stripVTControlCharacters(frame).replace(/[│\s]+/gu, '').toLowerCase();
-          for (const instruction of getLabel('manager.goSummaryRequest', 'en').split(/[\n。.!?]+/u).filter((line) => line.trim().length > 20)) {
+          for (const instruction of getLabel('manager.goSummaryRequest', 'en').split(/[\n..!?]+/u).filter((line) => line.trim().length > 20)) {
             expect(body).not.toContain(instruction.replace(/\s+/gu, '').toLowerCase());
           }
         }
@@ -133,7 +133,7 @@ async function expectCompletedFrames(tui: ManagerTuiProcess, expected: readonly 
   expect(samples).toHaveLength(30);
   const failures = samples.flatMap((sample, index) => {
     const screen = stripVTControlCharacters(sample.frame).replace(/\s+/gu, '');
-    const readingVisible = screen.includes('会話の情報を読み出しています。');
+    const readingVisible = screen.includes('Read the conversation information.');
     const missing = expected.filter((text) => !screen.includes(text.replace(/\s+/gu, '')));
     return sample.readStatus !== 'complete' || readingVisible || missing.length > 0
       ? [{ index, readStatus: sample.readStatus, readingVisible, missing }] : [];
@@ -330,18 +330,18 @@ it.each(['ja', 'en'] as const)('delivers descriptions and ordered text from the 
     await submitManagerText(tui, 'Show current activity');
     await waitForManager(tui, getLabel('tui.ui.extendedThinking', lang));
     fixture.useTool();
-    await waitForManager(tui, '見回りの予定のコードを読む');
+    await waitForManager(tui, 'Read the expected code');
     const beforeReconnect = await tui.frame();
-    expect(beforeReconnect).toContain('コードを読んでいるところです。');
-    expect(beforeReconnect.indexOf('コードを読んでいるところです。')).toBeLessThan(beforeReconnect.indexOf('見回りの予定のコードを読む'));
+    expect(beforeReconnect).toContain('I’m reading the code.');
+    expect(beforeReconnect.indexOf('I’m reading the code.')).toBeLessThan(beforeReconnect.indexOf('Read the expected code'));
     expect(await tui.frame()).not.toContain('private-reasoning-marker');
     await tui.exit();
     const reconnected = await fixture.start(fixture.repository, undefined);
-    await waitForManager(reconnected, '見回りの予定のコードを読む');
+    await waitForManager(reconnected, 'Read the expected code');
     const during = await reconnected.frame();
     expect(during).not.toContain('private-reasoning-marker');
-    expect(during).not.toContain('コードを読んでいるところです。');
-    expect(during.split('\n').find((row) => row.includes('見回りの予定のコードを読む'))).toMatch(/\b\d+(?:m\d{2})?s\b/u);
+    expect(during).not.toContain('I’m reading the code.');
+    expect(during.split('\n').find((row) => row.includes('Read the expected code'))).toMatch(/\b\d+(?:m\d{2})?s\b/u);
     const owner = (await readDaemonOwner(fixture.directory))!;
     const calls = fixture.readObservations().filter(({ event, agent }) => event === 'provider_start' && agent === 'manager');
     expect(calls).toHaveLength(1);
@@ -351,13 +351,13 @@ it.each(['ja', 'en'] as const)('delivers descriptions and ordered text from the 
     await waitForManager(reconnected, 'Activity completed');
     await vi.waitFor(async () => expect((await fixture.state())?.turn).toBeNull(), { timeout: 10000 });
     const frame = await reconnected.frame();
-    expect(frame).not.toContain('見回りの予定のコードを読む');
-    expect(frame).not.toContain('調べがつきました。');
+    expect(frame).not.toContain('Read the expected code');
+    expect(frame).not.toContain('I checked it.');
     expect(frame.split('Activity completed')).toHaveLength(2);
     expect(frame).not.toContain(getLabel('tui.ui.extendedThinking', lang));
     expect(frame).not.toContain('private-reasoning-marker');
     const saved = JSON.stringify(await fixture.state());
-    for (const transient of ['コードを読んでいるところです。', '調べがつきました。', 'private-reasoning-marker']) expect(saved).not.toContain(transient);
+    for (const transient of ['I’m reading the code.', 'I checked it.', 'private-reasoning-marker']) expect(saved).not.toContain(transient);
     await reconnected.exit();
   } finally { fixture.release(); await fixture.cleanup(); }
 });
@@ -370,7 +370,7 @@ it('restores a tool completed while the TUI process was closed exactly once with
     await submitManagerText(tui, 'Keep the tool running after close');
     await waitForManager(tui, getLabel('tui.ui.extendedThinking', 'en'));
     fixture.useTool();
-    await waitForManager(tui, '見回りの予定のコードを読む');
+    await waitForManager(tui, 'Read the expected code');
     const before = (await fixture.state())!;
     expect(before.turn).not.toBeNull();
     const owner = (await readDaemonOwner(fixture.directory))!;
@@ -398,8 +398,8 @@ it('restores a tool completed while the TUI process was closed exactly once with
       expect(toolRows).toHaveLength(1);
       expect(toolRows[0]!.trim()).toMatch(/^◆ Bash Ran private-input-marker ✓ (?:\d+ ms|\d+\.\d s)$/u);
       expect(frame).not.toContain('private-reasoning-marker');
-      expect(frame).not.toContain('コードを読んでいるところです。');
-      expect(frame).not.toContain('調べがつきました。');
+      expect(frame).not.toContain('I’m reading the code.');
+      expect(frame).not.toContain('I checked it.');
     };
     checkHistory(await reconnected.frame());
     const snapshotsBefore = fixture.readObservations().filter(({ event, method, pid }) =>
@@ -591,13 +591,13 @@ it('connects two TUI processes for the same canonical assignment to the same sav
 });
 
 it('finishes reading on the same Japanese screen after a /make-goal request with no prior conversation and a greeting reply', async () => {
-  const insufficient = '要約を作るには会話の材料が足りません。';
-  const greeting = 'こんにちは。ゴールについて相談できます。';
+  const insufficient = 'There is no material for the conversation to make a summary.';
+  const greeting = 'Hello. I can talk about the goal.';
   const fixture = managerDaemonFixture('ja', [insufficient, greeting]);
   fixture.release();
   try {
     const tui = await fixture.start(fixture.repository, undefined);
-    await waitForManager(tui, 'ゴールを相談してください');
+    await waitForManager(tui, 'Contact Us');
     await tui.ready(null);
     expect(((await fixture.state())?.proposals[0] ?? null)).toBeNull();
     await submitManagerText(tui, '/make-goal');
@@ -605,8 +605,8 @@ it('finishes reading on the same Japanese screen after a /make-goal request with
     await vi.waitFor(async () => expect((await fixture.state())?.turn).toBeNull(), { timeout: 30000 });
     expect(((await fixture.state())?.proposals[0] ?? null)).toBeNull();
 
-    tui.key('こんにちは');
-    await waitForManager(tui, 'こんにちは');
+    tui.key('Hello!');
+    await waitForManager(tui, 'Hello!');
     tui.key('\r');
     await waitForManager(tui, greeting);
     await tui.ready(null);
@@ -689,7 +689,7 @@ it.each(['ja', 'en'] as const)('shows a short summary status without displaying 
   const fixture = managerDaemonFixture(language);
   try {
     const tui = await fixture.start(fixture.repository, undefined);
-    await waitForManager(tui, language === 'ja' ? 'ゴールを相談してください' : 'Discuss your goal');
+    await waitForManager(tui, language === 'ja' ? 'Contact Us' : 'Discuss your goal');
     await submitManagerText(tui, '/make-goal');
     await vi.waitFor(() => expect(fixture.readObservations()).toContainEqual(expect.objectContaining({
       event: 'provider_start', summaryRequest: true,
@@ -697,7 +697,7 @@ it.each(['ja', 'en'] as const)('shows a short summary status without displaying 
     const frame = stripVTControlCharacters(await tui.frame());
     const screen = frame.replace(/[│\s]+/gu, '').toLowerCase();
     const instructions = getLabel('manager.goSummaryRequest', language);
-    for (const line of instructions.split(/[\n。.!?]+/u).filter((line) => line.trim().length > 20)) {
+    for (const line of instructions.split(/[\n..!?]+/u).filter((line) => line.trim().length > 20)) {
       expect(screen).not.toContain(line.replace(/\s+/gu, '').toLowerCase());
     }
     const status = frame.split('\n').filter((line) => !/Enter|↑|↓/u.test(line)).join('\n');
@@ -940,7 +940,7 @@ it('disables summary approval after an incomplete read and restores it after the
   const fixture = managerDaemonFixture('en');
   const saved = conversationRecord(fixture.repository);
   writeLegacyConversation(fixture.directory, saved);
-  // 読込の復帰を観測し、復元直後の巡回と承認を競合させない。
+  // By observing the reading again, you will not compete with the circuit and approval immediately after the restoration.
   const goal = { ...goalRecord(), createdAt: new Date().toISOString() };
   const goalDirectory = join(fixture.repository, '.takt', 'goals', goal.id);
   mkdirSync(goalDirectory, { recursive: true });

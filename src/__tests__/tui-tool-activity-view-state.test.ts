@@ -104,7 +104,7 @@ describe('tool activity view state', () => {
     const page = toolActivityViewPage(reader, groups, initial, 12, 1, labels);
     expect(page.rows).toEqual(['Ba… ✓ 250 ms']);
     const input = { ...initial, expanded: true, position: { ...initial.position, section: 'input' as const } };
-    groups[0]!.entries[0]!.input = '日本語';
+    groups[0]!.entries[0]!.input = '\u65e5\u672c\u8a9e';
     const tiny = toolActivityViewPage(reader, groups, input, 1, 1, labels);
     expect(tiny.rows).toEqual(['…']);
   });
@@ -126,7 +126,7 @@ describe('tool activity view state', () => {
     expect(toolActivityViewPage(reader, groups, state, 80, 2, labels)).toMatchObject({ rows: [], hasMore: false });
   });
   it.each([
-    ['x', 96], ['x', 97], ['日', 48], ['日', 49],
+    ['x', 96], ['x', 97], ['\u65e5', 48], ['\u65e5', 49],
   ])('should bound a wrapped compact result for %s repeated %s times', (character, count) => {
     const content = String(character).repeat(Number(count));
     const { reader, groups } = fixture(content);
@@ -136,7 +136,7 @@ describe('tool activity view state', () => {
     const resultRows = page.rows.filter((row) => row !== '' && row.split('').every((char) => char === character));
     expect(resultRows).toHaveLength(3);
     for (const row of resultRows) expect(stringWidth(row)).toBeLessThanOrEqual(32);
-    expect(resultRows.join('')).toBe(content.slice(0, character === '日' ? 48 : 96));
+    expect(resultRows.join('')).toBe(content.slice(0, character === '\u65e5' ? 48 : 96));
     expect(page.rows.includes(labels.more)).toBe(stringWidth(content) > 96);
     const expanded = toolActivityViewPage(reader, groups, toggleToolActivityView(state), 32, 20, labels);
     expect(expanded.rows.join('')).toContain(content);
@@ -223,8 +223,8 @@ describe('tool activity view state', () => {
     expect(stringWidth(page.rows[0]!)).toBeLessThanOrEqual(20);
   });
 
-  it('should page forward and back without skipping the wrapped tail of a Japanese single line', () => {
-    const content = '日本語😀'.repeat(12) + 'END';
+  it('should page forward and back without skipping the wrapped tail of a single line of double-width characters', () => {
+    const content = '\u65e5\u672c\u8a9e😀'.repeat(12) + 'END';
     const { reader, groups } = fixture(content);
     let state = toggleToolActivityView(createToolActivityViewState());
     const observed: string[] = [];
@@ -250,11 +250,11 @@ describe('tool activity view state', () => {
   });
 
   it('should relayout the same page position at a narrower width without consuming its content', () => {
-    const { reader, groups } = fixture('日本語の結果を読む');
+    const { reader, groups } = fixture('\u65e5\u672c\u8a9e\u306e\u7d50\u679c\u3092\u8aad\u3080');
     const state = toggleToolActivityView(createToolActivityViewState());
     const wide = toolActivityViewPage(reader, groups, state, 80, 8, labels);
     const narrow = toolActivityViewPage(reader, groups, state, 14, 8, labels);
-    expect(narrow.rows.join('')).toContain('日本語の結果を読む');
+    expect(narrow.rows.join('')).toContain('\u65e5\u672c\u8a9e\u306e\u7d50\u679c\u3092\u8aad\u3080');
     for (const row of narrow.rows) expect(stringWidth(row)).toBeLessThanOrEqual(14);
     expect(toolActivityViewPage(reader, groups, state, 80, 8, labels)).toEqual(wide);
   });
@@ -284,7 +284,7 @@ describe('tool activity view state', () => {
   });
 
   it('should keep empty and tiny viewports finite', () => {
-    const { reader, groups } = fixture('日本語');
+    const { reader, groups } = fixture('\u65e5\u672c\u8a9e');
     const state = createToolActivityViewState();
     expect(toolActivityViewPage(reader, [], state, 1, 1, labels).rows).toEqual([]);
     expect(toolActivityViewPage(reader, groups, state, 1, 0, labels).rows).toEqual([]);

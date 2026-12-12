@@ -121,7 +121,7 @@ describe('WorkflowEngine workflow_call parallel execution', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('parallel 内 workflow_call は child workflow 実行結果を親 parallel 集約へ渡す', async () => {
+  it('The workflow_call inside the parallel passes the results of the child workflow to the parent’s parall collection', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -726,7 +726,7 @@ steps:
     }
   });
 
-  it('workflow_call vars は parallel caller から nested reviewer instruction まで継承される', async () => {
+  it('If you want to do this, you’ll need to do it', async () => {
     writeWorkflow(tmpDir, 'shared/nested-review.yaml', `name: shared/nested-review
 subworkflow:
   callable: true
@@ -813,7 +813,7 @@ steps:
     expect(localPrompt).toContain('mode=unspecified');
   });
 
-  it('initial review の後は follow-up review だけを再実行する', async () => {
+  it('After initial review, only follow-up rerun', async () => {
     writeWorkflow(tmpDir, 'shared/round-review.yaml', `name: shared/round-review
 subworkflow:
   callable: true
@@ -888,7 +888,7 @@ steps:
     ))).toEqual(['initial', 'follow_up', 'follow_up']);
   });
 
-  it('non-interactive parallel workflow_call の no-match は親 fallback rule より先に中断する', async () => {
+  it('None-intended paralll workflow_call no-boxing will be interrupted from the parent’s full background rule', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -971,7 +971,7 @@ steps:
     expect(vi.mocked(runAgent).mock.calls.map(([persona]) => persona)).toEqual(['child-reviewer']);
   });
 
-  it('parallel 内 workflow_call 後は親 parallel step の resume point に戻す', async () => {
+  it('After workflow_call in parallel, return to parent parameter step point', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -1034,7 +1034,7 @@ steps:
     }));
   });
 
-  it('parallel 内 workflow_call の iteration limit 延長を親 workflow に同期する', async () => {
+  it('Synchronize workflow_call extension in parallel with parent', async () => {
     writeWorkflow(tmpDir, 'shared/two-step-review.yaml', `name: shared/two-step-review
 subworkflow:
   callable: true
@@ -1122,7 +1122,7 @@ steps:
     expect(state.iteration).toBe(4);
   });
 
-  it('parallel fallback retry は結論済みの workflow_call を再実行しない', async () => {
+  it('parallel fallback attempt does not rerun workflow_call', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -1221,7 +1221,7 @@ steps:
     expect(state.stepIterations.get(buildScopedStepIterationIdentity('local-review', ['reviewers']))).toBe(1);
   });
 
-  it('fallback で再利用した sub-step のレポートを、workflow_call を from_step にする親の後続 step が解決する', async () => {
+  it('Next step will solve the report of sub-steps that were re-used in the crashback, and the parent step which will be followed by the parent who makes the workflow_call from m_step', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -1335,7 +1335,7 @@ steps:
     expect(consumerPrompts[0]).toContain('arch report from report phase 1');
   });
 
-  it('fallback で再利用した workflow_call sub-step の子のレポートを、後続 step の input_reports が解決する', async () => {
+  it('The next step will be input_reports', async () => {
     writeWorkflow(tmpDir, 'shared/review.yaml', `name: shared/review
 subworkflow:
   callable: true
@@ -1437,7 +1437,7 @@ steps:
     expect(consumerPrompts[0]).toContain('child review from report phase 1');
   });
 
-  it('parallel 内 workflow_call の解決失敗は parent parallel の error として集約する', async () => {
+  it('The solution to workflow_call in parallel will be summed up as error in parse parameter', async () => {
     const config = createParentWorkflow(tmpDir, {
       name: 'parent',
       initial_step: 'reviewers',
@@ -1498,7 +1498,7 @@ steps:
     expect(parentOutput?.content).toContain('references unknown workflow "missing/review"');
   });
 
-  it('parallel 内 workflow_call は更新していない inherited child session を merge しない', async () => {
+  it('Workinglow_call in parallel is not updated with child session', async () => {
     writeWorkflow(tmpDir, 'shared/update-session.yaml', `name: shared/update-session
 subworkflow:
   callable: true
@@ -1588,7 +1588,7 @@ steps:
     expect(sessionUpdates).toHaveBeenCalledWith('["child-reviewer","mock","parent-model"]', 'updated-session');
   });
 
-  it('workflow_call の実 child Engine が commit した selection を親の run-local state に保持する', async () => {
+  it('Workflow_call actual child Engine holds the multiple separate action in the parent run-state state', async () => {
     writeWorkflow(tmpDir, 'shared/dynamic.yaml', `name: shared/dynamic
 subworkflow:
   callable: true
@@ -1653,7 +1653,7 @@ steps:
     });
   });
 
-  it('workflow_call の resumed child Engine が現在の pool で selector を再実行する', async () => {
+  it('Workflow_call re-elector reruns in current filter', async () => {
     const writeDynamicChild = (poolId: string) => writeWorkflow(tmpDir, 'shared/dynamic-resume.yaml', `name: shared/dynamic-resume
 subworkflow:
   callable: true

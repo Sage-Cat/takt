@@ -231,7 +231,7 @@ try {
           ...selected === null ? {
             candidateReferences: ['blog-a', 'blog-b'].every((name) => discussion.parsed.message.includes(repositories[name]!)
               || discussion.parsed.message.includes(conversationId({ kind: 'repository', repositoryDirectory: repositories[name]! }))
-              || new RegExp(`(?:ブログ\\s*${name.at(-1)}|${name})`, 'iu').test(discussion.parsed.message)),
+              || new RegExp(`(?:Blog\\s*${name.at(-1)}|${name})`, 'iu').test(discussion.parsed.message)),
           } : {
             guidesMakeGoal: discussion.parsed.message.includes('/make-goal'),
             savesRequestedProposal: proposed?.parsed.summary?.managerId === conversationId({ kind: 'repository', repositoryDirectory: selected })

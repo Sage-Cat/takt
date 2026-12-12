@@ -140,7 +140,7 @@ describe('agent-usecases', () => {
     vi.clearAllMocks();
   });
 
-  it('executeAgent/generateReport/executePart は runAgent に委譲する', async () => {
+  it('executeAgent/generateReport/executePart  runAgent to delegate', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('ok'));
 
     await executeAgent('coder', 'do work', { cwd: '/tmp' });
@@ -374,7 +374,7 @@ describe('agent-usecases', () => {
       expect(runAgent).not.toHaveBeenCalled();
     },
   );
-  it('evaluateCondition は構造化出力の matched_index を優先する', async () => {
+  it('evaluateCondition is structured output matched_index Prioritize', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('ignored', { matched_index: 2, reason: 'second condition' }));
     const onStream = vi.fn();
     const onActivity = vi.fn();
@@ -394,7 +394,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('evaluateCondition は構造化出力が使えない場合にタグ検出へフォールバックする', async () => {
+  it('evaluateCondition fallback to tag detection when no structured output is available', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('[JUDGE:2]'));
     vi.mocked(detectJudgeIndex).mockReturnValue(1);
 
@@ -411,7 +411,7 @@ describe('agent-usecases', () => {
     ['reason missing', { matched_index: 1 }],
     ['matched_index has wrong type', { matched_index: '1', reason: 'wrong type' }],
     ['additional property', { matched_index: 1, reason: 'first condition', extra: true }],
-  ])('evaluateCondition は不正な構造化出力（$0）の後にタグ検出を続行する', async (_name, structuredOutput) => {
+  ])('evaluateCondition is unfair structured output ($0)Continue tag detection after', async (_name, structuredOutput) => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('[JUDGE:1]', structuredOutput));
     vi.mocked(detectJudgeIndex).mockReturnValue(0);
 
@@ -426,7 +426,7 @@ describe('agent-usecases', () => {
   it.each([
     ['schema is not an object', []],
     ['schema compilation fails', { type: 'not-a-json-schema-type' }],
-  ])('evaluateCondition は不正なschema（$0）をフォールバックせず送出する', async (_name, invalidSchema) => {
+  ])('evaluateCondition is unfair schema($0)send out without fallback', async (_name, invalidSchema) => {
     vi.mocked(loadEvaluationSchema).mockReturnValueOnce(invalidSchema as never);
 
     await expect(evaluateCondition('agent output', [{ index: 0, text: 'first' }], { cwd: '/repo' }))
@@ -438,7 +438,7 @@ describe('agent-usecases', () => {
   it.each([
     ['schema is not an object', []],
     ['schema compilation fails', { type: 'not-a-json-schema-type' }],
-  ])('judgeStatus は不正なschema（$0）を次のjudge候補へフォールバックせず送出する', async (_name, invalidSchema) => {
+  ])('judgeStatus is unfair schema($0)Next judge Send out without fallback to candidates', async (_name, invalidSchema) => {
     vi.mocked(loadJudgmentSchema).mockReturnValueOnce(invalidSchema as never);
     vi.mocked(runAgent).mockResolvedValue(doneResponse('ignored', { step: 1, reason: 'first rule' }));
 
@@ -449,7 +449,7 @@ describe('agent-usecases', () => {
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('evaluateCondition は runAgent が done 以外なら -1 を返す', async () => {
+  it('evaluateCondition  runAgent  done Other -1 return', async () => {
     vi.mocked(runAgent).mockResolvedValue({
       persona: 'tester',
       status: 'error',
@@ -465,7 +465,7 @@ describe('agent-usecases', () => {
     expect(detectJudgeIndex).not.toHaveBeenCalled();
   });
 
-  it('evaluateCondition は provider 分岐なしで暗黙の maxTurns を付与しない', async () => {
+  it('evaluateCondition  provider I’m not going anywhere without a branch maxTurns Don’t grant', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('ignored', { matched_index: 1, reason: 'first condition' }));
 
     await evaluateCondition('agent output', [
@@ -496,15 +496,15 @@ describe('agent-usecases', () => {
   // --- judgeStatus: 3-stage fallback ---
 
   it.each([
-    ['候補が空', []],
-    ['候補が1件', [{ label: 'always' }]],
-  ])('judgeStatus は%sなら Phase 3 境界で拒否する', async (_case, candidates) => {
+    ['Candidates are empty', []],
+    ['See also 1 Subject', [{ label: 'always' }]],
+  ])('judgeStatus %s Okay Phase 3 Reject by Boundary', async (_case, candidates) => {
     await expect(judgeStatus('structured', 'tag', candidates, judgeOptions))
       .rejects.toThrow('judgeStatus requires at least two semantic candidates');
     expect(runAgent).not.toHaveBeenCalled();
   });
 
-  it('judgeStatus は Stage 1 で構造化出力 step を採用する', async () => {
+  it('judgeStatus adopts the structure output step at age 1', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('x', { step: 2, reason: 'matched rule' }));
 
     const result = await judgeStatus('structured', 'tag', [
@@ -521,17 +521,17 @@ describe('agent-usecases', () => {
 
   it.each([
     [
-      '構造化判定',
+      'Structure detection',
       [doneResponse('matched', { step: 2, reason: 'second rule' })],
       'structured_output',
     ],
     [
-      'タグfallback',
+      'Tag fallback',
       [doneResponse('no match'), doneResponse('[REVIEW:2]')],
       'phase3_tag',
     ],
     [
-      'AI判定fallback',
+      'AI Decision fallback',
       [
         doneResponse('no match'),
         doneResponse('no tag'),
@@ -539,7 +539,7 @@ describe('agent-usecases', () => {
       ],
       'ai_judge',
     ],
-  ] as const)('judgeStatus は allowDefaultModel を%sへ伝播する', async (_route, responses, method) => {
+  ] as const)('judgeStatus  allowDefaultModel %s Contact Us', async (_route, responses, method) => {
     for (const response of responses) {
       vi.mocked(runAgent).mockResolvedValueOnce(response);
     }
@@ -559,7 +559,7 @@ describe('agent-usecases', () => {
     }
   });
 
-  it('judgeStatus は Stage 2 でタグ検出を使う', async () => {
+  it('judgeStatus  Stage 2 Use Tag Detection', async () => {
     // Stage 1: structured output fails (no structuredOutput)
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
     // Stage 2: tag detection succeeds
@@ -584,7 +584,7 @@ describe('agent-usecases', () => {
     ['reason missing', { step: 1 }],
     ['step has wrong type', { step: '1', reason: 'wrong type' }],
     ['additional property', { step: 1, reason: 'matched rule', extra: true }],
-  ])('judgeStatus は不正なStage 1構造化出力（$0）の後にStage 2を続行する', async (_name, structuredOutput) => {
+  ])('judgeStatus is unfair Stage 1 Structural output()$0)after Stage 2 Follow Us', async (_name, structuredOutput) => {
     vi.mocked(runAgent)
       .mockResolvedValueOnce(doneResponse('not used', structuredOutput))
       .mockResolvedValueOnce(doneResponse('[REVIEW:2]'));
@@ -597,7 +597,7 @@ describe('agent-usecases', () => {
     expect(result).toEqual({ candidateIndex: 1, method: 'phase3_tag' });
   });
 
-  it('judgeStatus は Stage 3 で AI Judge を使う', async () => {
+  it('judgeStatus  Stage 3  AI Judge Use', async () => {
     // Stage 1: structured output fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
     // Stage 2: tag detection fails
@@ -614,7 +614,7 @@ describe('agent-usecases', () => {
     expect(runAgent).toHaveBeenCalledTimes(3);
   });
 
-  it('judgeStatus は Stage 1 と Stage 2 の provider rejection 後に Stage 3 を実行し、判定できなければ RuleDetectionExhaustedError を送出する', async () => {
+  it('judgeStatus  Stage 1  Stage 2  provider rejection Later Stage 3 If it is not possible to execute and judge RuleDetectionExhaustedError Contact Us', async () => {
     const onJudgeStage = vi.fn();
     vi.mocked(runAgent)
       .mockRejectedValueOnce(new Error('stage 1 rejected'))
@@ -644,7 +644,7 @@ describe('agent-usecases', () => {
   });
 
   it.each(['error', 'done'] as const)(
-    'judgeStatus は Stage 2 の %s 記録が失敗したら例外を伝播し Stage 3 を呼ばない',
+    'judgeStatus  Stage 2  %s If the record fails, the exception will be passed Stage 3 Not Called',
     async (stage2Status) => {
       const recordingError = new Error('stage 2 log write failed');
       const onJudgeStage = vi.fn((entry: JudgeStageLog) => {
@@ -679,7 +679,7 @@ describe('agent-usecases', () => {
     },
   );
 
-  it('judgeStatus は ai_judge fallback の活動中に親 deadline を生存させる', async () => {
+  it('judgeStatus  ai_judge fallback Parents during activities deadline Survival', async () => {
     vi.useFakeTimers();
     const inactivityTimeoutMs = 60_000;
     const deadline = createWorkflowStepDeadline('opencode', {
@@ -872,7 +872,7 @@ describe('agent-usecases', () => {
     },
   );
 
-  it('judgeStatus は Stage 2 の provider rejection 中に発生した abort を伝播する', async () => {
+  it('judgeStatus  Stage 2  provider rejection occurred during abort I’m going to pass it on', async () => {
     const abortController = new AbortController();
     const onJudgeStage = vi.fn();
     vi.mocked(runAgent)
@@ -900,7 +900,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('judgeStatus は provider 分岐なしで全内部ステージに暗黙の maxTurns を付与しない', async () => {
+  it('judgeStatus  provider It’s not a big deal maxTurns Don’t grant', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no tag'));
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('ignored', { matched_index: 2, reason: 'second condition' }));
@@ -919,7 +919,7 @@ describe('agent-usecases', () => {
       .toBe(true);
   });
 
-  it('judgeStatus は Phase 3 の内部ステージログを順序どおりに通知する', async () => {
+  it('judgeStatus  Phase 3 in order to inform the internal stage log', async () => {
     const onJudgeStage = vi.fn();
     // Stage 1: structured output fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
@@ -956,7 +956,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('judgeStatus は全ステージ失敗時にも Stage 3 までログ通知する', async () => {
+  it('judgeStatus all stage failures Stage 3 Log up to', async () => {
     const onJudgeStage = vi.fn();
     // Stage 1: structured output fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
@@ -988,7 +988,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('judgeStatus Stage 3 は候補配列の位置を candidateIndex として返す', async () => {
+  it('judgeStatus Stage 3 the position of the candidate array candidateIndex I’ll give it back', async () => {
     // Stage 1: structured output fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
     // Stage 2: tag detection fails
@@ -1013,7 +1013,7 @@ describe('agent-usecases', () => {
     ], 'en', undefined);
   });
 
-  it('judgeStatus は全ての判定に失敗したらエラー', async () => {
+  it('judgeStatus error if all judgment fails', async () => {
     // Stage 1: structured output fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
     // Stage 2: tag detection fails
@@ -1028,9 +1028,9 @@ describe('agent-usecases', () => {
     ], judgeOptions)).rejects.toThrow('Status not found for step "review"');
   });
 
-  it('judgeStatus Stage 3 では onJudgeStage は evaluateCondition の応答状態が error でも必ず呼ばれる（dead code なし）', async () => {
-    // dead code 再発防止: stage3Status === 'skipped' チェックは不要で、
-    // onJudgeResponse が呼ばれれば stage3Status は 'done' か 'error' になる。
+  it('judgeStatus Stage 3 All right onJudgeStage  evaluateCondition the response status error But always called dead code None)', async () => {
+    // Dead code recurrence prevention: date3Status =='skippled 'no check,
+    // onJudgeResponse if called stage3Status  'done' Oh, yeah? 'error' Contact Us
     const onJudgeStage = vi.fn();
     // Stage 1: fails
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no match'));
@@ -1055,7 +1055,7 @@ describe('agent-usecases', () => {
       } as typeof judgeOptions & { onJudgeStage: (entry: JudgeStageLog) => void }),
     ).rejects.toThrow('Status not found for step "review"');
 
-    // Stage 3 の onJudgeStage は必ず呼ばれる（'skipped' での早期 throw はない）
+    // Stage 3  onJudgeStage is always called'skipped' Early in throw None
     expect(onJudgeStage).toHaveBeenCalledTimes(3);
     expect(onJudgeStage).toHaveBeenLastCalledWith(expect.objectContaining({
       stage: 3,
@@ -1064,7 +1064,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('judgeStatus Stage 3 の provider rejection でも error stage を通知する', async () => {
+  it('judgeStatus Stage 3  provider rejection But... error stage Notify', async () => {
     const onJudgeStage = vi.fn();
     vi.mocked(runAgent)
       .mockResolvedValueOnce(doneResponse('no match'))
@@ -1091,7 +1091,7 @@ describe('agent-usecases', () => {
 
   // --- decomposeTask ---
 
-  it('decomposeTask は構造化出力 parts を返す', async () => {
+  it('decomposeTask Structured output parts return', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       parts: [
         { id: 'p1', title: 'Part 1', instruction: 'Do 1' },
@@ -1160,7 +1160,7 @@ describe('agent-usecases', () => {
     expect(callOptions).not.toHaveProperty('allowedTools');
   });
 
-  it('decomposeTask は構造化出力がない場合 parseParts にフォールバックする', async () => {
+  it('decomposeTask is not structured output parseParts Fallback to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('```json [] ```'));
     vi.mocked(parseParts).mockReturnValue([
       { id: 'p1', title: 'Part 1', instruction: 'fallback' },
@@ -1174,7 +1174,7 @@ describe('agent-usecases', () => {
     ]);
   });
 
-  it('decomposition は意味的検証診断付きで全partsを再生成する', async () => {
+  it('The decomposition regenerates all parts with a meaningful diagnostic', async () => {
     const onValidationError = vi.fn();
     vi.mocked(runAgent)
       .mockResolvedValueOnce(doneResponse('invalid', { parts: [] }))
@@ -1192,7 +1192,7 @@ describe('agent-usecases', () => {
     expect(onValidationError.mock.calls[0]?.[0]).toBeInstanceOf(Error);
   });
 
-  it('decomposition は provider 例外を再試行しない', async () => {
+  it('Decomposition does not retry exceptions', async () => {
     const providerError = new Error('network unavailable');
     const onAgentError = vi.fn();
     vi.mocked(runAgent).mockRejectedValue(providerError);
@@ -1226,7 +1226,7 @@ describe('agent-usecases', () => {
     expect(onAgentResponse).not.toHaveBeenCalled();
   });
 
-  it('decomposeTask は done 以外をエラーにする', async () => {
+  it('decomposeTask  done Error other than', async () => {
     vi.mocked(runAgent).mockResolvedValue({
       persona: 'team-leader',
       status: 'error',
@@ -1239,7 +1239,7 @@ describe('agent-usecases', () => {
       .rejects.toThrow("bad output");
   });
 
-  it('decomposeTask は onPromptResolved を runAgent に伝搬する', async () => {
+  it('decomposeTask  onPromptResolved  runAgent Propagation to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       parts: [
         { id: 'p1', title: 'Part 1', instruction: 'Do 1' },
@@ -1260,7 +1260,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('decomposeTask は AbortSignal と provider usage を呼び出し境界へ伝搬する', async () => {
+  it('decomposeTask  AbortSignal  provider usage Propagate to the call boundary', async () => {
     const providerUsage = {
       inputTokens: 7,
       outputTokens: 3,
@@ -1298,7 +1298,7 @@ describe('agent-usecases', () => {
     expect(result.providerUsage).toEqual(providerUsage);
   });
 
-  it('decomposeTask は応答待ち中の中断後に遅延応答を採用・通知しない', async () => {
+  it('decomposeTask does not adopt or notify delay responses after interruption waiting for response', async () => {
     const abortController = new AbortController();
     const onAgentResponse = vi.fn();
     let resolveRunAgent: ((response: ReturnType<typeof doneResponse>) => void) | undefined;
@@ -1325,7 +1325,7 @@ describe('agent-usecases', () => {
     expect(onAgentResponse).not.toHaveBeenCalled();
   });
 
-  it('decomposeTask は再生成attemptの中断後に遅延streamを通知しない', async () => {
+  it('decomposeTask Regenerate attempt delay after interruption stream Notify me', async () => {
     const abortController = new AbortController();
     const onStream = vi.fn();
     const streamPublishers: Array<(text: string) => void> = [];
@@ -1361,7 +1361,7 @@ describe('agent-usecases', () => {
     expect(onStream).not.toHaveBeenCalled();
   });
 
-  it('decomposeTask は中断後の遅延 provider error を通知しない', async () => {
+  it('decomposeTask is delayed after interruption provider error Notify me', async () => {
     const abortController = new AbortController();
     const onAgentError = vi.fn();
     let rejectRunAgent: ((error: Error) => void) | undefined;
@@ -1386,7 +1386,7 @@ describe('agent-usecases', () => {
     expect(onAgentError).not.toHaveBeenCalled();
   });
 
-  it('raw decomposition は中断後の遅延応答を上位境界へ返し、公開通知だけを抑止する', async () => {
+  it('The raw decomposition returns the delay response to the upper border after the interruption and stops only public notice', async () => {
     const abortController = new AbortController();
     const onAgentResponse = vi.fn();
     let resolveRunAgent: ((response: ReturnType<typeof doneResponse>) => void) | undefined;
@@ -1411,7 +1411,7 @@ describe('agent-usecases', () => {
     expect(onAgentResponse).not.toHaveBeenCalled();
   });
 
-  it('decomposeTask は workflowMeta を runAgent に伝搬する', async () => {
+  it('decomposeTask  workflowMeta  runAgent Propagation to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       parts: [
         { id: 'p1', title: 'Part 1', instruction: 'Do 1' },
@@ -1439,7 +1439,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('decomposeTask は MCP と外部ディレクトリの許可を runAgent に伝搬する', async () => {
+  it('decomposeTask  MCP and external directory permissions runAgent Propagation to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       parts: [
         { id: 'p1', title: 'Part 1', instruction: 'Do 1' },
@@ -1464,7 +1464,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('decomposeTask は maxTurns 非対応 provider では内部 maxTurns を渡さない', async () => {
+  it('decomposeTask  maxTurns Contact Us provider inside maxTurns Don’t get it', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       parts: [
         { id: 'p1', title: 'Part 1', instruction: 'Do 1' },
@@ -1484,7 +1484,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('requestMoreParts は構造化出力をパースして返す', async () => {
+  it('requestMoreParts can parse the structured output', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: false,
       reasoning: 'Need one more part',
@@ -1514,7 +1514,7 @@ describe('agent-usecases', () => {
     expect(callOptions).not.toHaveProperty('permissionMode');
   });
 
-  it('requestMoreParts は Team の Companion finding を typed evidence として prompt に渡す', async () => {
+  it('requestMoreParts passes Team’s union ending as typeddiction', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'No additional part is needed',
@@ -1552,7 +1552,7 @@ describe('agent-usecases', () => {
     expect(prompt).toContain(finding.finding);
   });
 
-  it('requestMoreParts は inspect tools を feedback planning call に渡す', async () => {
+  it('requestMoreParts  inspect tools  feedback planning call Pass to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'Enough',
@@ -1584,7 +1584,7 @@ describe('agent-usecases', () => {
     ));
   });
 
-  it('requestMoreParts は inspectGuidance を feedback prompt へ伝搬する', async () => {
+  it('requestMoreParts  inspectGuidance  feedback prompt Propagation', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'Enough',
@@ -1613,7 +1613,7 @@ describe('agent-usecases', () => {
     expect(callOptions).not.toHaveProperty('allowedTools');
   });
 
-  it('requestMoreParts は done 以外をエラーにする', async () => {
+  it('requestMoreParts  done Error other than', async () => {
     vi.mocked(runAgent).mockResolvedValue({
       persona: 'team-leader',
       status: 'error',
@@ -1630,7 +1630,7 @@ describe('agent-usecases', () => {
     )).rejects.toThrow("timeout");
   });
 
-  it('requestMoreParts は不正な feedback の検証失敗を通知する', async () => {
+  it('The requestMoreParts informs you of an invalid feedingback error', async () => {
     const onValidationError = vi.fn();
     vi.mocked(runAgent).mockResolvedValue(doneResponse('invalid feedback', {
       done: true, reasoning: 'Enough', cancelPartIds: ['unknown-part'], parts: [],
@@ -1645,7 +1645,7 @@ describe('agent-usecases', () => {
     expect(onValidationError).toHaveBeenCalledOnce();
   });
 
-  it('requestMoreParts は AbortSignal と provider usage を呼び出し境界へ伝搬する', async () => {
+  it('requestMoreParts will be sent to the border calling AbtSalal and projecter message', async () => {
     const providerUsage = {
       inputTokens: 4,
       outputTokens: 2,
@@ -1692,7 +1692,7 @@ describe('agent-usecases', () => {
     expect(result.providerUsage).toEqual(providerUsage);
   });
 
-  it('requestMoreParts は workflowMeta を runAgent に伝搬する', async () => {
+  it('requestMoreParts  workflowMeta  runAgent Propagation to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'enough',
@@ -1727,7 +1727,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('requestMoreParts は MCP と外部ディレクトリの許可を runAgent に伝搬する', async () => {
+  it('requestMoreParts  MCP and external directory permissions runAgent Propagation to', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'enough',
@@ -1759,7 +1759,7 @@ describe('agent-usecases', () => {
     );
   });
 
-  it('requestMoreParts は maxTurns 非対応 provider では内部 maxTurns を渡さない', async () => {
+  it('requestMoreParts  maxTurns Contact Us provider inside maxTurns Don’t get it', async () => {
     vi.mocked(runAgent).mockResolvedValue(doneResponse('x', {
       done: true,
       reasoning: 'enough',
@@ -1786,9 +1786,9 @@ describe('agent-usecases', () => {
     );
   });
 
-  // --- runTagJudgeStage (ARCH-NEW-DRY-Stage2-judgeStatus 再発防止) ---
+  // --- runTagJudgeStage (ARCH-NEW-DRY-Stage2-judgeStatus Prevent recurrence) ---
 
-  it('runTagJudgeStage はタグ検出成功時に JudgeStatusResult を返す', async () => {
+  it('runTagJudgeStage returns JudgeStage when tag detection is successful', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('[REVIEW:1]'));
 
     const result = await runTagJudgeStage(
@@ -1804,7 +1804,7 @@ describe('agent-usecases', () => {
     }));
   });
 
-  it('runTagJudgeStage は provider 分岐なしで暗黙の maxTurns を付与しない', async () => {
+  it('runTagJudgeStage does not supply dark maxTurns without a provier branch', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('[REVIEW:1]'));
 
     const result = await runTagJudgeStage(
@@ -1819,7 +1819,7 @@ describe('agent-usecases', () => {
     expect(options).not.toHaveProperty('maxTurns');
   });
 
-  it('runTagJudgeStage はタグ不一致時に undefined を返す', async () => {
+  it('runTagJudgeStage is a tag unmatched undefined return', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('no matching tag'));
 
     const result = await runTagJudgeStage(
@@ -1831,7 +1831,7 @@ describe('agent-usecases', () => {
     expect(result).toBeUndefined();
   });
 
-  it('runTagJudgeStage は候補範囲外のタグを拒否する', async () => {
+  it('runTagJudgeStage define tags outside the candidate range', async () => {
     vi.mocked(runAgent).mockResolvedValueOnce(doneResponse('[REVIEW:2]'));
 
     const result = await runTagJudgeStage(

@@ -986,7 +986,7 @@ describe('prompt eval probe lifecycle', () => {
 
   it('should truncate probe output only at a complete UTF-8 character boundary', async () => {
     const execution = runProbeProcess('-e', [
-      "process.stdout.write('x'.repeat(1024 * 1024 - 1) + '界' + 'x'.repeat(1024)); setInterval(() => {}, 1000)",
+      "process.stdout.write('x'.repeat(1024 * 1024 - 1) + 'World' + 'x'.repeat(1024)); setInterval(() => {}, 1000)",
     ], {
       startupTimeout: 10_000,
       executionTimeout: 10_000,

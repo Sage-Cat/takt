@@ -133,8 +133,8 @@ describe('createPartStep', () => {
   });
 
   it('should carry engine and capability provider options when creating a part step', () => {
-    // 通常 workflow step に provider execution options は存在しない。
-    // ただし engine が合成した part step と capabilities の options は保持する。
+    // Normally, workingflow sequence does not exist.
+    // However, the options for the parts step and capbiles that the genine has created will be preserved.
     const step: WorkflowStep = {
       name: 'implement',
       persona: 'coder',

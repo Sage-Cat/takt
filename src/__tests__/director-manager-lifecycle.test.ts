@@ -182,11 +182,11 @@ it('keeps a fired manager excluded after preparation failure and permits a later
 });
 
 it.each([
-  { path: 'relative/repo', reason: /absolute|相対|絶対/i },
-  { path: '/missing', reason: /exist|ENOENT|存在/i, error: 'ENOENT: no such file or directory' },
-  { path: '/not-git', reason: /git|repository|リポジトリ/i, error: 'not a git repository' },
-  { path: '/repo', reason: /duplicat|重複/i },
-  { path: '/repo/subdirectory', reason: /duplicat|重複/i },
+  { path: 'relative/repo', reason: /absolute|Relative|Never/i },
+  { path: '/missing', reason: /exist|ENOENT|Existence/i, error: 'ENOENT: no such file or directory' },
+  { path: '/not-git', reason: /git|repository|Repository/i, error: 'not a git repository' },
+  { path: '/repo', reason: /duplicat|Duplicate/i },
+  { path: '/repo/subdirectory', reason: /duplicat|Duplicate/i },
 ])('rejects the entire repository request for $path before any manager side effect', async ({ path, reason, error }) => {
   const owner = conversations();
   doubles.git.mockImplementation(async (input: string) => {

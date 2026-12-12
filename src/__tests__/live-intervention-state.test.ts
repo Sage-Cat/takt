@@ -35,7 +35,7 @@ describe('live intervention state', () => {
       issuedTotal: 4, pending: 1, deliveredSameSession: 1, deliveredNextStep: 1,
       unconsumedWarned: 1, warned: true,
       instructions: [
-        { instructionId: 1, issuedAt: FIRST_ISSUED_AT, content: 'docs は変えない', state: 'deliveredSameSession' },
+        { instructionId: 1, issuedAt: FIRST_ISSUED_AT, content: 'docs not changed', state: 'deliveredSameSession' },
         { instructionId: 2, issuedAt: SECOND_ISSUED_AT, content: 'pending instruction', state: 'pending' },
         { instructionId: 3, issuedAt: SECOND_ISSUED_AT, content: 'focused tests only', state: 'deliveredNextStep' },
         { instructionId: 4, issuedAt: SECOND_ISSUED_AT, content: 'warned instruction', state: 'unconsumedWarned' },
@@ -48,9 +48,9 @@ describe('live intervention state', () => {
 
     const prompt = resolveLiveInterventionPrompt(channel, undefined, 'ja');
 
-    expect(prompt.split('docs は変えない')).toHaveLength(2);
+    expect(prompt.split('docs not changed')).toHaveLength(2);
     expect(prompt.split('focused tests only')).toHaveLength(2);
-    expect(prompt.indexOf('docs は変えない')).toBeLessThan(prompt.indexOf('focused tests only'));
+    expect(prompt.indexOf('docs not changed')).toBeLessThan(prompt.indexOf('focused tests only'));
     expect(prompt).not.toContain('pending instruction');
     expect(prompt).not.toContain('warned instruction');
     expect(state).toEqual(before);
@@ -64,7 +64,7 @@ describe('live intervention state', () => {
       read: vi.fn(), prepareDelivery: vi.fn(), commitDelivery: vi.fn(), recordTerminal: vi.fn(),
     };
     const delivery = {
-      instructionIds: [2], prompt: 'docs は変えない\nfocused tests only',
+      instructionIds: [2], prompt: 'docs not changed\nfocused tests only',
       context: { mode: 'next_step' as const, step: 'review', phase: 1 as const },
     };
 
@@ -84,13 +84,13 @@ describe('live intervention state', () => {
     const afterFirst = issue(
       createLiveInterventionState(),
       1,
-      'Aを追加して',
+      'A Add',
       FIRST_ISSUED_AT,
     );
     const state = issue(
       afterFirst,
       2,
-      'さっきのAはやっぱりなし',
+      'Close A I’m sorry',
       SECOND_ISSUED_AT,
     );
 
@@ -98,22 +98,22 @@ describe('live intervention state', () => {
       expect.objectContaining({
         instructionId: 1,
         issuedAt: FIRST_ISSUED_AT,
-        content: 'Aを追加して',
+        content: 'A Add',
         state: 'pending',
       }),
       expect.objectContaining({
         instructionId: 2,
         issuedAt: SECOND_ISSUED_AT,
-        content: 'さっきのAはやっぱりなし',
+        content: 'Close A I’m sorry',
         state: 'pending',
       }),
     ]);
     expect(state.pending).toBe(2);
     expect(state.issuedTotal).toBe(2);
-    expect(buildLiveInterventionPrompt(state.instructions, 'ja')).toEqual(expect.stringContaining('Aを追加して'));
+    expect(buildLiveInterventionPrompt(state.instructions, 'ja')).toEqual(expect.stringContaining('A Add'));
 
     const prompt = buildLiveInterventionPrompt(state.instructions, 'ja');
-    expect(prompt.indexOf('Aを追加して')).toBeLessThan(prompt.indexOf('さっきのAはやっぱりなし'));
+    expect(prompt.indexOf('A Add')).toBeLessThan(prompt.indexOf('Close A I’m sorry'));
   });
 
   it('moves every pending instruction to the selected delivery state as one batch', () => {

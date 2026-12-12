@@ -8,14 +8,14 @@ import {
 import type { McpServerConfig } from '../core/models/workflow-provider-options.js';
 
 /**
- * Contracts covered (see plan.md 完了契約):
- * - `MCP-ENV` (要件17,75)
- *   - 環境変数と header の秘密値はログへ出力しない
- *   - session/cache/pool の識別情報やログへ token/header 値/環境変数の解決値を含めない
+ * Content complete (see plan. md):
+ * - `MCP-ENV` (Requirements 17,75)
+ *   - The secret values for environment variables and headers do not go to log
+ *   - Do not include the resolution value of the session/ cache/ pus variable in the log or log
  *
- * 反例:
- *   - ログ出力に ${...} 解決値（env, header）を含める
- *   - identity に env 解決値・header 値を含める
+ * Examples:
+ *   - Include ${...} in log output
+ *   - Include nv solution heder in identity
  */
 
 describe('redactMcpServerForLog (MCP-ENV secret redaction)', () => {
@@ -122,7 +122,7 @@ describe('redactMcpServerForLog (MCP-ENV secret redaction)', () => {
 });
 
 describe('buildMcpServerIdentity (MCP-ENV identity excludes secrets)', () => {
-  it('Given two servers with same name+transport but different secret env, Then identity is equal (要件75)', () => {
+  it('Given two servers with same name + transport but different secret env, and then state is equal (request 75)', () => {
     const idA = buildMcpServerIdentity('common', { type: 'stdio', command: 'srv', env: { TOKEN: 'a' } });
     const idB = buildMcpServerIdentity('common', { type: 'stdio', command: 'srv', env: { TOKEN: 'b' } });
     expect(idA).toBe(idB);

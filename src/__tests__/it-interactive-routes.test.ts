@@ -431,20 +431,20 @@ describe('end-of-line /go command', () => {
   });
 
   it('should use preceding text as first task input without prior conversation', async () => {
-    setupRawStdin(toRawInputs(['実行して /go', '/cancel']));
-    const capture = setupProvider(['実行タスクを整理する。']);
+    setupRawStdin(toRawInputs(['Do it /go', '/cancel']));
+    const capture = setupProvider(['Organize running tasks.']);
 
     const result = await runInteractive();
 
     expect(result.action).toBe('execute');
-    expect(result.task).toBe('実行タスクを整理する。');
+    expect(result.task).toBe('Organize running tasks.');
     expect(capture.callCount).toBe(1);
   });
 });
 
 describe('end-of-line /cancel command', () => {
   it('should cancel when /cancel is at the end of input', async () => {
-    setupRawStdin(toRawInputs(['やっぱりやめる /cancel']));
+    setupRawStdin(toRawInputs(['I knew it. I quit /cancel']));
     setupProvider([]);
 
     const result = await runInteractive();
@@ -456,7 +456,7 @@ describe('end-of-line /cancel command', () => {
 
 describe('middle-of-text command is not recognized', () => {
   it('should treat text with /go in the middle as a regular message', async () => {
-    setupRawStdin(toRawInputs(['テキスト中に /go を含むがコマンドではない文', '/cancel']));
+    setupRawStdin(toRawInputs(['In text /go Include but not a command', '/cancel']));
     const capture = setupProvider(['OK.']);
 
     const result = await runInteractive();

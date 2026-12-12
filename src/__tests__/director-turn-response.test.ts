@@ -65,7 +65,7 @@ it.each(['mock', 'codex'] as const)('validates and preserves create, targeted re
     { message: 'Pending proposals', summary: null, proposalAction: { kind: 'redisplay' } },
     { message: 'Which proposal?', summary: null, proposalAction: null },
   ]) {
-    // Codex の省略不可フィールドは nullable として渡す。
+    // The unexplainable fields of the Codex are passed as nilable.
     const wire = provider === 'codex' && output.summary !== null ? { ...output, summary: {
       ...output.summary, specifications: null, startBranch: null, integrationBranch: null,
     } } : output;

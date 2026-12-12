@@ -63,8 +63,8 @@ it.each(['Goal was not completed', 'Goal was never completed', 'Goal was aborted
 );
 
 function pendingInquiry(id: string, kind: NonNullable<GoalQuestion['kind']>): GoalQuestion {
-  return { id, kind, questionType: 'routine', recipient: 'human', body: '確認してください', status: 'pending', createdAt: earlier,
-    options: ['続行', '中止'], recommendation: '続行', targetSha: sourceSha,
+  return { id, kind, questionType: 'routine', recipient: 'human', body: 'Please check', status: 'pending', createdAt: earlier,
+    options: ['Continue', 'Cancel'], recommendation: 'Continue', targetSha: sourceSha,
     ...(kind === 'approval' ? { operation: {
       toolName: 'Bash', args: '{"command":"git status"}', cwd: '/project', argsDigest: 'c'.repeat(64),
     } } : {}),
@@ -76,7 +76,7 @@ function completionInquiries(): GoalQuestion[] {
     pendingInquiry('650e8400-e29b-41d4-a716-446655440002', 'approval'),
     pendingInquiry('650e8400-e29b-41d4-a716-446655440003', 'operation_request'),
     { ...pendingInquiry('650e8400-e29b-41d4-a716-446655440004', 'approval'), status: 'answered',
-      answer: { answeredBy: 'human' as const, text: '確認済み', decision: 'allow', scope: 'goal', source: 'slack', answeredAt: earlier }, consumedAt: earlier },
+      answer: { answeredBy: 'human' as const, text: 'Verified', decision: 'allow', scope: 'goal', source: 'slack', answeredAt: earlier }, consumedAt: earlier },
     { ...pendingInquiry('650e8400-e29b-41d4-a716-446655440005', 'question'), status: 'withdrawn',
       withdrawalReason: 'No longer needed', withdrawnAt: earlier },
   ];
@@ -109,7 +109,7 @@ beforeEach(() => {
   doubles.getSync.mockImplementation(() => structuredClone(goal));
   doubles.list.mockImplementation(async () => ({ goals: [goal], errors: [] }));
   doubles.update.mockImplementation(async (_id: string, transform: (current: Goal) => Goal) => { goal = transform(goal); return structuredClone(goal); });
-  doubles.tasks.mockReturnValue([{ name: 'task', goalId: goal.id, goalPurpose: '入力を検証する', status: 'completed', branch: 'takt/result', completion: { branch: 'takt/result' } }]);
+  doubles.tasks.mockReturnValue([{ name: 'task', goalId: goal.id, goalPurpose: 'Verify the input', status: 'completed', branch: 'takt/result', completion: { branch: 'takt/result' } }]);
   doubles.sha.mockResolvedValue(sourceSha); doubles.included.mockResolvedValue(false); doubles.contentIncluded.mockResolvedValue(false);
   doubles.remoteSha.mockImplementation((...args: unknown[]) => doubles.sha(...args));
   doubles.merge.mockResolvedValue({ status: 'merged', sha: targetSha }); doubles.worktrees.mockResolvedValue([]);
@@ -757,7 +757,7 @@ it.each(['completeGoal', 'checkGoalCompletion'] as const)(
     if (path === 'checkGoalCompletion') await completeGoal('/project', goal.id, sourceSha, 'evidence', 'approve', undefined, policy, 'Check the result', 'ja');
     doubles.contentIncluded.mockResolvedValue(true); doubles.update.mockClear();
     const answered: GoalQuestion = { ...goal.questions![0]!, status: 'answered',
-      answer: { answeredBy: 'human' as const, text: '続行', source: 'tui', answeredAt: now } };
+      answer: { answeredBy: 'human' as const, text: 'Continue', source: 'tui', answeredAt: now } };
     const added = pendingInquiry('650e8400-e29b-41d4-a716-446655440006', 'operation_request');
     const update = doubles.update.getMockImplementation()!;
     doubles.update.mockImplementationOnce(async (id: string, transform: (current: Goal) => Goal) => {
@@ -830,13 +830,13 @@ it('preserves inquiries and publishes a PR without attempting a conflicting loca
 });
 
 it('lets the manager integrate reviewed useful work from a failed task', async () => {
-  doubles.tasks.mockReturnValue([{ name: 'task', goalId: goal.id, goalPurpose: '確認済みの途中成果', status: 'failed', branch: 'takt/result', completion: { success: false, branch: 'takt/result' } }]);
+  doubles.tasks.mockReturnValue([{ name: 'task', goalId: goal.id, goalPurpose: 'We’ve been working on it', status: 'failed', branch: 'takt/result', completion: { success: false, branch: 'takt/result' } }]);
   expect(await integrateGoalTask('/project', goal.id, 'task', sourceSha, undefined, policy, 'ja', false)).toMatchObject({ status: 'merged' });
   expect(doubles.merge).toHaveBeenCalledOnce();
   expect(clones.cleanup).toHaveBeenCalledExactlyOnceWith('/project', 'takt/result', { throwOnError: true });
 });
 
-it.each(['  追加の修正が必要  ', '理'.repeat(128 * 1024)])('reopens waiting work while preserving evidence and the complete reason', async (reason) => {
+it.each(['  Additional fixes required  ', 'x'.repeat(128 * 1024)])('reopens waiting work while preserving evidence and the complete reason', async (reason) => {
   await completeGoal('/project', goal.id, sourceSha, 'evidence', 'approve', undefined, policy, 'Check the result', 'ja');
   const before = structuredClone(goal);
   doubles.sha.mockResolvedValue(targetSha);
@@ -855,7 +855,7 @@ it.each(['created', 'completed'] as const)('rejects reopening a %s goal without 
   if (status === 'completed') await completeGoal('/project', goal.id, sourceSha, 'evidence', 'auto', undefined, policy, 'Check the result', 'ja');
   const before = structuredClone(goal);
   doubles.update.mockClear();
-  await expect(reopenGoal('/project', goal.id, '追加の修正', undefined)).rejects.toThrow();
+  await expect(reopenGoal('/project', goal.id, 'Additional fixes', undefined)).rejects.toThrow();
   expect(goal).toEqual(before);
   expect(doubles.update).not.toHaveBeenCalled();
 });
@@ -866,7 +866,7 @@ it.each([sourceSha, 'c'.repeat(40)])('rejects an included approval SHA and expla
   doubles.sha.mockImplementation(async (_cwd: string, branch: string) => branch === goal.branch ? goalTip : targetSha);
   doubles.contentIncluded.mockResolvedValue(true);
   doubles.update.mockClear();
-  const reopening = reopenGoal('/project', goal.id, '追加の修正', undefined);
+  const reopening = reopenGoal('/project', goal.id, 'Additional fixes', undefined);
   await expect(reopening).rejects.toThrow(/(?:correct|revis|updat)[^.]*takt_complete_goal/i);
   await expect(reopening).rejects.toThrow(/(?:unchanged|without|no correction|as.is|otherwise)[^.]*takt_check_goal_completion/i);
   await expect(reopening).rejects.toThrow(/expectedSha/);
@@ -882,7 +882,7 @@ it('propagates Git failures without reopening or saving a reason', async () => {
   const before = structuredClone(goal);
   doubles.contentIncluded.mockRejectedValue(new Error('Git failed'));
   doubles.update.mockClear();
-  await expect(reopenGoal('/project', goal.id, '追加の修正', undefined)).rejects.toThrow('Git failed');
+  await expect(reopenGoal('/project', goal.id, 'Additional fixes', undefined)).rejects.toThrow('Git failed');
   expect(goal).toEqual(before);
   expect(doubles.update).not.toHaveBeenCalled();
 });
@@ -891,7 +891,7 @@ it('rechecks the saved status before applying the reopen update', async () => {
   await completeGoal('/project', goal.id, sourceSha, 'evidence', 'approve', undefined, policy, 'Check the result', 'ja');
   doubles.contentIncluded.mockImplementation(async () => { goal = { ...goal, status: 'completed', completion: { ...goal.completion!, targetSha } }; return false; });
   const before = structuredClone(goal);
-  await expect(reopenGoal('/project', goal.id, '追加の修正', undefined)).rejects.toThrow();
+  await expect(reopenGoal('/project', goal.id, 'Additional fixes', undefined)).rejects.toThrow();
   expect(goal).toEqual({ ...before, status: 'completed', completion: { ...before.completion!, targetSha } });
 });
 
@@ -899,7 +899,7 @@ it('rechecks the saved integration branch before applying the reopen update', as
   await completeGoal('/project', goal.id, sourceSha, 'evidence', 'approve', undefined, policy, 'Check the result', 'ja');
   doubles.contentIncluded.mockImplementation(async () => { goal = { ...goal, integrationBranch: 'release' }; return false; });
   const before = structuredClone(goal);
-  await expect(reopenGoal('/project', goal.id, '追加の修正', undefined))
+  await expect(reopenGoal('/project', goal.id, 'Additional fixes', undefined))
     .rejects.toThrow('Goal integration branch changed during the reopen check');
   expect(goal).toEqual({ ...before, integrationBranch: 'release' });
 });
@@ -919,7 +919,7 @@ it.each([
     checkStarted();
     return new Promise<boolean>((resolve) => { finishCheck = resolve; });
   });
-  const reason = '追加の修正';
+  const reason = 'Additional fixes';
   const reopening = reopenGoal('/project', goal.id, reason, undefined);
   await Promise.race([checking, reopening]);
   expect(doubles.contentIncluded).toHaveBeenCalledExactlyOnceWith('/project', sourceSha, targetSha, undefined);
@@ -955,7 +955,7 @@ it('does not save a reopen after cancellation during the containment check', asy
   const controller = new AbortController();
   doubles.contentIncluded.mockImplementation(async () => { controller.abort(); return false; });
   doubles.update.mockClear();
-  await expect(reopenGoal('/project', goal.id, '追加の修正', controller.signal)).rejects.toThrow();
+  await expect(reopenGoal('/project', goal.id, 'Additional fixes', controller.signal)).rejects.toThrow();
   expect(goal).toEqual(before);
   expect(doubles.update).not.toHaveBeenCalled();
 });
@@ -968,7 +968,7 @@ it.each([
 ])('checks target $finalTarget at save time with tip $goalTip and rejects only included approvals', async ({ finalTarget, included, goalTip }) => {
   await completeGoal('/project', goal.id, sourceSha, 'evidence', 'approve', undefined, policy, 'Check the result', 'ja');
   const before = structuredClone(goal);
-  const reason = '追加の修正';
+  const reason = 'Additional fixes';
   let currentTarget = targetSha;
   doubles.sha.mockImplementation(async (_cwd: string, branch: string) => branch === goal.branch ? goalTip : currentTarget);
   doubles.contentIncluded.mockClear();
@@ -1031,7 +1031,7 @@ it.each(['environment', 'spawn', 'rev-parse exit', 'merge-base exit', 'signal', 
         return { ...result, status: 128, stderr: Buffer.from('fatal: Git check failed') };
       });
     }
-    await expect(reopenGoal('/project', goal.id, '追加の修正', undefined)).rejects.toThrow();
+    await expect(reopenGoal('/project', goal.id, 'Additional fixes', undefined)).rejects.toThrow();
     expect(goal).toEqual(before);
   },
 );
@@ -1055,7 +1055,7 @@ it.each(['before final check', 'after final check'])(
         return result;
       });
     }
-    await expect(reopenGoal('/project', goal.id, '追加の修正', controller.signal)).rejects.toThrow();
+    await expect(reopenGoal('/project', goal.id, 'Additional fixes', controller.signal)).rejects.toThrow();
     expect(goal).toEqual(before);
     if (timing === 'before final check') expect(doubles.gitSync).not.toHaveBeenCalled();
   },
@@ -1316,7 +1316,7 @@ it('records failed pushes of a newly reviewed SHA and restores the existing PR o
   goal = { ...goal, completion: { goalBranch: goal.branch, goalSha: sourceSha, targetBranch: goal.integrationBranch,
     summary: 'Previous evidence', humanChecks: 'Check', instructions: [],
     changeSummary: { filesChanged: 1, additions: 2, deletions: 1, files: [], truncated: false, totalsTruncated: false } } };
-  let body = ['## 目的', goal.objective, '## 変更', '## 確かめたこと', 'Previous evidence', '## 人が確かめる手順', 'Check'].join('\n\n');
+  let body = ['## Objective', goal.objective, '## Changes', '## Verification', 'Previous evidence', '## Human Verification Steps', 'Check'].join('\n\n');
   github.command.mockImplementation(async (args: string[]) => {
     if (args[1] === 'view') return JSON.stringify({ body });
     if (args[1] === 'edit') { body = args[4]!; return ''; }
@@ -1384,18 +1384,18 @@ describe('goal branch correction', () => {
   });
 
   it('corrects the integration branch of a created goal and saves the reason in the work log', async () => {
-    const result = await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'プルリクエストの宛先が変わったため', undefined);
+    const result = await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Because the pull request destination has changed', undefined);
     expect(goal.integrationBranch).toBe('integration/takt-mcp');
     expect(goal.completion).toBeUndefined();
     expect(goal.workLog).toHaveLength(1);
-    expect(goal.workLog.at(-1)?.summary).toBe('プルリクエストの宛先が変わったため');
+    expect(goal.workLog.at(-1)?.summary).toBe('Because the pull request destination has changed');
     expect(result).toMatchObject({ goal: { integrationBranch: 'integration/takt-mcp' }, workLogEntryId: goal.workLog.at(-1)?.id });
   });
 
   it('corrects the completion target branch of a goal awaiting merge and keeps the other evidence', async () => {
     const completion = { goalBranch: goal.branch, goalSha: sourceSha, targetBranch: 'main', summary: 'evidence', changeSummary, instructions: [] };
     goal = { ...goal, status: 'awaiting_merge', completion };
-    await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', '宛先の訂正', undefined);
+    await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Correction of destination', undefined);
     expect(goal).toMatchObject({ status: 'awaiting_merge', integrationBranch: 'integration/takt-mcp',
       completion: { ...completion, targetBranch: 'integration/takt-mcp' } });
   });
@@ -1406,7 +1406,7 @@ describe('goal branch correction', () => {
       summary: 'evidence', changeSummary, instructions: [],
     } };
     const before = structuredClone(goal);
-    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', '宛先の訂正', undefined))
+    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Correction of destination', undefined))
       .rejects.toThrow('Goal is already completed');
     expect(goal).toEqual(before);
   });
@@ -1417,7 +1417,7 @@ describe('goal branch correction', () => {
       goal = { ...goal, executionStatus };
       return snapshot;
     });
-    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', '宛先の訂正', undefined))
+    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Correction of destination', undefined))
       .rejects.toThrow(executionStatus === 'paused'
         ? 'Goal is paused. Resume it before continuing work.'
         : 'Goal is aborted. Work cannot continue for this goal.');
@@ -1427,21 +1427,21 @@ describe('goal branch correction', () => {
 
   it('rejects the goal branch itself as the integration branch', async () => {
     const before = structuredClone(goal);
-    await expect(updateGoalBranches('/project', goal.id, goal.branch, '宛先の訂正', undefined))
+    await expect(updateGoalBranches('/project', goal.id, goal.branch, 'Correction of destination', undefined))
       .rejects.toThrow('The integration branch must differ from the goal branch');
     expect(goal).toEqual(before);
   });
 
   it('rejects an invalid branch name', async () => {
     const before = structuredClone(goal);
-    await expect(updateGoalBranches('/project', goal.id, 'bad branch', '宛先の訂正', undefined)).rejects.toThrow('bad branch');
+    await expect(updateGoalBranches('/project', goal.id, 'bad branch', 'Correction of destination', undefined)).rejects.toThrow('bad branch');
     expect(goal).toEqual(before);
   });
 
   it('rejects while a PR merge task for the goal is running', async () => {
     doubles.tasks.mockReturnValue([{ name: 'merge-pr-1950', goalId: goal.id, mergeTask: true, status: 'running' }]);
     const before = structuredClone(goal);
-    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', '宛先の訂正', undefined))
+    await expect(updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Correction of destination', undefined))
       .rejects.toThrow('A PR merge task is running for this goal');
     expect(goal).toEqual(before);
   });
@@ -1452,7 +1452,7 @@ describe('goal branch correction', () => {
       { name: 'merge-pr-1951', goalId: 'another-goal', mergeTask: true, status: 'running' },
       { name: 'task', goalId: goal.id, status: 'running' },
     ]);
-    await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', '宛先の訂正', undefined);
+    await updateGoalBranches('/project', goal.id, 'integration/takt-mcp', 'Correction of destination', undefined);
     expect(goal.integrationBranch).toBe('integration/takt-mcp');
   });
 

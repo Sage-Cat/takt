@@ -53,17 +53,17 @@ describe('Workflow engine external-state waiting', () => {
     return { engine, resolveSystemInput, executeEffect, finish: (success: boolean) => { finished = true; passed = success; } };
   }
 
-  it.each([-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])('公開engine入口で不正な再試行上限%sを実行前に拒否する', (maxRetries) => {
+  it.each([-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])('Public engine Unauthorized retry limits at the entrance%s Defend before', (maxRetries) => {
     expect(() => harness(undefined, maxRetries)).toThrow();
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([0, 2, Number.MAX_SAFE_INTEGER])('直接設定の有効な再試行上限%sをengineが受理する', (maxRetries) => {
+  it.each([0, 2, Number.MAX_SAFE_INTEGER])('Effective retry limits for direct configuration%s engine Accept', (maxRetries) => {
     const h = harness(undefined, maxRetries);
     h.engine.abort();
   });
 
-  it.each([2, 1.5])('子workflowの再試行上限%sにも共有validatorを適用する', async (maxRetries) => {
+  it.each([2, 1.5])('Child workflow Retry Limit%s Share it validator Apply', async (maxRetries) => {
     const child = normalizeWorkflowConfig({
       name: 'child', subworkflow: { callable: true }, initial_step: 'wait_ci', max_steps: 2,
       steps: [
@@ -102,7 +102,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([0, 2])('上限%sで理由を対象PRへ一度だけコメントしmergeを行わない', async (max_retries) => {
+  it.each([0, 2])('Upper limit%s For Reasons PR Comment merge Don’t do', async (max_retries) => {
     const h = harness({ interval_ms: 100, max_retries });
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(100 * max_retries);
@@ -113,7 +113,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(h.executeEffect.mock.calls[0]?.[1]).toMatchObject({ pr: 123, body: 'CI timed out' });
   });
 
-  it('最後の再取得の成立でtimeoutへ遷移せず通常経路へ進む', async () => {
+  it('We’re going to go through all of those', async () => {
     const h = harness();
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(100);
@@ -125,7 +125,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(h.executeEffect.mock.calls[0]?.[1]).toMatchObject({ body: 'CI finished: true' });
   });
 
-  it.each([true, false])('同一engineの保持contextをCI実行中から決着へ更新する（成功=%s）', async (passed) => {
+  it.each([true, false])('Same engine Contact Us context CI Update from running to closing (successful=%s)', async (passed) => {
     const h = harness();
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(0);
@@ -144,7 +144,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('通常stepの予算を消費した後も指定回数待機しタイムアウト専用stepへ遷移する', async () => {
+  it('We’re not going to be able to do that, but we’re going to be able to do that', async () => {
     const h = harness();
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(200);
@@ -156,7 +156,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('既定値は即時取得と15秒ごとの120回再取得で30分まで待つ', async () => {
+  it('We’re going to have to return the correct value', async () => {
     const h = harness({});
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(1_799_999);
@@ -171,7 +171,7 @@ describe('Workflow engine external-state waiting', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('engineの中断で待機timerを解除し再取得や終端effectを行わない', async () => {
+  it('We’re going to do the same thing. We’re going to do the same thing', async () => {
     const h = harness();
     const running = h.engine.run();
     await vi.advanceTimersByTimeAsync(0);
