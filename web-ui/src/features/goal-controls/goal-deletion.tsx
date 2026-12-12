@@ -29,7 +29,7 @@ export function useGoalDeletion(available: boolean, refresh: () => void) {
   const pending = [...submissions].flatMap(([id, entry]) => {
     if (!isUnresolved(entry)) return [];
     const { message, recheck, retry, release } = controls(id);
-    return [{ key: id, label: `${titles.get(id) ?? 'ゴール'} · 削除`, message: message ?? entry.message, recheck, retry, release }];
+    return [{ key: id, label: `${titles.get(id) ?? 'Goal'} · Delete`, message: message ?? entry.message, recheck, retry, release }];
   });
 
   return { deleted, controls, pending };
@@ -67,30 +67,30 @@ export function GoalDeletion({ goal, control, available, inventoryAvailable }: {
         setConfirmation({ version, title: titleOf(goal), repository: goal.repository, goalId: goal.goalId });
         dialog.current.showModal();
         cancel.current?.focus();
-      }}>ゴールを削除</button>
-      : <p>接続中の daemon では Web からゴールを削除できません。</p>)}
+      }}>Delete goal</button>
+      : <p>The connected daemon does not support deleting goals from the Web UI.</p>)}
     {control.message !== undefined && <p role="status">{control.message}</p>}
     <div className="scope">
-      {control.recheck && <button type="button" onClick={control.recheck}>結果を確認</button>}
-      {control.retry && <button type="button" onClick={control.retry}>同じ操作を再試行</button>}
+      {control.recheck && <button type="button" onClick={control.recheck}>Check result</button>}
+      {control.retry && <button type="button" onClick={control.retry}>Retry the same operation</button>}
       {control.release && <button type="button" onClick={control.release}>{RELEASE_UNCONFIRMED_LABEL}</button>}
     </div>
     <dialog className="goal-delete-dialog" ref={dialog} aria-labelledby="goal-delete-title" aria-describedby="goal-delete-target goal-delete-warning"
       onClose={() => setConfirmation(undefined)} onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}>
-      <h2 id="goal-delete-title">ゴールを削除しますか？</h2>
+      <h2 id="goal-delete-title">Delete this goal?</h2>
       <div id="goal-delete-target">
         <p>{confirmation?.title} · {confirmation?.repository}</p>
         <p className="small goal-record-id">ID {confirmation?.goalId}</p>
       </div>
-      <p id="goal-delete-warning">ゴール、関連タスク、保存済みの Manager イベントの記録を削除します。削除は取り消せません。</p>
-      {confirmation !== undefined && !canConfirm && <p role="status">ゴールの情報が変わりました。内容を確認し直してください。</p>}
+      <p id="goal-delete-warning">This deletes the goal, associated tasks, and saved Manager events. This action cannot be undone.</p>
+      {confirmation !== undefined && !canConfirm && <p role="status">The goal changed. Review the details again.</p>}
       <div className="scope">
-        <button ref={cancel} type="button" onClick={() => dialog.current?.close()}>キャンセル</button>
+        <button ref={cancel} type="button" onClick={() => dialog.current?.close()}>Cancel</button>
         <button type="button" disabled={!canConfirm} onClick={() => {
           if (!canConfirm) return;
           control.delete(goal, confirmation.version);
           dialog.current?.close();
-        }}>削除する</button>
+        }}>Delete</button>
       </div>
     </dialog>
   </div>;

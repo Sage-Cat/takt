@@ -12,7 +12,7 @@ import {
   updateExecutionMapSelection,
 } from './execution-map.js';
 import { renderTaskNavigator } from './task-navigator.js';
-import { getLocale, t } from './i18n.js';
+import { t } from './i18n.js';
 import { renderMarkdown } from './markdown-view.js';
 
 function element(tag, className, text) {
@@ -25,7 +25,7 @@ function element(tag, className, text) {
 function formatDate(value) {
   if (value === undefined) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(getLocale() === 'en' ? 'en-US' : 'ja-JP');
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-US');
 }
 
 function statusBadge(status) {
@@ -47,7 +47,7 @@ function runKey(selection) {
 }
 
 function eventTitle(event) {
-  const location = [workflowDisplayName(event.workflow, getLocale()), event.step, event.phaseName].filter(Boolean).join(' / ');
+  const location = [workflowDisplayName(event.workflow), event.step, event.phaseName].filter(Boolean).join(' / ');
   return location === '' ? event.type : `${location} · ${event.type}`;
 }
 
@@ -183,8 +183,6 @@ export function createExecutionView(options) {
   let currentTrace = null;
   let liveState = 'connecting';
   let followLog = true;
-  let taskList = [];
-  let taskSelection = null;
   let customNodePositions = new Map();
   let mapScale = DEFAULT_MAP_SCALE;
   let occurrenceArtifactGeneration = 0;
@@ -406,8 +404,6 @@ export function createExecutionView(options) {
   }
 
   function renderTaskList(tasks, selection) {
-    taskList = tasks;
-    taskSelection = selection;
     renderTaskNavigator({
       container: options.runList,
       empty: options.runListEmpty,
@@ -1219,7 +1215,7 @@ export function createExecutionView(options) {
       resetOccurrenceArtifacts();
     }
     currentDetail = detail;
-    const trace = buildExecutionTrace(detail.meta, detail.events, detail.history, detail.graphSummary, getLocale());
+    const trace = buildExecutionTrace(detail.meta, detail.events, detail.history, detail.graphSummary);
     if (selectedStepId !== null && findStep(trace, selectedStepId) === null) {
       selectedStepId = null;
       selectedOccurrenceId = null;
@@ -1266,7 +1262,7 @@ export function createExecutionView(options) {
     }
     currentTrace = trace;
     const title = element('div', 'run-detail-title');
-    const displayWorkflow = workflowDisplayName(detail.meta.workflow, getLocale());
+    const displayWorkflow = workflowDisplayName(detail.meta.workflow);
     const workflowHeading = element('h2', '', displayWorkflow);
     if (displayWorkflow !== detail.meta.workflow) workflowHeading.title = detail.meta.workflow;
     title.append(
@@ -1340,15 +1336,6 @@ export function createExecutionView(options) {
     renderDetail,
     renderPlaceholder,
     prepareRunSelection,
-    refreshLocale() {
-      renderTaskList(taskList, taskSelection);
-      if (currentDetail === null) return;
-      const selection = {
-        projectId: currentDetail.project.id,
-        slug: currentDetail.meta.runSlug,
-      };
-      renderDetail(currentDetail, selection);
-    },
     dispose() {
       disposeExecutionMap(options.runDetail);
       resetOccurrenceArtifacts();

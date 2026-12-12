@@ -14,7 +14,7 @@ import { managerTargetLabel } from '../../shared/director-target.js';
 
 const EDITOR_MIN_HEIGHT = 52;
 const EDITOR_MAX_HEIGHT = 240;
-const ACTIVITY_TIME = new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const ACTIVITY_TIME = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 type InterruptAttempt = { response: RunningResponse; error?: string };
 
@@ -104,24 +104,24 @@ export function Conversation({ name, target, scope, goal, goalTitle, isDirector,
       <header className="conversation-header">
         <div className="heading actions">
           <h1 id="conversation-title" tabIndex={-1} ref={headingRef}>{heading}</h1>
-          {goal !== null && <button type="button" aria-label="パネルを閉じる" onClick={onClose}>×</button>}
+          {goal !== null && <button type="button" aria-label="Close panel" onClick={onClose}>×</button>}
         </div>
         {goal !== null && (
           <div className="chat-tools">
-            <div className="scope" role="group" aria-label="相談相手">
-              <button type="button" aria-pressed={!isDirector} onClick={onManager}>担当Manager</button>
+            <div className="scope" role="group" aria-label="Conversation partner">
+              <button type="button" aria-pressed={!isDirector} onClick={onManager}>Assigned Manager</button>
               <button type="button" aria-pressed={isDirector} onClick={onDirector}>Director</button>
               {onAnswerGoal !== undefined && <button className="answer-goal" type="button" aria-controls="inbox"
-                onClick={(event) => onAnswerGoal(event.currentTarget)}>回答する</button>}
+                onClick={(event) => onAnswerGoal(event.currentTarget)}>Answer</button>}
             </div>
             <details id="goal-details" key={goal.id} ref={goalDetails}>
               <summary><span className="goal-context">
-                <span>{goalTitle || goal.goalId}</span><span className="small">ゴールの詳細</span>
+                <span>{goalTitle || goal.goalId}</span><span className="small">Goal details</span>
               </span></summary>
               <div id="goal-description" tabIndex={0}>
                 {task !== undefined && <div className="small">
-                  <p>タスク · {task.name}</p>
-                  {task.workflow !== undefined && <p>ワークフロー · {task.workflow}</p>}
+                  <p>Task · {task.name}</p>
+                  {task.workflow !== undefined && <p>Workflow · {task.workflow}</p>}
                 </div>}
                 <MarkdownView text={goal.objective} />
                 <p className="small">{goal.repository} · {goal.goalId}</p>
@@ -145,9 +145,9 @@ export function Conversation({ name, target, scope, goal, goalTitle, isDirector,
           <div>
             {running && <span className="response-indicator">
               <span className="response-indicator-dots" aria-hidden="true"><span /><span /><span /></span>
-              {interrupting ? '中断中' : activity?.label ?? '応答中'}
+              {interrupting ? 'Interrupting' : activity?.label ?? 'Responding'}
             </span>}
-            {queuedMessages > 0 && `${running ? ' · ' : ''}順番待ち ${queuedMessages}件`}
+            {queuedMessages > 0 && `${running ? ' · ' : ''}Queued: ${queuedMessages}`}
           </div>
           {activity !== undefined && activity.events.length > 0 && <ul className="conversation-turn-events">
             {activity.events.map(({ at, label }, index) => <li key={`${at}:${label}:${index}`}>
@@ -170,19 +170,19 @@ export function Conversation({ name, target, scope, goal, goalTitle, isDirector,
             }} />}
           {attachmentStatus !== undefined && <div className="small attachment-status">
             <p role="status">{attachmentStatus}</p>
-            {onUpdateAttachment !== undefined && <button type="button" onClick={onUpdateAttachment}>最新の版を添付</button>}
+            {onUpdateAttachment !== undefined && <button type="button" onClick={onUpdateAttachment}>Attach latest revision</button>}
           </div>}
           {composer.draftConflict !== undefined && <p className="small attachment-status" role="status">
             {composer.draftConflict}
           </p>}
-          {composer.images.length > 0 && <ul className="composer-images" aria-label="添付画像">
+          {composer.images.length > 0 && <ul className="composer-images" aria-label="Attached images">
             {composer.images.map(({ file, id }, index) => <ComposerImage key={id} file={file} index={index + 1}
               remove={() => { composer.removeImage(id); editor.current?.focus(); }} />)}
           </ul>}
           {composer.imageError !== undefined && <p className="small attachment-status" role="status">{composer.imageError}</p>}
-          <label htmlFor="message" className="sr-only">メッセージ</label>
+          <label htmlFor="message" className="sr-only">Message</label>
           <textarea id="message" ref={editor} style={{ height: editorHeight }}
-            placeholder="メッセージを入力" rows={2}
+            placeholder="Enter a message" rows={2}
             required={composer.images.length === 0} value={composer.draft}
             onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
             onBlur={() => { composing.current = false; }}
@@ -208,10 +208,10 @@ export function Conversation({ name, target, scope, goal, goalTitle, isDirector,
             {proposal !== undefined && <button type="button" aria-haspopup="dialog" disabled={!proposal.canOpen} onClick={(event) => {
               event.currentTarget.focus();
               proposal.onOpen();
-            }}>ゴール案を作成</button>}
-            <button type="submit" className="primary" id="send" disabled={!composer.canSend}>送信</button>
+            }}>Create goal proposal</button>}
+            <button type="submit" className="primary" id="send" disabled={!composer.canSend}>Send</button>
           </div>
-          <button type="button" className="composer-resize" aria-label="入力欄の高さを調整（上下キー）"
+          <button type="button" className="composer-resize" aria-label="Adjust message input height (Up and Down arrow keys)"
             onKeyDown={(event) => {
               const height = editor.current?.offsetHeight;
               if (height === undefined || event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -233,11 +233,11 @@ export function Conversation({ name, target, scope, goal, goalTitle, isDirector,
         </form>
         {visible && proposal !== undefined && <GoalProposalDialog proposal={proposal} composerInput={editor} />}
         <p id="send-status" className="small" role="status">{composer.status}</p>
-        {composer.onRecheck !== undefined && <button type="button" onClick={composer.onRecheck}>送信の受付を確認</button>}
-        {composer.onRetry !== undefined && <button type="button" onClick={composer.onRetry}>同じ送信を再試行</button>}
+        {composer.onRecheck !== undefined && <button type="button" onClick={composer.onRecheck}>Check submission</button>}
+        {composer.onRetry !== undefined && <button type="button" onClick={composer.onRetry}>Retry the same submission</button>}
         {composer.onRelease !== undefined && <button type="button" onClick={composer.onRelease}>{RELEASE_UNCONFIRMED_LABEL}</button>}
-        <PendingOperations title="受付を確認する送信" operations={composer.pending}
-          resultLabel="送信の受付を確認" retryLabel="同じ送信を再試行" />
+        <PendingOperations title="Submissions awaiting confirmation" operations={composer.pending}
+          resultLabel="Check submission" retryLabel="Retry the same submission" />
         {interruptMessage !== undefined && <p className="small" role="status">{interruptMessage}</p>}
       </div>
     </ConversationPanel>

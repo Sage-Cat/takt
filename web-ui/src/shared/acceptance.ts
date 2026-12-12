@@ -5,7 +5,7 @@ import type { DirectorCommand } from '../../../src/features/web-ui/director-api.
 
 type SavedCommand = Exclude<DirectorCommand, { kind: 'interrupt-response' }>;
 export type AcceptanceReference = { id: string; target?: string };
-export const UNCONFIRMED_ACCEPTANCE = '送信の受付を確認できませんでした。';
+export const UNCONFIRMED_ACCEPTANCE = 'Could not confirm that the submission was accepted.';
 
 export function prepareSubmission<T extends SavedCommand>(command: T, supported: boolean): T {
   return supported ? { ...command, clientOperationId: crypto.randomUUID() } : command;
@@ -24,7 +24,7 @@ class InputRejection extends Error {
 function encodeImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    const fail = () => reject(new InputRejection(400, '貼り付けた画像を読み込めませんでした。'));
+    const fail = () => reject(new InputRejection(400, 'Could not load the pasted image.'));
     reader.onerror = fail;
     reader.onabort = fail;
     reader.onload = () => {
@@ -37,10 +37,10 @@ function encodeImage(file: File): Promise<string> {
 
 export async function sendSavedCommand(command: SavedCommand, images: readonly File[] = []) {
   if ('text' in command && command.text !== undefined && command.text.length > DIRECTOR_TEXT_LIMIT) {
-    throw new InputRejection(400, '入力が長すぎます。文章を短くしてください。');
+    throw new InputRejection(400, 'The message is too long. Shorten it and try again.');
   }
   if (new TextEncoder().encode(JSON.stringify(command)).byteLength > DIRECTOR_COMMAND_BYTE_LIMIT) {
-    throw new InputRejection(413, '送信に使えるサイズを超えています。文章を短くしてください。');
+    throw new InputRejection(413, 'The message exceeds the size limit. Shorten it and try again.');
   }
   return sendDirectorCommand(command, images.length === 0 ? undefined : await Promise.all(images.map(encodeImage)));
 }
@@ -61,8 +61,8 @@ export async function checkAcceptance(reference: AcceptanceReference, lifetime?:
   return result.status === 'accepted' ? result.receipt : undefined;
 }
 
-export const RELEASE_UNCONFIRMED_LABEL = '確認待ちを解除';
+export const RELEASE_UNCONFIRMED_LABEL = 'Stop waiting for confirmation';
 
 export function confirmReleaseWithoutReceipt(): boolean {
-  return window.confirm('受付結果は不明です。会話や現在の状態を確認して二重送信を避けてください。確認待ちを解除しますか？');
+  return window.confirm('Submission status is unknown. Check the conversation or current status to avoid submitting twice. Stop waiting for confirmation?');
 }

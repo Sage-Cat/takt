@@ -11,11 +11,11 @@ type Notice = { id: string; message: string; answer: SentAnswer };
 type AnswerResults = { nextNumber: number; pending: ReadonlyMap<string, SentAnswer>; notices: readonly Notice[] };
 
 const EMPTY_ANSWER: Answer = { text: '', report: '' };
-const GROUPS = [['question', '質問'], ['operation', '操作依頼']] as const;
-const SEND_TIME = new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit' });
+const GROUPS = [['question', 'Question'], ['operation', 'Operation request']] as const;
+const SEND_TIME = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' });
 
 function answerLabel(answer: SentAnswer): string {
-  return `回答 #${answer.number} · ${SEND_TIME.format(answer.time)}`;
+  return `Answer #${answer.number} · ${SEND_TIME.format(answer.time)}`;
 }
 
 export function Inquiries({ inquiries, visible, inventoryAvailable, destination, refresh, operationIds, canConsult, onConsult }: {
@@ -110,7 +110,7 @@ export function Inquiries({ inquiries, visible, inventoryAvailable, destination,
       const pending = new Map(current.pending);
       pending.delete(id);
       const notices = phase === 'rejected' || phase === 'released' ? current.notices : [...current.notices, {
-        id, answer, message: phase === 'completed' ? '回答が保存されました。' : '回答は保存されませんでした。',
+        id, answer, message: phase === 'completed' ? 'Answer saved.' : 'The answer was not saved.',
       }];
       return { ...current, pending, notices };
     });
@@ -119,8 +119,8 @@ export function Inquiries({ inquiries, visible, inventoryAvailable, destination,
   return (
     <>
       <section className="inbox" id="inquiry-list" aria-labelledby="inquiry-list-title">
-        <h2 id="inquiry-list-title">回答待ち</h2>
-        {inventoryAvailable && inquiries.length === 0 && <p className="small">回答待ちの問い合わせはありません。</p>}
+        <h2 id="inquiry-list-title">Awaiting answers</h2>
+        {inventoryAvailable && inquiries.length === 0 && <p className="small">No inquiries are awaiting an answer.</p>}
         {GROUPS.map(([kind, title]) => {
           const members = inquiries.filter((inquiry) => inquiry.kind === kind);
           return members.length > 0 && (
@@ -146,7 +146,7 @@ export function Inquiries({ inquiries, visible, inventoryAvailable, destination,
           );
         })}
       </section>
-      <section className="inbox" id="inquiry-results" aria-label="送信した回答" hidden={offList.length === 0 && notices.length === 0}>
+      <section className="inbox" id="inquiry-results" aria-label="Submitted answers" hidden={offList.length === 0 && notices.length === 0}>
         {offList.map(([id, submission]) => {
           const answer = results.pending.get(id);
           const label = answer === undefined ? undefined : answerLabel(answer);
@@ -156,8 +156,8 @@ export function Inquiries({ inquiries, visible, inventoryAvailable, destination,
                 {label !== undefined && <p className="small">{label}</p>}
                 <p className="small" role="status">{submission.message}</p>
               </div>
-              {canRecheck(submission) && <button type="button" onClick={() => void recheckAnswer(id)}>結果を確認</button>}
-              {operationIds && canRetry(submission) && <button type="button" onClick={() => void retryAnswer(id)}>同じ回答を再試行</button>}
+              {canRecheck(submission) && <button type="button" onClick={() => void recheckAnswer(id)}>Check result</button>}
+              {operationIds && canRetry(submission) && <button type="button" onClick={() => void retryAnswer(id)}>Retry the same answer</button>}
               {canRelease(submission) && <button type="button" onClick={() => releaseAnswer(id)}>{RELEASE_UNCONFIRMED_LABEL}</button>}
             </div>
           );
@@ -196,11 +196,11 @@ function InquiryCard({ detailsRef, inquiry, open, answer, answerNumber, submissi
     }}>
       <summary>
         {inquiry.source !== undefined && <span className="small inquiry-source">{inquiry.source}</span>}
-        <span className="inquiry-title">{title || (operation ? '操作依頼' : '質問')}</span>
+        <span className="inquiry-title">{title || (operation ? 'Operation request' : 'Question')}</span>
       </summary>
       {open && <div className="inquiry-body">
         <MarkdownView text={inquiry.body} />
-        {onConsult !== undefined && <button type="button" className="inquiry-consult" onClick={onConsult}>担当Managerに相談</button>}
+        {onConsult !== undefined && <button type="button" className="inquiry-consult" onClick={onConsult}>Discuss with assigned Manager</button>}
       </div>}
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -209,11 +209,11 @@ function InquiryCard({ detailsRef, inquiry, open, answer, answerNumber, submissi
       }}>
         {operation ? (
           <div>
-            <label htmlFor={reportId}>結果 </label>
+            <label htmlFor={reportId}>Result </label>
             <select id={reportId} required value={answer.report} onChange={({ currentTarget: { value } }) => {
               if (value === '' || value === 'completed' || value === 'unable') onChange({ ...answer, report: value });
             }}>
-              <option value="">選択してください</option><option value="completed">完了</option><option value="unable">実施できない</option>
+              <option value="">Select a result</option><option value="completed">Completed</option><option value="unable">Unable to complete</option>
             </select>
           </div>
         ) : (inquiry.options?.length ?? 0) > 0 && (
@@ -225,27 +225,27 @@ function InquiryCard({ detailsRef, inquiry, open, answer, answerNumber, submissi
           ))}</div>
         )}
         <div>
-          <label htmlFor={answerId}>{operation ? '補足' : '回答'}</label>
+          <label htmlFor={answerId}>{operation ? 'Notes' : 'Answer'}</label>
           <textarea id={answerId} ref={reply} rows={2} required={!operation} value={answer.text}
             onChange={(event) => onChange({ ...answer, text: event.currentTarget.value })} />
         </div>
         <div className="actions">
-          <button type="submit" className="primary" disabled={!canSubmit(submission)}>回答を送信</button>
-          <span className="small">回答 #{answerNumber}</span>
+          <button type="submit" className="primary" disabled={!canSubmit(submission)}>Send answer</button>
+          <span className="small">Answer #{answerNumber}</span>
         </div>
-        {canRecheck(submission) && <button type="button" onClick={onRecheck}>結果を確認</button>}
-        {onRetry !== undefined && <button type="button" onClick={onRetry}>同じ回答を再試行</button>}
+        {canRecheck(submission) && <button type="button" onClick={onRecheck}>Check result</button>}
+        {onRetry !== undefined && <button type="button" onClick={onRetry}>Retry the same answer</button>}
         {onRelease !== undefined && <button type="button" onClick={onRelease}>{RELEASE_UNCONFIRMED_LABEL}</button>}
         <p className="small" role="status">{submission?.message}</p>
       </form>
       {open && <div className="inquiry-body">
-        {inquiry.recommendation !== undefined && <section><h3>推奨回答</h3><MarkdownView text={inquiry.recommendation} /></section>}
+        {inquiry.recommendation !== undefined && <section><h3>Recommended answer</h3><MarkdownView text={inquiry.recommendation} /></section>}
         {inquiry.operation !== undefined && <details>
-          <summary>依頼の詳細</summary>
+          <summary>Request details</summary>
           <section><h3>{inquiry.operation.toolName}</h3><pre>{inquiry.operation.args}</pre></section>
         </details>}
         {inquiry.objective !== undefined && <details>
-          <summary>対象ゴール</summary><MarkdownView text={inquiry.objective} />
+          <summary>Target goal</summary><MarkdownView text={inquiry.objective} />
         </details>}
       </div>}
     </details>

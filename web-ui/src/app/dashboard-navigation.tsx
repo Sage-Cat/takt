@@ -8,7 +8,7 @@ const navigationIcons = {
   Chat: 'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4H3V6a1 1 0 0 1 1-1Z',
   Board: 'M3 4h18v16H3zM9 4v16M15 4v16M5.5 8h1M11.5 8h1M17.5 8h1',
   Agents: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
-  設定: 'M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6',
+  Settings: 'M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6',
   Inbox: 'M5 4h14l3 9v6H2v-6l3-9Zm-3 9h6l1.5 3h5l1.5-3h6',
 };
 
@@ -60,11 +60,11 @@ export function DashboardNavigation({ current, managers, chatTarget, unread, inq
     <button type="button" key={id} title={name} aria-pressed={current === 'conversation' && chatTarget === id}
       onClick={() => choose(id)}><span className="sidebar-item-title">{name}</span></button>);
 
-  const viewerLink = <a className="viewer-link" href="/viewer">旧Viewerを開く</a>;
-  const toggleLabel = collapsed ? 'サイドメニューを展開' : 'サイドメニューを折りたたむ';
+  const viewerLink = <a className="viewer-link" href="/viewer">Open legacy Viewer</a>;
+  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
   return <aside className="dashboard-navigation" aria-label="TAKT">
     <header className="toolbar-heading" data-collapsed={collapsed ? '' : undefined}>
-      <button className="home" type="button" aria-label="Directorとの会話" hidden={collapsed} onClick={() => choose(DIRECTOR)}>
+      <button className="home" type="button" aria-label="Chat with Director" hidden={collapsed} onClick={() => choose(DIRECTOR)}>
         <picture>
           <source media="(prefers-color-scheme: dark)" srcSet="/takt-logo.svg" />
           <img src="/director/logo-light.svg" alt="TAKT" />
@@ -78,9 +78,9 @@ export function DashboardNavigation({ current, managers, chatTarget, unread, inq
       </button>
     </header>
     <div className="toolbar" id="dashboard-menu" hidden={collapsed}>
-      <nav aria-label="画面の切り替え">
+      <nav aria-label="Dashboard navigation">
         <button type="button" aria-current={current === 'conversation' ? 'page' : undefined} onClick={() => choose(DIRECTOR)}><NavigationLabel label="Chat" /></button>
-        <div className="chat-destinations desktop-destinations" role="group" aria-label="会話相手">{chatDestinations}</div>
+        <div className="chat-destinations desktop-destinations" role="group" aria-label="Chat participants">{chatDestinations}</div>
         <button type="button" aria-current={current === 'board' ? 'page' : undefined} onClick={onBoard}><NavigationLabel label="Board" /></button>
         <button type="button" aria-current={current === 'agents' ? 'page' : undefined} onClick={onAgents}><NavigationLabel label="Agents" /></button>
         <button ref={inboxRef} className="inbox-button" type="button" aria-controls="inbox" aria-current={current === 'inbox' ? 'page' : undefined}
@@ -88,10 +88,10 @@ export function DashboardNavigation({ current, managers, chatTarget, unread, inq
           <NavigationLabel label="Inbox" />
           <span className="inbox-indicators">
             <span id="inquiry-count" hidden={inquiryCount === 0}>{inquiryCount}</span>
-            {unread && <span className="inbox-new-notice"><span className="sr-only">新着通知</span></span>}
+            {unread && <span className="inbox-new-notice"><span className="sr-only">New notification</span></span>}
           </span>
         </button>
-        <button type="button" aria-current={current === 'settings' ? 'page' : undefined} onClick={onSettings}><NavigationLabel label="設定" /></button>
+        <button type="button" aria-current={current === 'settings' ? 'page' : undefined} onClick={onSettings}><NavigationLabel label="Settings" /></button>
       </nav>
     </div>
     <div className="desktop-viewer-link" hidden={collapsed}>{viewerLink}</div>
@@ -102,9 +102,9 @@ export function DashboardNavigation({ current, managers, chatTarget, unread, inq
         compactChats.current.querySelector('summary')?.focus();
       }
     }}>
-      <summary>会話先</summary>
+      <summary>Chats</summary>
       <div className="compact-chat-menu">
-        <div className="chat-destinations" role="group" aria-label="会話相手">{chatDestinations}</div>
+        <div className="chat-destinations" role="group" aria-label="Chat participants">{chatDestinations}</div>
         {viewerLink}
       </div>
     </details>

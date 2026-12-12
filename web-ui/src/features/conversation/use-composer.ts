@@ -33,11 +33,11 @@ function permitsSend(delivery: Delivery | undefined): boolean {
 
 function statusOf(delivery: Delivery | undefined): string {
   switch (delivery?.phase) {
-    case 'sending': return '送信中';
+    case 'sending': return 'Sending';
     case 'failed': return delivery.message;
     case 'unconfirmed': return UNCONFIRMED_ACCEPTANCE;
-    case 'checking': return '送信の受付を確認しています。';
-    case 'accepted': return '受付済み';
+    case 'checking': return 'Checking whether the submission was accepted.';
+    case 'accepted': return 'Accepted';
     default: return '';
   }
 }
@@ -61,8 +61,8 @@ export function useComposer(scope: string | null, target: string | null, context
   const pendingDraft = delivery !== undefined && 'attempt' in delivery ? delivery.attempt.draft : undefined;
   const hasPendingImage = pendingDraft !== undefined && draft.images.some((image) => pendingDraft.images.includes(image));
   const conflictMessage = draftConflict?.scope !== scope ? undefined
-    : draftConflict.reason === 'destination' ? '切り替え先にも別の下書きがあります。現在の下書きを保持しました。'
-      : hasPendingImage ? '送信の受付を確認するまで、送信中の画像を別の下書きに移せません。' : undefined;
+    : draftConflict.reason === 'destination' ? 'The destination already has a draft. Your current draft was kept.'
+      : hasPendingImage ? 'Wait for submission confirmation before moving these images to another draft.' : undefined;
 
   useEffect(() => {
     if (latestPage === null) return;
@@ -167,7 +167,7 @@ export function useComposer(scope: string | null, target: string | null, context
     if ((entry.phase !== 'unconfirmed' && entry.phase !== 'checking') || entry.attempt.proposal === true
       || entry.attempt.target !== target || key === scope) return [];
     return [{
-      key, label: entry.attempt.label ?? '添付なしのメッセージ', message: statusOf(entry),
+      key, label: entry.attempt.label ?? 'Message without attachments', message: statusOf(entry),
       recheck: recheckAction(entry), retry: retryAction(entry), release: releaseAction(entry),
     }];
   });
@@ -189,9 +189,9 @@ export function useComposer(scope: string | null, target: string | null, context
       const supported = files.every(({ type, size }) => SUPPORTED_IMAGE_TYPES.has(type) && size > 0);
       const imageCount = draft.images.length + files.length;
       const imageBytes = [...draft.images.map(({ file }) => file), ...files].reduce((sum, file) => sum + file.size, 0);
-      const message = !supported ? 'PNG、JPEG、GIF、WebPの画像を貼り付けてください。'
-        : imageCount > DIRECTOR_IMAGE_COUNT_LIMIT ? `添付する画像は${DIRECTOR_IMAGE_COUNT_LIMIT}枚以内にしてください。`
-          : imageBytes > MAX_INLINE_IMAGE_BYTES ? '添付する画像は合計10 MiB以内にしてください。' : undefined;
+      const message = !supported ? 'Paste a PNG, JPEG, GIF, or WebP image.'
+        : imageCount > DIRECTOR_IMAGE_COUNT_LIMIT ? `Attach up to ${DIRECTOR_IMAGE_COUNT_LIMIT} images.`
+          : imageBytes > MAX_INLINE_IMAGE_BYTES ? 'Attachments must total 10 MiB or less.' : undefined;
       if (message !== undefined) {
         setImageError({ scope, message });
         return;

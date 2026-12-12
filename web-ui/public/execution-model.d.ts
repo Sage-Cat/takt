@@ -249,13 +249,12 @@ export function buildExecutionTrace(
   newestFirstEvents: readonly ExecutionEvent[],
   newestFirstHistory?: readonly ExecutionEvent[],
   graphSummary?: ExecutionGraphSummary,
-  locale?: 'ja' | 'en',
 ): ExecutionTrace;
 
 export function encodeIdPart(value: string | number): string;
 export function isBuiltinWorkflowRef(value: unknown): boolean;
 export function shortBuiltinDigest(value: unknown): string;
-export function workflowDisplayName(value: string, locale?: 'ja' | 'en', stack?: readonly ExecutionStackFrame[]): string;
+export function workflowDisplayName(value: string, stack?: readonly ExecutionStackFrame[]): string;
 
 export function reportDisplayName(filename: string): string;
 export function reportDirectory(filename: string): string;

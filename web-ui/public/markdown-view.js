@@ -121,6 +121,6 @@ export function markdownTitle(source) {
   if (firstContentLine === undefined) return '';
   return firstContentLine
     .replace(/^#{1,6}\s+/u, '')
-    .replace(/^(?:タスク指示書|Task instructions)\s*[:：]\s*/iu, '')
+    .replace(/^Task instructions\s*[:：]\s*/iu, '')
     .trim();
 }

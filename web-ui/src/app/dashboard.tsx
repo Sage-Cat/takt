@@ -117,7 +117,7 @@ export function DirectorDashboard() {
     ...goalControls.unlisted.filter(({ id }) => (!detailVisible || context.kind !== 'goal' || context.id !== id)
       && (!showGoals || goalsSelection?.kind !== 'goal' || goalsSelection.id !== id))
       .map(({ key, action, title, repository, message, canRecheck, recheck, retry, release }) => ({
-        key, label: `${title} · ${repository} · ${action === 'pause' ? '一時停止' : '再開'}`, message,
+        key, label: `${title} · ${repository} · ${action === 'pause' ? 'Pause' : 'Resume'}`, message,
         recheck: canRecheck ? recheck : undefined, retry, release,
       })),
     ...goalDeletion.pending.filter(({ key }) => !showGoals || goalsSelection?.kind !== 'goal' || goalsSelection.id !== key)
@@ -137,7 +137,7 @@ export function DirectorDashboard() {
   const contextAvailable = context?.kind === 'goal' ? selectedGoalIsAssigned && inventoryAvailable
     : context?.kind === 'proposal' ? selectedProposal !== undefined && !proposalChanged && page?.proposalDiscussion === true : true;
   const composer = useComposer(scope, target, contextMessage, context?.kind === 'proposal'
-    ? `${context.title} · 第${context.revision}版` : context?.title ?? (boardAttachment ? goalTitle : undefined), conversationAvailable && contextAvailable,
+    ? `${context.title} · Revision ${context.revision}` : context?.title ?? (boardAttachment ? goalTitle : undefined), conversationAvailable && contextAvailable,
     webOperationIds, page, directorConversation, conversationAvailable, (sentTarget, sentScope, proposal) => {
     const displayed = displayedConversation.current;
     if (displayed.target === sentTarget && (proposal === true || displayed.scope === sentScope)) {
@@ -386,11 +386,11 @@ export function DirectorDashboard() {
 
   const conversationName = target === null || target === DIRECTOR ? 'Director'
     : inventory.managers.find(({ id }) => id === target)?.name;
-  const inboxUnavailable = inventory.incomplete ? '問い合わせの一部を取得できませんでした。' : undefined;
-  const inboxStatus = inboxError ?? (hasSnapshot ? inboxUnavailable : '読み込み中');
+  const inboxUnavailable = inventory.incomplete ? 'Some inquiries could not be retrieved.' : undefined;
+  const inboxStatus = inboxError ?? (hasSnapshot ? inboxUnavailable : 'Loading');
 
   const attachment = context !== null && currentTitle !== undefined ? {
-    kind: context.kind, title: context.kind === 'proposal' ? `${currentTitle} · 第${context.revision}版` : currentTitle, fromBoard: false, expanded: context.kind === 'notice' ? detailVisible : showGoals && goalsSelection?.kind === context.kind && goalsSelection.id === context.id, openRef: contextButton,
+    kind: context.kind, title: context.kind === 'proposal' ? `${currentTitle} · Revision ${context.revision}` : currentTitle, fromBoard: false, expanded: context.kind === 'notice' ? detailVisible : showGoals && goalsSelection?.kind === context.kind && goalsSelection.id === context.id, openRef: contextButton,
     onOpen: (button: HTMLButtonElement) => {
       if (context.kind === 'notice' ? detailVisible : showGoals && goalsSelection?.kind === context.kind && goalsSelection.id === context.id) closeDetail();
       else showDetail(context, button);
@@ -401,10 +401,10 @@ export function DirectorDashboard() {
     onRemove: () => setBoardChat((current) => current === null ? current : { ...current, detached: true }),
   } : null;
   const attachmentStatus = context?.kind === 'proposal' && page !== null && page.proposalDiscussion !== true
-    ? '接続中の daemon では登録案を指定して相談できません。'
-    : proposalChanged ? '登録案が更新されました。相談する版を選び直してください。'
-      : page !== null && context?.kind === 'goal' && !selectedGoalIsAssigned ? '選択したゴールを取得できません。'
-      : page !== null && context?.kind === 'proposal' && selectedProposal === undefined ? '選択した登録案を取得できません。' : undefined;
+    ? 'The connected daemon does not support discussing a specific proposal.'
+    : proposalChanged ? 'The proposal changed. Choose a revision to discuss.'
+      : page !== null && context?.kind === 'goal' && !selectedGoalIsAssigned ? 'Could not retrieve the selected goal.'
+      : page !== null && context?.kind === 'proposal' && selectedProposal === undefined ? 'Could not retrieve the selected proposal.' : undefined;
 
   return (
     <div className="dashboard" style={layout.style} data-right-open={rightVisible ? '' : undefined}
@@ -423,10 +423,10 @@ export function DirectorDashboard() {
         resize={<SidebarResizeHandle side="left" dimensions={layout.left} controls="dashboard-menu" />} />
       <PreparedNoticeBanner notice={banner.notice} onOpen={(notice) => openInbox({ kind: 'notice', notice })} onFocus={banner.focus} />
       <main id="surface" data-view={surface} data-board-chat={surface === 'board' && conversationVisible ? '' : undefined}>
-        {surface !== 'settings' && <PendingOperations title="確認待ちの操作" operations={pendingOperations} resultLabel="結果を確認" retryLabel="同じ操作を再試行" />}
+        {surface !== 'settings' && <PendingOperations title="Operations awaiting confirmation" operations={pendingOperations} resultLabel="Check result" retryLabel="Retry the same operation" />}
         <div className="feedback" hidden={feedback.message === '' || surface === 'inbox' || surface === 'settings'}>
           <p role="status">{feedback.message}</p>
-          {feedback.retry && <button type="button" onClick={refresh}>再試行</button>}
+          {feedback.retry && <button type="button" onClick={refresh}>Retry</button>}
         </div>
         <ProgressBoard inventory={inventory} proposals={boardProposals} visible={surface === 'board'} selectedGoal={goal?.id}
           readStatus={boardReadStatus} onGoal={openGoal} onProposal={openProposal}
@@ -475,14 +475,14 @@ export function DirectorDashboard() {
             }
           }} />
         </div>
-        {rightVisible && <DetailPanel headingRef={detailHeading} title={showGoals ? 'Goals' : '仕上げ通知'} showCloseButton={!showGoals} onClose={closeDetail}
+        {rightVisible && <DetailPanel headingRef={detailHeading} title={showGoals ? 'Goals' : 'Completion notice'} showCloseButton={!showGoals} onClose={closeDetail}
           resize={<SidebarResizeHandle side="right" dimensions={layout.right} controls="selected-detail" />}>
           {showGoals ? <DashboardGoals goals={listedGoals} proposals={target === DIRECTOR && page !== null ? page.proposals : boardProposals} selection={goalsSelection} onSelect={selectRightItem}
             goalDetail={goalsSelection?.kind !== 'goal' ? null : <>
               <GoalDetail goalId={goalsSelection.id} goal={rightGoal} controls={goalControls} executionAvailable={goalExecutionAvailable} />
               {rightGoal !== undefined && <div className="goal-consult scope">
-                <button type="button" disabled={!inventoryAvailable} onClick={() => consultGoal(rightGoal.id, 'director')}>Directorと相談</button>
-                <button type="button" disabled={!hasAssignedManager(rightGoal)} onClick={() => consultGoal(rightGoal.id, 'manager')}>Managerと相談</button>
+                <button type="button" disabled={!inventoryAvailable} onClick={() => consultGoal(rightGoal.id, 'director')}>Discuss with Director</button>
+                <button type="button" disabled={!hasAssignedManager(rightGoal)} onClick={() => consultGoal(rightGoal.id, 'manager')}>Discuss with Manager</button>
               </div>}
               <GoalDeletion key={goalsSelection.id} goal={rightGoal} control={goalDeletion.controls(goalsSelection.id)}
                 available={goalDeletionAvailable && webOperationIds} inventoryAvailable={inventoryAvailable && !feedback.retry} />
@@ -495,7 +495,7 @@ export function DirectorDashboard() {
                 <button type="button" onClick={() => {
                   const proposal = proposalControls.proposal;
                   if (proposal !== undefined) consultProposal({ kind: 'proposal', id: proposal.proposalId, title: proposal.title, revision: proposal.revision });
-                }}>Directorと相談</button>
+                }}>Discuss with Director</button>
               </div>}
             </>} /> : context?.kind === 'notice' && <div className="goal-detail">
             <h3>{context.notice.heading}</h3><PreparedNoticeDetail notice={context.notice} />
@@ -538,7 +538,7 @@ function DetailPanel({ title, headingRef, showCloseButton, onClose, resize, chil
   }}>
     <header className="heading actions">
       <h2 id="selected-detail-title" ref={headingRef} tabIndex={-1}>{title}</h2>
-      {showCloseButton && <button type="button" aria-label="詳細を閉じる" onClick={onClose}>×</button>}
+      {showCloseButton && <button type="button" aria-label="Close details" onClick={onClose}>×</button>}
     </header>
     <div className="detail-content">{children}</div>
     {resize}

@@ -35,7 +35,7 @@ export function DashboardSettings({ headingRef, onRestarted }: {
         setProjects(projects);
         setProject(projects[0]?.id ?? '');
       } catch (error) {
-        if (!controller.signal.aborted) setListError(errorMessage(error, 'プロジェクト一覧を読み込めませんでした。'));
+        if (!controller.signal.aborted) setListError(errorMessage(error, 'Could not load the project list.'));
       }
     })();
     return () => controller.abort();
@@ -48,23 +48,23 @@ export function DashboardSettings({ headingRef, onRestarted }: {
     try {
       await restartDashboardDaemon();
       onRestarted();
-      setRestartFeedback({ kind: 'success', message: 'バックグラウンド処理を再起動しました。' });
+      setRestartFeedback({ kind: 'success', message: 'The background service restarted.' });
     } catch (error) {
-      setRestartFeedback({ kind: 'error', message: errorMessage(error, 'バックグラウンド処理を再起動できませんでした。') });
+      setRestartFeedback({ kind: 'error', message: errorMessage(error, 'Could not restart the background service.') });
     } finally { setRestarting(false); }
   }
 
   return <section className="dashboard-settings" aria-labelledby="settings-heading">
-    <header className="heading"><h1 id="settings-heading" tabIndex={-1} ref={headingRef}>設定</h1></header>
+    <header className="heading"><h1 id="settings-heading" tabIndex={-1} ref={headingRef}>Settings</h1></header>
     <div className="settings-content">
       <section className="settings-group" aria-labelledby="settings-projects-heading">
-        <h2 id="settings-projects-heading">プロジェクト</h2>
+        <h2 id="settings-projects-heading">Projects</h2>
         {projects === undefined
-          ? listError === undefined ? <p role="status">プロジェクトを読み込んでいます…</p> : <>
+          ? listError === undefined ? <p role="status">Loading projects…</p> : <>
             <p role="alert">{listError}</p>
-            <div><button type="button" onClick={() => { setListError(undefined); reload(); }}>再試行</button></div>
+            <div><button type="button" onClick={() => { setListError(undefined); reload(); }}>Retry</button></div>
           </>
-          : projects.length === 0 ? <p>登録済みのプロジェクトはありません。</p> : <>
+          : projects.length === 0 ? <p>No registered projects.</p> : <>
             <select className="settings-project-picker" aria-labelledby="settings-projects-heading" value={project}
               disabled={saving || restarting} onChange={(event) => setProject(event.target.value)}>
               {projects.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -77,14 +77,14 @@ export function DashboardSettings({ headingRef, onRestarted }: {
       </section>
       <section className="settings-group" aria-labelledby="settings-daemon-heading">
         <div className="scope settings-hinted-heading">
-          <h2 id="settings-daemon-heading">バックグラウンド処理</h2>
-          <TooltipHint label="バックグラウンド処理の説明">
-            TAKT の会話やタスクの割り当てを担当します。Web 画面を閉じても動き続けます。
+          <h2 id="settings-daemon-heading">Background service</h2>
+          <TooltipHint label="About the background service">
+            The background service manages TAKT conversations and assigns tasks. It keeps running when you close the browser.
           </TooltipHint>
         </div>
-        <p id="settings-restart-description">起動時の設定を読み直します。再起動中はチャットの送信や進捗の更新が一時停止し、完了後にまた使えます。並列実行数は保存だけで反映されます。</p>
+        <p id="settings-restart-description">Restart to reload startup settings. Chat submissions and progress updates pause during the restart. The concurrency limit takes effect as soon as you save it.</p>
         <div><button type="button" aria-describedby="settings-restart-description" disabled={saving || restarting} onClick={() => { void restart(); }}>
-          {restarting ? '再起動中…' : 'バックグラウンド処理を再起動'}
+          {restarting ? 'Restarting…' : 'Restart background service'}
         </button></div>
         {restartFeedback !== undefined && <SettingsFeedback feedback={restartFeedback} />}
       </section>
@@ -109,7 +109,7 @@ function ProjectConcurrency({ project, disabled, onSaving }: { project: string; 
       setSettings(settings);
       setDraft(String(settings.inputConcurrency));
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setFeedback({ kind: 'error', message: errorMessage(error, '設定を読み込めませんでした。') });
+      if (!controller.signal.aborted) setFeedback({ kind: 'error', message: errorMessage(error, 'Could not load settings.') });
     });
     return () => controller.abort();
   }, [project, version]);
@@ -122,25 +122,25 @@ function ProjectConcurrency({ project, disabled, onSaving }: { project: string; 
       const result = await saveDashboardConcurrency(project, concurrency);
       setSettings({ concurrency: result.concurrency, inputConcurrency: result.concurrency });
       setDraft(String(result.concurrency));
-      setFeedback({ kind: 'success', message: '保存しました。' });
+      setFeedback({ kind: 'success', message: 'Saved.' });
     } catch (error) {
-      setFeedback({ kind: 'error', message: errorMessage(error, '設定を保存できませんでした。') });
+      setFeedback({ kind: 'error', message: errorMessage(error, 'Could not save settings.') });
     } finally { onSaving(false); }
   }
 
   return <form className="settings-concurrency" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-    <label htmlFor="settings-concurrency">並列実行数</label>
+    <label htmlFor="settings-concurrency">Concurrent tasks</label>
     <p id="settings-concurrency-description">
-      <code>.takt/config.yaml</code>{saved === null ? ` に未設定（適用値 ${settings?.inputConcurrency}）` : ''}
+      <code>.takt/config.yaml</code>{saved === null ? ` has no configured limit (effective value: ${settings?.inputConcurrency})` : ''}
     </p>
     {saved === undefined
-      ? feedback === undefined ? <p role="status">設定を読み込んでいます…</p>
-        : <div><button type="button" onClick={() => { setFeedback(undefined); reload(); }}>再試行</button></div>
+      ? feedback === undefined ? <p role="status">Loading settings…</p>
+        : <div><button type="button" onClick={() => { setFeedback(undefined); reload(); }}>Retry</button></div>
       : <div className="scope">
         <input id="settings-concurrency" type="number" required min={1} max={10} step={1} value={draft}
           disabled={disabled} aria-describedby="settings-concurrency-description"
           onChange={(event) => { setDraft(event.target.value); setFeedback(undefined); }} />
-        <button className="primary" type="submit" disabled={!canSave}>保存</button>
+        <button className="primary" type="submit" disabled={!canSave}>Save</button>
       </div>}
     {feedback !== undefined && <SettingsFeedback feedback={feedback} />}
   </form>;

@@ -3,7 +3,7 @@ import type { MessageAttachment } from '../../../../src/shared/conversations/mes
 
 export type AttachmentPreview = Pick<MessageAttachment, 'kind' | 'title'>;
 const attachmentLabels: Record<AttachmentPreview['kind'], string> = {
-  goal: 'ゴール', proposal: '登録案', notice: '仕上げ通知',
+  goal: 'Goal', proposal: 'Goal proposal', notice: 'Completion notice',
 };
 
 export function AttachmentLabel({ attachment }: { attachment: AttachmentPreview }) {
@@ -26,6 +26,6 @@ export function ComposerAttachment({ attachment, details, expanded, openRef, onO
       onClick={(event) => onOpen(event.currentTarget)}>
       <AttachmentLabel attachment={attachment} />
     </button>
-    <button className="attachment-remove" type="button" aria-label="添付を外す" onClick={onRemove}>×</button>
+    <button className="attachment-remove" type="button" aria-label="Remove attachment" onClick={onRemove}>×</button>
   </div>;
 }

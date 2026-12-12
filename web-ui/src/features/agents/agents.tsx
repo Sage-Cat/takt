@@ -8,32 +8,32 @@ import type { DisplayLog, WorkerAvailability } from './use-agent-log.js';
 
 const LOG_STATUS = {
   available: '',
-  unavailable: '実行ログを取得できません。',
-  incomplete: '実行ログの一部または全体を取得できません。',
-  empty: '実行ログはまだありません。',
-  loading: '実行ログを読み込み中',
-  unassigned: '実行中のタスクはありません。',
+  unavailable: 'Could not retrieve the execution log.',
+  incomplete: 'The execution log could not be loaded completely.',
+  empty: 'No execution logs yet.',
+  loading: 'Loading execution log',
+  unassigned: 'No tasks are running.',
 } satisfies Record<DisplayLog['status'], string>;
-const TIME = new Intl.DateTimeFormat('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const TIME = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const TASK_STATUS = {
-  running: '実行中',
-  reserved: '割り当て済み',
-  incomplete: '取得できません',
-  unobserved: '未確認',
+  running: 'Running',
+  reserved: 'Assigned',
+  incomplete: 'Unavailable',
+  unobserved: 'Unconfirmed',
 } satisfies Record<Worker['tasks'][number]['status'], string>;
-const COMPLETED_TIME = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'short', timeStyle: 'medium' });
-const FINISHED_STATUS = { completed: '完了', failed: '失敗', exceeded: '実行上限', pr_failed: 'PR作成失敗' } satisfies Record<WorkerLastTask['status'], string>;
-const PHASE_LABELS = new Map([[1, '実行'], [2, 'レポート'], [3, '判定']]);
+const COMPLETED_TIME = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'medium' });
+const FINISHED_STATUS = { completed: 'Completed', failed: 'Failed', exceeded: 'Execution limit reached', pr_failed: 'PR creation failed' } satisfies Record<WorkerLastTask['status'], string>;
+const PHASE_LABELS = new Map([[1, 'Execution'], [2, 'Report'], [3, 'Evaluation']]);
 const WORKER_EVENT_LABELS = new Map([
-  ['workflow_start', 'ワークフロー開始'],
-  ['workflow_complete', 'ワークフロー完了'],
-  ['workflow_abort', 'ワークフロー中止'],
-  ['workflow_call_start', '子ワークフロー開始'],
-  ['workflow_call_complete', '子ワークフロー終了'],
-  ['step_start', 'ステップ開始'],
-  ['step_complete', 'ステップ終了'],
-  ['phase_start', 'フェーズ開始'],
-  ['phase_complete', 'フェーズ終了'],
+  ['workflow_start', 'Workflow started'],
+  ['workflow_complete', 'Workflow completed'],
+  ['workflow_abort', 'Workflow aborted'],
+  ['workflow_call_start', 'Child workflow started'],
+  ['workflow_call_complete', 'Child workflow finished'],
+  ['step_start', 'Step started'],
+  ['step_complete', 'Step finished'],
+  ['phase_start', 'Phase started'],
+  ['phase_complete', 'Phase finished'],
 ]);
 
 export function Agents({ inventory, workers, agent, task, log, workerAvailability, logError, headingRef, onSelect, onChat, onRefresh }: {
@@ -66,33 +66,33 @@ export function Agents({ inventory, workers, agent, task, log, workerAvailabilit
           <AgentTree inventory={inventory} workers={workers} availability={workerAvailability} selected={task ?? agent.id} onSelect={onSelect} headingRef={headingRef} />
           {(workerAvailability === 'unavailable' || workerAvailability === 'unsupported') && <div className="worker-feedback actions">
             <p className="small" role="status">{workerAvailability === 'unsupported'
-              ? '接続中の daemon は Worker の状態取得に対応していません。' : 'Worker の状態を取得できません。'}</p>
-            {workerAvailability === 'unavailable' && <button type="button" aria-label="Worker の状態を再取得" onClick={onRefresh}>再試行</button>}
+              ? 'The connected daemon does not report worker status.' : 'Could not retrieve worker status.'}</p>
+            {workerAvailability === 'unavailable' && <button type="button" aria-label="Retry loading worker status" onClick={onRefresh}>Retry</button>}
           </div>}
         </div>
         <section className="agent-inspector" aria-labelledby="agent-name">
           <div className="actions">
             <h2 id="agent-name" tabIndex={-1} ref={inspectorHeading}>{agent.name}</h2>
-            {agent.kind === 'conversation' && <button type="button" onClick={() => onChat(agent.id)}>会話を開く</button>}
+            {agent.kind === 'conversation' && <button type="button" onClick={() => onChat(agent.id)}>Open conversation</button>}
           </div>
           <p className="small" id="agent-meta">{agent.description}</p>
           {agent.kind === 'worker' && workerAvailability === 'available' && selectedTask !== undefined && (
-            <section id="agent-tasks" aria-label="現在のタスク">
+            <section id="agent-tasks" aria-label="Current task">
               <h3>{selectedTask.name}</h3>
               <dl>
-                <dt>リポジトリ</dt><dd>{selectedTask.repository}</dd>
-                <dt>状態</dt><dd>{TASK_STATUS[selectedTask.status]}</dd>
-                {log.run !== undefined && <><dt>ワークフロー</dt><dd>{log.run.workflow}</dd></>}
-                {log.run?.currentStep !== undefined && <><dt>ステップ</dt><dd>{log.run.currentStep}</dd></>}
-                {log.run?.phase !== undefined && <><dt>フェーズ</dt><dd>{PHASE_LABELS.get(log.run.phase) ?? log.run.phase}</dd></>}
+                <dt>Repository</dt><dd>{selectedTask.repository}</dd>
+                <dt>Status</dt><dd>{TASK_STATUS[selectedTask.status]}</dd>
+                {log.run !== undefined && <><dt>Workflow</dt><dd>{log.run.workflow}</dd></>}
+                {log.run?.currentStep !== undefined && <><dt>Step</dt><dd>{log.run.currentStep}</dd></>}
+                {log.run?.phase !== undefined && <><dt>Phase</dt><dd>{PHASE_LABELS.get(log.run.phase) ?? log.run.phase}</dd></>}
               </dl>
             </section>
           )}
           {showWorkerOverview && <>
             {agent.tasks.length === 0 && <p className="small">{agent.historyIncomplete
-              ? 'タスクの状況を確認できません。' : '実行中のタスクはありません。'}</p>}
-            {recent !== undefined && <section aria-label="直近の終了タスク">
-              <h3>直近の終了タスク</h3>
+              ? 'Could not confirm task status.' : 'No tasks are running.'}</p>}
+            {recent !== undefined && <section aria-label="Last finished task">
+              <h3>Last finished task</h3>
               <div ref={taskSwitches}>
                 <button type="button" ref={onFocusedRecentRemoval} data-focus-key={recent.id} aria-pressed={selectedRecent}
                   onClick={() => onSelect(agent.id, recent.id)}>{recent.name}</button>
@@ -102,7 +102,7 @@ export function Agents({ inventory, workers, agent, task, log, workerAvailabilit
               </time></p>
             </section>}
           </>}
-          {showWorkerLog && <h3>実行ログ</h3>}
+          {showWorkerLog && <h3>Execution log</h3>}
           {(agent.kind === 'conversation' || showWorkerLog) && <ActivityLog log={log} richText={agent.kind === 'conversation'} error={logError} onRetry={onRefresh} />}
         </section>
       </div>
@@ -131,7 +131,7 @@ function AgentTree({ inventory, workers, availability, selected, onSelect, headi
   const workerNode = (worker: Worker, tasks: readonly Worker['tasks'][number][], branch: string) => {
     const id = workerId(worker);
     return <AgentNode key={id} id={id} focusKey={`${branch}:${id}`} name={workerName(worker)}
-      status={availability === 'available' ? workerDescription(worker) : '実行状況不明'} selected={selected}
+      status={availability === 'available' ? workerDescription(worker) : 'Unknown status'} selected={selected}
       onSelect={selectAgent} onFocusedRemoval={onFocusedRemoval}>
       {availability === 'available' && tasks.length > 0 && <ul>{tasks.map((task) => (
         <AgentNode key={task.id} id={task.id} name={task.name} status={`${task.repository} · ${TASK_STATUS[task.status]}`}
@@ -141,9 +141,9 @@ function AgentTree({ inventory, workers, availability, selected, onSelect, headi
   };
 
   return (
-    <div id="agent-tree" className="agent-tree" aria-label="エージェントの関係" ref={tree}>
+    <div id="agent-tree" className="agent-tree" aria-label="Agent relationships" ref={tree}>
       <ul>
-        <AgentNode id={DIRECTOR} name="Director" status={inventory.running ? '応答中' : '待機中'} selected={selected}
+        <AgentNode id={DIRECTOR} name="Director" status={inventory.running ? 'Responding' : 'Idle'} selected={selected}
           onSelect={selectAgent} onFocusedRemoval={onFocusedRemoval}>
           {inventory.managers.length > 0 && <ul>{inventory.managers.map(({ id, name }) => {
             const assigned = workers.filter(({ tasks }) => tasks.some(({ managerId }) => managerId === id));
@@ -155,9 +155,9 @@ function AgentTree({ inventory, workers, availability, selected, onSelect, headi
           })}</ul>}
         </AgentNode>
       </ul>
-      {idle.length > 0 && <section className="agent-free"><h3>待機中の Worker</h3><ul>{idle.map((worker) => workerNode(worker, [], 'idle'))}</ul></section>}
-      {offline.length > 0 && <section className="agent-free"><h3>未接続の Worker</h3><ul>{offline.map((worker) => workerNode(worker, [], 'offline'))}</ul></section>}
-      {unknown.length > 0 && <section className="agent-free"><h3>担当未確認の Worker</h3><ul>{unknown.map((worker) => workerNode(worker, unassignedTasks(worker), 'unknown'))}</ul></section>}
+      {idle.length > 0 && <section className="agent-free"><h3>Idle workers</h3><ul>{idle.map((worker) => workerNode(worker, [], 'idle'))}</ul></section>}
+      {offline.length > 0 && <section className="agent-free"><h3>Disconnected workers</h3><ul>{offline.map((worker) => workerNode(worker, [], 'offline'))}</ul></section>}
+      {unknown.length > 0 && <section className="agent-free"><h3>Workers with unconfirmed assignments</h3><ul>{unknown.map((worker) => workerNode(worker, unassignedTasks(worker), 'unknown'))}</ul></section>}
     </div>
   );
 }
@@ -190,10 +190,10 @@ function ActivityLog({ log, richText, error, onRetry }: {
   onRetry: () => void;
 }) {
   const statusMessage = !richText && log.status === 'available' && !log.events?.some(({ message }) => message.trim() !== '')
-    ? '本文はまだ記録されていません。' : LOG_STATUS[log.status];
+    ? 'No output recorded yet.' : LOG_STATUS[log.status];
   return (
     <>
-      <ol id="agent-log" className="agent-log" aria-label="実行ログ" tabIndex={0} hidden={!log.events?.length}>
+      <ol id="agent-log" className="agent-log" aria-label="Execution log" tabIndex={0} hidden={!log.events?.length}>
         {log.events?.map(({ timestamp, step, type, phase, status, message }, index) => {
           const date = timestamp === undefined ? Number.NaN : Date.parse(timestamp);
           const valid = Number.isFinite(date);
@@ -204,7 +204,7 @@ function ActivityLog({ log, richText, error, onRetry }: {
               <time dateTime={valid ? timestamp : undefined}>{valid ? TIME.format(date) : ''}</time>
               <div>
                 <strong>{[step, label, phaseLabel, status].filter(Boolean).join(' · ')}</strong>
-                {message !== '' && (richText && type !== 'ツール' ? <MarkdownView text={message} /> : <p className="raw-log">{message}</p>)}
+                {message !== '' && (richText && type !== 'Tool' ? <MarkdownView text={message} /> : <p className="raw-log">{message}</p>)}
               </div>
             </li>
           );
@@ -212,7 +212,7 @@ function ActivityLog({ log, richText, error, onRetry }: {
       </ol>
       <div className="actions">
         <p id="agent-status" className="small" role="status">{error ?? statusMessage}</p>
-        {error !== undefined && <button type="button" aria-label="実行ログを再取得" onClick={onRetry}>再試行</button>}
+        {error !== undefined && <button type="button" aria-label="Retry loading execution log" onClick={onRetry}>Retry</button>}
       </div>
     </>
   );

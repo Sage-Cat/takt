@@ -80,11 +80,11 @@ export function GoalExecution({ control }: { control: GoalControl }) {
   return (
     <div className="goal-execution small">
       {control.action !== undefined && <button type="button" disabled={!control.canChange} onClick={control.change}>
-        {control.action === 'pause' ? '一時停止' : '再開'}
+        {control.action === 'pause' ? 'Pause' : 'Resume'}
       </button>}
       {control.message !== undefined && <p role="status">{control.message}</p>}
-      {control.canRecheck && <button type="button" onClick={control.recheck}>結果を確認</button>}
-      {control.retry !== undefined && <button type="button" onClick={control.retry}>同じ操作を再試行</button>}
+      {control.canRecheck && <button type="button" onClick={control.recheck}>Check result</button>}
+      {control.retry !== undefined && <button type="button" onClick={control.retry}>Retry the same operation</button>}
       {control.release !== undefined && <button type="button" onClick={control.release}>{RELEASE_UNCONFIRMED_LABEL}</button>}
     </div>
   );
@@ -102,14 +102,14 @@ export function GoalDetail({ goal, goalId, controls, executionAvailable }: {
       <p className="small">{goal.repository} · {goal.goalId}</p>
       <MarkdownView text={goal.objective} />
       {executionAvailable ? <GoalExecution control={controls.control(goal)} />
-        : <p className="small">接続中の daemon では Web から一時停止・再開できません。</p>}
+        : <p className="small">The connected daemon does not support pausing or resuming goals from the Web UI.</p>}
     </>}
     {controls.unlisted.filter(({ id }) => id === goalId).map(({ key, action, title, repository, message, canRecheck, recheck, retry, release }) => (
       <div key={key} className="scope">
         <p className="small">{title} · {repository}</p>
-        <p className="small" role="status">{action === 'pause' ? '一時停止' : '再開'} · {message}</p>
-        {canRecheck && <button type="button" onClick={recheck}>結果を確認</button>}
-        {retry !== undefined && <button type="button" onClick={retry}>同じ操作を再試行</button>}
+        <p className="small" role="status">{action === 'pause' ? 'Pause' : 'Resume'} · {message}</p>
+        {canRecheck && <button type="button" onClick={recheck}>Check result</button>}
+        {retry !== undefined && <button type="button" onClick={retry}>Retry the same operation</button>}
         {release !== undefined && <button type="button" onClick={release}>{RELEASE_UNCONFIRMED_LABEL}</button>}
       </div>
     ))}

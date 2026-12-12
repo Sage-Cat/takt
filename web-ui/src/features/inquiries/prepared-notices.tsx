@@ -3,7 +3,7 @@ import type { PreparedNotice } from '../../../../src/features/web-ui/director-ap
 import { MarkdownView } from '../../shared/markdown-view.js';
 
 const BANNER_TIME_MS = 6_000;
-const NOTICE_TIME = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+const NOTICE_TIME = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short' });
 
 type Banner = { notice: PreparedNotice; focused: boolean; pending?: PreparedNotice };
 
@@ -88,14 +88,14 @@ export function PreparedNotices({ notices, destination, onConsult }: {
     ? [...notices, destination].sort(compareNotices) : notices;
   if (items.length === 0) return null;
   return <section className="prepared-notices" aria-labelledby="prepared-notices-title">
-    <h2 id="prepared-notices-title">仕上げ完了の通知</h2>
+    <h2 id="prepared-notices-title">Completion notices</h2>
     <ul>
       {items.map((notice) => <li key={notice.id}>
         <details ref={notice.id === destinationId ? selected : undefined}>
           <summary><strong>{notice.heading}</strong> <time dateTime={notice.recordedAt}>{NOTICE_TIME.format(new Date(notice.recordedAt))}</time></summary>
           <div className="prepared-notice-detail" tabIndex={0}>
             <PreparedNoticeDetail notice={notice} />
-            {notice.pullRequest !== undefined && <button type="button" onClick={() => onConsult(notice)}>Directorに相談</button>}
+            {notice.pullRequest !== undefined && <button type="button" onClick={() => onConsult(notice)}>Discuss with Director</button>}
           </div>
         </details>
       </li>)}

@@ -16,7 +16,7 @@ const EMPTY_INVENTORY: Inventory = { managers: [], goals: [], inquiries: [], run
 const EMPTY_PROPOSALS: readonly BoardProposal[] = [];
 const EMPTY_NOTICES: readonly PreparedNotice[] = [];
 const EMPTY_WORKERS: WorkerSnapshot = { workers: [], availability: 'loading', version: -1 };
-const LOADING: Feedback = { message: '読み込み中', retry: false };
+const LOADING: Feedback = { message: 'Loading', retry: false };
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -39,7 +39,7 @@ async function readDashboard(target: string | null, signal: AbortSignal, board: 
       data = await getDirectorState(null, null, signal, board);
     } catch (inventoryError) {
       if (!directManager) throw inventoryError;
-      return { kind: 'inbox-failure', feedback, message: `Inboxを更新できませんでした（${errorMessage(inventoryError)}）。` };
+      return { kind: 'inbox-failure', feedback, message: `Could not update Inbox (${errorMessage(inventoryError)}).` };
     }
     const managerGoal = readManagerGoal();
     if (directManager || data.inventory.goals.some(({ id, managerId }) => id === managerGoal && managerId === target)) {
@@ -47,7 +47,7 @@ async function readDashboard(target: string | null, signal: AbortSignal, board: 
     }
   }
   return { kind: 'state', data, feedback: {
-    message: data.inventory.incomplete || data.conversation?.incomplete ? '一部のデータを読み込めませんでした。' : '', retry: false,
+    message: data.inventory.incomplete || data.conversation?.incomplete ? 'Some data could not be loaded.' : '', retry: false,
   } };
 }
 
@@ -112,7 +112,7 @@ export function useDashboardData(conversation: { target: string } | GoalChat | n
       if (!signal.aborted) {
         const message = errorMessage(error);
         setFeedback({ version, feedback: { message, retry: true },
-          inboxFailure: { key: requestKey, version, message: `Inboxを更新できませんでした（${message}）。`, route: 'state' } });
+          inboxFailure: { key: requestKey, version, message: `Could not update Inbox (${message}).`, route: 'state' } });
         if (observingAgents) setWorkers((current) => ({ ...current, version, availability: 'unavailable' }));
       }
       return;

@@ -28,27 +28,27 @@ export function GoalProposalDialog({ proposal, composerInput }: {
       onCancel();
     }}
     onKeyDown={(event) => { if (event.key === 'Escape') event.stopPropagation(); }}>
-    <h2 id="goal-proposal-title">ゴール案を作成</h2>
+    <h2 id="goal-proposal-title">Create goal proposal</h2>
     <form onSubmit={(event) => {
       event.preventDefault();
       proposal.onSend();
     }}>
-      <label htmlFor="goal-proposal-comment">補足コメント <span className="small" aria-hidden="true">（任意）</span></label>
+      <label htmlFor="goal-proposal-comment">Additional comments <span className="small" aria-hidden="true">(optional)</span></label>
       <textarea id="goal-proposal-comment" ref={comment} rows={4} value={proposal.comment}
-        placeholder="例：おすすめを Issue ごとに1案ずつ"
+        placeholder="Example: suggest one proposal per issue"
         onChange={(event) => proposal.onComment(event.currentTarget.value)} />
       {proposal.status !== '' && <p className="small" role="status">{proposal.status}</p>}
       {proposal.pendingComment !== undefined && <p className="small proposal-request-comment">
-        確認する依頼の補足{'\n'}{proposal.pendingComment === '' ? '補足なし' : proposal.pendingComment}
+        Comments for the pending request{'\n'}{proposal.pendingComment === '' ? 'No additional comments' : proposal.pendingComment}
       </p>}
       {(proposal.onRecheck !== undefined || proposal.onRetry !== undefined || proposal.onRelease !== undefined) && <div className="scope">
-        {proposal.onRecheck !== undefined && <button type="button" onClick={proposal.onRecheck}>作成依頼の受付を確認</button>}
-        {proposal.onRetry !== undefined && <button type="button" onClick={proposal.onRetry}>同じ作成依頼を再試行</button>}
+        {proposal.onRecheck !== undefined && <button type="button" onClick={proposal.onRecheck}>Check whether the request was accepted</button>}
+        {proposal.onRetry !== undefined && <button type="button" onClick={proposal.onRetry}>Retry the same creation request</button>}
         {proposal.onRelease !== undefined && <button type="button" onClick={proposal.onRelease}>{RELEASE_UNCONFIRMED_LABEL}</button>}
       </div>}
       <div className="scope proposal-dialog-actions">
-        <button type="button" onClick={onCancel}>{proposal.canSend ? 'キャンセル' : '閉じる'}</button>
-        <button type="submit" className="primary" disabled={!proposal.canSend}>作成を依頼</button>
+        <button type="button" onClick={onCancel}>{proposal.canSend ? 'Cancel' : 'Close'}</button>
+        <button type="submit" className="primary" disabled={!proposal.canSend}>Request proposal</button>
       </div>
     </form>
   </dialog>;

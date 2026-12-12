@@ -36,7 +36,7 @@ export function DashboardGoals({ goals, proposals, selection, onSelect, goalDeta
       const prefixCollision = sameTitle?.some((other) => other.id !== id && other.goalId.startsWith(shortId));
       const identifier = prefixCollision ? goal.goalId : shortId;
       const expanded = selection?.kind === 'goal' && selection.id === id;
-      const state = lane === 'done' ? '完了' : attentionReasons?.length ? '要対応' : lane === 'merge' ? '取り込み待ち' : '進行中';
+      const state = lane === 'done' ? 'Completed' : attentionReasons?.length ? 'Needs attention' : lane === 'merge' ? 'Awaiting merge' : 'In progress';
       return <li className="goals-card" key={id}>
         <button className="goals-row" type="button" title={title} aria-expanded={expanded}
           onClick={() => onSelect({ kind: 'goal', id })}>
@@ -53,8 +53,8 @@ export function DashboardGoals({ goals, proposals, selection, onSelect, goalDeta
 
   return <section id="sidebar-goals" className="sidebar-goals" aria-label="Goals">
     {goalRows(active)}
-    <h3>登録案</h3>
-    {proposals.length === 0 && <p className="small">登録案はありません。</p>}
+    <h3>Goal proposals</h3>
+    {proposals.length === 0 && <p className="small">No goal proposals.</p>}
     <ul className="goals-cards">{proposals.map(({ proposalId, title, repository }) => {
       const expanded = selection?.kind === 'proposal' && selection.id === proposalId;
       return <li className="goals-card" key={proposalId}>
@@ -68,7 +68,7 @@ export function DashboardGoals({ goals, proposals, selection, onSelect, goalDeta
     {selection?.kind === 'proposal' && !proposals.some(({ proposalId }) => proposalId === selection.id) && proposalDetail}
     {selection?.kind === 'goal' && !goals.some(({ id }) => id === selection.id) && goalDetail}
     {done.length > 0 && <details ref={completed}>
-      <summary>完了 ({done.length})</summary>{goalRows(done)}
+      <summary>Completed ({done.length})</summary>{goalRows(done)}
     </details>}
   </section>;
 }

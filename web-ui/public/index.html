@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,17 +14,16 @@
         <img class="brand-logo" src="/takt-logo.svg" alt="TAKT">
       </div>
 
-      <nav class="global-nav" aria-label="メインナビゲーション" data-i18n-aria-label="app.mainNavigation">
+      <nav class="global-nav" aria-label="Main navigation" data-i18n-aria-label="app.mainNavigation">
         <button id="viewer-nav" class="nav-button nav-button-active" type="button" aria-current="page" data-i18n="app.viewer">Viewer</button>
         <a class="nav-button" href="/">Director</a>
-        <button id="new-task-button" class="nav-button" type="button" data-i18n="app.createTask">タスクを作成</button>
+        <button id="new-task-button" class="nav-button" type="button" data-i18n="app.createTask">New task</button>
       </nav>
 
       <div class="header-actions">
-        <button id="language-toggle" class="language-toggle" type="button" aria-label="表示言語を英語に切り替え" title="表示言語を英語に切り替え">EN</button>
         <div class="connection" aria-live="polite">
           <span class="connection-dot" aria-hidden="true"></span>
-          <span id="connection-status" data-i18n="app.connection">接続中</span>
+          <span id="connection-status" data-i18n="app.connection">Connecting</span>
         </div>
       </div>
     </header>
@@ -44,8 +43,8 @@
               type="button"
               aria-controls="task-sidebar-content"
               aria-expanded="true"
-              aria-label="TASKSを折りたたむ"
-              title="TASKSを折りたたむ"
+              aria-label="Collapse TASKS"
+              title="Collapse TASKS"
               data-i18n-aria-label="app.collapseTasks"
               data-i18n-title="app.collapseTasks"
             ><span class="task-sidebar-toggle-icon" aria-hidden="true">‹</span></button>
@@ -56,33 +55,33 @@
               <span class="task-sidebar-caption-key" data-i18n="app.live">LIVE</span>
             </div>
             <div id="run-list" class="run-list"></div>
-            <p id="run-list-empty" class="empty-state" hidden data-i18n="app.noTasks">タスクはまだありません。</p>
+            <p id="run-list-empty" class="empty-state" hidden data-i18n="app.noTasks">No tasks yet.</p>
           </div>
         </aside>
 
         <section class="viewer-content">
           <header class="viewer-toolbar">
             <div class="viewer-heading">
-              <button id="mobile-task-list-button" class="mobile-back-button" type="button" data-i18n="app.mobileTasks">← タスク</button>
+              <button id="mobile-task-list-button" class="mobile-back-button" type="button" data-i18n="app.mobileTasks">← Tasks</button>
               <span class="section-kicker" data-i18n="app.executionViewer">VIEWER</span>
               <h1 id="viewer-title" data-i18n="app.runWorkspace">RUN</h1>
-              <p data-i18n="app.viewerDescription">タスクの進行状況、実行経路、ログ、成果物を確認します。</p>
+              <p data-i18n="app.viewerDescription">Inspect the current task, execution path, logs, and artifacts.</p>
             </div>
             <div class="viewer-actions">
-              <button id="mobile-inspector-button" class="mobile-inspector-button" type="button" data-i18n="viewer.inspector">実行の詳細</button>
-              <button id="watch-button" class="secondary-button live-toggle" type="button" aria-pressed="true" data-i18n="app.liveOn">ライブ更新</button>
-              <button id="refresh-button" class="secondary-button" type="button" data-i18n="app.refresh">更新</button>
+              <button id="mobile-inspector-button" class="mobile-inspector-button" type="button" data-i18n="viewer.inspector">Run details</button>
+              <button id="watch-button" class="secondary-button live-toggle" type="button" aria-pressed="true" data-i18n="app.liveOn">Live updates</button>
+              <button id="refresh-button" class="secondary-button" type="button" data-i18n="app.refresh">Refresh</button>
             </div>
           </header>
 
           <p id="run-status-live" class="visually-hidden" aria-live="polite"></p>
           <article id="run-detail" class="run-detail">
             <div class="workspace-empty">
-              <strong data-i18n="app.selectRun">Run を選択</strong>
-              <span data-i18n="app.selectRunDescription">タスクから Run を選ぶと、実行経路と成果物を確認できます。</span>
+              <strong data-i18n="app.selectRun">Select a run</strong>
+              <span data-i18n="app.selectRunDescription">Choose a run from Tasks to inspect its execution path and artifacts.</span>
             </div>
           </article>
-          <p class="execution-notice" data-i18n="app.executionNotice">同じプロジェクトに対して、CLI と Web UI から同時に更新操作を行うことはできません。</p>
+          <p class="execution-notice" data-i18n="app.executionNotice">You cannot make changes to the same project from the CLI and Web UI at the same time.</p>
           <p id="run-warning" class="warning-message" role="status"></p>
         </section>
 
@@ -95,16 +94,16 @@
           aria-valuemin="280"
           aria-valuemax="640"
           aria-valuenow="344"
-          aria-label="詳細ペインの幅を変更"
-          title="左右キーで幅を変更、HomeとEndで最小幅と最大幅に移動"
+          aria-label="Resize details pane"
+          title="Use the arrow keys to resize; Home and End move to the minimum and maximum width"
           data-i18n-aria-label="viewer.resizeInspector"
           data-i18n-title="viewer.resizeInspectorHint"
           tabindex="0"
         ></div>
-        <aside id="run-inspector" class="run-inspector" aria-label="実行の詳細" data-i18n-aria-label="viewer.inspector">
+        <aside id="run-inspector" class="run-inspector" aria-label="Run details" data-i18n-aria-label="viewer.inspector">
           <div class="inspector-placeholder">
-            <strong data-i18n="viewer.noRun">Run を選択</strong>
-            <span data-i18n="viewer.noRunDescription">タスクから Run を選ぶと、実行経路と成果物を確認できます。</span>
+            <strong data-i18n="viewer.noRun">Select a run</strong>
+            <span data-i18n="viewer.noRunDescription">Choose a run from Tasks to inspect its execution path and artifacts.</span>
           </div>
         </aside>
       </section>
@@ -113,47 +112,47 @@
         <section id="chat-panel" class="chat-panel">
           <header class="chat-panel-header">
             <div class="chat-panel-heading">
-              <span id="chat-surface-label" class="surface-label" data-i18n="app.newTask">新しいタスク</span>
-              <h2 id="chat-title" data-i18n="app.createTask">タスクを作成</h2>
-              <p id="chat-surface-description" data-i18n="app.startConversationDescription">選択した Workflow を前提に AI と相談できます。</p>
+              <span id="chat-surface-label" class="surface-label" data-i18n="app.newTask">New task</span>
+              <h2 id="chat-title" data-i18n="app.createTask">New task</h2>
+              <p id="chat-surface-description" data-i18n="app.startConversationDescription">Discuss the selected workflow with AI.</p>
               <div id="chat-task-action-context" class="chat-task-action-context" hidden></div>
               <div id="chat-task-action-options" class="chat-task-action-options" hidden></div>
             </div>
             <div class="chat-panel-actions">
-              <div id="chat-session-meta" class="chat-session-meta" data-i18n="app.startConversation">会話を開始</div>
-              <button id="chat-new-button" class="chat-new-button" type="button" disabled data-i18n="app.newConversation">新しい会話</button>
+              <div id="chat-session-meta" class="chat-session-meta" data-i18n="app.startConversation">Start a conversation</div>
+              <button id="chat-new-button" class="chat-new-button" type="button" disabled data-i18n="app.newConversation">New conversation</button>
               <button
                 id="chat-collapse-button"
                 class="chat-close-button"
                 type="button"
                 aria-controls="chat-surface"
                 aria-expanded="false"
-                aria-label="Chatを閉じる"
-                title="Chatを閉じる"
+                aria-label="Close"
+                title="Close"
                 data-i18n-aria-label="app.close"
                 data-i18n-title="app.close"
                 data-i18n="app.close"
-              >閉じる</button>
+              >Close</button>
             </div>
           </header>
           <details id="execution-context" class="execution-context" open>
             <summary>
               <span class="execution-context-label" data-i18n="app.workspace">WORKSPACE</span>
-              <span id="execution-context-summary" data-i18n="app.chooseContext">ディレクトリと Workflow を選択</span>
+              <span id="execution-context-summary" data-i18n="app.chooseContext">Choose directory and workflow</span>
             </summary>
             <div class="execution-context-body">
               <div class="project-selection">
-                <label for="project" data-i18n="app.executionDirectory">実行ディレクトリ</label>
+                <label for="project" data-i18n="app.executionDirectory">Execution directory</label>
                 <div class="project-control">
                   <select id="project" name="project" required></select>
-                  <button id="directory-picker-button" class="secondary-button" type="button" disabled data-i18n="app.add">追加</button>
+                  <button id="directory-picker-button" class="secondary-button" type="button" disabled data-i18n="app.add">Add</button>
                 </div>
-                <p id="project-help" data-i18n="app.directoryHelp">登録済みの実行先を選ぶか、新しいディレクトリを追加します。</p>
+                <p id="project-help" data-i18n="app.directoryHelp">Choose a registered target or add a new directory.</p>
               </div>
 
               <div class="workflow-selection">
                 <div>
-                  <label for="category" data-i18n="app.category">カテゴリ</label>
+                  <label for="category" data-i18n="app.category">Category</label>
                   <select id="category" name="category" required></select>
                 </div>
                 <div>
@@ -161,7 +160,7 @@
                   <select id="workflow" name="workflow" required></select>
                 </div>
                 <div>
-                  <label for="chat-mode" data-i18n="app.chatMode">会話モード</label>
+                  <label for="chat-mode" data-i18n="app.chatMode">Chat mode</label>
                   <select id="chat-mode" name="chat-mode">
                     <option value="assistant" data-i18n="app.assistant">Assistant</option>
                     <option value="grill-me" data-i18n="app.grillMe">Grill Me</option>
@@ -175,36 +174,36 @@
             <summary>
               <span class="chat-thinking-heading">
                 <span class="chat-thinking-spinner" aria-hidden="true"></span>
-                <span id="chat-thinking-label" data-i18n="app.thinking">考え中</span>
+                <span id="chat-thinking-label" data-i18n="app.thinking">Thinking</span>
               </span>
-              <span id="chat-thinking-state" class="chat-thinking-state" data-i18n="app.waitingResponse">応答を待っています</span>
+              <span id="chat-thinking-state" class="chat-thinking-state" data-i18n="app.waitingResponse">Waiting for a response</span>
             </summary>
             <pre id="chat-thinking-content" class="chat-thinking-content"></pre>
           </details>
           <div id="chat-transcript" class="chat-transcript" aria-live="polite">
             <div class="chat-placeholder">
-              <strong data-i18n="app.startConversation">会話を開始</strong>
-              <span data-i18n="app.startConversationDescription">選択した Workflow を前提に AI と相談できます。</span>
+              <strong data-i18n="app.startConversation">Start a conversation</strong>
+              <span data-i18n="app.startConversationDescription">Discuss the selected workflow with AI.</span>
             </div>
           </div>
           <form id="chat-form" class="chat-form">
-            <label class="visually-hidden" for="chat-message" data-i18n="app.message">メッセージ</label>
+            <label class="visually-hidden" for="chat-message" data-i18n="app.message">Message</label>
             <div class="chat-composer">
               <textarea
                 id="chat-message"
                 name="chat-message"
                 rows="1"
-                placeholder="相談したい内容を入力"
+                placeholder="Describe what you want to discuss"
                 data-i18n-placeholder="app.messagePlaceholder"
                 aria-keyshortcuts="Meta+Enter Control+Enter"
                 required
               ></textarea>
-              <button id="chat-send-button" type="submit" aria-label="メッセージを送信" title="⌘ Enterで送信" data-i18n-aria-label="app.sendMessage" data-i18n-title="app.sendShortcut">↑</button>
+              <button id="chat-send-button" type="submit" aria-label="Send message" title="⌘ Enter to send" data-i18n-aria-label="app.sendMessage" data-i18n-title="app.sendShortcut">↑</button>
             </div>
             <div class="chat-command-row">
               <button id="chat-setup-button" class="chat-command-button" type="button" data-i18n="app.setup">/setup</button>
               <button id="chat-go-button" class="chat-command-button" type="button" data-i18n="app.go">/go</button>
-              <p class="chat-shortcut-hint"><kbd>⌘ Enter</kbd> <span data-i18n="app.sendShortcutSuffix">で送信</span></p>
+              <p class="chat-shortcut-hint"><kbd>⌘ Enter</kbd> <span data-i18n="app.sendShortcutSuffix">to send</span></p>
             </div>
             <p id="chat-message-status" class="form-message" role="status"></p>
           </form>
@@ -215,27 +214,27 @@
     <dialog id="directory-dialog" class="directory-dialog" aria-labelledby="directory-dialog-title">
       <div class="directory-dialog-header">
         <div>
-          <h2 id="directory-dialog-title" data-i18n="app.directoryDialogTitle">実行ディレクトリを選択</h2>
-          <p data-i18n="app.directoryDialogDescription">パスを入力するか、フォルダから選択できます。</p>
+          <h2 id="directory-dialog-title" data-i18n="app.directoryDialogTitle">Choose execution directory</h2>
+          <p data-i18n="app.directoryDialogDescription">Enter a path or choose a folder.</p>
         </div>
-        <button id="directory-close-button" class="secondary-button" type="button" aria-label="閉じる" data-i18n-aria-label="app.close" data-i18n="app.close">閉じる</button>
+        <button id="directory-close-button" class="secondary-button" type="button" aria-label="Close" data-i18n-aria-label="app.close" data-i18n="app.close">Close</button>
       </div>
       <div class="directory-current">
-        <label for="directory-current-path" data-i18n="app.currentDirectory">現在のディレクトリ</label>
+        <label for="directory-current-path" data-i18n="app.currentDirectory">Current directory</label>
         <div class="directory-path-control">
           <input id="directory-current-path" type="text" autocomplete="off" spellcheck="false" placeholder="/Users/example/project" data-i18n-placeholder="app.pathPlaceholder" aria-describedby="directory-message">
-          <button id="directory-native-picker-button" class="secondary-button" type="button" hidden data-i18n="app.finder">Finderで選択</button>
-          <button id="directory-go-button" class="secondary-button" type="button" data-i18n="app.move">移動</button>
+          <button id="directory-native-picker-button" class="secondary-button" type="button" hidden data-i18n="app.finder">Choose in Finder</button>
+          <button id="directory-go-button" class="secondary-button" type="button" data-i18n="app.move">Open</button>
         </div>
       </div>
       <div class="directory-navigation">
-        <button id="directory-parent-button" class="secondary-button" type="button" data-i18n="app.parentDirectory">上のディレクトリへ</button>
+        <button id="directory-parent-button" class="secondary-button" type="button" data-i18n="app.parentDirectory">Parent directory</button>
       </div>
-      <div id="directory-list" class="directory-list" role="list" aria-label="子ディレクトリ" data-i18n-aria-label="app.childDirectories"></div>
+      <div id="directory-list" class="directory-list" role="list" aria-label="Child directories" data-i18n-aria-label="app.childDirectories"></div>
       <p id="directory-message" class="form-message" role="status"></p>
       <div class="directory-dialog-actions">
-        <button id="directory-cancel-button" class="secondary-button" type="button" data-i18n="app.cancel">キャンセル</button>
-        <button id="directory-select-button" type="button" data-i18n="app.useDirectory">このディレクトリを使う</button>
+        <button id="directory-cancel-button" class="secondary-button" type="button" data-i18n="app.cancel">Cancel</button>
+        <button id="directory-select-button" type="button" data-i18n="app.useDirectory">Use this directory</button>
       </div>
     </dialog>
 

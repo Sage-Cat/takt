@@ -33,7 +33,7 @@ export function GoalsTab({ buttonRef, expanded, onToggle }: {
     if (Math.abs(dx) > Math.abs(dy) && (expanded ? dx > 0 : dx < 0)) onToggle(event.currentTarget);
   }
 
-  return <button ref={buttonRef} className="goals-tab" type="button" aria-label="Goals" title={expanded ? 'Goalsを閉じる' : 'Goalsを開く'}
+  return <button ref={buttonRef} className="goals-tab" type="button" aria-label="Goals" title={expanded ? 'Close Goals' : 'Open Goals'}
     aria-controls="selected-detail" aria-expanded={expanded}
     onPointerDown={startSwipe} onPointerUp={completeSwipe} onPointerCancel={stopSwipe} onLostPointerCapture={stopSwipe}
     onClick={(event) => {

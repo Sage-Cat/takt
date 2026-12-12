@@ -23,9 +23,9 @@ export function ProposalPanel({ controls, placement, focus, loading, onFocused, 
     onFocused?.();
   }, [focus, activeProposalId, onFocused]);
 
-  const title = loading ? '登録案' : `登録案 (${proposals.length})`;
+  const title = loading ? 'Goal proposals' : `Goal proposals (${proposals.length})`;
   const content = <>
-    {placement.kind === 'inline' && proposals.length > 0 && <div className="proposal-choices" role="group" aria-label="登録案を選択">
+    {placement.kind === 'inline' && proposals.length > 0 && <div className="proposal-choices" role="group" aria-label="Choose a goal proposal">
       {proposals.map(({ proposalId, title, repository }) => (
         <button type="button" key={proposalId} aria-pressed={proposalId === activeProposalId} onClick={() => onSelect(proposalId)}>
           <span>{title}</span><span className="small">{repository}</span>
@@ -43,20 +43,20 @@ export function ProposalPanel({ controls, placement, focus, loading, onFocused, 
   const panelId = placement.kind === 'detail' ? 'proposal' : 'manager-proposal';
   return <div id={panelId} className={placement.kind === 'detail' ? 'goal-proposals' : undefined}>
     {placement.kind === 'detail'
-      ? loading ? <p className="small" role="status">読み込み中</p> : content
+      ? loading ? <p className="small" role="status">Loading</p> : content
       : <details className="proposal-list" open={placement.open} hidden={proposals.length === 0}
         onToggle={(event) => { if (event.target === event.currentTarget) placement.onToggle(event.currentTarget.open); }}>
         <summary>{title}</summary>{content}
       </details>}
     <p id={`${panelId}-status`} className="small" role="status">{decision?.message}</p>
     {(observedVerification || verification !== undefined) && <p className="small" role="status">
-      {observedVerification ? 'Quintで検証中' : verification?.message}
+      {observedVerification ? 'Verifying with Quint' : verification?.message}
     </p>}
     {priorDecisions.map(({ key, title, message, recheck, retry, release }) => (
       <div key={key} className="small scope">
         <p role="status">{title} · {message}</p>
-        {recheck && <button type="button" aria-label={`${title}の結果を確認`} onClick={recheck}>結果を確認</button>}
-        {retry && <button type="button" aria-label={`${title}の同じ操作を再試行`} onClick={retry}>同じ操作を再試行</button>}
+        {recheck && <button type="button" aria-label={`Check result for ${title}`} onClick={recheck}>Check result</button>}
+        {retry && <button type="button" aria-label={`Retry the same operation for ${title}`} onClick={retry}>Retry the same operation</button>}
         {release && <button type="button" onClick={release}>{RELEASE_UNCONFIRMED_LABEL}</button>}
       </div>
     ))}
@@ -79,34 +79,34 @@ function ProposalCard({ proposal, headingRef, canDecide, showDecisions, createIs
 }) {
   const issueChoiceName = useId();
   const fields = [
-    ['受け入れ条件', proposal.acceptanceCriteria],
-    ['制約', proposal.constraints],
-    ['対象外', proposal.outOfScope],
+    ['Acceptance criteria', proposal.acceptanceCriteria],
+    ['Constraints', proposal.constraints],
+    ['Out of scope', proposal.outOfScope],
   ] as const;
   return (
     <section className="proposal">
       <h2 ref={headingRef} tabIndex={-1}>{proposal.title}</h2><MarkdownView text={proposal.objective} />
       <dl>
-        <dt>リポジトリ</dt><dd>{proposal.repository}</dd>
-        {showVerification && <><dt>版</dt><dd>{proposal.revision}</dd></>}
-        {proposal.quintVerified && <><dt>Quint</dt><dd>検証済み</dd></>}
+        <dt>Repository</dt><dd>{proposal.repository}</dd>
+        {showVerification && <><dt>Revision</dt><dd>{proposal.revision}</dd></>}
+        {proposal.quintVerified && <><dt>Quint</dt><dd>Verified</dd></>}
         {fields.map(([name, entries]) => entries.length > 0 && <Fragment key={name}><dt>{name}</dt><dd>
           <ul>{entries.map((entry, index) => <li key={index}><MarkdownView text={entry} /></li>)}</ul>
         </dd></Fragment>)}
       </dl>
       {showDecisions && createIssue !== undefined && <fieldset className="scope proposal-issue" disabled={!canDecide}>
-        <legend>追跡用 Issue</legend>
-        <label><input type="radio" name={issueChoiceName} checked={!createIssue} onChange={() => onIssueChoice(false)} /> 作らない</label>
-        <label><input type="radio" name={issueChoiceName} checked={createIssue} onChange={() => onIssueChoice(true)} /> 作る</label>
+        <legend>Tracking issue</legend>
+        <label><input type="radio" name={issueChoiceName} checked={!createIssue} onChange={() => onIssueChoice(false)} /> Do not create</label>
+        <label><input type="radio" name={issueChoiceName} checked={createIssue} onChange={() => onIssueChoice(true)} /> Create</label>
       </fieldset>}
       <div className="scope">
-        {showVerification && <button type="button" disabled={!canVerify} onClick={() => onAct('quint')}>Quintで検証</button>}
+        {showVerification && <button type="button" disabled={!canVerify} onClick={() => onAct('quint')}>Verify with Quint</button>}
         {showDecisions ? <>
-          <button type="button" className="primary" disabled={!canDecide} onClick={() => onAct('approve')}>承認</button>
-          <button type="button" disabled={!canDecide} onClick={() => onAct('dismiss')}>見送る</button>
-        </> : <p className="small">接続中の daemon では Web から登録案を変更できません。</p>}
-        {onRecheck !== undefined && <button type="button" onClick={onRecheck}>結果を確認</button>}
-        {onRetry !== undefined && <button type="button" onClick={onRetry}>同じ操作を再試行</button>}
+          <button type="button" className="primary" disabled={!canDecide} onClick={() => onAct('approve')}>Approve</button>
+          <button type="button" disabled={!canDecide} onClick={() => onAct('dismiss')}>Dismiss</button>
+        </> : <p className="small">The connected daemon does not support changing goal proposals from the Web UI.</p>}
+        {onRecheck !== undefined && <button type="button" onClick={onRecheck}>Check result</button>}
+        {onRetry !== undefined && <button type="button" onClick={onRetry}>Retry the same operation</button>}
         {onRelease !== undefined && <button type="button" onClick={onRelease}>{RELEASE_UNCONFIRMED_LABEL}</button>}
       </div>
     </section>
