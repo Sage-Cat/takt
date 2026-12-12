@@ -329,7 +329,7 @@ Key properties:
 
 ### Implementation Example: TAKT
 
-[TAKT](https://github.com/nrslib/takt) implements Faceted Prompting using YAML-based workflow definitions. Builtin facets can be referenced directly by bare name in each step. Section maps are optional and only needed for custom aliases (name differs from file name):
+[TAKT](../README.md) implements Faceted Prompting using YAML-based workflow definitions. Builtin facets can be referenced directly by bare name in each step. Section maps are optional and only needed for custom aliases (name differs from file name):
 
 ```yaml
 name: my-workflow

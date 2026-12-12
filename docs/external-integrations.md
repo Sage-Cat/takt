@@ -12,7 +12,7 @@ Workflows, facets, and scripts for using a particular development method with TA
 
 | Integration | Description |
 |-------------|-------------|
-| [j5ik2o/takt-sdd](https://github.com/j5ik2o/takt-sdd) | An SDD kit with workflows and facets from requirements through implementation and validation. Supports Claude and Codex. Install with `npm install -g takt-sdd`. |
+| `takt-sdd` | An SDD kit with workflows and facets from requirements through implementation and validation. Supports Claude and Codex. Install with `npm install -g takt-sdd`. |
 
 ## Audit Trail / Receipt Signing
 
@@ -24,7 +24,7 @@ Workflows, facets, and scripts for using a particular development method with TA
 
 | Integration | Description |
 |-------------|-------------|
-| [kanae-chaika/takt-dashboard](https://github.com/kanae-chaika/takt-dashboard) | A read-only local web dashboard for watching runs started from the CLI across repositories and worktrees. Shows the timeline, judge results, provider switches, and reports. No dependencies. Install with `npm install -g takt-dashboard`. |
+| `takt-dashboard` | A read-only local web dashboard for watching runs started from the CLI across repositories and worktrees. Shows the timeline, judge results, provider switches, and reports. No dependencies. Install with `npm install -g takt-dashboard`. |
 
 ## Runtime MCP vs legacy workflow `mcp_servers`
 

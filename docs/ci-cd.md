@@ -4,7 +4,7 @@ This guide explains how to run TAKT from CI/CD pipelines. It covers a GitHub Act
 
 ## GitHub Actions
 
-TAKT provides the official [takt-action](https://github.com/nrslib/takt-action) for GitHub Actions integration.
+TAKT provides the official `takt-action` for GitHub Actions integration.
 
 ### Complete Workflow Example
 

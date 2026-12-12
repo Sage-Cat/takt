@@ -189,12 +189,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nrslib/takt.git"
+    "url": "git+https://github.com/Sage-Cat/takt.git"
   },
   "bugs": {
-    "url": "https://github.com/nrslib/takt/issues"
+    "url": "https://github.com/Sage-Cat/takt/issues"
   },
-  "homepage": "https://github.com/nrslib/takt#readme",
+  "homepage": "https://github.com/Sage-Cat/takt#readme",
   "type": "module",
   "imports": {
     "#deepseek-brand": {

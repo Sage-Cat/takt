@@ -626,7 +626,7 @@ takt --pipeline --task "Fix bug" --quiet
 
 In pipeline mode, PRs are not created unless `--auto-pr` is specified.
 
-**GitHub Integration:** When using TAKT in GitHub Actions, see [takt-action](https://github.com/nrslib/takt-action). You can automate PR reviews and task execution.
+**GitHub Integration:** When using TAKT in GitHub Actions, see `takt-action`. You can automate PR reviews and task execution.
 
 ## Utility Commands
 

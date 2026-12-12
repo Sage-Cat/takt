@@ -11,7 +11,6 @@
   <a href="https://github.com/Sage-Cat/takt/stargazers"><img src="https://img.shields.io/github/stars/Sage-Cat/takt?logo=github&label=stars" alt="GitHub stars"></a>
   <a href="https://github.com/Sage-Cat/takt/actions/workflows/ci.yml"><img src="https://github.com/Sage-Cat/takt/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/Sage-Cat/takt" alt="license"></a>
-  <a href="https://discord.gg/R2Xz3uYWxD"><img src="https://img.shields.io/badge/dynamic/json?label=discord&query=approximate_member_count&url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FR2Xz3uYWxD%3Fwith_counts%3Dtrue&suffix=%20members&logo=discord&logoColor=white&color=5865F2" alt="Discord members"></a>
 </p>
 
 <p align="center">
@@ -20,7 +19,7 @@
   </a>
 </p>
 
-This English-language fork of TAKT is maintained by [Sage-Cat](https://github.com/Sage-Cat). It is based on the [original TAKT project](https://github.com/nrslib/takt).
+This English-language fork of TAKT is maintained by [Sage-Cat](https://github.com/Sage-Cat). It is based on TAKT by Masanobu Naruse.
 
 TAKT is an open-source CLI that turns AI coding agents into repeatable development workflows. Define planning, implementation, review, fix loops, human checkpoints, permissions, and output contracts in YAML, then run tasks with isolated worktrees and traceable logs.
 
@@ -491,7 +490,7 @@ See the [Workflow Guide](./docs/workflows.md) for details. The list of builtin p
 
 ## CI/CD
 
-TAKT provides [takt-action](https://github.com/nrslib/takt-action) for GitHub Actions:
+TAKT provides `takt-action` for GitHub Actions:
 
 ```yaml
 - uses: nrslib/takt-action@main
@@ -532,7 +531,7 @@ Workflow definitions are stored under `workflows/`.
 
 TAKT workflows can express SDD stages with output contracts and review steps.
 
-The community project [j5ik2o/takt-sdd](https://github.com/j5ik2o/takt-sdd) provides workflows and facets for requirements, implementation, and validation. It supports Claude and Codex. Install it with:
+The community project `takt-sdd` provides workflows and facets for requirements, implementation, and validation. It supports Claude and Codex. Install it with:
 
 ```bash
 npm install -g takt-sdd
@@ -580,7 +579,7 @@ The upstream TAKT project receives support from [CodeRabbit](https://coderabbit.
 
 ## Community
 
-Join the [TAKT Discord](https://discord.gg/R2Xz3uYWxD) for questions, discussions, and updates.
+Use [GitHub Issues](https://github.com/Sage-Cat/takt/issues) to report problems or request changes to this fork.
 
 ## Contributing
 
