@@ -55,11 +55,11 @@ export function buildTaskPullRequestBody(options: TaskPullRequestBodyOptions): s
   if (options.reportSummary) {
     sections.push(formatRunReportSummary(options.reportSummary));
     if (options.taskKind === 'failed' && options.reportSummary.unverifiedGates.length > 0) {
-      sections.push('Continued Gate PR CI I’ll run it with you.');
+      sections.push('The remaining checks will run in the pull request CI.');
     }
   }
   if (options.worktreeSummary.length > 0) {
-    sections.push('## Work Tree Differential', options.worktreeSummary);
+    sections.push('## Worktree changes', options.worktreeSummary);
   }
   return sections.join('\n\n');
 }
@@ -78,13 +78,13 @@ function displayPreview(
 ): void {
   const files = worktreeSummary.files.length > 0
     ? worktreeSummary.files.map(sanitizeTerminalText).join('\n')
-    : '(Only commit changes)';
+    : '(Committed changes only)';
   if (existingPrNumber !== undefined) {
-    info(`PR #${existingPrNumber} Update Preview\n Brunch: ${sanitizeTerminalText(branch)}\n Commit target file:\n${files}`);
+    info(`PR #${existingPrNumber} update preview\n Branch: ${sanitizeTerminalText(branch)}\n Files to commit:\n${files}`);
     return;
   }
   const previewBody = body.split('\n').map(sanitizeTerminalText).join('\n');
-  info(`PR Preview\n Brunch: ${sanitizeTerminalText(branch)}\n Commit target file:\n${files}\n\n Text:\n${previewBody}`);
+  info(`PR preview\n Branch: ${sanitizeTerminalText(branch)}\n Files to commit:\n${files}\n\n Body:\n${previewBody}`);
 }
 
 async function publishExistingPrMergeTask(
@@ -128,7 +128,7 @@ async function publishExistingPrMergeTask(
   assertSavedPrMergeIdentity(data, latest, prNumber);
   if (latest.headSha !== pushedHeadSha) throw new Error('Pull request head changed during publication');
 
-  success(`Existing PR #${prNumber} Updated.`);
+  success(`Updated PR #${prNumber}.`);
   return true;
 }
 
@@ -137,7 +137,7 @@ export async function createPullRequestForTask(
   task: TaskListItem,
 ): Promise<boolean> {
   if (!task.branch) {
-    error(`PR Canceled: Task ${sanitizeTerminalText(task.name)} not set the branch.`);
+    error(`PR publication canceled: task ${sanitizeTerminalText(task.name)} has no branch.`);
     return false;
   }
   if (!validateWorktreeTarget(task, 'PR creation')) {
@@ -155,7 +155,7 @@ export async function createPullRequestForTask(
   try {
     const currentBranch = getCurrentBranch(worktreePath);
     if (currentBranch === 'HEAD' || currentBranch !== branch) {
-      error(`PR Canceled: worktree current branch (${currentBranch}) and target branches (${branch}) not matched.`);
+      error(`PR publication canceled: worktree branch (${currentBranch}) does not match the target branch (${branch}).`);
       return false;
     }
     if (mergeTask) {
@@ -185,13 +185,13 @@ export async function createPullRequestForTask(
       worktreeSummary: worktreeSummary.text,
     });
   } catch (err) {
-    error(`PR Canceled: Failed to prepare: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR publication canceled: preparation failed: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
   displayPreview(branch, worktreeSummary, body, mergeTask ? task.data!.pr_number : undefined);
   const confirmed = await confirmWithCancel(
-    `${mergeTask ? 'Existing PR How to update' : 'PR How to create'}: ${sanitizeTerminalText(task.name)}?`, false);
+    `${mergeTask ? 'Update existing PR for' : 'Create a PR for'} ${sanitizeTerminalText(task.name)}?`, false);
   if (confirmed.kind === 'cancelled' || !confirmed.value) {
     return false;
   }
@@ -205,7 +205,7 @@ export async function createPullRequestForTask(
       autoCommitOptions,
     );
   } catch (err) {
-    error(`PR Canceled: Commit failed: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR publication canceled: commit failed: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
@@ -215,7 +215,7 @@ export async function createPullRequestForTask(
         projectDir, { ...task, worktreePath, branch }, mergeDetails!, mergeBaseRepositoryUrl!, autoCommitOptions,
       );
     } catch (err) {
-      error(`PR Failed to update: ${sanitizeTerminalText(getErrorMessage(err))}`);
+      error(`Could not update the PR: ${sanitizeTerminalText(getErrorMessage(err))}`);
       return false;
     }
   }
@@ -223,7 +223,7 @@ export async function createPullRequestForTask(
   try {
     publishTaskBranch(worktreePath, projectDir, branch);
   } catch (err) {
-    error(`PR Canceled: failed to publish a branch: ${sanitizeTerminalText(getErrorMessage(err))}`);
+    error(`PR publication canceled: could not publish the branch: ${sanitizeTerminalText(getErrorMessage(err))}`);
     return false;
   }
 
@@ -240,17 +240,17 @@ export async function createPullRequestForTask(
   }, projectDir);
 
   if (!result.success) {
-    error(`PR failed to create: ${result.error}`);
+    error(`Could not create the PR: ${result.error}`);
     return false;
   }
 
-  success(existingPr ? `Existing PR Use: ${result.url}` : `PR Created: ${result.url}`);
+  success(existingPr ? `Reused existing PR: ${result.url}` : `Created PR: ${result.url}`);
 
   if (task.kind === 'pr_failed') {
     try {
       new TaskRunner(projectDir).completePublishedTask(task.name, result.url);
     } catch (err) {
-      error(`PR has been published, but tasks ${sanitizeTerminalText(task.name)}  completed can not be saved as: ${sanitizeTerminalText(getErrorMessage(err))}\ntakt list check the state,pr_failed In the case Create PR try again. Existing PR Reuse`);
+      error(`The PR was published, but task ${sanitizeTerminalText(task.name)} could not be marked complete: ${sanitizeTerminalText(getErrorMessage(err))}\nCheck the task in takt list. If its status is pr_failed, retry Create PR to reuse the published PR.`);
       return false;
     }
   }
