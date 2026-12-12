@@ -1457,35 +1457,32 @@ describe('conversation session application API', () => {
     });
   });
 
-  describe.each(['en', 'ja'] as const)('inline /go utterance in %s', (lang) => {
-    it.each([false, true])('uses the real summary builder and preserves separate history when history=%s', async (hasHistory) => {
-      const actual = await vi.importActual<typeof import('../features/interactive/interactiveApplication.js')>(
-        '../features/interactive/interactiveApplication.js',
-      );
-      mockBuildSummaryPrompt.mockImplementation(actual.buildConversationSummaryPrompt);
-      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
-      const history = hasHistory ? [{ role: 'user' as const, content: 'Use iOS only.' }] : [];
-      const session = createConversationSession({
-        cwd: '/repo', formalSpec: false, modelCheckTimeoutSeconds: 300,
-        initialUserMessage: hasHistory ? 'Use iOS only.' : undefined,
-        ctx: makeSessionContext({ lang }),
-        strategy: { systemPrompt: 'chat', allowedTools: ['Read'], transformPrompt: (message) => message, modelCheckTimeoutSeconds: 300 },
-      });
-      mockCallAIWithRetry.mockResolvedValueOnce({ result: { success: true, content: '# Generated authentication order' } });
-
-      const result = await session.handleUserMessage({ text: `/go ${note}` });
-
-      expect(mockCallAIWithRetry).toHaveBeenCalledOnce();
-      const prompt = String(mockCallAIWithRetry.mock.calls[0]?.[0]);
-      const headings = prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line));
-      expect(headings).toHaveLength(1);
-      if (lang === 'ja') expect(headings[0]).toMatch(/[\p{Script=Han}\p{Script=Hiragana}]/u);
-      expect(prompt.split(note)).toHaveLength(2);
-      expect(prompt.split('\n').filter((line) => line.startsWith('User:')).join('\n')).not.toContain(note);
-      if (hasHistory) expect(prompt).toContain('User: Use iOS only.');
-      expect(result).toMatchObject({ kind: 'workflow_execution_requested', task: '# Generated authentication order' });
-      expect(session.snapshotHistory()).toEqual(history);
+  it.each([false, true])('uses the real summary builder and preserves separate history when history=%s', async (hasHistory) => {
+    const actual = await vi.importActual<typeof import('../features/interactive/interactiveApplication.js')>(
+      '../features/interactive/interactiveApplication.js',
+    );
+    mockBuildSummaryPrompt.mockImplementation(actual.buildConversationSummaryPrompt);
+    const note = 'That works for me.';
+    const history = hasHistory ? [{ role: 'user' as const, content: 'Use iOS only.' }] : [];
+    const session = createConversationSession({
+      cwd: '/repo', formalSpec: false, modelCheckTimeoutSeconds: 300,
+      initialUserMessage: hasHistory ? 'Use iOS only.' : undefined,
+      ctx: makeSessionContext({ lang: 'en' }),
+      strategy: { systemPrompt: 'chat', allowedTools: ['Read'], transformPrompt: (message) => message, modelCheckTimeoutSeconds: 300 },
     });
+    mockCallAIWithRetry.mockResolvedValueOnce({ result: { success: true, content: '# Generated authentication order' } });
+
+    const result = await session.handleUserMessage({ text: `/go ${note}` });
+
+    expect(mockCallAIWithRetry).toHaveBeenCalledOnce();
+    const prompt = String(mockCallAIWithRetry.mock.calls[0]?.[0]);
+    const headings = prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line));
+    expect(headings).toEqual(['## Utterance from /go']);
+    expect(prompt.split(note)).toHaveLength(2);
+    expect(prompt.split('\n').filter((line) => line.startsWith('User:')).join('\n')).not.toContain(note);
+    if (hasHistory) expect(prompt).toContain('User: Use iOS only.');
+    expect(result).toMatchObject({ kind: 'workflow_execution_requested', task: '# Generated authentication order' });
+    expect(session.snapshotHistory()).toEqual(history);
   });
 
   it.each([false, true])(

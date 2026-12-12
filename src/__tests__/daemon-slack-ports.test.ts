@@ -374,7 +374,7 @@ it.each([undefined, '1700000000.000000'])('routes shared-channel speech with par
       { channelId: 'C0DIR', parentTs: threadTs ?? '1700000000.000001' },
       expect.stringContaining(getLabel('director.slackAcceptance', 'en', { id: 'director-operation' })), expect.any(Array));
     expect(client.postMessage).toHaveBeenCalledExactlyOnceWith('C0DIR',
-      getLabel('director.slackStatuses.result', 'en') + '\n\n Waiting for confirmation', expect.arrayContaining([{ type: 'markdown', text: 'Waiting for confirmation' }]));
+      getLabel('director.slackStatuses.result', 'en') + '\n\nWaiting for confirmation', expect.arrayContaining([{ type: 'markdown', text: 'Waiting for confirmation' }]));
     expect(managerPort.receive).not.toHaveBeenCalled();
     ports.stopAccepting();
     await receive(message({ channel: 'C0DIR' }));

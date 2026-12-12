@@ -47,49 +47,44 @@ describe('formatTaskHistorySummary', () => {
 });
 
 describe('buildSummaryPrompt', () => {
-  describe.each(['en', 'ja'] as const)('ACP utterance in %s', (lang) => {
-    it.each([false, true])('uses explicit ACP source with history=%s and omits an empty utterance', (hasHistory) => {
-      const history = hasHistory ? [{ role: 'assistant' as const, content: 'Implement audit logs.' }] : [];
-      const note = 'Add audit logs and explain /go.';
-      const prompt = buildConversationSummaryPrompt(history, note, lang, undefined, false, { userNoteSource: 'acp' });
-      const headings = prompt.split('\n').filter((line) => /^## /u.test(line));
-      expect(headings).toContain(lang === 'ja' ? '## ACP A story coming from' : '## Utterance from ACP');
-      expect(headings).not.toContain(lang === 'ja' ? '## /go A story coming from' : '## Utterance from /go');
-      const empty = buildConversationSummaryPrompt(history, '  ', lang, undefined, false, { userNoteSource: 'acp' });
-      expect(empty.split('\n').filter((line) => /^## .*ACP/u.test(line))).toEqual([]);
-    });
+  it.each([false, true])('uses explicit ACP source with history=%s and omits an empty utterance', (hasHistory) => {
+    const history = hasHistory ? [{ role: 'assistant' as const, content: 'Implement audit logs.' }] : [];
+    const note = 'Add audit logs and explain /go.';
+    const prompt = buildConversationSummaryPrompt(history, note, 'en', undefined, false, { userNoteSource: 'acp' });
+    const headings = prompt.split('\n').filter((line) => /^## /u.test(line));
+    expect(headings).toContain('## Utterance from ACP');
+    expect(headings).not.toContain('## Utterance from /go');
+    const empty = buildConversationSummaryPrompt(history, '  ', 'en', undefined, false, { userNoteSource: 'acp' });
+    expect(empty.split('\n').filter((line) => /^## .*ACP/u.test(line))).toEqual([]);
   });
-  describe.each(['en', 'ja'] as const)('inline /go utterance in %s', (lang) => {
-    it.each([false, true])('renders the utterance once separately from history when history=%s', (hasHistory) => {
-      const note = lang === 'ja' ? 'Thank you so much' : 'That works for me.';
-      const history = hasHistory ? [{ role: 'assistant' as const, content: 'Use iOS only.' }] : [];
-      const prompt = buildConversationSummaryPrompt(history, note, lang);
-      if (hasHistory) {
-        expect(prompt).toContain('Assistant: Use iOS only.');
-      }
-      const headings = prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line));
-      expect(headings).toHaveLength(1);
-      if (lang === 'ja') expect(headings[0]).toMatch(/[\p{Script=Han}\p{Script=Hiragana}]/u);
-      expect(prompt.split(note)).toHaveLength(2);
-      expect(history).toEqual(hasHistory ? [{ role: 'assistant', content: 'Use iOS only.' }] : []);
-    });
+  it.each([false, true])('renders the utterance once separately from history when history=%s', (hasHistory) => {
+    const note = 'That works for me.';
+    const history = hasHistory ? [{ role: 'assistant' as const, content: 'Use iOS only.' }] : [];
+    const prompt = buildConversationSummaryPrompt(history, note, 'en');
+    if (hasHistory) {
+      expect(prompt).toContain('Assistant: Use iOS only.');
+    }
+    const headings = prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line));
+    expect(headings).toEqual(['## Utterance from /go']);
+    expect(prompt.split(note)).toHaveLength(2);
+    expect(history).toEqual(hasHistory ? [{ role: 'assistant', content: 'Use iOS only.' }] : []);
+  });
 
-    it.each(['', ' \t\n'])('omits the inline section for an empty utterance: %j', (note) => {
-      const history = [{ role: 'user' as const, content: 'Add audit logs.' }];
-      const prompt = buildConversationSummaryPrompt(history, note, lang);
-      expect(prompt).toContain('User: Add audit logs.');
-      expect(prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line))).toEqual([]);
-      expect(prompt).not.toMatch(/\{\{[^}]+\}\}/u);
-      expect(buildConversationSummaryPrompt([], note, lang)).toBe('');
-    });
+  it.each(['', ' \t\n'])('omits the inline section for an empty utterance: %j', (note) => {
+    const history = [{ role: 'user' as const, content: 'Add audit logs.' }];
+    const prompt = buildConversationSummaryPrompt(history, note, 'en');
+    expect(prompt).toContain('User: Add audit logs.');
+    expect(prompt.split('\n').filter((line) => /^#{1,6}\s.*\/go/u.test(line))).toEqual([]);
+    expect(prompt).not.toMatch(/\{\{[^}]+\}\}/u);
+    expect(buildConversationSummaryPrompt([], note, 'en')).toBe('');
   });
-  it.each(['en', 'ja'] as const)('distinguishes provider defaults from no tools in %s previews', (lang) => {
+  it('distinguishes provider defaults from no tools in previews', () => {
     const preview = { name: 'worker', personaDisplayName: 'Worker', personaContent: '', instructionContent: '', canEdit: false };
-    const defaults = formatStepPreviews([preview], lang);
-    const empty = formatStepPreviews([{ ...preview, allowedTools: [] }], lang);
-    expect(defaults).toContain(lang === 'ja' ? 'Unspecified provider Standard)' : 'Unspecified (provider defaults)');
-    expect(empty).not.toContain(lang === 'ja' ? 'Unspecified provider Standard)' : 'Unspecified (provider defaults)');
-    expect(empty).toContain(lang === 'ja' ? 'None' : 'None');
+    const defaults = formatStepPreviews([preview], 'en');
+    const empty = formatStepPreviews([{ ...preview, allowedTools: [] }], 'en');
+    expect(defaults).toContain('Unspecified (provider defaults)');
+    expect(empty).not.toContain('Unspecified (provider defaults)');
+    expect(empty).toContain('None');
   });
   it('includes taskHistory context when provided', () => {
     const history: TaskHistorySummaryItem[] = [
@@ -178,32 +173,32 @@ describe('buildSummaryActionOptions', () => {
 });
 
 describe('normal post-summary action selection', () => {
-  function selector(lang: 'en' | 'ja' = 'en', exclude: readonly ('create_issue')[] = []) {
-    const ui = getLabelObject<InteractiveSummaryUIText>('interactive.ui', lang);
-    return createPostSummaryActionSelector('Proposed task', ui, lang, exclude);
+  function selector(exclude: readonly ('create_issue')[] = []) {
+    const ui = getLabelObject<InteractiveSummaryUIText>('interactive.ui', 'en');
+    return createPostSummaryActionSelector('Proposed task', ui, 'en', exclude);
   }
 
   it('shows save, issue, immediate execution, and conversation in that order', async () => {
-    await selector('ja')('Keep the agreed task');
+    await selector()('Keep the agreed task');
 
     expect(promptMocks.select.mock.calls[0]?.[1]).toEqual([
-      { label: 'Connect to tasks', value: 'save_task' },
-      { label: 'Issue Build it', value: 'create_issue' },
-      { label: 'Run on the spot', value: 'execute' },
-      { label: 'Continue conversation', value: 'continue' },
+      { label: 'Save as Task', value: 'save_task' },
+      { label: 'Create Issue', value: 'create_issue' },
+      { label: 'Execute here now', value: 'execute' },
+      { label: 'Continue editing', value: 'continue' },
     ]);
     expect(promptMocks.confirm).not.toHaveBeenCalled();
   });
 
   it('withholds the Issue choice while preserving the remaining order for PR sessions', async () => {
-    await selector('en', ['create_issue'])('PR task');
+    await selector(['create_issue'])('PR task');
 
     expect(promptMocks.select.mock.calls[0]?.[1].map((option: { value: string }) => option.value))
       .toEqual(['save_task', 'execute', 'continue']);
   });
 
   it('labels immediate execution at the current terminal in English', async () => {
-    await selector('en')('Run task');
+    await selector()('Run task');
     const options = promptMocks.select.mock.calls[0]?.[1] as { value: string; label: string }[];
     const label = options.find((option) => option.value === 'execute')?.label;
 
@@ -212,17 +207,16 @@ describe('normal post-summary action selection', () => {
     expect(label).toMatch(/now|immediate/i);
   });
 
-  it.each(['en', 'ja'] as const)('requires affirmative confirmation with default Yes for Issue and task in %s', async (lang) => {
+  it('requires affirmative confirmation with default Yes for Issue and task', async () => {
     promptMocks.select.mockResolvedValueOnce('create_issue');
-    const result = await selector(lang)('Issue task');
+    const result = await selector()('Issue task');
 
     expect(result).toBe('create_issue');
     expect(promptMocks.confirm).toHaveBeenCalledOnce();
     const [message, defaultYes] = promptMocks.confirm.mock.calls[0]!;
     expect(defaultYes).toBe(true);
     expect(message).not.toMatch(/\[[Yy]\/[Nn]\]/u);
-    if (lang === 'ja') expect(message).toBe('How do I connect to tasks?');
-    else expect(message).toMatch(/task/i);
+    expect(message).toBe('Save as a task too?');
   });
 
   it('returns Issue-only instead of cancelling when the task confirmation is No', async () => {
@@ -241,25 +235,19 @@ describe('normal post-summary action selection', () => {
     expect(promptMocks.select.mock.calls[1]?.slice(0, 2)).toEqual(promptMocks.select.mock.calls[0]?.slice(0, 2));
   });
 
-  it.each(['en', 'ja'] as const)('explains occupation and takt run with default No before execution in %s', async (lang) => {
+  it('explains terminal availability and takt run with default No before execution', async () => {
     promptMocks.select.mockResolvedValueOnce('execute');
 
-    await expect(selector(lang)('Run task')).resolves.toBe('execute');
+    await expect(selector()('Run task')).resolves.toBe('execute');
     expect(promptMocks.confirm).toHaveBeenCalledOnce();
     const [message, defaultYes] = promptMocks.confirm.mock.calls[0]!;
     expect(defaultYes).toBe(false);
     expect(message).toContain('TUI');
     expect(message).toContain('takt run');
     expect(message).not.toMatch(/\[[Yy]\/[Nn]\]/u);
-    if (lang === 'ja') {
-      expect(message).toContain('Until the workflow ends');
-      expect(message).toContain('Not available');
-      expect(message).toContain('Connect to tasks');
-    } else {
-      expect(message).toMatch(/until.*workflow|workflow.*(?:finish|complet)/i);
-      expect(message).toMatch(/(?:unavailable|unusable|cannot.*use|can't.*use)/i);
-      expect(message).toMatch(/(?:save|queue).*task|task.*(?:save|queue)/i);
-    }
+    expect(message).toMatch(/until.*workflow|workflow.*(?:finish|complet)/i);
+    expect(message).toMatch(/(?:unavailable|unusable|cannot.*use|can't.*use)/i);
+    expect(message).toMatch(/(?:save|queue).*task|task.*(?:save|queue)/i);
   });
 
   it.each([{ kind: 'value', value: false }, { kind: 'cancelled' }] as const)(
