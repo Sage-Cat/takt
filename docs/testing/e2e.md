@@ -1,430 +1,120 @@
-# E2Eテスト概要
-E2Eテストの目的・前提条件・実行方法をまとめた索引です。
-E2Eテストを追加・変更した場合は、このドキュメントも更新してください。
+# End-to-end tests
 
-daemon の mock E2E（`e2e/specs/daemon.e2e.ts`）は、専用入口からの起動、manager・director のターン実行、manager の HTTP MCP 呼出し、会話の保存と再起動後の復元、停止を確認する。実 PTY では manager の複数行下書きへの BEL/ST（ESC \\）終端の分割 OSC 1337 画像挿入、カーソル位置と末尾本文の保持、不正画像の通知、その後の本文だけの送信と固有の応答完了、provider 境界での永続パスの読取と切断後の画像保持も確認する。node-pty と build 済み dist が必要。実 provider、OS clipboard、GitHub は使わない。
+This guide describes the E2E suites, how to run them, and what they verify. Update it when you add or change a suite.
 
-画像入力の検証では、不正画像の通知後に送った本文だけの二件目が provider へ届き、画像を引き継がないことも確認する。
+## Prerequisites and isolation
 
-## 前提条件
-- `gh` CLI が利用可能で、対象GitHubアカウントでログイン済みであること。
-- `takt-testing` リポジトリが対象アカウントに存在すること（E2Eがクローンして使用）。
-- Task run auto PRはビルド済みのMCPサーバーを使用するため、先に `npm run build` を実行すること。GitHub APIとGitのクローン・プッシュの両方で、認証してテストリポジトリへアクセスできることと、実プロバイダーを利用できることが必要。mock実行やGitHubを利用できない場合のスキップでは、実PRの作成は検証されない。
-- 必要に応じて `TAKT_E2E_PROVIDER` を設定すること（例: `claude-sdk` / `claude`（SDK別名）/ `claude-headless` / `codex` / `cursor` / `opencode`）。
-- `TAKT_E2E_PROVIDER=cursor` の場合は `cursor-agent` CLI が利用可能で、認証済みであること。
-- `TAKT_E2E_PROVIDER=opencode` では OpenCode v2 CLI とモデルの指定が必要。npm スクリプト（`test:e2e:provider:opencode`）は `TAKT_E2E_MODEL` の既定値に `kimi-code-plan-global/k3` を使う。CLI の実行ファイルは `TAKT_OPENCODE_PATH` で指定できる。モデルには `team_leader` の構造化されたタスク分解ができる能力が必要で、`opencode/big-pickle` のような小型無料モデルでは分解に失敗する。
-- 実行時間が長いテストがあるため、タイムアウトに注意すること。
-- E2E用の一時リポジトリは `e2e/helpers/test-repo.ts` が作成する。mock 固定テストはローカルの bare origin を使い、GitHub 固有テストだけ `gh` でリポジトリをクローンする。
-- 対話UIを避けるため、E2E環境では `TAKT_NO_TTY=1` を設定してTTYを無効化する。
-- 実行ディレクトリの形式（macOSの例）:
-  - リポジトリクローン: `$(os.tmpdir())/takt-e2e-repo-<random>/`
-  - 実行環境: `$(os.tmpdir())/te-<random>/`
+- Build the CLI with `npm run build`. The daemon, PTY, and automatic pull request tests use entry points in `dist/`. PTY tests also need `node-pty`.
+- The mock suites use a local bare Git origin. GitHub-specific tests require an authenticated `gh` CLI and a `takt-testing` repository accessible to the account. Tests that create real pull requests also need Git clone and push access and a live provider. A skipped GitHub test gives no evidence of pull request creation.
+- Set `TAKT_E2E_PROVIDER` for a live provider. Cursor requires an authenticated `cursor-agent` CLI. OpenCode requires its v2 CLI (override with `TAKT_OPENCODE_PATH`) and a model that can return structured task decompositions for `team_leader`. The OpenCode npm script defaults `TAKT_E2E_MODEL` to `kimi-code-plan-global/k3`.
+- `e2e/helpers/test-repo.ts` creates a temporary repository. The clone and run environment use directories such as `$(os.tmpdir())/takt-e2e-repo-<random>/` and `$(os.tmpdir())/te-<random>/`.
+- `createIsolatedEnv()` copies `e2e/fixtures/config.e2e.yaml` to a temporary `$TAKT_CONFIG_DIR/config.yaml`. It sets `TAKT_NO_TTY=1` for noninteractive runs and disables sounds with `notification_sound: false`. Use `updateIsolatedConfig()` to override settings such as the provider or concurrency. The suite does not read `~/.takt/config.yaml`.
+- Long-running tests can require higher timeouts.
 
-## E2E用config.yaml
-- E2Eのグローバル設定は `e2e/fixtures/config.e2e.yaml` を基準に生成する。
-- `createIsolatedEnv()` は毎回一時ディレクトリ配下（`$TAKT_CONFIG_DIR/config.yaml`）にこの基準設定を書き出す。
-- E2E実行中の `takt` 内通知音は `notification_sound: false` で無効化する。
-- `npm run test:e2e` は成否にかかわらず最後に1回 macOS 通知を出し、終了コードはテスト結果を維持する。
-- 各スペックで `provider` や `concurrency` を変更する場合は、`updateIsolatedConfig()` を使って差分のみ上書きする。
-- `~/.takt/config.yaml` はE2Eでは参照されないため、通常実行の設定には影響しない。
+## Run commands
 
-## 実行コマンド
-- `npm run test:e2e:smoke`: 対象を絞った高速な mock E2E をローカルで実行する。Vitest設定のプロバイダーはデフォルトが `mock` のため、POSIXシェル・PowerShellのどちらでも環境変数を追加指定せずに実行できる。
-- `npm run test:e2e`: `test:e2e:mock` のラッパー。GitHub接続エラー検出とmacOS通知も行う。
-- `npm run test:e2e:mock`: mock固定のフルE2Eを複数シャードで並列実行。
-- `npm run test:e2e:mock:serial`: mock固定のフルE2Eを従来どおり単一Vitestプロセスで実行。
-- `npm run test:e2e:provider`: `claude-headless` / `claude-sdk` / `codex` / `opencode` の provider E2Eを通しで実行。
-- `npm run test:e2e:provider:claude`: `TAKT_E2E_PROVIDER=claude` で SDK 別名を検証。
-- `npm run test:e2e:provider:claude-headless`: `TAKT_E2E_PROVIDER=claude-headless` で headless CLI を検証。
-- `npm run test:e2e:provider:claude-sdk`: `TAKT_E2E_PROVIDER=claude-sdk` で実行。
-- `npm run test:e2e:provider:codex`: `TAKT_E2E_PROVIDER=codex` で実行。
-- `npm run test:e2e:provider:cursor`: `TAKT_AUTO_PR=false TAKT_E2E_PROVIDER=cursor` で実行（Cursor専用スイート: `add-and-run` / `goal-specification-file` / `worktree`）。
-- `npm run test:e2e:provider:opencode` は OpenCode v2 で実行する。モデルの既定値は `kimi-code-plan-global/k3`。
-- `TAKT_DEEPSEEK_HARNESS_LIVE=1 npm run test:deepseek-harness:live`: 明示的に有効にして、DeepSeek Harness の実 API を使うスモークテストを実行する。`DEEPSEEK_API_KEY` と対応するランタイムが必要。CI では実行しない。
-- `npm run test:e2e:all`: `mock` + `provider` を通しで実行。
-- `npm run test:e2e:claude`: `test:e2e:provider:claude` の別名。
-- `npm run test:e2e:codex`: `test:e2e:provider:codex` の別名。
-- `npm run test:e2e:cursor`: `test:e2e:provider:cursor` の別名。
-- `npm run test:e2e:opencode`: `test:e2e:provider:opencode` の別名。
-- `npx vitest run e2e/specs/add-and-run.e2e.ts`: 単体実行の例。
-- `npx vitest run --config vitest.config.e2e.structured-output.ts`: `structured-output.e2e.ts` を単独実行する専用 config。OpenCode v2で直接実行する場合は `TAKT_E2E_PROVIDER=opencode TAKT_E2E_MODEL=kimi-code-plan-global/k3 npx vitest run --config vitest.config.e2e.structured-output.ts` を使用する。
+| Command | Purpose |
+| --- | --- |
+| `npm run test:e2e:smoke` | Fast local mock coverage. No provider environment variable is needed in POSIX shells or PowerShell. |
+| `npm run test:e2e` | Wraps `test:e2e:mock`, detects GitHub connection errors, and posts one completion notification on macOS while preserving the exit status. |
+| `npm run test:e2e:mock` | Runs the full mock suite in parallel shards. |
+| `npm run test:e2e:mock:serial` | Runs the full mock suite in one Vitest process. Add `-- e2e/specs/machine-checks.e2e.ts` to run just that spec. |
+| `npm run test:e2e:provider` | Runs the Claude Headless, Claude SDK, Codex, and OpenCode provider suites. |
+| `npm run test:e2e:provider:<name>` | Runs one provider suite. Use `claude-headless`, `claude-sdk`, `claude` (SDK alias), `codex`, `opencode`, or `cursor`. The Cursor script disables automatic pull requests and covers task execution, goal specifications, and worktree isolation. |
+| `npm run test:e2e:all` | Runs the mock and provider suites. |
+| `npx vitest run e2e/specs/add-and-run.e2e.ts` | Runs one spec. |
+| `npx vitest run --config vitest.config.e2e.structured-output.ts` | Runs the structured-output spec. Set `TAKT_E2E_PROVIDER=opencode TAKT_E2E_MODEL=kimi-code-plan-global/k3` to use OpenCode. |
 
-provider E2E スクリプトの対象は `claude-sdk` / `claude`（SDK別名）/ `claude-headless` / `codex` / `cursor` / `opencode`。`copilot`、`kiro`、`devin`、`pi` には provider E2E の実行経路がない。
+The `test:e2e:claude`, `test:e2e:codex`, `test:e2e:cursor`, and `test:e2e:opencode` scripts alias the corresponding provider suites. Copilot, Kiro, Devin, and Pi have no provider E2E suite. GitHub Actions normally runs `test:e2e:mock`. Provider E2E requires live credentials and can incur charges. The owner can request targeted provider checks with the `/ci` comment command.
 
-`deepseek-harness` はローカル HTTP mock を使う SDK 統合テストとプロバイダーの単体テストで確認し、認証情報や課金を伴わない。`src/__tests__/deepseek-harness-client.test.ts` は、`managed/deepseek-harness` にインストールした固定バージョンの公式 TypeScript SDK・ランタイムをローカル HTTP mock に接続する heavy integration test で、`npm test -- src/__tests__/deepseek-harness-client.test.ts` から実行する。対象テストの前には、管理対象の依存パッケージと実 SDK の型の契約も検証する。`src/__tests__/deepseek-harness-sdk-probe.integration.test.ts` は公開 SDK のセッション継続の制約を記録し、`src/__tests__/deepseek-harness-provider.test.ts` はプロバイダーとの接続部分の動作を確認する。
+### DeepSeek Harness
 
-セッションは、ランタイムが稼働して対応設定が変わらない間だけ、複数ターンを FIFO で処理する。ランタイムの再起動・終了・設定変更後は保存済み履歴を継続できないため、新しい TAKT セッションまたは実行を開始してください。ランタイムの session-persistence プラグインは無効にし、SDK の通知に認証情報を含むエラー文があっても、ランタイムの JSONL セッションファイルには残さない。TAKT は継続拒否の判定に使う、秘密情報を含まないセッションマーカーを保持する。ランタイムをまたぐセッションの履歴保持は後続の対応予定。実 DeepSeek のスモークテストは明示的に有効にして実行し、通常 CI では実行しない。
+`npm test -- src/__tests__/deepseek-harness-client.test.ts` runs the managed SDK and runtime against a local HTTP mock and checks the SDK type contract. The managed SDK is installed under `managed/deepseek-harness`. `deepseek-harness-sdk-probe.integration.test.ts` covers session continuation limits and `deepseek-harness-provider.test.ts` covers the provider adapter. To explicitly opt into the live API smoke test outside CI, set `TAKT_DEEPSEEK_HARNESS_LIVE=1` and run `npm run test:deepseek-harness:live` with `DEEPSEEK_API_KEY` and the managed runtime available.
 
-GitHub Actions の CI（`ci.yml`）が実行する E2E は `test:e2e:mock` のみ。provider E2E は API 課金を伴うため CI には含めず、メンテナーが PR コメントコマンド `/ci`（OWNER 限定）で必要時にのみ実行する。
+Turns run in FIFO order while the same runtime and configuration remain active. Start a new TAKT session after replacing or reconfiguring the runtime. The persistence plug-in stays disabled, so SDK errors cannot leave credentials in runtime session JSONL. TAKT keeps only the session markers needed to decide whether to resume.
 
-## シナリオ一覧
-- Machine checks（`e2e/specs/machine-checks.e2e.ts`）
-  - ゴールのタスク: linked worktree のゴールブランチを作成元に pending タスクを `takt run` で実行する。実行先 clone が goal/task の2ブランチだけであることと、clone 内の `summary.json`・`result.json` に冗長な呼び出しの FAIL または問題のない変更の PASS が記録されることを確認する。作成元コミットに対応するタスク名の基点 ref も確認する。
-  - 目的: ProjectRoot 内に生成した `scripts/takt/check.mjs` を `node ./scripts/takt/check.mjs` で実行し、構造化証跡を使う実 workflow の状態遷移を確認。再試行シナリオで生成ファイルと、証跡に記録された command・初回終了コードも確認する。
-  - LLM: 呼び出さない（mock provider と隔離した scenario を使用）。
-  - workflow 実行時は、親プロセスの `TAKT_WORKFLOW_MACHINE_CHECKS` と `TAKT_WORKFLOW_MACHINE_CHECKS_CUSTOM_SCRIPTS` を子 CLI の環境から除外し、fixture の設定とケース固有の `extraEnv` を使う。
-  - TypeScript の読み込み回数は実 CLI プロセスの Node.js module hook で計測する。machine checks 未設定の workflow のプレビューと通常実行、標準 workflow の読み込み（`takt workflow inspect default`）、適用外の builtin check は0回。通常実行では TypeScript ファイルの変更と run の完了も確認する。TypeScript の変更を builtin check が検査し、対象の構文を検出する場合は1回。
-  - 内容: 修正後の再検査 PASS、advisory FAIL の非再試行、`max_attempts` 到達後の abort / continue、存在しない `cwd` による required ERROR の即時 abort、script を実行しない NOT_APPLICABLE を確認する。Phase 2 のプロンプトはフェーズの明示とレポート契約の文言で特定し、対応する `result.json` への参照を確認する。
-  - attempt 成果物の読取: 再試行 mock は初回 FAIL の `result.json` を読み、修正後の Phase 2 mock は `file_condition.parent_directory` で指定した最終試行の `stdout.log` の内容を読めた場合にレポートを返す。再試行プロンプトでは初回の result / stdout / stderr のパスを照合する。advisory FAIL と NOT_APPLICABLE の Phase 2 mock は対応する `result.json` を読む。required ERROR と exhausted abort では、最終試行の `result.json` を読み、`meta.json` の `machine_check` kind・check ID・attempt・result/log/summary 参照を検証する。
-  - summary とパスの確認: machine check を実行するケースでは `.takt/runs/<run>/machine-checks/summary.json` を読み、状態を確認する。exhausted continue では Phase 2 mock も `summary.json` を読み、プロンプトに最終試行の `result.json` のパスが渡ることを確認する。exhausted continue と TypeScript 読み込み回数を測る builtin check のケースでは、attempt 成果物の内容は読まない。
-  - 対象だけの実行: 先に `npm run build` を実行し、`npm run test:e2e:mock:serial -- e2e/specs/machine-checks.e2e.ts` を使用する。
-- Add task and run（`e2e/specs/add-and-run.e2e.ts`）
-  - 目的: `.takt/tasks.yaml` に pending タスクを配置し、`takt run` が実行できることを確認。
-  - LLM: 条件付き（`TAKT_E2E_PROVIDER` が mock 以外の実 provider の場合に呼び出す）
-  - 手順（ユーザー行動/コマンド）:
-    - `.takt/tasks.yaml` にタスクを作成（`workflow` は `e2e/fixtures/workflows/simple.yaml` を指定）。
-    - `takt run` を実行する。
-    - `README.md` に行が追加されることを確認する。
-    - 実行後にタスクが `tasks.yaml` で `completed` ステータスになることを確認する。
-- Goal specification file（`e2e/specs/goal-specification-file.e2e.ts`）
-  - 目的: ゴールの仕様ファイルを実 provider が読み、識別子だけを渡した受け入れ条件を満たせることを確認（provider 共通 suite と Cursor suite）。GitHub は不要。
-  - LLM: 実 provider を呼び出す（API 課金あり）。
-  - 手順（ユーザー行動/コマンド）:
-    - `createLocalRepo()` と `createIsolatedEnv()` で一時環境を用意する。`creationOrigin: 'manager'`、`questionRoute: 'human'` を明示したゴールに、`GoalStore.create()` でランダム値を含む gherkin の AC-2 を保存する。
-    - 本番の `enqueueTaktGoalTask()` と同じく `worktree: true`、ゴールのブランチを `base_branch` に指定する。`prepareTaskSpecDirectory()` と `TaskRunner.addTask()` で、本文が仕様ファイルをフルパスで直接読む指示と AC-2 の達成指示だけのタスクを `tasks.yaml` に保存する。
-    - 既存の単一ステップ `simple.yaml` を使い、`takt run` を実行する。
-    - 成功終了とタスクの完了、隔離クローンの `answer.txt` の1行目とランダム値の一致を確認する。
-    - タスク本文・元の `order.md`・`tasks.yaml` に値がなく、実行時の `order.md` にも値がないこと、クローンに元のゴール記録がなく、`context/task/specifications/gherkin.feature` に保存した仕様があることを確認する。
-    - `TAKT_LOGGING_PROVIDER_EVENTS=true` で、完了タスクの `runSlug` に対応するクローン内の `.takt/runs/<runSlug>/logs/*-provider-events.jsonl` を読む。検証の証拠にはこの共通のプロバイダーイベントログを使う。
-    - イベントの記録順で、種類を問わず `data` 全体から AC-2 のランダム値が最初に現れるイベントを選ぶ。初出が `tool_output` または `tool_result` であり、そのイベントより前にある同じ `data.id` の `tool_use` が仕様ファイルを対象とすることを確認する。呼び出し先の判定には `data.input` を再帰的に取り出し、シェルの区切り・引用符で分割してパス区切りと `.` / `..` を正規化する。区切り文字の違いを吸収したうえで、ネイティブの `path.resolve()` で相対パスをクローンのルート基準に解決し、`path.matchesGlob()` で実際の仕様ファイルの絶対パスと照合する。Windows のドライブ文字付き絶対パスもネイティブのパス規則に従う。明示パスに加え、`cat .../context/task/specifications/*.feature` のような glob も、その仕様ファイルに一致すれば受け付ける。別経路から先に値を得て後から仕様ファイルを読んだ実行、プロンプト中のパスや最終回答だけでは合格にしない。時刻での並べ替えは行わない。
-    - 補助として、全 `tool_use` の引数について `.takt/goals` またはその配下を指すパスがないことを確認する（元リポジトリの絶対パス・相対パスも対象）。ログ欠落、ツール呼び出しなし、値を含む出力・結果なし、対応する仕様ファイルの呼び出しなしは失敗にする。
-  - provider ごとの記録範囲（ソース上の変換契約。実 provider での実行確認とは別）:
+## Scenario index
 
-    | provider | 共通ログへ変換される呼び出し・途中出力・結果 |
-    | --- | --- |
-    | `claude` / `claude-sdk` | SDK の assistant `tool_use` の名前・入力・ID と user の `tool_result`（結果・エラー有無）。`tool_output` への変換はない。`claude` は同じ SDK 実装の別名。 |
-    | `claude-headless` | CLI の stream-json の assistant `tool_use` と user `tool_result`。入力・ID・結果・エラー有無を保存。`tool_output` への変換はない。 |
-    | `codex` | SDK の command execution は `Bash` の `input.command`、MCP はツール名と arguments。command execution の出力差分を実行中・完了時に ID 付きの `tool_output`（`data.output`）として保存し、成功・失敗の `tool_result`（`data.content`・`isError`）も保存（file change / web search も呼び出しとして記録）。 |
-    | `opencode` | OpenCode v2 の tool event からツール名・input・callID（なければ part ID）と completed / error の `tool_result`。`tool_output` への変換はない。編集・書き込み本文は要約されるが、read のパスと shell の command は保持される。 |
-    | `cursor` | CLI の stream-json の `tool_call` started / completed。ツール種別または MCP 名、args（入れ子を展開）、call ID、取得できた結果とエラー有無を `tool_use` / `tool_result` として保存。`tool_output` への変換はない。 |
+### Daemon and machine checks
 
-  - 判定範囲は、プロバイダーが通知して共通ログに残した全イベントの内容（エージェントの文章、ツール引数・途中出力・結果など）。引数に `.takt/goals` が出ない読み方でも、文章やツール入力、別の呼び出しの途中出力や失敗結果に値が先に現れれば失敗にする。仕様読み取りの出力・結果に初めて値が現れた後は、`answer.txt` を書く呼び出しの入力や最終回答に値が出ても許可する。ただし、仕様ファイルを指す一つの呼び出し内で複数のファイルを読む場合の取得元の区別や、シェル内の変数展開・プログラム内部で組み立てたパスの解決までは行わない。記録された全イベントで値が最初に現れる位置と、その呼び出し先を検証するもので、OS のファイルアクセスを監査する機能はない。記録不足をプロバイダー別の推測やスキップで補わない。
-  - 対象だけの実行: `npm run test:e2e:provider:<provider> -- e2e/specs/goal-specification-file.e2e.ts`（`claude-headless` / `claude-sdk` / `claude` / `codex` / `opencode` / `cursor`）。先に `npm run build` を実行する。
-- Worktree/Clone isolation（`e2e/specs/worktree.e2e.ts`）
-  - 目的: `worktree: true` のタスクが隔離環境で実行されることを確認。
-  - LLM: 条件付き（`TAKT_E2E_PROVIDER` が mock 以外の実 provider の場合に呼び出す）
-  - 手順（ユーザー行動/コマンド）:
-    - `.takt/tasks.yaml` に `worktree: true` のタスクを追加して `takt run` を実行する。
-    - コマンドが成功終了することを確認する。
-- Pipeline mode（`e2e/specs/pipeline.e2e.ts`）
-  - 目的: ブランチ作成→タスク実行→コミット→push→PR作成の一連フローを確認。
-  - LLM: 条件付き（`TAKT_E2E_PROVIDER` が mock 以外の実 provider の場合に呼び出す）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt --pipeline --branch <unique-test-branch> --task 'Create a file called hello.txt with the content "Hello World"' --workflow e2e/fixtures/workflows/simple.yaml --auto-pr --repo <owner>/<repo>` を実行する。
-    - 出力に `completed` と `PR created` が含まれることを確認する。
-    - `gh pr list --head <unique-test-branch> --repo <owner>/<repo>` で、そのテストのPRが作成されていることを確認する。後片付けも同じ固有ブランチとPRだけを対象にする。
-- Task run auto PR（`e2e/specs/task-auto-pr.e2e.ts`）
-  - 目的: MCPで指定した `draftPr:false` がプロジェクト設定の `draft_pr:true` より優先され、同じタスクのworktree成功後に作成した実PRが非draftとなることを確認。
-  - LLM: 条件付き（`TAKT_E2E_PROVIDER` が mock 以外の実 provider の場合に呼び出す）
-  - 手順（ユーザー行動/コマンド）:
-    - 分離環境とテスト専用の固有ブランチを作り、ルートは元のブランチに戻す。プロジェクトの `.takt/config.yaml` に `draft_pr:true` を設定する。
-    - build済みの `dist/app/mcp/index.js` をテストプロジェクトのcwdでstdio起動する。
-    - 既存の `e2e/fixtures/workflows/simple.yaml` をプロジェクトの `.takt/workflows/e2e-simple.yaml` に配置し、MCPの `takt_enqueue_task` に `workflow:e2e-simple`、`worktree:true, autoPr:true, draftPr:false` と固有の `taskContext.branch` を渡す。
-    - 成功応答と保存レコードの設定値を比較する。投入後のタスク設定は手修正しない。
-    - `takt run` を実行する。
-    - 成功終了に加え、投入したタスクの `completed` 状態、worktreeパス、PR URLを確認する。
-    - `gh pr list --head <branch> --state open --repo <owner>/<repo> --json url,isDraft,headRefName` で同じブランチのPRを取得し、保存されたURLとの一致と `isDraft:false` を確認する。
-    - 接続と一時環境を解放し、このテストの固有ブランチとPRだけを後片付けする。後片付けの失敗は検証結果とは別に報告する。
-- GitHub Issue processing（`e2e/specs/github-issue.e2e.ts`）
-  - 目的: Issue番号からパイプラインを起動してPR作成までを確認。
-  - LLM: 条件付き（`TAKT_E2E_PROVIDER` が mock 以外の実 provider の場合に呼び出す）
-  - 手順（ユーザー行動/コマンド）:
-    - `gh issue create --title 'E2E Test Issue' --body 'Create a file called issue-test.txt with the content \"Issue resolved\"' --repo <owner>/<repo>` でIssueを作成する。
-    - 作成したIssue番号を控える。
-    - `takt --pipeline --branch <unique-test-branch> --issue <issue-number> --workflow e2e/fixtures/workflows/simple.yaml --auto-pr --repo <owner>/<repo>` を実行する。
-    - 出力に `Issue #` / `completed` / `PR created` が含まれることを確認する。
-    - `gh pr list --head <unique-test-branch> --repo <owner>/<repo>` で、そのテストのPRにIssueタイトルがあることを確認する。
-    - 後片付けでは `gh issue close <issue-number> --repo <owner>/<repo>` で、控えておいた番号のIssueを閉じる。同じテストで作った固有ブランチとPRも片付ける。
-- Direct task execution（`e2e/specs/direct-task.e2e.ts`）
-  - 目的: `--task` の直接実行がプロンプトなしで完了することを確認。
-  - LLM: 呼び出さない（mock providerと固定scenarioを使用。runtime設定の由来を検証するケースだけはCLI provider overrideを注入しない）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt --task 'Create a file called noop.txt' --workflow e2e/fixtures/workflows/mock-single-step.yaml --provider mock` を実行する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/execute-done.json` を設定する。
-    - 出力に `Workflow completed` が含まれることを確認する。
-- Ink TUI（`e2e/specs/tui.e2e.ts`）
-  - 目的: 実 PTY 上で TUI が既定で起動し、既存の readline セレクター（ワークフロー選択・モード選択・`/go` 後のアクション選択）と Ink の会話画面を行き来できることを確認する。Ctrl+C と前提条件違反時の動作も確認する。`takt make`（Workflow Maker）では、元となるワークフローの選択、承認時の操作、隔離した成果物での直接実行、失敗後の復帰、再実行、日本語表示を確認する。
-  - LLM: 呼び出さない（mock プロバイダーと固定シナリオを使用。runtime 設定の由来を検証するケースだけは、CLI によるプロバイダーの上書きを行わない）
-  - 備考: PTY が必要なため `e2e/helpers/takt-pty-runner.ts`（node-pty）を使う。固定 sleep は使わず、出力ポーリングで同期する。
-  - 備考: 生の出力は消去済みフレームも含むため、`@xterm/headless` に出力を渡し、`visibleTranscript()` / `visibleScreen()` で画面に実際に残る内容を検証する。ストリーミング後の残留フレームの検証では、応答末尾の受信に加えて入力ボックスの再描画完了も待つ。
-  - 手順（ユーザー行動/コマンド）:
-    - `takt make` の初期セレクターで project、global、builtin、repertoire の各取得元を実際に選択し、選択したファイルパス、YAML `name`、本文が Maker のプロバイダーへのプロンプトに渡ることを確認する。
-    - ワークフローのファイル名に含まれる制御文字が、選択画面では16進表記で表示されることを確認する。選択後のプロンプトには、制御文字を含む元のパスが渡ることも確認する。
-    - New workflow で名前を入力し、会話後の `/go` でタイムスタンプ付きの作成予定パスと、Execute / Continue editing / Cancel の3操作だけがこの順に表示されることを確認する。
-    - Continue editing を選んだ場合は `.takt/make` を作成せず、同じ会話が重複表示なしで続くことを確認する。
-    - Cancel を実際に選択し、プロバイダーの実行と `.takt/make` の作成が発生しないことを確認する。
-    - `/workflow` で、本文が異なるプロジェクト内のワークフローを新たな元として選択する。同じ PTY で次に送られるプロンプトに、新しい取得元、制御文字を含む元の絶対パス、YAML 名、本文が渡り、以前の本文に戻らないことを確認する。変更通知では制御文字が16進表記で表示され、会話履歴が保持されること、承認前には成果物が作成されないことも確認する。
-    - `/go` の実装指示と予定保存先に BEL を含め、確認画面では16進表記で表示されることを確認する。承認後のタスクと成果物の作業ディレクトリには元の値が渡ることも確認する。
-    - Execute 中は英語・日本語それぞれで、末尾の省略記号を含む待機メッセージの全文が現在の画面の1行に表示され、入力が破棄されることを確認する。成功・失敗後は同じ PTY で通常入力を送信し、想定した対話応答を受信できることを確認する。
-    - Maker で承認すると、元のプロジェクトのプロバイダー、モデル、権限、プロバイダーのオプションが実行に引き継がれることを、セッション記録と mock の呼び出しログで確認する。成果物に定義された同名の `edit` capability は、Maker を制御するワークフローには使われず、成果物側に保持されることも確認する。
-    - 読み取り可能で PASS の Doctor レポートでは `review` が `approved` を選び、FAIL、欠落、読み取り不能では `needs_fix` を選ぶことを、実際のレポート内容と実行時の遷移で確認する。
-    - 成功・失敗画面に、実在する Doctor レポートのパスが表示されることを確認する。表示対象は、シンボリックリンクでない通常ファイルに限る。失敗画面には具体的な `rule_no_match` の理由も表示されること、レポートのパスがディレクトリやシンボリックリンクを指す場合はレポートなしと表示されることも確認する。
-    - 成果物の実体を生成する前に作成予定のルートディレクトリを占有して失敗させる。この場合、成果物のパスと `EEXIST` の理由だけが表示され、Doctor レポートの案内や推測した `.takt/runs` のパスが表示されないことを確認する。画面と本文の対応は現在公開されているレポートで確認し、`.takt-report-internal` の実行記録・固定版は検索対象から除外する。
-    - 専用 fixture で、初回の `review` が `needs_fix` を返して `fix` に進み、更新した Doctor レポートを再レビューして `approved` となり、COMPLETE に到達することを確認する。ステップの開始順、最終の Doctor レポート、レビューレポート、完了画面を照合する。
-    - 同じTUIから再実行すると、別のタイムスタンプで成果物のルートディレクトリが作成されることを確認する。1回目のルート配下にあるディレクトリ・ファイルの相対パス一覧と、全ファイルの内容がバイト単位で維持されることも確認する。
-    - 実行後も `.takt/tasks.yaml` と worktree が作成されず、Git のブランチと HEAD が変化しないことを確認する。
-    - 日本語設定では、元となるワークフローの選択、操作の選択、待機、完了、失敗の各表示が日本語になることを確認する。承認画面の選択肢が「実行」「編集を続ける」「キャンセル」の順で、この表記と完全一致することも確認する。
-    - PTY 上でフラグなしに `takt --workflow e2e/fixtures/workflows/mock-single-step.yaml` を起動し、モード選択が従来の readline セレクタ（`(default)` 表記）で出たあと、会話だけが Ink（枠付き入力ボックス）になることを確認する。
-    - モード選択に Assistant / Grill Me / Persona が表示され、Cancel 行を選ぶと Ink を起動せず exit 0 になることを確認する。
-    - `--workflow` を省略して起動し、従来のカテゴリ付きワークフローセレクタでカテゴリ → ワークフローと選べること、セレクタ上の Ctrl+C は従来どおり exit 130 になることを確認する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-conversation.json` でメッセージ送信 → 応答表示、ストリーミング中はマーカー `●` が出ず確定後に1回だけ出ること、`/cancel` で exit 0 を確認する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-go-handoff.json` で `/go` 後の選択肢が「Save as Task」「Create Issue」「Execute here now」「Continue editing」「Cancel」の順に表示されることを確認する。「Execute here now」を選んで既定 No の確認に Yes と答え、ワークフロー実行後に TUI が同じセッションで再開すること、実行終了の固定通知が transcript に出ること、過去の会話が二重表示されないこと、`/cancel` で初めて exit 0 になることを確認する。
-    - 同シナリオで `/go` の後にアクション選択で「Continue editing」を選び、Ink がいったん閉じて（画面に入力ボックスの枠が残らない）選択後に再マウントされること、過去の会話がスクロールバックに二重表示されないことを確認する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-abort.json`（`wait_for_abort`）で送信中の Ctrl+C により応答を待たず exit 0 になることを確認する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-slow-stream.json`（`text_chunks` で遅延ストリーミング）で、visible transcript の確定会話より上にスピナー行・プロンプト残骸が 0 行であること、`●` マーカー行と入力欄（上枠・入力行・下枠）が各1つで、状態・ヒント・モデルがその下にあることを確認する。
-    - 実 PTY と端末エミュレーターを同時にリサイズし、画面外へスクロールした70行の過去応答が、幅を狭めたり広げたりした後、高速なリサイズ後、`/go` の Continue editing からの復帰後もスクロールバックに各1回残ることを確認する。入力ボックスと Thinking が重複しないこと、応答中に未送信の `/go` の下書きを編集できることも確認する。次の下書きを入力する前には、現在の入力枠が空で、その下に応答中のスピナーが表示されるまで待つ。生出力の履歴に残る過去の Thinking 表示は同期条件に使わない。
-    - 狭い端末で長いユーザー発言と AI 回答を確定し、幅を広げると両方の段落が1行に戻ることを実 PTY で確認する。再度幅を狭めたり広げたりしても、画面外の保存済み履歴が残り、段落と入力欄が重複しないことも確認する。リサイズ後の新しい出力と、要求した幅の上枠・下枠の両方を待ち、同じ幅の過去フレームや描画途中の入力枠を同期条件に使わない。
-    - 長い下書きがある状態で端末の高さを8行・6行まで縮め、再拡大と横幅変更を繰り返しても、古い入力枠やThinkingがスクロールバックへ入り込まないことを、アイドル時・応答中の両方で確認する。70行の確定済み履歴は各1回残り、終了時には入力枠を消去する。
-    - 日本語の複数行下書きで端末を高さ 1／2／3／6 行へ縮め、実 PTY の物理カーソルが現在の入力行・挿入列と一致し、未送信文字が重複しないことを確認する。折り畳み・再拡大後も元の複数行を送信できることを確認する。macOS IME の未確定文字・候補窓の GUI 確認を代替するテストではない。
-    - 会話1往復後、visible screen で上枠・入力行・下枠・状態・ヒント・モデルが順に配置されることを確認する。
-    - Shift+Enter（`ESC[13;2u`）と Option+Enter（`ESC[13;3u`）が改行になり送信されないこと、前方の行数が `↑ N` で表示され、↑ で折り畳み行へ戻ってから送信しても全行が維持されることを確認する。
-    - 端末幅を超える長文を入力し、末尾がカーソル行に残り、前方の表示行が折り畳まれることを確認する。Home で先頭へ戻った後は上下の枠と入力枠4行が一組だけ描画された画面を待ち、全体の折り返しと各入力行の幅を確認する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-queue.json`（遅延ストリーミング + 2件目の応答）で、応答中に入力できること、Enterを押すと入力がキューに追加されてヒントが表示されること、応答完了後にキューの入力が自動送信されることを確認する。
-    - 同シナリオで、キューへ追加した後に ↑ を押すと、項目を下書きへ戻して編集できることを確認する。
-    - 同シナリオで、ストリーミング中に次の行をキューに追加してから Esc を押す。応答が中断されて「Response interrupted.」が表示され、キューの入力が即座に送信されることと、その応答完了後に入力欄へ戻ることを現在画面で確認する。次の通常送信には中断した発言を送信順に引用して先頭に付ける。キューと手入力は同じ規則で扱い、ユーザー行と履歴には各原文を一度だけ残す。コマンドの後も未送達の発言を保持し、終了時は追加送信しない。中断してもキューは破棄されない。
-    - `takt list` から completed タスクの Instruct を選び（ワークフロー再利用確認は Enter）、会話が Ink で開くこと・イントロが `/replay` を案内すること・`/replay` で前回 order がそのまま再実行され（`TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/tui-instruct.json`）タスクが完了して一覧へ戻ることを確認する。
-    - PTY 上で `takt exec backend` を起動し、会話が Ink（枠付き入力ボックス）で行われること・`/setup` で Ink が閉じて従来のセレクタが出ること（画面に入力ボックスの枠が残らない）を確認する。
-    - PTY なし（`runTakt`）で `--tui` を実行し、exit 1 と `--tui requires an interactive terminal` を確認する。
-- Detached loop analysis worker（`e2e/specs/loop-analysis-worker.e2e.ts`）
-  - 目的: 元のCLIプロセス終了後も独立workerが分析を完了し、`loop-analysis.md`を保存することを確認する。
-  - LLM: 呼び出さない（mock provider / `TAKT_MOCK_SCENARIO` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `runtime.yaml`で`loop_analysis.enabled: true`と`output: file`を設定する。
-    - mock workflowを実行し、元のCLIプロセスの終了を確認する。
-    - 固定時間の待機は使わず、分析runの完了と、公開されている最新のレポートへの出典の追記を監視し、`loop-analysis.md`が1件保存されることを確認する。`.takt-report-internal`配下の実行記録・固定版は検索対象から除外する。判定用mockは現在の構造化応答形式を返す。
-    - 同じ fixture を未指定、`--runtime-assignment cost`、空文字名（`--runtime-assignment ""`）、空白名（`--runtime-assignment "  "`）で実行し、元の workflow と分析 agent の呼出しログがそれぞれ `unselected-model`、`analysis-cost-model`、`analysis-empty-model`、`analysis-spaces-model` を使うことを確認する。provider の注入は無効にし、親 CLI 終了後に保存された分析レポートの本文も確認する。
-- Exec mode（`e2e/specs/exec.e2e.ts`）
-  - 目的: `takt exec` がプリセット一覧、前回設定の自動利用、`/setup`、`/go` から生成 workflow 実行まで動作することを確認。
-  - LLM: 呼び出さない（mock provider / `TAKT_MOCK_SCENARIO` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt exec --list` で builtin exec preset が表示されることを確認する。
-    - 前回設定を `$TAKT_CONFIG_DIR/exec.yaml` に配置し、`takt exec` がその設定で開始することを確認する。
-    - `takt exec <preset>` 中に `/setup` を入力し、Team Configuration が表示されることを確認する。
-    - `/go <task>` で `.takt/exec/workflow.yaml` が生成され、既存 workflow engine 経由で完了することを確認する。
-    - `/go` だけでは前回利用設定のファイルが作成されないことを確認する。
-    - タスク文脈なしの `/go` では workflow が作成されないことを確認する。
-- Pipeline mode with --skip-git（`e2e/specs/pipeline-skip-git.e2e.ts`）
-  - 目的: `--skip-git` 指定時にGit操作を行わずパイプラインが完了することを確認。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt --pipeline --task 'Create a file called noop.txt' --workflow e2e/fixtures/workflows/mock-single-step.yaml --skip-git --provider mock` を実行する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/execute-done.json` を設定する。
-    - 出力に `completed` が含まれることを確認する。
-- Report + Judge phases（`e2e/specs/report-judge.e2e.ts`）
-  - 目的: reportフェーズとjudgeフェーズを通ることを確認（mockシナリオ）。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt --task 'Create a short report and finish' --workflow e2e/fixtures/workflows/report-judge.yaml --provider mock` を実行する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/report-judge.json` を設定する。
-    - 出力に `Workflow completed` が含まれることを確認する。
-- Observability file outputs（`e2e/specs/observability.e2e.ts`）
-  - 目的: observability の全ローカルファイル出力を config だけで有効化できることを確認。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - E2E用 `config.yaml` に `observability.enabled: true`, `usage_events_phase: true`, `monitor: true`, `session_log_exporter: true` を設定する。
-    - `takt --task 'Create a short report and finish' --workflow e2e/fixtures/workflows/report-judge.yaml --provider mock` を実行する。
-    - run配下に `*-usage-events.phase.jsonl`, `*-otel-session-shadow.jsonl`, `monitor.json` が出力されることを確認する。
-    - command gate から `takt` を入れ子で起動する。子の `.takt/config.yaml` に可観測性設定がなくても、親の実行環境から引き継いだ環境変数のスナップショットによって、子の実行ディレクトリにも同じ可観測性ファイルが出力されることを確認する。
-- Claude filesystem Skill metadata（`e2e/specs/claude-skills.e2e.ts`）
-  - 目的: `claude-headless` と `claude-sdk`（別名 `claude`）のモデルに、同じプロンプトで初期コンテキストのSkill名を列挙させる。`provider_options.claude.skills.enabled` の有効時・無効時で、プロジェクトの検出用Skillが報告されるかを比較する補助的な観測。
-  - LLM: `TAKT_E2E_PROVIDER=claude-headless`、`claude-sdk` または `claude` の実provider E2Eでのみ呼び出す。
-  - 手順（ユーザー行動/コマンド）:
-    - 一時リポジトリに検出用の `.claude/skills/<sentinel>/SKILL.md` を作成する。
-    - `enabled: false` で実行し、モデルが検出用Skillの名前を報告しないことを確認する。これだけではメタデータが含まれないことを直接証明できない。
-    - `enabled: true` で実行し、モデルが検出用Skillの名前を報告することを確認する。
-    - メタデータが含まれないことは、SDKへ`skills: []`を渡すことと、CLI引数に`--disable-slash-commands`を付けることを、ユニットテスト・統合テストで検証して保証する。
-- Add task（`e2e/specs/add.e2e.ts`）
-  - 目的: `takt add` がIssue参照からタスクファイルを生成できることを確認。
-  - LLM: 呼び出さない（`provider: mock` + `TAKT_MOCK_SCENARIO` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - ローカル bare origin と固定応答の fake `gh` CLI を作成する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/add-task.json` を設定する。
-    - `takt add '#<issue>'` を実行し、`Create worktree?` に `n` で回答する。
-    - `.takt/tasks.yaml` に `task_dir` が保存され、`.takt/tasks/{slug}/order.md` が生成されることを確認する。
-- Watch tasks（`e2e/specs/watch.e2e.ts`）
-  - 目的: `takt watch` が監視中に追加されたタスクを実行できることを確認。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt watch --provider mock` を起動する。
-    - `.takt/tasks.yaml` に pending タスクを追加する（`workflow` に `e2e/fixtures/workflows/mock-single-step.yaml` を指定）。
-    - 出力に `Task "watch-task" completed` が含まれることを確認する。
-    - `Ctrl+C` で終了する。
-- Project execution lock（`e2e/specs/project-execution-lock.e2e.ts`）
-  - 目的: 同一プロジェクトの run / watch の4組合せで後発を拒否し、所有者の種別と PID を表示することを確認。
-  - LLM: 呼び出さない（provider mock、プロジェクトと設定ルートを分離。親環境の外部 OTLP endpoint は引き継がない）
-  - 手順（ユーザー行動/コマンド）:
-    - ロック所有者の実行中の記録を確認してから後発 CLI を起動し、非ゼロ終了と、キューが変化しないことを確認する。
-    - キューが空の run が正常終了した後と、watch を SIGKILL で終了した後に、次の実行がロックを取得できることを確認する。
-    - SIGINT の確認用に pending タスクを用意して、新しい watch を起動する。タスクが実行中になったことを確認してから SIGINT を送り、所有者が停止中となり、実行中タスクの保存完了までロックが保持されることを確認する。
-    - SIGINT 単発・連打・タイムアウトで解放後に再取得できることを確認する。
-    - watch 保持中に非 Issue 入力の `takt add` を実行し、保存と読み取りが成功することを確認する。
-- Run interrupted task cleanup and high-priority run flows（`e2e/specs/run-recovery.e2e.ts`）
-  - 目的: 優先度の高い利用場面として、異常終了したタスクの状態更新、並列実行、初期化から add、run までの流れをまとめて確認する。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt --version` に2 MiBの標準入力を送り、stdin の EPIPE 後も終了コード0とバージョン出力が返ることを確認する。
-    - 異常終了時に `running` だったタスクを `failed` へ更新:
-      - `.takt/tasks.yaml` に pending タスク2件を投入し、`takt run --provider mock` 実行中にプロセスを強制終了する。
-      - 再度 `takt run --provider mock` を実行し、`Marked 1 interrupted running task(s) as failed.` が出力されることを確認する。
-      - 異常終了時に `running` だったタスクは `failed` で残り、残りの `pending` タスクだけが完了することを確認する。
-    - 高並列実行:
-      - `concurrency: 10` を設定し、pending タスク12件を投入して `takt run --provider mock` を実行する。
-      - 出力に `Concurrency: 10` と `Tasks Summary` が含まれること、および全タスクが completed 履歴として残ることを確認する。
-    - 初期化〜add〜run:
-      - グローバル `config.yaml` 不在の環境で `takt add` を2回実行し、`takt run --provider mock` を実行する。
-      - タスク実行完了後に `.takt/tasks/` 配下の2タスクディレクトリ生成、`.takt/.gitignore` 生成、`.takt/tasks.yaml` に2件の completed 履歴が残ることを確認する。
-- Run tasks graceful shutdown on SIGINT（`e2e/specs/run-sigint-graceful.e2e.ts`）
-  - 目的: `takt run` を並列実行中に `Ctrl+C` した際、新規クローン投入を止めてグレースフルに終了することと、共有 stdin が pause された後も実 PTY の Ctrl+C を受信できることを確認。
-  - LLM: 呼び出さない（`--provider mock` 固定）
-  - 手順（ユーザー行動/コマンド）:
-    - `.takt/tasks.yaml` に `worktree: true` の pending タスクを3件投入する（`concurrency: 2`）。
-    - 各タスクの `workflow` に `e2e/fixtures/workflows/mock-slow-multi-step.yaml` を指定する。
-    - `TAKT_MOCK_SCENARIO=e2e/fixtures/scenarios/run-sigint-parallel.json` を設定する。
-    - `takt run --provider mock` を起動し、`=== Running Workflow:` が出たら `Ctrl+C` を送る。
-    - 3件目タスク（`sigint-c`）が開始されないことを確認する。
-    - `=== Tasks Summary ===` 以降に新規タスク開始やクローン作成ログが出ないことを確認する。
-    - `concurrency: 3` の実 PTY 上で3タスクすべてが mock provider の応答待ちに入ったことを call log で確認し、共有 stdin を pause した後に Kitty keyboard protocol の Ctrl+C（CSI-u）を送って、3呼び出しが abort されプロセスが速やかに終了することを確認する。
-- Runtime config injection with provider（`e2e/specs/runtime-config-provider.e2e.ts`）
-  - 目的: `config.yaml` の `runtime.prepare` がプロバイダーの呼び出し前に反映されることと、未設定時には環境変数が追加されないことをmockで確認する。任意で実プロバイダーのE2Eを実行し、子プロセスへの引き継ぎも確認する。
-  - LLM: 通常CIでは呼び出さない（mockでprovider呼び出し時のruntime環境を検証）。`TAKT_E2E_PROVIDER` が `claude-sdk` / `claude`（SDK別名）/ `claude-headless` / `codex` / `opencode` の場合のみ、実コマンド伝播の追加テストを実行。
-  - 手順（ユーザー行動/コマンド）:
-    - E2E用 `config.yaml` に `runtime.prepare: [gradle, node]` を設定する。
-    - mock providerの呼び出しログで、`TMPDIR`、`TAKT_RUNTIME_TMP`、`GRADLE_USER_HOME`、`npm_config_cache` がprovider呼び出し前に注入されたことを確認する。未設定時は注入されないことを確認する。
-    - 正例では `takt --task '<./gradlew test && npm test を1回のコマンドとして実行する指示>' --workflow e2e/fixtures/workflows/simple.yaml` を実行し、Gradle 成功後に npm が同じ provider 実行環境で続けて起動することを確認する。各コマンドの実行回数と初回の環境変数を記録し、fixture 未変更・1回実行・初回から必要な環境変数があったことを検証する。
-    - 正例では、作業リポジトリに `.takt/.runtime/env.sh` と `.takt/.runtime/{cache,config,state,gradle,npm}` が作成されていることを確認する。`TMPDIR` はworktree固有の短い外部パスであり、NodeとGradleに同じ値が伝播することを確認する。
-    - OpenCode では `edit: false` の workflow でも同じ初回環境伝播を検証する。
-    - 負例（`runtime.prepare` 未設定）では、隔離環境から `GRADLE_USER_HOME` と `npm_config_cache` を除外する。Gradle の環境変数が欠けていることと、npm のランタイム用キャッシュが設定されていないことを記録する専用ファイルと、両コマンドの実行マーカーを確認する。`.takt/.runtime/env.sh` が生成されないことも確認する。
-- Runtime.yaml provider section（runtime-v1）（`e2e/specs/runtime-provider.e2e.ts`）
-  - 目的: 有効な `~/.takt/runtime.yaml` の `provider` セクションから provider/model が解決され（runtime-v1）、`--provider` を渡さずに workflow が完了することをmockで確認する（issue #1136）。
-  - LLM: 呼び出さない（`--provider` 未指定で runtime.yaml の `provider: mock` プロファイルを使用）。
-  - 手順（ユーザー行動/コマンド）:
-    - 空の HOME / `TAKT_CONFIG_DIR`（隔離環境）を使い、`config.yaml` に legacy provider signal（`provider` / `model` / `provider_options` / `provider_routing` / `persona_providers` / `takt_providers` / `auto_routing`）を持たせない状態にする。
-    - `~/.takt/runtime.yaml` に `version: 1` と `provider.defaults.profile: default`、`provider.profiles.default: { provider: mock, model: ... }` を書く。
-    - `takt --task '<任意>' --workflow e2e/fixtures/workflows/mock-single-step.yaml`（`--provider` 無し）を実行する。
-    - `Workflow completed` を確認し、セッションログの `step_start` が `provider: mock` / `providerSource: runtime-v1` / `model` / `modelSource: runtime-v1` を持つことを確認する。
-    - `--runtime-assignment` を直接実行・pipeline・`run`・`watch` で指定し、provider 注入を無効にした mock 呼出しログから選択した model を確認する。
-    - `run` の pending 2件と、起動後に公開CLIの `takt add` で追加した `watch` のタスクに、同じ選択が適用されることを確認する。監視中のタスクは、共通ロックを使って保存する投入処理から追加する。
-    - 設定内容とタスクレコードのフィールドを調べ、選択が保存されないことを確認する。次に選択を指定せず起動すると、directories の model に戻ることも確認する。
-    - 未定義名では agent 呼出しなし・非ゼロ終了・指定名と候補一覧の表示を確認し、設定と pending タスクが変わらないことを確認する。
-    - 負例（設定エラーで即座に終了）: 同じく空の HOME / `TAKT_CONFIG_DIR` の隔離環境で、legacy provider signal を一切持たせず、`provider.defaults` 未指定によりスキーマ上無効な targets-only の runtime.yaml を書く。`--provider` と `TAKT_MOCK_SCENARIO` を指定せずに実行し、エージェント実行前に非ゼロで終了して `provider.defaults` 未指定の設定エラーが出ることを確認する。既存設定が残っていると `Mixed provider configuration detected` になったり、プロバイダーの解決に成功したりするため、この条件は隔離環境でのみ検証できる。
-- List tasks non-interactive（`e2e/specs/list-non-interactive.e2e.ts`）
-  - 目的: `takt list` の非対話モードでブランチ操作ができることを確認。
-  - LLM: 呼び出さない（LLM不使用の操作のみ）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt list --non-interactive --action delete --branch <branch> --yes` を実行する。
-    - 対象ブランチが削除されることを確認する。
-    - `takt list --non-interactive --action diff --branch <branch>` で差分統計が出力されることを確認する。
-    - `takt list --non-interactive --action try --branch <branch>` で変更がステージされることを確認する。
-    - `takt list --non-interactive --action merge --branch <branch>` でブランチがマージされ削除されることを確認する。
-    - `file_writes` で README.md を変更する mock タスクを `worktree: true` で作成し、`takt run --provider mock` で `completed` にする。元リポジトリにローカルブランチが作成され、差分が README.md だけであること、同期した `.takt` の設定がコミットに含まれないことを確認する。元リポジトリの README.md は try-merge 前には変更されないことも確認する。
-    - 隔離環境の設定ファイルのトップレベルに `provider: mock` / `model: mock-summary-model`、`branch_name_strategy: ai`、`telemetry.routing_decisions: true` を設定し、ワークフローのステップ用に `auto_routing` を設定する。キューに入れた worktree タスクの AI による slug 生成とワークフロー実行を、`e2e/fixtures/scenarios/auto-routing-worktree.json` の2応答で処理する。
-    - タスクが `completed` になり、mock が返す `auto-routing-slug` を含むブランチ名と worktree パスが生成されることを確認する。ルーティング判断には、ワークフローのステップの候補 `mock/workflow-model` と取得元 `auto.rules` が記録されることも確認する。
-    - 元リポジトリのローカルブランチを意図的に削除した後でも、`takt list --non-interactive --action try --branch <branch>` が worktree からブランチを復元して成功し、変更がステージされることを確認する。
-    - 元リポジトリに追加コミットを作成した後、`takt list --non-interactive --action sync --branch <branch>` で `Merge from root` 相当の同期が成功し、その変更がブランチと worktree の両方へ反映されることを確認する。
-- Reset categories（`e2e/specs/cli-reset-categories.e2e.ts`）
-  - 目的: `takt reset categories` でカテゴリオーバーレイのリセットを確認。
-  - LLM: 呼び出さない（LLM不使用の操作のみ）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt reset categories` を実行する。
-    - 出力に `reset` を含むことを確認する。
-    - `$TAKT_CONFIG_DIR/preferences/workflow-categories.yaml` が存在し `workflow_categories: {}` を含むことを確認する。
-- Reset config（`e2e/specs/cli-reset-config.e2e.ts`）
-  - 目的: `takt reset config` でグローバル設定をテンプレートへ戻し、旧設定をバックアップすることを確認。
-  - LLM: 呼び出さない（LLM不使用の操作のみ）
-  - 手順（ユーザー行動/コマンド）:
-    - `$TAKT_CONFIG_DIR/config.yaml` に任意の設定を書き込む（例: `language: ja`, `provider: mock`）。
-    - `takt reset config` を実行する。
-    - 出力に `reset` と `backup:` を含むことを確認する。
-    - `$TAKT_CONFIG_DIR/config.yaml` がテンプレート内容（例: `branch_name_strategy: ai`, `concurrency: 2`）に置き換わっていることを確認する。
-    - `$TAKT_CONFIG_DIR/` 直下に `config.yaml.YYYYMMDD-HHmmss.old` 形式のバックアップファイルが1件作成されることを確認する。
-- Config priority（`e2e/specs/config-priority.e2e.ts`）
-  - 目的: `workflow` と `auto_pr` の優先順位（config/env/CLI）を検証。
-  - 手順（要約）:
-    - `--pipeline` では `--workflow` が必須で、未指定時のエラーに正式名称の workflow が使われることを確認。
-    - 旧名称の CLI 引数が拒否され、`--workflow` のみ受理されることを確認。
-    - `auto_pr` 未設定時は確認デフォルト `true` が反映されることを確認。
-    - `config` と `TAKT_AUTO_PR` の優先を確認。
-- Pipeline --skip-git on local/non-git directories（`e2e/specs/pipeline-local-repo.e2e.ts`）
-  - 目的: ローカルGitリポジトリおよび非Gitディレクトリで `--pipeline --skip-git` が動作することを確認。
-- Task content_file reference（`e2e/specs/task-content-file.e2e.ts`）
-  - 目的: `tasks.yaml` の `content_file` 参照が解決されること、および不正参照時エラーを確認。
-- Task status persistence（`e2e/specs/task-status-persistence.e2e.ts`）
-  - 目的: 成功時・失敗時の `tasks.yaml` の状態遷移と、`max_steps` 到達時に `exceeded` が保存されることを確認する。`takt run --ignore-exceed` を指定すると最後まで実行され、再試行用のメタデータが生成されないことも確認する。
-- Run multiple tasks（`e2e/specs/run-multiple-tasks.e2e.ts`）
-  - 目的: 複数pendingタスクの連続実行、途中失敗時継続、タスク空時の終了挙動を確認。
-- Session NDJSON log output（`e2e/specs/session-log.e2e.ts`）
-  - 目的: NDJSONログの主要イベント（`workflow_complete` / `workflow_abort` 等）出力を確認。
-- Structured output rule matching（`e2e/specs/structured-output.e2e.ts`）
-  - 目的: structured output によるルール判定（Phase 3）を確認。
-- Workflow error handling（`e2e/specs/workflow-error-handling.e2e.ts`）
-  - 目的: エージェントエラー、最大反復到達、前回応答受け渡しの挙動を確認。
-- Multi-step with parallel steps（`e2e/specs/multi-step-parallel.e2e.ts`）
-  - 目的: 並列 step を含む複数ステップ遷移を確認。
-- Sequential multi-step session log transitions（`e2e/specs/multi-step-sequential.e2e.ts`）
-  - 目的: 逐次ステップでのセッションログ遷移を確認。
-- Cycle detection via loop_monitors（`e2e/specs/cycle-detection.e2e.ts`）
-  - 目的: ループ監視設定による abort/continue の境界を確認。
-- Provider error handling（`e2e/specs/provider-error.e2e.ts`）
-  - 目的: provider上書き、mockシナリオ不足時の挙動、シナリオ不在時エラーを確認。
-- Provider base_url options（`e2e/specs/provider-override.e2e.ts`）
-  - 目的: `runtime.yaml` のプロバイダープロファイルのオプション、および旧設定との互換処理で、`provider_options.codex.base_url` / `provider_options.claude.base_url` が解決されることを確認する。セッションログには設定済みの印と設定の取得元が記録されること、削除済みの workflow / step 内オプションは移行案内とともに拒否されることも確認する。
-- Model override（`e2e/specs/model-override.e2e.ts`）
-  - 目的: `--model` オプションが通常実行/`--pipeline --skip-git` で反映されることを確認。
-- Error handling edge cases（`e2e/specs/error-handling.e2e.ts`）
-  - 目的: workflow パスの欠落、不正 YAML、`--pipeline` の入力不足を確認。廃止済み `--create-worktree` の拒否は `e2e/specs/worktree.e2e.ts` で確認する。
-- Quiet mode（`e2e/specs/quiet-mode.e2e.ts`）
-  - 目的: `--quiet` でAIストリーム出力が抑制されることを確認。
-- Catalog command（`e2e/specs/cli-catalog.e2e.ts`）
-  - 目的: `takt catalog` の一覧表示・型指定・不正型エラーを確認。
-- Prompt preview command（`e2e/specs/cli-prompt.e2e.ts`）
-  - 目的: `takt prompt` のプレビュー出力と不正 workflow 時エラーを確認。
-- Removed switch command handling（`e2e/specs/cli-help.e2e.ts`）
-  - 目的: 削除済みの `takt switch` が unknown command になることを確認。
-- Clear sessions command（`e2e/specs/cli-clear.e2e.ts`）
-  - 目的: `takt clear` でセッション情報が削除されることを確認。
-- CLI バージョンと端末要件（`e2e/specs/cli-help.e2e.ts`）
-  - 目的: `--version` がパッケージのバージョンと一致すること、および端末のない `make` が成果物を作成せず拒否されることを確認。
-- Eject builtin workflows（`e2e/specs/eject.e2e.ts`）
-  - 目的: `takt eject` でプロジェクト・グローバルへの出力、既存ファイルのスキップ、ファセットの個別出力を確認する。不正なファセット型（prototype 由来の名前・改行・C1 制御文字）が標準エラー出力へ安全に表示されることも確認する。
-- Workflow authoring CLI（`e2e/specs/cli-workflow-authoring.e2e.ts`）
-  - 目的: `takt workflow init` と `takt workflow doctor` が `node bin/takt` 経由の実 CLI で動作することを確認。
-  - LLM: 呼び出さない（LLM不使用の操作のみ）
-  - 手順（ユーザー行動/コマンド）:
-    - `takt workflow init sample-flow` を実行し、`.takt/workflows/sample-flow.yaml` が生成されることを確認する。
-    - `takt workflow doctor sample-flow` を実行し、正常系が成功終了することを確認する。
-    - 壊れた YAML を配置して `takt workflow doctor <path>` を実行し、失敗終了と診断出力を確認する。
-- Claude allowed_tools pytest（`e2e/specs/claude-allowed-tools-pytest.e2e.ts`）
-  - 目的: `config.yaml` の `provider_options.claude.allowed_tools` が claude CLI に渡り、承認なしで pytest が成功することを確認（claude-headless provider suite 限定。pytest 不在時はスキップ）。
-- Export-cc command（`e2e/specs/cli-export-cc.e2e.ts`）
-  - 目的: `takt export-cc` が skill ファイルとリソースディレクトリを HOME 配下へ配置することを確認。
-- Clone branch resolution（`e2e/specs/clone-branch-resolution.e2e.ts`）
-  - 目的: リモートにだけ存在するブランチ（PR シナリオ）や、存在しないブランチを指定してクローンした場合のブランチ解決を、worktree の場合も含めて確認する。
-- Codex permission mode（`e2e/specs/codex-permission-mode.e2e.ts`）
-  - 目的: `provider_options.codex.default_permission_mode` が `readonly` で失敗し `full` で成功することを確認（codex provider suite 限定）。
-- Dynamic parallel selector（`e2e/specs/dynamic-parallel-selector.e2e.ts`）
-  - 目的: 並列 reviewer pool の動的選択（selector）による選択実行、YAML 順序の維持、CLI override、resume 時の選択再利用、レポート・台帳の保持を確認。
-- OpenCode conversation（`e2e/specs/opencode-conversation.e2e.ts`）
-  - 目的: 実 OpenCode SDK での複数ターン会話（sessionId 引き継ぎ、`allowedTools` 空指定時の tool 非公開）を確認（opencode provider suite 限定）。
-  - SDK はテスト開始時に一時ディレクトリへインストールし、会話テストもそのインストール先を参照する。
-- Repertoire add/remove（`e2e/specs/repertoire.e2e.ts`）
-  - 目的: `takt repertoire add` の正常系・上書き・バリデーションと、`remove` のパッケージ削除・参照警告・owner ディレクトリ整理を確認。
-- Repertoire real GitHub fixtures（`e2e/specs/repertoire-real.e2e.ts`）
-  - 目的: 実 GitHub 上の fixture リポジトリに対する `repertoire add` の取得、lock 記録、manifest 欠落などのエラー系を確認。
-- Report file output（`e2e/specs/report-file-output.e2e.ts`）
-  - 目的: report が `.takt/runs/*/reports` に期待内容で出力されることを確認。
-- structured_output + report output contract（`e2e/specs/structured-output-report.e2e.ts`）
-  - 目的: `structured_output` と `output_contracts.report` を併用したステップで、レポートファイルが Phase 2 の Markdown となり、`when(structured.<step>.…)` の遷移が適用されることを確認。issue #1242 の組み合わせをリリースゲートで検証する。
-- Resume report inheritance（`e2e/specs/resume-report-inheritance.e2e.ts`）
-  - 目的: resume 時に中断元 run の report スナップショットが引き継がれることを確認。
-- SIGINT during AI wait（`e2e/specs/run-sigint-ai-wait.e2e.ts`）
-  - 目的: provider 応答待ち（mock の delay 中）でも `Ctrl+C` が効き、delay 完了を待たずにプロセスが速やかに終了することを確認。
-- Team leader（`e2e/specs/team-leader.e2e.ts`）
-  - 目的: `team_leader` step がタスクを parts に分解して並列実行できることを実 provider で確認（provider 共通 suite）。
-- Team leader batch barrier（`e2e/specs/team-leader-batch-barrier.e2e.ts`）
-  - 目的: 最初の part 正常完了後に feedback を開始し、遅い running part を集約対象にせず中断することを確認。
-- Team leader worker pool（`e2e/specs/team-leader-worker-pool.e2e.ts`）
-  - 目的: worker-pool の動的スケジューリングで `max_parts` を超える件数のファイル生成を完了できること、および `inspect_tools` が child part に継承されないことを確認。
-- Workflow call budget（`e2e/specs/workflow-call-budget.e2e.ts`）
-  - 目的: `workflow_call` で切り出した子ワークフローが、親とステップ数の上限を共有したまま最後まで実行されることを確認する。
-- Workflow selection branches（`e2e/specs/workflow-selection-branches.e2e.ts`）
-  - 目的: `--workflow` のファイルパス指定、ローカル名、repertoire `@scope` 名、未知名（fail fast）、省略時の各分岐を確認。
+- [Daemon](../../e2e/specs/daemon.e2e.ts) covers the standalone entry point, Manager and Director turns, Manager HTTP MCP calls, saved conversation restoration after restart, and shutdown. In a real PTY it exercises split OSC 1337 image input with BEL and ST terminators, preserves the multiline draft and cursor, reports a rejected image, and verifies that the next plain-text turn reaches the mock provider without an image. The provider can read the persisted attachment and it survives disconnection. The test does not need an operating-system clipboard, GitHub, or a live provider.
+- [Machine checks](../../e2e/specs/machine-checks.e2e.ts) exercises project scripts and built-in checks in a real CLI run with a mock provider. Cases cover required and advisory outcomes, retry then pass, exhausted attempts with abort or continue, a missing working directory, and NOT_APPLICABLE without execution. The spec verifies the command and exit code, `meta.json` references, `summary.json` and `result.json` status, per-attempt log paths, and the report phase's evidence references. It excludes inherited machine-check environment variables before starting the child CLI. A Node module hook verifies that TypeScript loads only when an applicable check needs it. The goal-task case uses a linked worktree as the source, checks the goal and task branches in the clone, and verifies the task base ref against the source commit.
+
+### Provider and task execution
+
+- [Add task and run](../../e2e/specs/add-and-run.e2e.ts) places a pending task in `.takt/tasks.yaml` using the simple workflow, runs it, and checks both the README change and the persisted `completed` status.
+- [Goal specification file](../../e2e/specs/goal-specification-file.e2e.ts) runs on live providers without GitHub. The task refers to AC-2 in a standalone Gherkin specification in an isolated clone. The random answer appears only in `context/task/specifications/gherkin.feature`, not in the task order, queue, or original goal record. The finished task must write the answer to `answer.txt`. Build first, then use `npm run test:e2e:provider:<name> -- e2e/specs/goal-specification-file.e2e.ts`.
+- [Worktree isolation](../../e2e/specs/worktree.e2e.ts) checks that `worktree: true` executes in isolation. It also checks rejection of the removed `--create-worktree` flag.
+- [Pipeline mode](../../e2e/specs/pipeline.e2e.ts) verifies the branch, commit, push, and pull request flow with `--pipeline --auto-pr`. It checks the run output and the pull request for a unique test branch and cleans up only those test objects.
+- [Automatic pull requests](../../e2e/specs/task-auto-pr.e2e.ts) enqueues a task through the built MCP server, persists the task settings, and confirms that MCP `draftPr: false` overrides a project's `draft_pr: true`. It checks the saved URL against the open pull request for the test branch and verifies `isDraft: false`.
+- [GitHub Issue processing](../../e2e/specs/github-issue.e2e.ts) runs the pipeline from a newly created Issue number, checks the pull request title and status, and cleans up the test Issue, branch, and pull request.
+- [Direct task execution](../../e2e/specs/direct-task.e2e.ts) runs `--task` with a fixed mock scenario and checks that it completes without prompting. Runtime-source coverage does not pass a CLI provider override.
+- [Task creation](../../e2e/specs/add.e2e.ts) uses a local origin and fake `gh` to check whether `takt add '#<issue>'` writes `task_dir` and `.takt/tasks/<slug>/order.md`.
+- [Task watcher](../../e2e/specs/watch.e2e.ts) enqueues a pending task while `takt watch` is active, waits for completion, and exits with Ctrl+C.
+
+The goal specification spec reads the common provider-event log in its recorded order. The answer must first appear in `tool_output` or `tool_result` after a matching `tool_use` that reads the spec. The test resolves explicit paths and glob arguments against the clone, uses native path rules on Windows, and rejects attempts to read the original goal directory. A final reply alone does not prove that the provider read the specification. The check verifies the recorded events and does not audit operating-system file access or resolve shell variable expansions. A missing log or matching read fails the test.
+
+| Provider | Evidence in the common provider-event log |
+| --- | --- |
+| `claude`, `claude-sdk` | The SDK's assistant tool name, arguments, ID, and user tool result. |
+| `claude-headless` | Assistant `tool_use` and user `tool_result` from CLI stream JSON. |
+| `codex` | Shell and MCP calls, incremental shell output, final result, and error status. File changes and web search also appear as tool calls. |
+| `opencode` | Tool name, arguments, call ID or part ID, and final result. Edit bodies are summarized while read paths and shell commands remain available. |
+| `cursor` | Tool name or type, arguments, call ID, and available result and error information from CLI tool events. |
+
+### Terminal UI and setup
+
+- [Ink TUI](../../e2e/specs/tui.e2e.ts) tests the existing workflow, mode, and action selectors together with the Ink input surface. The PTY runner polls rendered output through `@xterm/headless` so erased frames do not count as visible output. It checks cancellation and exit status, assistant/Grill Me/persona modes, session handoff after `/go`, task replay, and the terminal requirement of `--tui`.
+  - Workflow Maker selects project, global, builtin, or repertoire sources and passes the exact YAML name, filename, and contents to the provider. `/workflow` replaces the source and preserves conversation history. Control characters appear in hexadecimal in the UI while the provider receives the unchanged path. The confirmation offers Execute, Continue editing, and Cancel. Continue editing and Cancel create no artifacts. Execute drops new input until the attempt ends.
+  - An approved Maker attempt inherits the source project's provider, model, permissions, and options. A same-named capability in its generated artifact stays in that artifact. The review approves a readable PASS report and requests fixes for FAIL, absent, or unreadable reports. The screen only links to a real, regular Workflow Doctor report and displays the `rule_no_match` reason when available. A blocked output directory reports `EEXIST` without guessing a log path. The tests cover repair and re-review as well as creating a fresh output directory for a rerun while preserving the previous output byte for byte. Maker does not create tasks or worktrees or move Git HEAD.
+  - The conversation tests cover early input, slow streaming, scrolling, narrow and short terminals, wrapping and caret position, multiline drafts, resizing during a turn, and continued conversation after interruption. Submitted text appears once in history. Esc interrupts the active turn and dispatches queued input without dropping undelivered text. The test awaits fresh redraws rather than matching old frames or sleeping for a fixed interval.
+- [Exec mode](../../e2e/specs/exec.e2e.ts) checks `takt exec --list`, saved settings in `$TAKT_CONFIG_DIR/exec.yaml`, preset selection, `/setup`, and the generated `.takt/exec/workflow.yaml`. A `/go` without task context creates no workflow.
+- [Reset categories](../../e2e/specs/cli-reset-categories.e2e.ts) checks that `takt reset categories` writes an empty `workflow_categories` mapping to the preferences overlay.
+- [Reset config](../../e2e/specs/cli-reset-config.e2e.ts) checks the template values and the single timestamped `config.yaml.YYYYMMDD-HHmmss.old` backup after `takt reset config`.
+- [Config priority](../../e2e/specs/config-priority.e2e.ts) checks workflow selection, rejection of the obsolete flag, and `auto_pr` precedence between config, environment, and CLI.
+
+### Recovery and runtime configuration
+
+- [Project execution lock](../../e2e/specs/project-execution-lock.e2e.ts) checks all four `run` and `watch` combinations. The later operation reports the owner's type and PID without changing the queue. Recovery cases cover normal exit, SIGKILL, and single, repeated, or timed-out SIGINT; the lock is held until active task status is saved. A non-Issue `takt add` can still save while the watcher holds the execution lock.
+- [Run recovery](../../e2e/specs/run-recovery.e2e.ts) checks that `--version` handles a broken stdin producer, a previously interrupted task becomes `failed` while remaining pending tasks still run, high concurrency drains the queue, and the first `add` and `run` initialize tasks and their ignore rules.
+- [SIGINT during parallel runs](../../e2e/specs/run-sigint-graceful.e2e.ts) interrupts two active tasks and checks that a third clone never starts. A PTY case sends Kitty's CSI-u Ctrl+C after shared stdin pauses and verifies that all three waiting provider calls abort.
+- [SIGINT during provider wait](../../e2e/specs/run-sigint-ai-wait.e2e.ts) checks that Ctrl+C terminates the run without waiting for the mock response delay.
+- [Runtime preparation](../../e2e/specs/runtime-config-provider.e2e.ts) verifies that `runtime.prepare: [gradle, node]` supplies `TMPDIR`, `TAKT_RUNTIME_TMP`, `GRADLE_USER_HOME`, and `npm_config_cache` before the provider starts. A real-provider variant verifies that a combined Gradle and npm command sees the same environment from its first invocation, including an OpenCode read-only workflow. Without the setting, the runtime environment file and variables remain absent.
+- [Runtime provider configuration](../../e2e/specs/runtime-provider.e2e.ts) tests provider and model resolution from `runtime.yaml` without a CLI override. It checks the `runtime-v1` source, invocation assignments across direct execution, pipeline, `run`, and `watch`, and fallback to directory assignment when the override is absent. Undefined assignments fail before any provider call or queue change. A targets-only file fails in an isolated configuration because it lacks `provider.defaults`.
+- [Noninteractive task list](../../e2e/specs/list-non-interactive.e2e.ts) exercises delete, diff, try-merge, merge, and sync. It checks that task commits omit transferred configuration, restores an absent branch from the worktree, and verifies synchronization from the root repository. It also checks that an AI-generated branch slug uses the summary model while routing records show the selected workflow model.
+- [Pipeline skip-git](../../e2e/specs/pipeline-skip-git.e2e.ts) and [local pipeline](../../e2e/specs/pipeline-local-repo.e2e.ts) check task completion without Git operations in Git and non-Git directories.
+- [Task content files](../../e2e/specs/task-content-file.e2e.ts) checks resolution of `content_file` and rejection of invalid references.
+- [Task status persistence](../../e2e/specs/task-status-persistence.e2e.ts) covers successful, failed, and exceeded states. `--ignore-exceed` lets the run complete without retry metadata.
+- [Multiple tasks](../../e2e/specs/run-multiple-tasks.e2e.ts) covers a queue with several tasks, continued processing after a failure, and exit with an empty queue.
+
+### Workflows and run evidence
+
+- [Detached loop analysis](../../e2e/specs/loop-analysis-worker.e2e.ts) verifies one `loop-analysis.md` after the parent process exits. It polls the analysis completion and public report annotation, excluding frozen internal reports. The mock verifies default and explicit runtime assignments, including empty and whitespace assignment names.
+- [Report and judgment phases](../../e2e/specs/report-judge.e2e.ts) uses a mock scenario to exercise both phases.
+- [Observability outputs](../../e2e/specs/observability.e2e.ts) verifies `*-usage-events.phase.jsonl`, `*-otel-session-shadow.jsonl`, and `monitor.json` from configuration. A nested CLI invocation receives the parent's environment snapshot and writes its own files.
+- [Session logs](../../e2e/specs/session-log.e2e.ts) checks events such as `workflow_complete` and `workflow_abort` in NDJSON.
+- [Structured output](../../e2e/specs/structured-output.e2e.ts) checks Phase 3 rule matching. [Structured output with a report](../../e2e/specs/structured-output-report.e2e.ts) checks that `when(structured.<step>...)` can route a step whose report file contains Phase 2 Markdown.
+- [Workflow errors](../../e2e/specs/workflow-error-handling.e2e.ts) covers agent errors, iteration limits, and passing the previous response.
+- [Parallel steps](../../e2e/specs/multi-step-parallel.e2e.ts) verifies mixed serial and parallel transitions. [Sequential steps](../../e2e/specs/multi-step-sequential.e2e.ts) checks the corresponding session-log transitions.
+- [Cycle detection](../../e2e/specs/cycle-detection.e2e.ts) checks when `loop_monitors` aborts or continues.
+- [Report files](../../e2e/specs/report-file-output.e2e.ts) checks reports in `.takt/runs/*/reports`. [Resume inheritance](../../e2e/specs/resume-report-inheritance.e2e.ts) checks that the resumed run receives the previous report snapshot.
+- [Dynamic reviewer selection](../../e2e/specs/dynamic-parallel-selector.e2e.ts) checks YAML ordering, CLI overrides, reuse on resume, and preserved reports and selection records.
+- [Team leader](../../e2e/specs/team-leader.e2e.ts) checks real-provider task decomposition. [Batch barriers](../../e2e/specs/team-leader-batch-barrier.e2e.ts) start feedback after the first successful part and cancel slow parts excluded from aggregation. [Worker pool](../../e2e/specs/team-leader-worker-pool.e2e.ts) checks dynamic scheduling and keeps `inspect_tools` out of child parts.
+- [Workflow call budget](../../e2e/specs/workflow-call-budget.e2e.ts) checks that nested calls share the parent's step limit.
+- [Workflow selection](../../e2e/specs/workflow-selection-branches.e2e.ts) covers explicit paths, local names, scoped repertoire names, unknown names, and omitted arguments.
+
+### CLI and provider edge cases
+
+- [Provider errors](../../e2e/specs/provider-error.e2e.ts) checks provider overrides and absent or exhausted mock scenarios. [Provider base URLs](../../e2e/specs/provider-override.e2e.ts) checks runtime profiles and compatible older settings, traces the setting's source without logging its value, and verifies migration errors for removed workflow or step keys.
+- [Model override](../../e2e/specs/model-override.e2e.ts) checks `--model` in normal and skip-git pipeline runs. [Input errors](../../e2e/specs/error-handling.e2e.ts) covers an absent workflow path, invalid YAML, and incomplete pipeline arguments.
+- [Quiet mode](../../e2e/specs/quiet-mode.e2e.ts), [catalog](../../e2e/specs/cli-catalog.e2e.ts), and [session clearing](../../e2e/specs/cli-clear.e2e.ts) cover their outputs and invalid input.
+- [Prompt preview](../../src/__tests__/previewPrompts.test.ts) verifies rendered prompts and workflow validation.
+- [CLI help](../../e2e/specs/cli-help.e2e.ts) checks the package version, the removed `switch` command, and rejection of Workflow Maker without a terminal before it creates files.
+- [Eject workflows](../../e2e/specs/eject.e2e.ts) checks project and global exports, unchanged existing files, individual facets, and safe display of invalid type names. [Workflow authoring](../../e2e/specs/cli-workflow-authoring.e2e.ts) checks `workflow init` and `workflow doctor`, including diagnostics for broken YAML.
+- [Claude Skills](../../e2e/specs/claude-skills.e2e.ts) compares whether the live provider reports a sentinel skill with inheritance enabled or disabled. The SDK `skills: []` option and CLI `--disable-slash-commands` flag are checked in unit and integration tests.
+- [Claude allowed tools](../../e2e/specs/claude-allowed-tools-pytest.e2e.ts) checks that the headless CLI receives the allowlist and can run an allowed pytest command. It skips when pytest is unavailable.
+- [Export to Claude Code](../../e2e/specs/cli-export-cc.e2e.ts) verifies installation of skill files and resources into the isolated home directory.
+- [Clone branch resolution](../../e2e/specs/clone-branch-resolution.e2e.ts) covers remote-only and missing branches, including linked worktrees.
+- [Codex permission profiles](../../e2e/specs/codex-permission-mode.e2e.ts) exercises read-only denial and full-permission execution in the provider suite.
+- [OpenCode conversation](../../e2e/specs/opencode-conversation.e2e.ts) installs the SDK in a temporary directory and checks multi-turn session reuse and hidden tools for an empty `allowedTools` list.
+- [Repertoire commands](../../e2e/specs/repertoire.e2e.ts) covers adding, replacing, validating, and removing a package, including reference warnings and directory cleanup. [GitHub repertoire fixtures](../../e2e/specs/repertoire-real.e2e.ts) exercises an actual fixture repository, lock file recording, and missing-manifest errors.

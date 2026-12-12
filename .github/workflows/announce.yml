@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: "タイトル"
+        description: "Title"
         required: true
         type: string
       body:
-        description: "本文（Markdown可、X向けには自動でプレーンテキスト化）"
+        description: "Message body (Markdown supported and converted to plain text for X)"
         required: true
         type: string
       channels:
-        description: "投稿先"
+        description: "Destination"
         required: true
         type: choice
         default: "all"

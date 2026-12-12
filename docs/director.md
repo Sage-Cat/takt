@@ -1,7 +1,5 @@
 # Using director
 
-[English](./director.md) | [日本語](./director.ja.md) | [简体中文](./director.zh-CN.md)
-
 Director assigns requests to a manager, checks goal progress, and answers questions within the agreed scope. Manager carries out work in its assigned repository. Each request is assigned to one manager.
 
 ## Start a conversation
@@ -79,7 +77,7 @@ Use the same Slack App as manager and invite the bot to the director channel. Se
 
 Proposals also appear in the configured channel. Click **Register goal** and confirm the Issue choice in the thread to hand the proposal to its manager. Click **Verify with Quint** to verify the current revision or **Dismiss proposal** to dismiss it. Check the proposal revision before proceeding.
 
-Ask director to show the proposals again, for example with “登録案出して.” Slack receives a new post with registration buttons for each pending proposal. Previous posts are left unchanged. Actions on outdated buttons are rejected after checking the proposal ID and revision. The same conversation in the TUI shows a summary of the list.
+Ask director to show the proposals again, for example with “Show the pending proposals.” Slack receives a new post with registration buttons for each pending proposal. Previous posts are left unchanged. Actions on outdated buttons are rejected after checking the proposal ID and revision. The same conversation in the TUI shows a summary of the list.
 
 `director.slack.allowed_user_ids` applies to messages and director registration and inquiry buttons. A registration click from a user outside the list does not register a goal. The key is required when Slack is configured; an empty list accepts no users' messages or actions. Manager inquiry operations use the separate `manager.slack.allowed_user_ids` list.
 

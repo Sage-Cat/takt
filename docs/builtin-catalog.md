@@ -1,7 +1,5 @@
 # Builtin Catalog
 
-[日本語](./builtin-catalog.ja.md)
-
 A list of workflows and personas included with TAKT. Choose a workflow by task, then see the [workflow guide](./workflows.md) for details.
 
 ## Recommended Workflows

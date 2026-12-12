@@ -2,8 +2,8 @@ name: Cleanup Skipped Runs
 
 on:
   schedule:
-    - cron: '0 0 * * 0' # 毎週日曜 UTC 0:00
-  workflow_dispatch: # 手動実行も可能
+    - cron: '0 0 * * 0' # Every Sunday at 00:00 UTC
+  workflow_dispatch: # Also available on demand
 
 jobs:
   cleanup:

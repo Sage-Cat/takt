@@ -1,4 +1,4 @@
-language: ja-JP
+language: en-US
 
 reviews:
   profile: assertive
@@ -11,17 +11,10 @@ reviews:
   path_instructions:
     - path: "**"
       instructions: |
-        レビュー時は以下の手順で進めること。
-
-        Step 1: knowledge_base に登録された TAKT のコーディングガイドライン
-                （policies/ および knowledge/ 配下のファイル群）を網羅的に参照する。
-        Step 2: 各ガイドラインに含まれるルール・REJECT 例・判定基準を、
-                今回の差分に対して 1 つずつ照合する。
-        Step 3: 該当する違反が見つかった場合、どのガイドラインのどのルールに
-                基づく指摘かを明示して指摘を作成する。
-        Step 4: 一般的なベストプラクティスより、TAKT のガイドラインに
-                書かれた基準を優先せよ。広く使われているパターンであっても、
-                ガイドライン上 REJECT であれば指摘する。
+        1. Read the TAKT policies and knowledge files listed under knowledge_base.
+        2. Check each applicable rule, rejection example, and review criterion against the diff.
+        3. When reporting a violation, identify the guideline and rule behind the finding.
+        4. Follow TAKT guidelines when they differ from general practice. Flag even common patterns when the guidelines reject them.
 
   auto_review:
     ignore_title_keywords:
@@ -35,12 +28,11 @@ reviews:
       - "renovate[bot]"
 
   path_filters:
-    # eval/fixtures と eval/cases はレビュアーモデルの検出力を測るための
-    # 意図的に不完全な試験体（サンプルプロジェクトとインライン入力）。
-    # 修正提案の対象にしない（直すと測定器が壊れる）。
+    # Evaluation fixtures and cases contain intentional defects for measuring review quality.
+    # Suggesting fixes would invalidate the measurements.
     - "!eval/fixtures/**"
     - "!eval/cases/**"
-    # OpenCode の測定器具。プロダクション経路に乗らない。
+    # The OpenCode probe is a test tool outside the production path.
     - "!tools/opencode-probe/**"
     - "!dist/**"
     - "!node_modules/**"
@@ -66,13 +58,13 @@ chat:
 knowledge_base:
   code_guidelines:
     filePatterns:
-      - "builtins/ja/facets/policies/ai-antipattern.md"
-      - "builtins/ja/facets/policies/coding.md"
-      - "builtins/ja/facets/policies/review.md"
-      - "builtins/ja/facets/policies/task-decomposition.md"
-      - "builtins/ja/facets/policies/testing.md"
-      - "builtins/ja/facets/knowledge/architecture.md"
-      - "builtins/ja/facets/knowledge/e2e-testing.md"
-      - "builtins/ja/facets/knowledge/security.md"
-      - "builtins/ja/facets/knowledge/takt.md"
-      - "builtins/ja/facets/knowledge/unit-testing.md"
+      - "builtins/en/facets/policies/ai-antipattern.md"
+      - "builtins/en/facets/policies/coding.md"
+      - "builtins/en/facets/policies/review.md"
+      - "builtins/en/facets/policies/task-decomposition.md"
+      - "builtins/en/facets/policies/testing.md"
+      - "builtins/en/facets/knowledge/architecture.md"
+      - "builtins/en/facets/knowledge/e2e-testing.md"
+      - "builtins/en/facets/knowledge/security.md"
+      - "builtins/en/facets/knowledge/takt.md"
+      - "builtins/en/facets/knowledge/unit-testing.md"

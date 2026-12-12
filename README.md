@@ -8,26 +8,19 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/takt"><img src="https://img.shields.io/npm/v/takt?label=npm" alt="npm version"></a>
-  <a href="https://github.com/nrslib/takt/stargazers"><img src="https://img.shields.io/github/stars/nrslib/takt?logo=github&label=stars" alt="GitHub stars"></a>
-  <a href="https://github.com/nrslib/takt/actions/workflows/ci.yml"><img src="https://github.com/nrslib/takt/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/nrslib/takt" alt="license"></a>
+  <a href="https://github.com/Sage-Cat/takt/stargazers"><img src="https://img.shields.io/github/stars/Sage-Cat/takt?logo=github&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/Sage-Cat/takt/actions/workflows/ci.yml"><img src="https://github.com/Sage-Cat/takt/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/Sage-Cat/takt" alt="license"></a>
   <a href="https://discord.gg/R2Xz3uYWxD"><img src="https://img.shields.io/badge/dynamic/json?label=discord&query=approximate_member_count&url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FR2Xz3uYWxD%3Fwith_counts%3Dtrue&suffix=%20members&logo=discord&logoColor=white&color=5865F2" alt="Discord members"></a>
 </p>
 
 <p align="center">
-  <a href="./README.md">English</a> |
-  <a href="./docs/README.ja.md">日本語</a> |
-  <a href="./docs/README.zh-CN.md">简体中文</a>
-</p>
-
-<p align="center">
-  <a href="https://nrslib.github.io/takt/#tutorial">
+  <a href="./docs/tutorial.md">
     <img src="./docs/assets/tutorial-preview.gif" alt="TAKT tutorial preview showing a task being described, queued, and executed by multiple AI agents" width="720">
   </a>
 </p>
 
-**Stop babysitting AI coding agents.**
+This English-language fork of TAKT is maintained by [Sage-Cat](https://github.com/Sage-Cat). It is based on the [original TAKT project](https://github.com/nrslib/takt).
 
 TAKT is an open-source CLI that turns AI coding agents into repeatable development workflows. Define planning, implementation, review, fix loops, human checkpoints, permissions, and output contracts in YAML, then run tasks with isolated worktrees and traceable logs.
 
@@ -62,11 +55,9 @@ TAKT runs all of this as a reusable agent process built from roles, phases, judg
 
 ## Try It in 5 Minutes
 
-From a Git repository with at least one commit:
+After [installing the fork](#install), open a Git repository with at least one commit:
 
 ```bash
-npm install -g takt
-
 # Install the SDK for the default provider (claude-sdk)
 takt install claude-sdk
 
@@ -146,16 +137,22 @@ Optional:
 
 ### Install
 
+Build the fork from source and link its CLI into your npm prefix:
+
 ```bash
-npm install -g takt
+git clone https://github.com/Sage-Cat/takt.git
+cd takt
+npm ci
+npm run build
+npm link
 takt install claude-sdk   # or codex, opencode, pi, deepseek-harness
 ```
 
 With Nix flakes:
 
 ```bash
-nix run github:nrslib/takt
-nix profile install github:nrslib/takt
+nix run github:Sage-Cat/takt
+nix profile install github:Sage-Cat/takt
 ```
 
 The Nix package installs the TAKT CLI itself. External CLI providers, `git`, and `gh`/`glab` still need to be installed and available on `PATH` or configured separately as described in [Requirements](#requirements).
@@ -349,9 +346,7 @@ takt list --non-interactive --action delete --status failed pr_failed --format j
 ```
 
 Open the legacy Viewer (`/viewer`) from the bottom of the Director sidebar. On
-narrow screens, open the conversation picker (`会話先`). The Viewer defaults to
-Japanese. Use its header to switch between Japanese and English. The browser
-remembers your choice for the next visit. Viewer focuses on execution status, the
+narrow screens, open the conversation picker. Viewer focuses on execution status, the
 observed execution path, live logs, and reports. Create a task opens the
 dedicated conversation surface for `/setup` and `/go`.
 
@@ -408,7 +403,6 @@ Minimal `~/.takt/config.yaml`:
 ```yaml
 provider: claude-sdk    # claude-sdk, claude (alias), claude-headless, claude-terminal, codex, opencode, deepseek-harness, cursor, copilot, kiro, devin, pi, or mock
 model: sonnet       # passed directly to provider
-language: en        # en or ja
 ```
 
 Run metadata, sessions, traces, reports, and other run artifacts remain ordinary
@@ -518,7 +512,7 @@ See the [CI/CD Guide](./docs/ci-cd.md) for full setup instructions.
 
 ```
 ~/.takt/                    # Global config
-├── config.yaml             # Provider, model, language, etc.
+├── config.yaml             # Provider, model, and other settings
 ├── workflows/              # User workflow definitions
 ├── facets/                 # User facets (personas, policies, knowledge, etc.)
 └── repertoire/             # Installed repertoire packages
@@ -563,17 +557,11 @@ See [External Integrations](./docs/external-integrations.md) for other community
 | [Task Management](./docs/task-management.md) | Task queuing, execution, isolation |
 | [CI/CD Integration](./docs/ci-cd.md) | GitHub Actions and pipeline mode |
 | [External Integrations](./docs/external-integrations.md) | Community examples that extend TAKT without modifying core (audit trails, etc.) |
-| [Changelog](./CHANGELOG.md) ([日本語](./docs/CHANGELOG.ja.md)) | Version history |
-
-### Simplified Chinese documentation
-
-Simplified Chinese documentation uses the `.zh-CN.md` suffix so it can coexist with the English and Japanese pages. Start with the [Chinese documentation index](./docs/README.zh-CN.md).
-
-Translated coverage includes the onboarding path (README, tutorial, configuration, and CLI reference), workflow authoring, provider/external integrations, and task management. Other guides are available in English or Japanese.
+| [Changelog](./CHANGELOG.md) | Version history |
 
 ## Sponsors
 
-TAKT is supported by [CodeRabbit](https://coderabbit.link/nrslib) through its Open Source Support Program.
+The upstream TAKT project receives support from [CodeRabbit](https://coderabbit.link/nrslib) through its Open Source Support Program.
 
 <a href="https://coderabbit.link/nrslib">
   <picture>
@@ -583,15 +571,12 @@ TAKT is supported by [CodeRabbit](https://coderabbit.link/nrslib) through its Op
   </picture>
 </a>
 
-## Development Partner
+## Upstream Development Partner
 
-<a href="https://dotloft.jp/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/dotloft-logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/dotloft-logo.svg">
-    <img alt="Dotloft" src="./docs/assets/dotloft-logo.svg" height="40">
-  </picture>
-</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/dotloft-logo-dark.svg">
+  <img alt="Dotloft" src="./docs/assets/dotloft-logo.svg" height="40">
+</picture>
 
 ## Community
 

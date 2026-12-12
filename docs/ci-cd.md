@@ -1,5 +1,3 @@
-[日本語](./ci-cd.ja.md)
-
 # CI/CD Integration
 
 This guide explains how to run TAKT from CI/CD pipelines. It covers a GitHub Actions example, non-interactive mode, and setup for other CI systems.
@@ -159,11 +157,10 @@ pipeline:
 
 ## Other CI Systems
 
-For CI systems other than GitHub Actions, install TAKT globally and use pipeline mode directly:
+For other CI systems, [build and install the fork](../README.md#install), then use pipeline mode from the project being changed:
 
 ```bash
-# Install takt
-npm install -g takt
+# Install the provider SDK
 takt install claude-sdk
 
 # Run in pipeline mode

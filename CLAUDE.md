@@ -12,7 +12,7 @@ TAKT (TAKT Agent Koordination Topology) is a multi-agent orchestration CLI. It r
 
 | Command | Notes |
 |---------|-------|
-| `npm run build` | `tsc` (+ opencode-probe tsconfig) plus copies of `src/shared/prompts/{en,ja}/**/*.md`, `src/shared/i18n/*.yaml`, and `src/core/runtime/presets/*.sh` into `dist/`. Skipping any copy breaks runtime resolution. |
+| `npm run build` | `tsc` (+ opencode-probe tsconfig) plus copies of `src/shared/prompts/en/**/*.md`, `src/shared/i18n/*.yaml`, and `src/core/runtime/presets/*.sh` into `dist/`. Skipping any copy breaks runtime resolution. |
 | `npm run watch` | TypeScript incremental build (no asset copy). |
 | `npm run lint` | ESLint on `src/`. `no-explicit-any` is error; unused vars must be prefixed `_`. |
 | `npm test` | Fast unit gate: type-contracts tsc, the test type-check (`tsconfig.tests.json`), then an adaptive number of unit shards launched **concurrently** (capped at 8 from `availableParallelism()` in `scripts/run-npm-test.mjs`, each shard `--maxWorkers=1`). Excludes integration tests; the output names the follow-up command. |
@@ -94,7 +94,7 @@ Verified against `resolveStepProviderModel` / `PROVIDER_MODEL_SOURCE_PRIORITY` a
 
 ### Config & workflow loading
 
-`src/infra/config/loaders/`. Workflow resolution is 3-layer with project priority: `.takt/workflows/` → `~/.takt/workflows/` → bundled `builtins/{lang}/workflows/`. Zod schemas in `src/core/models/schemas.ts` (Zod v4). Load-time provider validation for workflow_call chains uses the same routing transformation helpers as runtime (`workflow-call-provider-context.ts`) — keep them shared; divergence between load-time and runtime resolution is a bug class we have shipped before.
+`src/infra/config/loaders/`. Workflow resolution is 3-layer with project priority: `.takt/workflows/` → `~/.takt/workflows/` → bundled `builtins/en/workflows/`. Zod schemas in `src/core/models/schemas.ts` (Zod v4). Load-time provider validation for workflow_call chains uses the same routing transformation helpers as runtime (`workflow-call-provider-context.ts`) — keep them shared; divergence between load-time and runtime resolution is a bug class we have shipped before.
 
 ### Worktree-isolated execution
 
@@ -124,7 +124,7 @@ Output contracts live under `facets/output-contracts/`. User overrides: `~/.takt
   tasks.yaml, tasks/    queued task specs
   runs/{slug}/          per-run reports, logs, metadata, and context
   logs/, events/        NDJSON session logs / analytics (gitignored)
-builtins/{en,ja}/       Bundled facets + workflows (read from dist/ at runtime)
+builtins/en/       Bundled facets + workflows (read from dist/ at runtime)
 ```
 
 ## TypeScript / testing
