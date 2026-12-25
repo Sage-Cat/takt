@@ -13,7 +13,8 @@
 - **English only.** CLI and runtime messages, the web UI, pull request messages, documentation, prompt-engineering facets and the evaluation corpus are in English.
 - **One built-in catalog.** The Japanese catalog `builtins/ja` (about 250 files) is removed. Only `builtins/en` remains, with new style guides for personas, policies, knowledge, instructions and output contracts.
 - **Tests.** Tests check the English output. Fixtures for double-width terminal text and byte boundaries are kept.
-- **Size.** 2,849 files changed, about 19,000 lines added and 105,000 removed.
+- **No CI.** The original's CI and bot configuration is removed, and GitHub Actions is disabled.
+- **Size.** Without the CI removal, 2,849 files changed, about 19,000 lines added and 105,000 removed.
 
 ## Where to find the changes
 
